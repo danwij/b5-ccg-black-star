@@ -304,6 +304,20 @@ export interface HateCrimePreview {
   outcomes:Array<{margin:number;babylonLoss:number;discardTarget:boolean;power:Array<{seatId:string;before:number;after:number}>}>;
 }
 export interface ChoiceOption {
+  contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos";sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:ReplacementPlanPreview;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
+  nextConflictPlan?:{influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>};
+  damageAllocation?:{targetRef:string;seatId:string;amount:number;remaining:number;damage:number;threshold:number};
+  fixedSupport?:Array<{sourceRef:string;choiceId:string;ability:AbilityName;amount:number;influenceCost:number;recurring:boolean;rotationRisk?:boolean;sponsorRef?:string;rotationRef?:string;conflictId?:string;beforeMargin?:number;afterMargin?:number;beneficiarySeats:string[]}>;
+  aftermathDevelopment?:Array<{targetRef:string;recipientSeat:string;influenceCost:number;abilityChanges:Array<{ability:AbilityName;amount:number}>;promotionBefore?:number;promotionAfter?:number;promoted:boolean;outcome:ReplacementPlanPreview}>;
+  participationTactics?:Array<{targetRef:string;conflictId:string;rotationRef?:string;influenceCost:number;beforeMargin:number;afterMargin:number;rotationConsequences?:{damage:number;neutralized:boolean;blocksVictory:boolean};capacities:Array<{seatId:string;supportBefore:number;supportAfter:number;opposeBefore:number;opposeAfter:number}>}>;
+  eyeDevelopment?:Array<{hostRef:string;recipientSeat:string;sponsorRef?:string;rotationRef?:string;influenceCost:number;ratingGain:number;destinyGain:number;power:Array<{seatId:string;before:number;after:number}>}>;
+  /** Bounded public recovery plan, reusing the native future event action quote. */
+  eventRetrieval?:Array<{targetRef:string;influenceCost:number;availableInfluence:number;appliedInfluence:number;temporaryInfluence:number;heldAlternative:boolean;followup?:ChoiceOption}>;
+  shadowStrike?:Array<{targetRef:string;influenceCost:number;neutralizedRefs:string[];outcome:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number];conflicts:Array<{conflictId:string;beforeMargin:number;afterMargin:number}>}>;
+  sustainedSupport?:{sourceRef:string;targets:Array<{targetRef:string;ability:AbilityName;amount:number;atRisk:boolean}>};
+  supportAssets?:Array<{targetRef:string;influenceCost:number;sponsorRef?:string;rotationRef?:string;recurring:boolean;development:AbilityDevelopmentPreview}>;
+  weaponSuppression?:Array<{conflictId:string;influenceCost:number;sponsorRef?:string;rotationRef?:string;beforeMargin:number;afterMargin:number;ownLoss:number;enemyLoss:number;ownDamageAvoided:number;enemyDamageAvoided:number;ownNeutralizationsAvoided:number;enemyNeutralizationsAvoided:number}>;
+  retrievalChoices?:Array<{targetRef:string;definitionId:string;influenceCost:number;recruitCost?:number;requirementsMet:boolean;heldAlternative:boolean;abilities:Partial<Record<AbilityName,number>>}>;
   hateCrime?:HateCrimePreview[];
   aftermathResolution?:AftermathResolutionPreview;
   /** Native best currently legal participation strength; absent for concealed boards. */
@@ -322,7 +336,7 @@ export interface ChoiceOption {
   recoveryChoices?: RecoveryPreview[];
   development?: AbilityDevelopmentPreview;
   /** Native public deltas for supported faction-wide trades and caste auras. */
-  boardDevelopment?: { permanent: boolean; influenceCost: number; unrest: number; neutralizationRisk: number;
+  boardDevelopment?: { readyDamage?:Array<{targetRef:string;amount:number}>; permanent: boolean; influenceCost: number; unrest: number; neutralizationRisk: number;
     abilityChanges: Array<{ targetRef: string; ability: AbilityName; amount: number }>;
     conflicts: Array<{ conflictId: string; beforeMargin: number; afterMargin: number; requiredMargin: number; bonusMargin?: number }> };
   developmentChoices?: AbilityDevelopmentPreview[];

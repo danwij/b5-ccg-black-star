@@ -31,11 +31,14 @@ export interface CardMatchResult {
   profile?: MatchProfile;
 }
 
+/** Explicit coverage takes precedence; legacy logs can contain mid-sentence labels. */
+export function unmodeledScore(option:{reason:string;coverage?:"modeled"|"unmodeled"}):boolean{return option.coverage==="unmodeled"||option.coverage!=="modeled"&&/\bunmodeled\b/i.test(option.reason);}
+
 /** Action IDs identify the incoming replacement in segment three, not the old host. */
 export function cardActionSource(id: string, visible: ReadonlyMap<string, PublicCard>): PublicCard | undefined {
   const [action, first, second] = id.split(":");
   if (!["play", "sponsor", "replace", "declare", "activate", "support", "oppose", "attack", "assist", "drakh",
-    "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "declare-table-agenda", "declare-inspection", "lead"].includes(action)) return undefined;
+    "aftermath", "fleet-aftermath", "reveal", "promote", "heal", "repair", "drakh-pawn-conflict", "drakh-exchange", "declare-table-agenda", "declare-inspection", "lead"].includes(action)) return undefined;
   return visible.get(action === "replace" ? second : first);
 }
 
@@ -129,14 +132,14 @@ export async function collectCardMatch(spec: MultiplayerCase, limit: number, opt
           for (const [id, options] of offered) {
             const row = sample(id); row.offeredDecisions++;
             if (options.some(o => o.score > 0)) row.positiveDecisions++;
-            if (options.every(o => o.reason.startsWith("Unmodeled"))) row.unmodeledDecisions++;
+            if (options.every(unmodeledScore)) row.unmodeledDecisions++;
             const used = options.filter(o => selected.includes(o.id));
             if (used.length) row.selectedDecisions++;
             const handOptions = options.filter(o => cardActionSource(o.id, visible)?.zone === "hand");
             if (handOptions.length) {
               row.handOfferedDecisions!++;
               if (handOptions.some(o => selected.includes(o.id))) row.handSelectedDecisions!++;
-              if (handOptions.every(o => o.reason.startsWith("Unmodeled"))) row.handUnmodeledDecisions!++;
+              if (handOptions.every(unmodeledScore)) row.handUnmodeledDecisions!++;
               for (const reason of new Set(handOptions.map(o => o.reason))) row.handReasons![reason] = (row.handReasons![reason] ?? 0) + 1;
             }
             for (const option of used) { const action = option.id.split(":")[0]; row.actions[action] = (row.actions[action] ?? 0) + 1; }

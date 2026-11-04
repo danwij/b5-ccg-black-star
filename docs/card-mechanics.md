@@ -3157,3 +3157,151 @@ collateral removal, donor/recipient ability tradeoffs, temporary payments,
 unaffordability, foreign owners, Family Zathras discard, stale returns, choice
 budgets, privacy boundaries and restart equivalence. Private searches and other
 unmodeled followups remain conservative.
+
+
+Agent 0.38.0 adds native support quotes for Commercial Telepaths, Secret Police,
+Security Detail, Espers, Covert Allies and Power Posturing. Half-Psi boosts use
+native rounding, exclusivity and eligible receivers; recruitment prices the
+sponsor's lost readiness, native sponsorship discounts and prospective
+activation. Sustaining a useful group competes with readying it. Snapshot
+attachments use native entry calculation, including exclusion of the opposite
+snapshot enhancement. Espers prices its Drakh aura and non-Drakh Ready damage.
+
+Security Detail quotes participant Weapons on both sides, including Irrevocable
+protection, current conflict margins and native return-damage exposure. It prices
+friendly collateral and cannot invent attacks after rotating the only attacker
+to sponsor it. Exposure is an estimate for currently legal public attacks, not a
+forecast of reactions or an entire combat sequence. Unsupported/concealed boards
+receive no positive speculative support estimate.
+
+Recalled to Service compares owned discarded characters using current native
+ordinary recruitment eligibility and payable cost, both action costs, influence
+availability and adequate held alternatives. It completes the normal event,
+target and response sequence. Replacement-only recruits and hypothetical future
+private search plans remain conservative. The two new regression suites cover
+native command outcomes, sponsorship payment, privacy and restart equivalence.
+
+
+Agent 0.39.0 scores Carpe Diem by quoting a currently useful recovered event,
+then reusing the agent's ordinary event ranking on an authorized hypothetical
+hand after native recovery payment. It prices both events, another action and
+followup uncertainty, and discounts an adequate held duplicate. Sixteen distinct
+public discard definitions are considered consistently at action/target windows;
+human legal targets are unrestricted. Recovery chains and unreviewed future
+searches are excluded before querying their legality. Supported followups include
+simple income/power/draws, ordinary ability development, variable recovery,
+reversal, Recalled to Service and Shadow Strike where their reviewed headers
+apply. Unsupported followups receive no positive estimate. The native action
+quote builder is shared with ordinary play; targetless event scoring now prices
+its native influence quote too.
+
+Shadow Strike uses native legal targets, current Military payment, Shadow
+influence comparison, direct neutralization and reconciliation in an independent
+redacted public world. The quote includes secondary leader neutralization,
+current conflict margins and faction power. Friendly collateral, already
+neutralized targets, insufficient Shadow influence, marks, protection and payment
+are handled by native checks/outcomes. Reconciliation is bounded at the existing
+planning boundary and cannot advance a round or inspect unknown decks. No-effect
+and unaffordable targets are filtered before cloning. These are current public
+outcome estimates, not predictions of responses or future opponent actions.
+
+`heuristic-event-recovery-strike.test.ts` covers native recovery/payoff sequences,
+combined costs, actual Shadow Strike recovery/play, temporary payments, duplicates,
+unsupported search boundaries, planning limits, leader collateral, native discounts,
+privacy and snapshot restart. Card rules and human option counts are unchanged.
+
+
+Agent 0.40.0 adds public native participation previews for Intrigues Mature and
+Obey. The quotes measure currently legal support/opposition capacities for every
+seat before and after payment/effects. Intrigues Mature prices the permission it
+gives opponents as well as the chooser. Obey prices the selected teep's rotation,
+remaining injury, neutralization and newly blocked victory; it preserves existing
+commitments and selects the specific targeted conflict. Sixteen target/payment
+plans are considered per preview; native human choices are unrestricted. Capacity
+sums are current legal opportunity estimates, not a jointly executable forecast
+of all future actions. Concealed/multiside/undeveloped conflicts and unsupported
+native continuations receive no positive speculative estimate.
+
+The Eye previews use isolated faction copies and a read-only attachment overlay
+with native mark, rating and power calculations. They price legal host/sponsor
+pairs and actual payable sponsorship discounts, attribute income to the host's
+controller, allow native neutralized hosts, and preserve paid attachment and
+restart choices. Sponsor readiness is an opportunity cost. No card rules change.
+
+The AI defers ordinary influence-development card entries until current rating
+10, including discounted copies of The Eye, passive rating cards, direct income
+events and Kiro's direct Eye retrieval. Ordinary build remains available below
+10; temporary/spendable influence does not satisfy the rating threshold. Recovery
+and direct-to-play search ranking also observe the entry preference. Ordinary
+income-development conflict declarations no longer bypass the preference merely
+because the submitted deck is income-heavy. Existing immediate-win and agenda-mark
+conflict plans, cards explicitly rewarding below-ten play (Mother), already-paid
+mandatory choices and existing on-board income effects retain specialized handling.
+This is controller policy; human legality and the core rules remain unchanged.
+
+Read-only quote evaluation shares derived indexes within Personal Protection's
+complete threat/host scan, within each before/after participation-capacity pass,
+and within The Eye's authoritative-board queries and settled speculative power
+queries. These scopes end before payment, rotation and effects; the speculative
+Eye rating reconciliation runs before its power-query scope. No new cache
+survives the enclosing synchronous read, and this optimization changes no card rules or agent policy.
+
+Personal Protection requests native attack targets only among the actor's public,
+non-neutralized characters. The shared attack query applies the same generation,
+participation, protection and ability checks to that subset. Unusable zones,
+readiness/neutralization and inactive conflicts are rejected before costly
+rotation checks; paid-rotation queries retain their existing readiness exception.
+
+Action-menu declaration discovery prepares reserved payment in a deep copy of
+only the payer (including scheduled temporary grants), and overlays only the
+selected rotation. Every native discovery/validation engine still receives its
+own complete mutable clone. The first-action Taking Credit menu requests one
+native subset covering all eligible copies, preserving their hand order and
+avoiding validation of unrelated conflict sources.
+
+Highest-ability quote queries share the board read-only and copy the temporary
+participation-policy list. Before/after read scopes each cover both roles and end
+before policy edits. Commands and effects never execute on this read overlay.
+
+Shadow Strike previews share one redacted pre-effect measurement across targets:
+faction power/victory restrictions, ability/mark totals, live card IDs and current
+conflict margins. Each target still receives an independent complete native
+simulation, including payment, treatment, leader consequences and bounded public
+continuations. Replacement feature measurements and settled outcome/margin reads
+share derived indexes only within their synchronous read scopes; effects execute
+outside those scopes. Each preview call recomputes its baseline; indexes end with their enclosing
+synchronous read scope.
+
+Influential Lords publishes bounded native support plans with actual sponsorship,
+activation, rotation and conflict-margin consequences. The computer player prices
+threshold-crossing rewards and conservative disclosed Centauri income plans,
+including rotation hazards and duplicate groups. It delays speculative income
+development until influence rating 10.
+
+Exploit Opportunities and Successful Manipulation are retained Won Intrigue
+aftermaths; their attached bonuses end when their text is blanked or they leave
+play. Debt of Gratitude targets a participant in the supporting row, including an
+opposing participant. Approval of the Grey is Minbari-only and can promote an own
+supporting-row Grey Council character without participation, including a
+neutralized character. Its retained promotion responds to blanking, removal and
+control changes without undoing an independent demotion. See
+`docs/lords-aftermaths-ruling-review.md` for the dated source decisions.
+
+The computer player evaluates these aftermaths through isolated public native
+transitions, including ability changes, promotion discounts, actual promotion,
+payment, faction power and victory restrictions. Concealed or unsupported
+continuations provide no positive quote. Level the Playing Field retains its
+native effect scoring; absent safe useful plans are labelled supported declines.
+
+
+Pain, Drakh Entire, Gestalt and Concentrated Effort now expose bounded native
+context quotes. The computer player values changes to current margins, legal
+participation and attack threats, useful recruitment, power and actual payment;
+it does not assign a positive bonus merely for playing these cards. Deferred
+sponsorship, new entry generations and mandatory Chaos transfers finish before
+later planned actions. Gestalt allocation includes damage already assigned in
+its pending packet. Extra-conflict forecasts require distinct held cards and
+participants, account for known bans and visible opposition, and exclude guessed
+draws or readiness. See `docs/contextual-control-scoring.md` for bounds, uncertainty
+and regression coverage. Unsupported generic event and agenda comparisons carry
+explicit telemetry labels.

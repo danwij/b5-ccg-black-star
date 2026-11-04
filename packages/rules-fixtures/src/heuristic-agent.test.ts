@@ -14,7 +14,7 @@ function request(view: SeatObservation, ids: string[], kind = "action", min = 1,
 const choice = async (input: ReturnType<typeof request>) => (await agent().decide(input)).command.args.optionIds;
 
 describe("heuristic player", () => {
-  it("uses the submitted deck's income plan even when the current hand is identical", async () => {
+  it("defers income-development declarations below ten even with an income-rich submitted deck", async () => {
     const view = startAction().project(HUMAN), own = view.factions.find(f => f.seatId === HUMAN)!;
     view.hand = [{ ...view.hand[0], viewRef: "income", definitionId: "owner:39", primaryType: "conflict" }];
     view.cards.push({ ...view.cards[0], viewRef: "diplomat", controllerSeat: HUMAN, zone: "support", rotated: false, neutralized: false, abilities: { diplomacy: 30 } });
@@ -25,11 +25,13 @@ describe("heuristic player", () => {
       { definitionId: "owner:660", count: 3 },
     ] };
     const input = request(view, ["declare:income", "decline"], "declare");
-    expect(await choice(input)).toEqual(["declare:income"]);
+    expect(await choice(input)).toEqual(["decline"]);
     view.ownDeckList = { factionRace: own.race, cards: [{ definitionId: "owner:39", count: 1 }, { definitionId: "owner:660", count: 3 }] };
     expect(await choice(input)).toEqual(["decline"]);
     delete view.ownDeckList;
     expect(await choice(input)).toEqual(["decline"]);
+    own.influenceRating=10;own.availableInfluence=10;own.power=10;
+    expect(await choice(input)).toEqual(["declare:income"]);
   });
 
   it("prepares a favorable war for a military deck and follows through on the target", async () => {

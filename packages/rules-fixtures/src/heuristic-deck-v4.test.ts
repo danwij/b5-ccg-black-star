@@ -133,3 +133,16 @@ it("budgets Knowledge is Power and uses the normal declaration and target comman
  await step(s.engine,agent);await step(s.engine,agent);
  expect(s.seat.appliedInfluence).toBe(7);expect(s.engine.state.conflicts.some(c=>c.behaviorId==="conflict.knowledge-is-power"&&c.targetFactionSeat===NARN)).toBe(true);
 });
+
+
+it("keeps highest-ability overlays isolated between roles, conflicts and existing permissions",()=>{
+ const engine=startAction();factionOf(engine,HUMAN).influenceRating=20;
+ const fleet=injectCard(engine,HUMAN,def("First Battle Fleet"),"support"),event=injectCard(engine,HUMAN,def("Level the Playing Field"),"hand"),first=incoming(engine),second={...structuredClone(first),id:first.id+"-second"};engine.state.conflicts.push(second);
+ const initial=engine["highestParticipationPreviews"](HUMAN,event,fleet.id)!;expect(initial.some(q=>q.targets.some(t=>t.conflicts.some(c=>c.conflictId===first.id)))).toBe(true);expect(initial.some(q=>q.targets.some(t=>t.conflicts.some(c=>c.conflictId===second.id)))).toBe(true);
+ engine.state.participationPolicies=[{id:"existing-permission",kind:"highest",actorSeat:HUMAN,turn:engine.state.turn,sourceId:event.id,targetId:fleet.id,generation:fleet.entryGeneration,conflictId:first.id}];
+ const policies=engine.state.participationPolicies,before=JSON.stringify(engine.snapshot());
+ const quotes=engine["highestParticipationPreviews"](HUMAN,event,fleet.id)!;
+ expect(quotes.some(q=>q.targets.some(t=>t.conflicts.some(c=>c.conflictId===first.id)))).toBe(false);expect(quotes.some(q=>q.targets.some(t=>t.conflicts.some(c=>c.conflictId===second.id)))).toBe(true);
+ expect(engine.state.participationPolicies).toBe(policies);expect(JSON.stringify(engine.snapshot())).toBe(before);
+ fleet.rotated=true;expect(engine["highestParticipationPreviews"](HUMAN,event,fleet.id)).toEqual([]);fleet.rotated=false;fleet.faceDown=true;expect(engine["highestParticipationPreviews"](HUMAN,event,fleet.id)).toBeUndefined();
+});

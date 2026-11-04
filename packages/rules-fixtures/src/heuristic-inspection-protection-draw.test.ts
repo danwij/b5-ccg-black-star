@@ -85,6 +85,41 @@ describe("inspection and protection policy",()=>{
   injectCard(engine,NARN,def("Warrior Caste"),"support").faceDown=true;
   expect(action(engine).decision.options.find(o=>o.id===`sponsor:${subject.id}`)!.protectionChoices).toBeUndefined();
  });
+ it("shares protection reads without retaining them across readiness, control or generation changes",()=>{
+  const {engine,subject,host}=setup("Personal Protection");
+  const guardian=injectCard(engine,HUMAN,def("Neroon"),"innerCircle");
+  injectCard(engine,HUMAN,def("Michael Garibaldi"),"innerCircle");
+  const c=conflictFor(engine,host.id);c.commitments[0].role="support";c.commitments[0].entryGeneration=host.entryGeneration;host.rotated=true;
+  const compare=()=>{
+   const before=JSON.stringify(engine.snapshot());
+   const expected=engine["calculatePersonalProtectionPreviews"](HUMAN,subject);
+   expect(engine["personalProtectionPreviews"](HUMAN,subject)).toEqual(expected);
+   expect(engine["personalProtectionPreviews"](HUMAN,subject,guardian.id,true)).toEqual(engine["calculatePersonalProtectionPreviews"](HUMAN,subject,guardian.id,true));
+   expect(JSON.stringify(engine.snapshot())).toBe(before);
+   return expected!;
+  };
+  expect(compare().some(q=>q.hostRef===guardian.id)).toBe(true);
+  guardian.rotated=true;expect(compare().some(q=>q.hostRef===guardian.id)).toBe(false);
+  guardian.rotated=false;guardian.controllerSeat=NARN;expect(compare().some(q=>q.hostRef===guardian.id)).toBe(false);
+  guardian.controllerSeat=HUMAN;host.entryGeneration++;expect(compare()).toEqual([]);
+ });
+ it("keeps restricted attack queries identical to filtering the complete native targets",()=>{
+  const {engine,host}=setup("Personal Protection");
+  const c=conflictFor(engine,host.id);c.commitments[0].role="support";c.commitments[0].entryGeneration=host.entryGeneration;
+  const rival=engine.state.instances[factionOf(engine,NARN).ambassadorInstanceId!];
+  c.commitments.push({...c.commitments[0],instanceId:rival.id,seatId:NARN,sideSeat:NARN,entryGeneration:rival.entryGeneration});
+  const ids=new Set([host.id]);
+  const compare=()=>{
+   const before=JSON.stringify(engine.snapshot());
+   for(const attacker of Object.values(engine.state.instances))for(const paid of [false,true])
+    expect(engine["attackTargets"](attacker,c,attacker.controllerSeat,paid,ids)).toEqual(engine["attackTargets"](attacker,c,attacker.controllerSeat,paid).filter(t=>ids.has(t.id)));
+   expect(JSON.stringify(engine.snapshot())).toBe(before);
+  };
+  expect(engine["attackTargets"](rival,c).some(t=>t.id===host.id)).toBe(true);compare();
+  rival.rotated=true;compare();rival.rotated=false;rival.neutralized=true;compare();rival.neutralized=false;
+  host.entryGeneration++;compare();host.entryGeneration--;host.controllerSeat=NARN;compare();
+  c.status="resolved";compare();
+ });
 });
 
 describe("Diplomatic Advantage native rules and policy",()=>{

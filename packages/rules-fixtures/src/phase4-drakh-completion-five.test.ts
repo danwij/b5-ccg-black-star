@@ -65,3 +65,22 @@ describe("Drakh deck completion / R1 and dated R2 / published-original-v1",()=>{
  it("1702: chosen abilities remain private until the native reveal",()=>{const s=setup("owner:1702","hand");declaration(s);must(choose(s,HUMAN,["psi","military"]));const hidden=getConflict(s);hidden.faceDown=true;hidden.status="declared";s.subject.faceDown=true;const id=hidden.id;expect(s.engine.project(HUMAN).conflicts.find(c=>c.id===id)?.participationAbilities).toEqual(["psi","military"]);expect(s.engine.project(NARN).conflicts.find(c=>c.id===id)?.participationAbilities).toBeUndefined();expect(s.engine.project("spectator").conflicts.find(c=>c.id===id)?.participationAbilities).toBeUndefined();s.engine["revealConflicts"]();expect(s.engine.project(NARN).conflicts.find(c=>c.id===id)?.participationAbilities).toEqual(["psi","military"]);});
  it("406: ready-round sustain preserves Military without a ready gap, declining ends it",()=>{const s=setup(),target=peer(s,HUMAN,"Drakh",{military:4,leadership:0});must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));must(play(s.engine,HUMAN,target.id));s.engine.state.pending=null;s.engine["beginReady"]();expect(ability(s,target,"military")).toBe(6);snapshot(s);must(play(s.engine,HUMAN,`sustain:${s.subject.id}`));expect(s.subject.rotated).toBe(true);expect(ability(s,target,"military")).toBe(6);s.engine.state.pending=null;s.engine["beginReady"]();must(play(s.engine,HUMAN,"sustain:none"));expect(s.subject.rotated).toBe(false);expect(ability(s,target,"military")).toBe(4);});
 });
+
+
+it("immediate declaration subsets preserve native legality and isolate reserved temporary grants",()=>{
+ const s=setup("owner:1445","hand");conflictFor(s.engine,s.host.id);s.engine.state.phase="action";s.engine.state.actionChances={};s.engine.state.actionOrdinal[HUMAN]=0;
+ const extra=injectCard(s.engine,HUMAN,s.catalog.get("owner:1445")!,"hand"),ids=new Set([`declare:${s.subject.id}`,`declare:${extra.id}`]);
+ const before=JSON.stringify(s.engine.snapshot());
+ const full=s.engine["immediateDeclarationOptions"](HUMAN,0,undefined,true);
+ expect(full.some(o=>ids.has(o.id))).toBe(true);
+ expect(s.engine["immediateDeclarationOptions"](HUMAN,0,undefined,true,ids)).toEqual(full.filter(o=>ids.has(o.id)));
+ expect(s.engine["drakhBatchActions"](HUMAN).filter(o=>o.id.startsWith("drakh-first-conflict:")).map(o=>o.id)).toEqual([s.subject,extra].filter(c=>full.some(o=>o.id===`declare:${c.id}`)).map(c=>`drakh-first-conflict:${c.id}:${c.entryGeneration}`));
+ expect(JSON.stringify(s.engine.snapshot())).toBe(before);
+ s.seat.influenceRating=3;s.seat.appliedInfluence=3;s.seat.temporaryInfluence=5;s.seat.scheduledInfluence=[{id:"reserved-grant",turn:s.engine.state.turn,amount:5,remaining:5,allowanceSpent:0,activated:true}];
+ const paymentBefore=JSON.stringify(s.engine.snapshot());
+ for(const reserve of [0,3,7])for(const rotating of [undefined,s.host.id]){
+  const all=s.engine["immediateDeclarationOptions"](HUMAN,reserve,rotating,true);
+  expect(s.engine["immediateDeclarationOptions"](HUMAN,reserve,rotating,true,ids)).toEqual(all.filter(o=>ids.has(o.id)));
+ }
+ expect(JSON.stringify(s.engine.snapshot())).toBe(paymentBefore);expect(s.seat.scheduledInfluence[0].remaining).toBe(5);expect(s.seat.scheduledInfluence[0].allowanceSpent).toBe(0);
+});

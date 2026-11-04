@@ -839,6 +839,7 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
     }
     if(other.attachedTo===card.id && other.convertedCardType==="aftermath" && otherBehavior?.aftermath?.hostAbilityPenaltyPerMargin && !cardTextBlanked(state,other,catalog))total-=Math.floor((other.conversionMargin??0)/otherBehavior.aftermath.hostAbilityPenaltyPerMargin);
     if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += otherBehavior.aftermath.hostAbilityBonus.amount;
+    if(other.attachedTo===card.id && !blocksIncrease && !cardTextBlanked(state,other,catalog))total+=otherBehavior?.aftermath?.hostAbilityBonuses?.[ability]??0;
     if (other.attachedTo === card.id && otherBehavior?.aftermath?.chooseAbilityPerSupportingFaction &&
         other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {

@@ -2118,6 +2118,9 @@ export interface AftermathBehavior {
   requireTargetSupportingRow?: boolean;
   forbidTargetNeutralized?: boolean;
   targetAllControlledCharacters?: boolean;
+  requireActorRace?: string;
+  hostAbilityBonuses?: Partial<Record<AbilityName,number>>;
+  ongoingPromotion?: boolean;
   requireTitleWords?: string[];
   requireOwnMultipleNeutralizedInConflict?: boolean;
   requireShadowWarAndNoElderMarks?: boolean;
@@ -4046,11 +4049,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       needsWon: true,
       needsParticipant: false,
       needsSupported: false,
-      conflictTypes: [],
+      conflictTypes: ["intrigue"],
       immediate: false,
       useSelectedFilter: false,
       target: "own-ambassador",
-      ops: [{ op: "printedAbility", ability: "intrigue", amount: 2 }],
+      remainsInPlay: true,
+      uniquePerHost: true,
+      hostAbilityBonus: {ability:"intrigue",amount:2},
+      ops: [],
     },
   }),
   behavior({
@@ -4163,14 +4169,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       needsWon: true,
       needsParticipant: false,
       needsSupported: false,
-      conflictTypes: [],
+      conflictTypes: ["intrigue"],
       immediate: false,
       useSelectedFilter: false,
       target: "own-ambassador",
-      ops: [
-        { op: "printedAbility", ability: "intrigue", amount: 1 },
-        { op: "printedAbility", ability: "diplomacy", amount: 1 },
-      ],
+      remainsInPlay: true,
+      uniquePerHost: true,
+      hostAbilityBonuses: {intrigue:1,diplomacy:1},
+      ops: [],
     },
   }),
   behavior({
@@ -6069,13 +6075,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     aftermath: {
       needsWon: true,
       needsParticipant: true,
-      needsSupported: true,
+      needsSupported: false,
       conflictTypes: [],
       immediate: false,
       useSelectedFilter: false,
       target: "any-participant",
       requireTargetOwnController: true,
-      requireTargetSupporting: true,
+      requireTargetSupportingRow: true,
+      allowParticipantLeaders: true,
+      validateTargetEntries: true,
+      uniquePerHost: true,
       remainsInPlay: true,
       hostPromoteDiscount: 4,
       ops: [],
@@ -6208,9 +6217,15 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       conflictTypes: [],
       immediate: false,
       useSelectedFilter: false,
-      target: "any-participant",
+      target: "character",
+      targetAllControlledCharacters: true,
+      requireActorRace: "Minbari",
+      remainsInPlay: true,
+      uniquePerHost: true,
+      ongoingPromotion: true,
+      validateTargetEntries: true,
       requireTargetOwnController: true,
-      requireTargetSupporting: true,
+      requireTargetSupportingRow: true,
       requireBoldTrait: "Grey Council",
       ops: [{ op: "promoteTargetToInnerCircle" }],
     },

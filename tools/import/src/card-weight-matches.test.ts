@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cardActionSource, collectCardMatch, summarizeCardMatches, unplayedCardInvestigations, type CardMatchResult } from "./card-weight-matches";
+import { cardActionSource, unmodeledScore, collectCardMatch, summarizeCardMatches, unplayedCardInvestigations, type CardMatchResult } from "./card-weight-matches";
 
 describe("card evidence collection", () => {
+  it("counts explicit and legacy unsupported scoring without mistaking modeled declines",()=>{
+    expect(unmodeledScore({reason:"Preserve agendas with unmodeled effects or victory conditions"})).toBe(true);
+    expect(unmodeledScore({reason:"Generic event decline",coverage:"unmodeled"})).toBe(true);
+    expect(unmodeledScore({reason:"Unmodeled legacy text",coverage:"modeled"})).toBe(false);
+    expect(unmodeledScore({reason:"No useful legal native plan"})).toBe(false);
+  });
   it("attributes replacements to the incoming hand card, never a selected victim", () => {
     const old = { viewRef: "old", definitionId: "old-definition", zone: "innerCircle" } as PublicCard;
     const incoming = { viewRef: "new", definitionId: "new-definition", zone: "hand" } as PublicCard;

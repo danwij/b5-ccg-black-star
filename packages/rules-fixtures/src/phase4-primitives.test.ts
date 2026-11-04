@@ -4156,6 +4156,8 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const face = owner("Approval of the Grey");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    // R2:p9:e8 (2000-06-13): race-specific aftermaths require that faction.
+    engine.state.factions.find(f=>f.seatId===HUMAN)!.race="Minbari";
     const grey = injectCard(engine, HUMAN, owner("Durlan"), "support");
     grey.faceDown = false;
     const conflict: ConflictState = {
@@ -4224,7 +4226,9 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     };
     must(play(engine, HUMAN, `aftermath:${aftermath.id}`));
     expect(grey.zone).toBe("innerCircle");
-    expect(aftermath.zone).toBe("discard");
+    // R1 Resolution p.13 / R2:p9:e13: retained promotion source.
+    expect(aftermath.zone).toBe("support");
+    expect(aftermath.attachedTo).toBe(grey.id);
   });
 
   it("Ill Fated Reverses applies target Doom Marks as support and drains 2 influence", () => {

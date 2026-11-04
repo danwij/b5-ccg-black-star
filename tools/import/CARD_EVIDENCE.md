@@ -2104,3 +2104,818 @@ Retain `match-results/`, `targeted-results/`, `comparison.json`, `run-info.json`
 configuration, seeds, source manifests and validation logs. All final profiles
 are complete; none are missing or partial. Rollback is limited to this follow-up
 scoring/API/regression change, preserving the preceding a50ae10 implementation.
+
+
+## Group/enhancement and Recalled to Service scoring — 2026-11-04
+
+Agent **0.38.0**, based on **75fc9d3**, adds native public scoring for Commercial
+Telepaths, Secret Police, Security Detail, Espers, Covert Allies, Power Posturing
+and Recalled to Service. Half-Psi groups use native eligible receivers, ceiling,
+exclusivity, sustained benefits, sponsorship payments and lost sponsor readiness.
+Snapshot enhancements use native attachment entry calculations, including the
+opposite-enhancement exclusion. Espers prices its Drakh aura and non-Drakh Ready
+collateral. Security Detail prices both sides' participant Weapons, Irrevocable,
+current margins and return-damage exposure; a sponsor cannot remain a prospective
+attacker after rotating. Recovery prices current ordinary recruitment eligibility,
+actual sponsorship discounts, both costs and adequate held alternatives.
+
+The scoring is deliberately bounded: concealed boards get no positive speculative
+support estimate; Weapon exposure does not forecast reactions or full combat;
+replacement-only recruits and hypothetical future private searches are declined.
+These patterns cover the six identified support cards, not every possible group
+or enhancement. Native Ready-damage and participant-Weapon enumeration were
+extracted unchanged into shared helpers. Authoritative card rules were not changed.
+
+The isolated scoring snapshot passed **32,746 tests / 492 files**, typechecking
+and **4 deck-library tests**. Its 26 new regressions cover positive native actions,
+friendly collateral, zero-Psi and duplicate receivers, snapshots/restart, hidden
+state independence, personality/Unique/mark restrictions, held alternatives,
+combined affordability and actual recovery/recruitment payments. The final gate
+is `validation-final.log` and `validation-source/.test-results/2026-11-04T06-15-28-012Z-full-60024/summary.json`.
+An initial fixture type error and the interrupted pre-payment-refinement validation
+are retained separately and are superseded by that passing final gate.
+
+Evidence: `.b5-experiments/group-recovery-2026-11-03/`. `release-source/` is the
+immutable profiled source; `policy-source/` is a superseded pre-payment-refinement
+snapshot and was not used for final profiling. The validation copy starts from the
+previous isolated checkout and overlays only these runtime changes and tests,
+excluding unrelated replay/UI development in the shared checkout. `source-proof.json`
+checks the five changed source/test files and the three frozen runtime package
+aliases. Runtime manifests, scripts, configurations and hashes are retained.
+
+Workload: Node **v26.11.1**, Intel Core i7-12700KF, 10 ms CPU sampling, fresh match
+workers with 1,536 MiB heap limits, 2,500-command/180-second safety limits. Six
+interleaved baseline/new pairs retain seeds **5101/5113**, three four-player
+lineups and the previous rotations. Six additional games use **190001/190019**.
+Timing runs were sequential and began after validation completed.
+
+- Baseline six: **4,533 commands**, **92.176 s** elapsed / **111.841 s** CPU.
+- New matched six: **4,643 commands**, **99.791 s** elapsed / **121.421 s** CPU:
+  **8.26%** more elapsed time, **8.57%** more CPU and **2.43%** more commands.
+  Three traces changed, including two winners; three unchanged traces total
+  **41.095 → 41.087 s** (approximately flat). Changed boards and choices mean the
+  aggregate difference is not a clean measurement of scoring overhead or strength.
+- Matched median sampled peak heap **115.05 → 111.58 MiB**, RSS
+  **262.38 → 252.98 MiB**. Maxima increased: heap **126.69 → 149.48 MiB**,
+  RSS **277.32 → 299.15 MiB**. The maximum sampled memory increase remains visible
+  despite lower medians. These are fresh-process sampled high-water values, not
+  retained-heap/leak measurements. Maximum command **144.33 → 136.47 ms**.
+- Fresh six: **5,417 commands**, **127.589 s** elapsed / **150.906 s** CPU;
+  median/max heap **107.92/129.71 MiB**, RSS **266.86/281.31 MiB**.
+- All **18 games finished**, **14,593 commands**, **zero rejections**, with
+  eighteen complete CPU profiles. New-policy hand telemetry records zero
+  unmodeled offers for these seven cards. Commercial Telepaths was sponsored and
+  activated five times, Secret Police sponsored twice/activated once, Espers
+  sponsored four times. The other four cards were offered but not selected in
+  these games; their useful paths are covered by native scenario evidence.
+- The frozen runtime also passed **104 targeted scenarios / 936 commands** across
+  seeds **190101/190119/190127/190133**, zero rejections and four complete profiles.
+  The harness preserves the two regression suites' assertions, substitutes seeded
+  native setup and uses fixed injected public boards and restricted initial
+  action-versus-pass menus. This is behavior evidence, not ordinary self-play.
+  Fixture helpers, transformation script and hashes are retained. Shared-process
+  fixture maxima are **132.33 MiB heap / 327.66 MiB RSS**; their workload differs
+  from fresh match workers. Phase intervals can overlap and are not additive.
+
+The system monitor retained 51 samples, median load 8% (range 0–28%) and at least
+31.58 GiB free physical memory. Per-game phase distributions, slow-command contexts,
+raw profiles and card telemetry remain in the result files. All **22 final CPU
+profiles are complete**; none are missing or partial. Preserve `match-results/`,
+`targeted-results/`, `comparison.json`, `behavior-summary.json`, source manifests,
+`run-info.json`, source proofs, system samples, scripts and validation logs.
+Rollback is confined to this scoring/API/regression change; no broader performance
+or strategic-strength claim is made from this sample.
+
+
+## Carpe Diem and Shadow Strike scoring — 2026-11-04
+
+Agent **0.39.0** follows the immutable 0.38.0 group/recovery snapshot. Carpe Diem
+quotes supported future event actions after native recovery payment and reuses
+ordinary event ranking on a chooser-authorized hypothetical hand. The plan prices
+both payments, another action, followup uncertainty and an adequate held duplicate.
+Native fixed targetless event quotes now supply influence prices to ordinary
+scoring as well. Sixteen distinct public discard definitions are considered at
+both windows; explicitly selected duplicates of an allowed definition still get
+a quote. Human targets are unrestricted. Recovery loops and unreviewed searches
+are excluded before querying future legality, including duplicate checks.
+
+The reviewed future header/operation set supports simple income/power/draw events,
+ordinary development/recovery, reversals, Recalled to Service and Shadow Strike
+where their headers qualify. Unknown future events, later opponent responses and
+private search plans remain conservative; this is not universal event planning.
+Shadow Strike uses native target eligibility and payment, current Military and
+Shadow influence, native direct neutralization and bounded reconciliation. Quotes
+include secondary leader neutralization, faction power and current conflict
+margins. No-effect/already-neutralized/unaffordable targets are filtered before
+public-world cloning. No card rules, human target counts or real-state budget
+limits were changed. Native previews run on read-only overlays or independently
+reconstructed redacted public worlds, with no live mutation.
+
+The final isolated source passed **32,770 tests / 493 files**, typechecking and
+**4 deck-library tests**. The 24 new regressions cover native recovery plus payoff,
+a real Carpe Diem→Shadow Strike sequence and its combined affordability, temporary
+payments, held alternatives, duplicate targets, sixteen-definition planning limits,
+unsupported search exclusion, current Military, inclusive Shadow influence,
+secondary leaders, friendly targets, Growth in Chaos' discount, privacy and restart.
+Retain `validation-final.log` and
+`validation-source/.test-results/2026-11-04T06-45-00-878Z-full-24588/summary.json`.
+The initial missing-local typecheck failure is preserved in `validation.log` and
+superseded by the passing final gate.
+
+Evidence: `.b5-experiments/event-recovery-strike-2026-11-04/`. The baseline is
+`.b5-experiments/group-recovery-2026-11-03/release-source/` (0.38.0); the final new
+runtime is `release-source/` (0.39.0). `policy-source/` is a superseded snapshot
+before the last privacy guard/helper-local fix and has no final evaluation runs.
+Both builds are based on checkout HEAD **75fc9d3**, with preceding uncommitted
+scoring changes distinguished by frozen source manifests. Validation copied the
+previous isolated scoring checkout and overlaid only the current runtime/test
+files, excluding unrelated replay/UI work in the shared checkout. Source proofs
+compare the four current files with validation and the three frozen runtime
+package aliases. Original pre-change source files are retained in `before-source/`.
+
+Configuration: Node **v26.11.1**, Intel Core i7-12700KF, 10 ms CPU sampling,
+1,536 MiB match heap limits, 2,500-command/180-second safety limits. Six interleaved
+baseline/new pairs use seeds **5101/5113** and the previous three four-player
+lineups/rotations. Six additional games use **200001/200019**. Fresh match workers
+ran sequentially after validation and targeted profiling, without test overlap.
+
+- Baseline six: **4,643 commands**, **99.472 s** elapsed / **120.611 s** CPU.
+- New matched six: **4,618 commands**, **99.936 s** elapsed / **122.170 s** CPU:
+  **+0.47%** elapsed, **+1.29%** CPU, **−0.54%** commands. Four unchanged traces
+  total **+0.89%** elapsed; two changed their command sequences. All six retained
+  the same winners. This is descriptive regression evidence, not a strength claim.
+- Matched median sampled peak heap **113.94 → 114.52 MiB**, RSS
+  **257.25 → 258.43 MiB**. Maxima rose: heap **141.98 → 151.24 MiB**, RSS
+  **290.05 → 316.10 MiB**. These are sampled process high-water values, not
+  retained-heap/leak measurements. The maxima remain visible despite flat medians.
+- Maximum matched command **139.47 → 183.28 ms**. The new maximum is case 1,
+  turn 25, command 897, a sponsor-pick continuation. Its approximate 10 ms CPU
+  sample window is dominated by existing `personalProtectionPreviews` →
+  `calculateAttackTargets`/`attackTargets` through enhancement host preparation,
+  with a small garbage-collection sample. New recovery/Shadow Strike functions
+  do not appear in that window's sampled stacks. This identifies a remaining
+  investigation target, not a proof from a single tail event that no new cost exists.
+- Fresh six: **5,207 commands**, **113.695 s** elapsed / **138.078 s** CPU;
+  median/max heap **127.55/139.75 MiB**, RSS **270.29/277.98 MiB**. Different
+  seeds/workloads prevent direct comparison with preceding fresh-game batches.
+- All **18 games finished**, **14,468 commands**, **zero rejections**, eighteen
+  complete profiles. Across the twelve new-policy games, Shadow Strike had 41
+  hand offers and was played twice. Carpe Diem had 110 hand offers and was not
+  selected. Both had zero unmodeled hand offers. Carpe Diem's positive path is
+  verified by native scenarios; ordinary non-selection does not establish either
+  optimal play or a remaining bug, and unsupported future events remain excluded.
+- The frozen runtime passed **96 targeted scenarios / 804 commands** across
+  seeds **200101/200119/200127/200133**, zero rejections and four complete profiles.
+  The harness preserves the regression assertions while using seeded native
+  setup, injected public boards and restricted initial action-versus-pass menus.
+  It is synthetic behavior evidence, not ordinary self-play or strength evidence.
+  Shared-process fixture maxima: **127.31 MiB heap / 320.16 MiB RSS**. Nested
+  ranking and preparation intervals overlap, so their phase totals are not additive.
+
+The system monitor retained 50 samples, median load 8% (range 0–25%) with at least
+31.49 GiB free physical memory. Preserve match/fixture results, all **22 complete
+CPU profiles**, source manifests and proofs, script/configuration hashes, seeds,
+phase distributions, slow-command contexts, card telemetry and system samples.
+No final profiles are missing or partial. `comparison.json`, `behavior-summary.json`
+and `run-info.json` retain the comparison and scope. Rollback is limited to this
+0.39.0 scoring/shared-quote/API/test change, preserving the preceding 0.38.0 work.
+
+
+## Intrigues Mature, The Eye, Obey and influence timing — 2026-11-04
+
+Agent **0.40.0** adds native public opportunity quotes for **Intrigues Mature** and
+**Obey** and native attachment development quotes for **The Eye**. Intrigues
+Mature prices every seat's gained support/opposition options. Obey prices the
+chosen teep and selected targeted conflict, including rotation fees, remaining
+normal injury, neutralization and newly blocked standard victory. Existing
+commitments remain intact. Native damage can clear on neutralization; the quote
+therefore records remaining damage and neutralization separately. The Eye quotes
+native host/sponsor legality, actual payable sponsorship, lost sponsor readiness,
+Destiny, rating and power; its influence belongs to the host's controller and
+neutralization does not automatically blank the host's benefit.
+
+Tactical previews use independent redacted public worlds and the native effect
+handlers/reconciliation boundary. Sixteen target/payment plans are considered per
+preview and shared across each staged menu; human target/payer counts remain
+unrestricted. The Eye uses an attachment overlay and independent faction copies.
+Concealed boards, multiside/undeveloped conflicts and unsupported continuations
+receive no positive speculative estimate. Capacity sums describe current legal
+opportunities, not jointly executable or guaranteed future actions. Rewards and
+finish preferences remain heuristics, not authoritative victory forecasts.
+
+The user's rating-ten preference is controller policy. Ordinary income-development
+entries, passive income cards, direct income events, direct-to-play search ranking,
+Kiro's Eye retrieval and recovery of deferred income recruits wait for **current
+influence rating 10**. Discounted prices, available ordinary influence and temporary
+allowances do not replace that rating requirement. Ordinary build remains available
+below ten. Ordinary income-development declarations no longer bypass conservation
+merely because the submitted deck is income-heavy. Existing immediate-win and
+agenda-mark conflict plans, explicitly below-ten engines such as Mother, already
+committed mandatory choices and on-board income retain specialized handling.
+Human rules and card definitions were not changed.
+
+The final isolated source passed **32,810 tests / 494 files**, typechecking and
+**4 deck-library tests**. Forty new cases cover native support/permission use,
+rival benefits, redundant permission, controlled-host income, neutralized hosts,
+racial/Unique/cost restrictions, host/sponsor readiness, Obey's unchanged existing
+commitments, native current-Psi requirements, paid/conflict choices, rotation fees,
+Cloud of Doom, plan limits, private-state independence, restart and rating 9/10
+boundaries. The existing income-rich declaration test now verifies the new preference
+and eligibility at ten; tactical exceptions retain their existing regressions.
+The final gate is `validation-complete.log` and
+`validation-source/.test-results/2026-11-04T07-50-00-755Z-full-48536/summary.json`.
+
+Retain `.b5-experiments/intrigue-eye-obey-2026-11-04/`. The immutable profiled final
+runtime is **`final-source/`** and the 0.39.0 baseline is
+`.b5-experiments/event-recovery-strike-2026-11-04/release-source/`. Five current
+source/test files match the isolated validation checkout, and three runtime files
+match both frozen package locations. The underlying isolated checkout is based on
+**75fc9d3** plus the preceding scoring work. Unrelated replay/UI changes in the
+shared workspace were excluded. `before-source/` retains the original current-task
+files. `policy-source/` and its passing 32,800-test gate predate Doom/timing work;
+`release-source/` retains a failed fleet-income classification typecheck;
+`verified-source/` and its interrupted gate predate the final recovery preference.
+Those attempts are superseded and were not used for final match profiling.
+
+Workload: Node **v26.11.1**, Intel Core i7-12700KF, 10 ms CPU sampling, fresh match
+workers, 1,536 MiB heap limits and 2,500-command/180-second safety limits. Six
+interleaved old/new pairs retain seeds **5101/5113** and the three four-player
+lineups/rotations. Six additional games use **210001/210019**. All profiled work
+ran sequentially after validation; no tests overlapped match timing.
+
+- Baseline six: **4,618 commands**, **99.083 s** elapsed / **120.938 s** CPU.
+- New matched six: **4,658 commands**, **106.343 s** elapsed / **128.313 s** CPU:
+  **+7.33%** elapsed, **+6.10%** CPU, **+0.87%** commands. Two traces changed;
+  four unchanged traces total **+4.13%** elapsed. All six retained the same winners.
+  The new forecasts add measurable work, so the entire increase cannot be dismissed
+  as longer play. This is descriptive cost evidence, not a strength result.
+- Matched median sampled peak heap **120.38 → 119.91 MiB**, RSS
+  **263.51 → 269.31 MiB**. Maxima decreased: heap **151.27 → 148.57 MiB**, RSS
+  **327.57 → 314.95 MiB**. Memory is sampled process high-water usage, not a
+  retained-heap/leak test. Maximum command **185.60 → 190.12 ms**.
+- The 190.12 ms maximum is case 1, turn 25, command 897, a sponsor-pick continuation.
+  Its approximate CPU window is mainly existing `personalProtectionPreviews` →
+  `attackTargets`/`calculateAttackTargets`, consistent with the preceding run's tail.
+  `spike-analysis.json` retains the context and overlapping inclusive samples.
+- `preview-sample-costs.json` records inclusive samples under the new helpers.
+  Participation-capacity previews account for approximately **1,590 ms** in matched
+  case 5 and **906 ms** in case 6, both unchanged traces. The Eye preview accounts
+  for roughly **2,228 ms** in fresh case 210019/lineup 3. These approximate inclusive
+  samples identify useful future optimization targets; they are not independent
+  controlled overhead measurements or additive phase totals.
+- Fresh six: **4,623 commands**, **96.591 s** elapsed / **118.781 s** CPU;
+  median/max heap **121.80/163.16 MiB**, RSS **263.83/312.52 MiB**. Different
+  seeds and trajectories prevent direct comparison with preceding fresh batches.
+- All **18 games finished**, **13,899 commands**, **zero rejections**, eighteen
+  complete profiles. Across twelve new-policy games, Intrigues Mature had 68
+  hand offers and two plays; The Eye 38 offers and one sponsorship; Obey 85 offers
+  and one play. All three have zero unmodeled hand offers in this sample. Each
+  improved route was selected in ordinary play; this does not establish optimal
+  choices or exhaustive support for unmodeled future plans.
+- The frozen runtime also passed **160 targeted scenarios / 1,364 commands** across
+  seeds **210101/210119/210127/210133**, zero rejections and four complete profiles.
+  The harness preserves the new suite's assertions with seeded native setup,
+  injected public boards, restricted initial action-versus-pass menus and explicitly
+  forced negative actions where needed to compare real effects. It is synthetic
+  behavior evidence, not ordinary self-play strength evidence. Shared-process
+  fixture maxima are **139.24 MiB heap / 334.30 MiB RSS**. Their workload differs
+  from the fresh match workers.
+
+The system monitor retained 48 samples, median load 7% (range 1–32%) and at least
+30.85 GiB free physical memory. Retain result JSON, all **22 complete CPU profiles**,
+phase distributions, slow-command contexts, seeds/configuration, source/fixture
+hashes, source manifests, proofs, scripts and system samples. No final profiles
+are missing or partial. `comparison.json`, `behavior-summary.json`,
+`preview-sample-costs.json`, `run-info.json` and the final verification record retain
+the scope and measurements. Rollback is confined to this 0.40.0 scoring/quote/API/test
+change, preserving the preceding 0.39.0 implementation.
+
+
+## 2026-11-04: quote read scopes and restricted native attack scans
+
+Agent policy remains **0.40.0**, including the user's rating-ten income-entry
+preference. This pass changes evaluation cost, not card rules or scoring:
+
+- Personal Protection shares derived stat indexes across its synchronous threat,
+  host and price query. Its attack queries enumerate only the actor's public,
+  non-neutralized characters, preserving every native target legality check.
+- The shared native attack query rejects invalid zones, readiness/neutralization
+  and inactive conflicts before rotation permission checks. Paid-rotation queries
+  preserve their readiness exception. Unrestricted human/native callers retain
+  the complete target list without an extra filtering allocation.
+- Each before/after participation-capacity pass shares indexes across seats.
+  Payment, rotation, effects and reconciliation remain outside these read scopes.
+- The Eye shares authoritative-board reads and, separately, settled speculative
+  power reads. Its isolated rating reconciliation finishes before the speculative
+  read scope begins. No cache survives the quote/outer synchronous read scope.
+
+Two added regressions compare scoped/unscoped protection quotes and restricted
+native attack queries against the complete native targets, with readiness,
+control, stale generations, inactive conflicts and paid rotation. Queries leave
+snapshots unchanged. Final isolated validation passed **32,812 tests / 494 files**,
+typecheck and **four deck-library tests**. The previous isolated scoring checkout
+was overlaid only with the engine and protection regression file; simultaneous
+replay/UI work is excluded. Physical dependency entry points forward to canonical
+workspace packages because junction creation was unavailable. An initial setup
+attempt with independent duplicate package copies failed typecheck and is retained
+in the exploratory experiment's `validation.log`; its corrected full gate passed
+32,811 tests before the second regression/attack-scan revision was added.
+
+Evidence is retained in:
+
+- `.b5-experiments/preview-read-scopes-2026-11-04/`: exploratory cache-only runtime,
+  corrected validation gate and eighteen profiled matches. Six paired elapsed
+  totals improved **1.39%**, CPU **1.00%**; all matched decision traces, winners,
+  turns and card telemetry are identical. Preparation of the next isolated source
+  checkout overlapped this exploratory batch, so treat its small timing change
+  cautiously. Initial CIM monitoring was unavailable; the replacement OS-counter
+  monitor begins after the first baseline game. Worker memory/profiles cover all
+  games. The final controlled comparison below is the primary timing evidence.
+- `.b5-experiments/attack-targets-2026-11-04/`: final immutable runtime, full gate,
+  eighteen profiled matches, scripts, hashes and verification. Baseline is the
+  preceding `.b5-experiments/intrigue-eye-obey-2026-11-04/final-source/` (0.40.0),
+  not the older 0.39.0 policy. Frozen baseline and candidate differ only in the
+  canonical engine file and its materialized runtime alias. Each manifest has
+  218 files; source hashes match the workspace, validation and frozen runtime.
+
+The final comparison used the same six four-player cases/seeds **5101/5113**,
+three curated lineups/seat rotations, alternating baseline/candidate order. Six
+fresh candidate games use seeds **210001/210019** and the same three lineups.
+Each game has a fresh worker, a 1,536 MiB heap limit, 2,500-command/180-second
+safety caps and **10 ms CPU sampling**. No explicit warm-up was excluded. The
+existing harness's profiled match scope is unchanged; this is headless simulation
+evidence, not browser/network latency. Final timing runs followed full validation,
+with no test, other evaluation batch or source-copy overlap. Node **v26.11.1**,
+Windows 11, Intel Core i7-12700KF.
+
+Final matched results, six games per runtime:
+
+- **4,658 commands each**, zero rejections. Every paired decision trace, winner,
+  turn count and card-usage telemetry is identical. The six fresh final traces and
+  outcomes also match the exploratory candidate's corresponding fresh runs.
+- Elapsed **107.090 -> 105.706 s** (**1.29% lower**); CPU **130.626 -> 128.451 s**
+  (**1.67% lower**). Median paired elapsed change is **-1.07%**. Individual elapsed
+  changes range from **-3.38% to +1.43%**. This is a modest batch result, not strong
+  evidence of a universal whole-match speedup.
+- The originally tracked sponsorship command (case 1, seed 5101, turn 25, ordinal
+  897, seat 1, `sponsor-pick inst-55`) fell **188.69 -> 90.34 ms**, an observed
+  **52.1% reduction** on the identical command/trace. Matched maximum command time
+  fell **188.69 -> 147.48 ms**. Individual maxima remain sensitive to scheduling
+  and GC; this does not guarantee elimination of all future spikes.
+- Per-game apply p95 values (baseline -> candidate, ms) are **49.00 -> 48.66**,
+  **39.86 -> 39.49**, **36.90 -> 36.70**, **70.67 -> 68.43**, **55.85 -> 46.97**
+  and **47.95 -> 43.52**. These are separate game distributions, not pooled or
+  averaged percentiles. `command-tails.json` retains each distribution/context.
+- Median sampled peak heap **114.51 -> 109.44 MiB**; maximum **168.98 -> 163.17
+  MiB**. Median sampled peak RSS **268.83 -> 275.20 MiB**; maximum **345.36 ->
+  335.04 MiB**. Memory is mixed and broadly similar: lower sampled heap/maximum
+  RSS, slightly higher median RSS. No retained-memory/leak claim follows from
+  fresh workers and sampled peaks.
+- Inclusive CPU samples under Personal Protection dropped approximately
+  **652.8 -> 359.9 ms**, The Eye **657.0 -> 156.9 ms** and participation-tactic
+  previews **3,639.9 -> 3,553.3 ms**. These are approximate stack-inclusive sampled
+  times, not independent timers; do not sum overlapping categories or interpret
+  the small participation difference as a proven improvement.
+
+The six fresh final games finished **4,623 commands**, zero rejections, **94.269 s**
+elapsed / **116.250 s** CPU, sampled maximum **144.23 MiB heap / 305.56 MiB RSS**.
+Their maximum command was **172.22 ms**: seed 210001/lineup 1, turn 30, ordinal
+995, `activate-target inst-79`. Approximate aligned samples attribute most of this
+burst to rebuilding the next action menu, including declaration/Drakh options,
+Highest Participation/event-development previews and cloning. This is the next
+remaining latency target; no additional optimization is claimed here.
+
+Across both retained experiments: **36 finished matches / 27,878 commands / zero
+rejections / 36 complete match CPU profiles**, none missing or partial. Existing
+validation diagnostic profiles are excluded from that match-profile count. Final
+OS-counter monitoring retained 64 samples: median CPU **10.49%**, range
+**7.23-19.45%**, minimum free memory **30.43 GiB**. CIM background-process details
+are unavailable; OS CPU deltas/free-memory samples and per-worker measurements
+are retained instead.
+
+`comparison.json`, `helper-sample-costs.json`, `command-tails.json`,
+`tracked-spike.json`, `spike-analysis.json`, `source-proof.json`, frozen manifests,
+`run-info.json` and `final-verification.json` retain the measurements and source
+provenance. Rollback only the new quote scopes, optional target-subset parameter,
+cheap attack guard ordering and two regression cases, preserving all preceding
+0.40.0 scoring and unrelated replay/UI work.
+
+
+## 2026-11-04: declaration discovery and highest-ability preview allocations
+
+A follow-up to the remaining action-menu hotspot, with agent policy **0.40.0**
+unchanged. Evidence: `.b5-experiments/action-menu-2026-11-04/`. Baseline is the
+preceding `.b5-experiments/attack-targets-2026-11-04/final-source/`, including its
+attack-scan optimizations. Canonical/frozen/validation source hashes agree; the
+218-file frozen runtime manifests differ only in the engine and its materialized
+runtime alias. The recorder-free harness, card/rules/deck content and controller
+are identical. No simultaneous replay/UI changes were included.
+
+Three bounded allocation/query changes:
+
+- Immediate-declaration preparation copies only the payer, including nested
+  scheduled temporary grants, and overlays the selected rotation. Native source
+  discovery and every candidate validator still execute on independent complete
+  deep clones; no command executes on the shared preparation overlay.
+- The Taking Credit first-action menu asks for one native subset covering every
+  eligible copy in hand. Unrelated sources are discovered but do not receive
+  unnecessary per-candidate validation. Returned sources still pass the native
+  validator, and ordinary immediate-declaration menus remain unrestricted.
+- Highest-ability previews copy only their temporary policy list and read the
+  unchanged board. Before/after scopes each share derived indexes across both
+  roles and end before policy edits. They never execute commands/effects. No
+  persistent match cache is added.
+
+Two added regressions cover native subset equivalence, duplicate eligible copies,
+reserved ordinary/temporary influence, nested grant payment isolation, selected
+rotation, existing highest permissions across conflicts, readiness and concealed
+sources. Focused gate: **155 tests / four files passed**. Final isolated full gate:
+**32,814 tests / 494 files passed**, typecheck and **four deck-library checks**.
+The prior isolated validation checkout is overlaid only with the engine and two
+regression files; dependency entry points forward to its canonical packages.
+
+Primary experiment: six interleaved baseline/candidate pairs using the unchanged
+**5101/5113** cases and seat/deck rotations, followed by an additional baseline/
+candidate pair for **210001**, first lineup/rotation zero, which produced the
+previous 172 ms activation spike. Fresh workers, **1,536 MiB** heap cap,
+**2,500-command / 180-second** safety caps, **10 ms CPU profiling**, no excluded
+warm-up. Full validation finishes before sequential evaluation; no test or other
+evaluation batch overlaps. Node **v26.11.1**, Windows 11, Intel Core i7-12700KF.
+This is headless match/command evidence, not browser/network latency.
+
+Primary six-pair results:
+
+- **4,658 commands each**, zero rejections; all decision traces, winners, turn
+  counts and card telemetry are identical.
+- Elapsed **105.120 -> 106.180 s** (**+1.01%**), CPU **127.189 -> 129.030 s**
+  (**+1.45%**). Median paired elapsed change **-0.87%**, range **-2.13% to +8.23%**.
+  Four pairs were slightly faster, two slower. **No whole-match speedup is
+  established by this batch.**
+- Median sampled peak heap **132.40 -> 114.88 MiB** (about **13.2% lower**), maximum
+  **168.15 -> 143.02 MiB**. Median sampled peak RSS **270.92 -> 272.18 MiB**,
+  maximum **359.36 -> 336.80 MiB**. Heap is lower in this sample; median RSS is
+  essentially flat. Fresh-worker sampled peaks do not establish retained-memory
+  or leak behavior.
+- Per-game apply p95 values (baseline -> candidate, ms): **49.39 -> 48.38**,
+  **38.77 -> 37.62**, **36.72 -> 34.93**, **68.24 -> 66.73**, **47.08 -> 52.46**,
+  **43.60 -> 46.61**. They are separate distributions, not pooled percentiles.
+  Matched maximum commands **145.20 -> 155.43 ms**; there is no uniform tail win.
+- Approximate inclusive CPU samples: highest-ability previews **3,007.7 ->
+  1,965.2 ms**, immediate declarations **353.7 -> 302.1 ms**, Drakh menus
+  **1,770.7 -> 1,381.6 ms**, cloning **8,817.8 -> 8,391.6 ms**. These overlap and
+  are coarse sampled attribution, not independent timings or proof of an
+  aggregate throughput improvement.
+
+Tracked 210001 pair, **1,112 commands each**, identical trace/outcomes/telemetry:
+
+- The same turn-30 activation command, ordinal **995**, `activate-target inst-79`,
+  fell **165.38 -> 118.67 ms** (about **28.2% lower**). This directly checks the
+  earlier spike's seed/command rather than comparing unrelated maximum commands.
+- Elapsed **22.955 -> 22.731 s**, CPU **28.343 -> 27.906 s**. Sampled heap maxima
+  **128.92 -> 118.55 MiB**, RSS **304.64 -> 275.76 MiB**.
+- Another command is now the candidate's largest sampled spike: **174.81 ms**,
+  turn 31, ordinal **1036**, conflict declaration `decline` transitioning through
+  reveal into the next action menu. Approximate aligned samples include
+  **Shadow Strike previews (~114 ms inclusive)** and `replacementFeatures` /
+  current-ability calculations. These are overlapping stack samples. This is
+  the remaining specific hotspot; the tracked command improvement does not
+  eliminate all spikes.
+
+The slower primary cases 5/6 were rerun as four additional profiled games in the
+opposite order, retained separately in `repeat-results/`. Case 5 elapsed:
+**16.211 -> 16.381 s (+1.05%)**; case 6 **14.387 -> 14.218 s (-1.17%)**. Both pairs
+retain identical traces/outcomes/telemetry and zero rejections. The original
+**+4.98% / +8.23%** slowdowns did not repeat at that size. Keep both measurements;
+do not replace the original results with favorable follow-up runs or claim that
+all variation is explained.
+
+Across primary and follow-up runs: **18 finished games / 14,360 commands / zero
+rejections / 18 complete match CPU profiles**, none missing or partial. Primary
+OS-counter monitoring: **54 samples**, median CPU **10.31%**, range **7.43-25.14%**,
+minimum free memory **29.93 GiB**. Repeat OS samples are retained separately.
+CIM details are unavailable. Both monitors started before their evaluators; an
+inherited environment-row label describing a first-game gap is corrected by an
+appended metadata note and `run-info.json`. Per-worker memory/profiles cover all
+runs.
+
+Retain `comparison.json`, `helper-sample-costs.json`, `command-tails.json`,
+`tracked-pair.json`, `repeat-comparison.json`, `spike-analysis.json`, source hashes,
+configurations, frozen manifests, validation logs, CPU profiles and
+`final-verification.json`. Roll back only this declaration preparation/subset
+batch and highest-policy overlay/read scopes plus the two new regressions;
+preserve preceding attack optimizations, card scoring and unrelated replay work.
+
+
+## 2026-11-04: Shadow Strike baseline and replacement-feature reads
+
+Evidence: `.b5-experiments/shadow-strike-2026-11-04/`. Baseline is the previous
+`.b5-experiments/action-menu-2026-11-04/final-source/`, with agent policy **0.40.0**
+unchanged. The 218-file frozen manifests differ only in the engine and its
+materialized runtime alias; workspace, isolated validation and frozen engine
+hashes match. Harness, rules/card/deck content and controller are identical.
+Unrelated replay/UI work is excluded from the isolated scoring checkout.
+
+Implementation:
+
+- `replacementFeatures` shares derived indexes for one complete synchronous
+  faction power/victory restriction, ability and mark measurement. This also
+  benefits its existing complex-replacement callers. The scope ends before any
+  subsequent native mutation.
+- Shadow Strike constructs one redacted pre-effect feature/card/margin baseline
+  per call, rather than recomputing it for each target. The planning prompt is
+  cleared on that private baseline before cloning, avoiding copies of a prompt
+  that each simulation already cleared before execution.
+- Each target still gets its own complete mutable native clone, normal payment,
+  treatment, leader consequences, discard and bounded public continuations.
+  Settled feature and conflict-margin reads share a read scope after native
+  mutation completes. No cross-call cache is introduced, and real choices,
+  target availability, effects, scoring and rules are unchanged.
+
+Two added regressions compare combined and individually selected target quotes,
+including different leader consequences, verify no cross-target contamination,
+check snapshot isolation, and refresh measurements after neutralization, marks
+and control changes. Focused gate: **90 tests / three files passed**. Final gate:
+**32,816 tests / 494 files passed**, typecheck and **four deck-library checks**.
+The validation checkout overlays the preceding isolated checkout with only the
+engine and Shadow Strike regression file; package entry points forward to its
+canonical workspace modules.
+
+The same six **5101/5113** cases and seat/deck rotations ran as interleaved old/new
+pairs, followed by an old/new pair for **210001**, first lineup/rotation zero,
+covering both tracked activation/reveal commands. Fourteen fresh workers,
+**1,536 MiB** heap cap, **2,500-command / 180-second** safety caps, **10 ms CPU
+profiling**, no excluded warm-up. Full validation completed before sequential
+measurement; no test, other evaluation batch or source-copy overlap. Node
+**v26.11.1**, Windows 11, Intel Core i7-12700KF. Scope is headless match execution,
+not browser/network latency.
+
+Six-pair matched results:
+
+- **4,658 commands per runtime**, zero rejections, identical paired decision
+  traces, winners, turn counts and card telemetry.
+- Elapsed **104.320 -> 103.531 s (-0.76%)**, CPU **126.579 -> 125.797 s (-0.62%)**.
+  Median paired elapsed change **-0.66%**, range **-1.74% to +0.39%**. This is a
+  small batch difference, not evidence of a large/general whole-match speedup.
+- Median sampled peak heap **132.73 -> 119.41 MiB**, maximum **150.21 -> 137.17
+  MiB**. Median sampled peak RSS **273.94 -> 272.21 MiB**, maximum **332.93 ->
+  329.19 MiB**. These favorable matched summaries do not describe every game;
+  the separately tracked pair has higher candidate peaks, below.
+- Apply p95 by case (baseline -> candidate, ms): **48.37 -> 48.76**,
+  **38.05 -> 37.65**, **36.47 -> 35.28**, **66.24 -> 65.97**, **47.62 -> 48.62**,
+  **43.51 -> 44.21**. Retain each distribution separately; no pooled/averaged
+  percentile is claimed. Matched maximum commands **148.33 -> 151.62 ms**.
+- Approximate inclusive samples under Shadow Strike **176.5 -> 112.2 ms** and
+  replacement features **153.4 -> 53.6 ms**. These overlap, are coarse stack
+  attribution and must not be summed or treated as independent timers.
+
+Tracked 210001 pair, **1,112 commands each**, identical trace/outcomes/telemetry:
+
+- Turn 31, ordinal **1036**, seat 2, declaration `decline` through reveal into
+  the next action menu: **189.20 -> 83.71 ms**, an observed **55.8% reduction**
+  of the same command. This is the previously identified ~175 ms Shadow Strike
+  burst; report the rerun baseline rather than comparing different batches.
+- Earlier turn-30 activation, ordinal **995**, `activate-target inst-79`:
+  **115.72 -> 115.12 ms**, essentially unchanged. The tracked game's maximum
+  command falls **189.20 -> 115.12 ms**.
+- Elapsed **23.011 -> 22.374 s**, CPU **28.188 -> 27.891 s**. Apply p95
+  **43.18 -> 42.11 ms**.
+- Sampled peak heap **120.75 -> 147.17 MiB**, RSS **274.14 -> 298.00 MiB**:
+  this pair is a memory counterexample to the lower matched medians. No uniform
+  memory improvement or retained-memory/leak conclusion is established by these
+  fresh-worker sampled peaks. Overall candidate maxima across all seven games
+  are **147.17 MiB heap / 329.19 MiB RSS**; baseline **150.21 / 332.93 MiB**.
+- Approximate inclusive samples in this pair: Shadow Strike **426.98 -> 156.59
+  ms**, replacement features **365.26 -> 62.18 ms**. They include descendants
+  and overlap; direct command timings above are the primary latency evidence.
+
+The remaining largest candidate command is **151.62 ms**, case 5, turn 18,
+ordinal **675**, seat 3, `character-conflict-target char-target:inst-159`.
+Approximate aligned samples include participation-tactic previews (~86 ms
+inclusive), their native participation queries and continuation settlement.
+That is the next measured hotspot; this pass makes no further optimization claim.
+
+All **14 games finished / 11,540 commands / zero rejections / 14 complete CPU
+profiles**, none missing or partial. OS-counter monitoring retained **53 samples**,
+median CPU **9.61%**, range **7.79-18.15%**, minimum free memory **29.49 GiB**.
+CIM background-process details remain unavailable; OS counters and per-worker
+measurements are preserved. Monitoring starts before the evaluator.
+
+Retain `comparison.json`, `helper-sample-costs.json`, `command-tails.json`,
+`tracked-pair.json`, `spike-analysis.json`, frozen manifests/configuration,
+`source-proof.json`, full validation logs and `final-verification.json`. Rollback
+only the replacement-feature read scope, shared Shadow Strike baseline/settled
+read scopes and two new regressions; preserve previous action-menu, attack-scan
+and card-scoring changes and unrelated replay work.
+
+### 2026-11-04 — Lords and development aftermaths, policy 0.41.0
+
+Implemented native public planning quotes and policy scoring for Influential
+Lords, Exploit Opportunities, Successful Manipulation, Debt of Gratitude and
+Approval of the Grey. Lords prices sponsorship, rotation, actual conflict reward
+thresholds, competing beneficiaries and disclosed held income plans; speculative
+income development waits until rating 10. Aftermath scoring uses native ability,
+promotion-cost, completed promotion, payment, power and victory consequences.
+Unsafe or concealed plans receive no positive quote. Level the Playing Field's
+existing native scoring remains; missing useful quotes now produce supported
+declines instead of misleading unmodeled telemetry.
+
+The review also corrected original native rules: the two ability aftermaths are
+retained Won Intrigue attachments rather than discarded printed-stat mutations;
+Debt requires a participant in the supporting row, including opposition; Approval
+is Minbari-only under the later dated ruling and permits nonparticipating,
+neutralized own Grey Council targets. Its retained promotion responds to blanking,
+discard and control changes without undoing external demotion. Source/host entry
+generations, replacement transfer, public reconstruction and restart/restore are
+preserved. A weak state-keyed index avoids rescanning the board at every pump.
+See `docs/lords-aftermaths-ruling-review.md` for R1/R2 locators, the conflicting
+race rulings and unavailable-source limits.
+
+The first full run found 51 fixture failures: qualification/redirection fixtures
+played Exploit after Diplomacy and asserted printed-stat mutation; two retained
+card probes also forced Diplomacy; the old Approval fixture used Human and
+expected discard. Corrected setups and assertions preserve the native redirection
+and UI checks while observing the documented rules. Final isolated recorder-free
+validation passed type checking, all four deck-library checks and **32,853 tests
+across 495 files**, including **37 new regression scenarios**. Unrelated replay
+and UI implementation work was preserved outside this validation snapshot.
+
+Evidence: `.b5-experiments/lords-aftermaths-2026-11-04/`. Baseline is the prior
+Shadow Strike frozen source, policy 0.40.0; candidate is `final-source-v4`, policy
+0.41.0. Runtime/package-alias bytes match the workspace. Validation differs only
+in CRLF/LF formatting; normalized SHA-256 equality and both byte hashes are
+recorded and verified. Earlier preparation snapshots were not evaluated.
+
+Six interleaved baseline/candidate pairs reuse seeds 5101/5113 and the saved six
+lineup/seat cases. Six additional candidate games use fresh seeds 220001/220019
+across three lineups. Every worker retained a 10 ms CPU profile, sampled heap/RSS,
+1536 MiB heap cap, 2500-command cap and 180-second timeout. Tests and other match
+batches did not overlap the comparative evaluation. All **18 games finished,
+12,809 commands, zero rejections, 18 complete CPU profiles**, none missing/partial.
+All six paired traces changed, as expected from policy and rules corrections;
+these are paired configuration comparisons, not identical-command speed tests.
+
+Across the six candidate matched games: Exploit selected **6** times, Successful
+Manipulation **5**, Debt **1**, Approval **1**, Level **11**. The six fresh candidate
+games added **3, 6, 2, 2, 10** respectively. All six reviewed cards had **zero
+unmodeled hand offers** in all 12 candidate games. These are source selections,
+not targets or payment picks; they do not establish strategic strength.
+
+Lords remained unplayed in **113** candidate hand offers. A separate profiled
+read-only rank diagnostic replayed seed 5101 with the identical candidate trace
+(943 commands, zero rejects, complete CPU profile). Its 43 sponsorship offers
+had 163 native quotes, influence costs 9–10 plus sponsor rotation, and negative
+scores throughout; only one quote concerned an existing conflict. There was no
+profitable own-conflict/held-income plan under this conservative model. Native
+positive tactical and disclosed future-plan fixtures pass. This closes missing
+model coverage, not the longer-horizon calibration question; do not raise the
+weight merely to force selections. Diagnostic timing/memory is excluded from
+the comparison; its sampled peaks were 95.49 MiB heap / 340.73 MiB RSS, illustrating
+GC/sampling variability rather than proving a retained-memory reduction.
+
+Matched elapsed time **103.744 → 98.888 s (-4.68%)**, CPU **126.690 → 120.953 s
+(-4.53%)**, commands **4658 → 4367**. Wall cost per command **22.272 → 22.644 ms
+(+1.67%)**, CPU **27.198 → 27.697 ms (+1.83%)**: shorter changed games explain the
+lower totals. Median per-game sampled peaks: heap **119.59 → 115.83 MiB**, RSS
+**272.72 → 267.33 MiB**. Worst matched peaks increased: heap **133.42 → 174.87 MiB**,
+RSS **332.27 → 372.45 MiB**. Fresh candidate median peaks were **120.18 MiB heap /
+262.78 MiB RSS**, maxima **142.71 / 306.34 MiB**. These are sampled process peaks,
+not retained-heap or leak measurements. Worst candidate apply was **153.88 ms**
+across matched and fresh games, versus **149.23 ms** in the matched baseline.
+
+Approximate inclusive CPU samples across matched candidate games: Lords quotes
+**1162 ms**, aftermath development **766 ms**, ongoing-promotion reconciliation
+**52 ms**; native cloning **7785 ms**, participation tactic previews **3732 ms**.
+These categories overlap and 10 ms samples are estimates. OS monitoring retained
+59 samples: median CPU **9.78%**, range **7.41–20.31%**, minimum free memory
+**28.07 GiB**. CIM background-process details remain unavailable.
+
+Retain `comparison.json`, `final-verification.json`, `lords-diagnostic-summary.json`,
+`helper-sample-costs.json`, raw profiles, frozen manifests/config, source proofs,
+validation logs and `run-info.json`. Further work should evaluate longer-horizon
+Lords/deck fit and lower-sample cards rather than claiming the current small
+self-play batch proves optimal weights or stronger competitive play.
+
+## 2026-11-04: contextual control benefits, policy 0.43.0
+
+Pain, Drakh Entire, Gestalt and Concentrated Effort now compare native legal
+consequences with current costs and alternative uses of readiness. There is no
+fixed positive play bonus for these cards. See `docs/contextual-control-scoring.md`
+for the forecast bounds and information limits. This pass changes planning and
+scoring, not authoritative card effects. Catalog weights are preference
+coefficients; they do not establish that playing a card is useful now.
+
+Pain values the actual granted action and legal targets, including payer damage,
+readiness, conflict margins and rival collateral. Drakh plans include native
+sponsorship generations, boosts, exchanges and mandatory Chaos transfers.
+Gestalt compares native normal-damage threats and accounts for damage already
+queued during allocation. Concentrated Effort compares additional feasible held
+conflicts with disjoint currently available participants, native allowances,
+known bans, expiring effects and visible opposition. No future draws, healing,
+readiness or guaranteed rewards are invented. Alternative uses of one character,
+attack or recruitment opportunity are not all summed as simultaneous gains.
+
+Chooser-only context includes held recruitment references. Public target menus
+strip it for other players and spectators. Tests cover this privacy boundary,
+hidden-hand/order invariance, concealment, snapshots, restarts, actual payments,
+native target eligibility, Chaos transfers, cache invalidation, queued damage,
+positive/negative positions, and mandatory menus with more than twelve targets.
+Optional previews are bounded; mandatory target menus evaluate every offered
+target. Shared redacted reconstructions, baselines and synchronous read-only
+stat scopes reduce repeated work without retaining caches across mutations.
+
+Coverage reporting now accepts an explicit modeled/unmodeled annotation and
+recognizes legacy unmodeled labels anywhere in the reason. Unsupported generic
+events and agenda comparisons are reported as gaps. A modeled unaffordable
+replacement is distinguished from an unsupported replacement. Drakh exchanges
+are attributed to their source. Baseline and candidate use the same collector;
+changed gap counts alone are not evidence of changed play. Older ambiguous
+replacement labels cannot retroactively distinguish the two cases.
+
+Validation and provenance:
+
+- Full validation on frozen `final-source-v8`: typecheck, deck-library checks,
+  **32,898 tests / 496 files passed**, zero failures/pending.
+- The final `v9` differs only by a coverage annotation on an unchanged negative
+  replacement score and one corresponding regression. Final typecheck and
+  **67 focused tests / 3 files passed**, including 45 contextual-control tests.
+  Engine, API and collector bytes are unchanged from the full-suite source.
+  `telemetry-only-change.json`, `validated-v8-files`, both source proofs and the
+  final verifier establish this distinction; the full suite was not rerun after
+  that reporting-only annotation.
+- `source-proof-final.json` verifies workspace, validated runtime, frozen v9
+  canonical files and package aliases. All 218-file frozen manifests and raw
+  CPU profiles were hash-verified. No runtime was changed after freezing v9.
+
+Experiment: `.b5-experiments/context-control-2026-11-04/release-results/`.
+There are **19 finished games, 13,215 commands, zero rejections, 19 complete CPU
+profiles**: six interleaved old/new pairs, six fresh candidate games and one
+tracked slow intermediate replay. Paired seeds/decks/seats are identical;
+seeds 5101/5113 use the retained six training specifications and fresh seeds
+230003/230017 use lineups 1/3/5. Each fresh worker uses 10 ms CPU sampling,
+sampled heap/RSS, a 1536 MiB heap cap, 2500-command limit and 180-second timeout.
+Workers run sequentially after tests and typechecks, with no test overlap.
+Base commit is `75fc9d3`; the frozen dirty source manifests define the actual
+policies. Baseline 0.41.0 manifest SHA-256:
+`5cff030884840527c4e030a9dd55f40f3c669142fd7f26660a79caf0eb0c11cb`.
+Candidate 0.43.0:
+`cb1c8a21c0a16b2ed1e8e19820d1ac3d77343d3477ade33f5b563386b37a89af`.
+Intermediate 0.42.0:
+`8ee8f4c648a9f8b2bf54a89429ead4e979750edd90a19d8e48ce39f80ed5c4fa`.
+
+The first contextual implementation was expensive. Replaying the same case-5
+trace immediately before final candidate measurement took **83.91 s / 2926.29 ms
+maximum apply**; the final implementation took **25.09 s / 369.11 ms** with the
+same 717 commands, trace hash, winner and turn. That is about 70% less elapsed
+time and 87% lower worst apply than the intermediate. Its sampled heap/RSS
+peaks changed **141.22/350.21 MiB to 172.62/322.34 MiB**: heap did not improve.
+Earlier isolated shared-read/batch/staged pilots and their profiles are retained.
+Across all twelve candidate games, staged versus intermediate traces match in
+eleven; case 6 differs, retaining the same winner and ending turn. Search bounds
+can change choices and are not merely an implementation-neutral speedup.
+
+Against policy 0.41.0, matched totals are **99.24 s to 118.73 s (+19.65%)**,
+CPU **122.25 s to 143.22 s (+17.15%)**, elapsed per command **22.72 to 27.18 ms**.
+Median paired elapsed change is **+5.69%**; the two Psi/Drakh cases are **+51.99%
+and +66.47%**. Four paired traces match; the two Psi/Drakh traces change and all
+six winners match. Worst matched apply is **148.81 to 370.74 ms**. Extra native
+evaluation therefore still has a material cost, concentrated in control decks.
+
+Matched sampled median peak heap/RSS is **131.56/277.25 MiB baseline versus
+164.91/317.83 MiB candidate**; maxima **173.59/374.19 versus 172.62/365.41 MiB**.
+Six fresh candidate games total **75.91 s / 3762 commands**, worst apply
+**288.28 ms**, median peaks **118.49/274.68 MiB**, maxima **126.47/281.54 MiB**.
+These are sampled process peaks, not retained-heap or leak measurements.
+
+Approximate inclusive matched-candidate CPU samples: contextual control
+**18,524 ms**, its measurement helper **12,976 ms**, next-conflict forecasting
+**1395 ms**, native cloning **8407 ms**, participation previews **3550 ms**.
+Categories overlap; these are 10 ms sampling estimates, not independent timers.
+OS samples during actual workers: 78 samples, median CPU **10.41%**, range
+**6.70–17.36%**, minimum free memory **28.38 GiB**. Samples taken while the
+profiling gate awaited final checks are excluded. Background process details
+remain unavailable.
+
+In twelve candidate games, Pain is offered from hand **290 times and selected
+three times**, versus zero selections in the six paired baseline games. Drakh
+Entire has **49** hand offers and Gestalt **57**, neither selected; all these
+offers receive modeled evaluation. Concentrated Effort has **178** hand offers,
+zero selections, **117** supported forecasts and **61 explicitly unsupported
+contexts**. Its bounded forecast does not cover every native continuation.
+Positive native fixtures demonstrate useful cases for all four; lack of selection
+in these matches does not prove they should receive a larger constant weight.
+Instant events do not enter a board zone, so direct-play-entry counts alone do
+not count Pain plays; hand selections and play actions do.
+
+Known remaining candidate gaps: War Footing **84/90** hand offers unsupported,
+Saboteurs **26/26**, The Long Night **6/6**, Block Progress **97/97** and News of
+Galactic Import **86/86**. Vorlons Ascendent and Combat Experience have no offers
+in this cohort and cannot be assessed from it. These are not fixed by this pass.
+Next work should close the unsupported continuations and these card-specific
+benefit models, then reduce contextual measurement cost; it should not reward
+cards simply because they were previously unused.
+
+Retain `comparison-release.json`, `final-verification-release.json`,
+`helper-sample-costs-release.json`, `v3-v43-trace-comparison.json`, raw profiles,
+run config, manifests, source proofs, full/final-focused logs and OS samples.
+This small self-play cohort establishes legality, coverage and measured cost;
+it does not establish optimal weights or stronger competitive play.

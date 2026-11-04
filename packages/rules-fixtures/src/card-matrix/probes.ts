@@ -1627,6 +1627,8 @@ export function probeMechanism(plan: CardTestPlan): void {
     engine.state.phase = "resolution";
     engine.state.substep = "aftermath";
     engine.state.cursor = 0;
+    // Retained aftermaths retain their printed conflict-type gate (R1 p.13).
+    conflict.type=behavior.aftermath?.conflictTypes[0]??conflict.type;
     const aftermath = injectCard(engine, HUMAN, plan.card, "hand");
     engine.state.pending = {
       decisionId: safeId("aft-uf", plan.card.id),

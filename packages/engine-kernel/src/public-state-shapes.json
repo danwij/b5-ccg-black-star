@@ -2328,6 +2328,9 @@
               "map": "scalar"
             }
           }
+        },
+        "ongoingPromotion": {
+          "ref": "OngoingPromotion"
         }
       },
       "omitted": [
@@ -3199,7 +3202,9 @@
     "Record124": {
       "fields": {
         "uncontrolledGlobal": "scalar",
-        "isaEnhancementRelay": { "ref": "Record72" },
+        "isaEnhancementRelay": {
+          "ref": "Record72"
+        },
         "sustainedAbility": {
           "ref": "Record45"
         },
@@ -7448,6 +7453,15 @@
         "protectedSeat": "scalar",
         "actorSeat": "scalar"
       }
+    },
+    "OngoingPromotion": {
+      "fields": {
+        "sourceGeneration": "scalar",
+        "hostId": "scalar",
+        "hostGeneration": "scalar",
+        "controllerSeat": "scalar",
+        "active": "scalar"
+      }
     }
   },
   "classification": {
@@ -7798,7 +7812,8 @@
       "cannotHealUntilTurn": "public",
       "discardAtEndOfTurnNumber": "public",
       "discardAtNextAftermathOpen": "public",
-      "providedHostMarksState": "public"
+      "providedHostMarksState": "public",
+      "ongoingPromotion": "public"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",

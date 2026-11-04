@@ -199,6 +199,7 @@ export interface CardInstance {
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   namedEvent?:string;
   protectedCharacter?:{id:string;generation:number;hostGeneration:number};
+  ongoingPromotion?:{sourceGeneration:number;hostId:string;hostGeneration:number;controllerSeat:string;active:boolean};
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
