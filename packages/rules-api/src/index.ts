@@ -202,6 +202,16 @@ export interface DeckList {
   factionRace: string;
   cards: readonly { definitionId: string; count: number }[];
 }
+export interface FilteringCard {
+  card:PublicCard;sponsorCost?:number;eventCost?:number;declarationAllowed:boolean;identityAvailable:boolean;
+  liveSupport:Array<{conflictId:string;amount:number;otherSupport:number}>;
+}
+export interface HandFilteringPreview {
+  sourceRef:string;sponsorRef?:string;rotationRefs:string[];influenceCost:number;availableInfluence:number;
+  draw:number;bottom:number;unsafeDraw:boolean;knowledge?:DeckKnowledge;
+  baseline:FilteringCard[];cards:FilteringCard[];heldRefs:string[];
+  power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;
+}
 
 export type PhaseName =
   | "setup"
@@ -318,6 +328,8 @@ export interface EventOpportunityPreview {
   cases:Array<{definitionId?:string;weight:number;entered:boolean;unrestBefore:number;unrestAfter:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;after:PublicOpportunityPlan[]}>;
 }
 export interface ChoiceOption {
+  handFiltering?:HandFilteringPreview[];
+  assetOpportunity?:Array<{kind:"war-footing"|"saboteurs";sourceRef:string;sponsorRef?:string;rotationRef?:string;targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;before:PublicOpportunityPlan[];after:PublicOpportunityPlan[];recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>}>;
   eventOpportunity?:EventOpportunityPreview;
   contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos";sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:Pick<ReplacementPlanPreview,"power"|"followups">;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
   nextConflictPlan?:{influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>};
@@ -385,6 +397,7 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  handFilteringBottom?:{sourceRef:string;remaining:number;cards:FilteringCard[];protectedRefs:string[]};
   replacementFollowup?:ChoiceOption["replacement"];
   replacement?:ChoiceOption["replacement"];
   hateCrime?:HateCrimePreview[];

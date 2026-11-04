@@ -24,3 +24,15 @@ export function firstEligibleProbabilities(knowledge:DeckKnowledge,eligible:Read
  }
  return out;
 }
+/** Two draws without replacement, conditioning on all fixed observed positions. */
+export function drawPairProbabilities(knowledge:DeckKnowledge):Array<{first:string;second:string;probability:number}>|undefined{
+ if(!knowledge.compositionExact||!knowledge.remaining||knowledge.totalCards<2)return;
+ const pool=new Map(knowledge.remaining.map(e=>[e.definitionId,e.count])),fixed=new Map<number,string>();
+ for(const p of knowledge.knownPositions){if(!Number.isInteger(p.position)||fixed.has(p.position)||p.position<0||p.position>=knowledge.totalCards)return;const n=pool.get(p.definitionId)??0;if(n<1)return;pool.set(p.definitionId,n-1);fixed.set(p.position,p.definitionId);}
+ const unknown=[...pool.values()].reduce((n,c)=>n+c,0);if(unknown+fixed.size!==knowledge.totalCards)return;
+ const first=fixed.get(0),second=fixed.get(1),out:Array<{first:string;second:string;probability:number}>=[];
+ for(const [a,count] of first?[[first,1] as const]:pool){if(count<=0)continue;const p=first?1:count/unknown;
+  for(const [b,n] of second?[[second,1] as const]:pool){const left=n-(!first&&a===b?1:0);if(!second&&left<=0)continue;out.push({first:a,second:b,probability:p*(second?1:left/(unknown-(first?0:1)))});}
+ }
+ return out;
+}

@@ -25,4 +25,4 @@ export type { PublicStateReconstruction, PublicRuleValue } from "./public-state-
 export { resolveComputerProfile, computerStyle, weightOption } from "./computer-profile";
 export type { ComputerProfile } from "./computer-profile";
 
-export {remainingDeckKnowledge,deckKnowledgeFor,firstEligibleProbabilities} from "./deck-knowledge";
+export {remainingDeckKnowledge,deckKnowledgeFor,firstEligibleProbabilities,drawPairProbabilities} from "./deck-knowledge";

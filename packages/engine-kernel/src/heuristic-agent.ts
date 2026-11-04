@@ -1,4 +1,4 @@
-import {deckKnowledgeFor} from "./deck-knowledge";
+import {deckKnowledgeFor,drawPairProbabilities} from "./deck-knowledge";
 import { resolveComputerProfile, weightOption, type ComputerProfile } from "./computer-profile";
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
 import type { ChoiceOption, RecoveryPreview, AbilityDevelopmentPreview, AbilityPaymentPreview, AbilityName, CardDefinition, DecisionAgent, PublicCard } from "@b5/rules-api";
@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.44.0";
+  agentVersion = "0.46.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -375,7 +375,7 @@ export class HeuristicAgent implements DecisionAgent {
         (!effect.activated || !!effect.activated.fixedRewardSupport && !effect.activated.ops.length && Object.keys(effect.activated).every(key => ["rotate", "target", "conflictType", "requireFactionInfluenceReward", "fixedRewardSupport", "validateTargets", "ops"].includes(key)));
       return { power: power * 24, support, defense, development, markPlan, understood: understood || markPlan || deckEngine };
     };
-    const fleetFactors = (card: PublicCard, price: number): Record<string, number> => {
+    const fleetFactors = (card: PublicCard, price: number, planAgendas=agendas): Record<string, number> => {
       const military = Math.max(0, this.ability(card, "military"));
       const ownStrength = mine.filter(entry => entry.primaryType === "fleet" && !entry.neutralized)
         .reduce((sum, entry) => sum + this.ability(entry, "military"), 0);
@@ -398,7 +398,7 @@ export class HeuristicAgent implements DecisionAgent {
         const win = marginal(ownStrength, opposition + winMargin, this.conflictReward(conflict) * 3);
         const bonus = conflict.winMarginOps ? marginal(ownStrength, opposition + conflict.winMarginOps.atLeast, this.reward(conflict.winMarginOps.ops) * 3) : 0;
         let warAgendaReward = 0;
-        if (conflict.war) for (const agenda of agendas) {
+        if (conflict.war) for (const agenda of planAgendas) {
           const effect = this.behavior(agenda)?.agenda;
           if (effect?.warWinMarginInfluence) warAgendaReward += marginal(ownStrength,
             opposition + effect.warWinMarginInfluence.minimum, effect.warWinMarginInfluence.amount * 36);
@@ -419,7 +419,7 @@ export class HeuristicAgent implements DecisionAgent {
         currentRewards = Math.max(currentRewards, marginal(margin, current.requiredMargin, 70) +
           (current.bonusMargin !== undefined ? marginal(margin, current.bonusMargin, 50) : 0));
       }
-      for (const agenda of agendas) {
+      for (const agenda of planAgendas) {
         const threshold = this.behavior(agenda)?.agenda?.powerPerReadyFleetUnmodifiedAbove;
         const printed = card.definitionId ? this.definitions.get(card.definitionId)?.printedAbilities.military ?? 0 : 0;
         if (threshold !== undefined && printed > threshold) agendaPower += 24;
@@ -700,10 +700,81 @@ export class HeuristicAgent implements DecisionAgent {
       const total=[...alternatives.values()].reduce((n,c)=>n+c.weight,0);if(!total)return -100;
       return [...alternatives.values()].reduce((n,c)=>n+c.value*c.weight,0)/total-spendingCost(q.influenceCost)-8;
     };
+    // Current option utility, not a printed-card weight. Unsupported held cards
+    // are protected; unsupported future draws contribute zero to the lower estimate.
+    const filteringUtility=(entry:import("@b5/rules-api").FilteringCard,rotations:readonly string[]=[],available=own.availableInfluence):number|undefined=>{
+      const card=entry.card,rule=this.behavior(card),usable=ready.filter(c=>!rotations.includes(c.viewRef));
+      if(!entry.identityAvailable)return 0;
+      if(Object.values(card.marks).some(n=>(n??0)>0)||Object.values(card.definitionId?this.definitions.get(card.definitionId)?.printedMarks??{}:{}).some(n=>(n??0)>0)||traits(card).some(t=>t==="Ambassador"||t==="Species Ambassador"))return;
+      if(card.primaryType==="character"&&(!rule?.character||!Object.keys(rule.character).length)){
+        if(this.ability(card,"military")>0||this.ability(card,"leadership")>0)return;
+        if(!Object.values(card.abilities??{}).some(n=>(n??0)>0))return 0;
+        if(entry.sponsorCost===undefined||entry.sponsorCost>available)return;
+        let value=0;
+        for(const ability of ["diplomacy","intrigue","psi"] as const){
+          const amount=this.ability(card,ability);if(!amount)continue;
+          const held=view.hand.filter(c=>this.behavior(c)?.conflict?.conflictType===ability&&this.conflictReward(this.behavior(c)?.conflict)>0).length;
+          const pool=remainingEntries??[],matching=pool.reduce((n,c)=>n+(c.effect?.conflict?.conflictType===ability&&this.conflictReward(c.effect.conflict)>0?c.count:0),0),total=pool.reduce((n,c)=>n+c.count,0);
+          const demand=Math.min(1,held+matching/Math.max(1,total)),capacity=usable.reduce((n,c)=>n+this.ability(c,ability),0);
+          value+=demand*amount*5/(1+capacity/Math.max(1,amount));
+          for(const conflict of view.conflicts){const strength=conflict.currentStrength,legal=entry.liveSupport.find(p=>p.conflictId===conflict.id);if(conflict.faceDown||conflict.status!=="initiated"||conflict.type!==ability||conflict.initiatorSeat!==view.recipient||!strength||!legal)continue;const before=strength.support-strength.opposition+legal.otherSupport;if(before<strength.requiredMargin&&before+legal.amount>=strength.requiredMargin)value=Math.max(value,55);}
+        }
+        return Math.max(0,value-spendingCost(entry.sponsorCost)-3);
+      }
+      if(card.primaryType==="fleet"&&(!rule?.fleet||!Object.keys(rule.fleet).length))return entry.sponsorCost===undefined||entry.sponsorCost>available?undefined:Math.max(0,Object.values(fleetFactors(card,entry.sponsorCost)).reduce((n,v)=>n+v,0));
+      const conflict=rule?.conflict;
+      if(conflict&&Object.keys(conflict).every(k=>["conflictType","resolveFirst","rewardMargin","multiSide","war","automaticOpposition","onWin"].includes(k))&&!conflict.multiSide&&!conflict.war&&conflict.onWin?.length&&conflict.onWin.every(op=>op.op==="gainInfluence"||op.op==="powerBonus")){
+        if(!entry.declarationAllowed)return;
+        const support=usable.reduce((n,c)=>n+this.ability(c,conflict.conflictType),0),opposition=Math.max(conflict.automaticOpposition,...rivals.map(f=>view.cards.filter(c=>!c.hidden&&c.controllerSeat===f.seatId&&!c.rotated&&!c.neutralized&&["support","innerCircle"].includes(c.zone)).reduce((n,c)=>n+this.ability(c,conflict.conflictType),0)));
+        const reward=this.conflictReward(conflict)*2;
+        return support>=opposition+Math.max(1,conflict.rewardMargin??1)?Math.max(0,reward-cost(card)*3):0;
+      }
+      const event=rule?.event;
+      if(event?.target==="none"&&event.ops.length&&Object.keys(event).every(k=>["target","influenceCost","ops"].includes(k))&&event.ops.every(op=>op.op==="gainInfluence"||op.op==="powerBonus")){
+        if(entry.eventCost===undefined||entry.eventCost>available)return;
+        if(this.influenceInvestment(rule)&&own.influenceRating<10)return;
+        const temporary=event.ops.every(op=>op.op==="powerBonus");if(temporary&&!event.ops.some(op=>op.op==="powerBonus"&&own.power+op.amount>=view.manifest.victoryPower))return 0;
+        return Math.max(0,this.reward(event.ops)*2-spendingCost(entry.eventCost)-8);
+      }
+      return;
+    };
+    const filteringScore=(q:NonNullable<ChoiceOption["handFiltering"]>[number])=>{
+      if(q.unsafeDraw||q.influenceCost>own.availableInfluence+own.temporaryInfluence||!q.knowledge)return -1000;
+      const pairs=drawPairProbabilities(q.knowledge);if(!pairs?.length)return -100;
+      const before=new Map(q.baseline.map(e=>[e.card.viewRef,filteringUtility(e)])),values=new Map(q.cards.map(e=>[e.card.viewRef,filteringUtility(e,q.rotationRefs,q.availableInfluence)]));
+      const protectedRefs=new Set(q.heldRefs.filter(ref=>before.get(ref)===undefined||values.get(ref)===undefined));
+      const capacity=q.heldRefs.length+q.draw-Math.min(q.bottom,q.heldRefs.length+q.draw)-protectedRefs.size;if(capacity<0)return -100;
+      const held=q.cards.filter(e=>q.heldRefs.includes(e.card.viewRef)&&!protectedRefs.has(e.card.viewRef)),pool=new Map(q.cards.filter(e=>!q.heldRefs.includes(e.card.viewRef)).map(e=>[e.card.definitionId!,e]));
+      const total=(entries:typeof q.cards,limit:number,utilities:Map<string,number|undefined>)=>{const distinct=new Map<string,number>();for(const e of entries){const key=e.card.definitionId??e.card.viewRef;distinct.set(key,Math.max(distinct.get(key)??0,utilities.get(e.card.viewRef)??0));}return [...distinct.values()].sort((a,b)=>b-a).slice(0,Math.max(0,limit)).reduce((n,v)=>n+v,0);};
+      const baseline=total(q.baseline.filter(e=>!protectedRefs.has(e.card.viewRef)),q.baseline.length,before);let expected=0;
+      for(const pair of pairs){const a=pool.get(pair.first),b=pool.get(pair.second);if(!a||!b)return -100;expected+=pair.probability*total([...held,a,b],capacity,values);}
+      return expected-baseline+opportunityValue(q.power,q.rating)-spendingCost(q.influenceCost)-q.rotationRefs.filter(ref=>ref!==q.sourceRef).reduce((n,ref)=>n+rotationOpportunity(ref),0)-8;
+    };
+    const bottomPlan=(()=>{const quote=decision.handFilteringBottom;if(!quote)return;
+      const entries=quote.cards.map(e=>{const value=filteringUtility(e);return {entry:e,value:value===undefined&&!quote.protectedRefs.includes(e.card.viewRef)?0:value,unmodeled:value===undefined};}),chosen:typeof entries=[];
+      const key=(e:typeof entries[number])=>e.value===undefined?Infinity:e.value;
+      for(let n=0;n<quote.remaining&&entries.length;n++){
+        const loss=(e:typeof entries[number])=>e.value!==undefined&&entries.some(other=>other!==e&&other.entry.card.definitionId===e.entry.card.definitionId)?0:key(e);
+        entries.sort((a,b)=>loss(a)-loss(b)||a.entry.card.viewRef.localeCompare(b.entry.card.viewRef));chosen.push(entries.shift()!);
+      }
+      return chosen.sort((a,b)=>key(b)-key(a)||a.entry.card.viewRef.localeCompare(b.entry.card.viewRef));
+    })();
     const ranked = decision.options.map((option): ScoredAgentOption => {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
+      if(bottomPlan){const index=bottomPlan.findIndex(e=>e.entry.card.viewRef===option.id);return result(index<0?-1000:1000-index,"Bottom the weakest current options, ordering the chosen set with its more useful cards first",undefined,index>=0&&bottomPlan[index].unmodeled?"unmodeled":"modeled");}
+      if(option.handFiltering?.length)return result(Math.max(...option.handFiltering.map(filteringScore)),"Compare probability-weighted retained hand options after native draw/bottom counts, payment and readiness");
+      if(behavior?.id==="group.imperial-telepaths"&&["sponsor","activate"].includes(action))return result(-100,"Unmodeled filtering opportunity: preserve cards without a safe known-deck estimate",undefined,"unmodeled");
+      if(option.assetOpportunity?.length){
+        const values=option.assetOpportunity.map(q=>{
+          if(q.influenceCost>own.availableInfluence+own.temporaryInfluence)return -1000;
+          const recruitValue=(side:"beforeCost"|"afterCost")=>Math.max(0,...q.recruits.map(r=>{const card=cardByRef.get(r.cardRef),price=r[side];const nextAgenda=cardByRef.get(q.sourceRef),plans=side==="afterCost"&&q.kind==="war-footing"&&nextAgenda?[nextAgenda]:agendas;return card&&price!==undefined?Math.max(0,Object.values(fleetFactors(card,price,plans)).reduce((n,v)=>n+v,0)):0;}));const recruitment=recruitValue("afterCost")-recruitValue("beforeCost");
+          return opportunityValue(q.power,q.rating)+opportunityPlansValue(q.after)-opportunityPlansValue(q.before)+recruitment*0.65-spendingCost(q.influenceCost)-(q.rotationRef?rotationOpportunity(q.rotationRef):0)-(q.recurring?8:rotationOpportunity(q.sourceRef)+3);
+        });
+        return result(Math.max(...values),"Compare native war income, legal fleet recruitment and conflict denial against lost agenda value, payment and readiness");
+      }
+      if(["agenda.war-footing","group.saboteurs"].includes(behavior?.id??"")&&["sponsor","activate"].includes(action))return result(-100,"Unmodeled asset opportunity: preserve resources without a supported native outcome",undefined,"unmodeled");
       if(option.eventOpportunity)return result(eventOpportunityScore(option.eventOpportunity),option.eventOpportunity.kind==="conscription"?"Weight native useful-entry outcomes by known remaining eligible copies, pricing power loss and unrest":"Compare known native opportunities prevented for every player against our own losses and event cost");
       if(option.contextualControl)return result(Math.max(-1000,...option.contextualControl.map(controlScore)),"Compare native current conflict, protection and recruitment consequences against payment, Chaos and lost readiness");
       if(option.nextConflictPlan)return result(nextConflictScore(option.nextConflictPlan),"Value only additional feasible held conflicts with disjoint current participants and no known next-turn ban");
@@ -1241,7 +1312,7 @@ export class HeuristicAgent implements DecisionAgent {
           if (powerOnly && (own.power + powerGain < view.manifest.victoryPower || !enoughMargin)) return result(-10, "Save temporary power for a plausible finish");
           return result(benefit > 0 && price <= own.availableInfluence ? 45 + benefit - spendingCost(price) : -10, "Prefer understood influence or power events");
         }
-        if(["event.carpe-diem","event.shadow-strike","event.ability-as-int-on-dip","event.obey","event.level-the-playing-field","enhancement.the-eye","group.influential-lords","event.pain","event.gestalt","event.concentrated-effort","group.drakh-entire"].includes(behavior?.id??""))return result(-100,"Preserve resources without a supported public event plan");
+        if(["agenda.war-footing","group.saboteurs","event.carpe-diem","event.shadow-strike","event.ability-as-int-on-dip","event.obey","event.level-the-playing-field","enhancement.the-eye","group.influential-lords","event.pain","event.gestalt","event.concentrated-effort","group.drakh-entire"].includes(behavior?.id??""))return result(-100,"Preserve resources without a supported public event plan");
         return result(-20, "Unmodeled action: prefer passing");
       }
       if (decision.kind === "declare" && action === "declare-table-agenda" && behavior?.agenda?.declarationConflict?.behaviorId === "conflict.knowledge-is-power") {
@@ -1363,7 +1434,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development and search decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && (decision.cardSearch?.stage === "select" || decision.options.some(option => option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
+      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);

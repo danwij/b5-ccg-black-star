@@ -177,3 +177,76 @@ The engine omits the unused knowledge resource while constructing a redacted
 rules snapshot; ordinary seat/agent observations include it. Transfer alternatives
 reuse one immutable before-power measurement. All rule effects and hypothetical
 entries still execute through native methods and isolated state copies.
+
+Policy 0.45.0 adds native opportunity quotes for War Footing and Saboteurs.
+War Footing executes sponsorship in an isolated public planning world, prices
+lost incumbent power and sponsor readiness, and compares reachable current war
+income through the same native margin-reward helper used by resolution. It also
+compares natively legal held fleet recruitment before/after entry. Fleet utility
+uses the existing contextual fleet estimate with the resulting agenda, rather
+than a character recruitment bonus. A second Limited copy is valuable only when
+it offers a useful, affordable recruitment option with a remaining sponsor.
+Rival-owned Limited copies remain blocked by native identity rules.
+
+Saboteurs executes native sponsorship and activation for legal current conflict
+targets. Native unrest-derived opposition, altered participation capacity and
+reachable simple rewards determine its value. Recruitment, sponsor choice,
+activation and target selection share the same quote. Losing our own reward or
+spending a needed sponsor can outweigh rival denial; zero/insufficient unrest
+adds no fixed positive activation bonus.
+
+These are bounded current-board estimates: up to eight sponsorship alternatives,
+eight live conflicts and eight activation targets per sponsor. Unsupported
+incumbent agenda mechanisms or native continuations withhold the quote. Saboteurs
+requires a supported native reward opportunity for its chosen target; it does
+not invent utility for complex capture/damage/inspection effects. War Footing
+currently prices held legal fleet options and current war income, not hypothetical
+future wars or draws. Foregone future value of unsupported agenda engines stays
+unmodeled, so those replacements are preserved. Quotes remain chooser-only;
+concealed boards are withheld and private opposing hands/draw order are unused.
+Imperial Telepaths draw-and-bottom expectation scoring remains the next pass.
+
+Policy 0.46.0 adds Imperial Telepaths recruitment, activation and mandatory
+bottom-card scoring. Native sponsorship and activation apply costs/readiness in
+an isolated redacted world. A query-only draw boundary records the native
+requested draw/bottom counts without reading an unknown pile. Real gameplay
+still executes its existing draw/sacrifice/forfeit and bottom-card handlers.
+
+`drawPairProbabilities` uses the seat's exact remaining composition and observed
+positions to enumerate two draws without replacement. Fixed observations outside
+the first two positions are deducted from the unknown pool as well. Every pair's
+probability mass is retained. Hand utility after retaining the best legal count
+is averaged across pairs; the model never selects the best unknown draw.
+
+Native sponsorship prices, identity availability, ordinary-event legality and
+next-turn declaration eligibility qualify successor hand options. The ordinary
+card-declaration predicate is extracted unchanged for shared use. Current simple
+character support is qualified by native participation legality in a read-only
+conditional body projection, including current legal supporting capacity.
+Prospective recruits are not fully entered/resolved; estimates do not promise
+entry-trigger outcomes or every future card interaction. Basic Diplomacy,
+Intrigue and Psi bodies use current role demand and diminishing existing capacity;
+fleets use the existing contextual fleet estimate. Simple currency events and
+simple income conflicts have reviewed utility estimates. Complex text, marks,
+ambassador roles and unmodeled Leadership/Military character plans remain
+unsupported. Native identity-blocked cards have no current play-option utility.
+
+Other unsupported cards already held are protected from speculative bottoming.
+Unsupported future draws contribute zero to the conservative current-option
+estimate while retaining their probability mass. Private original-hand provenance
+survives the native continuation/restart so actual bottom selection follows this
+same policy after the two cards become known. Duplicate modeled options provide
+one retained alternative; bottom selection recomputes marginal loss so it does
+not discard both useful copies as if each were redundant. The chosen bottom set
+is ordered with its more useful cards first, since native earlier choices will
+be drawn sooner. Own known bottom positions are retained across successive
+placements and snapshots; another player's observations remain private.
+
+Deck exhaustion is priced as unsafe rather than assumed free sacrifice/card
+advantage. An empty hand keeps zero of the two drawn cards and earns no filtering
+bonus. Recruitment prices the first feasible filter after native entry, rather
+than granting a fixed repeatable-engine bonus. The bounded estimate withholds
+uncertain composition, concealed boards, unsupported mandatory continuations or
+more than 64 remaining definitions. It considers at most eight sponsorship plans,
+eight current conflicts and 4096 ordered definition pairs. Generic future discard
+resources, complete card synergies and long-term timing are outside this pass.

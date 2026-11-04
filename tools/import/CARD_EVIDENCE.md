@@ -3132,3 +3132,262 @@ memory **31.20 GiB**. Retain `comparison-v3.json`, `verify-v3.log`,
 `source-proof-v3.json`, `helper-sample-costs-v3.json`, raw profiles,
 `system-samples-v3.jsonl`, frozen manifests/configurations and all validation and
 pilot logs. Changes are uncommitted; unrelated replay/UI work is preserved.
+
+## 2026-11-04 — War Footing and Saboteurs contextual opportunities
+
+Committed the preceding deck-knowledge/event forecasts and associated read-scope
+optimization as **8194071** (`Add private deck knowledge and contextual event
+forecasts`). Unrelated replay/UI changes were excluded. This next pass is policy
+**0.45.0**, covering War Footing and Saboteurs; Imperial Telepaths remains next.
+
+War Footing executes native sponsorship in a redacted isolated planning world.
+It prices actual incumbent power loss, sponsor readiness and payment, then
+compares current reachable war rewards and held legal fleet sponsorship options.
+The native war-margin grant loop is extracted unchanged into
+`applyWarFootingRewards`, shared by real resolution and forecasts. The ten-point
+margin, source blanking and war requirement remain native rules. Fleet-copy
+legality uses native sponsorship/identity gates. The estimate uses contextual
+fleet utility and the resulting agenda; it does not reuse the character
+recruitment bonus. A newly legal second copy is not automatically useful.
+
+Saboteurs executes native sponsorship/activation for legal current targets and
+compares supported reward opportunities before/after its unrest-derived
+opposition. It prices lost own rewards and sponsor/activation readiness.
+Recruitment, sponsor selection, activation and target selection consume the same
+chooser-only metadata. No fixed positive sponsorship/activation value is added.
+Unsupported target rewards remain unmodeled, rather than receiving imagined
+capture/damage/inspection benefits. Concealed boards and unsupported entry or
+agenda mechanisms withhold optional forecasts; native legality remains intact.
+
+Fifteen new regressions cover war margins nine/ten, ordinary versus war
+conflicts, incumbent power loss, unsupported agenda preservation, Limited-copy
+ownership, contextual fleet demand, opposing/own rewards, zero/insufficient
+unrest, recruitment/activation/targeting, state/RNG isolation, restart and
+hidden-information invariance. Initial focused failures corrected a fixture
+which expected a target prompt for a single automatically selected legal target,
+and clarified the need for a remaining sponsor after War Footing recruitment.
+The Limited-fleet test also exposed and fixed use of the wrong recruitment
+utility; its final form changes rival military demand to verify contextual value.
+The final focused run passed **94 tests across three files**, including existing
+native war/deck rules and the preceding event forecasts (`focused-v4.log`).
+The initial typecheck launcher ran before the copied validation environment was
+ready and failed on missing tsconfig; the completed environment typecheck passed.
+
+Forecast limits are documented in `docs/contextual-control-scoring.md`: eight
+sponsorship choices, eight live conflicts, eight activation targets per sponsor;
+current war rewards and currently held legal fleets only. This is partial
+strategic coverage, not every future consequence of either card. Incumbent
+agendas with unsupported ongoing mechanisms are preserved. No hidden deck order,
+opposing private hand or authoritative RNG is consulted.
+
+Experiment root: `.b5-experiments/war-saboteurs-2026-11-04/`. Baseline frozen
+source is the preceding `recruitment-restrictions-2026-11-04/final-source-v3`
+(policy 0.44.0), candidate `candidate-source`. Source proof includes canonical
+workspace/validation/input/frozen runtime hashes and physical package aliases;
+the normal validation-only engine index bridge preserves one module identity.
+
+Final isolated validation: **32,950/32,950 tests in 499 files**, strict TypeScript
+and four deck-library tests passed (`validation-full.log`,
+`.test-results/2026-11-04T16-12-29-212Z-full-29784/summary.json`).
+No tests overlapped evaluation workers. Final evaluation completed **16 games,
+11,730 commands, zero rejections and 16 complete 10 ms CPU profiles**. Six
+baseline/candidate pairs use the prior training configurations/seeds with
+interleaved order. Four additional candidate games use seeds **230029 and
+230041**, lineup indices 1 and 3. All six paired command traces and winners
+match. Heap limits are 1536 MiB, command bounds 2500, timeout bounds 180 seconds.
+`verify.py` passed all frozen-manifest/profile hashes, runtime/alias source proofs,
+privacy classification and the exact full-suite count. These fixtures/matches
+establish tested legal behavior, not stronger win rates.
+
+Paired elapsed **121.771 to 121.820 s (+0.04%)**; CPU **146.171 to 147.546 s
+(+0.94%)**, 4369 commands each (27.872 to 27.883 ms/command). Individual elapsed
+changes: -0.13%, +1.38%, -0.86%, +0.93%, +1.02% and -2.31%. This sample shows
+no clear added elapsed cost. It is a lightly exercised workload for the new
+forecasts, not a worst-case performance guarantee. Compare within this cohort;
+absolute timing differs materially from the preceding batch for both versions.
+
+Median per-game sampled peak heap **142.46 to 141.70 MiB**, RSS **312.30 to
+312.46 MiB**. Maxima: heap **161.12 to 186.85 MiB**, RSS **364.77 to
+343.60 MiB**. Additional candidate games: median peak heap/RSS
+**125.30/298.40 MiB**, maxima **143.75/306.46 MiB**. Stable medians do not erase
+the larger individual heap peak. These are sampled peaks, not retained-memory
+measurements or a leak test.
+
+Coverage remains partial: paired War Footing offers **6/90 modeled**, **84/90
+unmodeled** due to preserved unsupported planning situations; additional games
+**6/55 modeled**, **49/55 unmodeled**. Neither cohort selected War Footing.
+Saboteurs and Imperial Telepaths were **not offered** in this cohort. Saboteurs
+positive recruitment, actual activation and native target selection are verified
+by targeted scenarios, not these full-match outcomes. The batch does not claim
+end-to-end Saboteurs exposure or improved coverage of every War Footing agenda
+replacement. Imperial Telepaths and unsupported incumbent-agenda comparisons
+remain follow-up work.
+
+Approximate inclusive profile samples: new asset-opportunity helper **108 ms**
+across paired candidate games; existing event forecasts **11,903 to 11,932 ms**,
+public reconstruction **9479 to 9794 ms**, control previews **13,868 to 13,679
+ms**, native cloning **11,477 to 10,767 ms**. These overlapping 10 ms sample
+estimates are not independent timers. The repeated native hypothetical planning
+from the preceding pass remains the larger optimization target.
+
+OS samples: **64**, median CPU **12.13%**, range **8.34-26.70%**, minimum free
+memory **30.78 GiB**. Retain `comparison.json`, `verify.log`, `source-proof.json`,
+`helper-sample-costs.json`, `results/` profiles/configurations, frozen source,
+validation/focused logs and `system-samples.jsonl`. This pass remains uncommitted
+after the requested initial commit; unrelated replay/UI work is preserved.
+
+## 2026-11-04 — Imperial Telepaths expected hand filtering
+
+Policy **0.46.0** extends the uncommitted War Footing/Saboteurs pass with native
+Imperial Telepaths sponsorship/activation inputs and probability-weighted hand
+filtering. Previous commit remains **8194071**; unrelated replay/UI work is
+preserved. This pass is not committed automatically.
+
+Native sponsorship and activation execute in a redacted isolated query. A private
+query-only boundary records the real requested draw/bottom counts without
+crossing an unknown draw pile. It does not alter authoritative draws. Native
+prices, identity availability, ordinary-event legality and the extracted unchanged
+card-declaration offer predicate qualify hypothetical options. Native current
+participation legality/capacity qualify simple character tactical estimates in a
+conditional read-only body projection. Prospective recruits are not fully entered
+and resolved, so joint hand-dependent costs/entry triggers remain estimates.
+
+`drawPairProbabilities` enumerates two draws without replacement from the seat's
+remaining composition, conditioned on all known fixed positions. Known bottom
+cards are excluded from the unknown pool; all outcome probability mass remains.
+Expected retained-hand utility prices the three bottomed cards, actual costs,
+readiness and native direct power/rating consequences. There is no fixed positive
+filtering or repeatable-engine bonus. Basic body roles, the existing contextual
+fleet estimate and reviewed simple currency/income cards are modeled. Other held
+unsupported effects are protected; unsupported future outcomes contribute zero to
+the conservative current-option estimate without renormalizing the distribution.
+Native identity-blocked cards have no current play-option utility. Marks,
+ambassadors and unmodeled Leadership/Military character plans are preserved.
+
+The real continuation carries recipient-private original-hand provenance so
+mandatory choices protect the same pre-existing unknown cards, while newly drawn
+unknown cards follow the forecast's conservative policy. Marginal duplicate
+selection retains a useful copy rather than treating both as independently
+redundant. The bottom set returns more useful cards earlier in deck order. Own
+known bottom positions survive successive placements and snapshots. Spectators
+and other players receive neither forecast nor private selection/provenance.
+Failed-draw sacrifice/forfeit risk is avoided; an empty hand cannot gain a retained
+option. More than 64 remaining definitions, uncertain composition, concealed
+boards or unsupported native continuations withhold the optional quote. Bounds:
+eight sponsorship plans, eight current conflicts and 4096 ordered definition
+pairs. This is partial current-option scoring, not every card interaction or a
+claim of improved strategic strength.
+
+Twenty new regressions cover exhaustive small-deck probability checks with fixed
+top/bottom/gaps, expected rather than best-unknown utility, unsupported outcome
+mass, current-context sensitivity, native participation exclusions, recruitment
+and sponsor readiness, exhaustion, zero retained cards, unknown held cards,
+identity blocking, actual draw/all bottom choices/order, snapshots during the
+continuation, private observations and hidden-state/RNG invariance.
+Initial focused failures exposed using ordinary seat projection inside the
+redacted query: it correctly refused opposing hand/deck access. Computing just
+the authorized card's public fields through native derived-value routines fixed
+that boundary without weakening the guards. Final review added the native
+participation counterexample and original-hand continuation provenance.
+
+Superseded candidate v1 passed its full **32,969-test** suite, but its evaluator
+was deliberately gated with a retained error before any match worker started.
+Final candidate is **candidate-source-v2**, with `source-input-v2`,
+`source-proof-v2.json` and `test-proof-v2.json`. Final focused validation passed
+**203 tests across seven files**, including native court/bottom-hand rules,
+prior event/asset forecasts and the new participation/restart counterexamples.
+`focused-final-v2.log` retains this evidence. The full gate and profiled evaluation
+for v2 follow; original logs, the gated v1 source and failures remain intact.
+
+Experiment root: `.b5-experiments/imperial-filtering-2026-11-04/`. Baseline is
+`war-saboteurs-2026-11-04/candidate-source` (policy 0.45.0). In addition to the
+usual six paired training cases, selected historical-exposure cases use seeds
+**5321 and 5325** with home-faction lineup/rotation 2; the earlier 300-match run
+`card-weight-evidence-2026-11-03` recorded respectively 95 and 59 Imperial
+Telepaths offers (`prior-exposure.json`). Those historical counts do not imply
+current exposure. Additional candidate seeds are **230053 and 230059** on that
+lineup/rotation. All new matches retain 10 ms CPU profiles, memory samples,
+phase timings and frozen-source provenance, run sequentially after tests.
+
+Final v2 isolated validation passed **32,970/32,970 tests in 500 files**, strict
+TypeScript and four deck-library tests (`validation-full-v2.log`,
+`.test-results/2026-11-04T17-15-40-687Z-full-37364/summary.json`). Runtime and test
+source hashes match the final workspace/validation/input/frozen candidate;
+physical worker aliases match and the validation-only engine index remains its
+normal canonical-module bridge. No test worker overlapped match evaluations.
+
+Main completed cohort: **18 finished games, 17,486 commands, zero rejections and
+18 complete 10 ms CPU profiles**. All eight paired command traces and winners
+match. There was also **one baseline wall-timeout attempt**, retained in
+`results-v2/case-7-1-old.json`: seed 5321 reached the 180-second cap, with the last
+checkpoint showing 1700 commands/turn 40, zero rejections, partial timing/memory
+and a 758 ms slow command. It has **no finalized raw CPU profile**. It is not
+counted among completed games and is not silently discarded as a loss. That
+baseline, its paired candidate, the second historical-exposure pair and the two
+additional candidates were run in fresh `target-results-v2/` with a **600-second
+wall cap**, unchanged profiling/1536 MiB heap/2500-command bounds and frozen
+sources. Every extended-limit game finished. Seed 5321 completed 1827 commands
+at turn 41; its fully profiled baseline takes **262.68 s**, with an apply maximum
+**1217.87 ms**. Preserve this concrete slow-game workload for later optimization.
+
+`combined-results-v2/` contains verified copies of the twelve completed standard
+runs and six completed extended-limit runs, with references to original cohorts
+and the partial attempt. `verify-combined-v2.log` validates manifests, profile
+integrity, canonical/alias runtime hashes, test hashes, privacy classification and
+the exact full-suite count. OS samples are filtered to completed-worker windows;
+raw samples including the failed attempt remain intact.
+
+Imperial Telepaths coverage on matched seeds: **268/268 offers modeled**, versus
+**268/268 unmodeled** at baseline. Additional candidates add **31/31 modeled**.
+No candidate recruited it in these matches. Positive recruitment, sponsor choice,
+actual activation, all bottom decisions and ordering are established by native
+fixtures, not full-match plays. These conservative estimates do not establish
+stronger win rates or full strategic coverage of complex future cards.
+
+Timing must be read by workload. Original six standard pairs take **169.24 to
+185.12 s (+9.39%)**, dominated by case 4 **35.36 to 52.77 s (+49.25%)**. That
+case has no Imperial Telepaths exposure. An explicitly retained **opposite-order
+repeat** (`repeat-case4-v2/`) takes **33.33 to 32.29 s (-3.11%)**, CPU **38.765
+to 38.296 s**, with 948 commands each, identical traces, zero rejections and two
+complete profiles. Thus the large initial outlier does not reproduce; do not
+present it as a stable forecast regression. The original standard run and the
+repeat are both retained, not replaced or selectively averaged.
+
+Historical-exposure pairs: seed 5321 **262.68 to 155.89 s (-40.65%)**;
+seed 5325 **86.39 to 96.52 s (+11.73%)**. Paired aggregate across all eight is
+**518.30 to 437.54 s (-15.58%)**, CPU **569.47 to 487.70 s (-14.36%)**, but the
+contradictory/repeated timings and absence of a controlled attribution experiment
+mean this is **not a claimed optimization or universal speedup**. Standard pair
+changes are -1.60%, +1.56%, -0.55%, +49.25%, -2.38%, -1.82%. The two additional
+candidate games take **73.17 s / 2068 commands**. Tests were separate throughout.
+
+Matched median per-game sampled peak heap **159.05 to 149.02 MiB**, RSS
+**336.62 to 330.05 MiB**. Matched maxima: heap **171.82 to 188.59 MiB**, RSS
+**375.90 to 380.54 MiB**. The repeat has heap **144.83 to 163.67 MiB**, RSS
+**364.32 to 382.03 MiB**. Across all completed candidates the observed maxima are
+therefore **188.59 MiB heap / 382.03 MiB RSS**. Additional candidates have median
+peak **162.58/339.12 MiB**, maxima **163.30/347.93 MiB**. Lower main medians do
+not erase the increased single-run heap peak. These are sampled peaks, not a
+retention/leak test.
+
+Approximate inclusive 10 ms samples across the eight matched candidate games
+attribute **27,190 ms** to hand-filtering queries. Existing event forecasts are
+**175,650 to 122,004 ms**, public reconstruction **49,253 to 40,818 ms**, native
+cloning **59,783 to 50,585 ms**, and control previews **15,084 to 14,676 ms**.
+These overlapping samples are not independent timers or causal speedup proof.
+The slow baseline's self samples prominently include native cloning, attachment
+scanning/blanking and derived abilities. Repeated public reconstruction/native
+hypothetical planning remains an optimization target; the new query also has a
+real cost despite the variable end-to-end timings.
+
+The two diagnostic repeat games bring total completed execution to **20 games,
+19,382 commands, zero rejections, 20 complete raw CPU profiles**, plus the
+separately reported partial baseline attempt. `repeat-verification-v2.json`
+records repeat profile/source integrity and trace equality. Main OS samples in
+completed-worker windows: **207**, median CPU **12.91%**, range **8.48-22.06%**,
+minimum free memory **29.31 GiB**. Raw repeat OS samples remain separate.
+Retain `comparison-v2.json`, `verify-combined-v2.log`, `source-proof-v2.json`,
+`test-proof-v2.json`, `helper-sample-costs-v2.json`, `repeat-verification-v2.json`,
+all raw profiles/cohort configurations, OS logs, frozen manifests and the
+superseded/gated and final validation logs. No source edits followed the final
+frozen validation. Changes remain uncommitted.
