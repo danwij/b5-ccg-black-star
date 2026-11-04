@@ -250,3 +250,133 @@ uncertain composition, concealed boards, unsupported mandatory continuations or
 more than 64 remaining definitions. It considers at most eight sponsorship plans,
 eight current conflicts and 4096 ordered definition pairs. Generic future discard
 resources, complete card synergies and long-term timing are outside this pass.
+
+
+## Counterintelligence, Quadrant 14 and incumbent agenda comparisons (0.47.0)
+
+Counterintelligence forecasts use native recruitment, activation, legal Intrigue
+conflict targets, attack packets, damage rounding and neutralization thresholds.
+Only visible, currently legal attacks provide demonstrated protection value.
+Existing half-damage effects do not become quarter damage. Entry, activation,
+payment and lost defensive readiness are priced at each sponsor/target boundary.
+No useful current protection means no fixed recruitment or activation bonus.
+
+Quadrant 14 compares native fleet sponsorship prices before and after adding one
+construction token. Savings stop at zero cost, and one token's value is assigned
+to one prospective purchase rather than every fleet in hand. Useful held fleets
+and the authorized remaining deck resource qualify the saving. Future estimates
+use exact composition and conditioned two-draw probabilities without replacement;
+unsupported outcomes retain probability mass. Inspected positions may change the
+estimate, while actual unobserved order and opposing hands cannot. Up to 24 future
+fleet definitions are evaluated; larger pools receive no speculative future-fleet
+credit. Future prices are conditional estimates using existing healthy sponsors,
+not promises of readiness or native entry-trigger outcomes. Rotation preserves a
+sole available defender against an exposed conflict targeting the location.
+
+War Footing now compares Warriors Council, The Path to Peace, Courtly Intrigue,
+The Conspiracy Deepens, A Rising Power and Total War as well as the earlier
+passive fleet/power agendas. Native before/after measurements include current
+power, character abilities/marks as they affect legal participation, attacks,
+resistance and useful held recruitment. Comparisons include bounded currently
+exposed income opportunities and two known held next-turn declarations, without
+inventing draws, healing or readying. A Rising Power's legal five support is
+actually activated in the isolated forecast. Existing supported income plans are
+not charged a second time through the lost-capacity score.
+
+The native Total War/War Footing reward execution and contested predicate are
+shared with resolution without changing their rules. Actual opposing commitments
+qualify contested income; automatic opposition alone does not. A visible legal
+opposer can supply one native conditional contested branch, with an explicit 50%
+participation estimate. This is a policy assumption, not a prediction of player
+intent. Only one best income alternative per seat is credited. Unmodeled council
+vote opportunities, hidden/major agendas, concealed boards and unsupported native
+continuations retain conservative preservation behavior.
+
+All private plan metadata is chooser-only. Fixtures cover native execution,
+restarts, unchanged authoritative state/RNG, hidden-state invariance, defensive
+opportunity cost, cost caps and conditioning on legitimately inspected cards.
+
+Validation and profiling evidence is recorded in `tools/import/CARD_EVIDENCE.md`
+under the 2026-11-04 Counterintelligence/Quadrant 14 entry. The functional checks
+pass; repeated native agenda forecasts add a measured cost in the unchanged-trace
+case and remain an optimization target.
+
+
+## Read-scoped forecast optimization (unchanged 0.47.0 policy)
+
+Recruitment queries now share native derived-value and sponsorship-cost indexes
+while reading the same fixed planning world. Hypothetical future-card insertions
+suspend any enclosing cache, create a fresh read scope, then remove the temporary
+instance and invalidate the enclosing scope before returning. Neither the cache
+nor speculative cards survive into later commands or mutations.
+
+Economy/protection and agenda comparisons skip the control snapshot's older
+character-recruitment list because their separate native recruitment query already
+provides the required data. Existing control-card callers retain that list.
+Conflict reward forecasts share the same read-only indexes across strength and
+participation queries and reuse the already computed legal opposition choices for
+the conditional Total War branch. Native activation, participation, payment and
+reward mutations execute outside the read scopes. No candidates, decision bounds,
+scoring weights, forecasts or native legality checks are removed.
+
+The policy version remains 0.47.0 because the decisions are intended to remain
+identical. Frozen runtime hashes distinguish this optimization. Differential
+fixtures compare complete private plan metadata against the pre-optimization
+engine; paired match traces and per-card telemetry check behavior more broadly.
+
+
+## Narn character actions (0.48.0)
+
+Narn Agitator activation now compares native before/after power, current conflict
+income, legal participation, attack damage and neutralization. The native effect
+boosts matching copies in every faction; rival gains are priced with their real
+current outcomes rather than counted as our development. Rotating the source can
+lose its own participation, attacks or ready-character agenda power. Those changes
+are included in the same native world comparison. No useful current benefit earns
+no activation bonus, and the native sustained-action lifecycle is unchanged.
+
+At the Ready-round sustain boundary, native per-target ability differences and
+neutralization risk qualify the estimate. The bot uses its held conflicts and
+exact known remaining composition to estimate future role demand, discounts
+unaffected existing capacity, excludes the source's own unusable boost and prices
+rival copies with their public role history/capacity. Foreign hands and unknown
+deck order are not consulted. This is a bounded role-demand estimate, not a full
+joint optimization of every sustain choice or a guaranteed future conflict.
+
+Kha'Mak activation compares actual discounted recruitment routes with native
+purchases of the same characters without activation. It considers up to four
+held characters whose native affordable price or eligibility improves, with two
+legal low-cost sponsorship alternatives each. Native entry, costs, sponsor
+rotation, power/rating changes, current income, attacks and losses qualify the
+purchase; unsupported mandatory entry continuations withhold the route. One
+coupon is assigned to one useful purchase, with its native zero-cost floor and
+expiry. Existing discounts, unready sponsors, rivals' opportunities, Kha'Mak's
+lost eight Diplomacy and the influence-ten investment policy are included.
+
+This pass deliberately requires demonstrated current purchase value rather than
+assigning every recruit a static body value or assuming unknown future draws.
+The bot can draw first, then reconsider the coupon against its actual hand.
+Long-term recruit value, new leadership assignments, complex unmodeled rewards
+and broad future combinations remain outside this bounded forecast.
+
+The action menu shares one authorized baseline between eligible character
+alternatives, with a fresh mutable clone for every native branch. The context is
+local to that menu and is not retained across commands. Individual/batched,
+reordered and post-mutation fixtures compare complete metadata and authoritative
+state. Control snapshots omit margin work whose native income forecast already
+provides the same consumed information. Attack forecasts and authoritative
+legality remain intact. Private character plans are stripped from non-chooser
+observations; the sustain descriptor contains only publicly derived target data.
+
+For reviewed primitive non-war currency rewards, the opportunity descriptor also
+reports the already committed native margin before optional future support. The
+character comparison gives immediate threshold crossings a tempo preference over
+an outcome that still needs another supporting action. Complex conditional
+rewards and war rewards do not receive that shortcut.
+
+A useful Kha'Mak route is ranked against the actual weighted immediate purchase
+option plus its demonstrated incremental native gain. This makes banking an
+improving coupon compete with buying immediately, without assigning the coupon a
+second generic recruit bonus. End-to-end fixtures require the bot to choose the
+activation, then choose and execute the discounted purchase. Other legal actions
+can still take priority when they have greater current value.

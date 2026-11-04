@@ -3391,3 +3391,365 @@ Retain `comparison-v2.json`, `verify-combined-v2.log`, `source-proof-v2.json`,
 all raw profiles/cohort configurations, OS logs, frozen manifests and the
 superseded/gated and final validation logs. No source edits followed the final
 frozen validation. Changes remain uncommitted.
+
+
+## 2026-11-04: Counterintelligence, Quadrant 14 and War Footing comparisons
+
+Policy **0.47.0**, baseline **0.46.0 / 3c16ac5**. Implemented chooser-only
+native economy/protection plans for Counterintelligence and Quadrant 14, and
+expanded War Footing incumbent comparisons to the four home-faction agendas,
+A Rising Power and Total War. See `docs/contextual-control-scoring.md` for the
+bounds, conditional-opposition assumption and conservative preservation cases.
+No printed card effects or authoritative resolution rules changed; the existing
+contested predicate and Total War reward block were extracted unchanged so
+forecasts share native execution. Native positive/negative fixtures cover costs,
+rounding, non-stacking, actual activation/token consumption, current defense,
+conditioned remaining-deck probabilities, incumbent member bonuses, current and
+held future income, privacy, state/RNG isolation and restart determinism.
+
+Evidence root: `.b5-experiments/counter-construction-agendas-2026-11-04/`.
+`source-input/` overlays the scoring runtime onto the prior frozen runtime;
+`candidate-source/` is independently frozen and byte-verified. Full validation
+uses an isolated copy of the prior validation source plus these runtime/test
+changes, preserving unrelated in-progress replay/UI work in the editable tree.
+The physical validation dependency's engine index bridges to the canonical engine
+package; all other tested runtime aliases match the candidate byte-for-byte.
+`source-proof.json` and `test-proof.json` verify source/test identity. Final gate:
+strict TypeScript, **4 deck-library tests**, **152 focused tests / 6 files**, then
+**32,999 full-suite tests / 501 files**, all passing. No scoring source edits
+followed that frozen validation. Changes remain uncommitted.
+
+Main evaluation: **18 finished games, 14,140 commands, zero rejected commands,
+18 complete raw CPU profiles**. Six standard paired cases, two historical
+Counterintelligence exposure pairs (230053/230059), and fresh candidate seeds
+230071/230083. All workers ran sequentially after tests, with 10 ms CPU sampling,
+phase/command timings, heap/RSS samples, 1536 MiB heap cap, 2500-command limit and
+600-second wall limit. Every game finished within those bounds; no partial profile
+or timeout was discarded. `results/config.json` retains seeds, decks, rotations,
+source hashes, Node version and execution order. `comparison.json`, `verify.log`
+and `helper-sample-costs.json` retain the verified summaries and sample analysis.
+
+Matched telemetry (different play trajectories change offered-decision counts):
+War Footing unmodeled **201/215 to 24/210** offers; Counterintelligence unmodeled
+**148/170 to 2/134**, with **2 recruitments and 10 total selected card decisions**
+in the candidate pair; Quadrant 14 unmodeled **34/39 to 0/34**. The two fresh games
+add 16 modeled Quadrant 14 hand offers. Quadrant 14 was not selected in these
+candidate matches; its useful native activation is demonstrated by fixtures.
+Its estimate prices a first useful purchase, not the full lifetime value of
+repeated future construction cycles. War Footing was not selected in the matches;
+fixtures prove positive ten-margin/limited-fleet contexts and preservation of
+valuable incumbents. Remaining unmodeled cases are retained rather than counted
+as fixed, and legality/coverage evidence is not a demonstrated strength gain.
+
+Across eight matched pairs, total elapsed **297.09 to 280.35 s (-5.64%)**, CPU
+**342.624 to 324.984 s (-5.15%)**. Three pairs change command traces; all paired
+winners match. This is not a speedup claim. Same-trace case 4 grows **34.85 to
+45.66 s (+31.01%)**, apply p95 **100.95 to 205.83 ms**; other same-trace pair
+changes are +0.45%, +5.78%, +5.66%, -1.62%. Single-game percentiles are retained
+individually, not averaged. Candidate matched maximum command apply is **664.32
+ms**, baseline **653.32 ms**.
+
+An opposite-order diagnostic repeat (`repeat-case4/`) grows **33.54 to 76.60 s
+(+128.42%)**, CPU **39.452 to 83.579 s**, still **948 commands each with identical
+trace**, zero rejections and two complete profiles. The overhead reproduces,
+although its magnitude varies substantially. It must not be hidden behind the
+faster mixed-trajectory aggregate. Inclusive CPU samples attribute about **9.91 s**
+of the initial candidate case and **18.66 s** of its repeat to native asset
+forecasts (baseline about **0.05 s** each). Across the eight candidate matched
+games, asset forecasts consume about **24.29 s**, economy/protection forecasts
+**13.38 s**, and planning recruitment queries **8.11 s**. These overlapping sampled
+ancestries are not independent exact timers. Repeated native control/recruitment
+and successor agenda forecasts are a concrete next optimization target; a bounded
+read-only stat scope for recruitment queries is one candidate to measure. No
+performance optimization is claimed in this scoring change.
+
+Matched median per-game sampled peak heap **146.15 to 154.41 MiB**, RSS
+**313.86 to 318.30 MiB**. Main matched maxima: heap **179.29 to 168.62 MiB**, RSS
+**365.25 to 378.43 MiB**. Additional candidate maxima: **169.62 MiB heap / 336.37
+MiB RSS**. Diagnostic repeat heap **147.72 to 171.62 MiB**, RSS **365.34 to 363.41
+MiB**. Overall completed candidate maxima therefore **171.62 MiB heap / 378.43
+MiB RSS**. These are sampled peaks, not a retained-memory/leak test. Main OS
+samples: 132 in completed worker windows, median CPU **13.96%**, range
+**10.55-25.40%**, minimum free memory **30.01 GiB**. Repeat OS samples remain
+separate. CIM was unavailable; OS CPU-counter/free-memory sampling was used.
+
+Total including the diagnostic repeat: **20 finished games, 16,036 commands,
+zero rejections, 20 complete CPU profiles**. Retain all original/repeat profiles,
+phase/memory checkpoints, validation logs, frozen manifests, configurations,
+`repeat-verification.json`, `helper-sample-costs-repeat.json`, OS samples and
+source/test proofs. Performance overhead remains a known follow-up; the functional
+and information-boundary checks pass.
+
+
+## 2026-11-04: read-scoped native forecast optimization
+
+Baseline is the preceding **0.47.0** scoring snapshot, not 0.46.0. Policy stays
+**0.47.0**: this is a runtime optimization with identical decisions. Runtime hashes
+and frozen manifests distinguish builds. Evidence root:
+`.b5-experiments/agenda-forecast-optimization-2026-11-04/`.
+
+`planningRecruitments` now shares derived-stat and sponsorship-cost indexes over
+one fixed read-only world. Synthetic future-card insertion/removal suspends an
+outer cache and gets a fresh scope; no derived results cross a mutation or command.
+New agenda/economy callers omit the older control snapshot's unused character
+recruitment calculations. Existing control callers retain them. Current conflict
+forecasts share native strength/participation indexes across seats, and the Total
+War conditional branch reuses its already calculated legal opposition choices.
+Native payment, activation, participation and reward execution stays outside read
+scopes. Candidate limits, weights, modeled opportunities and legality remain intact.
+No persistent forecast cache or extra hidden-state access was introduced.
+
+Four portable regressions cover token changes, suppression/departure, sponsor
+rotation, budget changes, removal of hypothetical instances and nested cache
+invalidation. Separately, **22 differential scenarios** compare complete private
+plan metadata against the frozen pre-optimization engine, including the home
+agendas, Total War, A Rising Power, passive fleets, construction and protection;
+all match, and authoritative state remains unchanged. The preserved reproduction
+is `check-equivalence-final.mjs` with the differential test copied into its original
+validation-relative location for execution. `equivalence-final.log` records the
+final check. The full gate passes strict TypeScript, **4 deck-library tests**,
+**171 focused tests / 7 files**, then **33,003 tests / 501 files**. An initial
+strict gate caught a missing seat argument in the new test; that failed attempt,
+its proof and logs are retained separately. The corrected test is included in the
+successful full gate (`validation-full-final-v2.log`, `test-proof-final-v2.json`).
+No runtime edits followed the final frozen validation.
+
+The isolated validation tree extends the preceding validation tree with these
+runtime/test changes, preserving unrelated replay/UI edits in the working tree.
+`source-proof-final.json`, `test-proof-final-v2.json` and `verify-final.log` verify
+workspace/validation/frozen byte identity and package alias identity, including the
+canonical validation engine bridge. Frozen input/runtime directories are
+`source-input-final/` and `candidate-source-final/`.
+
+Main comparison (`results-final/`): **18 finished games, 14,101 commands, zero
+rejections, 18 complete CPU profiles**. Same six standard pairs, historical
+exposure seeds 230053/230059 and candidate seeds 230071/230083 as the scoring run.
+All eight paired command traces, winners and complete per-card telemetry records
+match exactly; both additional candidate traces/telemetry match the preceding
+frozen-policy results. Each worker is fresh and sequential after tests, with 10 ms
+CPU sampling, per-phase/command timings, heap/RSS samples, 1536 MiB heap cap,
+2500-command and 600-second limits. There were no timeouts or partial profiles.
+
+Eight paired games per build, **6398 commands each**: elapsed **238.41 to 233.53 s
+(-2.05%)**, CPU **281.796 to 274.596 s (-2.56%)**. Pair changes are -4.35%, +2.89%,
+-0.22%, -5.94%, +2.94%, +0.25%, +0.67%, -3.88%; small differences include noise.
+The slow agenda replay takes **43.92 to 41.31 s (-5.94%)**, command-apply p95
+**202.17 to 184.17 ms**. Matched maximum command apply **518.78 to 428.80 ms**.
+These are per-run percentiles/maxima, not averaged or pooled percentiles. The new
+forecasts still have a real cost; this does not restore 0.46.0's narrower coverage
+or establish a universal speedup. Read-scope reuse removes redundant work while
+preserving the broader native comparisons.
+
+Inclusive sampled ancestry across eight matched games: planning recruitment
+**7.785 to 3.129 s (about 60% lower)**, asset forecasts **23.352 to 19.238 s
+(about 18% lower)**, economy/protection **13.358 to 12.337 s**. Existing event
+forecasts remain **29.879 to 29.807 s**, public reconstruction **20.382 to
+20.867 s**, cloning **22.031 to 20.995 s**. Categories overlap and include
+children; these are approximate 10 ms samples, not independent exact timers.
+Native speculative state construction and participation remain larger costs.
+
+Matched median per-game sampled peak heap **163.03 to 148.87 MiB**, RSS
+**325.67 to 333.72 MiB**. Matched maxima: heap **198.12 to 163.34 MiB**, RSS
+**363.52 to 371.80 MiB**. Additional candidates peak at **164.88 MiB heap /
+310.46 MiB RSS**. Thus the final candidate maximum across all ten games is
+**164.88 MiB heap / 371.80 MiB RSS**. Heap improved, but the roughly 8 MiB higher
+median RSS must be retained in the tradeoff, not presented as an across-the-board
+memory reduction. Sampled peaks do not establish retention/leak behavior.
+Main OS samples: **104**, median CPU **12.55%**, range **9.42-20.79%**, minimum
+free memory **29.44 GiB**. CIM unavailable; OS CPU counters/free memory retained.
+
+The separately preserved **four-game pilot** (`pilot-results-v1/`) uses the same
+slow seed in old/new/new/old order: **85.98 / 41.13 / 40.78 / 42.70 s**. All have
+948 commands, identical traces/card telemetry, zero rejections and complete
+profiles. Baseline variability is substantial: do not derive a stable 52% speedup
+from the first outlier. The final candidate adds an explicit enclosing-cache
+invalidation guard to the pilot implementation; final claims use the independently
+frozen final run. The optimized slow case is consistently about 41 s in the pilot
+and final run. Pilot source/profile integrity is in `pilot-verification.json`.
+Pilot peak heap/RSS and all four original results remain available separately.
+
+Total current optimization execution including pilot: **22 finished profiled
+games, 17,893 commands, zero rejections, 22 complete CPU profiles**. Preserve
+original and final source manifests, raw profiles, phase/resource samples, seeds,
+configs, OS logs, successful/failed test logs, differential test reproductions,
+`comparison-final.json`, `helper-sample-costs-final.json`,
+`helper-sample-costs-pilot-v1.json` and all source/test proofs. The scoring and
+optimization changes remain uncommitted; unrelated replay/UI work is preserved.
+
+
+## Narn character activation/sustain scoring — 2026-11-04
+
+Policy **0.48.0** adds native contextual action forecasts for **Narn Agitator**
+and **Kha'Mak**. Agitator compares every affected faction's copies, committed
+income thresholds, lost readiness, native power and attack/neutralization changes.
+Ready-round sustain uses native ability deltas, held conflicts and exact known
+remaining composition for role demand, with public rival-role estimates. No
+foreign hand or actual future order enters the decision.
+
+Kha'Mak compares legal native purchases before/after banking the coupon, including
+payment and sponsor rotation, native entry, opportunity costs, the zero floor,
+expiry and the influence-ten investment rule. It considers one useful purchase,
+at most four improving held candidates and two low-cost legal sponsors each.
+The demonstrated incremental gain calibrates against the actual weighted buy-now
+option so the bot can bank the coupon before buying. End-to-end tests execute
+both commands. Unsupported continuations and concealed boards retain conservative
+fallbacks; general future recruit development is outside this bounded quote.
+
+The menu shares one authorized baseline and clones every mutable branch. Cache
+scopes never cross native mutations or commands. Forecasts retain attack checks;
+only conflict-margin work already consumed through native income plans is omitted.
+Chooser-only forecasts are removed from other recipients' options.
+
+Reproducible source, test proofs and evaluation artifacts live in
+`.b5-experiments/narn-character-actions-2026-11-04/`. Earlier pilots and the first
+final-source results are preserved as superseded development evidence. The
+`*-final-v3` artifacts validate the subsequent decision-sequencing correction;
+older measurements must not be attributed to these final runtime bytes.
+
+
+Final validation: strict TypeScript, **4 deck-library checks**, **199 focused tests
+in 8 files**, and **33,031 full-suite tests in 502 files** all passed. The new
+fixture file contains 28 tests, including actual activate-then-buy commands,
+immediate shared-boost selection, rival copies, native expiry/consumption,
+influence-ten gating, sustain, restart, cache/batch isolation and hidden-state
+invariance. Validation runs against the physical isolated copy whose runtime and
+fixture hashes are proven equal to the authored source; the canonical engine
+alias bridge preserves workspace module identity.
+
+Final `results-final-v3/`: **10 finished games, 8,539 commands, zero rejected
+commands, 10 complete 10 ms CPU profiles**. Four paired scenarios use optimized
+0.47.0 as baseline; two additional seeds use 0.48.0. Workers run sequentially,
+after tests, with the same 1,536 MiB heap cap, 2,500-command cap and 600-second
+wall limit. Raw profiles, command/phase timings, heap/RSS samples, seeds, config,
+frozen source manifests, source/test proofs and OS samples are retained. All
+four pairs preserve command traces and winners. Paired Narn Agitator unmodeled
+decisions drop **72 to 0** and Kha'Mak **38 to 0**. These games do not select a
+new activation; the targeted end-to-end fixtures demonstrate the newly modeled
+useful decisions. This is coverage/stability evidence, not a measured strength
+or win-rate improvement.
+
+Timing has substantial variation. Individual old/new pairs take **12.55/14.47 s**,
+**40.95/49.54 s**, **33.22/37.74 s**, and **103.31/63.49 s**. The first three total
+**86.71 to 101.75 s (+17.34%)**, consistent with additional native forecasting
+cost. The fourth baseline is broadly slower in unchanged paths: event forecasts
+sample about 22.22 versus 13.67 s, asset forecasts 20.71 versus 11.13 s, public
+reconstruction 10.75 versus 7.07 s. Its CPU time is also higher; the cause is not
+established. Consequently the all-four aggregate **190.02 to 165.24 s (-13.04%)**
+**must not be claimed as a speedup**. No baseline or outlier is discarded.
+The new character forecast ancestry samples **15.60 s** across matched candidates,
+including its shared baseline/context methods. Sample categories overlap and
+include descendants. Candidate apply p95 by pair: **123.51 / 197.24 / 130.78 /
+218.47 ms**; largest apply command **488.26 ms** versus baseline **722.76 ms**.
+Further forecast optimization remains a potential follow-up; this pass adds
+contextual coverage rather than establishing a performance improvement.
+
+Matched median per-game sampled peak heap **163.13 to 165.62 MiB**; RSS
+**353.55 to 355.19 MiB**. Matched maxima: heap **190.28 to 182.28 MiB**, RSS
+**372.66 to 368.58 MiB**. The two additional candidates peak at **165.63 MiB heap /
+370.91 MiB RSS**; across all six final candidates the maxima are therefore
+**182.28 MiB heap / 370.91 MiB RSS**. These sampled peaks do not establish retained
+memory or leak behavior. OS samples: **86**, median CPU **13.82%**, range
+**10.14–27.87%**, minimum free memory **28.66 GiB**; CIM remains unavailable.
+
+`verify-final-v3.py` validates all raw CPU profiles, frozen manifests, workspace /
+validation / candidate runtime equality, dependency aliases and test proofs;
+`comparison-final-v3.json` and `helper-sample-costs-final-v3.json` retain the
+combined evidence. Older pilot/final artifacts remain separately labeled and
+preserved. Changes are uncommitted; unrelated replay/UI work is preserved.
+
+
+## Narn forecast slowdown attribution — 2026-11-04
+
+Investigation separates match behavior, native effects and optional-action
+forecasting. All four previously paired 0.47.0/0.48.0 scenarios have identical
+accepted command hashes, command counts and winners. These measured differences
+therefore do not come from longer matches or a different sequence of card plays.
+The final-match telemetry contains no selected Narn Agitator/Kha'Mak activation;
+the new work evaluates abilities that are ultimately declined in these games.
+That does not make every declined forecast unnecessary: deciding whether an
+activation helps is the feature's purpose. It does expose opportunities for
+cheaper rejection and narrower consequence measurements.
+
+New artifacts: `.b5-experiments/narn-forecast-investigation-2026-11-04/`.
+Repeated the 948-command seed **5101**, four-player home decks, rotation **2**, in
+**old/new/new/old** order using the same independently frozen runtime sources as
+the final card evaluation. Added one separately frozen, instrumented candidate
+for call attribution; its runtime engine/scorer are byte-identical to 0.48.0.
+Only the diagnostic harness and new diagnostic module differ. All five runs use
+10 ms CPU profiling, phase/command timings, sampled heap/RSS, 1,536 MiB heap cap,
+2,500-command limit and 600-second wall timeout. Workers run sequentially, with
+no overlapping tests. Seeds, configuration, raw profiles, OS samples and source
+manifests remain saved. **Five finished games, 4,740 accepted commands, zero
+rejections, five complete profiles**, identical traces and winners. Candidate
+and diagnostic per-card telemetry also exactly matches the earlier final
+candidate. Instrumentation timing/memory is excluded from the version comparison.
+
+Uninstrumented baseline times **44.41 / 41.65 s**; new times **48.45 / 48.11 s**.
+Medians **43.03 to 48.28 s**, or **+5.25 s / +12.19%**. Two repetitions of one
+scenario establish local overhead, not a universal slowdown estimate. Command-application
+p95 is **187.55 / 184.12 ms** for old and **197.61 / 197.45 ms** for new.
+The previous 103.31-second baseline remains preserved as a noisy result; it must
+not drive a speedup claim. Repeated median sampled peak heap **158.67 to
+168.14 MiB**, RSS **344.60 to 363.07 MiB**. Only sampled peaks are measured; no
+retained-memory or leak conclusion follows. Instrumented diagnostic peaks are
+**178.41 MiB heap / 391.78 MiB RSS**, separately labeled.
+
+Uninstrumented candidate CPU sample ancestry assigns **6.23 / 6.30 s** to the new
+character forecast family. Approximate exclusive buckets per game are:
+
+- Broad native control measurement: **3.33 / 3.37 s**. Within that, participation
+  options take **2.17 / 2.19 s** inclusive; attack-related work about
+  **0.98 / 1.04 s**. These nested figures overlap and must not be added to the
+  parent. The control measure rebuilds public conflict strength/capacity and
+  native attack consequences for the baseline and every candidate world.
+- Authorized state reconstruction: **1.12 / 1.12 s**.
+- Income forecasts: **0.56 / 0.67 s**.
+- Native activation itself: **0.032 / 0.042 s**. Native sponsorship execution:
+  **0.157 / 0.080 s**. Recruitment-price queries: **0.028 / 0.038 s**.
+- Cloning across the entire character-forecast ancestry: **0.230 / 0.259 s**
+  inclusive, overlapping other categories. Cloning is a secondary target here,
+  rather than the main cause.
+
+Sampling includes descendants and is approximate wall-time attribution, not
+exact independent CPU timers. It cannot be directly subtracted from elapsed
+version differences because allocation/GC, existing work and environmental
+variation can also change. It nevertheless locates the substantial added work;
+the real effect handlers are small.
+
+Separate instrumentation reports **401 action menus**, **88 menus with character
+quotes**, **88 shared baseline constructions**, **97 Agitator forecasts** and
+**76 Kha'Mak forecasts**. Total forecast-family wall time is **6.79 s**, including
+wrapper overhead. The shared baseline is **2.62 s**, Agitator branches **1.71 s**,
+and Kha'Mak branches **2.45 s**. It performs **297 control measurements** and
+**2,248 participation-option queries**. Control measurements take **3.64 s**,
+including **2.40 s** in participation queries. Native activation executes **173**
+times speculatively for **0.069 s** total; **36** speculative purchases take
+**0.108 s**. Sponsorship-price scans take only **0.032 s** across **152 calls**.
+Timers are nested; inclusive totals overlap.
+
+Kha'Mak has no qualifying improving purchase route in **66 of 76 quotes**.
+Only ten quotes produce a route (18 before/18 after purchase outcomes). Sixty
+of its quotes have no reviewed current income plan before or after activation;
+69 of 97 Agitator quotes likewise have none. Empty income alone is not a safe
+rejection rule, since power, threats and other conflict consequences still matter.
+Likewise a route can fail because of native entry/affordability constraints, so
+not all no-route quotes can be rejected using a printed-card check.
+
+Conclusion: **forecast implementation overhead, not changed match play or slow
+card-effect execution**. Some additional cost is expected for contextual lookahead,
+but the current implementation applies broad board measurements even when a
+cheap eligibility check or unchanged-result reuse could avoid them. Recommended
+next targets are (1) cheap native matching-purchase/price eligibility before the
+full Kha'Mak purchase forecast, (2) avoid repeated unchanged participation and
+attack measurements within one authorized immutable world, including overlap
+between baseline income and control measurements, and (3) narrow recalculation
+to effects actually changed by each branch with complete dependency invalidation.
+Do not skip attack/rule checks or use a global cache across mutations. Any
+optimization must differentially preserve complete private descriptors, rankings,
+state and hidden-information boundaries and rerun the same profiled seeds.
+
+`analyze.py` and `analysis.json` verify profile completeness, every frozen source
+hash, trace/winner equality, candidate telemetry equality, diagnostic-only source
+differences, and current production runtime equality to the fully validated
+0.48.0 source. No production engine/scorer change was made in this investigation;
+the prior **33,031-test** full validation applies to the same runtime bytes.
