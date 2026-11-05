@@ -4266,3 +4266,149 @@ Retain `results-final-v2/`, full and focused logs, frozen sources, source/test a
 physical-alias verification, comparison/sample scripts and JSON, timing-variance
 evidence and OS samples. New card-scoring changes remain uncommitted; unrelated
 replay/UI modifications remain untouched.
+
+
+## 2026-11-05 — Permanent participant-ability aftermaths
+
+Committed the elder-mark aftermath scoring as **e0a49eb**. This subsequent scoring
+batch is policy **0.52.0**: **owner:247 Combat Experience**, **owner:785 Learning
+Experience** and **owner:1035 Older but Wiser**. All are already enabled for
+published-original-v1. In the preceding cohort Combat Experience had one hand
+offer, unmodeled; its two companion cards are absent from the standard deck
+lists. The three share the existing native participant-ability aftermath family.
+No card text, historical ruling, enablement or authoritative targeting rule changes.
+
+Supplied text gives the participant character +1 Leadership / Intrigue / Diplomacy
+respectively. The native resolver and current assigned participant are used; this
+policy does not invent a choice of a different target. Native prevented gains,
+VaKal's secondary Intrigue, fleet leadership, actual costs, current power/rating,
+losses and victory eligibility qualify benefit. The previous fallback/static
+ability valuation is not used for these three cards. See the participant-ability
+section in `docs/contextual-control-scoring.md` for precise limits.
+
+The native public-opportunity query gains a committed-only mode for resolution.
+It neither rotates fresh participants nor activates agendas for free; it retains
+native supported war rewards and recognizes already successful uncontested wars.
+Other callers retain default behavior. Conditional future estimates run native
+end-turn expiry/Ready in independent authorized worlds, stopping before ordinary
+declarations. Any unresolved Ready choice or Ready hand access withholds them.
+Known counts must permit a standard single free draw; exhaustion, forfeiture,
+multiple mandatory draws and outstanding draw obligations are excluded. A
+hypothetical next-draw definition is inserted before native Ready, never looked
+up in the real draw order. Forecast leadership is admitted through native offered
+actions only after declaration; extra rotation-payment branches are withheld.
+
+Sixty-five focused cases distinguish positive native consequences from inert
+stats and already-sufficient strength. They cover native full commands, committed
+leader/fleet and direct-currency margins, held conditional plans, known remaining
+copies/inspection/exhaustion/uncertain composition, draw-before-Ready timing,
+multiple/forfeited/failed draws, unknown Ready/sustain/payment boundaries, Nowhere
+but Down, native first-recipient assignment, VaKal, A Rising Power, uncontested
+war accounting, snapshots/privacy and unknown foreign hands/deck-order invariance.
+These are bounded consequence estimates, not complete permanent-stat valuation:
+unsupported legacy conflict rewards/choices, arbitrary later actions, future
+sponsorship improvements and unseen draws/plays remain outside the model.
+
+Final evidence is `.b5-experiments/participant-aftermaths-2026-11-05/` with
+**final-v4** names. Earlier final-v2/final-v3 snapshots were superseded
+**before match workers** after the future draw/Ready and leadership collateral
+reviews. Their source and development validation logs remain separate; neither
+is claimed as the final gate. Baseline is the exact 0.51.0 source at
+`elder-aftermaths-2026-11-05/candidate-source-final-v2`. Validation/runtime/physical
+alias and test hashes are retained with frozen sources. Match timing runs only
+after all validation jobs finish, in sequential fresh workers with 10 ms CPU
+profiles, phase/command timings, sampled heap/RSS, host samples and original
+2,500-command / 600-second / 1,536 MiB budgets. Three pairs repeat seeds/configs
+1, 2 and 4; additional seeds 230269, 230281, 230293 and 230303 rotate standard
+seats. No default deck is changed for exposure. This assesses legality, observed
+coverage and resource cost, not competitive strength or globally optimal weights.
+
+Final validation passed: **33,281 tests across 506 files**, including 65 new
+participant-aftermath cases; the focused gate passed 511 tests across 13 files.
+Strict TypeScript and all four deck-library checks passed. The final verifier
+confirmed frozen source/test provenance and all ten complete CPU profiles.
+
+The ten games completed **7,338 commands with zero rejections**. All three paired
+traces and winners were unchanged (2,197 commands per version). Matched elapsed
+time was 79.486 s baseline versus 78.721 s candidate (-0.96%); CPU was 93.985 s
+versus 93.719 s (-0.28%). Individual elapsed changes were effectively 0%, +1.02%
+and -2.10%. These are comparable timings, not evidence of a speed improvement.
+Matched maximum apply time was 410.92 ms versus 397.65 ms. Median per-game peak
+heap was 166.10 versus 164.29 MiB; median peak RSS was 345.44 versus 361.11 MiB
+(+15.67 MiB). Candidate maxima across all seven games were 178.24 MiB heap and
+374.34 MiB RSS. These are sampled process peaks, not retained-memory measurements;
+this batch does not establish a memory reduction or absence of a leak.
+
+Combat Experience was offered once in the additional games, received the new
+contextual quote, and was declined. It was not offered in the matched pairs.
+Learning Experience and Older but Wiser are absent from the default decks and
+were not offered; their evidence is fixture coverage. Therefore these matches
+validate observed operation/resource cost, not improved card use or win rate.
+No participant-quote CPU samples occurred in the matched pairs, so those timings
+cannot measure the new forecast's active-path cost. Remaining profile samples
+continue to concentrate in ambassador offers, public reconstruction, contextual
+opportunities and cloning; inclusive categories overlap and must not be summed.
+Detailed results are retained in `results-final-v4`, `source-proof-final-v4.json`,
+`test-proof-final-v4.json`, validation logs and `system-samples-final-v4.jsonl`.
+
+## 2026-11-05 — Exercises of the Mind and Into Their Own, policy 0.53.0
+
+This batch extends the native participant-ability quote to `owner:468` Exercises
+of the Mind (+2 Psi) and `owner:709` Into Their Own (+2 Diplomacy to the native
+eligible assistant). It reuses the existing consequence query without adding
+static ability value or another forecast layer. The previous 0.52.0 participant
+work remains uncommitted; the baseline is its exact frozen
+`participant-aftermaths-2026-11-05/candidate-source-final-v4`, based on commit
+`e0a49eb`. No commit was requested for this batch.
+
+The two cards use existing enforced native semantics. Source text, target
+assignment, effective assistant traits, native prevented gains, committed
+resolution strength (including a legitimate revealed Psi substitution) and
+conditional known-resource estimates determine benefit. Unsupported inspection
+rewards/complex continuations remain outside the consequence estimate; no
+competitive strength or complete permanent-ability valuation is claimed.
+Twenty-one new regressions accompany the existing 65 participant cases.
+
+Evidence is `.b5-experiments/two-point-aftermaths-2026-11-05/`, final-v1. It freezes
+runtime sources, physical aliases, tests and provenance before final validation.
+Timing workers start after validation, run sequentially with 10 ms CPU profiling,
+phase/command timings, sampled heap/RSS and host CPU/free-memory samples. Budgets
+remain 2,500 commands, 600 seconds and 1,536 MiB heap per game. Three pairs repeat
+original cases 1, 4 and 5 (standard, home-deck control and Psi Corps lineups).
+Four fresh candidate seeds 230317, 230327, 230341 and 230353 rotate the existing
+case-5 lineup. Default decks are unchanged: Psi Corps contains Exercises of the
+Mind; Into Their Own is absent and requires fixture evidence. Development logs
+are separate from the final gate; an early test-launch Temp rename failure was
+resolved with a workspace-local Temp directory before tests ran.
+
+Final validation passed **33,302 tests across 507 files**, including all 21 new
+cases; the focused gate passed 532 tests across 14 files. Strict TypeScript and
+all four deck-library checks passed. The verifier confirms workspace/validation/
+frozen-runtime source and test hashes, exactly the expected canonical and
+physical-alias engine/scorer changes, and ten complete 10 ms CPU profiles.
+
+All ten games finished: **7,893 commands, zero rejections**. The three matched
+pairs preserve exact traces and winners (2,310 commands each version). Total
+matched elapsed time was 83.541 s baseline versus 84.790 s candidate (+1.50%);
+CPU was 98.686 versus 101.641 s (+2.99%). Per-pair elapsed changes were +2.88%,
++2.48% and -1.36%. Neither card was offered in these pairs, so these timings
+measure ordinary menu overhead/noise, not the active new forecast's cost. No
+performance improvement or statistically established regression is claimed.
+
+Matched median per-game sampled peak heap was 165.02 versus 156.40 MiB; median
+peak RSS was 353.92 versus 351.86 MiB. Across all seven candidate games, maxima
+were **184.13 MiB heap / 358.82 MiB RSS**. This is sampled process-peak evidence,
+not retained-memory measurement or a leak test; the smaller matched medians do
+not establish a memory optimization.
+
+Fresh candidate games offered Exercises of the Mind **42 times**, all with the
+contextual quote and zero unmodeled offers; none selected it. Participant-quote
+helper ancestry accounts for approximately **1.224 s** of inclusive CPU-profile
+samples across those four games (114.040 s total elapsed). These inclusive sample
+categories overlap and are approximate; they are not independent per-offer
+latencies. Into Their Own had no offers and its card-specific evidence remains
+fixtures. Positive native play is covered in both cards' regressions. These games
+validate observed legality, completion and resource cost, not improved win rate
+or exhaustive useful-card detection. Unsupported complex Psi inspection rewards
+remain a deliberate limitation. Raw results, source/test proof, host samples,
+comparison JSON and helper sample costs are retained with final-v1 names.

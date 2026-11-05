@@ -551,3 +551,85 @@ elder victory, Shadow War's loss of standard eligibility, fixed elder gifts
 with prevented marks, permanent versus temporary elder influence, the native
 elder lock, target choice and root bounds, off-table freshness, restart/isolation,
 chooser privacy, hidden-state invariance and committed-only resolution scoring.
+
+
+## Participant ability aftermaths (0.52.0)
+
+Combat Experience, Learning Experience and Older but Wiser now use chooser-only
+native consequence quotes for the engine's assigned participant. No new target
+choice is invented. The native aftermath resolver determines the permanent
+ability change, prevented increases, coupled effects such as VaKal's Intrigue
+gain, current power/rating, losses and native victory eligibility. A raw ability
+point supplies no fixed positive score.
+
+Current rewards use already committed strength, including existing fleet leaders.
+A new committed-only mode in the native public-opportunity query suppresses
+hypothetical support/opposition, optional agenda activations and contested-entry
+branches. Native war-agenda rewards remain available; already successful
+uncontested wars are not priced as newly enabled rewards. Existing query callers
+retain their original behavior. Reviewed direct-currency/war reward previews are
+bounded to eight current conflicts and withhold unsupported native continuations.
+
+A conditional future estimate runs native end-turn expiry and Ready on an
+independent authorized world, stopping before declarations or foreign hand reads.
+Only a standard, un-forfeited single free draw with sufficient known deck reserves
+is modeled. Outstanding draw obligations, unfinished conflicts, unknown end-turn
+returns and meaningful Ready choices withhold this estimate. Ready hand access is
+forbidden in this query, so incoming/unknown-hand-dependent Ready effects also
+withhold it. No hidden opponent draw, build, sponsorship, healing choice or card
+play is assumed. Native automatic Ready effects still execute where supported.
+
+Future plans consider up to four native held declarations and two existing fleets.
+A leadership follow-up must be an offered native action **after declaration**;
+known extra rotation-payment branches are conservatively withheld. Native
+ready-based power/rating lost by leading is included, and branches inflicting
+rotation damage or removal are withheld. Current public
+opposition and native participation predicates qualify the forecast. It is an
+option under the surviving current table and retained known hand, not a promised
+next turn. Complex rewards outside the existing direct-currency/war opportunity
+model, including unsupported legacy declaration/reward choices, receive no future
+credit. General sponsorship improvements and arbitrary multi-action chains are
+outside this pass.
+
+The same estimate can use up to eight eligible next-draw conflict definitions from
+exact remaining composition. Each hypothetical known definition is materialized
+before native Ready, then declared through the real own-seat boundary. Known top
+positions condition its probability; other disclosed positions are deducted from
+the unknown-top pool. Exhausted or uncertain resources add no guessed benefit;
+unsupported definitions retain their probability mass without extra credit.
+The better conditional held/expected resource improvement is discounted by half
+and bounded; alternative declarations/leadership uses are compared, not summed.
+Every mutable scenario remains independent, and the final victory probe consumes
+only its fully measured isolated outcome. No persistent cache is added.
+
+Sixty-five regressions cover actual commands, inert upgrades, committed margins,
+native leadership, no extra resolution action, held/remaining/disclosed/exhausted
+resources, draw forfeits and multiple mandatory draws, draw-before-Ready ordering,
+native ready skips/payment/sustain boundaries, prevented increases, native target
+assignment, restart/privacy/hidden-state invariance, uncontested war rewards,
+A Rising Power, VaKal and declaration-before-lead ordering. Card rules, enablement,
+printings and actual human options remain unchanged.
+
+### Two-point participant gains (policy 0.53.0)
+
+Exercises of the Mind (`owner:468`, `aftermath.part-psi-2`) and Into Their Own
+(`owner:709`, `aftermath.part-assistant-dip-2`) now use the same native contextual
+quote as the three permanent participant improvements above. The forecast runs
+native aftermath legality/recipient assignment and settlement, then compares
+current power/rating, victory eligibility, committed later rewards and bounded
+conditional Ready/known-resource plans. There is no intrinsic two-point stat
+bonus. Into Their Own requires the native effective assistant trait; it does not
+make every participant an eligible target. Native Psi substitution at resolution
+can make Exercises of the Mind useful in an otherwise Diplomacy conflict, while
+ordinary Diplomacy strength receives no Psi benefit. Nowhere but Down prevents
+the quote from claiming a blocked improvement.
+
+The existing conservative scope remains: unsupported inspection rewards, complex
+Psi continuations, future sponsorship and arbitrary multi-action chains receive
+no invented reward. The quote measures the actual native outcome rather than
+changing these cards' native rules, target selection or enabling status. Missing
+safe quotes for these two cards now explicitly report unmodeled coverage.
+Twenty-one additional regressions exercise native commands, lasting gains after
+source removal, useful versus inert/already-sufficient margins, assistant target
+eligibility, resolution Psi substitution, Ready skips, prevention, snapshot
+restart, hidden-state invariance and chooser-only forecast metadata.
