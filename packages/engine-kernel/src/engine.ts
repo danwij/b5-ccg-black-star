@@ -9618,16 +9618,19 @@ export class Engine {
     const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
     return {initial,control:initial.controlMeasure(actor,true,false,false),power:initial.opportunityPower(),before:initial.knownTransferOpportunities(actor,false,false,true),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence};
   }
+  private knownJeffreyWarTensions(){return this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&c.war&&c.targetFactionSeat&&faction(this.state,c.targetFactionSeat).race==="Minbari"&&faction(this.state,c.initiatorSeat).race==="Human");}
   /** One immutable authorized baseline for this action menu; private branches clone it. */
   private characterOpportunityPreviews(actor:string,sources:readonly CardInstance[]){
     const out=new Map<string,ChoiceOption["characterOpportunity"]>();if(this.replacementPlanningActor)return out;
-    const eligible=sources.filter(c=>c.controllerSeat===actor&&["support","innerCircle"].includes(c.zone)&&["character.narn-agitator","character.khamak"].includes(this.behavior(c)?.id??"")&&!!activatedOf(this.behavior(c))&&this.sharedActivationAvailable(actor,c,activatedOf(this.behavior(c))!));if(!eligible.length||!this.publicDevelopmentQuoteSafe())return out;
-    try{const context=this.characterOpportunityContext(actor);for(const source of eligible)out.set(source.id,this.characterOpportunityPreview(actor,source,context));}catch{/* Unsupported shared public baseline. */}
+    const eligible=sources.filter(c=>c.controllerSeat===actor&&["support","innerCircle"].includes(c.zone)&&["character.narn-agitator","character.khamak","character.jeffrey-sinclair"].includes(this.behavior(c)?.id??"")&&!!activatedOf(this.behavior(c))&&this.sharedActivationAvailable(actor,c,activatedOf(this.behavior(c))!));if(!eligible.length||!this.publicDevelopmentQuoteSafe())return out;
+    const measured=eligible.filter(source=>{if(this.behavior(source)?.id!=="character.jeffrey-sinclair")return true;const wars=this.knownJeffreyWarTensions();if(!wars.length){out.set(source.id,{kind:"no-war-tension",sourceRef:source.id});return false;}return wars.length<=8;});
+    if(!measured.length)return out;
+    try{const context=this.characterOpportunityContext(actor);for(const source of measured)out.set(source.id,this.characterOpportunityPreview(actor,source,context));}catch{/* Unsupported shared public baseline. */}
     return out;
   }
   /** Current-turn character actions, executed only in isolated authorized worlds. */
-  private characterOpportunityPreview(actor:string,source:CardInstance,context?:ReturnType<Engine["characterOpportunityContext"]>):ChoiceOption["characterOpportunity"]{
-    const id=this.behavior(source)?.id,kind=id==="character.narn-agitator"?"agitator":id==="character.khamak"?"recruit-discount":undefined;
+  private characterOpportunityPreview(actor:string,source:CardInstance,context?:ReturnType<Engine["characterOpportunityContext"]>):Exclude<NonNullable<ChoiceOption["characterOpportunity"]>,{kind:"no-war-tension"}>|undefined{
+    const id=this.behavior(source)?.id,kind=id==="character.narn-agitator"?"agitator":id==="character.khamak"?"recruit-discount":id==="character.jeffrey-sinclair"?"tension-protection":undefined;
     if(!kind||source.zone==="hand"||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
     try{
       const {initial,control,power,before,paid}=context??this.characterOpportunityContext(actor),base=initial.state,coveredMargins=new Set(before.map(p=>p.id));
@@ -9635,7 +9638,14 @@ export class Engine {
       const fork=(state:MatchState)=>{const q=new Engine(state.matchId,state.manifest,[],1,this.deps,cloneMatchData(state));q.replacementPlanningActor=actor;q.state.pending=null;return q;};
       const q=fork(base),card=q.state.instances[source.id],ability=activatedOf(q.behavior(card));if(!ability||!q.sharedActivationAvailable(actor,card,ability))return;
       q.finishActivate(actor,source.id,null);let settled:Engine|undefined;q.replacementFollowupBranches(actor,1,done=>settled=done);if(!settled)return;
-      const active:Engine=settled,out:NonNullable<ChoiceOption["characterOpportunity"]>={kind,sourceRef:source.id,before,activation:measure(active),recruits:[]};
+      const active:Engine=settled,out:Exclude<NonNullable<ChoiceOption["characterOpportunity"]>,{kind:"no-war-tension"}>={kind,sourceRef:source.id,before,activation:measure(active),recruits:[]};
+      if(kind==="tension-protection"){
+        // Conditional tension component of already declared public wars only.
+        // Native war settlement raises this tension on either outcome (R1 War).
+        const wars=initial.knownJeffreyWarTensions();
+        if(wars.length>8)return;
+        if(wars.length){const prior=fork(base),next=fork(active.state);for(const c of wars){prior.bumpWarTension(prior.state.conflicts.find(v=>v.id===c.id)!);next.bumpWarTension(next.state.conflicts.find(v=>v.id===c.id)!);}out.tensionProtection={conditional:true,conflictRefs:wars.map(c=>c.id),before:measure(prior),after:measure(next)};}
+      }
       if(kind==="recruit-discount"){
         const old=initial.planningRecruitments(actor,["character"]),next=active.planningRecruitments(actor,["character"]);
         const candidates=next.filter(a=>a.cost!==undefined&&old.some(b=>b.card.viewRef===a.card.viewRef&&(b.cost===undefined||b.cost>a.cost!))).sort((a,b)=>(old.find(v=>v.card.viewRef===b.card.viewRef)?.cost??30)-b.cost!-((old.find(v=>v.card.viewRef===a.card.viewRef)?.cost??30)-a.cost!)).slice(0,4);
@@ -9714,6 +9724,7 @@ export class Engine {
     try{
       const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
       const hand=source.zone==="hand",payer=faction(base,actor),card=base.instances[source.id],power=initial.opportunityPower(),before=initial.controlMeasure(actor,kind==="counterintelligence",false,false),out:NonNullable<ChoiceOption["economyProtection"]>=[];
+      let unsettled=false;
       const knowledge=kind==="construction"?remainingDeckKnowledge(actor,this.state.submittedDeckLists?.[actor],Object.values(base.instances).map(c=>({viewRef:c.id,definitionId:c.definitionId,ownerSeat:c.ownerSeat,zone:c.zone})),this.deck(actor).length,this.state.deckObservations?.[actor]?.[actor]):undefined;
       const future=knowledge?.compositionExact?knowledge.remaining!.filter(e=>this.deps.catalog.get(e.definitionId)?.primaryType==="fleet").map(e=>e.definitionId):[];
       const definitions=future.length<=24?future:[],recruits=kind==="construction"?initial.planningRecruitments(actor,["fleet"],definitions):[];
@@ -9722,18 +9733,18 @@ export class Engine {
         const price=initial.sponsorCost(payer,initial.def(card),undefined,"faction");if(initial.factionMaySponsor(payer,card)&&typeof price==="number"&&initial.sponsorPayable(payer,initial.def(card),price)<=spendable(payer))payments.unshift({sponsorRef:"faction",rotationRefs:[source.id]});}
       for(const payment of payments.slice(0,8)){
         const q=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;const spent=payer.appliedInfluence-payer.temporaryInfluence;if(hand)q.finishSponsor(actor,source.id,payment.sponsorRef!);
-        q.replacementFollowupBranches(actor,1,settled=>{
-          const active=settled.state.instances[source.id],choice=activatedOf(settled.behavior(active));if(!choice||!settled.sharedActivationAvailable(actor,active,choice))return;
+        let entered=false;q.replacementFollowupBranches(actor,1,settled=>{entered=true;
+          const active=settled.state.instances[source.id],choice=activatedOf(settled.behavior(active));if(!choice){unsettled=true;return;}if(!settled.sharedActivationAvailable(actor,active,choice))return;
           const targets=kind==="construction"?[null]:settled.state.conflicts.filter(c=>!c.faceDown&&(!targetId||c.id===targetId)&&settled.activatedTargetLegal(actor,active,choice,undefined,c.id)).slice(0,8).map(c=>c.id);
           for(const target of targets){
             const native=new Engine(settled.state.matchId,settled.state.manifest,[],1,this.deps,cloneMatchData(settled.state));native.replacementPlanningActor=actor;native.state.pending=null;native.finishActivate(actor,source.id,target);
-            native.replacementFollowupBranches(actor,1,done=>{const after=done.controlMeasure(actor,kind==="counterintelligence",false,false),nextRecruits=kind==="construction"?done.planningRecruitments(actor,["fleet"],definitions):[],seat=faction(done.state,actor);
+            let completed=false;native.replacementFollowupBranches(actor,1,done=>{completed=true;const after=done.controlMeasure(actor,kind==="counterintelligence",false,false),nextRecruits=kind==="construction"?done.planningRecruitments(actor,["fleet"],definitions):[],seat=faction(done.state,actor);
               out.push({kind,defenseReserveLost:before.margins.some(b=>initial.state.conflicts.find(c=>c.id===b.conflictId)?.initiatorSeat!==actor&&b.people.some(p=>payment.rotationRefs.includes(p.ref)&&p.seatId===actor&&p.role==="oppose"&&p.strength>0)&&(after.margins.find(a=>a.conflictId===b.conflictId)?.capacities.find(c=>c.seatId===actor)?.oppose??0)===0),sourceRef:source.id,...payment,targetRef:target??undefined,influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-spent),recurring:hand,power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),...done.planningControlDelta(before,after,target??source.id),recruits:recruits.map(b=>{const a=nextRecruits.find(a=>a.future===b.future&&(b.future?a.card.definitionId===b.card.definitionId:a.card.viewRef===b.card.viewRef));return {card:b.card,beforeCost:b.cost,afterCost:a?.cost,beforePrice:b.price,afterPrice:a?.price,future:b.future};}),knowledge});
-            });
+            });if(!completed)unsettled=true;
           }
-        });
+        });if(!entered)unsettled=true;
       }
-      return out;
+      return out.length?out:unsettled?undefined:out;
     }catch{return;}
   }
   /** Known possible ballot sources only; closed/blanked conflict rewards cannot call another vote. */
@@ -22583,8 +22594,8 @@ export class Engine {
 
   private bumpWarTension(conflict: ConflictState): void {
     if (!conflict.targetFactionSeat) return;
-    const from = faction(this.state, conflict.initiatorSeat).race;
-    const to = faction(this.state, conflict.targetFactionSeat).race;
+    const from = this.politicalRace(faction(this.state, conflict.targetFactionSeat));
+    const to = this.politicalRace(faction(this.state, conflict.initiatorSeat));
     const key = tensionKey(from, to);
     const before = this.state.tensions[key] ?? 2;
     this.setTension(key, before + 1);

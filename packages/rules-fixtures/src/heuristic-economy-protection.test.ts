@@ -1,4 +1,4 @@
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
 import {catalogMap} from "@b5/card-catalog";
 import {Engine,HeuristicAgent} from "@b5/engine-kernel";
 import {withProjectionStatCache,instancesOf} from "../../engine-kernel/src/stats";
@@ -24,6 +24,10 @@ it("values native rounded-up half damage and saved neutralization",()=>{const s=
 it("declines protection without a visible legal attacker",()=>{const s=setup("Counterintelligence"),{enemy}=attack(s);enemy.rotated=true;expect(score(s).score).toBeLessThan(0);});
 it("does not claim quarter damage from a second protection",()=>{const s=setup("Counterintelligence"),{c}=attack(s);c.participantHalfDamageSeats=[HUMAN];const q=s.e["economyProtectionPreviews"](HUMAN,s.source)!;expect(q.every(p=>p.threats.every(t=>t.damageBefore===t.damageAfter))).toBe(true);expect(score(s).score).toBeLessThan(0);});
 it("excludes diplomatic conflicts",()=>{const s=setup("Counterintelligence"),{c}=attack(s);c.type="diplomacy";expect(s.e["economyProtectionPreviews"](HUMAN,s.source)).toEqual([]);});
+it("does not label an unfinished native protection continuation as a known empty forecast",()=>{const s=setup("Counterintelligence",true);attack(s);const spy=vi.spyOn(Engine.prototype as unknown as {replacementFollowupBranches:(...args:unknown[])=>void},"replacementFollowupBranches").mockImplementation(()=>{});try{expect(s.e["economyProtectionPreviews"](HUMAN,s.source)).toBeUndefined();expect(score(s).coverage).toBe("unmodeled");}finally{spy.mockRestore();}});
+it("models a known empty Counterintelligence forecast without confusing it with unavailable information",()=>{const s=setup("Counterintelligence",true);expect(s.e["economyProtectionPreviews"](HUMAN,s.source)).toEqual([]);const value=score(s);expect(value.coverage).toBe("modeled");expect(value.score).toBeLessThan(0);});
+it("retains unmodeled protection when a concealed board prevents the native forecast",()=>{const s=setup("Counterintelligence",true);attack(s);injectCard(s.e,NARN,named("Warrior Caste"),"support").faceDown=true;expect(s.e["economyProtectionPreviews"](HUMAN,s.source)).toBeUndefined();expect(score(s).coverage).toBe("unmodeled");});
+
 it("prices a useful held fleet's native construction discount",()=>{const s=setup("Quadrant 14"),held=fleet(s),q=s.e["economyProtectionPreviews"](HUMAN,s.source)!;expect(q.some(p=>p.recruits.some(r=>r.card.viewRef===held.id&&r.beforePrice===5&&r.afterPrice===3))).toBe(true);expect(score(s).score).toBeGreaterThan(0);});
 it("caps construction savings at zero cost",()=>{const s=setup("Quadrant 14");fleet(s);s.source.constructionTokens=3;expect(score(s).score).toBeLessThan(0);s.source.constructionTokens=2;const q=s.e["economyProtectionPreviews"](HUMAN,s.source)!;expect(q.some(p=>p.recruits.some(r=>r.card.definitionId==="useful-fleet"&&r.beforePrice===1&&r.afterPrice===0))).toBe(true);});
 it("executes the same native token and fleet cost, consuming all tokens",()=>{const s=setup("Quadrant 14"),held=fleet(s);input(s.e);must(play(s.e,HUMAN,`activate:${s.source.id}`));expect(s.source.constructionTokens).toBe(1);expect(s.e["sponsorCost"](factionOf(s.e,HUMAN),s.e["def"](held))).toBe(3);s.e["finishSponsor"](HUMAN,held.id,factionOf(s.e,HUMAN).ambassadorInstanceId!);expect(s.source.constructionTokens).toBe(0);expect(held.zone).toBe("support");});

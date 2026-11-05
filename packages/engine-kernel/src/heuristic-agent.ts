@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.59.0";
+  agentVersion = "0.60.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -830,15 +830,19 @@ export class HeuristicAgent implements DecisionAgent {
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
       if(option.characterOpportunity){
-        const q=option.characterOpportunity,committed=(plans:typeof q.before)=>plans.reduce((n,p)=>{const c=view.conflicts.find(c=>c.id===p.id);return n+(c&&p.currentMargin!==undefined&&p.currentMargin>=p.requiredMargin?Math.sign(opportunityValue(p.power,p.rating))*marginReward(c,p.requiredMargin)*.5:0);},0),world=(p:import("@b5/rules-api").CharacterOpportunityOutcome)=>opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost);
+        const q=option.characterOpportunity;
+        if(q.kind==="no-war-tension")return result(-20,"No declared public Minbari-to-Human war tension increase for Jeffrey to prevent; preserve readiness",undefined,"modeled");
+        const committed=(plans:typeof q.before)=>plans.reduce((n,p)=>{const c=view.conflicts.find(c=>c.id===p.id);return n+(c&&p.currentMargin!==undefined&&p.currentMargin>=p.requiredMargin?Math.sign(opportunityValue(p.power,p.rating))*marginReward(c,p.requiredMargin)*.5:0);},0),world=(p:import("@b5/rules-api").CharacterOpportunityOutcome)=>opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost);
+        if(q.kind==="tension-protection")return result((q.tensionProtection?world(q.tensionProtection.after)-world(q.tensionProtection.before):world(q.activation))-3,"Compare native protection against known public war tension increases and the readiness lost by rotating Jeffrey");
         const recruits=q.recruits.filter(r=>own.influenceRating>=10||!this.influenceInvestment(this.behavior(cardByRef.get(r.cardRef))));
         const bestBefore=Math.max(0,...recruits.flatMap(r=>r.before.map(p=>world(p)-3))),bestAfter=Math.max(world(q.activation),...recruits.flatMap(r=>r.after.map(p=>world(p)-3)));
         if(q.kind==="recruit-discount")purchaseImprovements.set(option.id,recruits.map(r=>({cardRef:r.cardRef,benefit:Math.max(...r.after.map(p=>world(p)-3))-bestBefore-3})).filter(r=>r.benefit>0));
         return result(bestAfter-bestBefore-3,q.kind==="agitator"?"Compare the native shared boost, rival gains and lost readiness using current legal outcomes":"Compare native discounted recruitment with buying the same useful characters without rotating Kha'Mak");
       }
-      if(action==="activate"&&["character.narn-agitator","character.khamak"].includes(behavior?.id??""))return result(-100,"Unmodeled character action: preserve readiness without a safe native quote",undefined,"unmodeled");
+      if(action==="activate"&&["character.narn-agitator","character.khamak","character.jeffrey-sinclair"].includes(behavior?.id??""))return result(-100,"Unmodeled character action: preserve readiness without a safe native quote",undefined,"unmodeled");
       if(option.coordinatedFire?.length)return result(Math.max(...option.coordinatedFire.map(q=>coordinatedFireScore(q.outcome))),"Price native joint attacks, paid rotations, collateral and the defender's worst public return choice");
       if(behavior?.event?.selection==="coordinated-fire"&&action==="play")return result(-100,"Unmodeled coordinated attack: preserve fleets without complete supported public outcomes",undefined,"unmodeled");
+      if(option.economyProtection!==undefined&&!option.economyProtection.length)return result(-20,"No current legal protection or construction opportunity; preserve resources",undefined,"modeled");
       if(option.economyProtection?.length)return result(Math.max(...option.economyProtection.map(economyProtectionScore)),"Price native attack mitigation or one-use construction savings against costs and lost defensive options");
       if(["group.half-damage-chars-in-int-conflict","location.quadrant-14"].includes(behavior?.id??"")&&["sponsor","activate"].includes(action))return result(-100,"Unmodeled economy/protection opportunity: preserve resources without a safe native quote",undefined,"unmodeled");
       if(bottomPlan){const index=bottomPlan.findIndex(e=>e.entry.card.viewRef===option.id);return result(index<0?-1000:1000-index,"Bottom the weakest current options, ordering the chosen set with its more useful cards first",undefined,index>=0&&bottomPlan[index].unmodeled?"unmodeled":"modeled");}

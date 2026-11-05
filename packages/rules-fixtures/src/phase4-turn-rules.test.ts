@@ -19,8 +19,12 @@ describe("Timed rule events / R1 duration and R2 scoped prohibitions", () => {
     factionOf(s.engine, HUMAN).race = "Minbari"; s.engine["setTension"]("Narn->Human", 4); expect(s.engine.state.tensions["Narn->Human"]).toBe(1); s.engine["setTension"]("Narn->Minbari", 4); expect(s.engine.state.tensions["Narn->Minbari"]).toBe(4);
   });
   it("Avert Incident blocks war-driven tension and records no fictitious increase", () => {
-    const s = turnRuleSetup("owner:112"); beginTurnRule(s); const c = conflictFor(s.engine, s.ambassador.id); c.initiatorSeat = NARN; c.targetFactionSeat = HUMAN;
+    const s = turnRuleSetup("owner:112"); beginTurnRule(s); const c = conflictFor(s.engine, s.ambassador.id); c.initiatorSeat = HUMAN; c.targetFactionSeat = NARN; // R1 p24: target toward initiator.
     const before = s.engine.state.changeLog.length; s.engine["bumpWarTension"](c); expect(s.engine.state.tensions["Narn->Human"]).toBe(2); expect(s.engine.state.changeLog.length).toBe(before);
+  });
+  it("Avert Incident does not prevent its own race resenting a foreign war initiator", () => {
+    const s=turnRuleSetup("owner:112");beginTurnRule(s);const c=conflictFor(s.engine,s.ambassador.id);c.initiatorSeat=NARN;c.targetFactionSeat=HUMAN;
+    const before=s.engine.state.changeLog.length;s.engine["bumpWarTension"](c);expect(s.engine.state.tensions["Human->Narn"]).toBe(3);expect(s.engine.state.tensions["Narn->Human"]).toBe(2);expect(s.engine.state.changeLog.length).toBe(before+1);
   });
   it("Block Progress suppresses transfers in both directions while retaining independent mark effects", () => {
     const s = turnRuleSetup("owner:147"); beginTurnRule(s); const target = s.engine.state.instances[factionOf(s.engine, NARN).ambassadorInstanceId!]; target.marks.shadow = 2;

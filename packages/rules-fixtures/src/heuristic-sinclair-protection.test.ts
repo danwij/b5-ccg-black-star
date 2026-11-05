@@ -1,0 +1,34 @@
+import {describe,it,expect,vi} from "vitest";
+import {catalogMap} from "@b5/card-catalog";
+import {Engine,HeuristicAgent} from "@b5/engine-kernel";
+import {HUMAN,NARN,startAction,factionOf,must,play} from "./helpers";
+import {injectCard,restart} from "./peace-and-order-five-fixtures";
+import {conflictFor} from "./passive-wave-fixtures";
+const named=(name:string)=>[...catalogMap().values()].find(c=>c.name===name)!;
+function setup(){
+ const e=startAction(),source=e.state.instances[factionOf(e,HUMAN).ambassadorInstanceId!];source.definitionId="owner:731";
+ factionOf(e,HUMAN).influenceRating=15;factionOf(e,HUMAN).appliedInfluence=0;factionOf(e,NARN).race="Minbari";factionOf(e,NARN).influenceRating=17;
+ for(const c of Object.values(e.state.instances))if(["innerCircle","support"].includes(c.zone))c.rotated=true;source.rotated=false;
+ injectCard(e,NARN,named("Rise of the Republic"),"agenda");e.state.tensions["Minbari->Human"]=2;
+ return {e,source};
+}
+function war(s:ReturnType<typeof setup>){const card=injectCard(s.e,NARN,s.e["deps"].catalog.get("fixture.conflict.military")!,"support"),old=[...s.e.state.conflicts],c=conflictFor(s.e,card.id,"military");c.cardInstanceId=card.id;c.behaviorId="conflict.military";c.initiatorSeat=HUMAN;c.targetFactionSeat=NARN;c.war=true;c.commitments=[];c.strengthAdjustments=[{id:"war-strength",sourceInstanceId:card.id,role:"support",sideSeat:HUMAN,amount:5}];s.e.state.conflicts=[...old,c];return c;}
+function input(s:ReturnType<typeof setup>){const e=s.e;e.state.cursor=e["turnOrder"]().indexOf(HUMAN);e["promptAction"](false);const observation=e.project(HUMAN);return {observation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:1,deadlineMs:1000}};}
+function score(s:ReturnType<typeof setup>){return new HeuristicAgent(s.e["deps"].catalog.values()).rank(input(s)).find(o=>o.id===`activate:${s.source.id}`)!;}
+function quote(s:ReturnType<typeof setup>){return s.e["characterOpportunityPreviews"](HUMAN,[s.source]).get(s.source.id);}
+describe("Jeffrey Sinclair declared-war tension protection / R1 Tension and War; native printed ability",()=>{
+ it("recognizes no current public war exposure without preparing a speculative baseline",()=>{const s=setup(),spy=vi.spyOn(s.e,"characterOpportunityContext" as never);expect(quote(s)).toEqual({kind:"no-war-tension",sourceRef:s.source.id});expect(spy).not.toHaveBeenCalled();expect(score(s)).toMatchObject({score:-20,coverage:"modeled"});});
+ it("protects against a native tension increase that would give a rival winning power",()=>{const s=setup();war(s);const q=quote(s);expect(q?.kind).toBe("tension-protection");if(q?.kind!=="tension-protection")throw Error("quote");expect(q.tensionProtection?.conditional).toBe(true);expect(q.tensionProtection?.before.power.find(p=>p.seatId===NARN)).toMatchObject({before:19,after:20});expect(q.tensionProtection?.after.power.find(p=>p.seatId===NARN)).toMatchObject({before:19,after:19});expect(score(s).score).toBeGreaterThan(0);});
+ it.each(["resolved","opposite-direction","ordinary-conflict","no-target"])("does not invent relevant war exposure for %s",kind=>{const s=setup(),c=war(s);if(kind==="resolved")c.status="resolved";if(kind==="opposite-direction"){c.initiatorSeat=NARN;c.targetFactionSeat=HUMAN;}if(kind==="ordinary-conflict")c.war=false;if(kind==="no-target")c.targetFactionSeat=null;expect(quote(s)?.kind).toBe("no-war-tension");expect(score(s).score).toBeLessThan(0);});
+ it("does not award protection value when tension is already at its native cap",()=>{const s=setup();war(s);s.e.state.tensions["Minbari->Human"]=5;expect(score(s).score).toBeLessThan(0);});
+ it("does not award protection value when another tension already determines rival power",()=>{const s=setup();war(s);s.e.state.tensions["Minbari->Centauri"]=5;expect(score(s).score).toBeLessThan(0);});
+ it("does not stack an existing native current-turn protection",()=>{const s=setup();war(s);s.e["applyOps"](HUMAN,s.source,[{op:"turnRule",kind:"avert-tension",race:"Human",fromRace:"Minbari"}],[]);expect(score(s).score).toBeLessThan(0);});
+ it("accumulates declared war components through native tension clamping",()=>{const s=setup();war(s);war(s);war(s);war(s);const q=quote(s);if(q?.kind!=="tension-protection")throw Error("quote");expect(q.tensionProtection?.conflictRefs).toHaveLength(4);expect(q.tensionProtection?.before.power.find(p=>p.seatId===NARN)?.after).toBe(22);expect(q.tensionProtection?.after.power.find(p=>p.seatId===NARN)?.after).toBe(19);});
+ it("keeps a greater-than-eight-war forest unsupported instead of truncating it",()=>{const s=setup();for(let i=0;i<9;i++)war(s);expect(quote(s)).toBeUndefined();expect(score(s).coverage).toBe("unmodeled");});
+ it("charges native activation influence as well as the rotation",()=>{const s=setup();war(s);for(let i=0;i<2;i++)injectCard(s.e,NARN,named("Personal Enemies"),"support").attachedTo=s.source.id;const q=quote(s);if(q?.kind!=="tension-protection")throw Error("quote");expect(q.activation.influenceCost).toBe(2);});
+ it("agrees with full native war resolution after Jeffrey's actual activation",()=>{const s=setup(),c=war(s);const q=quote(s);if(q?.kind!=="tension-protection")throw Error("quote");input(s);must(play(s.e,HUMAN,`activate:${s.source.id}`));expect(s.source.rotated).toBe(true);s.e.state.pending=null;s.e.state.phase="resolution";s.e.state.resolutionQueue=[c.id];s.e.state.cursor=0;s.e["resolveNextConflict"]();expect(s.e.state.tensions["Minbari->Human"]).toBe(2);expect(q.tensionProtection?.after.power.find(p=>p.seatId===NARN)?.after).toBe(19);});
+ it.each(["rotated","blanked","neutralized","departed"])("does not quote an unavailable %s Jeffrey",kind=>{const s=setup();war(s);if(kind==="rotated")s.source.rotated=true;if(kind==="blanked")s.source.suppressed=true;if(kind==="neutralized")s.source.neutralized=true;if(kind==="departed")s.source.zone="discard";expect(quote(s)).toBeUndefined();});
+ it("preserves state/RNG, restart and the chooser-private projection",()=>{const s=setup();war(s);const state=s.e.snapshot(),q=quote(s);expect(s.e.snapshot()).toEqual(state);const copy=restart(s.e);expect(copy["characterOpportunityPreviews"](HUMAN,[copy.state.instances[s.source.id]]).get(s.source.id)).toEqual(q);input(s);for(const seat of [NARN,"spectator"])expect(s.e.project(seat).pending?.decision?.options.every(o=>!o.characterOpportunity)).toBe(true);});
+ it("ignores unknown hands and true deck order",()=>{const s=setup();war(s);const q=quote(s);for(const c of Object.values(s.e.state.instances))if(c.ownerSeat===NARN&&["hand","deck"].includes(c.zone))c.definitionId=named("Support Babylon 5").id;s.e.state.deckOrder[HUMAN].reverse();expect(quote(s)).toEqual(q);});
+ it("retains the fallback on concealed boards",()=>{const s=setup();war(s);injectCard(s.e,NARN,named("Warrior Caste"),"support").faceDown=true;expect(quote(s)).toBeUndefined();expect(score(s).coverage).toBe("unmodeled");});
+});
