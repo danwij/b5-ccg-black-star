@@ -4412,3 +4412,67 @@ validate observed legality, completion and resource cost, not improved win rate
 or exhaustive useful-card detection. Unsupported complex Psi inspection rewards
 remain a deliberate limitation. Raw results, source/test proof, host samples,
 comparison JSON and helper sample costs are retained with final-v1 names.
+
+## 2026-11-05 — Direct currency aftermaths, policy 0.54.0
+
+Committed the preceding participant/two-point scoring as **e7f093a**. This batch
+models Loss of Face (`owner:831`), What Were You Thinking? (`owner:1682`) and
+Twisting the Knife (`owner:1571`) from native influence/power/payment and victory
+consequences. The scorer compares actual changes rather than printed amounts,
+recognizes floors and self-harm, and preserves an own income card below ten unless
+it produces an actual immediate victory. The native legality/reward-history and
+zero-support checks remain authoritative. Missing safe quotes are explicitly
+unmodeled. There are 29 new command, context, legality and isolation regressions.
+
+Evidence is `.b5-experiments/currency-aftermaths-2026-11-05/`, final-v1. Baseline
+is exact policy 0.53.0 `two-point-aftermaths-2026-11-05/candidate-source-final-v1`.
+Canonical/physical-alias runtime and test hashes are frozen before final gates.
+Default decks remain unchanged. Three normal pairs repeat original cases 1, 2
+and 4; four fresh standard-lineup candidate seeds are 230389, 230393, 230399 and
+230407. Because all three cards are absent from default decks, two additional
+candidate-only **exposure** games (seeds 230449, 230467; rotations 0, 1) use a
+separate frozen library with cloned standard decks named `currency-exposure-*`.
+Each clone adds three copies of each reviewed card; original openings remain.
+Their only frozen-input difference from the candidate is `tools/default-decks/seed.json`.
+These are artificial exposure workloads, not default-deck or paired strength
+results. Full timing workers run sequentially after validation, with 10 ms CPU
+profiles, command/phase timings, sampled heap/RSS and host CPU/free-memory samples;
+budgets remain 2,500 commands, 600 seconds and 1,536 MiB per game. All raw sources,
+seeds/configurations, profiles and separate development logs are retained.
+
+Final gates passed: **33,331 tests across 508 files**, including all 29 new
+regressions; the focused gate passed 561 tests across 15 files. Strict TypeScript
+and all four deck-library checks passed. Final verification confirmed frozen
+workspace/validation/runtime/test provenance, the six expected canonical and
+physical-alias engine/scorer/API changes, the exposure seed as its sole additional
+input difference, and **12 complete CPU profiles at 10 ms**.
+
+The twelve games completed **9,051 commands with zero rejections**. All three
+normal paired traces and winners were identical (2,197 commands per version).
+Matched elapsed time was 79.196 s baseline versus 79.261 s candidate (+0.08%);
+CPU was 93.767 versus 94.282 s (+0.55%). Per-pair elapsed changes were -1.66%,
+-0.42% and +0.90%. These timings are effectively unchanged in this small sample,
+with no measured optimization or statistically established regression. Maximum
+apply time was 402.06 ms baseline versus 410.97 ms candidate in the pairs; maximum
+across additional standard/exposure games was 496.00 ms.
+
+Matched median per-game sampled peak heap was **157.16 to 164.73 MiB (+7.57)**;
+median peak RSS was **356.05 to 352.90 MiB (-3.16)**. Across all nine candidate
+games, maxima were **177.55 MiB heap / 365.93 MiB RSS**. The additional cohort
+combines four standard and two artificial exposure games; its aggregate is not
+a paired default-deck comparison. Exposure peaks individually were 173.05/365.93
+and 106.08/246.36 MiB heap/RSS. These are sampled process peaks, not retained-memory
+measurements or a leak test; opposing heap/RSS movements do not establish a memory
+optimization or persistent growth.
+
+No reviewed card was offered in the unchanged default-deck games. The exposure
+games offered **Loss of Face four times, all modeled, with two actual aftermath
+plays**. What Were You Thinking? and Twisting the Knife appeared in hands but
+had no eligible source offers; their positive-play and context evidence remains
+fixtures. Currency-quote ancestry contributes approximately **81.7 ms inclusive
+CPU samples** in the second exposure game (8.455 s elapsed), none in the first.
+These are approximate sampled costs including descendants, not independent
+per-offer latencies. The exposure seed pair completed 1,488 commands. Results
+establish observed legality/completion and cost only, not stronger play or win
+rate. Raw normal/exposure results, source and test proof, comparison JSON, host
+samples and helper sample costs remain under final-v1 names.

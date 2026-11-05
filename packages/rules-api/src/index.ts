@@ -360,7 +360,9 @@ export interface AbilityAftermathPreview {
   losses:ElderDevelopmentPreview["losses"];
   future?:{knowledge:DeckKnowledge;before:AbilityAftermathPlan[];after:AbilityAftermathPlan[];draws:Array<{definitionId:string;before:AbilityAftermathPlan[];after:AbilityAftermathPlan[]}>};
 }
+export type CurrencyAftermathPreview = Pick<AbilityAftermathPreview,"influenceCost"|"power"|"rating"|"beforeWinners"|"winners"|"losses">;
 export interface ChoiceOption {
+  currencyAftermath?:CurrencyAftermathPreview;
   ambassadorOffer?:AmbassadorOfferPreview;
   characterOpportunity?:{kind:"agitator"|"recruit-discount";sourceRef:string;before:PublicOpportunityPlan[];activation:CharacterOpportunityOutcome;recruits:Array<{cardRef:string;before:CharacterOpportunityOutcome[];after:CharacterOpportunityOutcome[]}>};
   economyProtection?:Array<{kind:"counterintelligence"|"construction";defenseReserveLost:boolean;sourceRef:string;sponsorRef?:string;rotationRefs:string[];targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"];recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number;beforePrice?:number;afterPrice?:number;future:boolean}>;knowledge?:DeckKnowledge}>;

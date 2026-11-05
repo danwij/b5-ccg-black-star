@@ -633,3 +633,28 @@ Twenty-one additional regressions exercise native commands, lasting gains after
 source removal, useful versus inert/already-sufficient margins, assistant target
 eligibility, resolution Psi substitution, Ready skips, prevention, snapshot
 restart, hidden-state invariance and chooser-only forecast metadata.
+
+### Direct influence aftermaths (policy 0.54.0)
+
+Loss of Face (`owner:831`), What Were You Thinking? (`owner:1682`) and Twisting
+the Knife (`owner:1571`) now expose chooser-only native currency-outcome quotes.
+An authorized reconstructed world executes the existing aftermath through the
+native settlement path and measures real influence/rating, power, payment,
+victory eligibility and own asset losses. Only supported public response-decline
+continuations settle; unresolved choices or a concealed table withhold the quote.
+No printed amount is assumed to be an actual change: native influence floors,
+zero-support conditions, initiator identity and required conflict reward history
+remain authoritative. An absent quote explicitly reports unmodeled coverage.
+
+The scorer prices actual deltas and changes in native victory eligibility,
+penalizes own collateral and payment, and charges the usual card opportunity.
+A positive own influence gain before ten receives a conservation penalty unless
+the native result wins immediately. This preserves Twisting the Knife at nine
+rather than treating reaching ten with the card as meeting the user's preference
+to save such gains until ten. At ten the same legal gain can be useful. The quote
+does not predict unknown future hands or assign new future-card benefits.
+Twenty-nine regressions distinguish beneficial play, a floored loss, self-harm,
+actual rival victory denial, destroyed own victory eligibility, missing/reversed
+or unrelated reward history, early conservation/immediate finish, snapshot
+isolation and authorized observation boundaries. Native card rules and default
+decks are unchanged.

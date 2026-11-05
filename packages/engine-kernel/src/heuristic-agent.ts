@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.53.0";
+  agentVersion = "0.54.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -915,6 +915,15 @@ export class HeuristicAgent implements DecisionAgent {
           hostMarkLoss: holder && (holder.marks[quote.mark] ?? 0) === 1 ? -4 : 0, actionCost: -5 };
         return result(Object.values(factors).reduce((n,v) => n+v,0), "Search with surplus marks when hand utility is low, pricing held prerequisites above possible future gates", factors);
       }
+      if(option.currencyAftermath){
+        const q=option.currencyAftermath,ownGain=q.rating.find(p=>p.seatId===view.recipient);
+        let value=opportunityValue(q.power,q.rating)-spendingCost(q.influenceCost)-8;
+        if(ownGain&&ownGain.after>ownGain.before&&ownGain.before<10&&!q.winners.includes(view.recipient))value-=70;
+        for(const loss of q.losses){const card=cardByRef.get(loss.ref);value-=loss.damage*5+(loss.neutralized?25+(card?this.value(card):0)*4:0)+(loss.removed?(card?this.value(card):0)*5:0);}
+        for(const seat of view.factions){const before=q.beforeWinners.includes(seat.seatId),after=q.winners.includes(seat.seatId);if(before!==after)value+=(seat.seatId===view.recipient?(after?700:-900):(after?-900:300));}
+        return result(value,"Compare native aftermath influence, power and victory eligibility, preserving early income until ten");
+      }
+      if(["aftermath.loss-of-face","aftermath.what-were-you-thinking","aftermath.twisting-the-knife"].includes(behavior?.id??this.behavior(cardByRef.get(decision.sourceRef??""))?.id??""))return result(-100,"Unmodeled currency aftermath: preserve the card without a safe native outcome",undefined,"unmodeled");
       if(option.abilityAftermath){
         const q=option.abilityAftermath;
         let value=opportunityValue(q.power,q.rating)+opportunityPlansValue(q.after)-opportunityPlansValue(q.before)-spendingCost(q.influenceCost)-8;
@@ -1543,7 +1552,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development and search decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.abilityAftermath||option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
+      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.currencyAftermath||option.abilityAftermath||option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);
