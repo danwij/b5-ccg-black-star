@@ -186,6 +186,7 @@ type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSe
 export class Engine {
   private spatialPreview = false;
   private replacementPlanningActor?:string;
+  private ambassadorOfferPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["ambassadorOfferContext"]>};
   private readyActionPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["readyActionContext"]>};
   private publicConscriptionDeck?:string;
   private filteringPlanning?:{actor:string;sourceId:string;draw?:number;bottom?:number};
@@ -3324,7 +3325,7 @@ export class Engine {
   }
 
   private actionOptions(seatId: string, mercenary = false): ChoiceOption[] {
-    return this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary)));
+    return this.withAmbassadorOfferPreviewScope(seatId,()=>this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary))));
   }
 
   private actionOptionsUncached(seatId: string, mercenary = false): ChoiceOption[] {
@@ -7185,7 +7186,7 @@ export class Engine {
       const ready = ambassador && this.inPlay(ambassador) && this.searchCostCharacterReady(next.seatId, ambassador) && spendable(next) >= this.hostRotateInfluenceCost(ambassador);
       if (!ready) {(plan.offeredSeats ??= []).push(next.seatId);this.promptEventSelection(actor,source,plan);return;}
       plan.generations[ambassador.id] = ambassador.entryGeneration;
-      this.prompt(this.choice({chooserSeat:next.seatId,kind:"list",optional:false,visibility:"public",prompt:`Rotate your faction ambassador to gain a ${this.behavior(source)!.event!.ambassadorMarkOffer} mark?`,publicPrompt:`${this.name(next.seatId)} is considering an ambassador offer.`,options:[{id:"decline",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,false),label:"Decline"},{id:"accept",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,true),label:`Rotate ${this.def(ambassador).name}${this.hostRotateInfluenceCost(ambassador)?` and apply ${this.hostRotateInfluenceCost(ambassador)} influence`:""}`}],min:1,max:1,resume:{...resume,stage:"ambassador-offer",offeredSeat:next.seatId,ambassadorId:ambassador.id}}));return;
+      this.withAmbassadorOfferPreviewScope(next.seatId,()=>this.prompt(this.choice({chooserSeat:next.seatId,kind:"list",optional:false,visibility:"public",prompt:`Rotate your faction ambassador to gain a ${this.behavior(source)!.event!.ambassadorMarkOffer} mark?`,publicPrompt:`${this.name(next.seatId)} is considering an ambassador offer.`,options:[{id:"decline",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,false),label:"Decline"},{id:"accept",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,true),label:`Rotate ${this.def(ambassador).name}${this.hostRotateInfluenceCost(ambassador)?` and apply ${this.hostRotateInfluenceCost(ambassador)} influence`:""}`}],min:1,max:1,resume:{...resume,stage:"ambassador-offer",offeredSeat:next.seatId,ambassadorId:ambassador.id}})));return;
     }
     if (mode === "cheat-fate") {
       const characters = controlled(this.state,actor).filter(card=>this.inPlay(card)&&this.def(card).primaryType==="character");
@@ -10071,31 +10072,58 @@ export class Engine {
     });
   }
 
+  /** Synchronous menu preparation only; never retain an authorized world across commands. */
+  private withAmbassadorOfferPreviewScope<T>(actor:string,read:()=>T):T{
+    if(this.replacementPlanningActor)return read();
+    const previous=this.ambassadorOfferPreviewScope;this.ambassadorOfferPreviewScope={actor,state:this.state};
+    try{return read();}finally{this.ambassadorOfferPreviewScope=previous;}
+  }
+  /** Final scenario read may consume its isolated world after all other measurements. */
+  private ambassadorOfferWinners(actor:string,world:Engine,consume=false):string[]{
+    const probe=new Engine(world.state.matchId,world.state.manifest,[],1,this.deps,consume?world.state:cloneMatchData(world.state));probe.replacementPlanningActor=actor;probe.state.pending=null;
+    if(probe.offerEndTurnEventReturns())throw Error("Unsupported victory return choice");
+    probe.checkShadowWarThreshold();return withProjectionStatCache(probe.state,this.deps.catalog,()=>probe.currentVictoryCandidates().map(w=>w.seatId));
+  }
+  private ambassadorOfferContext(actor:string,source:CardInstance,eventActor:string){
+    const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
+    // A foreign announcement discloses only the event identity and actor.
+    const announced=initial.state.instances[source.id]??(eventActor!==actor?initial.makeInstance(eventActor,source.definitionId,"hand"):undefined);if(!announced)throw Error("Unknown announced event");
+    const measured=withProjectionStatCache(base,this.deps.catalog,()=>({assets:controlled(base,actor).filter(c=>initial.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized})),power:initial.opportunityPower(),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence}));
+    return {initial,eventActor,sourceRef:source.id,announcedRef:announced.id,...measured,beforeWinners:this.ambassadorOfferWinners(actor,initial)};
+  }
+  private ambassadorOfferMeasures(actor:string,mark:"shadow"|"vorlon",before:ReturnType<Engine["ambassadorOfferContext"]>){
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>{
+      const seat=faction(this.state,actor);
+      return {power:this.opportunityPowerDelta(before.power),rating:this.opportunityRatingDelta(before.power),influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-before.paid),marksAfter:this.factionMarkTotal(seat,mark),elderAfter:this.permanentElder(mark),losses:before.assets.flatMap(b=>{const c=this.state.instances[b.ref],removed=!c||!this.inPlay(c),damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,damage,neutralized,removed}]:[];})};
+    });
+  }
+
   /** Announced optional mark offers; enumerate all remaining responses in a bounded public world. */
   private ambassadorOfferPreviews(actor:string,source:CardInstance,existing?:EventSelectionPlan,choice?:boolean):ChoiceOption["ambassadorOffer"]{
     const effect=this.behavior(source),mark=effect?.event?.ambassadorMarkOffer;if(!mark||!["event.what-do-you-want","event.who-are-you"].includes(effect?.id??"")||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
     try{
-      const eventActor=existing?.actor??actor,base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
-      // The offer discloses this event's identity and actor, not the rest of a foreign hand.
-      const announced=initial.state.instances[source.id]??(eventActor!==actor?initial.makeInstance(eventActor,source.definitionId,"hand"):undefined);if(!announced)return;
-      const seats=activeFactions(base),offered=new Set(existing?.offeredSeats??[]),fixed=(existing?.ids??[]).map(id=>base.instances[id]?.controllerSeat);if(fixed.some(id=>!id))return;
-      const eligible=seats.filter(f=>!offered.has(f.seatId)).flatMap(f=>{const c=initial.ambassadorCard(f);return c&&initial.inPlay(c)&&initial.searchCostCharacterReady(f.seatId,c)&&spendable(f)>=initial.hostRotateInfluenceCost(c)?[c]:[];});
-      if(eligible.length>4)return; // Every remaining subset is required; never omit an adverse response.
-      const assets=controlled(base,actor).filter(c=>initial.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized})),power=initial.opportunityPower(),marksBefore=initial.factionMarkTotal(faction(base,actor),mark),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence;
-      const winners=(world:Engine)=>{const probe=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(world.state));probe.replacementPlanningActor=actor;probe.state.pending=null;if(probe.offerEndTurnEventReturns())throw Error("Unsupported victory return choice");probe.checkShadowWarThreshold();return withProjectionStatCache(probe.state,this.deps.catalog,()=>probe.currentVictoryCandidates().map(w=>w.seatId));};
-      const beforeWinners=winners(initial),out:NonNullable<ChoiceOption["ambassadorOffer"]>={mark,stage:existing?"response":"play",beforeWinners,cases:[]};
-      for(let mask=0;mask<(1<<eligible.length);mask++){
-        const selected=eligible.filter((_,i)=>mask&(1<<i)),accept=selected.some(c=>c.controllerSeat===actor);if(choice!==undefined&&accept!==choice)continue;
-        const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;
-        const card=q.state.instances[announced.id];if(!card)return;
-        const ids=[...(existing?.ids??[]),...selected.map(c=>c.id)],plan:EventSelectionPlan={actor:eventActor,sourceGeneration:card.entryGeneration,ids,offeredSeats:seats.map(f=>f.seatId),generations:Object.fromEntries(ids.map(id=>[id,q.state.instances[id].entryGeneration]))};
-        let settled:Engine|undefined;
-        q.finishPlay(eventActor,card.id,null,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,plan);
-        q.replacementFollowupBranches(eventActor,1,(done,steps)=>{if(steps.every(s=>s.flow==="response"&&s.optionId==="decline"))settled=done;});
-        if(!settled||seats.some(f=>!f.eliminated&&faction(settled!.state,f.seatId).eliminated))return;const done:Engine=settled,seat=faction(done.state,actor),rotation=selected.find(c=>c.controllerSeat===actor);
-        out.cases.push({accept,acceptedSeats:[...fixed as string[],...selected.map(c=>c.controllerSeat)],power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),winners:winners(done),influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),rotationRef:rotation?.id,marksBefore,marksAfter:done.factionMarkTotal(seat,mark),elderBefore:initial.permanentElder(mark),elderAfter:done.permanentElder(mark),losses:assets.flatMap(b=>{const c=done.state.instances[b.ref],removed=!c||!done.inPlay(c),damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,damage,neutralized,removed}]:[];})});
-      }
-      return out.cases.length?out:undefined;
+      const eventActor=existing?.actor??actor,scope=this.ambassadorOfferPreviewScope?.actor===actor&&this.ambassadorOfferPreviewScope.state===this.state?this.ambassadorOfferPreviewScope:undefined;
+      const saved=scope?.context,context=saved&&saved.eventActor===eventActor&&(eventActor===actor||saved.sourceRef===source.id)?saved:this.ambassadorOfferContext(actor,source,eventActor);if(scope)scope.context=context;
+      const {initial,beforeWinners}=context,base=initial.state,announced=base.instances[eventActor===actor?source.id:context.announcedRef];if(!announced)return;
+      return withProjectionStatCache(base,this.deps.catalog,()=>{
+        const seats=activeFactions(base),offered=new Set(existing?.offeredSeats??[]),fixed=(existing?.ids??[]).map(id=>base.instances[id]?.controllerSeat);if(fixed.some(id=>!id))return;
+        const eligible=seats.filter(f=>!offered.has(f.seatId)).flatMap(f=>{const c=initial.ambassadorCard(f);return c&&initial.inPlay(c)&&initial.searchCostCharacterReady(f.seatId,c)&&spendable(f)>=initial.hostRotateInfluenceCost(c)?[c]:[];});
+        if(eligible.length>4)return; // Every remaining subset is required; never omit an adverse response.
+        const marksBefore=initial.factionMarkTotal(faction(base,actor),mark),elderBefore=initial.permanentElder(mark),out:NonNullable<ChoiceOption["ambassadorOffer"]>={mark,stage:existing?"response":"play",beforeWinners:[...beforeWinners],cases:[]};
+        for(let mask=0;mask<(1<<eligible.length);mask++){
+          const selected=eligible.filter((_,i)=>mask&(1<<i)),accept=selected.some(c=>c.controllerSeat===actor);if(choice!==undefined&&accept!==choice)continue;
+          const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;
+          const card=q.state.instances[announced.id];if(!card)return;
+          const ids=[...(existing?.ids??[]),...selected.map(c=>c.id)],plan:EventSelectionPlan={actor:eventActor,sourceGeneration:card.entryGeneration,ids,offeredSeats:seats.map(f=>f.seatId),generations:Object.fromEntries(ids.map(id=>[id,q.state.instances[id].entryGeneration]))};
+          let settled:Engine|undefined;
+          q.finishPlay(eventActor,card.id,null,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,plan);
+          q.replacementFollowupBranches(eventActor,1,(done,steps)=>{if(steps.every(s=>s.flow==="response"&&s.optionId==="decline"))settled=done;});
+          if(!settled||seats.some(f=>!f.eliminated&&faction(settled!.state,f.seatId).eliminated))return;
+          const done:Engine=settled,rotation=selected.find(c=>c.controllerSeat===actor);
+          out.cases.push({accept,acceptedSeats:[...fixed as string[],...selected.map(c=>c.controllerSeat)],...done.ambassadorOfferMeasures(actor,mark,context),winners:this.ambassadorOfferWinners(actor,done,true),rotationRef:rotation?.id,marksBefore,elderBefore});
+        }
+        return out.cases.length?out:undefined;
+      });
     }catch{return;}
   }
 

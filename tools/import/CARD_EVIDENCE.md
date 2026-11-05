@@ -4047,3 +4047,115 @@ heap is material; these sampled peaks do not establish retained-heap or leak
 behavior. Host samples: 56, median CPU **14.13%**, range **11.90–22.63%**, minimum
 free memory **28.59 GiB**. New card changes remain uncommitted; unrelated replay
 and UI work is preserved.
+
+
+## 2026-11-05 — Repeated ambassador response preparation
+
+Committed the preceding card/rules fixes as **36e8759**. This subsequent
+uncommitted optimization retains policy **0.50.0** and the reviewed scoring.
+The measured target is the ambassadorOfferPreviews ancestry from the preceding
+run, including repeated authorized-world reconstruction and native outcome
+victory clones. Implementation and limits are recorded in the response-scenario
+preparation section of `docs/contextual-control-scoring.md`.
+
+Within an action/response menu, exact observer and MatchState identity guard
+one lazily prepared authorized baseline. Foreign announcement reuse additionally
+requires the same source and event actor. Accept and decline keep separate
+scenario loops and failure handling, sharing only initial preparation. No
+scenario, validation, payment or effect is omitted. Read-only measurements share
+existing derived-stat indexes; native mutations remain outside those scopes.
+The final native victory probe consumes the already isolated, fully measured
+outcome world, using a fresh Engine wrapper, instead of deep-cloning it again.
+The initial baseline still gets its own clone. Worlds never persist across
+menus/commands; no public/private decision descriptors are globally cached.
+
+Forty new tests (88 ambassador-offer tests total) compare complete independent
+and scoped descriptors, both source families/copies/orderings, full action menus,
+foreign response choices, actor and MatchState boundaries, nested/exception
+cleanup, output isolation and next-menu freshness. Consumed native winner probes
+are compared with independent clones across victory/Shadow War/temporary elder
+influence/rotation payment/neutralization/unsupported-return cases. Original
+48 native scoring/rules/privacy regressions remain unchanged.
+
+The headless Node experiment is `.b5-experiments/response-preparation-2026-11-05/`.
+The baseline is the exact preceding frozen **0.50.0** source at
+`ambassador-offers-2026-11-04/candidate-source-final-v2`; final candidate artifacts
+use **final-v2** names. Earlier `final` validation was superseded before match
+workers solely to restore original mixed line endings on unchanged source lines;
+`line-ending-preservation-proof.json` verifies identical normalized code. Its
+snapshot/logs remain separate. No original result is overwritten.
+
+The preliminary `results-dev` pair (same scoring, pre-cleanup line endings) is
+separate evidence, not part of the final aggregate: seed 5113, **604 commands per
+version**, identical trace/winner/turns/full per-card telemetry, zero rejections,
+two complete 10 ms profiles. Elapsed **37.903 to 35.769 s (-5.63%)**; sampled offer
+ancestry **14.955 to 12.781 s (-14.53%)**. Peak heap **149.23 to 153.47 MiB**, RSS
+**353.23 to 355.70 MiB**. These memory readings do not establish a reduction.
+Final measurements must compare fresh sequential workers, alternating version
+order, with no validation jobs overlapping them; no browser/render/GPU latency
+claim is made. Frozen manifests/decks, source and test/alias hashes, Node/device
+metadata, configuration, seeds, phase/command timings, CPU profiles, sampled
+heap/RSS and host-resource samples are retained. No asset warmup is used in this
+headless match workload. Rollback is limited to this engine preparation/read
+change and its regressions/docs; retain the committed card/rules fixes and
+unrelated replay/UI work.
+
+
+Final V2 gate: **369 focused tests / 10 files**, then **33,176 tests / 504 files**,
+strict TypeScript and four deck checks all pass. Source/test hashes and physical
+package aliases match validation and frozen candidate bytes. Frozen input
+comparison verifies that **only engine.ts and its dependency alias differ**
+from the 36e8759 baseline; all other runtime/card/deck/harness inputs are identical.
+`verify-final-v2.py`, `source-proof-final-v2.json`, `test-proof-final-v2.json` and
+`frozen-differences-final-v2.json` retain these checks.
+
+Seven exact paired scenarios (the previous three comparison cases plus seeds
+230171, 230183, 230189 and 230201) finish in alternating baseline/candidate order:
+**14 finished games, 10,888 accepted commands, zero rejections, 14 complete
+10 ms CPU profiles**. Each version executes **5,444 commands**. Every pair has
+identical trace hash, winners, turns and **complete per-card telemetry**. Across
+each version the reviewed cards have 594 hand-offer decisions, 487 modeled and
+107 conservative fallbacks, with the same five plays. No prediction coverage or
+response subset was removed. All games stay within the original 2,500-command,
+600-second and 1,536 MiB heap budgets. Timing workers are sequential and start
+only after full validation ends.
+
+Elapsed total **178.989 to 173.150 s (-3.26%)**; CPU **214.687 to 207.937 s
+(-3.14%)**. Elapsed per command **32.88 to 31.81 ms**. Every paired whole-match
+time improves in this run, ranging **0.91–7.10%**. The main slow seed 5113 falls
+**20.513 to 19.057 s (-7.10%)**. The no-offer control's identical trace takes
+**47.049 to 46.136 s (-1.94%)**, indicating measurement noise/environment drift;
+do not attribute every observed whole-match difference solely to this change.
+The separate preliminary seed-5113 pair is directionally consistent but remains
+outside this final aggregate.
+
+Approximate inclusive CPU-sample ancestry for ambassador offers falls
+**32.772 to 27.802 s (-15.16%)**. Whole-match cloneMatchData ancestry falls
+**18.038 to 15.291 s (-15.23%)**; public reconstruction **17.520 to 15.715 s
+(-10.31%)**. Categories include descendants and overlap; these are not independent
+stopwatch timings. Preserve `helper-sample-costs-final-v2.json` and
+`target-cost-comparison-final-v2.json`. Maximum apply command **422.88 to
+408.16 ms**. Apply p95 improves in six pairs; seed 230201 rises **56.22 to
+58.24 ms**. Retain per-pair p95 values rather than averaging them. Broader native
+play/pump/victory queries still account for offer time; this pass does not
+change their rules or approximate their effects.
+
+Memory is mixed and the higher sampled heap is material: median per-game
+sampled peak heap **142.41 to 157.45 MiB (+10.57%)**, maximum **160.96 to
+173.65 MiB**. Median sampled peak RSS **341.54 to 325.66 MiB (-4.65%)**, maximum
+**361.73 to 351.85 MiB**. Even the no-offer control varies in heap **123.68 to
+150.85 MiB**, so these peaks are sensitive to allocator/GC timing. They do not
+establish retained-heap behavior or a leak, and the implementation's reduced
+copying is not evidence of an overall memory reduction. Scoped preparation can
+keep one baseline alive for the rest of its menu; it is cleared in finally and
+never retained across commands. Host samples: **72**, median CPU **12.72%**,
+range **10.50–42.38%**, minimum free memory **27.95 GiB**. Machine: Node
+**v26.11.1**, Intel **i7-12700KF**, **20 logical CPUs**. This is a measured headless
+simulation benefit on one machine, not a browser latency or universal speed claim.
+
+Keep final `results-final-v2/` raw profiles, per-command/phase/memory records,
+seeds/configuration, frozen sources, verification and analysis scripts and OS
+samples. Including the separately labeled preliminary pair, this optimization
+has **16 completed profiled games, 12,096 accepted commands, zero rejections and
+16 complete CPU profiles**. The optimization remains uncommitted; unrelated
+replay/UI changes are preserved.

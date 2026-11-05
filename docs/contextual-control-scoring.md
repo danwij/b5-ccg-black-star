@@ -473,3 +473,35 @@ adds a second charge. Tests cover exact-budget payment, two stacked surcharges,
 temporary influence, reversal, and Stim Addiction's native neutralization.
 The native winner-candidate calculation was extracted verbatim; end-turn return,
 Shadow War, expiry and turn-advance timing remain in checkVictory.
+
+
+## Response-scenario preparation reuse (0.50.0, behavior-preserving optimization)
+
+Ambassador-offer action and response menus now establish a synchronous,
+actor-specific preparation scope. Duplicate event copies can reuse one authorized
+baseline, its power/assets/payment measurements and initial native victory
+eligibility. Accept and decline retain independent exhaustive scenario loops,
+while sharing that baseline. A foreign event's materialized announcement is
+reused only for its exact source and event actor. Both observer identity and
+exact MatchState identity must match; nested scopes restore their parent and
+finally clears the scope on normal return or error. No world or private
+observation is cached across menus or commands.
+
+Baseline and settled-outcome read-only measurements use the existing derived-stat
+indexes. All native play, validation, payment, rotation and follow-up effects run
+on independent scenario clones, outside their read scopes. Once every outcome
+measurement has been copied into the descriptor, its isolated world is consumed
+by the final native victory probe instead of cloning the whole table again.
+The initial baseline still receives an independent victory clone. A fresh Engine
+wrapper resets execution context for each probe. No consumed world is reused by
+another scenario or by live play; returned descriptor arrays do not alias the
+shared initial victory list.
+
+Forty new tests compare complete scoped and independent descriptors, event copies
+and both mark families in reversed order, complete action menus, both foreign
+response choices, nested/exception cleanup, actor/MatchState isolation, freshness
+after rotation/payment/marks/elder/removal/generation changes, output isolation,
+and consumed versus independent native victory probes. The latter cover native
+victory, Shadow War, temporary elder influence, surcharge payment, neutralization
+and unsupported end-turn returns. Existing scoring weights, response subsets,
+unsupported fallbacks and agent version remain unchanged.
