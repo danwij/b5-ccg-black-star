@@ -505,3 +505,49 @@ and consumed versus independent native victory probes. The latter cover native
 victory, Shadow War, temporary elder influence, surcharge payment, neutralization
 and unsupported end-turn returns. Existing scoring weights, response subsets,
 unsupported fallbacks and agent version remain unchanged.
+
+
+## The Long Night and Vorlons Ascendent (0.51.0)
+
+These two aftermaths now quote native consequences for their legal marked
+supporters. The root menu considers up to eight targets; after choosing the
+card, every native target remains available and its individual quote is
+recomputed. The computer compares actual faction mark totals, current agenda
+power and rating, native victory eligibility, actual resource payment and
+native damage/neutralization/removal. Elder influence uses the existing native
+fixed +1 operation, even if the character's mark gain is prevented. Native
+permanent elder influence, its lock and Elder Races Triumph determine eligibility;
+there is no invented elder threshold or static positive mark/elder bonus.
+
+Held mark-prerequisite progress and a probability-weighted next-draw estimate
+use the observer's known remaining composition. Disclosed top cards condition
+the estimate; other fixed positions are deducted from the unknown-top pool.
+Exhausted copies and uncertain composition receive no fabricated submitted-deck
+demand. Progress is a resource/prerequisite estimate, not a promise that all of
+a successor card's targets, entry triggers or later timing will be available.
+
+During resolution, only already committed strength counts toward reviewed direct
+currency rewards on other unresolved conflicts. The native opportunity engine's
+current committed margin replaces its possible Action Round contributions, and
+optional agenda activations, new participation, public action chains and
+hypothetical attacks receive no credit. Complex rewards and arbitrary future
+leadership/resistance plans are outside this pass. Already resolved conflicts
+are not resolved a second time. This distinguishes Morden's real increase to a
+later committed Intrigue contribution from an imagined extra participation.
+
+Forecasts use isolated authorized worlds and the full native aftermath resolver.
+The final winner probe consumes only the fully measured isolated outcome; it
+retains the preceding optimization. Actual unknown foreign hands and future
+deck order are never used. Quotes are chooser-only. Concealed boards, off-table
+targets, unknown end-turn returns and unsupported mandatory continuations withhold
+positive forecasts. Off-table support records are conservatively outside the
+forecast even if the older native target enumerator still offers them; this
+pass does not change authoritative target rules. No card enablement, ruleset,
+printed text, costs, target generation or native mark effects change.
+
+Forty new regressions cover native command resolution, useful and useless mark
+gains, held/remaining/disclosed/exhausted demand, agenda power, own and rival
+elder victory, Shadow War's loss of standard eligibility, fixed elder gifts
+with prevented marks, permanent versus temporary elder influence, the native
+elder lock, target choice and root bounds, off-table freshness, restart/isolation,
+chooser privacy, hidden-state invariance and committed-only resolution scoring.

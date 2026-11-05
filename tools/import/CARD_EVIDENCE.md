@@ -4159,3 +4159,110 @@ samples. Including the separately labeled preliminary pair, this optimization
 has **16 completed profiled games, 12,096 accepted commands, zero rejections and
 16 complete CPU profiles**. The optimization remains uncommitted; unrelated
 replay/UI changes are preserved.
+
+
+## 2026-11-05 — The Long Night and Vorlons Ascendent
+
+Committed the response-preparation optimization as **ca12037**. This subsequent
+card-scoring batch is **0.51.0**: **owner:1495 The Long Night** and **owner:1646
+Vorlons Ascendent**, both already enabled for published-original-v1. The preceding
+seven-game 0.50.0 telemetry showed The Long Night's two hand offers unmodeled;
+Vorlons Ascendent had no offers. The older 0.43.0 run likewise identified the
+family as a remaining gap. This is a benefit/decision-model change, not a new
+native card implementation or enablement.
+
+Supplied owner-pool printing text and the existing native aftermath behaviors
+require an own character who supported the won conflict and has the corresponding
+mark. Each independently gives the elder **one influence** and the character
+**one mark**. Native execution determines actual prevented gains, agenda power,
+mark totals, current eligibility and costs. These effects are deliberately not
+treated as the ambassador event's elder gain equal to marks actually added.
+Existing `phase4-primitives.test.ts`, the owner-card matrix and forty new
+`heuristic-elder-aftermaths.test.ts` cases provide native and decision oracles.
+No published rule or source interpretation is changed.
+
+The forecast resolves each target through finishAftermathPlay in an authorized
+clone. Current power and native end-turn eligibility are compared separately;
+permanent elder influence and actual Elder Races Triumph/lock rules are used.
+Mark-resource estimates depend on held cards and exact known remaining copies,
+including disclosed positions, never actual unknown order or opposing hands.
+Resolution forecasts credit only already committed margins for reviewed direct
+currency rewards, not new Action Round participation/attacks/agenda activations.
+Native Morden cases distinguish a real later committed contribution from an
+uncommitted imaginary action. Root quotes consider eight targets; actual target
+menus retain every legal option and individually re-evaluate each selected target.
+Quotes stay chooser-only and retain the prior consumed-world victory optimization.
+
+Concealed tables, off-table targets, unknown end-turn returns and unsupported
+mandatory continuations conservatively withhold forecasts. An existing native
+own-supporting-with-mark enumeration can retain a supporter after it leaves the
+table; this policy does not exploit that record and does not alter its rules.
+Broader future resistance/leadership plans, arbitrary complex conflict rewards
+and complete successor-card playability remain outside this bounded estimate.
+No positive static mark bonus substitutes for missing evidence.
+
+Final frozen sources, source/test/alias proofs, validation logs, configuration,
+CPU profiles, phase/command timings, sampled heap/RSS, seeds and OS resource logs
+are under `.b5-experiments/elder-aftermaths-2026-11-05/` with `final-v2` names.
+Baseline is the exact optimized 0.50.0 source at
+`response-preparation-2026-11-05/candidate-source-final-v2`. Timing comparisons
+use fresh sequential workers, alternating paired order, after validation finishes,
+with 10 ms CPU sampling and the unchanged 2,500-command/600-second/1,536 MiB
+budgets. The three paired seeds/configurations repeat cases 1, 2 and 4; additional
+candidate seeds 230219, 230233, 230239 and 230257 rotate the four standard seats.
+No deck or card-list changes are made for exposure. These matches measure
+completion, observed coverage and cost, not competitive strength.
+
+
+Final V2 verification: **446 focused tests / 12 files**, then **33,216 tests /
+505 files**, strict TypeScript and four deck checks all pass. Source/test/alias
+hashes match the validated frozen revision. Frozen baseline/candidate comparison
+finds exactly six changes: engine.ts, heuristic-agent.ts and rules-api/index.ts,
+and their physical dependency aliases. Every other runtime/card/deck/harness
+input remains identical. `verify-final-v2.py`, source/test proofs and
+`frozen-differences-final-v2.json` retain those checks. The gate runs in the
+established isolated validation snapshot; unrelated in-progress replay/UI work
+is preserved rather than incorporated into this scoring experiment.
+
+Ten sequential games finish: **7,745 accepted commands, zero rejections, ten
+complete 10 ms CPU profiles**. The three pairs each have identical command counts
+and winners; one trace changes (case 1, which plays The Long Night), two remain
+identical. Paired command count is **2,197 per version**; four additional candidate
+seeds contribute **3,351 commands**. The Long Night has **ten modeled hand offers,
+zero unmodeled offers and three aftermath plays** across seven candidate games.
+The baseline has two offers, both unmodeled and never selected. Vorlons Ascendent
+has **no legal offers in these games**; its scoring/native-command behavior is
+proved by focused family tests, not match selection frequency. This
+small cohort does not establish competitive strength, optimal coefficients or
+coverage of every future tactical plan.
+
+Timing is strongly variable, so make **no speedup claim** from the aggregate.
+Paired totals are **129.366 to 100.277 s**, CPU **143.390 to 114.641 s**, but the
+identical control trace alone is **95.298 to 65.987 s**. The **exact same frozen
+0.50.0 source, seed/configuration, trace, winner, turn count and full per-card
+telemetry** took **46.136 s** in the preceding experiment. Cross-run source hashes
+and those fields verify this in `timing-variance-final-v2.json`. The batch does
+not identify the machine/runtime cause. Case 1 is effectively equal **15.458 to
+15.461 s**; case 2 **18.610 to 18.830 s (+1.18%)**. New elder-aftermath ancestry
+accounts for only **10.6 ms sampled in paired candidates / 645.6 ms across all
+seven candidates**, and none in the slow control. Sampling estimates are coarse,
+inclusive and not independent stopwatch measurements. Additional candidate total
+**192.359 s / 3,351 commands**. Maximum paired apply command is **957.06 ms baseline
+/ 897.12 ms candidate**; additional-seed maximum **554.33 ms**. Every profile is
+complete; retain per-pair p95 and top-command records instead of hiding the spikes.
+
+Memory: paired median sampled per-game peak heap **151.88 to 164.45 MiB**, RSS
+**327.15 to 347.38 MiB**. Paired maxima heap **164.38 to 166.50 MiB**, RSS
+**366.45 to 366.96 MiB**. Additional-seed medians **155.99 MiB heap / 333.12 MiB
+RSS**, maxima **174.87 / 352.72 MiB**. Across all seven candidates the largest
+sampled peaks are **174.87 MiB heap / 366.96 MiB RSS**. These higher matched
+medians are material and do not establish retained-heap/leak behavior or an
+allocation cause. No persistent cache is introduced; each quote releases its
+isolated native worlds. Host samples: **85**, median CPU **13.52%**, range
+**8.19–21.25%**, minimum free memory **26.17 GiB**. Sources/device metadata and
+all resource checkpoints remain with the raw results.
+
+Retain `results-final-v2/`, full and focused logs, frozen sources, source/test and
+physical-alias verification, comparison/sample scripts and JSON, timing-variance
+evidence and OS samples. New card-scoring changes remain uncommitted; unrelated
+replay/UI modifications remain untouched.

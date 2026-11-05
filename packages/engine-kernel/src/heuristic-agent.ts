@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.50.0";
+  agentVersion = "0.51.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -915,6 +915,22 @@ export class HeuristicAgent implements DecisionAgent {
           hostMarkLoss: holder && (holder.marks[quote.mark] ?? 0) === 1 ? -4 : 0, actionCost: -5 };
         return result(Object.values(factors).reduce((n,v) => n+v,0), "Search with surplus marks when hand utility is low, pricing held prerequisites above possible future gates", factors);
       }
+      if(option.elderDevelopment?.length){
+        const values=option.elderDevelopment.map(q=>{
+          const target=cardByRef.get(q.targetRef);if(!target||target.hidden||target.controllerSeat!==view.recipient||q.influenceCost>own.availableInfluence+own.temporaryInfluence)return -1000;
+          let value=opportunityValue(q.power,q.rating)+opportunityPlansValue(q.after)-opportunityPlansValue(q.before)-spendingCost(q.influenceCost)-8;
+          for(const loss of q.losses){const card=cardByRef.get(loss.ref);value-=loss.damage*5+(loss.neutralized?25+(card?this.value(card):0)*4:0)+(loss.removed?(card?this.value(card):0)*5:0);}
+          for(const seat of view.factions){const before=q.beforeWinners.includes(seat.seatId),after=q.winners.includes(seat.seatId);if(before!==after)value+=(seat.seatId===view.recipient?(after?700:-900):(after?-900:300));}
+          const progress=(effect:ReturnType<typeof getBehavior>)=>{const gate=markGate(effect);if(!gate||gate.mark!==q.mark||gate.amount<=0)return 0;return (Math.min(q.marksAfter,gate.amount)-Math.min(q.marksBefore,gate.amount))/gate.amount*24+(q.marksBefore<gate.amount&&q.marksAfter>=gate.amount?12:0);};
+          value+=Math.max(0,...view.hand.filter(c=>c.viewRef!==decision.sourceRef&&c.viewRef!==ref).map(c=>progress(this.behavior(c))));
+          const pool=remainingEntries??[],top=deckKnowledge?.knownPositions.find(p=>p.position===0),fixed=new Map<string,number>();for(const p of deckKnowledge?.knownPositions??[])fixed.set(p.definitionId,(fixed.get(p.definitionId)??0)+1);
+          const future=top?pool.filter(e=>e.definitionId===top.definitionId).map(e=>({...e,count:1})):pool.map(e=>({...e,count:Math.max(0,e.count-(fixed.get(e.definitionId)??0))})),total=future.reduce((n,e)=>n+e.count,0);
+          if(total)value+=future.reduce((n,e)=>n+e.count*progress(e.effect),0)/total*.5;
+          return value;
+        });
+        return result(Math.max(...values),"Compare native mark-aftermath power, legal opportunities and victory eligibility using held gates and known remaining demand");
+      }
+      if(["aftermath.the-long-night","aftermath.vorlons-ascendent"].includes(behavior?.id??this.behavior(cardByRef.get(decision.sourceRef??""))?.id??""))return result(-100,"Unmodeled mark aftermath: preserve the card without a supported native target outcome",undefined,"unmodeled");
       if(option.ambassadorOffer){
         const q=option.ambassadorOffer,progress=(effect:ReturnType<typeof getBehavior>,before:number,after:number)=>{const gate=markGate(effect);if(!gate||gate.mark!==q.mark||gate.amount<=0)return 0;return (Math.min(after,gate.amount)-Math.min(before,gate.amount))/gate.amount*24+(before<gate.amount&&after>=gate.amount?12:0);};
         const pool=remainingEntries??[],top=deckKnowledge?.knownPositions.find(p=>p.position===0),fixed=new Map<string,number>();
@@ -1511,7 +1527,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development and search decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
+      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);

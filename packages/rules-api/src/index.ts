@@ -337,6 +337,22 @@ export interface AmbassadorOfferPreview {
   mark:"shadow"|"vorlon";stage:"play"|"response";beforeWinners:string[];
   cases:Array<{accept:boolean;acceptedSeats:string[];power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;winners:string[];influenceCost:number;rotationRef?:string;marksBefore:number;marksAfter:number;elderBefore:number;elderAfter:number;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>}>;
 }
+export interface ElderDevelopmentPreview {
+  targetRef:string;
+  mark:"shadow"|"vorlon";
+  influenceCost:number;
+  marksBefore:number;
+  marksAfter:number;
+  elderBefore:number;
+  elderAfter:number;
+  beforeWinners:string[];
+  winners:string[];
+  power:ReplacementPlanPreview["power"];
+  rating:Array<{seatId:string;before:number;after:number}>;
+  before:PublicOpportunityPlan[];
+  after:PublicOpportunityPlan[];
+  losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;
+}
 export interface ChoiceOption {
   ambassadorOffer?:AmbassadorOfferPreview;
   characterOpportunity?:{kind:"agitator"|"recruit-discount";sourceRef:string;before:PublicOpportunityPlan[];activation:CharacterOpportunityOutcome;recruits:Array<{cardRef:string;before:CharacterOpportunityOutcome[];after:CharacterOpportunityOutcome[]}>};
@@ -348,6 +364,7 @@ export interface ChoiceOption {
   nextConflictPlan?:{influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>};
   damageAllocation?:{targetRef:string;seatId:string;amount:number;remaining:number;damage:number;threshold:number};
   fixedSupport?:Array<{sourceRef:string;choiceId:string;ability:AbilityName;amount:number;influenceCost:number;recurring:boolean;rotationRisk?:boolean;sponsorRef?:string;rotationRef?:string;conflictId?:string;beforeMargin?:number;afterMargin?:number;beneficiarySeats:string[]}>;
+  elderDevelopment?:ElderDevelopmentPreview[];
   aftermathDevelopment?:Array<{targetRef:string;recipientSeat:string;influenceCost:number;abilityChanges:Array<{ability:AbilityName;amount:number}>;promotionBefore?:number;promotionAfter?:number;promoted:boolean;outcome:ReplacementPlanPreview}>;
   participationTactics?:Array<{targetRef:string;conflictId:string;rotationRef?:string;influenceCost:number;beforeMargin:number;afterMargin:number;rotationConsequences?:{damage:number;neutralized:boolean;blocksVictory:boolean};capacities:Array<{seatId:string;supportBefore:number;supportAfter:number;opposeBefore:number;opposeAfter:number}>}>;
   eyeDevelopment?:Array<{hostRef:string;recipientSeat:string;sponsorRef?:string;rotationRef?:string;influenceCost:number;ratingGain:number;destinyGain:number;power:Array<{seatId:string;before:number;after:number}>}>;
