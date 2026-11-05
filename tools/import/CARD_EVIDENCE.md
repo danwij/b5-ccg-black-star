@@ -4795,3 +4795,59 @@ The separate saved home diagnostic confirms the seven remaining War Footing
 unmodeled offers are the preserved Warriors Council/voting opportunity guard.
 A council-vote comparison is still needed. Saboteurs and Counterintelligence
 partial contexts remain; these runs did not expose new offers of either card.
+
+
+## 2026-11-05 — Coordinated Fire participation measurements (policy 0.58.2)
+
+Committed the preceding validated scoring changes as `58e9c51` before this work.
+The optimization shares native participation-text eligibility across support and
+opposition reads inside one immutable forecast world, and shares each conflict's
+native active-commitment list across those checks. Leader/body checks use
+separate keys; participant caps and G'Neb restrictions retain the complete
+commitment list. A synchronous `try/finally` scope releases all booleans and
+references before any native action, later world or command. No serialized
+world keys, retained Engines or cross-command cache were introduced. Native
+response traversal, outcomes and scoring are unchanged.
+
+The initial diagnostic found **104 measurements / zero identical settled
+states** across 31 quotes in the saved game, so whole-world caching was not
+used. A broader participation-option/ability memo prototype was also discarded:
+its counterbalanced command replay changed the median by **+0.60%**, providing
+no useful speedup. Its isolated source/gates, eight full profiles and four
+command-replay profiles remain preserved under the first-attempt artifacts.
+
+The retained smaller implementation adds 13 tests to the earlier 18 Coordinated
+Fire fixtures: uncached equivalence/call reuse, mutation refresh, exception
+cleanup, G'Neb without cap enhancements and Internal Disruptions. Focused gates
+passed **724 tests / 21 files**. Full frozen scoring validation passed
+**33,446 tests / 513 files**, TypeScript and four deck-library checks. As before,
+the coherent isolated build does not claim validation of unrelated concurrent
+replay/UI edits.
+
+Evidence root: `.b5-experiments/coordinated-measurements-2026-11-05/`.
+Retained source/gates use `candidate-source-final-v2`, `validation-v2`, and
+`source-input-final-v2`, with source/test proofs. The saved pre-command snapshot
+is from standard seed 230501 rotation 0, turn 33, ordinal 1165, before
+`oppose:inst-155:conflict-8468`. Diagnostic instrumentation preserved the original
+0.58.0 command trace; its source manifest and profile are separate from timings.
+
+Four fresh command-replay workers ran old/new/new/old, seven repetitions each,
+one warmup excluded per worker. All **28 resulting states and all player and
+spectator views match**, all four CPU profiles are complete at **10 ms**, and
+source/snapshot/script hashes were verified. Across 12 measured timings per
+version, median **856.38 to 818.78 ms (-4.39%)**; old worker medians **866.80 /
+853.03 ms**, new **825.53 / 815.21 ms**. This is a modest measured improvement at
+one saved position, not an equal speedup for all commands or whole games.
+Median sampled process peaks in this probe were **123.22 to 113.58 MiB heap**,
+**298.76 to 296.85 MiB RSS**. These include construction/serialization and are
+not retained-memory measurements. See `spike-benchmark-v2/`,
+`benchmark-comparison-v2.json` and `benchmark-verification-v2.log`.
+
+
+Final match validation retained **10 games / 9,483 commands / zero rejections** and **10 complete 10 ms match profiles**, plus the four command-probe profiles. Three main paired workloads used standard seed 230501 rotation 0, home seed 5101 rotation 2 and control seed 5101 rotation 0. Fresh candidates used standard 230541 rotation 1 and control 230543 rotation 2. A further reversed new/old pair reran the standard 230501 workload. The 2,500-command/600-second limits and 1,536 MiB heap cap remained enabled. Tests and timing workers did not overlap, and timing workers ran sequentially. Source manifests, physical aliases, workspace/test proofs and raw profile integrity were verified. Only engine/scorer files and their aliases differ from 0.58.0 (the scorer change is its policy version). All paired command traces, card telemetry and winners match; both fresh candidates also match their retained 0.58.0 baseline semantics.
+
+**No reliable end-to-end speedup is established.** The main saved standard pair was **83.386 to 153.072 seconds**. Unchanged projection/decision phases also increased about 1.8x; the profile contains no long sampling gap, and GC sampling accounts for only about 2.9 seconds versus 1.1 seconds old. The cause of this timing anomaly is unproven. It did not reproduce in the reversed pair: **83.855 old / 84.524 new seconds (+0.80%)**, CPU **93.453 / 92.312 seconds**. That pair's apply p95 was **307.54 / 315.28 ms**, maximum **947.92 / 882.79 ms**. All observations remain in the artifacts. Including the anomalous run, total paired elapsed time is **242.394 old / 317.209 new seconds (+30.86%)**. This batch aggregate must not be described as faster. The measured **4.39% improvement applies only to the counterbalanced repeated-command probe**.
+
+Across all four paired observations, median sampled peaks were **156.48 to 156.70 MiB heap**, **370.09 to 367.16 MiB RSS**. Six candidate games peaked at **170.23 MiB heap / 385.52 MiB RSS**. These are sparse process peaks, not retained-memory/leak measurements. All forecast read scopes release their references on exit and exceptions. The final frozen scoring build passed **33,446 tests / 513 files**, TypeScript and four deck-library checks; focused validation passed **724 tests / 21 files**. Unrelated concurrent replay/UI work is outside that frozen validation claim.
+
+Final artifacts: `results-final-v2/`, `repeat-targeted-v2/`, `comparison-final-v2.json`, `combined-final-v2.json`, `verification-final-v2.log`, `benchmark-comparison-v2.json`, source/test proofs and system samples. The optimization remains uncommitted after the earlier `58e9c51` commit. Reverting the read scope and returning the participation-text body to its direct method removes the optimization without a match-state or replay migration.

@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.58.0";
+  agentVersion = "0.58.2";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 

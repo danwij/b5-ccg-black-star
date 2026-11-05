@@ -184,6 +184,19 @@ class SpatialPreviewTarget { constructor(readonly targetId: string | null) {} }
 type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSeat:string;source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean};
 
 export class Engine {
+  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>};
+
+  /** A synchronous forecast read only; never retained across native actions. */
+  private withParticipationReadScope<T>(read:()=>T):T{
+    const previous=this.participationReadScope;
+    if(previous?.state===this.state)return read();
+    this.participationReadScope={state:this.state,text:new Map(),entries:new Map()};
+    try{return read();}finally{this.participationReadScope=previous;}
+  }
+  private coordinatedFireMeasure(actor:string){
+    return this.withParticipationReadScope(()=>this.controlMeasure(actor,false,false,false));
+  }
+
   private spatialPreview = false;
   private replacementPlanningActor?:string;
   private ambassadorOfferPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["ambassadorOfferContext"]>};
@@ -9661,7 +9674,7 @@ export class Engine {
         base.coordinatedAttack={actor:frame.actor,sourceId:frame.sourceId,conflictId:conflict.id,targetId:frame.targetId,targetGeneration:frame.targetGeneration,attackers:frame.attackers.map(a=>({id:a.id,generation:a.generation})),phase:"pre",index:2,stage:"prelude",contexts};
       }
       const returning=!!returnRef&&!!base.coordinatedAttack,actionActor=base.coordinatedAttack?.actor??actor;
-      const power=initial.opportunityPower(),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence,control=initial.controlMeasure(actor,false,false,false);
+      const power=initial.opportunityPower(),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence,control=initial.coordinatedFireMeasure(actor);
       const assets=Object.values(base.instances).filter(c=>initial.inPlay(c)).map(c=>({ref:c.id,seatId:c.controllerSeat,damage:c.normalDamage+c.severeDamage,neutralized:c.neutralized,rotated:c.rotated}));
       const plans=returning?[{ids:base.coordinatedAttack!.attackers.map(a=>a.id),targetId:base.coordinatedAttack!.targetId,conflictId:base.coordinatedAttack!.conflictId}]:initial.coordinatedOptions(actor).filter(p=>(!selectionRefs||p.ids.every(id=>selectionRefs.includes(id)))&&(!targetKey||`${p.conflictId}|${p.targetId}`===targetKey));
       if(plans.length>16)return;
@@ -9687,7 +9700,7 @@ export class Engine {
             }
             let settled:Engine|undefined;native.replacementFollowupBranches(actionActor,1,(done,steps)=>{if(steps.every(s=>s.flow==="response"&&s.optionId==="decline"))settled=done;});if(!settled&&native.state.pending?.resume.flow==="coordinated-return")return walk(native,depth+1);if(!settled||settled.state.coordinatedAttack||settled.state.attackContext)return;
             const done:Engine=settled,seat=faction(done.state,actor);
-            return {influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),rotationRefs:assets.filter(b=>b.seatId===actor&&!b.rotated&&done.state.instances[b.ref]?.rotated).map(b=>b.ref),power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),impact:done.planningControlDelta(control,done.controlMeasure(actor,false,false,false),plan.targetId),losses:assets.flatMap(b=>{const c=done.state.instances[b.ref],removed=!c||!done.inPlay(c),damage=Math.max(0,(c?c.normalDamage+c.severeDamage:b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,seatId:b.seatId,damage,neutralized,removed}]:[];})};
+            return {influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),rotationRefs:assets.filter(b=>b.seatId===actor&&!b.rotated&&done.state.instances[b.ref]?.rotated).map(b=>b.ref),power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),impact:done.planningControlDelta(control,done.coordinatedFireMeasure(actor),plan.targetId),losses:assets.flatMap(b=>{const c=done.state.instances[b.ref],removed=!c||!done.inPlay(c),damage=Math.max(0,(c?c.normalDamage+c.severeDamage:b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,seatId:b.seatId,damage,neutralized,removed}]:[];})};
           },responses=>({influenceCost:0,rotationRefs:[],power:[],rating:[],losses:[],responses}),budget);
         };
         const outcome=walk(q);if(outcome)out.push({selectionRefs:plan.ids,targetRef:plan.targetId,conflictId:plan.conflictId,returnRef,outcome});
@@ -18233,6 +18246,12 @@ export class Engine {
   }
 
   private participationTextAllows(card: CardInstance, conflict: ConflictState, joiningAsLeader=false): boolean {
+    const scope=this.participationReadScope;if(!scope||scope.state!==this.state)return this.participationTextAllowsUncached(card,conflict,joiningAsLeader);
+    let conflicts=scope.text.get(card);if(!conflicts)scope.text.set(card,conflicts=new Map());
+    let values=conflicts.get(conflict);if(!values)conflicts.set(conflict,values=[]);
+    const index=joiningAsLeader?1:0;return values[index]??(values[index]=this.participationTextAllowsUncached(card,conflict,joiningAsLeader));
+  }
+  private participationTextAllowsUncached(card:CardInstance,conflict:ConflictState,joiningAsLeader=false):boolean {
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.originalRaceCharactersOnly && (this.def(card).primaryType!=="character" || this.race(card)!==faction(this.state,conflict.initiatorSeat).originalRace))return false;
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.limitedStrike && !this.limitedStrikeSeatAllowed(card.controllerSeat,conflict))return false;
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.racialFleetSkirmish && !this.skirmishCardAllowed(card,conflict,joiningAsLeader))return false;
@@ -18247,8 +18266,11 @@ export class Engine {
     if(strictTraits && (this.def(card).primaryType!=="character" || !strictTraits.some(trait=>hasCharacterTrait(card,this.def(card),trait,this.state,this.deps.catalog))))return false;
     const participants = restricted;
     if(participants.some(participant=>this.activeParticipationEffects().some(effect=>effect.kind==="block-entry" && effect.conflictId===conflict.id && effect.targetId===participant.id && effect.generation===participant.entryGeneration)))return false;
-    const activeEntries=conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
-    for(const source of participationCapSources(this.state,this.deps.catalog)){
+    const caps=participationCapSources(this.state,this.deps.catalog),scope=this.participationReadScope;
+    // Caps and leader restrictions share this same native commitment read.
+    const activeEntries=scope?.state===this.state&&scope.entries.get(conflict) || conflict.commitments.filter(entry=>{const member=this.state.instances[entry.instanceId];return member && this.inPlay(member) && (entry.entryGeneration===undefined || entry.entryGeneration===member.entryGeneration) && (entry.role!=="leader" || (entry.leadingFleetId ? ledFleetIds(this.state,member).includes(entry.leadingFleetId) : ledFleetIds(this.state,member).some(id=>conflict.commitments.some(other=>other.instanceId===id && other.role!=="leader")))) && actionActive(this.state,entry.cardActionId);});
+    if(scope?.state===this.state)scope.entries.set(conflict,activeEntries);
+    for(const source of caps){
       const cap=this.behavior(source)?.enhancement?.participantCapAtUnrest;
       if(!cap || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source))continue;
       const existing=new Set(activeEntries.map(entry=>entry.instanceId));
