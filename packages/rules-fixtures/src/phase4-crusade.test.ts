@@ -31,6 +31,7 @@ describe("D04 Crusade setup resolution", () => {
         ambassadorId: opening.ambassadorId,
         otherIds: opening.otherIds,
         crusadeId: opening.crusadeId,
+        pileIds: crusadePileIds(engine, HUMAN, opening),
       }),
     );
     expect(engine.state.crusadeOrder[HUMAN]?.length).toBeGreaterThanOrEqual(20);
@@ -54,6 +55,7 @@ describe("D04 Crusade setup resolution", () => {
       ambassadorId: opening.ambassadorId,
       otherIds: opening.otherIds,
       crusadeId: opening.crusadeId,
+      pileIds: crusadePileIds(engine, HUMAN, opening),
     });
     expect(result.ok).toBe(false);
     expect(result.error?.message ?? "").toMatch(/70/);
@@ -139,6 +141,13 @@ function injectCrusadeAssets(engine: Engine, seat: string, count: number): void 
   }
 }
 
+function crusadePileIds(engine: Engine, seat: string, opening: { ambassadorId: string; crusadeId: string; otherIds: string[] }): string[] {
+  const reserved = new Set([opening.ambassadorId, opening.crusadeId, ...opening.otherIds]);
+  return Object.values(engine.state.instances)
+    .filter((card) => card.ownerSeat === seat && card.zone === "submitted" && !reserved.has(card.id) && engine["effectiveBoldTraits"](card).some((entry: string) => entry.toLowerCase() === "crusade"))
+    .map((card) => card.id);
+}
+
 function pickOpening(engine: Engine, seat: string) {
   const owned = Object.values(engine.state.instances).filter((card) => card.ownerSeat === seat && card.zone === "submitted");
   const ambassador = owned.find((card) => card.definitionId === "fixture.human.ambassador")!;
@@ -163,6 +172,7 @@ function startCrusadeAction(): Engine {
       ambassadorId: opening.ambassadorId,
       otherIds: opening.otherIds,
       crusadeId: opening.crusadeId,
+      pileIds: crusadePileIds(engine, HUMAN, opening),
     }),
   );
   // Narn opening so the match starts

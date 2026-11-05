@@ -95,6 +95,8 @@ export interface LiveTableView {
   actions: PreviewAction[];
   onAction: (id: string) => void;
   onCard: (id: string) => void;
+  /** Viewer hook: browsing a card can suspend replay without changing live play. */
+  onPreview?: () => void;
   chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
   legalCardRefs?: ReadonlySet<string>;
   targetCardRefs?: ReadonlySet<string>;
@@ -826,6 +828,8 @@ export class TablePreviewScreen {
     if (this.hoverId === cardId && (this.previewStyle === "place" || this.sidePreview?.isVisible)) return;
     this.releaseHover();
     this.hoverId = cardId;
+    this.live?.onPreview?.();
+    if (this.live?.onPreview) this.syncLiveControls();
     if (this.previewStyle === "side") {
       this.showSidePreview(card);
       this.applyPose(cardId, this.poseOf(cardId));

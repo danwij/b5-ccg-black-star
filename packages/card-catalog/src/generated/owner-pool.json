@@ -328,7 +328,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "...for a legacy. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Legacy (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 cards left in your deck. Rotate this enhancement as an action to draw the top card from your Crusade Pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.a-crusade-legacy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_crusade_for_a_legacy.webp"
@@ -345,9 +347,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.a-crusade-legacy; docs/crusade-variants-three.md; phase4-crusade-variants.test.ts; crusade-variants-choice.test.ts; five-layer matrix; D04; spec §9.7; C39/C45.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -378,7 +380,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "...for knowledge. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Explorer (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 cards left in your deck. Rotate this enhancement as an action to draw the top card from your Crusade Pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.a-crusade-explorer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_crusade_for_knowledge.webp"
@@ -395,9 +399,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.a-crusade-explorer; docs/crusade-variants-three.md; phase4-crusade-variants.test.ts; crusade-variants-choice.test.ts; five-layer matrix; D04; spec §9.7; C39/C45.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -428,7 +432,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "...for profit. Irrevocable. Cannot be targeted. Play this card at the same time as your starting ambassador; it is not considered to be a card in your starting hand. Take any number of Corporate (boldface) cards from your deck and place them, in random order, under this card as your Crusade Pile. After using this effect, you must have at least 20 cards in the Crusade Pile and at least 70 left in your deck. Rotate this enhancement to take the topmost card from your Crusade Pile into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.a-crusade-corporate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_crusade_for_profit.webp"
@@ -445,9 +451,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.a-crusade-corporate; docs/crusade-variants-three.md; phase4-crusade-variants.test.ts; crusade-variants-choice.test.ts; five-layer matrix; D04; spec §9.7; C39/C45.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16834,7 +16840,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player.  If you succeed by at least 10 examine the target player's hand.  For each 10 by which this conflict succeeds, put 1 card of your choice from that player's hand on the bottom of his draw pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.deep-scan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "deep_scan.webp"
@@ -16851,9 +16859,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.deep-scan; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24858,7 +24866,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player. Diplomacy and Intrigue may be used to oppose this conflict.  If successful, the target must win a conflict in the next two turns, or his agenda is discarded (including a Major Agenda)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.exposed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "exposed.webp"
@@ -24875,9 +24885,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.exposed; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26774,6 +26784,7 @@
     "personalityKey": null,
     "identityKey": "owner:520",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {
       "military": 15
     },
@@ -26784,7 +26795,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with no Shadow or Vorlon Marks may discard fleets he controls, loyal to at least two different races or species, with a combined Military of at least 15 to sponsor this fleet for free.  While this fleet is an unneutralized conflict participant, Shadow and Vorlon fleets cannot support or oppose the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.first-united-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_united_fleet.webp"
@@ -26801,9 +26814,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.first-united-fleet; docs/united-fleets-three.md; phase4-united-fleets.test.ts; united-fleet-choice.test.ts; five-layer matrix; R1 sponsorship/leadership/attacks; R2:p29:e11,p42:e6-e7,p43:e12,p103:e6-e8,p119:e7,p124:e7-e9,p129:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51947,7 +51960,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Intrigue may be used to oppose this conflict. Target a faction with at least one Contingency Card in play. If successful, review their Contingency Cards. You may discard one of these Contingency Cards for each 10 by which you won the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.no-surprises"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "no_surprises.webp"
@@ -51964,9 +51979,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.no-surprises; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56907,7 +56922,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a hidden agenda.  If successful, guess the title of the agenda. Reveal the agenda, if it is still hidden.  If you guessed the title correctly, discard the agenda (even if it is a Major Agenda)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.plans-revealed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "plans_revealed.webp"
@@ -56924,9 +56941,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.plans-revealed; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66511,6 +66528,7 @@
     "personalityKey": null,
     "identityKey": "owner:1291",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {
       "military": 15
     },
@@ -66521,7 +66539,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with no Shadow or no Vorlon Marks may discard fleets he controls, loyal to at least two different races or species, with a combined Military of at least 15 to sponsor this fleet for free. Your Ambassador may use Diplomacy as Leadership while leading this fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.second-united-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "second_united_fleet.webp"
@@ -66538,9 +66558,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.second-united-fleet; docs/united-fleets-three.md; phase4-united-fleets.test.ts; united-fleet-choice.test.ts; five-layer matrix; R1 sponsorship/leadership/attacks; R2:p29:e11,p42:e6-e7,p43:e12,p103:e6-e8,p119:e7,p124:e7-e9,p129:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71917,7 +71937,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an agenda.  If successful, the owner of the agenda must discard it, or this conflict becomes an aftermath targeting that agenda, which prevents the agenda from being discarded or replaced by anything besides a Major Agenda."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.statement-of-position"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "statement_of_position.webp"
@@ -71934,9 +71956,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.statement-of-position; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78761,6 +78783,7 @@
     "personalityKey": null,
     "identityKey": "owner:1529",
     "printedCost": 0,
+    "undefinedInfluenceCost": true,
     "printedAbilities": {
       "military": 15
     },
@@ -78771,7 +78794,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with no Shadow or Vorlon Marks may discard fleets he controls, loyal to at least two different races or species, with a combined Military of at least 15 to sponsor this fleet for free. This fleet inflicts additional damage during attacks equal to the number of Shadow and Vorlon Marks in the other fleet's faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.third-united-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "third_united_fleet.webp"
@@ -78788,9 +78813,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: fleet.third-united-fleet; docs/united-fleets-three.md; phase4-united-fleets.test.ts; united-fleet-choice.test.ts; five-layer matrix; R1 sponsorship/leadership/attacks; R2:p29:e11,p42:e6-e7,p43:e12,p103:e6-e8,p119:e7,p124:e7-e9,p129:e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

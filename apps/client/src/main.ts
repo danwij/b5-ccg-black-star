@@ -16,9 +16,10 @@ import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics 
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
+import { ReplayScreen } from "./replay-screen";
 import type { PracticeDeckSummary } from "@b5/protocol";
 
-type AppMode = "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview";
+type AppMode = "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
 
 interface PreviewScreen {
   resize(width: number, height: number): void;
@@ -79,6 +80,12 @@ let liveGeneration = 0;
 let liveRefresh = 0;
 let graphicsFallback = false;
 let opponentSeat: string | undefined;
+const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
+  () => void setMode("home"), card => void openInspector(matchCardFace(card, catalog)));
+async function openReplays(): Promise<void> {
+  await setMode("replay");
+  await replayScreen.activate();
+}
 
 function disposeLiveTable(): void {
   liveGeneration++;
@@ -224,12 +231,13 @@ function closeInspector(refreshTable = true): void {
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
   paint();
-  if (refreshTable && (mode === "table" || mode === "practice")) void refresh();
+  if (refreshTable && (mode === "table" || mode === "practice" || mode === "replay")) void refresh();
 }
 
 let inspectorActions: Array<{ label: string; invoke: () => void }> = [];
 async function openInspector(card: OwnerCardFace, actions: typeof inspectorActions = []): Promise<void> {
   closeInspector(false);
+  if (mode === "replay") { replayScreen.pause(); setPreviewVisible(false); }
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
   inspectorActions = actions;
@@ -470,6 +478,12 @@ async function refresh(): Promise<void> {
   const width = app.screen.width;
   const height = app.screen.height;
 
+  if (mode === "replay") {
+    catalogScreen.deactivate(); labScreen.deactivate();
+    stage.addChild(replayScreen.root);
+    await replayScreen.show(width, height); return;
+  }
+
   if (mode === "home") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
@@ -495,6 +509,8 @@ async function refresh(): Promise<void> {
     previewBtn.textContent = "3D Table Preview";
     previewBtn.addEventListener("click", () => void openPreview());
     a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
+    const replayButton = document.createElement("button"); replayButton.textContent = "Recorded games";
+    replayButton.addEventListener("click", () => void openReplays()); a11y.append(replayButton);
     const graphicsButton = document.createElement("button");
     graphicsButton.textContent = `Graphics: ${graphicsLabel(graphics)}`;
     graphicsButton.addEventListener("click", changeGraphics);
@@ -676,6 +692,7 @@ async function refresh(): Promise<void> {
 }
 
 async function setMode(next: AppMode): Promise<void> {
+  if (mode === "replay" && next !== "replay") replayScreen.deactivate();
   if (next === "table") practiceSetup.busy = false;
   if (mode === "practice" && next !== "practice") practiceSetup.clearHover();
   if (mode === "table" && next !== "table") disposeLiveTable();
@@ -830,6 +847,7 @@ function pointerToLocal(event: PointerEvent): { x: number; y: number } {
 canvas.addEventListener("pointerdown", (event) => {
   if (inspectFace) return;
   const point = pointerToLocal(event);
+  if (mode === "replay") { replayScreen.pointer(point.x, point.y); return; }
   if (mode === "practice") { practiceSetup.hit(point.x, point.y); return; }
   if (mode === "catalog") {
     catalogScreen.handlePointerDown(point, event, canvas);
@@ -848,6 +866,7 @@ canvas.addEventListener("pointerdown", (event) => {
     if (action === "catalog") void setMode("catalog");
     if (action === "lab") void setMode("lab");
     if (action === "preview") void openPreview();
+    if (action === "replay") void openReplays();
     if (action === "graphics") changeGraphics();
     return;
   }
@@ -905,6 +924,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if (mode === "replay" && !inspectFace) replayScreen.key(event);
   if (mode === "table" && event.key === "Escape" && boardTargetChoice) { boardTargetChoice = null; void refresh(); }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
   if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();

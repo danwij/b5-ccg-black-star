@@ -1790,6 +1790,11 @@ export interface FleetBehavior {
    * except fleets whose definition name is in `exceptNames` (Warleader's Fleet).
    */
   whileReadyBlocksOtherRacialFleets?: { race: string; exceptNames: string[] };
+  /**
+   * United Fleet alternate sponsorship, plus one printed result.
+   * Sponsorship itself is shared; the value is the ongoing clause.
+   */
+  unitedFleet?: "block-elder-participation" | "ambassador-diplomacy-lead" | "elder-mark-attack-damage";
 }
 
 /** A Crusade... setup enhancement (D04). */
@@ -2579,7 +2584,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.no-surprises",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:false,requireContingency:true},allowAlternateOpposition:["intrigue"],inspectionVerdict:"no-surprises"}}),
   behavior({id:"conflict.plans-revealed",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireHidden:true},inspectionVerdict:"plans"}}),
   behavior({id:"conflict.exposed",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},allowAlternateOpposition:["diplomacy","intrigue"],exposedDeadline:true}}),
-  behavior({id:"conflict.statement-of-position",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{},inspectionVerdict:"statement"},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],hostAgendaMajorOnlyReplacement:true}}),
+  behavior({id:"conflict.statement-of-position",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireNonMajor:true},inspectionVerdict:"statement"},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],hostAgendaMajorOnlyReplacement:true}}),
   behavior({id:"conflict.a-brighter-future",conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"enhancement",target:"global",subtypes:["Babylon 5"],minimumMargin:10}]},enhancement:{global:true,peaceBabylonIncome:true}}),
   behavior({id:"conflict.free-the-souls",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"discardAllSoulHunters"},{op:"atLeastOutcomeMargin",minimum:5,ops:[{op:"addMark",mark:"destiny",amount:1,toActorAmbassador:true},{op:"convertConflict",cardType:"aftermath",target:"global",subtypes:[]}]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],globalSoulHunterSponsorBan:true}}),
   behavior({id:"conflict.divide-and-conquer",conflict:{discardUnlessConverted:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true},allowAlternateOpposition:["diplomacy"],onWin:[{op:"scheduleMarginInfluence",per:5,readyPayment:true}]}}),
@@ -3238,6 +3243,9 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fleet.the-white-star",fleet:{sponsorAnyFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:2},cannotBeEnhanced:true,ignoreAttackDamagePoints:1,activated:{rotate:true,target:"fleet",excludeSelf:true,validateTargets:true,sustainedBoost:{kind:"sourceMilitary",whileRotated:true,neutralizeSourceWithTarget:true},ops:[]}}}),
   behavior({id:"fleet.victory",fleet:{sponsorAnyFaction:true,sponsorRequireIsaMember:true,attackResistanceAgainstFleetRaces:{races:["Drakh","Shadow","Vorlon"],amount:3},isaAmbassadorRepair:5,elderConflictOpposition:7}}),
   behavior({id:"fleet.white-star-fleet",fleet:{sponsorAnyFaction:true,sponsorAfterShadowWarAndNamedEntry:"The White Star",attackDamageResist:2,elderFleetAssault:true,cannotSupportDuringShadowWar:true}}),
+  behavior({id:"fleet.first-united-fleet",fleet:{unitedFleet:"block-elder-participation"}}),
+  behavior({id:"fleet.second-united-fleet",fleet:{unitedFleet:"ambassador-diplomacy-lead"}}),
+  behavior({id:"fleet.third-united-fleet",fleet:{unitedFleet:"elder-mark-attack-damage"}}),
   behavior({id:"fixture.fleet.elder-resistance",fleet:{attackResistanceAgainstFleetRaces:{races:["Drakh","Shadow","Vorlon"],amount:3}}}),
   behavior({id:"enhancement.we-are-one",enhancement:{global:true,shareFactionEnhancementsWithIsa:true,sponsorApplicationPerIsaMember:1}}),
   behavior({id:"conflict.isa-free-trade",isaAftermathPolicy:"free-trade",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,requireFreeTradeBetweenIsaMembers:true,onWin:[{op:"becomeIsaGlobalAftermath"}]}}),
@@ -3875,6 +3883,18 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "enhancement.a-crusade",
     crusade: { pileTrait: "Crusade" },
+  }),
+  behavior({
+    id: "enhancement.a-crusade-legacy",
+    crusade: { pileTrait: "Legacy" },
+  }),
+  behavior({
+    id: "enhancement.a-crusade-explorer",
+    crusade: { pileTrait: "Explorer" },
+  }),
+  behavior({
+    id: "enhancement.a-crusade-corporate",
+    crusade: { pileTrait: "Corporate" },
   }),
   behavior({
     id: "enhancement.wastelands",

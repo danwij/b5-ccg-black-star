@@ -1,49 +1,49 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-03T19:28:09.470Z
+Generated: 2026-11-05T19:05:25.957Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1222 |
-| Blocked | 494 |
+| Enabled | 1233 |
+| Blocked | 483 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 121
+- **conflict**: 116
 - **event**: 99
-- **enhancement**: 85
+- **enhancement**: 82
 - **character**: 60
 - **agenda**: 38
 - **aftermath**: 37
 - **contingency**: 22
 - **group**: 12
 - **location**: 11
-- **fleet**: 9
+- **fleet**: 6
 
 ## Blocked by triage bucket (multi-label)
 
 - **influence-economy**: 160
-- **activated-rotate**: 144
-- **marks**: 125
-- **conflict-declare**: 121
-- **sponsorship-replace**: 111
-- **damage-attack**: 85
-- **enhancement-attach**: 73
-- **aftermath-targeting**: 71
-- **agenda**: 61
+- **activated-rotate**: 141
+- **marks**: 122
+- **conflict-declare**: 116
+- **sponsorship-replace**: 108
+- **damage-attack**: 84
+- **aftermath-targeting**: 70
+- **enhancement-attach**: 70
+- **agenda**: 58
 - **vote-isa-war-civil**: 44
 - **search-shuffle**: 36
-- **contingency**: 32
+- **contingency**: 31
 - **complex-unclassified**: 24
 - **psi-corps**: 7
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 494
+- **needs-manual-worksheet**: 483
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-03T19:28:09.470Z
 | character | Apriori Flentak & Nix | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | character | Blaylock | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
 
-_Full blocked set: 494 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 483 definitions in owner-pool.json with coverage blocked._

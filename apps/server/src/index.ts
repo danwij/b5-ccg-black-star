@@ -10,6 +10,8 @@ import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
 import { visualPlacement } from "./visual-placement";
 import { practiceDeckSummaries } from "./practice-decks";
+import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
+import { replayResponse } from "./replay-api";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -20,6 +22,7 @@ const ownerCards = ownerCatalog.cards.map(card => ({ ...card, definitionIds: art
 const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
 const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
 const store = new SqliteMatchStore(matchDbPath);
+const replays = new ReplayStore();
 const assetRoots = {
   cards: join(root, "card_images"),
   graphics: join(root, "graphics"),
@@ -88,10 +91,18 @@ function assetFile(url: string): { file: string; type: string } | null {
 }
 
 const port = Number(process.env.PORT ?? 8787);
-const gateway = new GameGateway(store);
+const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
+  store: replays, id: engine.state.matchId, source: engine.state.lab ? "lab" : "match", seats,
+}));
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.method === "GET" && request.url?.startsWith("/replays")) {
+    const url = new URL(request.url, "http://localhost");
+    const result = replayResponse(replays, url);
+    response.writeHead(result.status, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(result.body)); return;
+  }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     response.end(JSON.stringify(practiceDeckSummaries()));

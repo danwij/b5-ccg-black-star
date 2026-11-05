@@ -28,13 +28,15 @@ function loadDeck(id: string) {
     secondary: saved.secondaryAmbassador ? practicePrinting(saved.secondaryAmbassador) : undefined };
 }
 
-export function createPracticeEngine(playerDeckId: string, computerDeckId: string, playerName = "Player", seed = 11) {
+export function createPracticeEngine(playerDeckId: string, computerDeckId: string, playerName = "Player", seed = 11,
+  onCreate?: (engine: Engine, decks: ReturnType<typeof loadDeck>[]) => void) {
   const decks = [loadDeck(playerDeckId), loadDeck(computerDeckId)];
   const manifest = resolvePackages([...new Set([...DEFAULT_SELECTION, ...decks.flatMap(deck => deck.saved.requiredPackages)])], PRODUCT_REGISTRY,
     { cardSemanticsHash: "curated-practice-v1" });
   const setups = decks.map((deck, index) => ({ seatId: `seat-${index + 1}`, factionId: `practice-${index + 1}`, race: deck.saved.race,
     designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer · ${deck.saved.title}` }));
   const engine = new Engine(randomUUID(), manifest, setups, seed, { catalog });
+  onCreate?.(engine, decks);
   let serial = 0;
   const apply = (seat: string, kind: string, args: MatchCommand["args"] = {}) => {
     const result = engine.apply(seat, { matchId: engine.state.matchId, commandId: `practice-setup-${++serial}`, expectedVersion: engine.project(seat).version, kind, args });

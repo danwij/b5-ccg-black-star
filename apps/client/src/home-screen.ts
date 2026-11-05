@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics";
+export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -39,6 +39,7 @@ export class HomeScreen {
       { id: "menu:practice", label: "Practice against computer" },
       { id: "menu:host", label: "Host private table" },
       { id: "menu:join", label: "Join with code" },
+      { id: "menu:replay", label: "Recorded games" },
       { id: "menu:catalog", label: "Card catalog" },
       { id: "menu:lab", label: "Mechanic lab" },
       { id: "menu:preview", label: "3D Table Preview" },
@@ -83,6 +84,7 @@ export class HomeScreen {
     const box = hitTest(this.hits, x, y);
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";
+    if (box?.id === "menu:replay") return "replay";
     if (box?.id === "menu:host") return "host";
     if (box?.id === "menu:join") return "join";
     if (box?.id === "menu:catalog") return "catalog";

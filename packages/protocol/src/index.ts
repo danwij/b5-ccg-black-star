@@ -1,5 +1,18 @@
 import type { DeckList, MatchCommand, SeatObservation } from "@b5/rules-api";
 
+export interface ReplaySummary {
+  schemaVersion: 1;
+  /** Stable recording UUID, preserved across match recovery and replay. */
+  id: string; matchId: string; source: "match" | "evaluation" | "lab";
+  startedAt: string; updatedAt: string; status: SeatObservation["status"]; lastSequence: number; hasHuman: boolean;
+  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deck?: DeckList }>;
+  manifest: SeatObservation["manifest"]; seed?: number;
+  provenance: { cwd: string; argv: string[]; node?: string; frozenSource?: string; frozenHash?: string };
+}
+export interface ReplayFrame {
+  sequence: number; recordedAt: string; actor?: string; command?: MatchCommand; actionLabel?: string; observation: SeatObservation;
+}
+
 export interface SessionToken {
   token: string;
   seatId: string;

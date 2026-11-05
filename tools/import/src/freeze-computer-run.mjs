@@ -64,7 +64,7 @@ export function freezeComputerRun(root,destination,maxBytes=1024*1024*1024,entri
  for(const file of files){const target=join(destination,file.path);mkdirSync(dirname(target),{recursive:true});copyFileSync(join(root,file.source??file.path),target);}
  // Verify both sides after copying so simultaneous development cannot produce a mixed snapshot.
  for(const file of files)if(sha(join(root,file.source??file.path))!==file.hash||sha(join(destination,file.path))!==file.hash)throw new Error("Source changed during freezing; choose a new snapshot destination.");
- writeFileSync(manifestPath,JSON.stringify({schema:"b5.frozen-run.v1",node:process.version,bytes:files.reduce((sum,f)=>sum+f.bytes,0),createdAt:new Date().toISOString(),files},null,2));
+ writeFileSync(manifestPath,JSON.stringify({schema:"b5.frozen-run.v1",sourceRoot:root,node:process.version,bytes:files.reduce((sum,f)=>sum+f.bytes,0),createdAt:new Date().toISOString(),files},null,2));
  return destination;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(freezeComputerRun(process.cwd(),process.argv[2]));

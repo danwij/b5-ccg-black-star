@@ -935,7 +935,11 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
       for (const leader of leaders) {
         if (leader.neutralized) continue;
         const leaderDef = catalog.get(leader.definitionId);
-        if (leaderDef) total += currentAbility(state, leader, leaderDef, "leadership", catalog);
+        if (leaderDef) {
+          const diplomacyLead = !cardTextBlanked(state, card, catalog) && behavior?.fleet?.unitedFleet === "ambassador-diplomacy-lead" &&
+            state.factions.some(seat => seat.ambassadorInstanceId === leader.id && seat.seatId === card.controllerSeat);
+          total += currentAbility(state, leader, leaderDef, diplomacyLead ? "diplomacy" : "leadership", catalog);
+        }
       }
     }
     if(!cardTextBlanked(state,card,catalog) && behavior?.fleet?.militaryPerIsaMember && state.isa.exists)total+=behavior.fleet.militaryPerIsaMember*state.factions.filter(seat=>!seat.eliminated&&state.isa.members.includes(seat.seatId)).length;
@@ -1064,7 +1068,8 @@ export function babylon5Fleet(definition:CardDefinition):boolean{return definiti
 export function cardIrrevocable(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):boolean{
   if(!["support","innerCircle","agenda"].includes(card.zone)||card.faceDown)return false;
   if (card.sponsoredIrrevocable) return true;
-  const definition=catalog.get(card.definitionId),effect=getBehavior(definition?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
+  const definition=catalog.get(card.definitionId),behavior=getBehavior(definition?.behaviorRefsByRuleset[state.manifest.rulesetId]),effect=behavior?.enhancement;
+  if (behavior?.crusade && !card.suppressed && !card.textSuppressions?.some(entry => entry.generation === card.entryGeneration && actionActive(state, entry.cardActionId) && entry.turn >= state.turn)) return true;
   if(effect?.irrevocableAtIsaMembers!==undefined)return isaMemberSeats(state).length>=effect.irrevocableAtIsaMembers;
   return Boolean(definition?.irrevocable || effect?.irrevocable);
 }

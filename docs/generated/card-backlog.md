@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 494 blocked printings; 28 assessed; 466 unreviewed. 169 work packages cover the assessed sample. These are not 169 missing engine primitives.
+Current generated pool: 483 blocked printings; 25 assessed; 458 unreviewed. 171 work packages cover the assessed sample. These are not 171 missing engine primitives.
 
 ## How to use
 
@@ -3005,21 +3005,59 @@ Acceptance focus: Historical leader versus supporter, matched trait pairs, non-z
 
 ### crusade-variants
 
-Classification: extension-needed. Currently blocked: 3.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Configure Legacy, Explorer and Corporate Crusade piles.
 
 Cards:
 
-- A Crusade...  (owner:6; enhancement; blocked)
-- A Crusade...   (owner:7; enhancement; blocked)
-- A Crusade...    (owner:8; enhancement; blocked)
+- A Crusade...  (owner:6; enhancement; enabled)
+- A Crusade...   (owner:7; enhancement; enabled)
+- A Crusade...    (owner:8; enhancement; enabled)
 
-Existing code to inspect: CrusadeBehavior.pileTrait; enhancement.a-crusade; Engine opening and crusadeDraw.
+Existing code to inspect: docs/crusade-variants-three.md; CrusadeBehavior.pileTrait; D04; spec §9.7.
 
-Remaining assessment/work: Audit found existing setup automatically extracts all eligible cards and crusadeDraw lacks live source checks. Implement an explicit optional subset, shared Limited faction identity and cannot-target protection, then verify 20/70 minima. Keep these three blocked; pileTrait configuration alone is partial.
+Remaining assessment/work: Completed owner:6 Legacy, owner:7 Explorer and owner:8 Corporate. Shared private subset, 20/70 check, one setup enhancement per faction, cannot-target protection and generation-checked rotate-to-draw. owner:5 remains the overlay-linked cure printing. Focused batch: 130 tests passed. Full validation: typecheck passed, 4 deck-library tests passed, 33654 Vitest tests passed and 2 failed outside this batch (one Crusade ledger host check, since corrected, and one uncommitted computer-player lead score). Pool 1225 enabled / 491 blocked / 13 overlay-linked.
 
 Acceptance focus: Legal opening, 20/70 deck minima, eligible pile membership, hidden shuffled pile and rotate-to-draw for each variant.
+
+### united-fleets-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Alternate fleet sponsorship by discarding current Military from two races or species, plus one ongoing clause each.
+
+Cards:
+
+- First United Fleet (owner:520; fleet; enabled)
+- Second United Fleet (owner:1291; fleet; enabled)
+- Third United Fleet (owner:1529; fleet; enabled)
+
+Existing code to inspect: docs/united-fleets-three.md; R2:p42:e6-e7,p103:e7-e8,p129:e11-e12,p19:e9,p29:e11,p43:e12,p119:e7,p43:e1.
+
+Remaining assessment/work: COMPLETE: owner:520 First United Fleet, owner:1291 Second United Fleet, and owner:1529 Third United Fleet enabled. Shared discard sponsorship uses current Military, two races or species, and neither Shadow nor Vorlon marks; no influence and no Inner Circle rotation. First blocks new Shadow and Vorlon fleet participation, Second counts the ambassador's Diplomacy toward fleet Military, and Third adds the other fleet's Shadow and Vorlon marks to attack damage. Focused batch: 66 tests passed. Full validation: typecheck passed, 4 deck-library tests passed, 33711 Vitest tests in 523 files passed, including 21741 matrix cases. Pool 1228 enabled / 488 blocked / 13 overlay-linked.
+
+Acceptance focus: No influence and no Inner Circle rotation; current Military and two races or species; neither Shadow nor Vorlon marks; leaders detach unneutralized; First blocks new Shadow and Vorlon fleet participation; Second uses the ambassador's Diplomacy as that fleet's Military contribution; Third adds the other fleet's Shadow and Vorlon marks to attack damage; snapshots restore the discarded fleets.
+
+### inspection-conflicts-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conflict inspection and agenda-pressure verdicts.
+
+Cards:
+
+- Deep Scan (owner:327; conflict; enabled)
+- Exposed (owner:482; conflict; enabled)
+- No Surprises (owner:1006; conflict; enabled)
+- Plans Revealed (owner:1103; conflict; enabled)
+- Statement of Position (owner:1395; conflict; enabled)
+
+Existing code to inspect: docs/inspection-conflicts-five.md; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.
+
+Remaining assessment/work: COMPLETE: owner:327 Deep Scan, owner:482 Exposed, owner:1006 No Surprises, owner:1103 Plans Revealed, and owner:1395 Statement of Position enabled. Deep Scan moves one inspected hand card to the bottom of the draw pile per 10 of margin. No Surprises reviews contingencies and may discard one per 10. Plans Revealed reveals a hidden agenda and discards it only on a correct title. Statement of Position lets the owner discard or lock replacement to a Major Agenda. Exposed discards agendas, including a Major Agenda, after two turns without a conflict win. Focused batch: 95 tests passed. Full validation: typecheck passed, 4 deck-library tests passed, 33820 Vitest tests in 526 files passed, including 21821 matrix cases. Pool 1233 enabled / 483 blocked / 13 overlay-linked.
+
+Acceptance focus: Deep Scan moves one hand card to the bottom of the draw pile per 10; No Surprises reviews contingencies and may discard one per 10; Plans Revealed reveals a hidden agenda and discards it only on a correct title; Statement of Position lets the owner discard or lock replacement to a Major Agenda; Exposed discards agendas, including a Major Agenda, after two turns without a conflict win; snapshots restore the reviewed cards.
 
 ### crusade-aftermath-draw
 

@@ -1,6 +1,8 @@
 node_modules/
 matches.sqlite
 matches.sqlite-*
+replays.sqlite
+replays.sqlite-*
 dist/
 .vite/
 coverage/

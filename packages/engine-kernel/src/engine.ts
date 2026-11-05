@@ -680,6 +680,7 @@ export class Engine {
       this.state.preferences[actor] = { autoDeclineOptional: Boolean(args.autoDeclineOptional) };
       return null;
     }
+    if (kind === "submitChoice" && this.state.status === "setup" && this.state.pending?.resume.flow === "crusade-pile") return this.submitChoice(actor, args);
     if (this.state.status === "setup") return { code: "illegal", message: "The match has not started." };
     if (this.state.status === "finished") return { code: "illegal", message: "The match is over." };
     if (kind === "freeCharacterEntry") { this.freeCharacterEntry(actor,String(args.actionId)); return null; }
@@ -726,6 +727,7 @@ export class Engine {
     const seat = faction(this.state, actor);
     if (deck.factionRace !== seat.race) return "The deck race does not match the seat.";
     let total = 0;
+    let crusadeCopies = 0;
     const counts = new Map<string, number>();
     for (const entry of deck.cards) {
       const definition = this.deps.catalog.get(entry.definitionId);
@@ -734,11 +736,13 @@ export class Engine {
       if (coverage !== "enabled") return `${definition.name} is not enabled for this ruleset.`;
       total += entry.count;
       counts.set(definition.identityKey, (counts.get(definition.identityKey) ?? 0) + entry.count);
+      if (getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.crusade) crusadeCopies += entry.count;
     }
     if (total < this.state.manifest.deckMinimum) return `Original constructed requires at least ${this.state.manifest.deckMinimum} cards.`;
     for (const count of counts.values()) {
       if (count > 3) return "A deck can include at most three copies of a card identity.";
     }
+    if (crusadeCopies > 1) return "A faction can include only one A Crusade setup enhancement.";
     const ambassadors = deck.cards.filter((entry) => this.deps.catalog.get(entry.definitionId)?.startingAmbassador);
     const ambassadorCount = ambassadors.reduce((sum, entry) => sum + entry.count, 0);
     if (seat.race === "Non-Aligned") {
@@ -748,6 +752,7 @@ export class Engine {
   }
 
   private selectOpening(actor: string, args: Record<string, unknown>): { code: string; message: string } | null {
+    if (this.state.pending?.resume.flow === "crusade-pile") return { code: "illegal", message: "Finish the Crusade pile choice first." };
     if (!this.state.decksSubmitted[actor]) return { code: "illegal", message: "Submit a deck first." };
     const seat = faction(this.state, actor);
     const ambassador = this.state.instances[String(args.ambassadorId)];
@@ -784,7 +789,7 @@ export class Engine {
     }
     const crusadeId = args.crusadeId ? String(args.crusadeId) : null;
     let crusade: CardInstance | undefined;
-    let crusadeEligible: CardInstance[] = [];
+    let chosenPile: CardInstance[] | undefined;
     if (crusadeId) {
       crusade = this.state.instances[crusadeId];
       if (!crusade || crusade.ownerSeat !== actor || crusade.zone !== "submitted") {
@@ -796,25 +801,56 @@ export class Engine {
       if (others.includes(crusade.id) || crusade.id === ambassador.id || (secondary && crusade.id === secondary.id)) {
         return { code: "illegal", message: "A Crusade is not one of the three opening-hand cards (D04)." };
       }
+      if (Object.values(this.state.instances).some((card) => card.ownerSeat === actor && card.zone === "submitted" && card.id !== crusade!.id && this.behavior(card)?.crusade)) {
+        return { code: "illegal", message: "A faction can include only one A Crusade setup enhancement." };
+      }
       const trait = this.behavior(crusade)!.crusade!.pileTrait;
       const reserved = new Set([ambassador.id, crusade.id, ...others, ...(secondary ? [secondary.id] : [])]);
-      crusadeEligible = Object.values(this.state.instances).filter(
+      const eligible = Object.values(this.state.instances).filter(
         (card) =>
           card.ownerSeat === actor &&
           card.zone === "submitted" &&
           !reserved.has(card.id) &&
           this.effectiveBoldTraits(card).some((entry) => entry.toLowerCase() === trait.toLowerCase()),
       );
-      if (crusadeEligible.length < 20) {
+      const pool = Object.values(this.state.instances).filter((card) => card.ownerSeat === actor && card.zone === "submitted").length - reserved.size;
+      const maximum = Math.min(eligible.length, pool - 70);
+      if (eligible.length < 20) {
         return { code: "illegal", message: "Crusade pile must contain at least 20 eligible cards after extraction (D04)." };
       }
-      const remainingAfter =
-        Object.values(this.state.instances).filter((card) => card.ownerSeat === actor && card.zone === "submitted").length -
-        reserved.size -
-        crusadeEligible.length;
-      if (remainingAfter < 70) {
+      if (maximum < 20) {
         return { code: "illegal", message: "After Crusade extraction, at least 70 cards must remain in the draw deck (D04)." };
       }
+      if (args.pileIds === undefined) {
+        this.prompt(this.choice({
+          chooserSeat: actor,
+          kind: "list",
+          optional: false,
+          visibility: "chooser",
+          prompt: `Choose ${trait} cards for your Crusade pile. Keep at least 20 in the pile and at least 70 in your deck.`,
+          publicPrompt: `${this.name(actor)} is choosing a Crusade pile.`,
+          options: eligible.map((card) => ({ id: card.id, label: this.def(card).name })),
+          min: 20,
+          max: maximum,
+          resume: { flow: "crusade-pile", ambassadorId: ambassador.id, otherIds: others, crusadeId: crusade.id, secondaryAmbassadorId: secondary?.id, trait },
+        }));
+        return null;
+      }
+      if (!Array.isArray(args.pileIds) || args.pileIds.some((id) => typeof id !== "string") || new Set(args.pileIds).size !== args.pileIds.length) {
+        return { code: "illegal", message: "Choose each Crusade pile card once." };
+      }
+      const pileIds = args.pileIds as string[];
+      const eligibleIds = new Set(eligible.map((card) => card.id));
+      if (pileIds.some((id) => !eligibleIds.has(id))) {
+        return { code: "illegal", message: "Crusade pile cards must have the matching boldface keyword." };
+      }
+      if (pileIds.length < 20) {
+        return { code: "illegal", message: "Crusade pile must contain at least 20 eligible cards after extraction (D04)." };
+      }
+      if (pileIds.length > maximum) {
+        return { code: "illegal", message: "After Crusade extraction, at least 70 cards must remain in the draw deck (D04)." };
+      }
+      chosenPile = pileIds.map((id) => this.state.instances[id]);
     }
     this.moveZone(ambassador, "innerCircle");
     ambassador.faceDown = false;
@@ -830,13 +866,13 @@ export class Engine {
       this.moveZone(secondary, "hand");
       secondary.faceDown = true;
     }
-    if (crusade) {
-      // D04: play with ambassador; not a starting-hand card.
+    if (crusade && chosenPile) {
+      // D04: play with ambassador; not a starting-hand card. The chosen subset is the pile.
       this.moveZone(crusade, "support");
       crusade.faceDown = false;
       crusade.rotated = false;
       this.state.crusadeHostId[actor] = crusade.id;
-      const pile = makeRng(this.state).shuffle(crusadeEligible, `crusade-pile:${actor}`);
+      const pile = makeRng(this.state).shuffle(chosenPile, `crusade-pile:${actor}`);
       for (const card of pile) {
         this.moveZone(card, "crusade");
         card.faceDown = true;
@@ -889,6 +925,12 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if(pending.resume.flow==="united-fleet"){this.finishUnitedFleet(actor,pending,optionIds);return;}
+    if(pending.resume.flow==="crusade-pile"){
+      const error=this.selectOpening(actor,{ambassadorId:pending.resume.ambassadorId,otherIds:pending.resume.otherIds,crusadeId:pending.resume.crusadeId,secondaryAmbassadorId:pending.resume.secondaryAmbassadorId,pileIds:optionIds});
+      if(error)throw new Error(error.message);
+      return;
+    }
     if(pending.resume.flow==="coordinated-target"){
       const source=this.mustControlHand(actor,String(pending.resume.sourceId)),plan=pending.resume.plan as unknown as EventSelectionPlan;
       const pick=(pending.resume.targets as Array<{id:string;generation:number;conflictId:string}>).find(t=>`${t.conflictId}|${t.id}`===optionIds[0]);if(!pick)throw new Error("Choose a legal coordinated target.");plan.coordinatedTarget=pick;
@@ -2928,6 +2970,7 @@ export class Engine {
   private anyInPlayConflictTargets(actor: string, partial: Parameters<Engine["addConflict"]>[0]): ChoiceOption[] {
     return Object.values(this.state.instances)
       .filter((card) => {
+        if (this.crusadeProtected(card)) return false;
         if (card.zone !== "support" && card.zone !== "innerCircle" && card.zone !== "agenda") return false;
         return this.conflictAssetLegal(actor,card,getBehavior(partial.behaviorId)?.conflict);
       })
@@ -3382,6 +3425,7 @@ export class Engine {
         if (factionMaySponsor && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= spendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
         options.push({ id: `sponsor:${card.id}`, economyProtection:this.economyProtectionPreviews(seatId,card), handFiltering:this.handFilteringPreviews(seatId,card), assetOpportunity:this.assetOpportunityPreviews(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), fixedSupport:this.fixedSupportPreviews(seatId,card), sponsorshipQuotes, eyeDevelopment:this.eyeDevelopmentPreviews(seatId,card), supportAssets:this.supportAssetPreviews(seatId,card), weaponSuppression:this.weaponSuppressionPreviews(seatId,card,cost), protectionChoices: this.personalProtectionPreviews(seatId, card), boardDevelopment: this.boardDevelopmentPreview(seatId, card, cost), markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
+      if(behavior?.fleet?.unitedFleet && this.unitedFleetReady(seat,card))options.push({id:`united-fleet:${card.id}`,label:`Sponsor ${definition.name} by discarding fleets. No influence. No character rotates.`});
       const eventOption=this.eventActionOption(seatId,card);if(eventOption)options.push(eventOption);
       if (behavior?.contingency && (!behavior.contingency.firstActionOnly || this.contingencyHosts(seatId,card,behavior.contingency).length>0)) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (!seat.drakh && (behavior?.character?.drakhAmbassador || definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador"))) {
@@ -3601,8 +3645,8 @@ export class Engine {
     }
     const crusadeHostId = this.state.crusadeHostId[seatId];
     const crusadeHost = crusadeHostId ? this.state.instances[crusadeHostId] : undefined;
-    if (crusadeHost && !crusadeHost.rotated && !crusadeHost.neutralized && (this.state.crusadeOrder[seatId]?.length ?? 0) > 0) {
-      options.push({ id: `crusade-draw:${crusadeHost.id}`, label: "Rotate A Crusade to draw from the Crusade pile." });
+    if (crusadeHost && this.crusadeProtected(crusadeHost) && !crusadeHost.rotated && !crusadeHost.neutralized && (this.state.crusadeOrder[seatId]?.length ?? 0) > 0) {
+      options.push({ id: `crusade-draw:${crusadeHost.id}:${crusadeHost.entryGeneration}`, label: "Rotate A Crusade to draw from the Crusade pile." });
     }
     for(const source of Object.values(this.state.instances))if(this.councilActionLegal(seatId,source))options.push({id:`council-call:${source.id}`,label:`Call a Babylon 5 vote (${this.def(source).name})`});
     return withProjectionStatCache(this.state, this.deps.catalog, () => options.filter(option => !this.actionOptionBanned(option.id)));
@@ -3643,6 +3687,7 @@ export class Engine {
       if(!card || card.entryGeneration!==Number(generation) || !location || location.entryGeneration!==Number(locationGeneration) || !this.freePromotionLocations(actor,card).some(c=>c.id===location.id))throw new Error("That location-paid promotion is no longer legal.");
       this.rotateCard(location,actor);beginCardAction(this.state,location,"promote");this.moveZone(card,"innerCircle");this.noteChance(actor,true);this.afterAction(actor,true);return;
     }
+    if (option.startsWith("united-fleet:")) return this.beginUnitedFleet(actor, option.slice("united-fleet:".length));
     if (option.startsWith("sponsor:")) return this.beginSponsor(actor, option.slice(8));
     if (option.startsWith("play:")) return this.beginPlay(actor, option.slice(5));
     if(option.startsWith("action-duty:")){
@@ -3744,7 +3789,7 @@ export class Engine {
       return this.consultantsStore(actor, groupId, cardId);
     }
     if (option.startsWith("consultants-deploy:")) return this.consultantsDeploy(actor, option.slice("consultants-deploy:".length));
-    if (option.startsWith("crusade-draw:")) return this.crusadeDraw(actor, option.slice("crusade-draw:".length));
+    if (option.startsWith("crusade-draw:")) { const parts = option.split(":"); return this.crusadeDraw(actor, parts[1], parts[2]); }
     throw new Error("That action is not implemented.");
   }
 
@@ -6890,6 +6935,7 @@ export class Engine {
     if (!effect) return false;
     // Reject structurally impossible hosts before derived text/mark checks.
     if (host.id === source.id || (host.zone !== "support" && host.zone !== "innerCircle" && !(effect.attachTo === "any-in-play" && host.zone === "agenda"))) return false;
+    if (this.crusadeProtected(host)) return false;
     if (effect.attachTo && effect.attachTo !== "any-in-play" && this.def(host).primaryType !== effect.attachTo) return false;
     if(!this.targetedMarkRequirementMet(source.controllerSeat,effect.sponsorMarksRequired,host.controllerSeat))return false;
     if (this.behavior(host)?.fleet?.cannotBeEnhanced && !this.hostTextBlanked(host)) return false;
@@ -8095,6 +8141,15 @@ export class Engine {
   }
   private statementLocksAgenda(card:CardInstance):boolean{return Object.values(this.state.instances).some(source=>this.inPlay(source) && source.attachedTo===card.id && !this.hostTextBlanked(source) && this.behavior(source)?.aftermath?.hostAgendaMajorOnlyReplacement);}
   private forceAgendaDiscard(card:CardInstance):void{if(card.zone==="agenda"&&!cardIrrevocable(this.state,card,this.deps.catalog))this.removeInstance(card,"discard",true);}
+  private revealForcedAgenda(card:CardInstance):void{
+    const behavior=this.behavior(card)?.agenda;
+    if(behavior?.requireMark){
+      const ambassador=this.ambassadorCard(faction(this.state,card.controllerSeat));
+      if((ambassador?.marks[behavior.requireMark]??0)<1){this.forceAgendaDiscard(card);this.log("public",`${this.def(card).name} is discarded because its reveal requirement failed.`);return;}
+    }
+    card.faceDown=false;
+    if(behavior?.onReveal)this.applyOps(card.controllerSeat,card,behavior.onReveal,[]);
+  }
   private applyExposedDeadlines():void{
     for(const due of this.state.exposedDeadlines??[]){if(due.done || due.dueTurn>this.state.turn)continue;due.done=true;
       if((this.state.conflictVictories??[]).some(win=>win.seatId===due.seatId&&win.turn>due.startTurn&&win.turn<=due.dueTurn))continue;
@@ -8135,19 +8190,21 @@ export class Engine {
       if(mode==="plans"){
         const guessed=this.deps.catalog.get(option);if(actor!==conflict.initiatorSeat||guessed?.primaryType!=="agenda")throw new Error("Choose an agenda title.");
         this.log("public",`${this.name(actor)} guesses ${guessed.name}; the agenda is ${this.def(target).name}.`);
-        target.faceDown=false;if(guessed.name===this.def(target).name)this.forceAgendaDiscard(target);
+        if(target.faceDown)this.revealForcedAgenda(target);
+        if(guessed.name===this.def(target).name && target.zone==="agenda")this.forceAgendaDiscard(target);
       }else{
         if(actor!==target.ownerSeat)throw new Error("The agenda owner must decide.");
         if(option==="discard"){if(this.behavior(target)?.agenda?.major||this.statementLocksAgenda(target))throw new Error("That agenda cannot be discarded.");this.removeInstance(target,"discard");}
         else if(option==="lock"){
-          const previous=this.conflictRewardContextId;this.conflictRewardContextId=conflict.id;try{this.applyOps(conflict.initiatorSeat,source,[{op:"convertConflict",cardType:"aftermath",target:"agenda",subtypes:[]}],[]);}finally{this.conflictRewardContextId=previous;}
+          const previous=this.conflictRewardContextId;this.conflictRewardContextId=conflict.id;try{this.applyOps(conflict.initiatorSeat,source,[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}],[]);}finally{this.conflictRewardContextId=previous;}
+          if(source.convertedCardType!=="aftermath")throw new Error("The aftermath was not created.");
           source.attachedTo=target.id;
         }else throw new Error("Choose discard or aftermath.");
       }
       this.finishFollowInspection(conflict.id);return;
     }
     if(actor!==conflict.initiatorSeat)throw new Error("Only the conflict initiator may choose.");
-    if(option==="done"&&mode==="no-surprises"){this.finishFollowInspection(conflict.id);return;}
+    if((option==="done"||option==="decline")&&mode==="no-surprises"){this.finishFollowInspection(conflict.id);return;}
     const entry=(context.entries as Array<{id:string;key:string;generation:number}>).find(e=>e.id===option),card=this.state.instances[option];
     if(!entry||!card||entry.generation!==card.entryGeneration||entry.key!==card.secretKey||Number(context.remaining)<=0)throw new Error("That inspected entry changed.");
     if(mode==="deep-scan"){
@@ -8453,6 +8510,7 @@ export class Engine {
     if(targetId && targetKind==="faction" && (this.state.nextActionEventProtections??[]).some(g=>g.actorSeat===actor && g.protectedSeat===targetId.replace(/^seat:/,"")))return true;
     if (!targetId || targetKind === "faction") return false;
     const target = this.state.instances[targetId] ?? this.state.instances[this.state.conflicts.find(conflict => conflict.id === targetId)?.cardInstanceId ?? ""];
+    if(target && this.crusadeProtected(target))return true;
     if(target && this.inPlay(target) && this.behavior(target)?.enhancement?.untargetableByEvents && !this.hostTextBlanked(target))return true;
     return !!target && actor !== target.controllerSeat && attachedCards(this.state, target.id).some(source => this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.protectHostFromOtherEvents && !this.hostTextBlanked(source));
   }
@@ -8743,7 +8801,7 @@ export class Engine {
     const [actor,...queue]=remaining;if(!actor)return false;
     this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:true,visibility:"public",prompt:"Increase your tension toward the initiator by one?",publicPrompt:`${this.name(actor)} may increase tension toward the initiator.`,options:[{id:"decline",label:"Keep current tension"},{id:"raise",label:"Increase tension by one"}],min:1,max:1,resume:{flow:"participant-tension-benefit",conflictId:conflict.id,queue}}));return true;
   }
-  private conflictAssetLegal(actor:string,card:CardInstance,effect:Behavior["conflict"]):boolean{return this.inPlay(card) && (effect?.conflictType!=="military" || !this.blockedMilitary(actor,card.controllerSeat)) && (!effect?.targetAssetTypes || effect.targetAssetTypes.includes(this.def(card).primaryType)) && (!effect?.targetAssetOtherFaction || card.controllerSeat!==actor && !card.uncontrolledGlobal) && (!effect?.targetAssetTrait || this.effectiveBoldTraits(card).some(t=>t.replace(/\.$/,"").toLowerCase()===effect.targetAssetTrait!.toLowerCase())) && (!effect?.targetAssetNonMajor || this.def(card).primaryType!=="agenda" || !this.behavior(card)?.agenda?.major) && (!effect?.targetAssetWarFaction || card.controllerSeat!==actor && this.state.relations.some(r=>r.kind==="war" && r.parties.includes(actor) && r.parties.includes(card.controllerSeat)));}
+  private conflictAssetLegal(actor:string,card:CardInstance,effect:Behavior["conflict"]):boolean{return !this.crusadeProtected(card) && this.inPlay(card) && (effect?.conflictType!=="military" || !this.blockedMilitary(actor,card.controllerSeat)) && (!effect?.targetAssetTypes || effect.targetAssetTypes.includes(this.def(card).primaryType)) && (!effect?.targetAssetOtherFaction || card.controllerSeat!==actor && !card.uncontrolledGlobal) && (!effect?.targetAssetTrait || this.effectiveBoldTraits(card).some(t=>t.replace(/\.$/,"").toLowerCase()===effect.targetAssetTrait!.toLowerCase())) && (!effect?.targetAssetNonMajor || this.def(card).primaryType!=="agenda" || !this.behavior(card)?.agenda?.major) && (!effect?.targetAssetWarFaction || card.controllerSeat!==actor && this.state.relations.some(r=>r.kind==="war" && r.parties.includes(actor) && r.parties.includes(card.controllerSeat)));}
   private benefitPayers(actor:string,kind:"opportunity"|"rise"){const ambassador=faction(this.state,actor).ambassadorInstanceId;return controlled(this.state,actor).filter(c=>this.def(c).primaryType==="character" && this.searchCostCharacterReady(actor,c) && this.canRotateCard(c,actor) && (kind==="opportunity"?hasCharacterTrait(c,this.def(c),"Corporate",this.state,this.deps.catalog):c.id!==ambassador && currentAbility(this.state,c,this.def(c),"intrigue",this.deps.catalog)>=3));}
   private oppositionProviders(conflict:ConflictState):Record<string,number>{const totals=new Map<string,number>();for(const entry of [...conflict.commitments,...(conflict.suppliedStrength??[])])if(entry.role==="oppose" || (entry.role==="support" || entry.role==="attack") && entry.seatId!==conflict.initiatorSeat && entry.sideSeat!==conflict.initiatorSeat)totals.set(entry.seatId,(totals.get(entry.seatId)??0)+this.contribution(entry,conflict));for(const adjustment of this.activeStrengthAdjustments(conflict))if(adjustment.role==="oppose"){const operation=this.state.operations.find(o=>o.ruleEffectId===adjustment.id && !o.reversed),seat=operation?.seatId??this.state.instances[adjustment.sourceInstanceId]?.controllerSeat;if(seat)totals.set(seat,(totals.get(seat)??0)+adjustment.amount);}return Object.fromEntries(totals);}
   private mostOpposition(conflict:ConflictState):string|undefined{const totals=Object.entries(conflict.resolvedOppositionBySeat??this.oppositionProviders(conflict)),max=Math.max(0,...totals.map(([,n])=>n)),best=totals.filter(([,n])=>n===max && n>0);return best.length===1?best[0][0]:undefined;}
@@ -14767,7 +14825,7 @@ export class Engine {
         }
         if(j.stage==="finish")continue;
         if((j.stage==="early")===early){
-          let amount=this.outgoingDamage(a,[...conflict!.commitments].reverse().find(e=>e.instanceId===a.id&&e.role==="attack")?.sourceAbility??ability)+this.strifeAttackDamage(a,target)+this.attackOutgoingBonus(a)+this.agendaFleetAttackBonus(a,target)+this.sameRaceAttackBonus(a,target)+this.activeHostEnhancements(a).reduce((n,e)=>n+(e.hostAttackOutgoingBonus??0),0);
+          let amount=this.outgoingDamage(a,[...conflict!.commitments].reverse().find(e=>e.instanceId===a.id&&e.role==="attack")?.sourceAbility??ability)+this.strifeAttackDamage(a,target)+this.attackOutgoingBonus(a)+this.agendaFleetAttackBonus(a,target)+this.unitedFleetAttackBonus(a,target)+this.sameRaceAttackBonus(a,target)+this.activeHostEnhancements(a).reduce((n,e)=>n+(e.hostAttackOutgoingBonus??0),0);
           if(ctx.entrap)amount=Math.max(0,(this.def(a).printedAbilities.military??0)-a.normalDamage);amount+=ctx.attackBonus??0;
           proposals.push(this.attackDamageProposal(a,target,ctx.preventDamage?0:amount,ability,true,ctx.forceHalfOnTarget??false));
         }
@@ -14855,7 +14913,7 @@ export class Engine {
         this.outgoingDamage(attacker, outside ? context!.sourceAbility! : [...conflict!.commitments].reverse().find(entry => entry.instanceId === attacker.id && entry.role === "attack")?.sourceAbility ?? attackAbility) +
         this.strifeAttackDamage(attacker,target) +
         this.attackOutgoingBonus(attacker);
-      outgoingAttack+=this.agendaFleetAttackBonus(attacker,target);
+      outgoingAttack+=this.agendaFleetAttackBonus(attacker,target)+this.unitedFleetAttackBonus(attacker,target);
       outgoingAttack += this.sameRaceAttackBonus(attacker, target);
       outgoingAttack += this.activeHostEnhancements(attacker).reduce((sum, effect) => sum + (effect.hostAttackOutgoingBonus ?? 0), 0);
       const perTeep = this.hostTextBlanked(attacker) ? 0 : this.behavior(attacker)?.character?.attackBonusPerTeepNeutralizedThisTurn ?? 0;
@@ -15406,6 +15464,7 @@ export class Engine {
 
     if(behavior.requireShadowWarPlacement && !this.state.shadowWar)return [];
     return Object.values(this.state.instances).filter((host) => {
+      if(this.crusadeProtected(host))return false;
       if(host.controllerSeat!==actor && !behavior.allowForeignHost && !(behavior.allowForeignConflictHost && this.def(host).primaryType==="conflict"))return false;
       if(behavior.trigger==="loseInfluenceNotYourAction" && host.uncontrolledGlobal)return false;
       if (!this.hostTextBlanked(host) && this.behavior(host)?.character?.cannotHostContingency) return false;
@@ -17235,6 +17294,7 @@ export class Engine {
   }
 
   private canSponsor(seat: FactionState, card: CardInstance, freeAgenda = false, requirementsOnly = false): boolean {
+    if(this.behavior(card)?.crusade || this.behavior(card)?.fleet?.unitedFleet)return false;
     if(this.entryMarkGainProhibited(this.def(card),seat.seatId))return false;
     if (!this.sponsorInnerCircleAllowed(seat.seatId, this.def(card))) return false;
     if(this.behavior(card)?.location?.multipleHomeworld && !this.homeworldEntryLegal(seat.seatId))return false;
@@ -17798,7 +17858,115 @@ export class Engine {
     return !leaders.some(card=>card.id===candidate.id) && leaders.length<capacity;
   }
 
+  private unitedFleetReady(seat: FactionState, card: CardInstance): boolean {
+    return card.zone === "hand" && card.ownerSeat === seat.seatId && !!this.behavior(card)?.fleet?.unitedFleet &&
+      this.unitedFleetMarksClear(seat) && this.identityAllows(this.def(card), seat.seatId) &&
+      this.unitedFleetPossible(this.unitedFleetCandidates(seat.seatId));
+  }
+
+  private unitedFleetMarksClear(seat: FactionState): boolean {
+    return this.factionMarkTotal(seat, "shadow") === 0 && this.factionMarkTotal(seat, "vorlon") === 0;
+  }
+
+  /** R2:p129:e11: Neutral is not a race. Species-less Non-Aligned counts as that race. Babylon 5, Shadow, Vorlon and United are races. */
+  private unitedReplacementIdentity(card: CardInstance): { race: string | null; species: string | null } {
+    const definition = this.def(card);
+    if (definition.printedRace === "Neutral") return { race: null, species: definition.species[0] ?? null };
+    if (babylon5Fleet(definition)) return { race: "Babylon 5", species: null };
+    if (this.behavior(card)?.fleet?.unitedFleet || /united fleet/i.test(definition.name)) return { race: "United", species: null };
+    return { race: this.race(card), species: definition.species[0] ?? null };
+  }
+
+  private unitedFleetCandidates(actor: string): CardInstance[] {
+    return Object.values(this.state.instances).filter(card => card.controllerSeat === actor && this.inPlay(card) && this.def(card).primaryType === "fleet");
+  }
+
+  private unitedFleetQualifies(fleets: CardInstance[]): boolean {
+    if (fleets.length < 2) return false;
+    const military = fleets.reduce((sum, card) => sum + currentAbility(this.state, card, this.def(card), "military", this.deps.catalog), 0);
+    if (military < 15) return false;
+    const races = new Set<string>(), species = new Set<string>();
+    for (const card of fleets) {
+      const identity = this.unitedReplacementIdentity(card);
+      if (identity.race) races.add(identity.race);
+      if (identity.species) species.add(identity.species);
+    }
+    return races.size >= 2 || species.size >= 2;
+  }
+
+  private unitedFleetPossible(fleets: CardInstance[]): boolean {
+    const n = fleets.length;
+    if (n < 2 || n > 18) return false;
+    for (let mask = 3; mask < (1 << n); mask++) {
+      const chosen: CardInstance[] = [];
+      for (let index = 0; index < n; index++) if (mask & (1 << index)) chosen.push(fleets[index]);
+      if (this.unitedFleetQualifies(chosen)) return true;
+    }
+    return false;
+  }
+
+  private beginUnitedFleet(actor: string, cardId: string): void {
+    const card = this.state.instances[cardId], seat = faction(this.state, actor);
+    if (!card || !this.unitedFleetReady(seat, card)) throw new Error("That United Fleet cannot be sponsored.");
+    const fleets = this.unitedFleetCandidates(actor);
+    this.prompt(this.choice({
+      chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+      prompt: "Discard fleets you control with at least 15 current Military and two different races or species.",
+      publicPrompt: `${this.name(actor)} is choosing fleets to discard.`,
+      options: fleets.map(fleet => {
+        const identity = this.unitedReplacementIdentity(fleet);
+        return { id: fleet.id, label: `${this.def(fleet).name}: Military ${currentAbility(this.state, fleet, this.def(fleet), "military", this.deps.catalog)} (${identity.species ?? identity.race ?? "no race"})` };
+      }),
+      min: 2, max: fleets.length,
+      resume: { flow: "united-fleet", instanceId: card.id, sourceGeneration: card.entryGeneration, fleetGenerations: Object.fromEntries(fleets.map(fleet => [fleet.id, fleet.entryGeneration])) },
+    }));
+  }
+
+  private finishUnitedFleet(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    const card = this.state.instances[String(pending.resume.instanceId)], seat = faction(this.state, actor);
+    if (!card || card.entryGeneration !== pending.resume.sourceGeneration || !this.unitedFleetReady(seat, card)) throw new Error("That United Fleet changed.");
+    const generations = pending.resume.fleetGenerations as Record<string, number>;
+    if (new Set(optionIds).size !== optionIds.length) throw new Error("Choose each fleet once.");
+    const fleets = optionIds.map(id => {
+      const fleet = this.state.instances[id];
+      if (!fleet || fleet.entryGeneration !== generations[id] || fleet.controllerSeat !== actor || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet") throw new Error("That fleet changed.");
+      return fleet;
+    });
+    if (!this.unitedFleetQualifies(fleets)) throw new Error("Those fleets need 15 current Military and two different races or species.");
+    for (const fleet of fleets) this.releaseFleetLeaders(fleet);
+    for (const fleet of fleets) this.removeInstance(fleet, "discard");
+    const saved = this.preserveSponsorDiscounts;
+    this.preserveSponsorDiscounts = true;
+    try { this.enterPlay(card, "support", actor, "sponsor"); }
+    finally { this.preserveSponsorDiscounts = saved; }
+    this.log("public", `${this.name(actor)} sponsors ${this.def(card).name}.`);
+    this.noteChance(actor, true);
+    this.afterAction(actor, true);
+  }
+
+  private releaseFleetLeaders(fleet: CardInstance): void {
+    for (const leader of Object.values(this.state.instances)) {
+      if (leader.leaderOf === fleet.id) leader.leaderOf = null;
+      leader.additionalLeaderOf = leader.additionalLeaderOf?.filter(id => id !== fleet.id);
+      for (const action of this.state.sourceActions ?? []) if (action.sourceId === leader.id && action.generation === leader.entryGeneration && action.leadingFleetId === fleet.id) action.stopped = true;
+    }
+  }
+
+  private unitedFleetBlocksElder(conflict: ConflictState): boolean {
+    return Object.values(this.state.instances).some(card => this.inPlay(card) && !card.neutralized && !this.hostTextBlanked(card) &&
+      this.behavior(card)?.fleet?.unitedFleet === "block-elder-participation" &&
+      conflict.commitments.some(entry => entry.instanceId === card.id && (entry.role === "support" || entry.role === "oppose") &&
+        actionActive(this.state, entry.cardActionId) && (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration)));
+  }
+
+  private unitedFleetAttackBonus(attacker: CardInstance, target: CardInstance): number {
+    if (this.def(attacker).primaryType !== "fleet" || this.def(target).primaryType !== "fleet" || attacker.neutralized || this.hostTextBlanked(attacker) || this.behavior(attacker)?.fleet?.unitedFleet !== "elder-mark-attack-damage") return 0;
+    const seat = faction(this.state, target.controllerSeat);
+    return this.factionMarkTotal(seat, "shadow") + this.factionMarkTotal(seat, "vorlon");
+  }
+
   private fleetLeaderAdmissionAllowed(leader: CardInstance, fleet: CardInstance): boolean {
+    if(!this.hostTextBlanked(fleet) && this.behavior(fleet)?.fleet?.unitedFleet==="ambassador-diplomacy-lead" && leader.id===faction(this.state,fleet.controllerSeat).ambassadorInstanceId && currentAbility(this.state,leader,this.def(leader),"diplomacy",this.deps.catalog)>0)return true;
     return currentAbility(this.state,leader,this.def(leader),"leadership",this.deps.catalog)>0 ||
       (preDamageAbility(this.state,leader,this.def(leader),"psi",this.deps.catalog)>0 &&
        this.activeHostEnhancements(fleet).some(effect=>effect.hostAllowsTeepLeader));
@@ -18470,6 +18638,7 @@ export class Engine {
     if(role==="oppose" && !conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.opposeOnlyTargetRace && this.race(card)!==conflict.targetRace)return false;
     if ((!overrideAbility && this.actionBanned(card,role)) || !this.participationTextAllows(card, conflict) || (!overrideAbility && !this.canRotateCard(card,rotationPayer,role,conflict))) return false;
     if (card.zone !== "support" && card.zone !== "innerCircle") return false;
+    if (this.def(card).primaryType === "fleet" && (this.race(card) === "Shadow" || this.race(card) === "Vorlon") && this.unitedFleetBlocksElder(conflict)) return false;
     if (!this.hostTextBlanked(card)) {
       if(this.behavior(card)?.character?.participationAvoidPsiCorps){
         const target=conflict.targetCardId?this.state.instances[conflict.targetCardId]:undefined;
@@ -19019,6 +19188,7 @@ export class Engine {
       if(effect?.requireTargetFactionMark && this.factionMarkTotal(faction(this.state,this.targetSeat([id],actor)),effect.requireTargetFactionMark.mark)<effect.requireTargetFactionMark.amount)return false;
       if(this.damagedAftermathOverride(conflict,effect) && !this.activeTurnRules("ignore-aftermath-outcome").length && faction(this.state,this.targetSeat([id],actor)).unrest!==5)return false;
       const host = this.state.instances[id];
+      if(host && this.crusadeProtected(host))return false;
       if(effect?.recoveryConstraint==="incantation" && (!host || this.def(host).printedCost===null || !this.state.operations.some(op=>op.kind==="gainInfluence" && op.amount>0 && !op.reversed && op.conflictId===conflict.id && !op.aftermathPlayId && op.seatId===host.controllerSeat)))return false;
       if(effect?.requireTargetMark && (!host || this.markTotal(host,effect.requireTargetMark)<1) || effect?.requireTargetFactionPlayedMark && (!host || !this.playedMarkThisTurn(effect.requireTargetFactionPlayedMark,host.controllerSeat)))return false;
       if(effect?.settlement==="front-page" && this.factionMarkTotal(faction(this.state,this.targetSeat([id],actor)),"conspiracy")<1)return false;
@@ -21273,11 +21443,16 @@ export class Engine {
     }));
   }
 
-  private crusadeDraw(actor: string, hostId: string): void {
+  private crusadeProtected(card: CardInstance | undefined): boolean {
+    return !!card && this.inPlay(card) && !card.faceDown && !!this.behavior(card)?.crusade && !this.hostTextBlanked(card);
+  }
+
+  private crusadeDraw(actor: string, hostId: string, generation?: string): void {
     const host = this.state.instances[hostId];
-    if (!host || host.controllerSeat !== actor || this.state.crusadeHostId[actor] !== host.id) {
+    if (!host || host.controllerSeat !== actor || this.state.crusadeHostId[actor] !== host.id || !this.inPlay(host) || this.hostTextBlanked(host)) {
       throw new Error("That Crusade enhancement is not available.");
     }
+    if (generation !== undefined && host.entryGeneration !== Number(generation)) throw new Error("That Crusade enhancement is not available.");
     if (host.rotated || host.neutralized) throw new Error("A Crusade must be ready to draw.");
     const order = this.state.crusadeOrder[actor] ?? [];
     if (order.length === 0) {
@@ -22744,7 +22919,7 @@ export class Engine {
   private targetsFor(actor: string, target: string): CardInstance[] {
     if (target === "none" || target === "faction" || target === "conflict") return [];
     const inPlay = Object.values(this.state.instances).filter(
-      (card) => card.zone === "innerCircle" || card.zone === "support" || card.zone === "agenda",
+      (card) => (card.zone === "innerCircle" || card.zone === "support" || card.zone === "agenda") && !this.crusadeProtected(card),
     );
     if (target === "any-in-play") return inPlay;
     if (target === "character") return inPlay.filter((card) => this.def(card).primaryType === "character");
@@ -23280,6 +23455,7 @@ export class Engine {
         availableInfluence: availableOrdinary(seat),
         power: powerOf(seat, this.state, this.deps.catalog),
         unrest: seat.unrest,
+        crusadePile: (this.state.crusadeOrder[seat.seatId] ?? []).length,
         ambassadorViewRef: seat.ambassadorInstanceId,
         innerCircle: controlled(this.state, seat.seatId, "innerCircle").length,
         eliminated: seat.eliminated,

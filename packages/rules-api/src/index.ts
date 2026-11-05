@@ -572,6 +572,8 @@ export interface SeatObservation {
     availableInfluence: number;
     power: number;
     unrest: number;
+    /** Face-down Crusade pile size. Identities and order stay hidden. */
+    crusadePile?: number;
     ambassadorViewRef: string | null;
     innerCircle: number;
     eliminated: boolean;

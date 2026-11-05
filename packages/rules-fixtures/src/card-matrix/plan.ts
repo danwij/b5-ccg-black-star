@@ -368,6 +368,9 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:327","owner:482","owner:1006","owner:1103","owner:1395"].includes(card.id))return ["agenda","contingency"];
+  if(["owner:520","owner:1291","owner:1529"].includes(card.id))return ["fleet","character"];
+  if(["owner:6","owner:7","owner:8"].includes(card.id))return ["event","conflict","aftermath","enhancement","contingency"];
   if(card.id==="owner:2")return ["character","conflict"];
   if(card.id==="owner:58")return ["character","fleet"];
   if(card.id==="owner:1169")return ["character","group","aftermath"];
@@ -1071,6 +1074,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.crusade)keys.add("flag:crusadeSetup");
+  if(behavior.conflict?.inspectionVerdict || behavior.conflict?.exposedDeadline)keys.add("flag:inspectionVerdict");
+  if(behavior.fleet?.unitedFleet)keys.add("flag:unitedFleet");
   if(behavior.group?.familyZathras)keys.add("flag:familyZathras");
   if(behavior.character?.entryDestinyTransfer)keys.add("flag:entryDestinyTransfer");
 

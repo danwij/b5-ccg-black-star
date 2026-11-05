@@ -3305,3 +3305,16 @@ participants, account for known bans and visible opposition, and exclude guessed
 draws or readiness. See `docs/contextual-control-scoring.md` for bounds, uncertainty
 and regression coverage. Unsupported generic event and agenda comparisons carry
 explicit telemetry labels.
+
+## Crusade theme setup
+
+Legacy, Explorer, and Corporate use the same opening pile as the cure printing. The controller chooses any number of matching boldface cards, at least 20, while leaving at least 70 cards in the draw deck. The pile is shuffled face down; other seats see its size only. One A Crusade of any theme is admitted per faction. A live host cannot be targeted, and rotating it draws the top pile card. Blanking, departure, neutralization, and a stale generation draw nothing. An empty pile rotates the host and is not deck exhaustion. See `docs/crusade-variants-three.md`.
+
+## United Fleets
+
+First, Second, and Third United Fleet share one sponsorship. A player with neither Shadow nor Vorlon marks discards fleets he controls whose current Military totals at least 15 and that represent at least two races or two species. The sponsorship spends no influence and rotates no Inner Circle character. Leaders of the discarded fleets stay in play and are not neutralized. While unneutralized and unblanked, First United Fleet stops Shadow and Vorlon fleets from newly supporting or opposing a conflict it is in. The controller's ambassador may lead Second United Fleet with Diplomacy counted toward that fleet's Military; the ambassador's Leadership is unchanged. Third United Fleet adds the other fleet's controller's Shadow and Vorlon marks to its attack damage. See `docs/united-fleets-three.md`.
+
+## Inspection conflicts
+
+Deep Scan, Exposed, No Surprises, Plans Revealed, and Statement of Position resolve through one conflict-verdict choice. Deep Scan moves one inspected hand card to the bottom of the draw pile for each 10 of margin. No Surprises reviews a faction's Contingencies and may discard one per 10. Plans Revealed guesses a hidden agenda's title, reveals it, and discards it only when the title is correct. Statement of Position lets the agenda's owner discard it or accept an aftermath that blocks every replacement except a Major Agenda. Exposed gives the target two turns to win a conflict; otherwise that player's agendas, including a Major Agenda, are discarded at the end of that resolution round and before the victory check. See `docs/inspection-conflicts-five.md`.
+

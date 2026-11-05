@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { recordGame } from "./game-recording";
 import { catalogMap, phase2DuelDeck } from "@b5/card-catalog";
 import { Engine, HeuristicAgent, NativePlanningAgent, LegalPassAgent, LegalRandomAgent, runSeatAgents } from "@b5/engine-kernel";
 import type { DeckList, MatchCommand } from "@b5/rules-api";
@@ -39,6 +40,8 @@ export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions
   ];
   if (options.reverseSeats) factions.reverse();
   const engine = new Engine("computer-smoke", manifest, factions, seed, { catalog });
+  recordGame(engine, { source: "evaluation", seed, seats: factions.map(seat => ({ seatId: seat.seatId,
+    controller: "computer", deckName: seat.displayName })) });
   let serial = 0;
   const apply = (seat: string, kind: string, args: MatchCommand["args"] = {}) => {
     const result = engine.apply(seat, { matchId: engine.state.matchId, commandId: `setup-${++serial}`, expectedVersion: engine.project(seat).version, kind, args });

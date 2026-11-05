@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { recordGame } from "./game-recording";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine, HeuristicAgent, runSeatAgents } from "@b5/engine-kernel";
 import type { DeckList, MatchCommand } from "@b5/rules-api";
@@ -43,6 +44,8 @@ export function createMultiplayerMatch(spec: MultiplayerCase): Engine {
   const factions = ordered.map(setup => ({seatId: setup.seat, factionId: `${setup.seat}-faction`,
     race: setup.saved.race, designations: setup.saved.designations, displayName: setup.saved.title}));
   const engine = new Engine("computer-multiplayer", manifest, factions, spec.seed, {catalog});
+  recordGame(engine, { source: "evaluation", seed: spec.seed, seats: factions.map(seat => ({ seatId: seat.seatId,
+    controller: "computer", deckName: seat.displayName })) });
   let serial = 0;
   const apply = (seat: string, kind: string, args: MatchCommand["args"] = {}) => {
     const result = engine.apply(seat, { matchId: engine.state.matchId, commandId: `setup-${++serial}`, expectedVersion: engine.project(seat).version, kind, args });

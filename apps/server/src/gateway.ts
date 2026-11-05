@@ -24,6 +24,7 @@ interface SeatRecord {
   designations: string[];
   controller: "human" | "computer";
   computerPolicy?: "heuristic";
+  deckName?: string;
   acknowledged: boolean;
   deck: DeckList | null;
 }
@@ -62,7 +63,8 @@ export class GameGateway {
   private codeLobby = new Map<string, string>();
   private readonly iceServers = parseIceServers(process.env.B5_ICE_SERVERS);
 
-  constructor(private readonly store: MatchStore) {}
+  constructor(private readonly store: MatchStore,
+    private readonly record?: (engine: Engine, seats: SeatRecord[]) => void) {}
 
   openSession(displayName: string, resumeToken?: string): { token: string } {
     const token = resumeToken && resumeToken.length > 0 ? resumeToken : randomUUID();
@@ -108,7 +110,11 @@ export class GameGateway {
     }
     if (message.type === "createPractice") {
       try {
-        const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff));
+        const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
+          (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
+            ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
+            deck: decks[index].deck, deckName: decks[index].saved.title,
+          }))));
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
           token: index === 0 ? session.token : `computer-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
           computerPolicy: index === 1 ? "heuristic" : undefined, acknowledged: true, deck: prepared.decks[index]!.deck }));
@@ -475,6 +481,7 @@ export class GameGateway {
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap(), lab: true });
     engine.installLab({ extraInfluence: message.extraInfluence, note, placements: resolved });
+    this.record?.(engine, seats);
     const lobby: LobbyRecord = {
       id: randomUUID(),
       seats,
@@ -550,6 +557,7 @@ export class GameGateway {
     }));
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap() });
+    this.record?.(engine, lobby.seats);
     lobby.engine = engine;
     lobby.matchId = matchId;
     for (const seat of lobby.seats) {
@@ -667,8 +675,9 @@ export class GameGateway {
     if (existing?.engine) {
       const saved = await this.store.load(matchId);
       if (!saved) return false;
-      existing.engine.restore(saved.snapshot);
-      return existing.engine.state.version === saved.version;
+      // An in-memory authority may already contain an archived action that had
+      // not reached the recovery store. Never roll that accepted action back.
+      return existing.engine.state.version >= saved.version;
     }
     const saved = await this.store.load(matchId);
     if (!saved?.lobbyId || !saved.seats?.length) return false;
@@ -696,7 +705,7 @@ export class GameGateway {
     // Cold start: scan store is not indexed by token; client must requestSnapshot with matchId.
   }
 
-  private hydrateLobby(saved: NonNullable<Awaited<ReturnType<MatchStore["load"]>>>): boolean {
+  private async hydrateLobby(saved: NonNullable<Awaited<ReturnType<MatchStore["load"]>>>): Promise<boolean> {
     if (!saved.lobbyId || !saved.seats?.length) return false;
     const seats: SeatRecord[] = saved.seats.map((seat) => ({
       token: seat.token,
@@ -730,6 +739,7 @@ export class GameGateway {
     }));
     const engine = new Engine(saved.matchId, manifest, setups, 11, { catalog: catalogMap() });
     engine.restore(saved.snapshot);
+    this.record?.(engine, seats);
     lobby.engine = engine;
     lobby.lab = engine.state.lab === true;
     this.lobbies.set(lobby.id, lobby);
@@ -738,7 +748,8 @@ export class GameGateway {
       this.ensureSession(seat.token, seat.displayName);
     }
     if (lobby.privateCode) this.codeLobby.set(lobby.privateCode, lobby.id);
-    return engine.state.version === saved.version;
+    if (engine.state.version > saved.version) await this.persist(lobby);
+    return engine.state.version >= saved.version;
   }
 
   private projections(lobby: LobbyRecord): Array<{ token: string; message: ServerMessage }> {
