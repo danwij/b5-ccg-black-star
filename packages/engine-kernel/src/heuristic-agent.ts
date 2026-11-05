@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.58.2";
+  agentVersion = "0.59.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -714,6 +714,16 @@ export class HeuristicAgent implements DecisionAgent {
       const total=[...alternatives.values()].reduce((n,c)=>n+c.weight,0);if(!total)return -100;
       return [...alternatives.values()].reduce((n,c)=>n+c.value*c.weight,0)/total-spendingCost(q.influenceCost)-8;
     };
+    const councilVoteValue=(q:import("@b5/rules-api").CouncilVoteOutcome)=>{
+      let value=opportunityValue(q.power,q.rating);
+      for(const m of q.margins){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
+        for(const threshold of rewardMargins(c)){const change=(m.before<threshold&&m.after>=threshold?1:m.before>=threshold&&m.after<threshold?-1:0)*(ours?1:-1);value+=change*marginReward(c,threshold);}
+      }
+      return value;
+    };
+    // A conditional opportunity cost: preserve the best native ballot we could
+    // lose under matching other ballots. No cooperation probability is assumed.
+    const councilVoteLoss=(votes:import("@b5/rules-api").CouncilVoteComparison[])=>Math.max(0,...votes.flatMap(v=>v.scenarios.map(c=>Math.max(...c.before.map(councilVoteValue))-Math.max(...c.after.map(councilVoteValue)))));
     const boardOpportunityValue=(q:NonNullable<NonNullable<ChoiceOption["assetOpportunity"]>[number]["impact"]>,defenseReserveLost=false)=>{
       let value=threatDeltaValue(q.threats),lost=0;
       for(const c of q.conflicts){const conflict=view.conflicts.find(f=>f.id===c.conflictId),ours=c.capacities.find(f=>f.seatId===view.recipient),initiator=c.capacities.find(f=>f.seatId===conflict?.initiatorSeat);if(!conflict||!ours||!initiator)continue;
@@ -840,9 +850,9 @@ export class HeuristicAgent implements DecisionAgent {
           const recruitValue=(r:typeof q.recruits[number],side:"beforeCost"|"afterCost")=>{const card=(side==="afterCost"?r.afterCard:r.beforeCard)??cardByRef.get(r.cardRef),price=r[side],nextAgenda=cardByRef.get(q.sourceRef),plans=side==="afterCost"&&q.kind!=="saboteurs"&&nextAgenda?[nextAgenda]:agendas;return card&&price!==undefined?Math.max(0,Object.values(card.primaryType==="fleet"?fleetFactors(card,price,plans):recruitmentFactors(card,price)).reduce((n,v)=>n+v,0)):0;};
           const recruitmentChanges=q.recruits.map(r=>recruitValue(r,"afterCost")-recruitValue(r,"beforeCost")),recruitment=Math.max(0,...recruitmentChanges)+Math.min(0,...recruitmentChanges);
           const impact=q.impact?boardOpportunityValue({...q.impact,conflicts:q.impact.conflicts.filter(c=>![...q.before,...q.after].some(p=>p.id===c.conflictId))}):0;
-          return opportunityValue(q.power,q.rating)+opportunityPlansValue(q.after)-opportunityPlansValue(q.before)+recruitment*0.65+impact-spendingCost(q.influenceCost)-(q.rotationRef?rotationOpportunity(q.rotationRef):0)-(q.recurring?8:rotationOpportunity(q.sourceRef)+3);
+          return opportunityValue(q.power,q.rating)+opportunityPlansValue(q.after)-opportunityPlansValue(q.before)+recruitment*0.65+impact-councilVoteLoss(q.councilVotes??[])-spendingCost(q.influenceCost)-(q.rotationRef?rotationOpportunity(q.rotationRef):0)-(q.recurring?8:rotationOpportunity(q.sourceRef)+3);
         });
-        return result(Math.max(...values),"Compare native war income, legal fleet recruitment and conflict denial against lost agenda value, payment and readiness");
+        return result(Math.max(...values),option.assetOpportunity.some(q=>q.councilVotes?.length)?"Compare native war opportunities against conditional lost council-vote leverage, costs and readiness":"Compare native war income, legal fleet recruitment and conflict denial against lost agenda value, payment and readiness");
       }
       if(["agenda.war-footing","agenda.total-war","group.saboteurs"].includes(behavior?.id??"")&&["sponsor","activate"].includes(action))return result(-100,"Unmodeled asset opportunity: preserve resources without a supported native outcome",undefined,"unmodeled");
       if(option.eventOpportunity)return result(eventOpportunityScore(option.eventOpportunity),option.eventOpportunity.kind==="conscription"?"Weight native useful-entry outcomes by known remaining eligible copies, pricing power loss and unrest":"Compare known native opportunities prevented for every player against our own losses and event cost");

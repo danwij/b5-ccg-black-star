@@ -330,6 +330,17 @@ export interface NextConflictPreview {
   power?:ReplacementPlanPreview["power"];rating?:Array<{seatId:string;before:number;after:number}>;losses?:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;
   influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>
 }
+/** Conditional lost-leverage bound, not an expected payout or executable future voting strategy. */
+export interface CouncilVoteOutcome {
+  babylon:{before:number;after:number};
+  power:ReplacementPlanPreview["power"];
+  rating:Array<{seatId:string;before:number;after:number}>;
+  margins:Array<{conflictId:string;before:number;after:number}>;
+}
+export interface CouncilVoteComparison {
+  sourceRef:string;conditional:true;
+  scenarios:Array<{otherBallots:Record<string,string>;before:CouncilVoteOutcome[];after:CouncilVoteOutcome[]}>;
+}
 export interface CoordinatedFireOutcome {
   rotationRefs:string[];
   responses?:PublicPlayResponses<CoordinatedFireOutcome>;
@@ -389,7 +400,7 @@ export interface ChoiceOption {
   economyProtection?:Array<{kind:"counterintelligence"|"construction";defenseReserveLost:boolean;sourceRef:string;sponsorRef?:string;rotationRefs:string[];targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"];recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number;beforePrice?:number;afterPrice?:number;future:boolean}>;knowledge?:DeckKnowledge}>;
   handFiltering?:HandFilteringPreview[];
   coordinatedFire?:CoordinatedFirePlan[];
-  assetOpportunity?:Array<{kind:"war-footing"|"total-war"|"saboteurs";sourceRef:string;sponsorRef?:string;rotationRef?:string;targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;before:PublicOpportunityPlan[];after:PublicOpportunityPlan[];impact?:{conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"]};recruits:Array<{cardRef:string;beforeCard?:PublicCard;afterCard?:PublicCard;beforeCost?:number;afterCost?:number}>}>;
+  assetOpportunity?:Array<{councilVotes?:CouncilVoteComparison[];kind:"war-footing"|"total-war"|"saboteurs";sourceRef:string;sponsorRef?:string;rotationRef?:string;targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;before:PublicOpportunityPlan[];after:PublicOpportunityPlan[];impact?:{conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"]};recruits:Array<{cardRef:string;beforeCard?:PublicCard;afterCard?:PublicCard;beforeCost?:number;afterCost?:number}>}>;
   eventOpportunity?:EventOpportunityPreview;
   contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos"|"ready";incomePlans?:{before:PublicOpportunityPlan[];after:PublicOpportunityPlan[]};sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:Pick<ReplacementPlanPreview,"power"|"followups">;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
   nextConflictPlan?:NextConflictPreview;
