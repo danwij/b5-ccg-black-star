@@ -332,6 +332,7 @@ export interface NextConflictPreview {
 }
 /** Conditional lost-leverage bound, not an expected payout or executable future voting strategy. */
 export interface CouncilVoteOutcome {
+  responses?:PublicPlayResponses<CouncilVoteOutcome>;
   babylon:{before:number;after:number};
   power:ReplacementPlanPreview["power"];
   rating:Array<{seatId:string;before:number;after:number}>;
@@ -395,8 +396,8 @@ export interface AbilityAftermathPreview {
 export type CurrencyAftermathPreview = Pick<AbilityAftermathPreview,"influenceCost"|"power"|"rating"|"beforeWinners"|"winners"|"losses">;
 /** Bounded native current-action plans; chooser-only metadata, never a future hidden-state policy. */
 export interface ActionOpportunityPreview {
-  kind:"lead"|"rotate-character"|"tension";sourceRef:string;before:PublicOpportunityPlan[];
-  plans:Array<{targetRef?:string;signedAmount?:number;outcome:CharacterOpportunityOutcome;fleet?:{before:PublicCard;after?:PublicCard};recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number}>}>;
+  kind:"lead"|"rotate-character"|"tension"|"purge-mark"|"repair-led-fleet"|"extra-conflict";sourceRef:string;before:PublicOpportunityPlan[];
+  plans:Array<{targetRef?:string;signedAmount?:number;destinationFactionSeat?:string;mark?:MarkName;additional?:PublicOpportunityPlan;additionalCouncil?:CouncilVoteOutcome;additionalLosses?:CharacterOpportunityOutcome["impact"]["losses"];outcome:CharacterOpportunityOutcome;fleet?:{before:PublicCard;after?:PublicCard};recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number}>}>;
 }
 export interface ChoiceOption {
   actionOpportunity?:ActionOpportunityPreview;

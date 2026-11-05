@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.61.0";
+  agentVersion = "0.64.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -714,7 +714,8 @@ export class HeuristicAgent implements DecisionAgent {
       const total=[...alternatives.values()].reduce((n,c)=>n+c.weight,0);if(!total)return -100;
       return [...alternatives.values()].reduce((n,c)=>n+c.value*c.weight,0)/total-spendingCost(q.influenceCost)-8;
     };
-    const councilVoteValue=(q:import("@b5/rules-api").CouncilVoteOutcome)=>{
+    const councilVoteValue=(q:import("@b5/rules-api").CouncilVoteOutcome):number=>{
+      if(q.responses){if(!q.responses.options.length)return -100;const values=q.responses.options.map(o=>councilVoteValue(o.quote));return q.responses.chooserSeat===view.recipient?Math.max(...values):Math.min(...values);}
       let value=opportunityValue(q.power,q.rating);
       for(const m of q.margins){const c=view.conflicts.find(c=>c.id===m.conflictId);if(!c)continue;const ours=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ours&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
         for(const threshold of rewardMargins(c)){const change=(m.before<threshold&&m.after>=threshold?1:m.before>=threshold&&m.after<threshold?-1:0)*(ours?1:-1);value+=change*marginReward(c,threshold);}
@@ -831,7 +832,7 @@ export class HeuristicAgent implements DecisionAgent {
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
       if(option.actionOpportunity){
         const q=option.actionOpportunity,committed=(plans:typeof q.before)=>plans.reduce((n,p)=>{const c=view.conflicts.find(c=>c.id===p.id);return n+(c&&p.currentMargin!==undefined&&p.currentMargin>=p.requiredMargin?Math.sign(opportunityValue(p.power,p.rating))*marginReward(c,p.requiredMargin)*.5:0);},0);
-        const values=q.plans.map(plan=>{const p=plan.outcome;let value=opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost);
+        const values=q.plans.map(plan=>{const p=plan.outcome;let value=opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost)+(plan.additional?opportunityValue(plan.additional.power,plan.additional.rating)-spendingCost(plan.additional.influenceCost):0)+(plan.additionalCouncil?councilVoteValue(plan.additionalCouncil):0)+(plan.additionalLosses?boardOpportunityValue({conflicts:[],threats:[],losses:plan.additionalLosses}):0);
           for(const m of p.impact.conflicts){const c=view.conflicts.find(c=>c.id===m.conflictId),ours=m.capacities.find(f=>f.seatId===view.recipient),initiator=m.capacities.find(f=>f.seatId===c?.initiatorSeat);if(!c||!ours||!initiator)continue;const ownConflict=c.initiatorSeat===view.recipient,rival=rivals.find(f=>f.seatId===c.initiatorSeat);if(!ownConflict&&(!rival||rival.power<view.manifest.victoryPower-2))continue;
             const prior=m.beforeMargin+(ownConflict?ours.supportBefore-m.capacities.filter(f=>f.seatId!==view.recipient).reduce((n,f)=>n+f.opposeBefore,0):initiator.supportBefore-ours.opposeBefore),next=m.afterMargin+(ownConflict?ours.supportAfter-m.capacities.filter(f=>f.seatId!==view.recipient).reduce((n,f)=>n+f.opposeAfter,0):initiator.supportAfter-ours.opposeAfter);
             for(const threshold of rewardMargins(c)){const crosses=(a:number,b:number)=>ownConflict?a<threshold&&b>=threshold:a>=threshold&&b<threshold,crossed=crosses(m.beforeMargin,m.afterMargin)||crosses(prior,next),old=q.before.find(v=>v.id===c.id),after=p.after.find(v=>v.id===c.id),handled=old&&after&&(crosses(old.margin,after.margin)||old.currentMargin!==undefined&&after.currentMargin!==undefined&&crosses(old.currentMargin,after.currentMargin));if(crossed&&!handled)value+=marginReward(c,threshold);}
@@ -842,11 +843,18 @@ export class HeuristicAgent implements DecisionAgent {
             const sum=(c:PublicCard)=>Object.values(fleetFactors(c,0)).reduce((n,v)=>n+v,0),reserve=Math.max(0,sum(plan.fleet.after)-sum(plan.fleet.before))*.35;
             if(reserve>0)value+=reserve-rotationOpportunity(q.sourceRef);
           }
+          if(q.kind==="repair-led-fleet"&&plan.fleet?.after){
+            // Native effective military includes both repaired damage and the lost leader.
+            // Preserve only contextual fleet demand, not a flat reward per damage removed.
+            const sum=(c:PublicCard)=>Object.values(fleetFactors(c,0)).reduce((n,v)=>n+v,0);
+            value+=(sum(plan.fleet.after)-sum(plan.fleet.before))*.65;
+          }
+          if(q.kind==="extra-conflict"){value-=5;if(!cardByRef.get(q.sourceRef)?.rotated&&!view.conflicts.some(c=>c.status==="initiated"))value-=rotationOpportunity(q.sourceRef);}
           return value-3;
         });
-        return result(Math.max(...values),q.kind==="lead"?"Compare native fleet leadership, useful recruitment discounts and lost character readiness":q.kind==="tension"?"Compare native directed tension choices against current power, legal opportunities and readiness":"Compare native Minbari rotation targets against lost readiness, conflict opportunities and attack threats",undefined,"modeled");
+        return result(Math.max(...values),q.kind==="extra-conflict"?"Compare an additional native current-turn conflict, disjoint ready support, paid influence and lost readiness":q.kind==="repair-led-fleet"?"Compare native fleet repair against discarded leadership, current fleet demand and attack threats":q.kind==="lead"?"Compare native fleet leadership, useful recruitment discounts and lost character readiness":q.kind==="purge-mark"?"Compare native mark-removal benefits, actual held recruitment and both characters readiness":q.kind==="tension"?"Compare native directed tension choices against current power, legal opportunities and readiness":"Compare native Minbari rotation targets against lost readiness, conflict opportunities and attack threats",undefined,"modeled");
       }
-      if(action==="lead"||action==="activate"&&["character.rotate-minbari-target","character.tension-signed-1"].includes(behavior?.id??""))return result(-100,"Unmodeled leadership or character control: preserve resources without a complete native quote",undefined,"unmodeled");
+      if(action==="lead"||action==="activate"&&["character.rotate-minbari-target","character.tension-signed-1","character.player-tension-signed-1","character.lord-valo","character.lennan","character.john-sheridan"].includes(behavior?.id??""))return result(-100,"Unmodeled leadership or character control: preserve resources without a complete native quote",undefined,"unmodeled");
       if(option.characterOpportunity){
         const q=option.characterOpportunity;
         if(q.kind==="no-war-tension")return result(-20,"No declared public Minbari-to-Human war tension increase for Jeffrey to prevent; preserve readiness",undefined,"modeled");
