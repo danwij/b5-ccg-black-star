@@ -333,7 +333,12 @@ export interface CharacterOpportunityOutcome {
   influenceCost:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;after:PublicOpportunityPlan[];
   impact:NonNullable<NonNullable<ChoiceOption["assetOpportunity"]>[number]["impact"]>;
 }
+export interface AmbassadorOfferPreview {
+  mark:"shadow"|"vorlon";stage:"play"|"response";beforeWinners:string[];
+  cases:Array<{accept:boolean;acceptedSeats:string[];power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;winners:string[];influenceCost:number;rotationRef?:string;marksBefore:number;marksAfter:number;elderBefore:number;elderAfter:number;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>}>;
+}
 export interface ChoiceOption {
+  ambassadorOffer?:AmbassadorOfferPreview;
   characterOpportunity?:{kind:"agitator"|"recruit-discount";sourceRef:string;before:PublicOpportunityPlan[];activation:CharacterOpportunityOutcome;recruits:Array<{cardRef:string;before:CharacterOpportunityOutcome[];after:CharacterOpportunityOutcome[]}>};
   economyProtection?:Array<{kind:"counterintelligence"|"construction";defenseReserveLost:boolean;sourceRef:string;sponsorRef?:string;rotationRefs:string[];targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"];recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number;beforePrice?:number;afterPrice?:number;future:boolean}>;knowledge?:DeckKnowledge}>;
   handFiltering?:HandFilteringPreview[];

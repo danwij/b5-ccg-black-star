@@ -717,6 +717,7 @@ export interface EventPlayRecord {
 }
 
 export interface ChoiceOption {
+  ambassadorOffer?: import("@b5/rules-api").ChoiceOption["ambassadorOffer"];
   markDevelopmentChoices?: import("@b5/rules-api").ChoiceOption["markDevelopmentChoices"];
   id: string;
   label: string;

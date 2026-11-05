@@ -436,3 +436,40 @@ after damage/rotation/prohibitions/payment/removal/generation changes, nested
 actor isolation, exception cleanup and Engine probes with another state. The
 paired evaluation additionally requires identical traces, winners, turns and
 complete per-card telemetry against the frozen pre-optimization 0.49.0 engine.
+
+
+## Ambassador offers (0.50.0)
+
+What Do You Want? and Who Are You? now receive chooser-only native forecasts
+for the actual faction ambassadors. Each forecast resolves every combination
+of eligible remaining responses, up to four responders; a response includes
+all public acceptances already recorded. The computer compares its acceptance
+and refusal by their worst remaining rival outcome, then selects its preferred
+own response. It never assumes that rivals cooperate. Native power, rating,
+rotation costs and opportunity loss, damage/neutralization/removal, mark amounts
+and elder influence determine the quote. Current victory eligibility uses the
+native winner calculation, including Elder Races Triumph, rather than a generic
+elder threshold. This is current eligibility, not a promised future victory.
+
+Mark-development demand uses held cards and the observer's remaining-deck
+knowledge. Known top cards condition the next draw; other disclosed positions
+are excluded from the unknown-top pool. Uncertain composition gets no fabricated
+submitted-deck demand. No static positive mark-event bonus is added.
+
+Foreign announced events are resolved with their disclosed identity and actor,
+reusing an already public instance. No private instance attributes, foreign hand
+contents or future deck order enter the quote. All outcomes use isolated worlds
+and the complete native play path. Native public response windows can be declined;
+unsupported mandatory continuations, concealed boards, faction elimination or
+more than four eligible responders withhold the entire quote. Unsupported root
+plays and legacy unquoted acceptances are conservatively unmodeled; legal human
+options remain available. No cross-menu forecast cache is retained.
+
+The native offer resolver previously paid a rotation surcharge explicitly and
+then called rotateCard, which paid it again. It now pays once through rotateCard
+and records the actual ordinary/temporary influence delta for reversal. Personal
+Enemies says to apply one influence to rotate its ambassador; no local erratum
+adds a second charge. Tests cover exact-budget payment, two stacked surcharges,
+temporary influence, reversal, and Stim Addiction's native neutralization.
+The native winner-candidate calculation was extracted verbatim; end-turn return,
+Shadow War, expiry and turn-advance timing remain in checkVictory.

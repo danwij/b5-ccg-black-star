@@ -5713,10 +5713,8 @@ export class Engine {
     this.checkVictory();
   }
 
-  private checkVictory(): void {
-    if(this.offerEndTurnEventReturns())return;
-
-    this.checkShadowWarThreshold();
+  /** Shared native eligibility calculation; timing/expiry remain in checkVictory. */
+  private currentVictoryCandidates(){
     const active = activeFactions(this.state);
     const winners: Array<{ seatId: string; method: string }> = [];
     const power = (seat: FactionState) => powerOf(seat, this.state, this.deps.catalog);
@@ -5758,6 +5756,14 @@ export class Engine {
       if(leaders.length===1 && !this.victoryCheckBlocked(leaders[0])){const existing=winners.find(w=>w.seatId===leaders[0].seatId);if(existing)existing.method="major-elder-races";else winners.push({seatId:leaders[0].seatId,method:"major-elder-races"});}
     }
     for(const winner of winners)if(["standard","babylon-5"].includes(winner.method) && controlled(this.state,winner.seatId).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.character?.standardVictoryBecomesMajor))winner.method="major-emperor";
+    return winners;
+  }
+
+  private checkVictory(): void {
+    if(this.offerEndTurnEventReturns())return;
+
+    this.checkShadowWarThreshold();
+    const winners=this.currentVictoryCandidates();
     this.expireEndOfTurn();
     if (winners.length > 0) {
       this.state.winners = winners;
@@ -7179,7 +7185,7 @@ export class Engine {
       const ready = ambassador && this.inPlay(ambassador) && this.searchCostCharacterReady(next.seatId, ambassador) && spendable(next) >= this.hostRotateInfluenceCost(ambassador);
       if (!ready) {(plan.offeredSeats ??= []).push(next.seatId);this.promptEventSelection(actor,source,plan);return;}
       plan.generations[ambassador.id] = ambassador.entryGeneration;
-      this.prompt(this.choice({chooserSeat:next.seatId,kind:"list",optional:false,visibility:"public",prompt:`Rotate your faction ambassador to gain a ${this.behavior(source)!.event!.ambassadorMarkOffer} mark?`,publicPrompt:`${this.name(next.seatId)} is considering an ambassador offer.`,options:[{id:"decline",label:"Decline"},{id:"accept",markDevelopmentChoices:this.markDevelopmentPreviews(next.seatId,source),label:`Rotate ${this.def(ambassador).name}${this.hostRotateInfluenceCost(ambassador)?` and apply ${this.hostRotateInfluenceCost(ambassador)} influence`:""}`}],min:1,max:1,resume:{...resume,stage:"ambassador-offer",offeredSeat:next.seatId,ambassadorId:ambassador.id}}));return;
+      this.prompt(this.choice({chooserSeat:next.seatId,kind:"list",optional:false,visibility:"public",prompt:`Rotate your faction ambassador to gain a ${this.behavior(source)!.event!.ambassadorMarkOffer} mark?`,publicPrompt:`${this.name(next.seatId)} is considering an ambassador offer.`,options:[{id:"decline",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,false),label:"Decline"},{id:"accept",ambassadorOffer:this.ambassadorOfferPreviews(next.seatId,source,plan,true),label:`Rotate ${this.def(ambassador).name}${this.hostRotateInfluenceCost(ambassador)?` and apply ${this.hostRotateInfluenceCost(ambassador)} influence`:""}`}],min:1,max:1,resume:{...resume,stage:"ambassador-offer",offeredSeat:next.seatId,ambassadorId:ambassador.id}}));return;
     }
     if (mode === "cheat-fate") {
       const characters = controlled(this.state,actor).filter(card=>this.inPlay(card)&&this.def(card).primaryType==="character");
@@ -7289,9 +7295,9 @@ export class Engine {
     if(mode==="ambassador-offers") {
       const mark=this.behavior(source)!.event!.ambassadorMarkOffer!;
       for(const id of plan.ids){const ambassador=this.state.instances[id],seat=faction(this.state,ambassador.controllerSeat),cost=this.hostRotateInfluenceCost(ambassador),ordinary=seat.appliedInfluence,temp=seat.temporaryInfluence;
-        const error=applyInfluence(seat,cost);if(error)throw new Error(error);
+        this.rotateCard(ambassador,seat.seatId);
         this.recordBenefit({kind:"effectTextApplication",seatId:seat.seatId,amount:cost,ordinaryApplied:seat.appliedInfluence-ordinary,temporaryApplied:temp-seat.temporaryInfluence,effectTurn:this.state.turn});
-        this.rotateCard(ambassador,seat.seatId);this.recordBenefit({kind:"forcedRotation",seatId:seat.seatId,amount:1,targetInstanceId:id,targetEntryGeneration:ambassador.entryGeneration,effectSequence:ambassador.rotationSequence,effectTurn:this.state.turn});
+        this.recordBenefit({kind:"forcedRotation",seatId:seat.seatId,amount:1,targetInstanceId:id,targetEntryGeneration:ambassador.entryGeneration,effectSequence:ambassador.rotationSequence,effectTurn:this.state.turn});
         const before=this.markTotal(ambassador,mark);this.applyOps(actor,source,[{op:"addMark",mark,amount:1}],[id]);
         const gained=this.markTotal(ambassador,mark)-before;if(gained)this.applyOps(actor,source,[{op:mark==="shadow"?"gainShadowInfluence":"gainVorlonInfluence",amount:gained}],[]);
       }return;
@@ -10063,6 +10069,34 @@ export class Engine {
         quotes.push({ targetRef: target.id, mark, amount, influenceCost: price, factionTotal: this.factionMarkTotal(seat, mark), rotationRef: "" });
       return quotes;
     });
+  }
+
+  /** Announced optional mark offers; enumerate all remaining responses in a bounded public world. */
+  private ambassadorOfferPreviews(actor:string,source:CardInstance,existing?:EventSelectionPlan,choice?:boolean):ChoiceOption["ambassadorOffer"]{
+    const effect=this.behavior(source),mark=effect?.event?.ambassadorMarkOffer;if(!mark||!["event.what-do-you-want","event.who-are-you"].includes(effect?.id??"")||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
+    try{
+      const eventActor=existing?.actor??actor,base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
+      // The offer discloses this event's identity and actor, not the rest of a foreign hand.
+      const announced=initial.state.instances[source.id]??(eventActor!==actor?initial.makeInstance(eventActor,source.definitionId,"hand"):undefined);if(!announced)return;
+      const seats=activeFactions(base),offered=new Set(existing?.offeredSeats??[]),fixed=(existing?.ids??[]).map(id=>base.instances[id]?.controllerSeat);if(fixed.some(id=>!id))return;
+      const eligible=seats.filter(f=>!offered.has(f.seatId)).flatMap(f=>{const c=initial.ambassadorCard(f);return c&&initial.inPlay(c)&&initial.searchCostCharacterReady(f.seatId,c)&&spendable(f)>=initial.hostRotateInfluenceCost(c)?[c]:[];});
+      if(eligible.length>4)return; // Every remaining subset is required; never omit an adverse response.
+      const assets=controlled(base,actor).filter(c=>initial.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized})),power=initial.opportunityPower(),marksBefore=initial.factionMarkTotal(faction(base,actor),mark),paid=faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence;
+      const winners=(world:Engine)=>{const probe=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(world.state));probe.replacementPlanningActor=actor;probe.state.pending=null;if(probe.offerEndTurnEventReturns())throw Error("Unsupported victory return choice");probe.checkShadowWarThreshold();return withProjectionStatCache(probe.state,this.deps.catalog,()=>probe.currentVictoryCandidates().map(w=>w.seatId));};
+      const beforeWinners=winners(initial),out:NonNullable<ChoiceOption["ambassadorOffer"]>={mark,stage:existing?"response":"play",beforeWinners,cases:[]};
+      for(let mask=0;mask<(1<<eligible.length);mask++){
+        const selected=eligible.filter((_,i)=>mask&(1<<i)),accept=selected.some(c=>c.controllerSeat===actor);if(choice!==undefined&&accept!==choice)continue;
+        const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;
+        const card=q.state.instances[announced.id];if(!card)return;
+        const ids=[...(existing?.ids??[]),...selected.map(c=>c.id)],plan:EventSelectionPlan={actor:eventActor,sourceGeneration:card.entryGeneration,ids,offeredSeats:seats.map(f=>f.seatId),generations:Object.fromEntries(ids.map(id=>[id,q.state.instances[id].entryGeneration]))};
+        let settled:Engine|undefined;
+        q.finishPlay(eventActor,card.id,null,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,undefined,plan);
+        q.replacementFollowupBranches(eventActor,1,(done,steps)=>{if(steps.every(s=>s.flow==="response"&&s.optionId==="decline"))settled=done;});
+        if(!settled||seats.some(f=>!f.eliminated&&faction(settled!.state,f.seatId).eliminated))return;const done:Engine=settled,seat=faction(done.state,actor),rotation=selected.find(c=>c.controllerSeat===actor);
+        out.cases.push({accept,acceptedSeats:[...fixed as string[],...selected.map(c=>c.controllerSeat)],power:done.opportunityPowerDelta(power),rating:done.opportunityRatingDelta(power),winners:winners(done),influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),rotationRef:rotation?.id,marksBefore,marksAfter:done.factionMarkTotal(seat,mark),elderBefore:initial.permanentElder(mark),elderAfter:done.permanentElder(mark),losses:assets.flatMap(b=>{const c=done.state.instances[b.ref],removed=!c||!done.inPlay(c),damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,damage,neutralized,removed}]:[];})});
+      }
+      return out.cases.length?out:undefined;
+    }catch{return;}
   }
 
   private markDevelopmentPreviews(actor: string, card: CardInstance): ChoiceOption["markDevelopmentChoices"] {
@@ -17825,7 +17859,7 @@ export class Engine {
       !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=spendable(seat)).map(c=>c.id)
       : ["character", "controlled-character"].includes(behavior.event.target) && Object.keys(behavior.event).every(key => ["target", "influenceCost", "ops"].includes(key))
       ? this.ordinaryEventTargets(seatId, card).filter(target => !target.faceDown && this.eventInfluenceCost(seatId, card, target.id) <= spendable(seat)).map(target => target.id) : undefined;
-    return { id: `play:${card.id}`, eventOpportunity:this.eventOpportunityPreview(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
+    return { id: `play:${card.id}`, ambassadorOffer:this.ambassadorOfferPreviews(seatId,card), eventOpportunity:this.eventOpportunityPreview(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
   }
 
   private eventRetrievalPreviews(actor:string,source:CardInstance,selected?:string):ChoiceOption["eventRetrieval"] {
@@ -22816,7 +22850,7 @@ export class Engine {
           prompt: chooser ? pending.prompt : pending.publicPrompt,
           min: pending.min,
           max: pending.max,
-          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
+          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,ambassadorOffer,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || ["activate-choice", "activate-target", "aftermath-target", "participation-ability", "event-target-conflict", "sponsor-enhancement-host", "attach-enhancement", "sponsor-pick", "personal-protection"].includes(String(pending.resume.flow))) && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId

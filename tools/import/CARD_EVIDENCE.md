@@ -3969,3 +3969,81 @@ Total optimization evidence including repeat: **18 finished profiled games,
 source/test/alias verification, all raw profiles and timing/resource records,
 main/repeat analysis scripts and configuration. The optimization remains
 uncommitted; unrelated replay/UI work is preserved.
+
+
+## 2026-11-04 — Ambassador offer scoring and single native rotation payment
+
+Committed the preceding readying-forecast reuse as **07e677c**. This subsequent
+uncommitted card batch is policy **0.50.0**, covering **owner:1681 What Do You
+Want?** and **owner:1686 Who Are You?**. See the ambassador-offer section in
+`docs/contextual-control-scoring.md` for scope and conservative fallbacks.
+
+Rules evidence: supplied owner-pool text and `docs/mark-events-batch.md` identify
+actual faction ambassadors and the native mark/elder pipeline. R2 local p138
+e8/e13 (1999-01-26) supports actual ambassadors; protected-mark reversal is
+covered by p82 e6. **owner:1084 Personal Enemies** says the controller must apply
+1 influence to rotate the ambassador. R1 v1.3b (2000-03-10), influence application
+and rotation, and the shared native rotateCard implement one payment. The local
+2006 errata and decision searches contain no named override requiring two.
+The earlier R3 worksheet was inaccessible; no unseen ruling is asserted.
+The offer resolver's duplicate explicit payment has been removed, retaining
+the shared rotation pipeline and exact actual payment delta for reversal.
+
+Forty-eight new regression cases cover both event families, public acceptance
+history, all response subsets, noncooperation and kingmaking, actual Sheridan
+mark amounts, prohibited marks, power-bearing agendas, Elder Races Triumph,
+held/remaining/uncertain/known-top draw demand, foreign hidden-information
+invariance, publicly revealed event reuse, quote/live parity, unsupported and
+legacy fallback, surcharge payment/temporary influence/reversal, and native
+neutralization. Winner-candidate extraction is byte-identical after whitespace
+normalization; its SHA-256 proof is retained in the experiment directory.
+
+Final evidence lives in `.b5-experiments/ambassador-offers-2026-11-04/` with
+`final-v2` names. The earlier `final` snapshot was superseded before any match
+worker; its mixed development validation is not a final gate. V2 freezes source
+and dependency aliases before focused/full validation and sequential 10 ms
+CPU-profiled matches, retaining phase/command timings, heap/RSS samples, seeds,
+source/test hashes, configuration and host resource samples.
+
+
+Final V2 validation: **329 focused tests / 10 files**, then **33,136 tests /
+504 files**, strict TypeScript and four deck checks all pass. Source, physical
+dependency aliases, test hashes and frozen manifests verify byte-for-byte.
+No tests overlap timing workers. Ten sequential games finish, **7,937 accepted
+commands, zero rejected commands, ten complete 10 ms CPU profiles**. Three
+baseline/candidate pairs use training cases 1, 2 and 4; four additional candidate
+seeds are 230171, 230183, 230189 and 230201. Raw configuration, profiles, phase
+and memory samples, `comparison-final-v2.json`, `verify-final-v2.py` and
+`helper-sample-costs-final-v2.json` remain under the experiment directory.
+
+The two reviewed events receive **487 modeled hand-offer decisions out of 594**
+across seven candidate games; the other 107 retain the conservative unsupported
+fallback. Five candidate plays occur (three What Do You Want?, two Who Are You?).
+The paired baseline plays the two events eight times; changed decisions are
+expected, and a lower play count is not itself a quality metric. Forty-eight
+focused native/decision regressions provide the distinguishing correctness
+proofs, including actual eventual victory and avoiding rival kingmaking.
+
+Paired elapsed totals **88.685 to 85.150 s (-3.99%)**, CPU **104.513 to
+100.531 s (-3.81%)**, but commands change **2,493 to 2,197**. Two traces change;
+the no-offer control stays identical at 948 commands, **48.116 to 47.718 s**.
+Do not claim a behavior-preserving speedup. Aggregate elapsed per command rises
+**35.57 to 38.76 ms (+8.95%)**. In particular, case 2 takes **12.609 to 21.010 s**
+with 613 to 604 commands; its sampled new offer-forecast ancestry costs **8.229 s**,
+consistent with substantial new evaluation work rather than only a longer game.
+Across the three paired candidates that ancestry is **10.989 s**, and across
+four additional seeds **23.211 s**. Inclusive 10 ms samples are approximate and
+overlap cloning/reconstruction categories. Repeated native response-scenario
+preparation is a clear next performance target; no persistent cache is added
+in this correctness pass. Maximum paired apply command **472.36 to 491.92 ms**;
+additional-seed maximum **430.39 ms**. Preserve per-pair p95 values in the JSON.
+
+Paired median sampled peak heap **137.44 to 162.70 MiB**, RSS **355.51 to
+351.42 MiB**. Paired maxima heap **174.49 to 171.81 MiB**, RSS **380.52 to
+364.51 MiB**. Additional-seed medians heap **176.61 MiB**, RSS **341.74 MiB**;
+maxima heap **186.70 MiB**, RSS **356.07 MiB**. Across all seven candidates the
+largest sampled peaks are **186.70 MiB heap / 364.51 MiB RSS**. The higher median
+heap is material; these sampled peaks do not establish retained-heap or leak
+behavior. Host samples: 56, median CPU **14.13%**, range **11.90–22.63%**, minimum
+free memory **28.59 GiB**. New card changes remain uncommitted; unrelated replay
+and UI work is preserved.
