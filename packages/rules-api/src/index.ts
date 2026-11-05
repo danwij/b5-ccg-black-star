@@ -324,7 +324,27 @@ export interface PublicOpportunityPlan {
   currentMargin?:number;
   power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;future?:boolean;contested?:{probability:number;margin:number;requiredMargin:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>};
 }
+export interface PublicPlayResponses<T> {chooserSeat:string;options:Array<{optionId:string;quote:T}>}
+export interface NextConflictPreview {
+  responses?:PublicPlayResponses<NextConflictPreview>;
+  power?:ReplacementPlanPreview["power"];rating?:Array<{seatId:string;before:number;after:number}>;losses?:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;
+  influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>
+}
+export interface CoordinatedFireOutcome {
+  rotationRefs:string[];
+  responses?:PublicPlayResponses<CoordinatedFireOutcome>;
+  influenceCost:number;
+  power:ReplacementPlanPreview["power"];
+  rating:Array<{seatId:string;before:number;after:number}>;
+  losses:Array<{ref:string;seatId:string;damage:number;neutralized:boolean;removed:boolean}>;
+  impact?:NonNullable<NonNullable<ChoiceOption["assetOpportunity"]>[number]["impact"]>;
+}
+export interface CoordinatedFirePlan {
+  selectionRefs:string[];targetRef:string;conflictId:string;returnRef?:string;
+  outcome:CoordinatedFireOutcome;
+}
 export interface EventOpportunityPreview {
+  responses?:PublicPlayResponses<EventOpportunityPreview>;
   kind:"conscription"|"block-transfers"|"no-conflicts";
   influenceCost:number;before:PublicOpportunityPlan[];remainingCards?:number;eligibleCopies?:number;
   cases:Array<{definitionId?:string;weight:number;entered:boolean;unrestBefore:number;unrestAfter:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;after:PublicOpportunityPlan[]}>;
@@ -333,9 +353,10 @@ export interface CharacterOpportunityOutcome {
   influenceCost:number;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;after:PublicOpportunityPlan[];
   impact:NonNullable<NonNullable<ChoiceOption["assetOpportunity"]>[number]["impact"]>;
 }
+export interface AmbassadorOfferCase {responses?:PublicPlayResponses<AmbassadorOfferCase>;accept:boolean;acceptedSeats:string[];power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;winners:string[];influenceCost:number;rotationRef?:string;marksBefore:number;marksAfter:number;elderBefore:number;elderAfter:number;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>}
 export interface AmbassadorOfferPreview {
   mark:"shadow"|"vorlon";stage:"play"|"response";beforeWinners:string[];
-  cases:Array<{accept:boolean;acceptedSeats:string[];power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;winners:string[];influenceCost:number;rotationRef?:string;marksBefore:number;marksAfter:number;elderBefore:number;elderAfter:number;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>}>;
+  cases:AmbassadorOfferCase[];
 }
 export interface ElderDevelopmentPreview {
   targetRef:string;
@@ -367,10 +388,11 @@ export interface ChoiceOption {
   characterOpportunity?:{kind:"agitator"|"recruit-discount";sourceRef:string;before:PublicOpportunityPlan[];activation:CharacterOpportunityOutcome;recruits:Array<{cardRef:string;before:CharacterOpportunityOutcome[];after:CharacterOpportunityOutcome[]}>};
   economyProtection?:Array<{kind:"counterintelligence"|"construction";defenseReserveLost:boolean;sourceRef:string;sponsorRef?:string;rotationRefs:string[];targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"];recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number;beforePrice?:number;afterPrice?:number;future:boolean}>;knowledge?:DeckKnowledge}>;
   handFiltering?:HandFilteringPreview[];
-  assetOpportunity?:Array<{kind:"war-footing"|"saboteurs";sourceRef:string;sponsorRef?:string;rotationRef?:string;targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;before:PublicOpportunityPlan[];after:PublicOpportunityPlan[];impact?:{conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"]};recruits:Array<{cardRef:string;beforeCard?:PublicCard;afterCard?:PublicCard;beforeCost?:number;afterCost?:number}>}>;
+  coordinatedFire?:CoordinatedFirePlan[];
+  assetOpportunity?:Array<{kind:"war-footing"|"total-war"|"saboteurs";sourceRef:string;sponsorRef?:string;rotationRef?:string;targetRef?:string;influenceCost:number;recurring:boolean;power:ReplacementPlanPreview["power"];rating:Array<{seatId:string;before:number;after:number}>;before:PublicOpportunityPlan[];after:PublicOpportunityPlan[];impact?:{conflicts:NonNullable<ChoiceOption["participationTactics"]>;threats:NonNullable<ChoiceOption["contextualControl"]>[number]["threats"];losses:NonNullable<ChoiceOption["contextualControl"]>[number]["losses"]};recruits:Array<{cardRef:string;beforeCard?:PublicCard;afterCard?:PublicCard;beforeCost?:number;afterCost?:number}>}>;
   eventOpportunity?:EventOpportunityPreview;
   contextualControl?:Array<{kind:"pain"|"drakh-boost"|"drakh-exchange"|"gestalt"|"chaos"|"ready";incomePlans?:{before:PublicOpportunityPlan[];after:PublicOpportunityPlan[]};sourceRef:string;targetRef?:string;payerRef?:string;sponsorRef?:string;downRef?:string;upRef?:string;paymentIds?:string[];influenceCost:number;chaosCost:number;rotationRefs:string[];recurring:boolean;losses:Array<{ref:string;damage:number;neutralized:boolean;removed:boolean}>;outcome:Pick<ReplacementPlanPreview,"power"|"followups">;conflicts:NonNullable<ChoiceOption["participationTactics"]>;recruits:Array<{cardRef:string;beforeCost?:number;afterCost?:number}>;threats:Array<{attackerRef:string;targetRef:string;seatId:string;damageBefore:number;damageAfter:number;neutralizationBefore:boolean;neutralizationAfter:boolean}>}>;
-  nextConflictPlan?:{influenceCost:number;additionalSlot:boolean;baselineSlots:number;blocked:boolean;candidates:Array<{cardRef:string;ability:AbilityName;automaticOpposition:number;requiredMargin:number;rivalOpposition:number;influenceCost:number;participants:Array<{ref:string;strength:number}>}>};
+  nextConflictPlan?:NextConflictPreview;
   damageAllocation?:{targetRef:string;seatId:string;amount:number;remaining:number;damage:number;threshold:number};
   fixedSupport?:Array<{sourceRef:string;choiceId:string;ability:AbilityName;amount:number;influenceCost:number;recurring:boolean;rotationRisk?:boolean;sponsorRef?:string;rotationRef?:string;conflictId?:string;beforeMargin?:number;afterMargin?:number;beneficiarySeats:string[]}>;
   abilityAftermath?:AbilityAftermathPreview;

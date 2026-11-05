@@ -4476,3 +4476,322 @@ per-offer latencies. The exposure seed pair completed 1,488 commands. Results
 establish observed legality/completion and cost only, not stronger play or win
 rate. Raw normal/exposure results, source and test proof, comparison JSON, host
 samples and helper sample costs remain under final-v1 names.
+
+## 2026-11-05 — Public negation gaps in Conscription, News and Block Progress
+
+Policy **0.55.0**, based on committed **d0b3949**. The targeted diagnostic rerun of
+home-deck case 4 reproduced the old 48 Conscription and 32 News unmodeled offers.
+Visibility/exception tracing did not explain them; continuation tracing identified
+native `card-play-negation` choices from the public ready Ja'Doc. Diagnostics
+retain profiles and resources but are instrumented troubleshooting runs, not
+performance comparisons. The final uninstrumented comparison has separate frozen
+sources and results under `.b5-experiments/remaining-gaps-2026-11-05/`, final-v1.
+
+The event quote now enumerates all supported public native decline/negate replies
+for Conscription, News of Galactic Import and Block Progress, measuring each
+native settlement and applying our max/rivals' conservative min at the correct
+response-before-unknown-draw boundary. Negated Conscription has no recruit. Actual
+native payment and rating/power changes qualify outcome; a lost negator receives
+no invented standalone bonus. Unsupported/private confirmations, hidden boards
+and over-budget/incomplete trees still withhold the entire quote. There are 31
+new regressions and no changes to card rules or default decks.
+
+Final sources/test/runtime aliases are frozen before focused and full validation.
+Baseline is exact policy 0.54.0 `currency-aftermaths-2026-11-05/candidate-source-final-v1`.
+Three paired cases repeat original 1, 2 and 4. Four fresh candidate seeds 230471,
+230477, 230483 and 230497 rotate the original home-deck lineup, with no artificial
+card additions. The ten timing workers run sequentially after validation with
+10 ms CPU profiling, command/phase timings, sampled heap/RSS, host CPU/free-memory
+samples and original 2,500-command / 600-second / 1,536 MiB budgets. Diagnostics,
+development validation and final evidence remain separately labeled. This batch
+addresses these three cards' observed public-negation continuations; it is not a
+claim that every earlier gap in all nine cards has been closed.
+
+Final validation passed **33,362 tests across 509 files**, including all 31 new
+cases. The focused gate passed 592 tests across 16 files; strict TypeScript and
+all four deck-library checks passed. Source/test/runtime alias provenance and all
+ten complete 10 ms CPU profiles were verified against final-v1 snapshots.
+
+All ten games finished **7,410 commands with zero rejections**. Three paired
+traces and winners were unchanged (2,197 commands each version). Matched elapsed
+time rose from **83.737 to 91.244 s (+8.96%)**, CPU from 98.376 to 106.796 s
+(+8.56%). The two controls without these event quotes changed -0.40% and -0.30%;
+the active home case rose **47.865 to 55.497 s (+15.95%)**. Its exact same trace
+rules out a longer/different game as the cause. The extra work is new native
+response/consequence forecasting that the old version withheld, notably the
+allowed Conscription recruit branches. This is a measured feature cost, not an
+optimization. The newly introduced response preparation/descendant forecasts are
+a follow-up optimization target. Inclusive sample categories overlap and cannot
+be added together as independent timings.
+
+Matched median per-game sampled peak heap was **139.97 to 165.35 MiB (+25.38)**;
+median peak RSS was **346.84 to 352.44 MiB (+5.60)**. All seven candidates peaked
+at **168.18 MiB heap / 353.46 MiB RSS**. Heap peaks also rose in the two controls
+where event-opportunity ancestry had no samples, so these sparse process peaks
+do not isolate retained response-tree memory, establish a leak, or demonstrate
+a memory optimization. Maximum apply time was 425.43 to 539.95 ms in the pairs
+and 654.87 ms across fresh candidates. The long fresh seed 230497 finished 1,435
+commands in 125.884 s with 167.15 MiB heap / 350.76 MiB RSS peaks; its complete
+profile and checkpoints are retained, rather than discarding it as an outlier.
+
+Matched Conscription source offers were **93**, unmodeled **48 to 0**; News source
+offers **40**, unmodeled **32 to 0**. Four fresh home games add **318 Conscription**
+and **155 News** offers, all modeled. Neither card was played in these samples:
+public responses are now evaluated, but do not make these positions beneficial.
+Block Progress had no source offers; its native response/command evidence is
+fixtures. Positive native play is retained in existing regressions. These are
+coverage/legality/completion results, not evidence of increased win rate.
+
+The new candidate runs still observe partial gaps in What Do You Want?, Who Are
+You?, Concentrated Effort and War Footing. They also expose six unmodeled
+Counterintelligence offers in fresh home seeds. Saboteurs and Total War remain
+on the earlier observed list though absent from this batch's unmodeled offers.
+This does not establish an exhaustive remaining-card count. Unchanged rules,
+unsupported/private branches and broader strategic limits remain documented.
+
+## 2026-11-05 — Mark-offer public negation, policy 0.56.0
+
+This continues the uncommitted 0.55.0 public-negation work, based on committed
+**d0b3949**. What Do You Want? (`owner:1681`) and Who Are You? (`owner:1686`) now
+model native public negation after the ambassador acceptance choices. Each
+acceptance case retains its complete bounded native response tree. Negated cases
+receive no mark/elder gain, accepted-effect recipients or ambassador rotation
+cost; native negator payments, power/rating, own asset losses and victory
+eligibility remain measured. The scorer compares our replies by max and rival
+replies by conservative min before the existing acceptance grouping.
+
+A shared generic traversal replaces the event-only traversal; existing event
+opportunity quotes retain their old shape/behavior. Synchronous ambassador
+baseline preparation remains shared; distinct settlements remain isolated.
+There is no new persistent cache or claimed optimization from the refactor.
+The mark forest shares a 64-node budget, depth eight, eight replies per native
+node and four remaining ambassadors. Incomplete/private/unsupported trees are
+withheld entirely. Twenty-four additional command and boundary regressions
+include all sixteen four-player acceptance subsets and explicit budget failure.
+No native card rule, default deck or meaningful live choice changed.
+
+Final evidence is `.b5-experiments/mark-negation-2026-11-05/`, final-v1. Baseline
+is exact uncommitted policy 0.55.0
+`remaining-gaps-2026-11-05/candidate-source-final-v1`. Workspace/validation/runtime
+aliases and tests are frozen before final gates. Three pairs repeat original
+cases 1, 2 and 4; four fresh standard-lineup candidate seeds 230501, 230503,
+230509 and 230519 rotate seats without added exposure cards. Timing workers run
+sequentially after validation, retaining 10 ms CPU profiles, command/phase timings,
+sampled heap/RSS, host samples, seeds/configuration and original 2,500-command /
+600-second / 1,536 MiB budgets. The prior slow home seed remains represented by
+paired case 4. This batch addresses two mark-offer gaps, not every residual
+partial case or all remaining cards.
+
+The unoptimized **0.56.0 / final-v1** gate passed 33,386 tests across 510 files,
+including 24 new mark cases; focused validation passed 616 tests across 17 files.
+All ten profiled games finished 8,527 commands without rejections. All three
+paired traces and winners were unchanged. Matched elapsed time was 90.236 to
+95.376 s (+5.70%); CPU +5.14%. Active case 1 was 16.154 to 21.714 s (+34.42%),
+while case 2 changed -1.39% and home control -0.27%. Case-1 ambassador-quote ancestry
+rose from approximately 2.444 to 7.855 s of inclusive CPU samples; cloning ancestry
+rose 1.404 to 2.188 s. These categories overlap. This identifies additional native
+response evaluation, not longer gameplay, as the added work.
+
+Matched What Do You Want? had 115 offers, unmodeled 26 to 0, and one play in both
+versions; Who Are You? had 101 offers, unmodeled 24 to 0, and no matched plays.
+Four fresh candidates added 123 and 279 modeled offers respectively, with three
+and four plays and no unmodeled offers for either card. Matched median sampled
+peak heap was 161.02 to 145.15 MiB; RSS 352.11 to 357.31 MiB. Seven candidates
+peaked at 180.38 MiB heap / 369.76 MiB RSS. Sparse process peaks establish neither
+retained-memory savings nor absence of a leak. These original sources, profiles,
+proof and validation logs remain retained as final-v1.
+
+A follow-up **0.56.1 / final-v2** reuses final native reads for identical canceled
+worlds inside a single mark quote. It compares the complete serialized isolated
+state, keeps at most four keys/524,288 serialized characters, caches no successful
+plays or Engine objects, and expires on return. Native replies still all execute.
+There are four additional reuse/payment/freshness regressions (28 mark tests in
+total). Final-v2 has separate validation-v2, source/test proofs and frozen input.
+It repeats the identical ten game specifications against policy 0.55.0, then adds
+a direct 0.56.0 versus 0.56.1 case-1 pair under the same profiling/memory/budget
+settings. The direct optimization pair is separate from the three feature pairs
+and four fresh games. No optimization is claimed merely from reduced fixture
+measurement counts; final rerun results qualify runtime and memory benefit.
+
+**Final retained build is 0.56.1 / final-v2.** Its full gate passed **33,390 tests
+across 510 files**, including all 28 mark tests; the focused gate passed 620 tests
+across 17 files. TypeScript and all four deck-library checks passed. The verifier
+confirmed workspace/validation-v2/frozen runtime and test hashes, the six expected
+feature-file/alias differences, the four expected optimization-file/alias
+differences, and **12 complete CPU profiles at 10 ms**.
+
+The twelve games finished **9,817 commands with zero rejections**. The three
+feature pairs preserve exact traces and winners (2,197 commands per version).
+Against 0.55.0, matched elapsed time was **92.872 to 97.646 s (+5.14%)**, CPU
+109.297 to 113.595 s (+3.93%). The added feature still has a measurable cost;
+it is not removed by the local reuse. Additional known-response evaluation is
+the new work, not extra game commands. Four unchanged-spec fresh candidates
+finished 4,133 commands in 168.421 s; their unoptimized earlier total was 169.750 s,
+a descriptive -0.78% comparison across separate batches, not a randomized pair.
+
+The separately paired optimization comparison (0.56.0 versus 0.56.1, seed 5101
+standard lineup/rotation zero) preserved the exact trace and winner over 645
+commands: **21.318 to 20.730 s (-2.76%)**, CPU **25.624 to 25.250 s (-1.46%)**.
+Apply-phase maximum changed 488.55 to 465.94 ms. This one pair supports only a
+modest local runtime benefit, not a broad or statistically established speedup.
+The fixtures demonstrate fewer final measurements in equivalent worlds; native
+reply execution and adverse-branch coverage remain unchanged.
+
+Matched feature-pair median per-game sampled peak heap was **135.22 to 165.45 MiB**;
+median peak RSS **328.21 to 350.59 MiB**. All eight final candidate games, including
+the optimization run, peaked at **175.14 MiB heap / 387.86 MiB RSS**. The direct
+optimization pair itself sampled 140.27 to 173.11 MiB heap and 378.81 to 320.50 MiB
+RSS. These opposing process-peak movements do not isolate retained cache memory
+or demonstrate memory savings. Its key retention is structurally bounded to four
+entries/524,288 serialized characters (about 1 MiB UTF-16 storage), local to one
+quote; no Engine objects or cross-command data are retained. Maximum apply time
+was 538.37 to 543.66 ms in the feature pairs, with 713.27 ms across fresh games.
+
+Final source-offer coverage is unchanged from the successful unoptimized batch:
+What Do You Want? **115 matched offers, 26 to 0 unmodeled, one play**; Who Are You?
+**101 matched offers, 24 to 0 unmodeled, no matched plays**. Fresh core candidates
+add **123/279 offers, all modeled, with three/four plays** respectively. These
+counts exclude the duplicate direct optimization pair. They establish observed
+coverage, legality and completion, not improved win rate. Unsupported hidden,
+confirmation and over-budget forests still withhold entire quotes. The earlier
+remaining gaps in Concentrated Effort, War Footing, Saboteurs and Total War remain;
+additional recent workloads have also exposed Counterintelligence and Coordinated
+Fire gaps. No exhaustive total-card coverage is claimed.
+
+## 2026-11-05 — Concentrated Effort and Total War, policy 0.57.0
+
+Continues the uncommitted 0.55/0.56.1 work, based on commit **d0b3949**.
+Concentrated Effort's native public-negation continuation is now modeled through
+the shared bounded reply tree. Actual paid influence, power/rating and own asset
+losses qualify each leaf, including canceled events. Conditional extra-conflict
+plans preserve the prior held-card/disjoint-participant/opposition/budget checks.
+No unknown future draw or automatic readiness is added. Total War now uses native
+military-agenda outcomes instead of a broad establishment/replacement estimate,
+including won-contested income, actual target loss/floors, lost incumbent effects,
+Diplomacy/Doom consequences, sponsorship/control/recruitment costs and supported
+conditional future plans. Unsupported hidden/major/unknown incumbents and council
+vote continuations remain withheld. There are 25 new regressions (10 Concentrated
+Effort and 15 Total War); native rules and default decks are unchanged.
+
+Final evidence is `.b5-experiments/conflict-agenda-gaps-2026-11-05/`, final-v1.
+Baseline is exact policy 0.56.1
+`mark-negation-2026-11-05/candidate-source-final-v2`. Frozen runtime, physical aliases
+and test/source provenance precede final validation. Paired workloads repeat the
+standard seed 5101 rotation zero, the exact saved standard seed **230501** with
+Total War source offers, and the original home-deck seed 5101 rotation two. Four
+fresh standard-lineup seeds **230531, 230533, 230537, 230539** rotate seats. All ten
+workers run sequentially after validation with 10 ms CPU profiles, phase/command
+timings, sampled heap/RSS, host CPU/free-memory samples, original 2,500-command /
+600-second / 1,536 MiB budgets and unchanged deck specifications. Changed choices
+are permitted for this scoring feature; trace changes must be separated from
+implementation overhead. This is bounded contextual coverage, not an exhaustive
+remaining-card count or evidence of improved competitive win rate.
+
+Final validation passed **33,415 tests across 512 files**, including all 25 new
+cases. The focused gate passed 693 tests across 20 files. Strict TypeScript and
+all four deck-library checks passed. Source/test/runtime alias hashes, expected
+canonical and alias engine/scorer/API changes and ten complete main CPU profiles
+were verified. The separate targeted pair also verifies both frozen source
+manifests and two complete 10 ms CPU profiles.
+
+The main ten games finished **8,984 commands with zero rejections**. Two scoring
+pairs changed their traces (645 to 640 and 1,272 to 1,267 commands), while retaining
+the same winners. The home control preserved its exact 948-command trace/winner.
+Main paired elapsed time was 146.054 to 157.381 s (+7.75%); CPU +6.47%. Per-case
+elapsed changes were +3.30%, +13.62% and +1.51%. These are changed-policy workloads,
+not a pure overhead comparison or a speed improvement. The unchanged home control
+remained close; extra native agenda evaluation and changed decisions both matter
+in the affected games. Maximum main apply time was 782.98 ms baseline versus
+670.91 ms candidate; fresh-candidate maximum was 482.67 ms. All raw timing spikes
+and profiles remain retained.
+
+Seed attribution correction: **230501** was a saved Total War-offer workload,
+but its baseline offers were already marked modeled. The earlier **34 unmodeled**
+offers came from **230503 / rotation 1**. A separate sequential, profiled pair in
+`targeted-total-war/` reruns that exact specification after the main batch, with
+separate config, host samples, profiles and verified-comparison JSON. Both games
+finished with zero rejections: baseline 1,144 commands / 42.472 s; candidate 1,136 /
+48.204 s. The trace changed and winner stayed the same. Total War changed from
+**56 offers, 34 unmodeled, one play** to **89 offers, zero unmodeled, zero plays**.
+The added native evaluation now declines replacing an agenda without a sufficient
+supported payoff, rather than using an incomplete broad estimate. Positive useful
+contested-war sponsorship and actual rewards are covered by the native fixtures.
+This pair's maximum apply times were 345.41 / 442.46 ms.
+
+Across all twelve games, **11,264 commands, zero rejections, twelve complete CPU
+profiles**. Combined four-pair elapsed time rose approximately **9.05%**; three
+pairs changed gameplay, so this is not an implementation-only cost estimate.
+Matched median sampled process peaks across all four pairs were **169.79 to
+164.75 MiB heap**, **363.03 to 368.27 MiB RSS**. Eight candidate games peaked at
+**177.92 MiB heap / 410.38 MiB RSS**. The exact targeted pair sampled 164.04 to
+162.96 MiB heap and 376.34 to 378.64 MiB RSS. These are sampled process peaks,
+not retained-memory measurements or evidence of memory optimization/leak absence.
+
+Main Concentrated Effort had **two baseline offers, both unmodeled**, versus two
+modeled candidate offers; four fresh games add **221 modeled offers**, no plays.
+Main Total War had 39 modeled broad-estimate baseline offers/two plays; the
+candidate had **148 native modeled offers/no plays**. Fresh candidates add **258
+native modeled offers/no plays**. The targeted pair adds the separately reported
+89 modeled candidate offers. Neither reviewed card had an unmodeled source offer
+in these candidates. This establishes observed contextual coverage, legality and
+completion, not globally optimal strategy or increased win rate. Hidden/major/
+unsupported incumbent agendas, unsupported future action chains and private or
+over-budget responses remain outside the bounded estimates. Earlier War Footing,
+Saboteurs, Counterintelligence and Coordinated Fire partial gaps still need work.
+
+
+## 2026-11-05 — Contextual Coordinated Fire joint attacks (policy 0.58.0)
+
+The computer player now prices Coordinated Fire through native event payment,
+public negation, attack registration and damage resolution. It retains both
+public defender return-damage choices, ranks a complete legal fleet pair, and
+refreshes target/return choices. Native first strike, packet resistance, damage
+conversion, neutralization, collateral, power/rating, readiness and committed
+conflict consequences replace the unsupported-event fallback. The defender's
+public choices use conservative own-max/rival-min evaluation. Generic hidden
+state reconstruction is unchanged; only a checked simple return boundary is
+rebuilt from public histories/commitments. Hidden boards, opaque/unsupported
+continuations and over-budget plans still withhold a forecast. No card rules or
+enabled-card inventory changed.
+
+`heuristic-coordinated-fire.test.ts` adds 18 fixtures, including native-command
+comparisons, positive/negative contexts, public negation with retained rotation
+costs, legal whole-pair selection, target/return decisions, state/RNG isolation,
+restart, private projection, hidden-hand/deck substitutions and bounded work.
+The frozen card-scoring validation build passed **33,433 tests / 513 files**,
+TypeScript and four deck-library checks; focused **711 tests / 21 files** passed.
+The isolated recorder-free build excludes unrelated concurrent replay/UI work.
+
+Evidence: `.b5-experiments/remaining-four-2026-11-05/`, including source/test
+proofs, frozen builds/manifests, configurations, CPU profiles, system and process
+memory samples, comparison and helper/window attribution. All hashes and
+complete 10 ms profiles verified. Eight sequential games completed **6,946
+commands / zero rejections / eight complete profiles**, with 1,536 MiB heap,
+2,500-command and 600-second limits. Three paired workloads plus two fresh games
+were run with no overlap with tests or other timing workers.
+
+Saved standard 230501 rotation 0 changed from **16 unmodeled Coordinated Fire
+offers/no plays** to **14 modeled offers/one play**; 1,267 to 1,268 commands,
+same winner. Home 5101 rotation 2 and control 5101 rotation 0 preserve exact
+traces and winners. Paired elapsed **156.884 to 159.312 s (+1.55%)**, CPU
+**177.875 to 180.656 s (+1.56%)**. Fresh standard 230541 rotation 1 and control
+230543 rotation 2 completed, but did not offer these reviewed cards; they do
+not extend card-specific coverage. This is legality/completion/contextual
+coverage evidence, not a strength claim.
+
+Median paired sampled peaks: heap **145.63 to 164.18 MiB**, RSS **329.29 to
+332.16 MiB**. Candidate maximum **172.71 MiB heap / 371.35 MiB RSS**. These
+sparse process peaks do not establish retained growth or leak absence.
+Maximum apply **686.84 to 906.33 ms**, while the saved standard p95 was
+**309.53 to 306.93 ms**. The new maximum is turn 33, ordinal 1165, after an
+opposition command while rebuilding the next menu. Window sampling attributes
+approximately **459 ms** to joint-attack previews, including **320 ms** in
+control measurements; inclusive totals overlap. Joint-attack forecasts total
+approximately **3.24 sampled seconds** in paired candidates. Repeated native
+participation measurements are a clear next optimization target, despite the
+small aggregate timing change.
+
+The separate saved home diagnostic confirms the seven remaining War Footing
+unmodeled offers are the preserved Warriors Council/voting opportunity guard.
+A council-vote comparison is still needed. Saboteurs and Counterintelligence
+partial contexts remain; these runs did not expose new offers of either card.

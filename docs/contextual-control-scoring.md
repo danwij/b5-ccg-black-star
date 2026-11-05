@@ -658,3 +658,135 @@ actual rival victory denial, destroyed own victory eligibility, missing/reversed
 or unrelated reward history, early conservation/immediate finish, snapshot
 isolation and authorized observation boundaries. Native card rules and default
 decks are unchanged.
+
+### Public event-negation continuations (policy 0.55.0)
+
+Conscription, News of Galactic Import and Block Progress now compare bounded
+native public negation response trees before evaluating their effect. The saved
+home-deck seed exposed a concrete missing continuation: a ready public Ja'Doc
+caused the old settlement helper to withhold Conscription and News quotes.
+This was not a failure of their visibility guard or an effect exception.
+
+The new helper resolves the offered native `card-play-negation` select options
+in independent authorized worlds, then reuses the existing event consequence
+query. Each reply retains its own actual influence payment, rating/power change,
+unrest, entry outcome and known opportunities. A negated Conscription gets a
+native no-entry case, rather than a fabricated recruit distribution. Native
+Sharrukin loss/apply alternatives remain distinct. Response decisions precede
+unknown recruit identities; only the later, legitimately revealed placement is
+optimized separately for each identity. The scorer maximizes our choices and
+conservatively minimizes rival choices, without assuming their consent or
+assigning an unsupported response probability.
+
+Enumeration is limited to 64 nodes, depth eight and eight offered replies per
+node. Every reply must be supported, otherwise the whole quote is withheld.
+Negation sources must be current, in play and face up in the reconstructed world;
+private cards and unsupported confirmation/other continuations remain outside
+the estimate. Default live rules, response preferences and native choices are
+unchanged. Quotes remain chooser-only. These estimates still omit arbitrary
+future actions and do not assign a separate fixed bonus to discarding a negator.
+Thirty-one regressions cover full native decline/negate commands, both public
+negators, own versus rival choice, successive responders, response-before-draw
+ordering, native payments, rotated/hidden sources, state/RNG isolation, snapshot
+restart, hidden-hand/order invariance and recipient projection boundaries.
+
+### Negation after ambassador acceptance (policy 0.56.0)
+
+What Do You Want? and Who Are You? now retain public native card-negation replies
+inside each modeled ambassador-acceptance scenario. The acceptance choices are
+made before the native negation window; their effects are applied only if the
+event survives. A negated case therefore grants no marks, increases no elder
+influence and charges no unexecuted ambassador rotation or rotation surcharge.
+Actual native negation payments, lost assets, power/rating and victory eligibility
+remain in the measured outcome.
+
+The shared public-response traversal is generic across event-opportunity and
+mark-offer DTOs. Our later negation choices use max and rivals use conservative
+min, within the existing own-acceptance/rival-acceptance comparison. Native
+settlement remains authoritative; default live choices and rules are unchanged.
+The existing synchronous ambassador context remains shared across event copies;
+response settlements are independent. No cross-command cache was introduced and
+no performance optimization is claimed from code sharing alone.
+
+The whole acceptance/negation forest shares a 64-node budget; depth eight, eight
+replies per native node and at most four remaining eligible ambassadors remain
+bounds. One visible negator with four ready ambassadors has all sixteen
+acceptance combinations represented. If every reply cannot be covered, the
+entire quote is withheld. Private/hidden sources and unsupported confirmation
+flows remain outside the forecast. Old flat quote cases remain accepted. Entire
+nested forecasts are chooser-only, including a foreign event's announced-identity
+response view. Twenty-four additional regressions cover full native allowed and
+negated commands, uncharged canceled rotations, own/rival choices, successive
+responders, foreign announcements, all sixteen combinations, budget withholding,
+snapshot/RNG isolation and hidden-hand/order/projection boundaries.
+
+### Identical canceled-world read reuse (policy 0.56.1)
+
+The mark-offer forest now reuses final native measurements only when canceled
+settlements have exactly the same complete serialized isolated MatchState within
+that one quote. Context (actor, mark, catalog, manifest and baseline) is fixed for
+the quote. Different influence payments, histories, generations, pending work or
+other serialized state changes cannot collide. Successful plays are not cached.
+All native reply execution still occurs, and none of the real choices or adverse
+branches is removed. A cache hit skips only repeated power/rating/loss/victory
+reads on an otherwise disposable identical world.
+
+The local cache holds at most four entries and 524,288 total serialized characters
+(about 1 MiB of UTF-16 key storage), plus the small measured DTOs. Larger keys are
+not retained. It stores no Engine objects, survives no command, and is never
+returned to an observer. Four new regressions prove reuse of a repeated Ja'Doc
+cancellation, freshness on another quote, and distinct Sharrukin loss/apply
+outcomes. The two-player fixture needs five final measurements instead of eight
+for Ja'Doc, and six instead of twelve for rotated Sharrukin. Total new mark tests
+are 28. The earlier unoptimized sources/results are retained separately from
+final-v2; timing/memory improvements remain measurement claims only after reruns.
+
+### Concentrated Effort replies and Total War agenda comparison (policy 0.57.0)
+
+Concentrated Effort now settles native public negation responses before comparing
+conditional held conflict plans. It reuses the bounded public reply tree and
+maximizes our choices/minimizes rival choices. Each leaf measures actual actor
+payment, power/rating changes and own asset losses; canceled events retain their
+native payment and gain no extra slot. Known bans, existing allowances, disjoint
+participants, affordable declaration costs and conservative visible opposition
+still qualify the extra plan. No native Ready, unknown draw or speculative new
+participation is invented. Unsupported after-action choices or private/over-budget
+responses still withhold a safe quote. Legacy flat next-conflict quotes remain
+accepted. Ten new tests include native decline/negate commands, lost own negators,
+Sharrukin payment alternatives, isolation and recipient boundaries.
+
+Total War now uses the native military-agenda consequence query used by War
+Footing. Current supported war rewards, conditional held future wars, sponsorship
+costs/rotations, actual power/rating changes, recruitment changes and current
+control consequences are compared before/after native agenda replacement. Native
+Total War income and target loss require a won contested war; visible legal
+optional opposition is a conditional contested scenario, never certain income
+from automatic opposition. Ambassador Diplomacy reduction, provided Doom and
+lost incumbent benefits are applied by the existing engine, not guessed as stat
+bonuses. Total War does not gain War Footing's additional Limited fleet capacity.
+It receives no generic positive establishment bonus without a demonstrated payoff.
+
+The same whitelist preserves hidden, major and unsupported incumbent mechanisms
+and unmodeled council-vote opportunities. This does not claim complete agenda
+valuation, future sponsorship chains or unknown conflict rewards. Fifteen new
+Total War tests cover real sponsorship/rewards, no-op/uncontested wars, optional
+contests, native loss floors, supported/unsupported incumbents, lost A Rising
+Power, Limited capacity, snapshot/RNG isolation and hidden information. Default
+card rules, decks and live choices remain unchanged.
+
+
+### Coordinated Fire native joint attacks (policy 0.58.0)
+
+Coordinated Fire now forecasts legal two-fleet/target/conflict plans through native event payment, public negation, attack registration and damage settlement. The outcome tree retains the defender's two return-damage choices; the initiating player prices the least favorable supported public reply. First strike, resistance, native damage conversion, neutralization and leader collateral come from the kernel. Scoring includes immediate power/rating changes, each seat's asset losses, paid rotations and native changes to committed conflict margins. This is a contextual action estimate, not a fixed printed-card weight.
+
+Fleet selection chooses an entire ranked legal pair rather than independently choosing two attractive fleet options that might belong to different plans. Target and return-recipient choices refresh their own quotes. The return boundary rebuilds a narrowly checked joint-attack frame from redacted public cards, public attack histories and current commitments. It does not copy opaque continuations or change generic public-state field classifications. Additional context fields, hidden boards, unsupported meaningful responses, and incomplete settlements withhold the forecast. At most 16 joint attack candidates are considered; an excess withholds the quote instead of silently truncating candidate actions. Each candidate's public response traversal has the existing 64-node/depth-eight bounds. No hypothetical engine survives a menu query.
+
+The 18 new fixtures compare forecasts with actual commands across first-strike combinations, resistance, collateral, negation costs, positive and negative contexts, whole-pair selection, target/return choices, restart, state/RNG isolation, hidden-state substitutions, private projection, opaque continuations and candidate bounds. Native card rules and the published card pool are unchanged.
+
+The saved home-deck diagnostic confirms seven remaining War Footing offers were withheld by the council-vote preservation guard while Warriors Council and a known voting card were available. That comparison still needs a forecast of the lost vote; the guard remains. Diagnostic runs retain separate instrumented source manifests and profiles and are excluded from timing comparisons.
+
+Validation and profiling evidence is retained in `.b5-experiments/remaining-four-2026-11-05/`. The frozen scoring build passed TypeScript, all four deck-library checks and **33,433 tests across 513 files**; focused coverage passed **711 tests across 21 files**. This isolated build preserves the earlier recorder-free harness and coherent dependency aliases; it does not claim validation of unrelated concurrent replay/UI edits. Source/test proofs and all frozen-manifest file hashes were verified; only the canonical engine/scorer/API and their physical aliases differ between timed builds.
+
+Eight sequential, fully profiled games completed **6,946 commands with zero rejections** (10 ms CPU sampling, 1,536 MiB heap cap, 2,500-command/600-second game bounds). Paired workloads were standard seed 230501 rotation 0, home seed 5101 rotation 2, and control seed 5101 rotation 0; fresh candidates were standard 230541 rotation 1 and control 230543 rotation 2. Paired elapsed time was **156.884 to 159.312 seconds (+1.55%)**, CPU **177.875 to 180.656 seconds (+1.56%)**. Home and control traces are identical; the standard trace changed from 1,267 to 1,268 commands, with the same winner. All three paired winners match. The saved standard seed's Coordinated Fire source offers changed from **16 unmodeled/no plays** to **14 modeled/one play**. This demonstrates supported use and completion, not increased playing strength. Fresh candidates did not offer these four reviewed cards; this batch supplies no additional Saboteurs or Counterintelligence coverage.
+
+Paired median sampled peaks were **145.63 to 164.18 MiB heap**, **329.29 to 332.16 MiB RSS**. The five candidate games peaked at **172.71 MiB heap / 371.35 MiB RSS**. Sparse process peaks depend on GC timing; these are not retained-memory or leak measurements. Command apply maxima were **686.84 to 906.33 ms**; the saved standard game's apply p95 was **309.53 to 306.93 ms**. The candidate maximum is seed 230501, turn 33, command ordinal 1165 (`oppose:inst-155:conflict-8468`), followed by menu construction. Approximate 10 ms CPU sampling attributes **459 ms** of that window to Coordinated Fire forecasts, including **320 ms** in control measurements (inclusive categories overlap). Across paired candidate games, Coordinated Fire forecasts account for approximately **3.24 sampled seconds**. Repeated participation measurements inside joint-attack forecasts are a measured optimization target; the low overall runtime change must not hide this tail. The exact window analysis is retained as `largest-command-samples.json`.
