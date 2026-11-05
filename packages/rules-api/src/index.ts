@@ -393,7 +393,13 @@ export interface AbilityAftermathPreview {
   future?:{knowledge:DeckKnowledge;before:AbilityAftermathPlan[];after:AbilityAftermathPlan[];draws:Array<{definitionId:string;before:AbilityAftermathPlan[];after:AbilityAftermathPlan[]}>};
 }
 export type CurrencyAftermathPreview = Pick<AbilityAftermathPreview,"influenceCost"|"power"|"rating"|"beforeWinners"|"winners"|"losses">;
+/** Bounded native current-action plans; chooser-only metadata, never a future hidden-state policy. */
+export interface ActionOpportunityPreview {
+  kind:"lead"|"rotate-character"|"tension";sourceRef:string;before:PublicOpportunityPlan[];
+  plans:Array<{targetRef?:string;signedAmount?:number;outcome:CharacterOpportunityOutcome;fleet?:{before:PublicCard;after?:PublicCard};recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number}>}>;
+}
 export interface ChoiceOption {
+  actionOpportunity?:ActionOpportunityPreview;
   currencyAftermath?:CurrencyAftermathPreview;
   ambassadorOffer?:AmbassadorOfferPreview;
   characterOpportunity?:{kind:"no-war-tension";sourceRef:string}|{kind:"agitator"|"recruit-discount"|"tension-protection";tensionProtection?:{conditional:true;conflictRefs:string[];before:CharacterOpportunityOutcome;after:CharacterOpportunityOutcome};sourceRef:string;before:PublicOpportunityPlan[];activation:CharacterOpportunityOutcome;recruits:Array<{cardRef:string;before:CharacterOpportunityOutcome[];after:CharacterOpportunityOutcome[]}>};

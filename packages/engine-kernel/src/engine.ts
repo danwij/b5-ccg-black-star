@@ -3340,7 +3340,7 @@ export class Engine {
   }
 
   private actionOptions(seatId: string, mercenary = false): ChoiceOption[] {
-    return this.withAmbassadorOfferPreviewScope(seatId,()=>this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary))));
+    return this.withAmbassadorOfferPreviewScope(seatId,()=>this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOpportunityOptions(seatId,this.actionOptionsUncached(seatId, mercenary)))));
   }
 
   private actionOptionsUncached(seatId: string, mercenary = false): ChoiceOption[] {
@@ -3527,7 +3527,7 @@ export class Engine {
         if (this.activeTurnRules("no-conflicts").length && characterActivatedChoices(behavior).length && characterActivatedChoices(behavior).every(choice => choice.ops.some(op => op.op === "generateConflict"))) continue;
         if (this.activeTurnRules("no-conflicts").length && check?.ops.some(op => op.op === "generateConflict")) continue;
         if (check?.requireRecentUnrestIncrease && (this.hostTextBlanked(card) || card.neutralizedAtTurn === this.state.turn || spendable(seat) < (check.influenceCost ?? 0) || !activeFactions(this.state).some((entry) => this.unrestIncreasedSinceAction(seatId, entry.seatId)))) continue;
-        if (behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets) {
+        if (behavior?.fleet?.activated || activatedOf(behavior)?.validateTargets || activatedOf(behavior)?.ops.some(op=>op.op==="rotateTarget")) {
           const activated = activatedOf(behavior)!;
           if ((card.neutralizedAtTurn === this.state.turn && !activated.allowNeutralized) || this.hostTextBlanked(card)) continue;
           if (spendable(seat) < this.activatedInfluenceCost(seatId,card,activated)) continue;
@@ -9617,6 +9617,45 @@ export class Engine {
   private characterOpportunityContext(actor:string){
     const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
     return {initial,control:initial.controlMeasure(actor,true,false,false),power:initial.opportunityPower(),before:initial.knownTransferOpportunities(actor,false,false,true),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence};
+  }
+  private actionOpportunityKind(source:CardInstance){const id=this.behavior(source)?.id;return id==="character.rotate-minbari-target"?"rotate-character":id==="character.tension-signed-1"?"tension":undefined;}
+  /** One authorized immutable baseline per menu; each native action owns its clone. */
+  private actionOpportunityOptions(actor:string,options:ChoiceOption[]){
+    if(this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return options;
+    const leads=options.filter(o=>o.id.startsWith("lead:")),allowed=new Set(leads.length<=16?leads.map(o=>o.id):[]);
+    const candidates=options.filter(o=>allowed.has(o.id)||o.id.startsWith("activate:")&&!!this.state.instances[o.id.split(":")[1]]&&!!this.actionOpportunityKind(this.state.instances[o.id.split(":")[1]]));
+    if(!candidates.length)return options;
+    try{const context=this.characterOpportunityContext(actor),quotes=new Map(candidates.map(o=>{const [action,ref,target]=o.id.split(":");return [o.id,this.actionOpportunityPreview(actor,this.state.instances[ref],action==="lead"?{leadRef:target}:{},context)] as const;}));return options.map(o=>quotes.has(o.id)?{...o,actionOpportunity:quotes.get(o.id)}:o);}catch{return options;}
+  }
+  private actionOpportunityChoices(actor:string,source:CardInstance,options:ChoiceOption[],selection?:{targetRef?:string}){
+    if(!this.actionOpportunityKind(source)||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return options;
+    try{const context=this.characterOpportunityContext(actor);return options.map(o=>({...o,actionOpportunity:this.actionOpportunityPreview(actor,source,selection?{...selection,signedAmount:Number(o.id.slice(6))}:{targetRef:o.id},context)}));}catch{return options;}
+  }
+  private actionOpportunityPreview(actor:string,source:CardInstance,selection:{leadRef?:string;targetRef?:string;signedAmount?:number}={},context?:ReturnType<Engine["characterOpportunityContext"]>):ChoiceOption["actionOpportunity"]{
+    const kind=selection.leadRef?"lead":this.actionOpportunityKind(source);if(!kind||this.replacementPlanningActor||!this.publicDevelopmentQuoteSafe())return;
+    try{
+      const {initial,control,power,before,paid}=context??this.characterOpportunityContext(actor),base=initial.state,covered=new Set(before.map(p=>p.id));
+      const fork=(state:MatchState)=>{const q=new Engine(state.matchId,state.manifest,[],1,this.deps,cloneMatchData(state));q.replacementPlanningActor=actor;q.state.pending=null;return q;};
+      const discounted=kind==="lead"&&!!this.behavior(source)?.character?.sponsorDiscountWhileLeading,recruits=discounted?initial.planningRecruitments(actor):[],fleet=selection.leadRef?initial.planningCardView(base.instances[selection.leadRef]):undefined;
+      const out:NonNullable<ChoiceOption["actionOpportunity"]>={kind,sourceRef:source.id,before,plans:[]};let nodes=0;
+      const walk=(world:Engine,targetRef=selection.targetRef,signedAmount=selection.signedAmount,depth=0):boolean=>{
+        if(++nodes>48||depth>4)return false;
+        const pending=world.state.pending;
+        if(pending){
+          if(pending.chooserSeat!==actor||pending.visibility!=="public"||String(pending.resume.instanceId)!==source.id||!["activate-target","signed-delta"].includes(String(pending.resume.flow))||pending.resume.flow==="signed-delta"&&pending.resume.mode!=="activate")return false;
+          for(const option of pending.options){const q=fork(world.state),choice=cloneMatchData(pending);q.resolveOption(actor,choice,[option.id]);if(!walk(q,pending.resume.flow==="activate-target"?option.id:String(pending.resume.targetId??targetRef??""),pending.resume.flow==="signed-delta"?Number(option.id.slice(6)):signedAmount,depth+1))return false;}
+          return pending.options.length>0;
+        }
+        if(world.state.resumeStack.length||out.plans.length>=16||world.state.randomState!==base.randomState||world.state.randomLog.length!==base.randomLog.length)return false;
+        const after=world.controlMeasure(actor,true,false,false,covered),impact=world.planningControlDelta(control,after,targetRef??selection.leadRef??source.id),keys=new Set(control.threats.map(t=>t.key));
+        impact.threats.push(...after.threats.filter(t=>!keys.has(t.key)).map(t=>({attackerRef:t.attackerRef,targetRef:t.targetRef,seatId:t.seatId,damageBefore:0,damageAfter:t.damage,neutralizationBefore:false,neutralizationAfter:t.neutralized})));
+        const seat=faction(world.state,actor),next=discounted?world.planningRecruitments(actor):[];
+        out.plans.push({targetRef:targetRef??selection.leadRef,signedAmount,outcome:{influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),power:world.opportunityPowerDelta(power),rating:world.opportunityRatingDelta(power),after:world.knownTransferOpportunities(actor,false,false,true),impact},...(fleet?{fleet:{before:fleet,after:world.state.instances[fleet.viewRef]&&world.inPlay(world.state.instances[fleet.viewRef])?world.planningCardView(world.state.instances[fleet.viewRef]):undefined}}:{}),recruits:recruits.map(r=>({card:r.card,beforeCost:r.cost,afterCost:next.find(v=>v.card.viewRef===r.card.viewRef)?.cost}))});return true;
+      };
+      const q=fork(base);if(!selection.leadRef){const card=q.state.instances[source.id],ability=card&&activatedOf(q.behavior(card));if(!ability||!q.sharedActivationAvailable(actor,card,ability)||selection.targetRef!==undefined&&!q.activatedTargetLegal(actor,card,ability,q.state.instances[selection.targetRef],selection.targetRef))return;}
+      if(selection.leadRef)q.resolveAction(actor,`lead:${source.id}:${selection.leadRef}`,false);else if(selection.targetRef!==undefined)q.finishActivate(actor,source.id,selection.targetRef,selection.signedAmount);else q.resolveAction(actor,`activate:${source.id}`,false);
+      return walk(q)&&out.plans.length?out:undefined;
+    }catch{return;}
   }
   private knownJeffreyWarTensions(){return this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&c.war&&c.targetFactionSeat&&faction(this.state,c.targetFactionSeat).race==="Minbari"&&faction(this.state,c.initiatorSeat).race==="Human");}
   /** One immutable authorized baseline for this action menu; private branches clone it. */
@@ -20382,6 +20421,7 @@ export class Engine {
     if (activated.variableInfluence && !this.variableTargetLegal(actor, activated.variableInfluence, target)) return false;
     if(activated.requireOpposingOwnConflict && !this.state.conflicts.some(conflict=>conflict.status==="initiated" && conflict.initiatorSeat===actor && conflict.type===activated.requireOpposingOwnConflict && conflict.commitments.some(entry=>entry.instanceId===target.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===target.entryGeneration) && actionActive(this.state,entry.cardActionId))))return false;
     if (activated.excludeSelf && target.id === source.id) return false;
+    if(activated.ops.some(op=>op.op==="rotateTarget")&&(target.rotated||target.neutralized||activated.rotate&&target.id===source.id))return false;
     if (activated.requireTargetControlled && target.controllerSeat !== actor) return false;
     if (activated.requireTargetMultiple && this.def(target).identityClass !== "multiple") return false;
     if(activated.targetLoyalToActor && this.race(target)!==faction(this.state,actor).race)return false;
@@ -21112,7 +21152,7 @@ export class Engine {
             const highest = greatestPreDamage(this.state, target, this.def(target), this.deps.catalog);
             if (highest > activated.maxTargetHighestAbility) return false;
           }
-          if (activated.ops.some((op) => op.op === "rotateTarget") && (target.rotated || target.neutralized)) {
+          if (activated.ops.some((op) => op.op === "rotateTarget") && (target.rotated || target.neutralized || activated.rotate && target.id===card.id)) {
             return false;
           }
           return true;
@@ -21188,9 +21228,10 @@ export class Engine {
         .map((entry) => ({ id: entry.id, label: this.def(entry).name }));
     }
     options = this.withReadyActionPreviewScope(actor,()=>options.map(option => ({ ...option, economyProtection:this.economyProtectionPreviews(actor,card,option.id), assetOpportunity:this.assetOpportunityPreviews(actor,card,option.id), contextualControl:this.contextualControlPreviews(actor,card,{targetId:option.id}), fixedSupport:this.fixedSupportPreviews(actor,card,activated.choiceId,option.id), recoveryChoices: this.doctorRecoveryChoices(actor, card, activated, option.id), weaponSuppression:this.weaponSuppressionPreviews(actor,card,0,option.id), development: this.abilityDevelopmentPreview(actor, card, undefined, option.id) })));
+    options=this.actionOpportunityChoices(actor,card,options);
     const choiceId = activated.choiceId ?? choiceKey;
     if (activated.requireRecentUnrestIncrease) options = options.filter((option) => this.unrestIncreasedSinceAction(actor, this.targetSeat([option.id], actor)));
-    if (activated.validateTargets || behavior?.fleet?.activated) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id], option.id));
+    if (activated.validateTargets || behavior?.fleet?.activated || activated.ops.some(op=>op.op==="rotateTarget")) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id], option.id));
     if(activated.targetRaceDiscount)options=options.map(option=>({...option,label:`${option.label} (${this.activatedInfluenceCost(actor,card,activated,this.state.instances[option.id])} influence)`}));
     if (options.length === 0) throw new Error("There is no legal target for that ability.");
     if (options.length === 1) {
@@ -21259,6 +21300,7 @@ export class Engine {
     const behavior = this.behavior(card);
     const activated = activatedOverride ?? activatedOf(behavior);
     if (!card || !activated) throw new Error("That ability is not available.");
+    if(activated.rotate&&targetId===instanceId&&activated.ops.some(op=>op.op==="rotateTarget"))throw new Error("A character cannot pay its rotation and then rotate itself.");
     if (activated.rotate && !this.canRotateCard(card, actor)) throw new Error("Unrest prevents rotating that location.");
     if (behavior?.fleet?.activated || activated.validateTargets) {
       if (!this.activationActorAllowed(actor,card,activated) || (card.rotated && !activated.allowRotated) || card.neutralized || card.neutralizedAtTurn === this.state.turn || this.hostTextBlanked(card) ||
@@ -21386,10 +21428,10 @@ export class Engine {
         visibility: "public",
         prompt: `Choose +${magnitude} or −${magnitude}.`,
         publicPrompt: `${this.name(actor)} is choosing a signed amount.`,
-        options: [
+        options: this.actionOpportunityChoices(actor,card,[
           { id: `delta:+${magnitude}`, label: `+${magnitude}` },
           { id: `delta:-${magnitude}`, label: `−${magnitude}` },
-        ],
+        ],{targetRef:targetId??undefined}),
         min: 1,
         max: 1,
         resume: {
@@ -23160,7 +23202,7 @@ export class Engine {
           prompt: chooser ? pending.prompt : pending.publicPrompt,
           min: pending.min,
           max: pending.max,
-          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {coordinatedFire,contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,ambassadorOffer,elderDevelopment,abilityAftermath,currencyAftermath,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
+          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;return pending.options.map(o=>{const {actionOpportunity,coordinatedFire,contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,ambassadorOffer,elderDevelopment,abilityAftermath,currencyAftermath,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || ["activate-choice", "activate-target", "aftermath-target", "participation-ability", "event-target-conflict", "sponsor-enhancement-host", "attach-enhancement", "sponsor-pick", "personal-protection"].includes(String(pending.resume.flow))) && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId
