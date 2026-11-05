@@ -184,7 +184,7 @@ class SpatialPreviewTarget { constructor(readonly targetId: string | null) {} }
 type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSeat:string;source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean};
 
 export class Engine {
-  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>};
+  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>;abilities?:Map<CardInstance,Map<ConflictState,number[]>>;attackBases?:Map<CardInstance,Map<AbilityName,{outgoing:number;bonus:number}>>;opposedElderSupport?:boolean};
 
   /** A synchronous forecast read only; never retained across native actions. */
   private withParticipationReadScope<T>(read:()=>T):T{
@@ -9332,6 +9332,13 @@ export class Engine {
     return withProjectionStatCache(this.state,this.deps.catalog,()=>activeFactions(this.state).map(f=>({seatId:f.seatId,power:powerOf(f,this.state,this.deps.catalog),blocked:this.standardVictoryBlocked(f),abilities:controlled(this.state,f.seatId).filter(c=>this.inPlay(c)).reduce((n,c)=>n+ABILITIES.reduce((v,a)=>v+currentAbility(this.state,c,this.def(c),a,this.deps.catalog),0),0),marks:Object.fromEntries((["destiny","doom","strife","conspiracy","shadow","vorlon"] as MarkName[]).map(mark=>[mark,this.factionMarkTotal(f,mark)]))})));
   }
 
+  /** Opponent-independent damage components; never shared across native effects. */
+  private controlAttackBase(attacker:CardInstance,ability:AbilityName){
+    const scope=this.participationReadScope?.state===this.state?this.participationReadScope:undefined;
+    if(!scope)return {outgoing:this.outgoingDamage(attacker,ability),bonus:this.attackOutgoingBonus(attacker)};
+    const cards=scope.attackBases??=new Map();let abilities=cards.get(attacker);if(!abilities)cards.set(attacker,abilities=new Map());
+    let value=abilities.get(ability);if(!value){value={outgoing:this.outgoingDamage(attacker,ability),bonus:this.attackOutgoingBonus(attacker)};abilities.set(ability,value);}return value;
+  }
   /** Bounded public consequences, recomputed at every payment/target boundary. */
   private controlMeasure(actor:string,attacks:boolean,fleets=false,recruitments=true,excludedMargins?:ReadonlySet<string>){
     // Reserve packet identities locally so legality, power and resistance can
@@ -9346,7 +9353,7 @@ export class Engine {
         if(pairs.length>=32)break;if(!this.inPlay(attacker)||attacker.rotated||attacker.neutralized||!(fleets?["character","fleet"].includes(this.def(attacker).primaryType):this.def(attacker).primaryType==="character"))continue;
         for(const target of this.attackTargets(attacker,c).filter(t=>t.controllerSeat!==attacker.controllerSeat)){
           if(pairs.length>=32)break;const ability=c.type as AbilityName;
-          const amount=this.outgoingDamage(attacker,ability)+this.strifeAttackDamage(attacker,target)+this.attackOutgoingBonus(attacker)+this.characterAttackModifier(attacker,target,ability,true,"outgoing");
+          const base=this.controlAttackBase(attacker,ability),amount=base.outgoing+this.strifeAttackDamage(attacker,target)+base.bonus+this.characterAttackModifier(attacker,target,ability,true,"outgoing");
           pairs.push({key:`${c.id}|${attacker.id}|${target.id}`,attacker,target,amount,ability});
         }
       }
@@ -9614,9 +9621,13 @@ export class Engine {
     const losses=before.assets.flatMap(b=>{const a=after.assets.find(a=>a.ref===b.ref),damage=Math.max(0,(a?.damage??b.damage)-b.damage),neutralized=!b.neutralized&&!!a?.neutralized,removed=!a;return damage||neutralized||removed?[{ref:b.ref,damage,neutralized,removed}]:[];});
     return {conflicts,threats,losses};
   }
+  /** Native capacities/threats share reads only inside one immutable world. */
+  private actionOpportunityControlMeasure(actor:string,excludedMargins?:ReadonlySet<string>){
+    return this.withParticipationReadScope(()=>this.controlMeasure(actor,true,false,false,excludedMargins));
+  }
   private characterOpportunityContext(actor:string){
     const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
-    return {initial,control:initial.controlMeasure(actor,true,false,false),power:initial.opportunityPower(),before:initial.knownTransferOpportunities(actor,false,false,true),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence};
+    return {initial,control:initial.actionOpportunityControlMeasure(actor),power:initial.opportunityPower(),before:initial.knownTransferOpportunities(actor,false,false,true),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence};
   }
   private actionOpportunityKind(source:CardInstance){const id=this.behavior(source)?.id;return id==="character.rotate-minbari-target"?"rotate-character":id==="character.tension-signed-1"?"tension":undefined;}
   /** One authorized immutable baseline per menu; each native action owns its clone. */
@@ -9647,7 +9658,7 @@ export class Engine {
           return pending.options.length>0;
         }
         if(world.state.resumeStack.length||out.plans.length>=16||world.state.randomState!==base.randomState||world.state.randomLog.length!==base.randomLog.length)return false;
-        const after=world.controlMeasure(actor,true,false,false,covered),impact=world.planningControlDelta(control,after,targetRef??selection.leadRef??source.id),keys=new Set(control.threats.map(t=>t.key));
+        const after=world.actionOpportunityControlMeasure(actor,covered),impact=world.planningControlDelta(control,after,targetRef??selection.leadRef??source.id),keys=new Set(control.threats.map(t=>t.key));
         impact.threats.push(...after.threats.filter(t=>!keys.has(t.key)).map(t=>({attackerRef:t.attackerRef,targetRef:t.targetRef,seatId:t.seatId,damageBefore:0,damageAfter:t.damage,neutralizationBefore:false,neutralizationAfter:t.neutralized})));
         const seat=faction(world.state,actor),next=discounted?world.planningRecruitments(actor):[];
         out.plans.push({targetRef:targetRef??selection.leadRef,signedAmount,outcome:{influenceCost:Math.max(0,seat.appliedInfluence-seat.temporaryInfluence-paid),power:world.opportunityPowerDelta(power),rating:world.opportunityRatingDelta(power),after:world.knownTransferOpportunities(actor,false,false,true),impact},...(fleet?{fleet:{before:fleet,after:world.state.instances[fleet.viewRef]&&world.inPlay(world.state.instances[fleet.viewRef])?world.planningCardView(world.state.instances[fleet.viewRef]):undefined}}:{}),recruits:recruits.map(r=>({card:r.card,beforeCost:r.cost,afterCost:next.find(v=>v.card.viewRef===r.card.viewRef)?.cost}))});return true;
@@ -18413,6 +18424,13 @@ export class Engine {
   }
 
   private participationAbilityValue(card:CardInstance,conflict:ConflictState,role:"support"|"oppose",ability:AbilityName):number {
+    const scope=this.participationReadScope;if(!scope||scope.state!==this.state)return this.participationAbilityValueUncached(card,conflict,role,ability);
+    const cards=scope.abilities??=new Map();let conflicts=cards.get(card);if(!conflicts)cards.set(card,conflicts=new Map());
+    let values=conflicts.get(conflict);if(!values)conflicts.set(conflict,values=[]);
+    const index=ABILITIES.indexOf(ability)+(role==="oppose"?ABILITIES.length:0);
+    return values[index]??(values[index]=this.participationAbilityValueUncached(card,conflict,role,ability));
+  }
+  private participationAbilityValueUncached(card:CardInstance,conflict:ConflictState,role:"support"|"oppose",ability:AbilityName):number {
     if(role!=="oppose" || !this.conflictTargetsController(conflict,card.controllerSeat) || faction(this.state,card.controllerSeat).ambassadorInstanceId!==card.id || conflict.commitments.some(c=>c.instanceId===card.id && c.role==="oppose"))return currentAbility(this.state,card,this.def(card),ability,this.deps.catalog);
     const preview={...this.state,conflicts:this.state.conflicts.map(c=>c.id===conflict.id?{...c,commitments:[...c.commitments,{instanceId:card.id,entryGeneration:card.entryGeneration,role:"oppose" as const,sideSeat:card.controllerSeat,seatId:card.controllerSeat,sourceAbility:ability,asAbility:ability}]}:c)};
     return currentAbility(preview,card,this.def(card),ability,this.deps.catalog);
@@ -18542,7 +18560,10 @@ export class Engine {
 
   /** R2 p62:e6: permission to use another ability does not lift a source-ability prohibition. */
   private opposedElderSupportBlocked(card:CardInstance,conflict:ConflictState):boolean {
-    if(!Object.values(this.state.instances).some(c=>getBehavior(this.deps.catalog.get(c.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.forbidOpposedElderSupport && this.inPlay(c) && this.behavior(c)?.enhancement?.forbidOpposedElderSupport && !c.neutralized && !this.hostTextBlanked(c)))return false;
+    const scope=this.participationReadScope?.state===this.state?this.participationReadScope:undefined;
+    let active=scope?.opposedElderSupport;
+    if(active===undefined){active=Object.values(this.state.instances).some(c=>getBehavior(this.deps.catalog.get(c.definitionId)?.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.enhancement?.forbidOpposedElderSupport && this.inPlay(c) && this.behavior(c)?.enhancement?.forbidOpposedElderSupport && !c.neutralized && !this.hostTextBlanked(c));if(scope)scope.opposedElderSupport=active;}
+    if(!active)return false;
     const type=this.def(card).primaryType,seat=faction(this.state,conflict.initiatorSeat);
     return (type==="fleet" && this.race(card)==="Vorlon" || type==="character" && this.markTotal(card,"vorlon")>0) && this.factionMarkTotal(seat,"shadow")>0 || (type==="fleet" && this.race(card)==="Shadow" || type==="character" && this.markTotal(card,"shadow")>0) && this.factionMarkTotal(seat,"vorlon")>0;
   }
