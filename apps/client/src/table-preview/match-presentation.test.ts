@@ -147,6 +147,14 @@ describe("live match presentation", () => {
     expect(view.state.cards.find(card => card.instanceId === "support")?.placementArea).toBe("support");
     expect(view.state.babylon5Influence).toBe(7);
   });
+  it("puts an initiated conflict card in the center instead of the supporting row", () => {
+    const input = observation();
+    input.cards.push(card("war", "you", "support", { name: "Diplomacy", primaryType: "conflict" }));
+    input.conflicts = [{ id: "c1", initiatorSeat: "you", type: "diplomacy", faceDown: false, name: "Diplomacy", status: "initiated", cardViewRef: "war" }] as SeatObservation["conflicts"];
+    const view = matchPresentation(input, []);
+    expect(view.state.cards.find(entry => entry.instanceId === "war")?.placementArea).toBe("conflict");
+    expect(view.state.cards.find(entry => entry.instanceId === "support")?.placementArea).toBe("support");
+  });
   it("switches opponent focus and reflects departed cards without retaining hidden faces", () => {
     const input = observation();
     const view = matchPresentation(input, [], "third");

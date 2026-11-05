@@ -158,15 +158,31 @@ export class TableScreen {
       }
     }
 
+    for (const conflict of layout.conflicts) {
+      const panel = new Graphics();
+      panel.roundRect(conflict.x, conflict.y, conflict.w, conflict.h, 8)
+        .fill({ color: conflict.highlighted ? 0x3d3420 : 0x1a2420, alpha: 0.94 })
+        .stroke({ width: conflict.highlighted ? 3 : 1, color: conflict.highlighted ? 0xf5cf72 : 0x8aa0b4 });
+      this.chrome.addChild(panel);
+      const body = new Text({
+        text: conflict.text,
+        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 13, wordWrap: true, wordWrapWidth: Math.max(40, conflict.w - 16) },
+      });
+      body.x = conflict.x + 8;
+      body.y = conflict.y + 6;
+      this.chrome.addChild(body);
+    }
+
     const prompt = new Graphics();
     prompt.roundRect(layout.prompt.x, layout.prompt.y, layout.prompt.w, layout.prompt.h, 8).fill({ color: 0x1a2420, alpha: 0.92 });
     this.chrome.addChild(prompt);
     const finished = observation.status === "finished";
+    const sideQuestion = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.conflictId);
     const promptBody = finished
       ? status || `Victory: ${observation.winners.map((winner) => winner.seatId).join(", ") || "match over"}`
-      : observation.pending?.youAreChooser && (["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ||
-          observation.pending.decision?.min !== 1 || observation.pending.decision?.max !== 1) ? layout.prompt.text
-      : layout.arrangement === "multi-pending"
+      : sideQuestion || layout.arrangement === "multi-pending" ||
+          (observation.pending?.youAreChooser && (["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ||
+            observation.pending.decision?.min !== 1 || observation.pending.decision?.max !== 1))
         ? layout.prompt.text
         : status || layout.prompt.text;
     const promptText = new Text({
@@ -325,6 +341,10 @@ export class TableScreen {
     }
     if (hit.kind === "action") {
       this.handlers.onAction(hit.id.slice("action:".length));
+      return;
+    }
+    if (hit.kind === "conflict" && hit.viewRef) {
+      this.handlers.onInspect(hit.viewRef);
       return;
     }
     if (hit.kind === "card" && hit.viewRef) {

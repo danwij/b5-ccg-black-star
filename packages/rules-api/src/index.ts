@@ -463,6 +463,8 @@ export interface ChoiceOption {
   targetRefs?: string[];
   id: string;
   label: string;
+  /** Public conflict this option applies to. Internal ids stay here, not in the label. */
+  conflictId?: string;
 }
 
 /** Spatial guidance for the isolated visual table, without turn timing or payment. */
@@ -499,6 +501,8 @@ export interface LegalDecisionDescription {
   abilityPayment?: AbilityPaymentPreview;
   /** Own event being targeted or participant choosing an ability; only its chooser. */
   sourceRef?: string;
+  /** Conflict whose side this decision is choosing, when the whole decision is about one conflict. */
+  conflictId?: string;
   decisionId: string;
   kind: string;
   optional: boolean;
@@ -507,6 +511,29 @@ export interface LegalDecisionDescription {
   max: number;
   options: ChoiceOption[];
   chooserSeat: string;
+}
+
+export interface ConflictBriefingParticipant {
+  viewRef: string;
+  name?: string;
+  role: "support" | "oppose" | "attack" | "leader";
+  sideSeat: string | null;
+  /** Present only while the live strength estimate is public. */
+  amount?: number;
+  kind: "commitment" | "supplied" | "applied";
+}
+
+export interface ConflictBriefing {
+  targetLabel?: string;
+  /** Omitted once the conflict is no longer being fought. `concealed` withholds every number. */
+  standing?: { concealed: true } | {
+    concealed: false;
+    support?: number;
+    opposition?: number;
+    sides?: Record<string, number>;
+    requiredMargin?: number;
+  };
+  participants: ConflictBriefingParticipant[];
 }
 
 export interface PublicCard {
@@ -599,8 +626,13 @@ export interface SeatObservation {
     targetCharacterRef?:string;
     /** Committed strength now; excludes future decisions and resolution-only modifiers.
      * Absent for concealed sources, hidden/multiside or non-initiated conflicts.
-     * Stored support/opposition below remain resolved totals. */
+     * Stored support/opposition below remain resolved totals.
+     * Multi-side totals and participant roles live on `briefing`. */
     currentStrength?: { basis: "current-phase"; support: number; opposition: number; oppositionBySeat?: Record<string, number>; oppositionPowerSeats?: string[]; requiredMargin: number; bonusMargin?: number };
+    /** Public target, live sides, and visible participants. Numbers follow the same concealment gate as current strength. */
+    briefing?: ConflictBriefing;
+    /** Conflict card, when this seat may see it. Wars and other cardless conflicts omit it. */
+    cardViewRef?: string;
     pairTargets?:[string,string];
     elderTarget?: "shadow"|"vorlon";
     appliedStrength?: Array<{ role: "support" | "oppose"; amount: number; sideSeat: string | null; sourceViewRef: string }>;

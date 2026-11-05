@@ -3709,7 +3709,7 @@ export class Engine {
     if(option.startsWith("tension-support:")){
       const source=this.state.instances[option.slice(16)],options=source&&this.lowerTensionSupportOptions(actor,source);
       if(!source || !options?.length)throw new Error("That fleet cannot support a tension-lowering conflict.");
-      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose a conflict and supported side.",publicPrompt:`${this.name(actor)} is choosing fleet support.`,options:options.map(entry=>({id:entry.id,label:`${entry.conflict.type} conflict ${entry.conflict.id}: support ${this.name(entry.sideSeat)}`})),min:1,max:1,resume:{flow:"tension-fleet-support",sourceId:source.id,generation:source.entryGeneration}}));return;
+      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose which conflict and side ${this.def(source).name} supports.`,publicPrompt:`${this.name(actor)} is choosing which conflict and side ${this.def(source).name} supports.`,options:options.map(entry=>({id:entry.id,conflictId:entry.conflict.id,label:this.supportSideLabel(entry.conflict,actor,entry.sideSeat)})),min:1,max:1,resume:{flow:"tension-fleet-support",sourceId:source.id,generation:source.entryGeneration}}));return;
     }
     if(option.startsWith("isa-repair:")){
       const source=this.state.instances[option.slice(11)];if(!source || !this.canIsaAmbassadorRepair(actor,source))throw new Error("That ISA repair is not legal.");
@@ -4077,12 +4077,7 @@ export class Engine {
     conflict.resolvedSupportBySeat=this.supportProviders(conflict);
     conflict.markedParticipantsAtResolution=this.resolutionParticipantEntries(conflict).filter(e=>["support","oppose"].includes(e.role) && this.def(this.state.instances[e.instanceId]).primaryType==="character").map(e=>({seatId:e.seatId,role:e.role as "support"|"oppose",destiny:this.markTotal(this.state.instances[e.instanceId],"destiny"),doom:this.markTotal(this.state.instances[e.instanceId],"doom")}));
     if (conflict.multiSide) {
-      const sides: Record<string, number> = {};
-      for (const effect of this.activeStrengthAdjustments(conflict)) if (effect.role === "support" && effect.sideSeat) sides[effect.sideSeat] = (sides[effect.sideSeat] ?? 0) + effect.amount;
-      if (conflict.initiationAutomaticSupport) sides[conflict.initiatorSeat] = (sides[conflict.initiatorSeat] ?? 0) + conflict.initiationAutomaticSupport;
-      for (const commitment of [...conflict.commitments,...(conflict.suppliedStrength??[])]) {
-        sides[commitment.sideSeat] = (sides[commitment.sideSeat] ?? 0) + this.contribution(commitment, conflict);
-      }
+      const sides = this.liveMultiSideTotals(conflict);
       const extremes=!conflict.declarationBlankedAtReveal?getBehavior(conflict.behaviorId)?.conflict?.rewardSupportExtremes:undefined;
       if(extremes)for(const seat of activeFactions(this.state))sides[seat.seatId]??=0;
       conflict.sides = sides;
@@ -9176,11 +9171,11 @@ export class Engine {
     if (behavior.event.conflictStrength) {
       const conflict = this.state.conflicts.find(entry => entry.id === targetId);
       if (!conflict || !this.eventStrengthConflictLegal(behavior.event, conflict)) throw new Error("Choose a legal conflict for the applied strength.");
-      const options = behavior.event.conflictControl==="targeted-warning" ? this.warningRoles(actor,conflict).map(role=>({id:role==="oppose"?"oppose":"support:"+conflict.initiatorSeat,label:role==="oppose"?"Apply opposition":"Apply support"})) : behavior.event.conflictStrength.mode === "oppose" ? [{ id: "oppose", label: "Apply opposition" }] :
-        [...(conflict.multiSide ? activeFactions(this.state).map(entry => ({ id: "support:" + entry.seatId, label: "Support " + this.name(entry.seatId) })) : [{ id: "support:" + conflict.initiatorSeat, label: "Support the conflict" }, { id: "oppose", label: "Oppose the conflict" }])];
+      const options = behavior.event.conflictControl==="targeted-warning" ? this.warningRoles(actor,conflict).map(role=>({id:role==="oppose"?"oppose":"support:"+conflict.initiatorSeat,conflictId:conflict.id,label:role==="oppose"?this.opposeSideLabel(conflict,actor):this.supportSideLabel(conflict,actor,conflict.initiatorSeat)})) : behavior.event.conflictStrength.mode === "oppose" ? [{ id: "oppose", conflictId: conflict.id, label: this.opposeSideLabel(conflict, actor) }] :
+        [...(conflict.multiSide ? activeFactions(this.state).map(entry => ({ id: "support:" + entry.seatId, conflictId: conflict.id, label: this.supportSideLabel(conflict, actor, entry.seatId) })) : [{ id: "support:" + conflict.initiatorSeat, conflictId: conflict.id, label: this.supportSideLabel(conflict, actor, conflict.initiatorSeat) }, { id: "oppose", conflictId: conflict.id, label: this.opposeSideLabel(conflict, actor) }])];
       if (!strengthChoice && options.length === 1) strengthChoice = options[0].id === "oppose" ? { role: "oppose" } : { role: "support", sideSeat: options[0].id.slice(8) };
       if (!strengthChoice) {
-        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: "Choose how to apply the conflict strength.", publicPrompt: `${this.name(actor)} is choosing a side.`, options, min: 1, max: 1,
+        this.prompt(this.choice({ chooserSeat: actor, kind: "list", optional: false, visibility: "public", prompt: `Choose how ${this.def(card).name} applies strength in ${this.conflictTitle(conflict, actor)}.`, publicPrompt: `${this.name(actor)} is choosing a side of ${this.conflictShortName(conflict, actor)}.`, options, min: 1, max: 1,
           resume: { flow: "event-strength-choice", instanceId, sourceGeneration: card.entryGeneration, targetId: targetId!, rotationCostId: rotationCostId ?? "", variableAmount, rotationGenerations: rotationCostId ? { [rotationCostId]: this.state.instances[rotationCostId].entryGeneration } : {} } })); return;
       }
       if (!options.some(option => option.id === (strengthChoice!.role === "oppose" ? "oppose" : "support:" + strengthChoice!.sideSeat))) throw new Error("That conflict side is not legal.");
@@ -14572,7 +14567,7 @@ export class Engine {
     if(!finish){
       const choices=this.strengthParticipationOptions(card,plans.map(p=>p.conflictId),suppliedTarget).filter(p=>spendable(faction(this.state,actor))>=cost+this.futilityParticipationCost(card,p.source));
       if(oneConflict && !choices.length)throw new Error("That conflict no longer permits this ability.");
-      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:oneConflict?"Choose supplied ability and conflict side (no participation).":"Choose another conflict role, or finish and rotate once.",publicPrompt:`${this.name(actor)} is choosing conflict roles.`,options:[...(!oneConflict?[{id:"finish",label:`Finish: ${plans.length} conflicts`}]:[]),...choices.map((p,i)=>({id:String(i),label:`${p.role} ${p.conflictId}: ${p.half?"half ":""}${p.source} as ${p.as}${p.role==="support"?` for ${this.name(p.sideSeat)}`:""}`}))],min:1,max:1,resume:{flow:"strength-participation",sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,plans,plansAvailable:choices,...(suppliedTarget?{suppliedTarget}:{})}}));return;
+      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:oneConflict?`Choose the ability and side ${this.def(card).name} supplies. This does not make it a participant.`:`Choose another conflict role for ${this.def(card).name}, or finish and rotate once.`,publicPrompt:`${this.name(actor)} is choosing conflict roles for ${this.def(card).name}.`,options:[...(!oneConflict?[{id:"finish",label:`Finish: ${plans.length} conflicts`}]:[]),...choices.map((p,i)=>{const c=this.state.conflicts.find(entry=>entry.id===p.conflictId)!;const side=p.role==="oppose"?this.opposeSideLabel(c,actor):`Support ${c.multiSide?`${this.theFaction(p.sideSeat)} in `:""}${this.conflictShortName(c,actor)} — ${this.sideStandingPhrase(c,c.multiSide?p.sideSeat:c.initiatorSeat)}`;return {id:String(i),conflictId:p.conflictId,label:`${side}: ${p.half?"half ":""}${p.source} as ${p.as}`};})],min:1,max:1,resume:{flow:"strength-participation",sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,plans,plansAvailable:choices,...(suppliedTarget?{suppliedTarget}:{})}}));return;
     }
     if(oneConflict && plans.length!==1)throw new Error("Choose one conflict role.");
     if(spec.influenceCost || extra){const error=applyInfluence(faction(this.state,actor),(spec.influenceCost??0)+extra);if(error)throw new Error(error);}
@@ -14636,7 +14631,7 @@ export class Engine {
     if(getBehavior(conflict.behaviorId)?.conflict?.inspectionReward==="first-psi-hand-discard" && actor===conflict.initiatorSeat && role==="support" && this.def(card).primaryType==="character" && !conflict.firstRotatedSupporter)conflict.firstRotatedSupporter={id:card.id,generation:card.entryGeneration,basePsi:this.restingAbility(card,"psi")};
     if(role==="support" && conflict.multiSide && getBehavior(conflict.behaviorId)?.conflict?.chooseSupportedSide){
       const seats=activeFactions(this.state).map(seat=>seat.seatId);
-      if(!selectedSide){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the player this character supports.",publicPrompt:`${this.name(actor)} is choosing a supported player.`,options:seats.map(id=>({id,label:this.name(id)})),min:1,max:1,resume:{flow:"participation-side",instanceId:card.id,generation:card.entryGeneration,action:option,permission:ability}}));return;}
+      if(!selectedSide){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose which side ${this.def(card).name} supports in ${this.conflictTitle(conflict,actor)}.`,publicPrompt:`${this.name(actor)} is choosing which side ${this.def(card).name} supports in ${this.conflictShortName(conflict,actor)}.`,options:seats.map(id=>({id,conflictId:conflict.id,label:this.supportSideLabel(conflict,actor,id)})),min:1,max:1,resume:{flow:"participation-side",instanceId:card.id,generation:card.entryGeneration,action:option,permission:ability}}));return;}
       if(!seats.includes(selectedSide))throw new Error("Choose an active supported player.");
     }
     const ordinaryOptions=this.ordinaryContextualParticipationOptions(card,conflict,role==="support"?"support":"oppose");
@@ -18752,7 +18747,7 @@ export class Engine {
         if ((card.zone !== "innerCircle" && card.zone !== "support") || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) continue;
         for (const role of ["support", "oppose"] as const) {
           if (role === "oppose" && conflict.multiSide) continue;
-          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.eligiblePublicParticipationStrength(card,conflict,role), label: `${role === "support" ? "Support" : "Oppose"} conflict ${conflict.id} with ${this.def(card).name}.`});
+          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, conflictId: conflict.id, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.eligiblePublicParticipationStrength(card,conflict,role), label: this.participationLabel(card, conflict, role)});
         }
       }
       return options;
@@ -21693,7 +21688,7 @@ export class Engine {
       const conflict=this.state.conflicts.find(c=>c.id===targetId)!;
       if(conflict.multiSide){
         const seats=activeFactions(this.state).map(f=>f.seatId);
-        if(!strengthChoice){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the conflict side to support.",publicPrompt:`${this.name(actor)} is choosing a side.`,options:seats.map(id=>({id,label:this.name(id)})),min:1,max:1,resume:{flow:"activate-group-support-side",instanceId,generation:card.entryGeneration,targetId,choiceId:activated.choiceId}}));return;}
+        if(!strengthChoice){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose which side ${this.def(card).name} supports in ${this.conflictTitle(conflict,actor)}.`,publicPrompt:`${this.name(actor)} is choosing which side ${this.def(card).name} supports in ${this.conflictShortName(conflict,actor)}.`,options:seats.map(id=>({id,conflictId:conflict.id,label:this.supportSideLabel(conflict,actor,id)})),min:1,max:1,resume:{flow:"activate-group-support-side",instanceId,generation:card.entryGeneration,targetId,choiceId:activated.choiceId}}));return;}
         if(!strengthChoice.sideSeat||!seats.includes(strengthChoice.sideSeat))throw new Error("Choose an active conflict side.");
       }
     }
@@ -23457,17 +23452,143 @@ export class Engine {
     });
   }
 
+  /** Face-down conflicts and any concealed in-play card withhold numeric strength. */
+  private conflictEstimateBlocked(conflict: ConflictState): boolean {
+    if (conflict.faceDown || conflict.status !== "initiated") return true;
+    return Object.values(this.state.instances).some(card => card.faceDown && this.inPlay(card));
+  }
+
+  /** Same per-side sum scoreConflict uses, without writing the resolution snapshot. */
+  private liveMultiSideTotals(conflict: ConflictState): Record<string, number> {
+    const sides: Record<string, number> = {};
+    for (const effect of this.activeStrengthAdjustments(conflict)) if (effect.role === "support" && effect.sideSeat) sides[effect.sideSeat] = (sides[effect.sideSeat] ?? 0) + effect.amount;
+    if (conflict.initiationAutomaticSupport) sides[conflict.initiatorSeat] = (sides[conflict.initiatorSeat] ?? 0) + conflict.initiationAutomaticSupport;
+    for (const commitment of [...conflict.commitments, ...(conflict.suppliedStrength ?? [])]) sides[commitment.sideSeat] = (sides[commitment.sideSeat] ?? 0) + this.contribution(commitment, conflict);
+    return sides;
+  }
+
+  private publicRequiredMargin(conflict: ConflictState): number {
+    const behavior = getBehavior(conflict.behaviorId)?.conflict;
+    return behavior?.loseBabylonInfluencePerWinMargin ? 1 : Math.max(1, conflict.rewardMargin ?? 1, behavior?.discardConflictTargetIfWonBy ?? 0);
+  }
+
+  private participantIdentity(card: CardInstance | undefined, you: string | null, revealAll: boolean): { viewRef: string; name?: string } | undefined {
+    if (!card) return undefined;
+    const reveal = revealAll || !card.faceDown || card.controllerSeat === you || card.neutralized || card.zone === "discard" || card.zone === "removed";
+    return reveal ? { viewRef: card.id, name: this.def(card).name } : { viewRef: card.secretKey };
+  }
+
+  private publicConflictTargetLabel(conflict: ConflictState, you: string | null): string | undefined {
+    if (conflict.faceDown && conflict.initiatorSeat !== you) return undefined;
+    if (conflict.elderTarget) return conflict.elderTarget === "shadow" ? "the Shadows" : "the Vorlons";
+    if (conflict.pairTargets) return conflict.pairTargets.map(id => this.name(id)).join(" and ");
+    if (conflict.targetFactionSeat) return this.name(conflict.targetFactionSeat);
+    if (conflict.targetRace) return conflict.targetRace;
+    const target = this.state.instances[conflict.targetCardId ?? conflict.targetLocationId ?? ""];
+    if (!target) return undefined;
+    return this.participantIdentity(target, you, false)?.name ?? "a hidden card";
+  }
+
+  private conflictPublicName(conflict: ConflictState, you: string | null): string | undefined {
+    if (conflict.faceDown && conflict.initiatorSeat !== you) return undefined;
+    const named = this.drakhConflictName(conflict);
+    if (named) return named;
+    if (conflict.printedSource) {
+      const sourceName = this.deps.catalog.get(conflict.printedSource.snapshot?.definitionId ?? "")?.name ?? ({ arthur: "King Arthur", sebastian: "Sebastian", "media-circus": "Media Circus", knowledge: "Seeking Knowledge" } as Record<string, string>)[conflict.printedSource.kind];
+      return `${sourceName}: ${conflict.type}`;
+    }
+    if (conflict.elderTarget) return `Military against the ${conflict.elderTarget === "shadow" ? "Shadows" : "Vorlons"}`;
+    const card = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
+    return card ? this.def(card).name : conflict.type;
+  }
+
+  private conflictShortName(conflict: ConflictState, actor: string): string {
+    if (conflict.faceDown && conflict.initiatorSeat !== actor) return "a face-down conflict";
+    const base = this.conflictPublicName(conflict, actor) ?? conflict.type;
+    const card = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
+    return card && conflict.type && base.toLowerCase() !== conflict.type.toLowerCase() ? `${base} (${conflict.type})` : base;
+  }
+
+  private conflictTitle(conflict: ConflictState, actor: string): string {
+    const target = this.publicConflictTargetLabel(conflict, actor);
+    return `${this.conflictShortName(conflict, actor)}, started by ${this.name(conflict.initiatorSeat)}${target ? ` against ${target}` : ""}`;
+  }
+
+  private theFaction(seatId: string): string {
+    const name = this.name(seatId);
+    return /^the\s/i.test(name) ? name : `the ${name}`;
+  }
+
+  private sideStandingPhrase(conflict: ConflictState, side: string): string {
+    if (this.conflictEstimateBlocked(conflict)) return "standing concealed";
+    if (conflict.multiSide) return `that side is ${this.liveMultiSideTotals(conflict)[side] ?? 0}`;
+    const totals = this.conflictStrength(conflict);
+    return side === "oppose" ? `opposition is ${totals.opposition}` : `support is ${totals.support}`;
+  }
+
+  private supportSideLabel(conflict: ConflictState, actor: string, sideSeat: string): string {
+    const standing = this.sideStandingPhrase(conflict, conflict.multiSide ? sideSeat : conflict.initiatorSeat);
+    return `Support ${this.theFaction(sideSeat)} in ${this.conflictShortName(conflict, actor)} — ${standing}`;
+  }
+
+  private opposeSideLabel(conflict: ConflictState, actor: string): string {
+    return `Oppose ${this.conflictShortName(conflict, actor)} — ${this.sideStandingPhrase(conflict, "oppose")}`;
+  }
+
+  private participationLabel(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): string {
+    const short = this.conflictShortName(conflict, card.controllerSeat);
+    const who = this.def(card).name;
+    if (role === "oppose") return `Oppose ${short} with ${who} — ${this.sideStandingPhrase(conflict, "oppose")}.`;
+    if (conflict.multiSide) return `Support a side of ${short} with ${who}.`;
+    return `Support ${short} with ${who} — ${this.sideStandingPhrase(conflict, conflict.initiatorSeat)}.`;
+  }
+
+  private pendingSideConflictId(pending: PendingChoice): string | undefined {
+    const flow = String(pending.resume.flow ?? "");
+    if (flow === "participation-side") {
+      const parts = String(pending.resume.action ?? "").split(":");
+      return parts.length >= 3 ? parts.slice(2).join(":") : undefined;
+    }
+    if (flow === "activate-group-support-side" || flow === "event-strength-choice") return typeof pending.resume.targetId === "string" ? pending.resume.targetId : undefined;
+    if (flow === "tension-fleet-support" || flow === "strength-participation") {
+      const ids = [...new Set(pending.options.flatMap(option => option.conflictId ? [option.conflictId] : []))];
+      return ids.length === 1 ? ids[0] : undefined;
+    }
+    return undefined;
+  }
+
+  private publicConflictBriefing(conflict: ConflictState, you: string | null, revealAll: boolean): NonNullable<SeatObservation["conflicts"][number]["briefing"]> {
+    const numbers = !this.conflictEstimateBlocked(conflict);
+    const participants: NonNullable<SeatObservation["conflicts"][number]["briefing"]>["participants"] = [];
+    const add = (entry: ConflictState["commitments"][number], kind: "commitment" | "supplied") => {
+      const identity = this.participantIdentity(this.state.instances[entry.instanceId], you, revealAll);
+      if (!identity) return;
+      const amount = numbers ? this.contribution(entry, conflict) : undefined;
+      participants.push({ ...identity, role: entry.role, sideSeat: entry.sideSeat, kind, ...(amount !== undefined ? { amount } : {}) });
+    };
+    for (const entry of conflict.commitments) add(entry, "commitment");
+    for (const entry of conflict.suppliedStrength ?? []) add(entry, "supplied");
+    for (const effect of this.activeStrengthAdjustments(conflict)) {
+      const identity = this.participantIdentity(this.state.instances[effect.sourceInstanceId], you, revealAll);
+      const amount = numbers ? effect.amount : undefined;
+      participants.push({ viewRef: identity?.viewRef ?? effect.sourceInstanceId, ...(identity?.name ? { name: identity.name } : {}), role: effect.role, sideSeat: effect.sideSeat ?? null, kind: "applied", ...(amount !== undefined ? { amount } : {}) });
+    }
+    const targetLabel = this.publicConflictTargetLabel(conflict, revealAll ? conflict.initiatorSeat : you);
+    if (conflict.status !== "initiated") return { ...(targetLabel ? { targetLabel } : {}), participants };
+    if (!numbers) return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: true }, participants };
+    if (conflict.multiSide) return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, sides: this.liveMultiSideTotals(conflict) }, participants };
+    const totals = this.conflictStrength(conflict);
+    return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, support: totals.support, opposition: totals.opposition, requiredMargin: this.publicRequiredMargin(conflict) }, participants };
+  }
+
   private publicConflictStrength(conflict: ConflictState): SeatObservation["conflicts"][number]["currentStrength"] {
-    if (conflict.faceDown || conflict.multiSide || conflict.status !== "initiated") return undefined;
-    // Withhold the estimate in the presence of concealed in-play sources rather than
-    // consulting their identities. Availability depends only on public face-down presence.
-    if (Object.values(this.state.instances).some(card => card.faceDown && this.inPlay(card))) return undefined;
+    if (this.conflictEstimateBlocked(conflict) || conflict.multiSide) return undefined;
     const { support, opposition } = this.conflictStrength(conflict);
     const behavior = getBehavior(conflict.behaviorId)?.conflict;
     return { basis: "current-phase", support, opposition, oppositionBySeat: this.oppositionProviders(conflict),
       oppositionPowerSeats: Object.values(this.state.instances).filter(c => c.zone === "agenda" && !c.faceDown &&
         this.behavior(c)?.agenda?.oppositionLossPermanentPower && !this.hostTextBlanked(c)).map(c => c.controllerSeat),
-      requiredMargin: behavior?.loseBabylonInfluencePerWinMargin?1:Math.max(1, conflict.rewardMargin ?? 1, behavior?.discardConflictTargetIfWonBy ?? 0),
+      requiredMargin: this.publicRequiredMargin(conflict),
       bonusMargin: behavior?.winMarginOps?.atLeast ?? behavior?.bonusGainInfluenceIfWonBy ?? behavior?.discardConflictTargetIfWonBy ?? (behavior?.limitedStrike || behavior?.gunboatDiplomacy ? 10 : undefined) };
   }
 
@@ -23581,6 +23702,7 @@ export class Engine {
               return card && card.zone === "deck" && card.ownerSeat === you ? [{optionId:option.id,definitionId:card.definitionId, sponsorship: pending.resume.flow === "corps-father-deck" && pending.resume.stage === "agenda" ? undefined : this.searchSponsorshipPreview(you!, card)}] : [];
             }) : [],
           } : undefined,
+          ...(this.pendingSideConflictId(pending) ? { conflictId: this.pendingSideConflictId(pending) } : {}),
           chooserSeat: pending.chooserSeat,
         }
       : null;
@@ -23643,13 +23765,20 @@ export class Engine {
         initiatorSeat: conflict.initiatorSeat,
         type: conflict.faceDown && conflict.initiatorSeat !== you ? "hidden" : conflict.type,
         faceDown: conflict.faceDown,
-        name: conflict.faceDown && conflict.initiatorSeat !== you ? undefined : this.drakhConflictName(conflict)??(conflict.printedSource?`${this.deps.catalog.get(conflict.printedSource.snapshot?.definitionId??"")?.name??({arthur:"King Arthur",sebastian:"Sebastian","media-circus":"Media Circus",knowledge:"Seeking Knowledge"}[conflict.printedSource.kind])}: ${conflict.type}`:conflict.elderTarget?`Military against the ${conflict.elderTarget==="shadow"?"Shadows":"Vorlons"}`:conflict.type),
+        name: this.conflictPublicName(conflict, you),
         elderTarget: conflict.faceDown && conflict.initiatorSeat !== you ? undefined : conflict.elderTarget,
         status: conflict.status,
         resolveFirst: conflict.resolveFirst,
         support: conflict.faceDown ? 0 : conflict.support,
         deckInspectionReward: !conflict.faceDown && conflict.deckInspectionReward ? {deckSeat:conflict.deckInspectionReward.deckSeat,amount:conflict.deckInspectionReward.amount} : undefined,
         currentStrength: this.publicConflictStrength(conflict),
+        briefing: this.publicConflictBriefing(conflict, you, replay),
+        cardViewRef: (() => {
+          const card = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
+          if (!card || (!replay && !visible(card))) return undefined;
+          const reveal = replay || !card.faceDown || card.controllerSeat === you || conflict.initiatorSeat === you;
+          return reveal ? card.id : card.secretKey;
+        })(),
         hateCrime: this.hateCrimePreviews(you??conflict.initiatorSeat,conflict.cardInstanceId?this.state.instances[conflict.cardInstanceId]:undefined,conflict)?.[0],
         appliedStrength: conflict.faceDown ? [] : this.activeStrengthAdjustments(conflict).map(effect => ({ role: effect.role, amount: effect.amount, sideSeat: effect.sideSeat ?? null, sourceViewRef: effect.sourceInstanceId })),
         opposition: conflict.faceDown ? 0 : conflict.opposition,

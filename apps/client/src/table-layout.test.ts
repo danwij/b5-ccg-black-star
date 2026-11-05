@@ -159,6 +159,46 @@ describe("match table layout", () => {
     expect(layout.prompt.text).toMatch(/Multi-seat/);
   });
 
+  it("gives each initiated conflict a center strip with its standing", () => {
+    const observation = baseObservation();
+    observation.conflicts = [{
+      id: "c1",
+      initiatorSeat: "seat-1",
+      type: "diplomacy",
+      faceDown: false,
+      name: "Diplomacy",
+      status: "initiated",
+      resolveFirst: false,
+      support: 0,
+      opposition: 0,
+      sides: {},
+      won: null,
+      rewardThresholdMet: null,
+      contested: null,
+      cardViewRef: "war-card",
+      briefing: {
+        targetLabel: "Scripted",
+        standing: { concealed: false, support: 4, opposition: 1, requiredMargin: 1 },
+        participants: [{ viewRef: "b1", name: "Ambassador", role: "support", sideSeat: "seat-1", amount: 4, kind: "commitment" }],
+      },
+    }];
+    const layout = layoutMatchTable(1200, 800, observation);
+    const hit = layout.hits.find(entry => entry.id === "conflict:c1");
+    expect(hit?.kind).toBe("conflict");
+    expect(hit?.band).toBe("center");
+    expect(hit?.viewRef).toBe("war-card");
+    expect(layout.conflicts[0].text).toContain("Support 4 · Opposition 1");
+    expect(layout.conflicts[0].text).toContain("Ambassador supports You (4)");
+    expect(layout.conflicts[0].y + layout.conflicts[0].h).toBeLessThanOrEqual(layout.prompt.y);
+    observation.pending = {
+      youAreChooser: true,
+      decision: { chooserSeat: "seat-1", conflictId: "c1", prompt: "Choose which side Ambassador supports in Diplomacy.", options: [], min: 1, max: 1 },
+    } as unknown as SeatObservation["pending"];
+    const choosing = layoutMatchTable(1200, 800, observation);
+    expect(choosing.prompt.text).toContain("Choose which side Ambassador supports in Diplomacy");
+    expect(choosing.conflicts[0].highlighted).toBe(true);
+  });
+
   it("hits own hand cards for selection", () => {
     const layout = layoutMatchTable(1200, 800, baseObservation());
     const hand = layout.ownHand[0];

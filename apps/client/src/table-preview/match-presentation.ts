@@ -17,13 +17,15 @@ export interface MatchPresentation {
 export function matchPresentation(observation: SeatObservation, catalog: readonly OwnerCardFace[], opponentSeat?: string): MatchPresentation {
   const other = observation.factions.find(seat => seat.seatId === opponentSeat && seat.seatId !== observation.recipient)?.seatId
     ?? observation.factions.find(seat => seat.seatId !== observation.recipient)?.seatId;
+  const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
+    conflict.status === "initiated" && conflict.cardViewRef ? [conflict.cardViewRef] : []));
   const visible = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
   const faces: OwnerCardFace[] = [];
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
     if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal) continue;
-    if (!["hand", "innerCircle", "support", "conflict", "agenda"].includes(card.zone)) continue;
+    if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
     const effective = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
     const face = { ...effective, id: card.viewRef };
@@ -35,7 +37,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       name: card.hidden ? "Face-down card" : card.name ?? "Card", zone, seat,
       order: cards.filter(entry => entry.zone === zone && entry.seat === seat).length,
       primaryType: face.primaryType, ambassador: observation.factions.some(faction => faction.ambassadorViewRef === card.viewRef),
-      attachedTo: card.attachedTo, placementArea: card.zone === "support" ? "support" : undefined });
+      attachedTo: card.attachedTo, placementArea: conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
   }
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;

@@ -8,6 +8,7 @@ import { cardOptions, optionViewRef } from "../choice-targeting";
 import { livePlacements } from "./live-placement";
 import { actionReferencesCard, cardTargetOption, legalCardActions } from "../card-actions";
 import { decisionFocus } from "./decision-focus";
+import { conflictPlaques } from "../conflict-briefing";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
@@ -18,7 +19,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   for (const seat of observation.factions) {
     lines.push(`${seat.displayName}${seat.seatId === observation.recipient ? " (you)" : ""}: influence ${seat.availableInfluence}/${seat.influenceRating}, applied ${seat.appliedInfluence}, temporary ${seat.temporaryInfluence}, power ${seat.power}, unrest ${seat.unrest}. Deck ${observation.deckCounts[seat.seatId] ?? 0}, discard ${observation.discardCounts[seat.seatId] ?? 0}, hand ${seat.seatId === observation.recipient ? observation.hand.length : observation.opponentHandCounts[seat.seatId] ?? 0}`);
   }
-  for (const conflict of observation.conflicts) lines.push(`${conflict.faceDown ? "Face-down conflict" : conflict.name ?? conflict.type}: ${conflict.status} · support ${conflict.currentStrength?.support ?? conflict.support}, opposition ${conflict.currentStrength?.opposition ?? conflict.opposition}`);
+  for (const plaque of conflictPlaques(observation)) lines.push(plaque.text);
   const presentation = matchPresentation(observation, catalog, opponentSeat);
   if (presentation.diplomaticStates) lines.push(presentation.diplomaticStates);
   const actions: PreviewAction[] = [];
@@ -48,7 +49,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   }
   const own = observation.factions.find(seat => seat.seatId === observation.recipient);
   const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
-  return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
+  return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), conflictPlaques: conflictPlaques(observation), actions,
     decisionFocus: decisionFocus(observation),
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
       ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),

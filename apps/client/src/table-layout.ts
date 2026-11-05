@@ -1,6 +1,7 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { cardOptions, nonCardOptions } from "./choice-targeting";
 import { cardTargetOption, legalCardActions } from "./card-actions";
+import { conflictPlaques } from "./conflict-briefing";
 
 export type TableBand =
   | "opponentHand"
@@ -28,7 +29,7 @@ export interface TableHitBox {
   w: number;
   h: number;
   label: string;
-  kind: "card" | "menu" | "action" | "pile" | "seat";
+  kind: "card" | "menu" | "action" | "pile" | "seat" | "conflict";
   band: TableBand;
   viewRef?: string;
   seatId?: string;
@@ -85,6 +86,8 @@ export interface TableLayoutModel {
   ownDeck: { x: number; y: number; w: number; h: number; label: string };
   ownDiscard: { x: number; y: number; w: number; h: number; label: string };
   prompt: { x: number; y: number; w: number; h: number; text: string };
+  /** One readable panel per initiated conflict, above the decision prompt. */
+  conflicts: Array<{ id: string; x: number; y: number; w: number; h: number; text: string; highlighted: boolean; cardViewRef?: string }>;
   /** Card viewRefs that are legal targets for the current decision. */
   legalViewRefs: Set<string>;
   /** optionId keyed by viewRef for tap-to-choose. */
@@ -188,7 +191,9 @@ export function layoutMatchTable(
   const pagedActions = pageTableActions(chromeActions, phone, actionPage);
   const discardPage = decision?.kind === "hand-discard" ? new Set(pagedActions.choices.map(option => option.id)) : null;
   const ownHandCards = observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef)));
-  const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden);
+  const conflictCardRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
+    conflict.status === "initiated" && conflict.cardViewRef ? [conflict.cardViewRef] : []));
+  const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden && !conflictCardRefs.has(card.viewRef));
 
   const margin = phone ? 10 : 16;
   const handY = height - cardH - margin;
@@ -235,7 +240,7 @@ export function layoutMatchTable(
   if (arrangement === "duel" && otherFactions[0]) {
     const opponent = otherFactions[0];
     const boardCards = observation.cards.filter(
-      (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden,
+      (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden && !conflictCardRefs.has(card.viewRef),
     );
     const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
     const shownHand = observation.cards.filter(card => card.ownerSeat === opponent.seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden);
@@ -295,23 +300,51 @@ export function layoutMatchTable(
   }
 
   const facing = opponents.find((lane) => lane.role === "facing") ?? opponents[0];
-  const promptText =
-    observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection" ? observation.pending.decision.prompt :
+  const sidePrompt = observation.pending?.youAreChooser && observation.pending.decision?.conflictId
+    ? observation.pending.decision.prompt
+    : null;
+  const promptText = sidePrompt
+    ?? (observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection" ? observation.pending.decision.prompt :
     arrangement === "multi-pending"
       ? `Multi-seat table (${otherFactions.length} opponents) — provisional dock; dual-band layout is for 2-player.`
       : observation.pending?.youAreChooser
         ? observation.pending.publicPrompt
-        : `${observation.phase} · turn ${observation.turn}${observation.activeSeat === you ? " · your action" : ""}`;
+        : `${observation.phase} · turn ${observation.turn}${observation.activeSeat === you ? " · your action" : ""}`);
   const prompt = {
     x: phone ? margin : Math.round(width / 2 - 220),
     y: centerY,
     w: phone ? width - margin * 2 : 440,
-    h: arrangement === "multi-pending" ? 64 : 48,
+    h: sidePrompt ? 88 : arrangement === "multi-pending" ? 64 : 48,
     text: promptText,
   };
+  const plaques = conflictPlaques(observation);
+  const conflictRowH = 96;
+  const conflicts = plaques.map((plaque, index) => ({
+    id: plaque.id,
+    x: prompt.x,
+    y: Math.max(margin, prompt.y - plaques.length * conflictRowH - 8) + index * conflictRowH,
+    w: prompt.w,
+    h: conflictRowH - 8,
+    text: plaque.text,
+    highlighted: plaque.highlighted,
+    cardViewRef: plaque.cardViewRef,
+  }));
 
   const hits: TableHitBox[] = [];
   hits.push({ id: "menu:home", x: width - 150, y: 12, w: 130, h: 36, label: "Leave table", kind: "menu", band: "chrome" });
+  for (const conflict of conflicts) {
+    hits.push({
+      id: `conflict:${conflict.id}`,
+      x: conflict.x,
+      y: conflict.y,
+      w: conflict.w,
+      h: conflict.h,
+      label: conflict.text,
+      kind: "conflict",
+      band: "center",
+      viewRef: conflict.cardViewRef,
+    });
+  }
   hits.push({ id: "seat:own", ...ownSeat, kind: "seat", band: "chrome", seatId: you });
   hits.push({ id: "pile:own-deck", ...ownDeck, kind: "pile", band: "chrome" });
   hits.push({ id: "pile:own-discard", ...ownDiscard, kind: "pile", band: "chrome" });
@@ -514,6 +547,7 @@ export function layoutMatchTable(
     ownDeck,
     ownDiscard,
     prompt,
+    conflicts,
     legalViewRefs,
     optionByViewRef,
     opponentBoard: facing?.board ?? [],

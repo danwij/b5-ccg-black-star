@@ -34,6 +34,7 @@ import {
   StackPanel,
   TextBlock,
 } from "@babylonjs/gui";
+import type { ConflictPlaque } from "../conflict-briefing";
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
@@ -91,6 +92,7 @@ export interface LiveTableView {
   presentation: MatchPresentation;
   status: string;
   summary?: string;
+  conflictPlaques?: readonly ConflictPlaque[];
   decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
   actions: PreviewAction[];
   onAction: (id: string) => void;
@@ -148,6 +150,7 @@ export class TablePreviewScreen {
   private live: LiveTableView | null = null;
   private quality: TableGraphics = "full";
   private liveStatus: TextBlock | null = null;
+  private conflictBoard: StackPanel | null = null;
   private influenceCrystals: InfluenceCrystals | null = null;
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
@@ -226,6 +229,7 @@ export class TablePreviewScreen {
   private syncLiveControls(): void {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
+    this.syncConflictPlaques();
     if (this.liveScores && this.liveScorePanel) {
       const prompt = this.live.decisionFocus?.prompt;
       const text = [prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
@@ -254,6 +258,40 @@ export class TablePreviewScreen {
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.paintFocus();
   }
+
+  private syncConflictPlaques(): void {
+    const board = this.conflictBoard;
+    if (!board || !this.live) return;
+    for (const child of [...board.children]) child.dispose();
+    const plaques = this.live.conflictPlaques ?? [];
+    board.isVisible = plaques.length > 0;
+    for (const plaque of plaques) {
+      const panel = new Rectangle(`conflict-${plaque.id}`);
+      panel.width = "300px";
+      panel.thickness = plaque.highlighted ? 3 : 1;
+      panel.background = plaque.highlighted ? "#3d3420" : "#102018";
+      panel.color = plaque.highlighted ? "#f5cf72" : "#8aa0b4";
+      panel.cornerRadius = 6;
+      panel.isHitTestVisible = false;
+      const lineCount = plaque.text.split("\n").length;
+      panel.height = `${Math.max(96, 20 + lineCount * 22)}px`;
+      const text = new TextBlock(`conflict-text-${plaque.id}`, plaque.text);
+      text.color = "#f7f3ea";
+      text.fontSize = 15;
+      text.fontFamily = "Georgia, serif";
+      text.textWrapping = true;
+      text.paddingLeft = "10px";
+      text.paddingRight = "10px";
+      text.paddingTop = "8px";
+      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      panel.addControl(text);
+      board.addControl(panel);
+    }
+    const tallest = plaques.reduce((height, plaque) => Math.max(height, 20 + plaque.text.split("\n").length * 22), 96);
+    board.height = `${tallest}px`;
+  }
+
   private placementContext = "";
   private placementToken = 0;
   private placementRequest: AbortController | null = null;
@@ -1085,6 +1123,16 @@ export class TablePreviewScreen {
         input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
         stack.addControl(input); this.liveChat = input;
       }
+      const conflicts = new StackPanel("conflict-plaques");
+      conflicts.isVertical = false;
+      conflicts.adaptWidthToChildren = true;
+      conflicts.height = "180px";
+      conflicts.top = "24px";
+      conflicts.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+      conflicts.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+      conflicts.isHitTestVisible = false;
+      ui.addControl(conflicts);
+      this.conflictBoard = conflicts;
       this.syncLiveControls();
       this.buildSidePreview(ui);
       return;
@@ -1377,12 +1425,14 @@ export class TablePreviewScreen {
     const selected = this.state.selectedId === instanceId && !hidden;
     const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
     const focus = this.live?.decisionFocus;
+    const focusing = Boolean(focus && focus.refs.size);
     const eligible = Boolean(focus?.refs.has(instanceId));
-    nodes.outline.setEnabled(focus ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
+    nodes.outline.setEnabled(focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
     if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
     // Keep cards in their familiar positions and preserve inspection/hit testing.
     // Mesh visibility is per card; materials can be shared by other cards.
-    for (const mesh of nodes.pickable) mesh.visibility = focus && !eligible ? 0.35 : 1;
+    // An empty focus set is a side question with no conflict card, so the table stays readable.
+    for (const mesh of nodes.pickable) mesh.visibility = focusing && !eligible ? 0.35 : 1;
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
     this.displayed.set(instanceId, {

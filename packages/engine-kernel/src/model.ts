@@ -721,6 +721,8 @@ export interface ChoiceOption {
   markDevelopmentChoices?: import("@b5/rules-api").ChoiceOption["markDevelopmentChoices"];
   id: string;
   label: string;
+  /** Public conflict this option applies to. Internal ids stay here, not in the label. */
+  conflictId?: string;
 }
 
 export interface PendingChoice {

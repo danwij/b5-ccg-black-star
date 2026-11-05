@@ -39,6 +39,22 @@ describe("visual card placement", () => {
     }
   });
 
+  it("lines conflict cards up in the center, including an opponent's conflict", () => {
+    const camera = frameCamera("medium", 16 / 9);
+    const cards = [
+      { instanceId: "a", definitionId: "a", name: "Alpha", zone: "table" as const, order: 0, seat: "player" as const, primaryType: "Conflict", ambassador: false, placementArea: "conflict" },
+      { instanceId: "b", definitionId: "b", name: "Beta", zone: "table" as const, order: 1, seat: "opponent" as const, primaryType: "Conflict", ambassador: false, placementArea: "conflict" },
+    ];
+    const state = { cards } as unknown as Parameters<typeof visualCardPose>[0];
+    const alpha = visualCardPose(state, "a", camera);
+    const beta = visualCardPose(state, "b", camera);
+    expect(alpha.position.z).toBe(0);
+    expect(beta.position.z).toBe(0);
+    expect(alpha.position.x).not.toBe(beta.position.x);
+    expect(Math.abs(alpha.position.x)).toBeLessThan(2);
+    expect(Math.abs(beta.position.x)).toBeLessThan(2);
+  });
+
   it("keeps a targeted card attached to the chosen host after motion ends", () => {
     const initial = state();
     initial.placement = { sourceId: "demo-3", preview: { targets: [{ id: "demo-0", kind: "card", label: "Host" }], reason: "" } };
