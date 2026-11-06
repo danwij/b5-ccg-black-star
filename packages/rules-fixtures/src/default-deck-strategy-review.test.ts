@@ -11,6 +11,9 @@ const catalog = catalogMap();
 const library = JSON.parse(readFileSync(new URL("../../../tools/default-decks/seed.json", import.meta.url), "utf8")) as {
   decks: Array<{ id: string; cards: Array<{ printingId: number; count: number }> }>;
 };
+const integration = JSON.parse(readFileSync(new URL("../../../tools/default-decks/priority-integration.json", import.meta.url), "utf8")) as {
+  decks: Array<{deckId:string;swaps:Array<{remove:{printingId:number}}>}>
+};
 
 it("saved implementation priorities identify real printings, target decks and actionable work without enabling blocked cards", () => {
   const audit = auditDeckCardPriorities();
@@ -21,7 +24,8 @@ it("saved implementation priorities identify real printings, target decks and ac
     expect(candidate.implementationWork.length).toBeGreaterThan(0);
     if (candidate.currentStatus === "blocked") expect(candidate.includedInDecks, candidate.name).toEqual([]);
     for (const id of candidate.replacementCandidates) {
-      expect(candidate.decks.some(deckId => library.decks.find(deck => deck.id === deckId)!.cards.some(card => card.printingId === id)), `${candidate.name}: proposed slot ${id}`).toBe(true);
+      expect(candidate.decks.some(deckId => library.decks.find(deck => deck.id === deckId)!.cards.some(card => card.printingId === id)
+        || integration.decks.find(deck => deck.deckId === deckId)?.swaps.some(swap => swap.remove.printingId === id)), `${candidate.name}: proposed or integrated slot ${id}`).toBe(true);
     }
   }
 });
@@ -50,7 +54,7 @@ it.each([false, true])("Refa's Security Fleet requires the two-faction entry per
 
 it("the revised Psi Corps list gives Lindstrom a real Psi-bonus event to retrieve", () => {
   const saved = library.decks.find(deck => deck.id === "psi-corps-control")!;
-  expect(saved.cards.find(card => card.printingId === 430)?.count).toBe(3);
+  expect(saved.cards.find(card => card.printingId === 430)?.count).toBe(2);
   expect(saved.cards.some(card => card.printingId === 587)).toBe(false);
   const s = factionStatSetup("owner:808");
   s.subject.zone = "support"; s.subject.faceDown = false;

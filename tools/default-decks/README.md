@@ -198,9 +198,8 @@ The [complete review](../../docs/default-deck-strategy-review.md) records each
 deck's findings, before/after quantities, retained exceptions and limitations.
 [strategy-review.json](strategy-review.json) preserves machine-readable changes
 and source hashes. [card-priorities.json](card-priorities.json) is the ranked
-implementation shortlist: fourteen currently blocked printings, their target
-decks, possible replacement slots, requirements and needed rules work. These
-cards are not inserted into playable lists.
+implementation shortlist and its historical blocked status, target decks, possible
+replacement slots and requirements. All fourteen printings are now implemented.
 
 Run `npm run audit:decks:priorities` to refresh that shortlist's status against
 the live catalog. An implemented card becomes `ready-for-deck-review`; coverage
@@ -208,6 +207,14 @@ does not automatically add it to a deck or establish a performance improvement.
 The first seven priority entries are Security Training, Drop Your Barriers,
 Dark Legacy, Rule By the Masses, League Spokesbeing, Alyt and Goods and Services.
 Presidential Coup and Team Player remain explicitly conditional package choices.
+
+Seed version 11 (2026-11-06) completes deck integration: all fourteen cards are
+included in their reviewed target decks, replacing 30 slots; two additional
+Contact with Shadows complete Clark's Coup prerequisites. All eleven decks remain
+60 cards and preserve their openings. [Integration notes](../../docs/default-deck-priority-integration.md)
+and [priority-integration.json](priority-integration.json) record all 32 substitutions,
+package trade-offs and validation. The live priority audit reports actual deck
+inclusion separately from implemented cards still awaiting review.
 
 To load a deck for future server integration:
 

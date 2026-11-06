@@ -1,6 +1,6 @@
 # Default deck strategy review — 2026-11-06
 
-> Implementation follow-up (2026-11-06): all fourteen shortlisted printings are now implemented and enabled. This report preserves the strategy-review snapshot and its original blocked status. See `docs/deck-priority-card-rulings.json` for source decisions and tests; `npm run audit:decks:priorities` reports live readiness. Deck insertion still requires review of the listed prerequisites and trade-offs.
+> Implementation follow-up (2026-11-06): all fourteen shortlisted printings are now implemented and enabled. This report preserves the strategy-review snapshot and its original blocked status. See `docs/deck-priority-card-rulings.json` for source decisions and tests; `npm run audit:decks:priorities` reports live readiness. Seed version 11 now integrates all fourteen cards in their target decks; see [the integration notes](default-deck-priority-integration.md) for the 32 swaps and prerequisite packages.
 
 
 Reviewed all ten decks other than Londo under `published-original-v1`. Seed version 10 replaces 72 card slots across those ten lists; every deck remains 60 cards and retains its previous opening. Londo's committed list is unchanged. These are source-backed playability and design corrections, not measured win-rate improvements.
