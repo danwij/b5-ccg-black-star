@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.64.0";
+  agentVersion = "0.65.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -830,6 +830,28 @@ export class HeuristicAgent implements DecisionAgent {
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
+      if(option.deckPriority){
+        const q=option.deckPriority;
+        if(!q.modeled)return result(-100,"Unmodeled deck-priority action: preserve resources when a public native continuation cannot be completed",undefined,"unmodeled");
+        const declarationValue=(d:typeof q.plans[number]["declarations"][number]["after"])=>d&&d.support>=d.opposition+d.margin?Math.max(0,65+d.support-spendingCost(d.cost)):0;
+        const values=q.plans.map(plan=>{
+          const p=plan.outcome;
+          const factors:Record<string,number>={outcomes:opportunityValue(p.power,p.rating),conflicts:opportunityPlansValue(p.after)-opportunityPlansValue(q.before),board:boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId)),losses:p.impact.losses.filter(l=>l.ref!==q.sourceRef&&cardByRef.get(l.ref)?.controllerSeat===view.recipient)}),payment:-spendingCost(p.influenceCost),restored:plan.restored*3,draws:Array.from({length:Math.min(16,plan.draws)},(_,i)=>Math.max(2,14-(view.hand.length+i)*1.5)).reduce((n,v)=>n+v,0),development:0,abilities:0,declaration:Math.max(0,...plan.declarations.map(d=>declarationValue(d.after)-declarationValue(d.before)))+Math.min(0,...plan.declarations.map(d=>declarationValue(d.after)-declarationValue(d.before))),recovered:plan.recovered?12:0,action:-q.actionCost,card:card?.zone==="hand"||plan.consumed?-8:0};
+          for(const a of plan.assets){const ours=a.before.controllerSeat===view.recipient,sign=ours?1:-1;
+            if(a.before.primaryType!=="character"&&a.before.primaryType!=="fleet")continue;
+            const beforeValue=this.value(a.before),afterValue=a.after?this.value(a.after):0;
+            factors.abilities+=(afterValue-beforeValue)*sign*2;
+            if(a.after?.zone==="innerCircle"&&a.before.zone==="support")factors.development+=sign*(20+Math.min(20,afterValue)*1.5-Math.max(0,own.innerCircle-3)*8);
+            if(a.before.zone==="innerCircle"&&a.after?.zone!=="innerCircle")factors.development-=sign*(20+Math.min(20,beforeValue)*1.5);
+          }
+          // Removing Rule By the Masses sacrifices its repeatable native promotion route.
+          if(this.behavior(cardByRef.get(q.sourceRef))?.agenda?.activatedChoices?.some(a=>a.deckService==="species-draw")&&plan.consumed&&plan.preservedPromotionOptions<q.promotionOptionsBefore){
+            factors.development-=Math.min(2,q.promotionOptionsBefore-plan.preservedPromotionOptions)*18;
+          }
+          return {score:Object.values(factors).reduce((n,v)=>n+v,0),factors};
+        }).sort((a,b)=>b.score-a.score);
+        return result(values[0]?.score??-100,"Compare native deck-priority outcomes, actual payments, lost readiness, development and identity-free draws",values[0]?.factors,"modeled");
+      }
       if(option.actionOpportunity){
         const q=option.actionOpportunity,committed=(plans:typeof q.before)=>plans.reduce((n,p)=>{const c=view.conflicts.find(c=>c.id===p.id);return n+(c&&p.currentMargin!==undefined&&p.currentMargin>=p.requiredMargin?Math.sign(opportunityValue(p.power,p.rating))*marginReward(c,p.requiredMargin)*.5:0);},0);
         const values=q.plans.map(plan=>{const p=plan.outcome;let value=opportunityValue(p.power,p.rating)+opportunityPlansValue(p.after)-opportunityPlansValue(q.before)+committed(p.after)-committed(q.before)+boardOpportunityValue({...p.impact,conflicts:p.impact.conflicts.filter(c=>![...q.before,...p.after].some(v=>v.id===c.conflictId))})-spendingCost(p.influenceCost)+(plan.additional?opportunityValue(plan.additional.power,plan.additional.rating)-spendingCost(plan.additional.influenceCost):0)+(plan.additionalCouncil?councilVoteValue(plan.additionalCouncil):0)+(plan.additionalLosses?boardOpportunityValue({conflicts:[],threats:[],losses:plan.additionalLosses}):0);
@@ -1103,6 +1125,13 @@ export class HeuristicAgent implements DecisionAgent {
           return n+(ours?1:-1)*((t.atRisk?180:0)+(t.targetRef===q.sourceRef?0:useful));
         },0)-rotationOpportunity(q.sourceRef);
         return result(value,"Price the native shared sustained boost using known remaining role demand, rival gains and the source's lost readiness");
+      }
+      if(option.sustainedSupport?.targets.some(t=>t.incomingPsiPenalty!==undefined)){
+        const q=option.sustainedSupport,demand=view.hand.some(c=>this.behavior(c)?.conflict?.conflictType==="psi")||deckEntries.some(e=>e.effect?.conflict?.conflictType==="psi");
+        const value=q.targets.reduce((n,t)=>{const target=cardByRef.get(t.targetRef),threat=Math.max(0,...view.cards.filter(c=>!c.hidden&&c.controllerSeat!==view.recipient&&c.primaryType==="character"&&!c.neutralized).map(c=>this.ability(c,"psi"))),capacity=t.remainingCapacity??(target?Math.max(...Object.values(target.abilities??{})):0);
+          return n+(demand?t.amount*7:0)-(threat>0?(t.incomingPsiPenalty??0)*5+(threat<capacity&&threat+(t.incomingPsiPenalty??0)>=capacity?60:0):0);
+        },0)-rotationOpportunity(q.sourceRef);
+        return result(value,"Sustain Psi contribution only for known Psi demand, pricing the paired incoming attack risk",undefined,"modeled");
       }
       if(option.sustainedSupport){const q=option.sustainedSupport;const value=q.targets.reduce((n,t)=>{const matching=deckEntries.reduce((sum,e)=>sum+(e.effect?.conflict?.conflictType===t.ability?e.count:0),0);return n+(t.atRisk?180:0)+t.amount*(matching?7:2);},0)-rotationOpportunity(q.sourceRef);return result(value,"Keep a useful native sustained boost while pricing the group's lost readiness");}
       if (option.leadershipSustain) {
@@ -1496,7 +1525,8 @@ export class HeuristicAgent implements DecisionAgent {
         const spec = behavior.agenda.declarationConflict;
         const strength = ready.reduce((n,c) => n + this.ability(c,spec.type),0);
         const weakest = Math.min(Infinity, ...rivals.map(r => view.cards.filter(c => !c.hidden && c.controllerSeat === r.seatId && !c.rotated && !c.neutralized && ["support","innerCircle"].includes(c.zone)).reduce((n,c)=>n+this.ability(c,spec.type),0)));
-        return result(own.influenceRating >= 10 && own.availableInfluence >= spec.cost && strength >= weakest + 5 ? 65 + strength - spendingCost(spec.cost) : -20,
+        const price=option.influenceCost??spec.cost;
+        return result(own.influenceRating >= 10 && own.availableInfluence >= price && strength >= weakest + 5 ? 65 + strength - spendingCost(price) : -20,
           "Budget the repeatable Intrigue conflict only with a credible public winning margin");
       }
       if (decision.kind === "declare" && action === "declare" && isControl(behavior))
@@ -1621,7 +1651,7 @@ export class HeuristicAgent implements DecisionAgent {
     if (!positive.length) {
       // Mandatory development and search decisions still have opportunity costs. Do not
       // discard their ranking merely because every legal alternative is bad.
-      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.actionOpportunity||option.coordinatedFire?.length||option.currencyAftermath||option.abilityAftermath||option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
+      if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.deckPriority||option.actionOpportunity||option.coordinatedFire?.length||option.currencyAftermath||option.abilityAftermath||option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
       return this.fallback.decide(input);

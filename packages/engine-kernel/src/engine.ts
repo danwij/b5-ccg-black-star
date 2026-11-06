@@ -206,6 +206,8 @@ export class Engine {
   private ambassadorOfferPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["ambassadorOfferContext"]>};
   private readyActionPreviewScope?:{actor:string;state:MatchState;context?:ReturnType<Engine["readyActionContext"]>};
   private publicConscriptionDeck?:string;
+  private priorityDraws?:{remaining:Record<string,number>;drawn:Record<string,number>};
+  private priorityTransferBoundary=false;
   private filteringPlanning?:{actor:string;sourceId:string;draw?:number;bottom?:number};
   private opportunityDeclarationBoundary?:string;
   private planningReadyBoundary=false;
@@ -2500,7 +2502,7 @@ export class Engine {
     for (const card of this.hand(seatId))if(this.cardConflictOfferLegal(seatId,card,extra,open))options.push({id:`declare:${card.id}`,label:`Declare ${this.def(card).name}`,targetRefs:this.controlConflictTargetRefs(seatId,card),hateCrime:this.hateCrimePreviews(seatId,card)});
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of Object.values(this.state.instances))if(this.generatedDiscardTypes(seatId,source).length)options.push({id:`declare-discard:${source.id}:${source.entryGeneration}`,label:`Declare a conflict to discard ${this.def(source).name}`});
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && !this.activeTurnRules("no-conflicts").length)for(const source of controlled(this.state,seatId,"agenda"))if(this.canDeclareAgainstFirstOnes(seatId,source))for(const target of ["shadow","vorlon"])options.push({id:`declare-first-one:${source.id}:${source.entryGeneration}:${target}`,label:`Declare a Military conflict against the ${target==="shadow"?"Shadows":"Vorlons"}`});
-    if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open))for(const source of controlled(this.state,seatId,"agenda"))if(this.tableAgendaLegal(seatId,source))options.push({id:`declare-table-agenda:${source.id}:${source.entryGeneration}`,label:`Apply ${this.agendaDeclarationCost(source)} influence: initiate ${this.def(source).name}`});
+    if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open))for(const source of controlled(this.state,seatId,"agenda"))if(this.tableAgendaLegal(seatId,source))options.push({id:`declare-table-agenda:${source.id}:${source.entryGeneration}`,influenceCost:this.agendaDeclarationCost(source),label:`Apply ${this.agendaDeclarationCost(source)} influence: initiate ${this.def(source).name}`});
     for(const source of controlled(this.state,seatId))if(this.canDeclareRecapture(seatId,source))options.push({id:`declare-recapture:${source.id}:${source.entryGeneration}`,label:`Initiate an extra Intrigue conflict to reconquer ${this.def(this.state.instances[source.attachedTo!]).name}`});
     for(const source of controlled(this.state,seatId))if(this.canDeclarePrintedConflict(seatId,source))options.push({id:`declare-printed:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name} to initiate its additional conflict`});
     for(const source of controlled(this.state,seatId))if(this.canDeclarePsiInspection(seatId,source))options.push({id:`declare-inspection:${source.id}:${source.entryGeneration}`,influenceCost:this.hostRotateInfluenceCost(source),label:`Rotate ${this.def(source).name} to initiate an additional ${this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"Intrigue":"Psi"} conflict`});
@@ -6316,6 +6318,7 @@ export class Engine {
 
   /** Public, serializable attachment movement. Neither entry nor an ordinary card action. */
   private promptFlagshipTransfers(timing: "readyStart" | "ready" | "endReady", seats: string[]): void {
+    if(this.priorityTransferBoundary)return;
     if (!seats.length) {
       if (timing === "readyStart") this.applyReadyEffects();
       else if (timing === "ready") this.continueReadySustain(); else this.promptOrderedDiscardEndReady();
@@ -9749,6 +9752,96 @@ export class Engine {
     const base=replacementPlanningState(this,actor,this.deps.catalog),initial=new Engine(base.matchId,base.manifest,[],1,this.deps,base);initial.replacementPlanningActor=actor;initial.state.pending=null;
     return {initial,control:initial.actionOpportunityControlMeasure(actor),power:initial.opportunityPower(),before:initial.knownTransferOpportunities(actor,false,false,true),paid:faction(base,actor).appliedInfluence-faction(base,actor).temporaryInfluence};
   }
+  private priorityBehavior(source:CardInstance|undefined):boolean {
+    return !!source && ["enhancement.drop-your-barriers","enhancement.dark-legacy","agenda.rule-by-the-masses","enhancement.league-spokesbeing","enhancement.alyt","event.goods-and-services","aftermath.now-hes-ready","aftermath.united-we-stand","enhancement.something-in-the-air","group.power-brokers","group.reprogramming-team","enhancement.presidential-coup","enhancement.team-player"].includes(this.behavior(source)?.id??"");
+  }
+  /** Measure supported printed agenda declarations through native target/cost and participation checks. */
+  private priorityDeclarations(actor:string) {
+    const out:Array<{ref:string;cost:number;support:number;opposition:number;margin:number}>=[];
+    for(const agenda of controlled(this.state,actor,"agenda")) {
+      const spec=this.behavior(agenda)?.agenda?.declarationConflict;
+      if(!spec || !["conflict.knowledge-is-power","conflict.power-politics-generated"].includes(spec.behaviorId))continue;
+      const base=cloneMatchData(this.state),q=new Engine(base.matchId,base.manifest,[],1,this.deps,base);q.replacementPlanningActor=actor;q.opportunityDeclarationBoundary=actor;q.state.pending=null;q.state.phase="conflict";q.state.cursor=q.turnOrder().indexOf(actor);
+      if(faction(base,actor).conflictDeclared || !q.tableAgendaLegal(actor,base.instances[agenda.id]))continue;
+      const cost=q.agendaDeclarationCost(base.instances[agenda.id]),ids=new Set(base.conflicts.map(c=>c.id));
+      try {q.resolveDeclare(actor,`declare-table-agenda:${agenda.id}:${agenda.entryGeneration}`);
+        const offered=q.state.pending as PendingChoice|null;
+        if(offered?.resume.flow==="requested-agenda-target"){q.state.pending=null;q.resolveOption(actor,offered,[offered.options[0].id]);}
+        const conflict=q.state.conflicts.find(c=>!ids.has(c.id));if(!conflict)continue;
+        conflict.status="initiated";conflict.faceDown=false;q.state.phase="action";q.state.pending=null;
+        const strength=(seat:string,role:string)=>q.participationOptions(seat,conflict).filter(o=>o.id.startsWith(role+":")).reduce((n,o)=>n+(o.participationStrength??0),0);
+        out.push({ref:agenda.id,cost,support:strength(actor,"support"),opposition:Math.max(0,...activeFactions(q.state).filter(f=>f.seatId!==actor).map(f=>Math.max(strength(f.seatId,"oppose"),conflict.multiSide?strength(f.seatId,"support"):0))),margin:conflict.rewardMargin??1});
+      } catch {/* An unsupported native declaration has no utility estimate. */}
+    }
+    return out;
+  }
+  /** Quotes are generated only for the chooser, from the redacted reconstruction.
+   * A bounded public continuation tree never reads a real hidden deck or foreign hand. */
+  private deckPriorityChoices(actor:string,pending:PendingChoice):Map<string,ChoiceOption["deckPriority"]>|undefined {
+    if(this.replacementPlanningActor)return;
+    const flow=String(pending.resume.flow),baseRef=String(pending.resume.instanceId??pending.resume.sourceId??""),baseSource=this.state.instances[baseRef];
+    const candidates=pending.options.flatMap(option=>{
+      const [action,ref]=option.id.split(":"),direct=this.state.instances[ref];
+      let source=this.priorityBehavior(baseSource)?baseSource:["sponsor","play","activate","aftermath","team-player"].includes(action)&&this.priorityBehavior(direct)?direct:undefined;
+      if(action==="alyt")source=attachedCards(this.state,ref).find(c=>this.behavior(c)?.enhancement?.alyt);
+      if(flow==="dark-legacy")source=baseSource;
+      if(flow==="flagship-transfer"){
+        const moves=pending.resume.moves as Array<{sourceId:string}>;
+        const move=option.id==="done"?moves.find(m=>this.behavior(this.state.instances[m.sourceId])?.enhancement?.leagueSpokesbeing):moves[Number(option.id.slice(5))];
+        if(move&&this.behavior(this.state.instances[move.sourceId])?.enhancement?.leagueSpokesbeing)source=this.state.instances[move.sourceId];
+      }
+      if(flow==="air-restore")source=controlled(this.state,actor).find(c=>this.behavior(c)?.enhancement?.somethingInAir)??this.state.instances[faction(this.state,actor).ambassadorInstanceId??""];
+      return source?[{option,source}]:[];
+    });
+    if(!candidates.length)return;
+    const out=new Map<string,ChoiceOption["deckPriority"]>(),unmodeled=(source:CardInstance):NonNullable<ChoiceOption["deckPriority"]>=>({sourceRef:source.id,modeled:false,actionCost:0,promotionOptionsBefore:0,before:[],plans:[]});
+    if(!this.publicDevelopmentQuoteSafe()){for(const {option,source} of candidates)out.set(option.id,unmodeled(source));return out;}
+    try {
+      const context=this.characterOpportunityContext(actor),{initial,control,power,before}=context,base=initial.state;
+      const counts=Object.fromEntries(this.state.factions.map(f=>[f.seatId,(this.state.deckOrder[f.seatId]??[]).length]));
+      const declarations=initial.priorityDeclarations(actor),assets=Object.values(base.instances).filter(c=>initial.inPlay(c)&&!c.faceDown).map(c=>initial.planningCardView(c));
+      const fork=(world:Engine)=>{const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(world.state));q.replacementPlanningActor=actor;q.priorityTransferBoundary=flow==="flagship-transfer";q.priorityDraws=cloneMatchData(world.priorityDraws??{remaining:counts,drawn:{}});q.state.pending=null;return q;};
+      const allowed=new Set(["sponsor-enhancement-host","sponsor-pick","sponsor-destination","attach-enhancement","air-partner","air-restore","personal-protection","activate-choice","activate-target","reprogram-host","aftermath-target","event-chosen-influence","dark-legacy","target","repair-amount","promotion-fleet-discount","entry-mark-purge","chaos"]);
+      for(const {option,source} of candidates) {
+        const quote:NonNullable<ChoiceOption["deckPriority"]>={sourceRef:source.id,modeled:true,actionCost:["action","declare","aftermath"].includes(flow)?3:0,promotionOptionsBefore:this.behavior(source)?.id==="agenda.rule-by-the-masses"?initial.targetsFor(actor,"controlled-character").filter(t=>initial.activatedTargetLegal(actor,base.instances[source.id],initial.behavior(base.instances[source.id])!.agenda!.activatedChoices![0],t)).length:0,before,plans:[]};let nodes=0;
+        const walk=(q:Engine,depth=0,followup=false):boolean=>{
+          if(++nodes>96||depth>8||quote.plans.length>=24)return false;
+          const p=q.state.pending;
+          if(p&&!["action","declare","aftermath"].includes(String(p.resume.flow))){
+            if(p.resume.flow==="response"&&p.visibility==="public"&&p.options.length===1&&p.options[0].id==="decline"){const child=fork(q);child.resolveOption(p.chooserSeat,cloneMatchData(p),["decline"]);return walk(child,depth+1,followup);}
+            if(p.chooserSeat!==actor||p.min!==1||p.max!==1||!allowed.has(String(p.resume.flow)))return false;
+            if(p.resume.flow==="target"&&p.resume.mode!=="event")return false;
+            // More restricted restoration has no extra payment or loss: retain zero and
+            // the maximum instead of multiplying equivalent intermediate budgets.
+            const picks=p.resume.flow==="event-chosen-influence"&&q.behavior(q.state.instances[String(p.resume.instanceId)])?.event?.chooseInfluence==="restore-services"&&p.options.length>2?[p.options[0],p.options[p.options.length-1]]:p.options;
+            for(const pick of picks){const child=fork(q);child.resolveOption(actor,cloneMatchData(p),[pick.id]);if(!walk(child,depth+1,followup))return false;}
+            return p.options.length>0;
+          }
+          q.state.pending=null;
+          if(q.state.resumeStack.length){if(q.state.resumeStack.length!==1||q.state.resumeStack[0].type!=="after-action"||q.state.resumeStack[0].actor!==actor)return false;const next=q.state.resumeStack.pop()!;if(next.type==="after-action")q.afterAction(actor,next.substantive);if(q.state.pending)return walk(q,depth+1,followup);}
+          if(q.state.randomState!==base.randomState||q.state.randomLog.length!==base.randomLog.length)return false;
+          const active=q.state.instances[source.id],after=q.actionOpportunityControlMeasure(actor,new Set(before.map(c=>c.id))),impact=q.planningControlDelta(control,after,source.id);
+          const nextDeclarations=q.priorityDeclarations(actor),refs=new Set([...declarations,...nextDeclarations].map(d=>d.ref));
+          quote.plans.push({outcome:{influenceCost:Math.max(0,spendable(faction(base,actor))-spendable(faction(q.state,actor))),power:q.opportunityPowerDelta(power),rating:q.opportunityRatingDelta(power),after:q.knownTransferOpportunities(actor,false,false,true),impact},assets:assets.map(b=>({before:b,after:q.state.instances[b.viewRef]&&q.inPlay(q.state.instances[b.viewRef])?q.planningCardView(q.state.instances[b.viewRef]):undefined})),draws:q.priorityDraws?.drawn[actor]??0,preservedPromotionOptions:q.inPlay(active)&&q.behavior(active)?.id==="agenda.rule-by-the-masses"?q.targetsFor(actor,"controlled-character").filter(t=>q.activatedTargetLegal(actor,active,q.behavior(active)!.agenda!.activatedChoices![0],t)).length:0,restored:Math.max(0,spendable(faction(q.state,actor))-spendable(faction(base,actor))),recovered:source.zone!=="hand"&&active?.zone==="hand",consumed:["removed","discard"].includes(active?.zone),declarations:[...refs].map(ref=>({ref,before:declarations.find(d=>d.ref===ref),after:nextDeclarations.find(d=>d.ref===ref)}))});
+          // One additional native use after sponsorship, or one actual development
+          // expenditure after Goods and Services. Alternatives never stack benefits.
+          if(!followup){
+            const actions:string[]=[];
+            if(source.zone==="hand"&&active&&q.inPlay(active)&&q.activationChoices(active).some(a=>q.sharedActivationAvailable(actor,active,a)))actions.push(`activate:${active.id}`);
+            if(q.behavior(active)?.enhancement?.alyt){const host=q.state.instances[active.attachedTo??""];if(host)for(const fleet of Object.values(q.state.instances))if(q.alytLegal(host,fleet))actions.push(`alyt:${host.id}:${fleet.id}`);}
+            if(this.behavior(source)?.id==="event.goods-and-services")for(const c of controlled(q.state,actor)){if(q.canPromote(faction(q.state,actor),c))actions.push(`promote:${c.id}`);if(q.def(c).primaryType==="fleet"&&q.canRepair(faction(q.state,actor),c))actions.push(`repair:${c.id}`);}
+            if(this.behavior(source)?.enhancement?.darkLegacy&&source.zone==="hand")for(const held of q.hand(actor)){if(q.behavior(held)?.id==="event.shadow-strike"&&q.eventPlayLegal(actor,held))actions.push(`play:${held.id}`);}
+            if(source.zone==="hand"&&q.behavior(active)?.enhancement?.teamPlayer&&q.teamPlayerSources(actor).some(c=>c.id===active.id))actions.push(`team-player:${active.id}:${active.entryGeneration}`);
+            if(actions.length>8)return false;
+            for(const action of actions){const child=fork(q);child.state.phase=action.startsWith("team-player:")?"conflict":"action";child.state.substep="actions";try{if(action.startsWith("team-player:"))child.resolveDeclare(actor,action);else child.resolveAction(actor,action,false);if(!walk(child,depth+1,true))return false;}catch{return false;}}
+          }
+          return true;
+        };
+        try{const q=fork(initial);if(flow!=="flagship-transfer"||option.id!=="done")q.resolveOption(actor,cloneMatchData(pending),[option.id]);if(!walk(q)||!quote.plans.length)out.set(option.id,unmodeled(source));else out.set(option.id,quote);}catch{out.set(option.id,unmodeled(source));}
+      }
+    }catch{for(const {option,source} of candidates)out.set(option.id,unmodeled(source));}
+    return out;
+  }
   private actionOpportunityKind(source:CardInstance){const id=this.behavior(source)?.id;return id==="character.rotate-minbari-target"?"rotate-character":id==="character.tension-signed-1"||id==="character.player-tension-signed-1"?"tension":id==="character.lord-valo"?"purge-mark":id==="character.lennan"?"repair-led-fleet":id==="character.john-sheridan"?"extra-conflict":undefined;}
   /** One authorized immutable baseline per menu; each native action owns its clone. */
   private actionOpportunityOptions(actor:string,options:ChoiceOption[]){
@@ -12002,6 +12095,7 @@ export class Engine {
         } else this.promptDrawnDiscard(actor, source.id, drawn.map(card => card.id), op.discard);
       } else if (op.op === "drawCards") {
         const drawSeat = (op.who ?? "actor") === "target" ? this.targetSeat(targets, actor) : actor;
+        if(this.priorityDraws){const n=Math.min(op.amount,this.priorityDraws.remaining[drawSeat]??0);this.priorityDraws.remaining[drawSeat]-=n;this.priorityDraws.drawn[drawSeat]=(this.priorityDraws.drawn[drawSeat]??0)+n;continue;}
         for(let i=0;i<op.amount;i++){
           const deck=this.deck(drawSeat);if(!deck.length)break;
           this.drawOne(drawSeat,deck,{kind:"card-effect",sourceId:source.id,sourceGeneration:source.entryGeneration});
@@ -21401,10 +21495,11 @@ export class Engine {
   }
 
   private sustainedSupportPreview(source:CardInstance,actionId?:string):ChoiceOption["sustainedSupport"] {
-    if((!this.behavior(source)?.group?.activated?.sustainedBoost?.targetHalfPsi && this.behavior(source)?.id!=="character.narn-agitator") || !this.publicDevelopmentQuoteSafe())return;
+    if((!this.behavior(source)?.group?.activated?.sustainedBoost?.targetHalfPsi && this.behavior(source)?.id!=="character.narn-agitator" && this.behavior(source)?.id!=="enhancement.drop-your-barriers") || !this.publicDevelopmentQuoteSafe())return;
     const targets:NonNullable<ChoiceOption["sustainedSupport"]>["targets"]=[];
     for(const boost of this.sustainedActions(source).filter(b=>this.canSustainAbility(source,b) && (!actionId || this.state.sourceActions?.some(a=>a.id===actionId&&a.boost?.id===b.id))))for(const ref of boost.targets){
       const target=this.state.instances[ref.id];if(!target||target.entryGeneration!==ref.generation)continue;
+      if(boost.spec.psiContribution){targets.push({targetRef:target.id,ability:"psi",amount:boost.spec.psiContribution,atRisk:false,incomingPsiPenalty:boost.spec.psiAttackedPenalty??0,remainingCapacity:Math.max(0,this.neutralizationThreshold(target)-target.normalDamage)});continue;}
       const abilities=boost.spec.kind==="nonzero"?ABILITIES.filter(a=>target.continuous.some(m=>m.sustainActionId===boost.id&&m.ability===a)):boost.spec.ability?[boost.spec.ability]:[];
       const copy={...target,continuous:target.continuous.filter(m=>m.sustainActionId!==boost.id)},state={...this.state,instances:{...this.state.instances,[target.id]:copy}},probe:Engine=Object.assign(Object.create(Engine.prototype),this,{state});let risk=!target.neutralized&&target.normalDamage>0&&target.normalDamage>=probe.neutralizationThreshold(copy);
       for(const ability of abilities){const amount=currentAbility(this.state,target,this.def(target),ability,this.deps.catalog)-currentAbility(state,copy,this.def(copy),ability,this.deps.catalog);targets.push({targetRef:target.id,ability,amount:Math.max(0,amount),atRisk:risk});risk=false;}
@@ -23812,7 +23907,7 @@ export class Engine {
           prompt: chooser ? pending.prompt : pending.publicPrompt,
           min: pending.min,
           max: pending.max,
-          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;const extra=chooser?this.extraConflictChoicePreviews(you!,pending):undefined;return pending.options.map(o=>{const {actionOpportunity,coordinatedFire,contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,ambassadorOffer,elderDevelopment,abilityAftermath,currencyAftermath,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(extra?.has(o.id)?{actionOpportunity:extra.get(o.id)}:{}),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
+          options: chooser || pending.visibility === "public" ? (()=>{const chaosSource=chooser&&pending.resume.flow==="chaos"?this.state.instances[pending.options[0]?.id.split(":")[0]]:undefined;const chaos=chaosSource?this.contextualControlPreviews(you!,chaosSource,{mode:"chaos"}):undefined;const extra=chooser?this.extraConflictChoicePreviews(you!,pending):undefined;const priority=chooser?this.deckPriorityChoices(you!,pending):undefined;return pending.options.map(o=>{const {deckPriority,actionOpportunity,coordinatedFire,contextualControl,nextConflictPlan,eventOpportunity,assetOpportunity,handFiltering,economyProtection,characterOpportunity,ambassadorOffer,elderDevelopment,abilityAftermath,currencyAftermath,...publicOption}=o as ChoiceOption;return {...(chooser?o:publicOption),...(priority?.has(o.id)?{deckPriority:priority.get(o.id)}:{}),...(extra?.has(o.id)?{actionOpportunity:extra.get(o.id)}:{}),...(chaos?{contextualControl:chaos.filter(q=>q.targetRef===o.id)}:{}),...(chooser?{damageAllocation:this.gestaltAllocationPreview(pending,o.id),...(pending.resume.flow==="conscript-entry"?{eventOpportunity:this.conscriptPlacementPreview(you!,pending,o.id)}:{})}:{})};});})() : [],
           abilityPayment: chooser && ["activate-own-tension-race", "activate-ability-payment"].includes(String(pending.resume.flow)) && typeof pending.resume.instanceId === "string" && this.state.instances[pending.resume.instanceId]
             ? this.abilityPaymentPreview(you!, this.state.instances[pending.resume.instanceId], ((pending.resume.selected ?? []) as Array<{id: string}>).map(entry => entry.id)) : undefined,
           sourceRef: chooser && ((pending.resume.flow === "target" && pending.resume.mode === "event") || ["activate-choice", "activate-target", "aftermath-target", "participation-ability", "event-target-conflict", "sponsor-enhancement-host", "attach-enhancement", "sponsor-pick", "personal-protection"].includes(String(pending.resume.flow))) && typeof pending.resume.instanceId === "string" ? pending.resume.instanceId

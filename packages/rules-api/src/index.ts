@@ -400,6 +400,13 @@ export interface ActionOpportunityPreview {
   plans:Array<{targetRef?:string;signedAmount?:number;destinationFactionSeat?:string;mark?:MarkName;additional?:PublicOpportunityPlan;additionalCouncil?:CouncilVoteOutcome;additionalLosses?:CharacterOpportunityOutcome["impact"]["losses"];outcome:CharacterOpportunityOutcome;fleet?:{before:PublicCard;after?:PublicCard};recruits:Array<{card:PublicCard;beforeCost?:number;afterCost?:number}>}>;
 }
 export interface ChoiceOption {
+  /** Chooser-only, bounded native outcomes for the deck-priority card package. */
+  deckPriority?: { sourceRef:string; modeled:boolean; actionCost:number; promotionOptionsBefore:number; before:PublicOpportunityPlan[]; plans:Array<{
+    outcome:CharacterOpportunityOutcome;
+    assets:Array<{before:PublicCard;after?:PublicCard}>;
+    draws:number; preservedPromotionOptions:number; restored:number; recovered:boolean; consumed:boolean;
+    declarations: Array<{ref:string;before?:{cost:number;support:number;opposition:number;margin:number};after?:{cost:number;support:number;opposition:number;margin:number}}>;
+  }> };
   actionOpportunity?:ActionOpportunityPreview;
   currencyAftermath?:CurrencyAftermathPreview;
   ambassadorOffer?:AmbassadorOfferPreview;
@@ -421,7 +428,7 @@ export interface ChoiceOption {
   /** Bounded public recovery plan, reusing the native future event action quote. */
   eventRetrieval?:Array<{targetRef:string;influenceCost:number;availableInfluence:number;appliedInfluence:number;temporaryInfluence:number;heldAlternative:boolean;followup?:ChoiceOption}>;
   shadowStrike?:Array<{targetRef:string;influenceCost:number;neutralizedRefs:string[];outcome:NonNullable<NonNullable<ChoiceOption["replacement"]>["plans"]>[number];conflicts:Array<{conflictId:string;beforeMargin:number;afterMargin:number}>}>;
-  sustainedSupport?:{sourceRef:string;targets:Array<{targetRef:string;ability:AbilityName;amount:number;atRisk:boolean}>};
+  sustainedSupport?:{sourceRef:string;targets:Array<{targetRef:string;ability:AbilityName;amount:number;atRisk:boolean;incomingPsiPenalty?:number;remainingCapacity?:number}>};
   supportAssets?:Array<{targetRef:string;influenceCost:number;sponsorRef?:string;rotationRef?:string;recurring:boolean;development:AbilityDevelopmentPreview}>;
   weaponSuppression?:Array<{conflictId:string;influenceCost:number;sponsorRef?:string;rotationRef?:string;beforeMargin:number;afterMargin:number;ownLoss:number;enemyLoss:number;ownDamageAvoided:number;enemyDamageAvoided:number;ownNeutralizationsAvoided:number;enemyNeutralizationsAvoided:number}>;
   retrievalChoices?:Array<{targetRef:string;definitionId:string;influenceCost:number;recruitCost?:number;requirementsMet:boolean;heldAlternative:boolean;abilities:Partial<Record<AbilityName,number>>}>;
