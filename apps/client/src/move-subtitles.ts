@@ -13,6 +13,7 @@ export class MoveSubtitles {
   private readonly cardButtons = document.createElement("div");
   private cue: MoveCue | null = null;
   private paused = false;
+  private obscured = false;
   private readonly images = new Map<string, HTMLImageElement>();
   constructor(private readonly catalog: readonly OwnerCardFace[], private readonly onPause: () => void,
     private readonly onNext: () => void, private readonly onInspect: (card: PublicCard) => void) {
@@ -34,7 +35,7 @@ export class MoveSubtitles {
     });
     window.addEventListener("resize", () => this.draw());
     window.addEventListener("keydown", event => {
-      if (!this.cue || event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
+      if (!this.cue || this.obscured || event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
         /INPUT|TEXTAREA|SELECT/.test((event.target as HTMLElement)?.tagName)) return;
       if (event.key.toLowerCase() === "p") { event.preventDefault(); this.toggle(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); this.onNext(); }
@@ -42,7 +43,7 @@ export class MoveSubtitles {
   }
   show(cue: MoveCue | null): void {
     this.cue = cue;
-    this.bridge.hidden = !cue;
+    this.bridge.hidden = !cue || this.obscured;
     this.announcement.textContent = cue ? `${cue.actor}: ${cue.summary}` : "";
     this.cardButtons.replaceChildren();
     for (const card of cue?.cards.slice(0, 3) ?? []) {
@@ -52,9 +53,14 @@ export class MoveSubtitles {
     }
     this.draw();
   }
+  setObscured(obscured: boolean): void {
+    this.obscured = obscured;
+    this.bridge.hidden = !this.cue || obscured;
+    this.draw();
+  }
   private toggle(): void { this.paused = !this.paused; this.onPause(); this.draw(); }
   private draw(): void {
-    this.canvas.style.display = this.cue ? "block" : "none";
+    this.canvas.style.display = this.cue && !this.obscured ? "block" : "none";
     if (!this.cue) { this.paused = false; return; }
     const width = Math.max(240, Math.min(860, window.innerWidth - 24));
     const ctx = this.canvas.getContext("2d")!;

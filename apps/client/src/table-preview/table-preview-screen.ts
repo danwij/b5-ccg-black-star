@@ -49,6 +49,7 @@ import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
 import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
+import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
 import { randomPreviewDecks } from "./demo-deck";
@@ -2095,7 +2096,7 @@ export class TablePreviewScreen {
   }
 
   private screenRectOf(node: TransformNode): { x: number; y: number; w: number; h: number } | null {
-    if (!this.engine) return null;
+    if (!this.engine || !this.camera) return null;
     node.computeWorldMatrix(true);
     const { min, max } = node.getHierarchyBoundingVectors(true);
     if (max.x - min.x < 0.01 && max.z - min.z < 0.01) return null;
@@ -2110,8 +2111,7 @@ export class TablePreviewScreen {
         for (const z of [min.z, max.z]) {
           const ndc = projectNdc({ x, y, z }, this.cameraFrame);
           if (ndc.depth <= 0) continue;
-          const px = (ndc.x * 0.5 + 0.5) * width;
-          const py = (0.5 - ndc.y * 0.5) * height;
+          const { x: px, y: py } = projectToCanvas(new Vector3(x, y, z), this.camera, width, height);
           left = Math.min(left, px);
           right = Math.max(right, px);
           top = Math.min(top, py);

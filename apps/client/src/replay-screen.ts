@@ -4,6 +4,7 @@ import type { ReplayFrame, ReplaySummary } from "@b5/protocol";
 import type { PublicCard } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
 import { TableScreen } from "./table-screen";
+import { publicDiscardPile } from "./discard-pile";
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import type { TableGraphics } from "./table-graphics";
@@ -51,7 +52,7 @@ export class ReplayScreen {
     private readonly visible3d: (visible: boolean) => void, private readonly paint: () => void,
     private readonly leave: () => void, private readonly inspect: (card: PublicCard) => void) {
     this.table = new TableScreen({ onLeave: () => this.perform("archive"), onAction: id => this.perform(id),
-      onInspect: ref => this.inspectRef(ref), onRender: paint });
+      onInspect: ref => this.inspectRef(ref), onRender: paint, onViewChange: () => void this.show(this.width, this.height) });
   }
   async activate(): Promise<void> { this.active = true; await this.list(); }
   private async list(): Promise<void> {
@@ -154,6 +155,25 @@ export class ReplayScreen {
       const button = document.createElement("button"); button.textContent = action.label; button.disabled = action.disabled;
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
       button.addEventListener("focus", () => this.live?.focusAction(action.id)); this.a11y.append(button);
+    }
+    if (!this.live) {
+      for (const control of this.table.getConflictControls()) {
+        const button = document.createElement("button"); button.textContent = control.label;
+        button.onclick = () => this.table.changeConflictPage(control.id); this.a11y.append(button);
+      }
+      const observation = this.playback.frame.observation;
+      for (const faction of observation.factions) {
+        const pile = publicDiscardPile(observation, faction.seatId);
+        const open = document.createElement("button"); open.textContent = `Examine ${faction.displayName}'s discard (${pile.count})`;
+        open.onclick = () => this.table.openDiscard(faction.seatId); this.a11y.append(open);
+        if (this.table.discardBrowserSeat() !== faction.seatId) continue;
+        for (const card of pile.cards) {
+          const inspect = document.createElement("button"); inspect.textContent = `Inspect discarded ${card.name ?? "card"}`;
+          inspect.onclick = () => this.inspectRef(card.viewRef); this.a11y.append(inspect);
+        }
+        const close = document.createElement("button"); close.textContent = "Close discard pile";
+        close.onclick = () => this.table.closeDiscard(); this.a11y.append(close);
+      }
     }
     this.appendTransportA11y();
   }

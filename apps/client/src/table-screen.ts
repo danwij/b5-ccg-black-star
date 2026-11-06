@@ -1,4 +1,5 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
+import { conflictTextPages } from "./conflict-text-pages";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -16,6 +17,7 @@ import {
 } from "./table-layout";
 
 export type TableScreenHandlers = {
+  onViewChange?: () => void;
   onGraphics?: () => void;
   onLeave: () => void;
   onAction: (actionId: string) => void;
@@ -65,6 +67,19 @@ export class TableScreen {
   private actionPage = 0;
   private actionContext = "";
   private redraw: (() => void) | null = null;
+  private readonly conflictPages = new Map<string, number>();
+  private conflictControls: Array<{ id: string; label: string }> = [];
+
+  getConflictControls(): Array<{ id: string; label: string }> { return this.conflictControls; }
+
+  changeConflictPage(id: string): void {
+    const control = this.conflictControls.find(control => control.id === id);
+    if (!control) return;
+    const [, direction, ...parts] = id.split(":");
+    const conflictId = parts.join(":");
+    this.conflictPages.set(conflictId, (this.conflictPages.get(conflictId) ?? 0) + (direction === "next" ? 1 : -1));
+    this.viewChanged();
+  }
 
   constructor(private readonly handlers: TableScreenHandlers) {
     this.root.addChild(this.chrome);
@@ -78,13 +93,18 @@ export class TableScreen {
   openDiscard(seatId: string): void {
     if (this.browsingDiscardSeat !== seatId) this.discardPage = 0;
     this.browsingDiscardSeat = seatId;
-    this.redraw?.();
+    this.viewChanged();
   }
 
   closeDiscard(): void {
     this.browsingDiscardSeat = null;
     this.discardPage = 0;
-    this.redraw?.();
+    this.viewChanged();
+  }
+
+  private viewChanged(): void {
+    if (this.handlers.onViewChange) this.handlers.onViewChange();
+    else this.redraw?.();
   }
 
   discardBrowserSeat(): string | null {
@@ -190,19 +210,41 @@ export class TableScreen {
       }
     }
 
+    this.conflictControls = [];
     for (const conflict of layout.conflicts) {
       const panel = new Graphics();
       panel.roundRect(conflict.x, conflict.y, conflict.w, conflict.h, 8)
         .fill({ color: conflict.highlighted ? 0x3d3420 : 0x1a2420, alpha: 0.94 })
         .stroke({ width: conflict.highlighted ? 3 : 1, color: conflict.highlighted ? 0xf5cf72 : 0x8aa0b4 });
       this.chrome.addChild(panel);
-      const body = new Text({
-        text: conflict.text,
-        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 13, wordWrap: true, wordWrapWidth: Math.max(40, conflict.w - 16) },
-      });
+      const style = new TextStyle({ fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 13, lineHeight: 16 });
+      const pages = conflictTextPages(conflict.text, Math.max(1, conflict.w - 72), text => CanvasTextMetrics.measureText(text, style).width);
+      const page = Math.max(0, Math.min(pages.length - 1, this.conflictPages.get(conflict.id) ?? 0));
+      this.conflictPages.set(conflict.id, page);
+      const body = new Text({ text: pages[page], style });
       body.x = conflict.x + 8;
       body.y = conflict.y + 6;
       this.chrome.addChild(body);
+      const mask = new Graphics().rect(conflict.x + 8, conflict.y + 6, conflict.w - 72, conflict.h - 12).fill(0xffffff);
+      this.chrome.addChild(mask); body.mask = mask;
+      if (pages.length > 1) {
+        const count = new Text({ text: `${page + 1}/${pages.length}`, style: { fill: "#a8b8b0", fontSize: 10 } });
+        count.position.set(conflict.x + 8, conflict.y + conflict.h - 15); this.chrome.addChild(count);
+      }
+      for (const [direction, enabled, y, caption] of [
+        ["previous", page > 0, conflict.y + 2, "▲"],
+        ["next", page + 1 < pages.length, conflict.y + 46, "▼"],
+      ] as const) {
+        if (!enabled) continue;
+        const id = `conflict-page:${direction}:${conflict.id}`;
+        const label = `${direction === "next" ? "Next" : "Previous"} conflict details (${page + 1}/${pages.length}): ${conflict.text.split("\n")[0]}`;
+        this.conflictControls.push({ id, label });
+        const x = conflict.x + conflict.w - 52;
+        this.chrome.addChild(new Graphics().roundRect(x, y, 44, 40, 4).fill(0x3d5c49));
+        const text = new Text({ text: caption, style: { fill: "#ffffff", fontSize: 16 } });
+        text.position.set(x + 14, y + 10); this.chrome.addChild(text);
+        this.hits.push({ id, label, x, y, w: 44, h: 40, kind: "menu", band: "center" });
+      }
     }
 
     const prompt = new Graphics();
@@ -411,6 +453,7 @@ export class TableScreen {
     }
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
+    if (hit.id.startsWith("conflict-page:")) { this.changeConflictPage(hit.id); return; }
     if (hit.id === "action:local:actions:next" || hit.id === "action:local:actions:previous") {
       this.actionPage += hit.id.endsWith(":next") ? 1 : -1;
       this.redraw?.(); return;

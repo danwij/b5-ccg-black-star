@@ -231,6 +231,7 @@ function closeInspector(refreshTable = true): void {
   inspector?.dispose();
   inspector = null;
   inspectFace = null;
+  subtitles.setObscured(false);
   clearInspectorBridge();
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
@@ -244,6 +245,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   if (mode === "replay") { replayScreen.pause(); setPreviewVisible(false); }
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
+  subtitles.setObscured(true);
   inspectorActions = actions;
   const token = ++inspectorToken;
   const handle = await buildCardInspector(
@@ -325,6 +327,7 @@ function leaveMatch(): void {
 function ensureTable(): TableScreen {
   if (table) return table;
   table = new TableScreen({
+    onViewChange: () => void refresh(),
     onLeave: () => leaveMatch(),
     onAction: (actionId) => {
       void session?.chooseLegalAction(actionId);
@@ -677,23 +680,36 @@ async function refresh(): Promise<void> {
       focusChat.addEventListener("click", () => screen.focusCompose());
       a11y.append(mic, focusChat);
     }
+    for (const control of screen.getConflictControls()) {
+      const button = document.createElement("button");
+      button.textContent = control.label; button.dataset.actionId = control.id;
+      button.addEventListener("click", () => screen.changeConflictPage(control.id));
+      a11y.append(button);
+      if (focusedAction === control.id) button.focus();
+    }
     for (const faction of choiceObservation.factions) {
       const pile = publicDiscardPile(choiceObservation, faction.seatId);
       const open = document.createElement("button");
+      open.dataset.actionId = `discard-open:${faction.seatId}`;
       open.textContent = faction.seatId === choiceObservation.recipient ? `Examine your discard (${pile.count})` : `Examine ${faction.displayName}'s discard (${pile.count})`;
       open.addEventListener("click", () => screen.openDiscard(faction.seatId));
       a11y.append(open);
+      if (focusedAction === open.dataset.actionId || focusedAction === `discard-close:${faction.seatId}` && screen.discardBrowserSeat() !== faction.seatId) open.focus();
       if (screen.discardBrowserSeat() === faction.seatId) {
         for (const card of pile.cards) {
           const inspect = document.createElement("button");
+          inspect.dataset.actionId = `discard-inspect:${card.viewRef}`;
           inspect.textContent = `Inspect discarded ${card.name ?? "card"}`;
           inspect.addEventListener("click", () => inspectMatchCard(card.viewRef));
           a11y.append(inspect);
+          if (focusedAction === inspect.dataset.actionId) inspect.focus();
         }
         const close = document.createElement("button");
+        close.dataset.actionId = `discard-close:${faction.seatId}`;
         close.textContent = "Close discard pile";
         close.addEventListener("click", () => screen.closeDiscard());
         a11y.append(close);
+        if (focusedAction === close.dataset.actionId) close.focus();
       }
     }
     for (const card of [...session.observation.cards.filter(card => (card.zone === "hand" || card.zone === "deck") && !card.hidden), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
