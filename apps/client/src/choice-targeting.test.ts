@@ -8,6 +8,12 @@ describe("choice targeting", () => {
     expect(optionViewRef("pass")).toBeNull();
   });
 
+  it("highlights the source card of participation and attack actions", () => {
+    expect(optionViewRef("support:londo:conflict-1")).toBe("londo");
+    expect(optionViewRef("oppose:londo:conflict-1")).toBe("londo");
+    expect(optionViewRef("attack:londo:enemy:conflict-1")).toBe("londo");
+  });
+
   it("splits card vs chrome options", () => {
     const decision = {
       decisionId: "d1",

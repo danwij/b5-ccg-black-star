@@ -5,6 +5,10 @@ import type { LegalDecisionDescription } from "@b5/rules-api";
  * so the table can highlight and select by tapping the card.
  */
 export function optionViewRef(optionId: string): string | null {
+  // These actions carry a source card followed by a target/conflict. Only the
+  // source reference identifies the card to highlight on the board.
+  const source = /^(?:attack|support|oppose):([^:]+):/.exec(optionId);
+  if (source) return source[1]!;
   const prefixes = ["sponsor:", "play:", "declare:", "promote:", "heal:", "repair:", "discard:", "attack:", "support:", "oppose:"];
   for (const prefix of prefixes) {
     if (optionId.startsWith(prefix)) return optionId.slice(prefix.length);

@@ -23723,7 +23723,10 @@ export class Engine {
       substep: this.state.substep,
       initiative: this.state.initiative,
       activeSeat: this.state.activeSeat,
-      factions: this.state.factions.map((seat) => ({
+      factions: this.state.factions.map((seat) => {
+        const availableInfluence = availableOrdinary(seat);
+        const developmentInfluence = Math.max(0, seat.influenceRating - seat.appliedInfluence - availableInfluence);
+        return ({
         seatId: seat.seatId,
         displayName: seat.displayName,
         race: seat.race,
@@ -23731,11 +23734,11 @@ export class Engine {
         influenceRating: seat.influenceRating,
         appliedInfluence: seat.appliedInfluence,
         temporaryInfluence: seat.temporaryInfluence,
-        ...(restrictedRestored(seat)?{developmentInfluence:restrictedRestored(seat)}:{}),
+        ...(developmentInfluence ? { developmentInfluence } : {}),
         ...(seat.bankedSponsorshipDiscount ? {bankedSponsorshipDiscount:seat.bankedSponsorshipDiscount} : {}),
         scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount, ...(grant.purpose?{purpose:grant.purpose,remaining:grant.remaining??grant.amount}:{}), ...(grant.markAtActivation?{markAtActivation:grant.markAtActivation}:{})})),
         ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade,perMark})=>({turn,timing,amount,perFreeTrade,perMark}))} : {}),
-        availableInfluence: availableOrdinary(seat),
+        availableInfluence,
         power: powerOf(seat, this.state, this.deps.catalog),
         unrest: seat.unrest,
         crusadePile: (this.state.crusadeOrder[seat.seatId] ?? []).length,
@@ -23744,7 +23747,8 @@ export class Engine {
         eliminated: seat.eliminated,
         forfeitCause: seat.forfeitCause,
         designations: seat.designations,
-      })),
+        });
+      }),
       cards: Object.values(this.state.instances).filter((card) => visible(card) && (replay || card.zone !== "hand" || inspected(card) || ((card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) && card.ownerSeat!==you))).sort((a, b) => {
         const order = inspected(a) || inspected(b) ? ((this.state.pending?.resume.cards ?? []) as Array<{ id: string }>).map(entry => entry.id) : [];
         return order.indexOf(a.id) - order.indexOf(b.id);
