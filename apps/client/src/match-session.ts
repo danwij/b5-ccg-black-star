@@ -83,7 +83,7 @@ export class MatchSession {
   }
 
   advanceTutorial(): void {
-    if (!this.tutorial || this.tutorialBusy || !this.lobby?.matchId) return;
+    if (!this.tutorial || this.tutorial.waitingForAction || this.tutorialBusy || !this.lobby?.matchId) return;
     this.tutorialBusy = true;
     this.send({ type: "advanceTutorial", matchId: this.lobby.matchId, revision: this.tutorial.revision });
     this.listeners.onObservation?.(this.observation!);
@@ -390,6 +390,9 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
+      if (message.tutorial && this.tutorial && this.observation &&
+        (message.observation.version < this.observation.version || message.tutorial.revision < this.tutorial.revision ||
+          (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
       this.tutorial = message.tutorial;
       this.tutorialBusy = false;
       this.choiceSelection.retry();

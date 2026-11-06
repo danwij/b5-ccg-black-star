@@ -38,6 +38,20 @@ describe("practice table handoff", () => {
       expect(session.tutorialBusy).toBe(false);
       expect(session.playback.active).toBe(false);
       expect(onObservation).toHaveBeenCalledTimes(3);
+      // The gateway may publish the same lesson twice; it must not reopen/close
+      // card menus or replace the player's current inspection on that duplicate.
+      receive();
+      expect(onObservation).toHaveBeenCalledTimes(3);
+      for (let i = 1; i < 6; i++) advanceTutorial(engine, engine.state.tutorial!.revision);
+      receive();
+      expect(session.tutorial?.waitingForAction).toBe(true);
+      session.advanceTutorial();
+      expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
+      const action = session.observation!.legalActions[0]!;
+      await session.chooseLegalAction(action.id);
+      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ type: "submitCommand", command: expect.objectContaining({
+        kind: "submitChoice", args: expect.objectContaining({ optionIds: [action.id] }),
+      }) }));
       session.playback.reset();
     } finally { vi.unstubAllGlobals(); }
   });

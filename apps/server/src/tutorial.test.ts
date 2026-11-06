@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { catalogMap } from "@b5/card-catalog";
-import { createTutorialEngine, advanceTutorial, tutorialObservation, tutorialView, TUTORIAL_TYPES } from "./tutorial";
+import { createTutorialEngine, advanceTutorial, applyTutorialCommand, tutorialObservation, tutorialView, TUTORIAL_TYPES } from "./tutorial";
+import { legalCardActions } from "../../client/src/card-actions";
+import type { Engine } from "@b5/engine-kernel";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
 
 const catalog = catalogMap();
+
+function nextMessage(engine: Engine) {
+  const view = tutorialView(engine)!;
+  if (!view.waitingForAction) return { type: "advanceTutorial" as const, matchId: engine.state.matchId, revision: view.revision };
+  const observation = tutorialObservation(engine, "seat-1"), decision = observation.pending!.decision!;
+  return { type: "submitCommand" as const, command: { matchId: engine.state.matchId, commandId: `player-${engine.state.version}-${view.revision}`,
+    expectedVersion: observation.version, kind: "submitChoice", args: { decisionId: decision.decisionId, optionIds: decision.options.map(o => o.id) } } };
+}
 
 describe("guided original-rules tutorial", () => {
   it("preserves the normal opening, uses sixty real cards and projects an initially solo table", () => {
@@ -22,19 +32,56 @@ describe("guided original-rules tutorial", () => {
     expect(visible.legalActions).toEqual([]);
   });
 
+  it("waits for the required card action and rejects other legal actions without changing the match", async () => {
+    const store = new MemoryMatchStore(), gateway = new GameGateway(store), { token } = gateway.openSession("Learner");
+    await gateway.handle(token, { type: "createTutorial", displayName: "Learner" });
+    const engine = gateway.engineForSeat(token)!;
+    const version = engine.state.version;
+    for (let i = 0; i < 6; i++) await gateway.handle(token, nextMessage(engine));
+    // Reading the introduction neither plays cards nor spends/rotates anything.
+    expect(engine.state.version).toBe(version);
+    const projected = tutorialObservation(engine, "seat-1"), view = tutorialView(engine)!;
+    expect(view.waitingForAction).toBe(true);
+    const card = projected.hand.find(c => c.name === "A Rising Power")!;
+    expect(view.cardRef).toBe(card.viewRef);
+    expect(legalCardActions(projected, card.viewRef).map(a => a.id)).toEqual([`sponsor:${card.viewRef}`]);
+    const other = projected.hand.find(c => c.name === "Susan Ivanova")!;
+    expect(legalCardActions(projected, other.viewRef)).toEqual([]);
+    const snapshot = engine.snapshot();
+    const skipped = await gateway.handle(token, { type: "advanceTutorial", matchId: engine.state.matchId, revision: view.revision });
+    expect(skipped.direct).toContainEqual(expect.objectContaining({ type: "error", code: "tutorial" }));
+    expect(engine.snapshot()).toEqual(snapshot);
+    const message = nextMessage(engine);
+    if (message.type !== "submitCommand") throw new Error("The player must submit the card action.");
+    for (const wrong of [`sponsor:${other.viewRef}`, "pass", "build"]) {
+      const rejected = await gateway.handle(token, { type: "submitCommand", command: { ...message.command, commandId: wrong,
+        args: { ...message.command.args, optionIds: [wrong] } } });
+      expect(rejected.direct).toContainEqual(expect.objectContaining({ type: "commandResult", ok: false }));
+      expect(engine.snapshot()).toEqual(snapshot);
+    }
+    const accepted = await gateway.handle(token, message);
+    expect(accepted.direct).toContainEqual(expect.objectContaining({ type: "commandResult", ok: true }));
+    expect(engine.project("seat-1").cards.find(c => c.name === "A Rising Power")?.zone).toBe("agenda");
+    // The next human reaction/turn choice remains pending; no second player action was automated.
+    expect(engine.state.pending?.chooserSeat).toBe("seat-1");
+    expect(tutorialView(engine)!.waitingForAction).toBe(true);
+  });
+
   it("mixes sponsorship with building, teaches seven new types and develops Susan before the conflict", () => {
     const { engine } = createTutorialEngine();
     const builds: Array<{ turn: number; rating: number; builder: string }> = [];
     const sponsored: string[] = [];
     let sawAllTypes = false, recruited = false, promoted = false;
-    for (let guard = 0; guard < 65; guard++) {
+    for (let guard = 0; guard < 100; guard++) {
       const state = engine.state.tutorial!, view = tutorialView(engine)!;
       if (view.complete) break;
       const before = engine.project("seat-1").factions[0];
       const beforeTurn = engine.state.turn;
-      const isAgenda = state.stage === "sponsor-agenda" && view.action.startsWith("Sponsor");
-      const isFleet = state.stage === "sponsor-fleet" && view.action.startsWith("Sponsor");
-      if (state.stage === "develop" && view.action.startsWith("Build with")) {
+      const message = nextMessage(engine);
+      const action = message.type === "submitCommand" ? message.command.args.optionIds[0] : undefined;
+      const isAgenda = state.stage === "sponsor-agenda" && action?.startsWith("sponsor:");
+      const isFleet = state.stage === "sponsor-fleet" && action?.startsWith("sponsor:");
+      if (action?.startsWith("build:")) {
         expect(sponsored).toEqual(["A Rising Power", "Picket Fleet"]);
         const builder = engine.project("seat-1").legalActions.find(a => a.id.startsWith("build:"))!.id.slice(6);
         builds.push({ turn: beforeTurn, rating: before.influenceRating, builder: catalog.get(engine.state.instances[builder].definitionId)!.name });
@@ -51,12 +98,12 @@ describe("guided original-rules tutorial", () => {
         expect(view.hideOpponent).toBe(true);
         expect(tutorialObservation(engine, "seat-1").hand[0].viewRef).toBe(view.cardRef);
       }
-      if (state.stage === "recruit") {
+      if (state.stage === "recruit" && action?.startsWith("sponsor:")) {
         expect(before.influenceRating).toBe(6);
         expect(before.availableInfluence).toBe(6);
         recruited = true;
       }
-      const isPromotion = state.stage === "promote" && view.action.startsWith("Promote Susan");
+      const isPromotion = action?.startsWith("promote:");
       if (state.stage === "declare") {
         const observation = engine.project("seat-1");
         expect(new Set([...observation.hand, ...observation.cards.filter(c => c.controllerSeat === "seat-1")].map(c => c.primaryType)).size).toBe(10);
@@ -65,7 +112,15 @@ describe("guided original-rules tutorial", () => {
         expect(observation.legalActions.some(a => a.id.startsWith("build"))).toBe(false);
         sawAllTypes = true;
       }
-      advanceTutorial(engine, view.revision);
+      if (message.type === "advanceTutorial") advanceTutorial(engine, view.revision);
+      else {
+        const observation = tutorialObservation(engine, "seat-1");
+        if (view.cardRef) {
+          expect(legalCardActions(observation, view.cardRef).map(a => a.id)).toEqual([action]);
+          expect(view.instruction).toContain("Click");
+        }
+        expect(applyTutorialCommand(engine, "seat-1", message.command).ok).toBe(true);
+      }
       const after = engine.project("seat-1").factions[0];
       if (isAgenda || isFleet) {
         const name = isAgenda ? "A Rising Power" : "Picket Fleet";
@@ -120,8 +175,7 @@ describe("guided original-rules tutorial", () => {
     let engine = gateway.engineForSeat(token)!;
     const matchId = engine.state.matchId;
     for (let i = 0; i < 8; i++) {
-      const revision = engine.state.tutorial!.revision;
-      const result = await gateway.handle(token, { type: "advanceTutorial", matchId, revision });
+      const result = await gateway.handle(token, nextMessage(engine));
       expect(result.direct.filter(m => m.type === "error")).toEqual([]);
     }
     const checkpoint = engine.snapshot();
@@ -131,7 +185,7 @@ describe("guided original-rules tutorial", () => {
     expect(engine.snapshot()).toEqual(checkpoint);
     const bypass = await gateway.handle(token, { type: "submitCommand", command: { matchId, commandId: "bypass", expectedVersion: engine.state.version,
       kind: "submitChoice", args: { decisionId: engine.state.pending?.decisionId, optionIds: ["pass"] } } });
-    expect(bypass.direct).toContainEqual(expect.objectContaining({ type: "error", code: "tutorial" }));
+    expect(bypass.direct).toContainEqual(expect.objectContaining({ type: "commandResult", ok: false }));
     expect(engine.snapshot()).toEqual(checkpoint);
     gateway = new GameGateway(store); gateway.ensureSession(token, "Learner");
     const resumed = await gateway.handle(token, { type: "requestSnapshot", matchId });
@@ -140,9 +194,9 @@ describe("guided original-rules tutorial", () => {
     const projection = resumed.projections[0].message;
     expect(projection.type === "projection" && projection.tutorial?.hideOpponent).toBe(true);
     expect(engine.state.deckOrder).toEqual(checkpoint.deckOrder);
-    for (let guard = 0; guard < 65 && engine.state.tutorial!.stage !== "complete"; guard++) {
-      const result = await gateway.handle(token, { type: "advanceTutorial", matchId, revision: engine.state.tutorial!.revision });
-      expect(result.direct.filter(m => m.type === "error")).toEqual([]);
+    for (let guard = 0; guard < 100 && engine.state.tutorial!.stage !== "complete"; guard++) {
+      const result = await gateway.handle(token, nextMessage(engine));
+      expect(result.direct.filter(m => m.type === "error" || m.type === "commandResult" && !m.ok)).toEqual([]);
     }
     expect(engine.state.tutorial!.stage).toBe("complete");
   });

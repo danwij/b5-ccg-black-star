@@ -678,7 +678,7 @@ async function refresh(): Promise<void> {
       note: session.lobby.labNote || "Mechanic lab",
       seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
       activeSeatId: session.lobby.you ?? session.observation.recipient,
-    } : null);
+    } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef));
     if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const leave = document.createElement("button");
@@ -745,6 +745,9 @@ async function refresh(): Promise<void> {
       a11y.append(inspect);
     }
     for (const action of choiceObservation.legalActions) {
+      // Tutorial gameplay belongs on the highlighted card and its normal inspector.
+      if (session.tutorial?.waitingForAction && session.tutorial.cardRef &&
+        legalCardActions(choiceObservation, session.tutorial.cardRef).some(entry => entry.id === action.id)) continue;
       const button = document.createElement("button");
       button.dataset.actionId = action.id;
       button.textContent = action.label;

@@ -49,6 +49,7 @@ export class TutorialPanel {
   }
   private draw(): void {
     if (!this.view) return;
+    const waiting = Boolean(this.view.waitingForAction);
     const width = Math.min(490, window.innerWidth - 24), dpr = window.devicePixelRatio || 1;
     const ctx = this.canvas.getContext("2d")!;
     ctx.font = "15px Georgia";
@@ -56,8 +57,14 @@ export class TutorialPanel {
     const titles = this.wrap(ctx, this.view.title, width - 90);
     const titleHeight = Math.max(24, titles.length * 20);
     const bodyTop = 38 + titleHeight;
-    const naturalHeight = bodyTop + this.bodyLines.length * 21 + 112;
-    const height = this.collapsed ? 48 : Math.min(naturalHeight, Math.max(220, window.innerHeight * 0.53));
+    ctx.font = "bold 14px sans-serif";
+    const instructionLines = this.wrap(ctx, this.view.instruction ?? "", width - 32);
+    const instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
+    const naturalHeight = bodyTop + this.bodyLines.length * 21 + 112 + instructionHeight;
+    const height = this.collapsed ? 48 : Math.min(naturalHeight, Math.max(260, window.innerHeight * (waiting ? 0.43 : 0.53)));
+    // Leave the normal table controls and the player's card rows exposed.
+    this.canvas.style.left = waiting && window.innerWidth >= 1000 ? "300px" : "12px";
+    this.canvas.style.top = waiting ? (window.innerWidth < 1000 && !this.view.cardRef ? `${Math.max(12, window.innerHeight - height - 12)}px` : "12px") : "58px";
     this.canvas.style.width = `${width}px`; this.canvas.style.height = `${height}px`;
     this.canvas.width = Math.ceil(width * dpr); this.canvas.height = Math.ceil(height * dpr);
     ctx.scale(dpr, dpr);
@@ -69,16 +76,20 @@ export class TutorialPanel {
     if (!this.collapsed) {
       ctx.font = "bold 17px Georgia"; ctx.fillStyle = "#fff1c9";
       titles.forEach((line, i) => ctx.fillText(line, 16, 48 + i * 20));
-      const bodyBottom = height - 104;
+      const bodyBottom = height - 104 - instructionHeight;
       this.maxScroll = Math.max(0, this.bodyLines.length * 21 - (bodyBottom - bodyTop));
       this.scroll = Math.min(this.scroll, this.maxScroll);
       ctx.save(); ctx.beginPath(); ctx.rect(16, bodyTop, width - 32, bodyBottom - bodyTop); ctx.clip();
       ctx.font = "15px Georgia"; ctx.fillStyle = "#e4ece9";
       this.bodyLines.forEach((line, i) => ctx.fillText(line, 16, bodyTop + 15 + i * 21 - this.scroll));
       ctx.restore();
-      if (this.maxScroll) this.controls.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓", x: width - 138, y: bodyBottom + 2, w: 122, h: 28 });
-      if (this.view.cardRef) this.controls.push({ id: "inspect", label: "Inspect card", x: 16, y: height - 96, w: 120, h: 32 });
-      this.controls.push({ id: "advance", label: this.busy ? "Working…" : this.view.complete ? "Close guide · explore" : this.view.action, x: 16, y: height - 56, w: width - 112, h: 44, disabled: this.busy });
+      if (instructionLines.length) {
+        ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#ffe3a1";
+        instructionLines.forEach((line, i) => ctx.fillText(line, 16, bodyBottom + 20 + i * 18));
+      }
+      if (this.maxScroll) this.controls.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓", x: width - 138, y: height - 96, w: 122, h: 28 });
+      if (this.view.cardRef) this.controls.push({ id: "inspect", label: waiting ? "Open highlighted card" : "Inspect card", x: 16, y: height - 96, w: waiting ? 180 : 120, h: 32 });
+      this.controls.push({ id: "advance", label: this.busy ? "Working…" : this.view.complete ? "Close guide · explore" : this.view.action, x: 16, y: height - 56, w: width - 112, h: 44, disabled: this.busy || waiting });
       this.controls.push({ id: "exit", label: "Exit", x: width - 86, y: height - 56, w: 70, h: 44 });
     } else this.controls[0] = { id: "collapse", label: "Show tutorial guide", x: 0, y: 0, w: width, h: 48 };
     for (const control of this.controls) {
@@ -111,7 +122,7 @@ export class TutorialPanel {
     root.querySelectorAll("[data-tutorial]").forEach(el => el.remove());
     if (!this.view || this.dismissed || this.canvas.style.display === "none") return;
     const group = document.createElement("section"); group.dataset.tutorial = "guide"; group.setAttribute("aria-label", "Tutorial guide");
-    const text = document.createElement("p"); text.textContent = `${this.view.title}. ${this.view.body}`; group.append(text);
+    const text = document.createElement("p"); text.textContent = `${this.view.title}. ${this.view.body} ${this.view.instruction ?? ""}`; group.append(text);
     for (const control of this.controls) {
       const button = document.createElement("button"); button.textContent = control.label; button.disabled = Boolean(control.disabled);
       button.dataset.tutorialAction = control.id;

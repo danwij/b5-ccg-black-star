@@ -15,7 +15,7 @@ import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-o
 import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 import { createPracticeEngine } from "./practice-decks";
-import { advanceTutorial, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
+import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
 
 interface SeatRecord {
   token: string;
@@ -259,10 +259,9 @@ export class GameGateway {
       const seat = this.actingSeat(lobby, session.token);
       if (!seat) return { direct: [{ type: "error", code: "auth", message: "You are not seated." }], projections: [] };
       const command = { ...message.command, args: { ...message.command.args } };
-      if (lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete")
-        return { direct: [{ type: "error", code: "tutorial", message: "Follow the current tutorial step first." }], projections: [] };
       delete command.args.actorId;
-      const result = lobby.engine.apply(seat.seatId, command);
+      const result = lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete"
+        ? applyTutorialCommand(lobby.engine, seat.seatId, command) : lobby.engine.apply(seat.seatId, command);
       direct.push({
         type: "commandResult",
         commandId: command.commandId,

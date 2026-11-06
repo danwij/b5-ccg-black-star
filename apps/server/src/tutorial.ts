@@ -1,6 +1,6 @@
 import { catalogMap } from "@b5/card-catalog";
 import type { Engine } from "@b5/engine-kernel";
-import type { CardType, SeatObservation } from "@b5/rules-api";
+import type { CardType, MatchCommand, SeatObservation } from "@b5/rules-api";
 import type { TutorialView } from "@b5/protocol";
 import { createPracticeEngine, practicePrinting } from "./practice-decks";
 
@@ -66,24 +66,15 @@ function own(engine: Engine) { return engine.project(YOU); }
 function option(engine: Engine, predicate: (id: string) => boolean) {
   return own(engine).legalActions.find(action => predicate(action.id));
 }
-function choose(engine: Engine, id?: string) {
+function chooseComputer(engine: Engine) {
   const pending = engine.state.pending;
-  if (!pending) throw new Error("The tutorial has no pending decision.");
+  if (!pending || pending.chooserSeat === YOU) throw new Error("The player must make their own tutorial choices.");
   const decision = engine.project(pending.chooserSeat).pending!.decision!;
   const fallback = decision.options.find(o => ["pass", "decline", "none", "abstain"].includes(o.id));
-  const ids = id ? [id] : fallback ? [fallback.id] : decision.options.slice(0, decision.min).map(o => o.id);
+  const ids = fallback ? [fallback.id] : decision.options.slice(0, decision.min).map(o => o.id);
   const result = engine.apply(pending.chooserSeat, { matchId: engine.state.matchId, commandId: `tutorial-${engine.state.version}-${engine.state.tutorial!.revision}`,
     expectedVersion: engine.project(pending.chooserSeat).version, kind: "submitChoice", args: { decisionId: decision.decisionId, optionIds: ids } });
   if (!result.ok) throw new Error(result.error?.message ?? "The tutorial action was rejected.");
-}
-/** Stop at the next teachable boundary; never cross an unexplained player draw. */
-function advanceUntil(engine: Engine, stop: () => boolean) {
-  for (let guard = 0; guard < 150; guard++) {
-    if (draws(engine).length > engine.state.tutorial!.explainedDraws || stop()) return;
-    if (engine.state.status !== "playing") throw new Error("The training match ended before this lesson.");
-    choose(engine);
-  }
-  throw new Error("The tutorial could not reach its next decision.");
 }
 function ownAction(engine: Engine) { const p = own(engine).pending; return p?.youAreChooser && p.decision?.kind === "action"; }
 function susan(engine: Engine) {
@@ -104,7 +95,7 @@ function cardRef(engine: Engine, definitionId: string) {
   return [...own(engine).hand, ...own(engine).cards].find(c => c.definitionId === definitionId)?.viewRef;
 }
 
-export function tutorialView(engine: Engine): TutorialView | undefined {
+function tutorialLesson(engine: Engine): TutorialView | undefined {
   const state = engine.state.tutorial;
   if (!state) return undefined;
   const history = draws(engine);
@@ -156,82 +147,118 @@ export function tutorialView(engine: Engine): TutorialView | undefined {
   return { ...base, title: "Ready to play", body: "You have seen all ten card types, sponsored an agenda and a fleet, recruited and promoted Susan, built twice in one turn and won a diplomatic conflict. Continue exploring this training table with normal legal actions, or leave and choose Practice against computer for a shuffled, active opponent.", action: "Keep exploring" };
 }
 
+interface TutorialChoice {
+  ids: string[];
+  cardRef?: string;
+  instruction: string;
+  title?: string;
+  body?: string;
+}
+
+function readingLesson(engine: Engine): boolean {
+  const stage = engine.state.tutorial!.stage;
+  return stage === "intro" || stage === "victory" || stage === "complete" || Boolean(drawnCard(engine, engine.state.tutorial!.explainedDraws));
+}
+
+/** One permitted player intent, derived from the current authoritative decision. */
+function tutorialChoice(engine: Engine): TutorialChoice | undefined {
+  if (!engine.state.tutorial || readingLesson(engine)) return;
+  const observation = own(engine), decision = observation.pending?.decision;
+  if (!observation.pending?.youAreChooser || !decision) return;
+  const stage = engine.state.tutorial.stage;
+  const find = (predicate: (id: string) => boolean) => decision.options.find(o => predicate(o.id));
+  let action: typeof decision.options[number] | undefined;
+  if (decision.kind === "action") {
+    if (stage === "sponsor-agenda") action = find(id => id === `sponsor:${trainingCard(engine, "A Rising Power").id}`);
+    if (stage === "sponsor-fleet") action = find(id => id === `sponsor:${trainingCard(engine, "Picket Fleet").id}`);
+    if (stage === "develop") action = find(id => id.startsWith("build:"));
+    if (stage === "recruit") action = find(id => id === `sponsor:${susan(engine).id}`);
+    if (stage === "promote") action = find(id => id === `promote:${susan(engine).id}`);
+    if (stage === "support") action = find(id => id.startsWith(`support:${engine.state.factions[0].ambassadorInstanceId}:`));
+  }
+  if (decision.kind === "declare" && stage === "declare") action = find(id => id.startsWith("declare:") &&
+    catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power");
+  if (action) {
+    const ref = action.id.split(":")[1];
+    const card = engine.state.instances[ref], name = catalog.get(card.definitionId)!.name;
+    const label = action.label.split(". ")[0].replace(/\.$/, "");
+    return { ids: [action.id], cardRef: ref, instruction: `Click the highlighted ${name} card, then choose “${label}” in its card actions to progress.` };
+  }
+  if (decision.kind === "sponsor-pick") {
+    const sponsor = find(id => id === engine.state.factions[0].ambassadorInstanceId) ?? decision.options[0];
+    if (sponsor) return { ids: [sponsor.id], cardRef: sponsor.id, title: "Choose the sponsor", body: "The card action is waiting for its sponsor. Complete this choice on the table to pay the cost and rotate that Inner Circle character.", instruction: `Click the highlighted ${catalog.get(engine.state.instances[sponsor.id]?.definitionId)?.name ?? sponsor.label} to complete sponsorship.` };
+  }
+  const safe = find(id => ["pass", "decline", "none", "abstain", "done"].includes(id)) ?? (decision.min > 0 ? decision.options[0] : undefined);
+  if (!safe && decision.min > 0) throw new Error("The tutorial has no permitted player choice at this decision.");
+  const label = safe?.label ?? "Confirm 0 selections";
+  const instruction = `Choose “${label}” using the normal table controls to progress. Minimize the guide if it covers a control.`;
+  if (decision.kind === "declare") return { ids: [safe!.id], instruction, title: "Decline a conflict for now", body: "This is the Conflict round. For now, keep developing your faction toward ten influence. Decline this opportunity yourself; later you will declare a conflict from its card." };
+  if (decision.kind === "action") return { ids: [safe!.id], instruction, title: stage === "resolve" ? "Pass to resolve the conflict" : "Finish your actions", body: stage === "resolve" ? "Sinclair has committed his support. Choose Pass to let the conflict proceed toward resolution once all factions pass." : "The lesson's next card action needs a new turn or restored resources. Choose Pass yourself. Ready will restore applied influence and ready eligible cards." };
+  if (decision.kind === "response") return { ids: safe ? [safe.id] : [], instruction, title: "Finish the reaction opportunity", body: `After an action, the rules may offer a reaction opportunity. For this lesson, choose “${label}” so the action can finish. Other card responses are disabled while you learn this sequence.` };
+  if (decision.kind === "discard") return { ids: safe ? [safe.id] : [], instruction, title: "Keep your hand", body: "In the Draw round you may discard cards before drawing. Keep all your cards for the lesson by choosing the indicated option. Your free draw follows this choice." };
+  if (decision.kind === "buy") return { ids: safe ? [safe.id] : [], instruction, title: "Take only the free draw", body: "After the free draw you may buy extra cards for 3 influence each. For this lesson, decline extra purchases so the remaining new types arrive one at a time." };
+  return { ids: safe ? [safe.id] : [], instruction, title: "Complete the turn's choice", body: `The table is asking: ${decision.prompt} For this lesson, keep your hand and take only the free draw; use the indicated control to continue.` };
+}
+
+/** Advance only computer decisions; player choices, including passes, always stop here. */
+export function settleTutorial(engine: Engine): void {
+  const state = engine.state.tutorial;
+  if (!state) return;
+  for (let guard = 0; guard < 150; guard++) {
+    if (state.stage === "sponsor-agenda" && trainingCard(engine, "A Rising Power").zone === "agenda") state.stage = "sponsor-fleet";
+    if (state.stage === "sponsor-fleet" && trainingCard(engine, "Picket Fleet").zone === "support") state.stage = "develop";
+    if (state.stage === "recruit" && susan(engine).zone === "support") state.stage = "promote";
+    if (state.stage === "promote" && susan(engine).zone === "innerCircle") state.stage = "develop";
+    if (state.stage === "develop" && readyForConflicts(engine)) state.stage = "declare";
+    startEarlyRecruitment(engine);
+    const conflict = engine.state.conflicts.find(c => c.initiatorSeat === YOU && c.status === "initiated");
+    if (state.stage === "declare" && conflict) {
+      state.conflictId = conflict.id;
+      state.influenceBeforeConflict = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
+      state.stage = "support";
+    }
+    const taught = engine.state.conflicts.find(c => c.id === state.conflictId);
+    if (state.stage === "support" && taught?.commitments.some(c => c.instanceId === engine.state.factions[0].ambassadorInstanceId)) state.stage = "resolve";
+    if (state.stage === "resolve" && taught?.status === "resolved") state.stage = "victory";
+    if ((state.stage !== "complete" && readingLesson(engine)) || !engine.state.pending || engine.state.pending.chooserSeat === YOU) return;
+    chooseComputer(engine);
+  }
+  throw new Error("The teaching opponent could not finish its decision.");
+}
+
+export function tutorialView(engine: Engine): TutorialView | undefined {
+  const lesson = tutorialLesson(engine);
+  if (!lesson || lesson.complete || readingLesson(engine)) return lesson;
+  const choice = tutorialChoice(engine);
+  return { ...lesson, title: choice?.title ?? lesson.title, body: choice?.body ?? lesson.body,
+    cardRef: choice?.cardRef, waitingForAction: true,
+    instruction: choice?.instruction ?? "Waiting for the teaching opponent's decision.",
+    action: choice?.cardRef ? "Use the highlighted card" : "Use the table controls" };
+}
+
+/** The Continue button acknowledges explanations; it can never perform a player action. */
 export function advanceTutorial(engine: Engine, revision: number): void {
   const state = engine.state.tutorial;
   if (!state || revision !== state.revision) throw new Error("This tutorial step has already changed.");
-  if (drawnCard(engine, state.explainedDraws)) {
-    state.explainedDraws++;
-    if (state.stage === "develop" && readyForConflicts(engine)) {
-      state.stage = "declare"; state.revision++; return;
-    }
-    advanceUntil(engine, () => Boolean(ownAction(engine)));
-    startEarlyRecruitment(engine);
-    state.revision++; return;
-  }
-  if (state.stage === "intro") {
+  if (drawnCard(engine, state.explainedDraws)) state.explainedDraws++;
+  else if (state.stage === "intro") {
     if (++state.intro === intros.length) state.stage = "sponsor-agenda";
-  } else if (state.stage === "sponsor-agenda" || state.stage === "sponsor-fleet") {
-    const agenda = state.stage === "sponsor-agenda";
-    const card = trainingCard(engine, agenda ? "A Rising Power" : "Picket Fleet");
-    const sponsor = option(engine, id => id === `sponsor:${card.id}`);
-    if (!sponsor) throw new Error(`There is no legal sponsor for ${catalog.get(card.definitionId)!.name}.`);
-    choose(engine, sponsor.id);
-    state.stage = agenda ? "sponsor-fleet" : "develop";
-    advanceUntil(engine, () => Boolean(ownAction(engine)));
-  } else if (state.stage === "develop") {
-    const rating = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
-    const build = option(engine, id => id.startsWith("build:"));
-    if (rating < 10 && build) {
-      choose(engine, build.id);
-      if (readyForConflicts(engine)) state.stage = "declare";
-      else advanceUntil(engine, () => Boolean(ownAction(engine)));
-    }
-    else if (rating >= 10 && state.explainedDraws >= TUTORIAL_TYPES.length && ownAction(engine)) state.stage = "declare";
-    else {
-      const turn = engine.state.turn;
-      advanceUntil(engine, () => Boolean(ownAction(engine)) && engine.state.turn > turn);
-    }
-  } else if (state.stage === "recruit") {
-    const sponsor = option(engine, id => id === `sponsor:${susan(engine).id}`);
-    if (!sponsor) throw new Error("Susan has no legal sponsor yet.");
-    choose(engine, sponsor.id);
-    advanceUntil(engine, () => Boolean(ownAction(engine)));
-    state.stage = "promote";
-  } else if (state.stage === "promote") {
-    const promote = option(engine, id => id === `promote:${susan(engine).id}`);
-    if (promote) {
-      choose(engine, promote.id);
-      advanceUntil(engine, () => Boolean(ownAction(engine)));
-      state.stage = "develop";
-    } else {
-      const turn = engine.state.turn;
-      advanceUntil(engine, () => Boolean(ownAction(engine)) && engine.state.turn > turn);
-    }
-  } else if (state.stage === "declare") {
-    const declaration = option(engine, id => id.startsWith("declare:") && catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power");
-    if (!declaration) {
-      if (ownAction(engine)) choose(engine, "pass");
-      advanceUntil(engine, () => Boolean(option(engine, id => id.startsWith("declare:") && catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power")));
-    } else {
-      state.influenceBeforeConflict = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
-      choose(engine, declaration.id);
-      state.conflictId = engine.state.conflicts.find(c => c.initiatorSeat === YOU && c.status === "initiated")?.id;
-      advanceUntil(engine, () => Boolean(ownAction(engine)));
-      state.stage = "support";
-    }
-  } else if (state.stage === "support") {
-    const ambassador = engine.state.factions.find(f => f.seatId === YOU)!.ambassadorInstanceId;
-    const support = option(engine, id => id.startsWith(`support:${ambassador}:`));
-    if (!support) throw new Error("Sinclair has no legal support action.");
-    choose(engine, support.id); state.stage = "resolve";
-  } else if (state.stage === "resolve") {
-    advanceUntil(engine, () => engine.state.conflicts.some(c => c.id === state.conflictId && c.status === "resolved"));
-    if (engine.state.conflicts.some(c => c.id === state.conflictId && c.status === "resolved")) state.stage = "victory";
-  } else if (state.stage === "victory") {
-    advanceUntil(engine, () => Boolean(own(engine).pending?.youAreChooser));
-    state.stage = "complete";
-  }
+  } else if (state.stage === "victory") state.stage = "complete";
+  else throw new Error("Perform the indicated card or table action to progress.");
   state.revision++;
+  settleTutorial(engine);
+}
+
+/** Enforce the same lesson restriction used to project the visible card actions. */
+export function applyTutorialCommand(engine: Engine, actor: string, command: MatchCommand): ReturnType<Engine["apply"]> {
+  const choice = tutorialChoice(engine), decision = own(engine).pending?.decision;
+  const ids = command.args.optionIds;
+  if (actor !== YOU || command.matchId !== engine.state.matchId || command.kind !== "submitChoice" || !choice || !decision ||
+    command.args.decisionId !== decision.decisionId || !Array.isArray(ids) || ids.length !== choice.ids.length || ids.some((id, i) => id !== choice.ids[i]))
+    return { ok: false, commandId: command.commandId, version: engine.state.version, events: [], error: { code: "tutorial", message: "Only the indicated tutorial action is available. Follow the guide and use its highlighted card or table control." } };
+  const result = engine.apply(actor, command);
+  if (result.ok) { engine.state.tutorial!.revision++; settleTutorial(engine); }
+  return result;
 }
 
 /** Tutorial projections deliberately start with a solo table; no hidden opponent UI leaks. */
@@ -240,6 +267,8 @@ export function tutorialObservation(engine: Engine, seatId: string): SeatObserva
   const view = tutorialView(engine);
   if (!view) return observation;
   const guided = !view.complete;
+  const choice = guided ? tutorialChoice(engine) : undefined;
+  const allowed = new Set(choice?.ids ?? []);
   return { ...observation,
     // Keep the teaching card visible even in the normal 2D renderer's bounded
     // hand row. This is a presentation order only; instance/deck order is intact.
@@ -247,7 +276,11 @@ export function tutorialObservation(engine: Engine, seatId: string): SeatObserva
     factions: view.hideOpponent ? observation.factions.filter(f => f.seatId === seatId) : observation.factions,
     cards: view.hideOpponent ? observation.cards.filter(c => c.controllerSeat === seatId || c.uncontrolledGlobal) : observation.cards,
     opponentHandCounts: view.hideOpponent ? {} : observation.opponentHandCounts,
-    legalActions: guided ? [] : observation.legalActions,
-    pending: guided && observation.pending ? { ...observation.pending, youAreChooser: false, decision: null, publicPrompt: view.title } : observation.pending,
+    legalActions: guided ? observation.legalActions.filter(action => allowed.has(action.id)) : observation.legalActions,
+    pending: guided && observation.pending ? { ...observation.pending, youAreChooser: Boolean(choice),
+      publicPrompt: view.instruction ?? view.title,
+      decision: choice && observation.pending.decision ? { ...observation.pending.decision,
+        options: observation.pending.decision.options.filter(option => allowed.has(option.id)),
+        min: choice.ids.length, max: choice.ids.length, prompt: view.instruction! } : null } : observation.pending,
   };
 }

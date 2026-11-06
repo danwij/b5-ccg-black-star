@@ -101,6 +101,17 @@ function baseObservation(extraFactions: SeatObservation["factions"] = []): SeatO
 }
 
 describe("match table layout", () => {
+  it.each([390, 1280])("keeps tutorial card actions on cards at width %s while leaving table choices visible", width => {
+    const observation = baseObservation();
+    observation.legalActions.unshift({ id: "build:b1", label: "Build influence", explanation: "Build" });
+    const normal = layoutMatchTable(width, 844, observation);
+    expect(normal.hits.some(hit => hit.id === "action:build:b1")).toBe(true);
+    const guided = layoutMatchTable(width, 844, observation, null, 0, 0, true);
+    expect(guided.hits.some(hit => hit.id === "action:build:b1")).toBe(false);
+    expect(guided.hits.some(hit => hit.id === "action:pass")).toBe(true);
+    expect(guided.legalViewRefs.has("b1")).toBe(true);
+    expect(guided.hits.some(hit => hit.kind === "card" && hit.viewRef === "b1")).toBe(true);
+  });
   it("uses duel dual-band layout for one opponent", () => {
     const layout = layoutMatchTable(1200, 800, baseObservation());
     expect(layout.arrangement).toBe("duel");

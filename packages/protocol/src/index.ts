@@ -43,6 +43,9 @@ export interface TutorialView {
   explainedTypes: string[];
   hideOpponent: boolean;
   complete: boolean;
+  /** Gameplay steps must be completed through the normal card/table controls. */
+  waitingForAction?: boolean;
+  instruction?: string;
 }
 
 /** All-table chat, or a whisper to one human seat. */

@@ -1,7 +1,7 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { publicDiscardPile } from "./discard-pile";
 import { cardOptions, nonCardOptions } from "./choice-targeting";
-import { cardTargetOption, legalCardActions } from "./card-actions";
+import { actionReferencesCard, cardTargetOption, legalCardActions } from "./card-actions";
 import { conflictPlaques } from "./conflict-briefing";
 
 export type TableBand =
@@ -178,6 +178,7 @@ export function layoutMatchTable(
   social: TableSocialLayoutOpts | null = null,
   topInset = 0,
   actionPage = 0,
+  cardActionsOnCards = false,
 ): TableLayoutModel {
   const phone = width < 900;
   const cardW = phone ? 72 : 96;
@@ -189,7 +190,9 @@ export function layoutMatchTable(
   const roles = assignOpponentRoles(otherFactions.length);
 
   const decision = observation.pending?.youAreChooser ? observation.pending.decision : null;
-  const chromeActions = decision && observation.pending?.youAreChooser ? nonCardOptions(decision) : observation.legalActions.map(action => ({ id: action.id, label: action.label }));
+  const allChromeActions = decision && observation.pending?.youAreChooser ? nonCardOptions(decision) : observation.legalActions.map(action => ({ id: action.id, label: action.label }));
+  const chromeActions = cardActionsOnCards ? allChromeActions.filter(action =>
+    ![...observation.hand, ...observation.cards].some(card => actionReferencesCard(action.id, card.viewRef))) : allChromeActions;
   const pagedActions = pageTableActions(chromeActions, phone, actionPage);
   const discardPage = decision?.kind === "hand-discard" ? new Set(pagedActions.choices.map(option => option.id)) : null;
   const ownHandCards = observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef)));
