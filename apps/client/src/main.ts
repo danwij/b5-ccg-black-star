@@ -77,7 +77,7 @@ const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
-const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch });
+const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
   () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
 const resultOverlay = new MatchResultOverlay(() => {
@@ -230,6 +230,23 @@ function paint(): void {
   tutorialPanel.show(mode === "table" ? session?.tutorial : undefined, session?.tutorialBusy, !inspectFace);
   tutorialPanel.syncAccessibility(a11y);
   app.render();
+}
+
+function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacles {
+  if (liveTable) {
+    const bounds = previewCanvas.getBoundingClientRect();
+    return { cards: liveTable.getCardScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
+      controls: [{ x: bounds.left, y: bounds.top, w: Math.min(280, bounds.width), h: bounds.height }] };
+  }
+  if (table) {
+    const bounds = canvas.getBoundingClientRect();
+    const transform = (rect: { x: number; y: number; w: number; h: number }) => ({
+      x: bounds.left + rect.x * bounds.width / app.screen.width, y: bounds.top + rect.y * bounds.height / app.screen.height,
+      w: rect.w * bounds.width / app.screen.width, h: rect.h * bounds.height / app.screen.height,
+    });
+    return { cards: table.getCardRects().map(transform), controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform) };
+  }
+  return { cards: [] };
 }
 
 function clearInspectorBridge(): void {
@@ -636,6 +653,7 @@ async function refresh(): Promise<void> {
           if (generation !== liveGeneration) return;
           const screen = await TablePreviewScreen.createLive(previewCanvas, {
             onExit: leaveMatch, onAccessibility: syncLiveA11y,
+            onFrame: () => { if (mode === "table" && session?.tutorial && !inspectFace) tutorialPanel.reposition(); },
             onContextLost: () => { disposeLiveTable(); graphicsFallback = true; statusMessage = "3D graphics unavailable. Using lightweight 2D for this session."; void refresh(); },
           }, view, graphics, signal);
           if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }

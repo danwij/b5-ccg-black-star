@@ -73,6 +73,14 @@ export class TableScreen {
 
   getConflictControls(): Array<{ id: string; label: string }> { return this.conflictControls; }
 
+  /** Logical canvas rectangles, including card backs and deck/discard stacks. */
+  getCardRects(): Array<{ x: number; y: number; w: number; h: number }> {
+    const layout = this.layout;
+    if (!layout) return [];
+    return [...layout.ownHand, ...layout.ownBoard, layout.ownDeck, layout.ownDiscard,
+      ...layout.opponents.flatMap(lane => [...lane.board, ...lane.handBacks, lane.deck, lane.discard])];
+  }
+
   changeConflictPage(id: string): void {
     const control = this.conflictControls.find(control => control.id === id);
     if (!control) return;

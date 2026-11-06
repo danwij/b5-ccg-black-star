@@ -93,6 +93,7 @@ export interface TablePreviewHandlers {
   onExit: () => void;
   onAccessibility: () => void;
   onContextLost: () => void;
+  onFrame?: () => void;
 }
 
 export interface LiveTableView {
@@ -1742,6 +1743,7 @@ export class TablePreviewScreen {
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
+    this.handlers.onFrame?.();
   }
 
   private applyHoverCopy(pose: CardPose): void {
@@ -2188,7 +2190,22 @@ export class TablePreviewScreen {
     this.damagePlates.clear();
   }
 
-  private screenRectOf(node: TransformNode): { x: number; y: number; w: number; h: number } | null {
+  /** Current animated/hovered card bounds in CSS pixels relative to the canvas. */
+  getCardScreenRects(): Array<{ x: number; y: number; w: number; h: number }> {
+    const rects: Array<{ x: number; y: number; w: number; h: number }> = [];
+    for (const { root } of this.nodes.values()) {
+      if (!root.isEnabled()) continue;
+      const rect = this.screenRectOf(root, 1);
+      if (rect) rects.push(rect);
+    }
+    if (this.hoverCopy?.isEnabled()) {
+      const rect = this.screenRectOf(this.hoverCopy, 1);
+      if (rect) rects.push(rect);
+    }
+    return rects;
+  }
+
+  private screenRectOf(node: TransformNode, minimumSize = 24): { x: number; y: number; w: number; h: number } | null {
     if (!this.engine || !this.camera) return null;
     node.computeWorldMatrix(true);
     const { min, max } = node.getHierarchyBoundingVectors(true);
@@ -2212,7 +2229,7 @@ export class TablePreviewScreen {
         }
       }
     }
-    if (!Number.isFinite(left) || right - left < 24 || bottom - top < 24) return null;
+    if (!Number.isFinite(left) || right - left < minimumSize || bottom - top < minimumSize) return null;
     return { x: left, y: top, w: right - left, h: bottom - top };
   }
 

@@ -2,6 +2,8 @@
 
 Choose **Learn to play · guided tutorial** on the home screen. The guide layers a canvas panel over the existing 2D or 3D match renderer and uses the normal card inspector. Keyboard controls mirror the canvas buttons; long lessons can scroll or collapse. Leaving uses the normal match exit. Reconnect restores the training state, including lesson revision and arranged deck order.
 
+The guide prefers free space near the center, using actual card bounds as exclusion areas. It tracks animated and hovered 3D cards as well as the 2D card rows, backs and piles, and favors positions that leave table controls accessible. When space is tight it uses a shorter scrollable window or compact strip, retaining the lesson controls without covering a card.
+
 The tutorial uses the saved Earth Alliance — A Rising Power opening: Jeffrey Sinclair in the Inner Circle, with Susan Ivanova, A Rising Power and Not Meant to Be in hand. Its labeled 60-card training variant replaces one duplicate Not Meant to Be with Danger Sense. All cards must pass the existing deck validation and be enabled under the match's frozen original-rules manifest.
 
 The opening explains character, agenda and event. The first seven free draws introduce the remaining seven distinct primary types, without drawing the opening types again. Each new type pauses progression for its explanation and optional full-size inspection. The current teaching card appears first in the hand projection so it remains visible in the normal bounded 2D hand row. No card instances are added after setup. By the conflict lesson, the player's hand and board together show all ten types.
