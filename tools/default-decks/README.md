@@ -104,6 +104,88 @@ All eleven lists remain 60 cards and all included printings must pass practice
 readiness. These rebuilds do not require blocked Order Above All, Kosh, Vorlon
 Space or Our Own People First, and do not change engine rules or card behavior.
 
+Seed version 9 (2026-11-06) reviews the complete Londo **Growth in Chaos** list
+against its Intrigue / Shadow-mark strategy. The source remains 60 cards, with
+the original Londo / Vir / agenda / Contact opening. All twelve conflict slots
+now use Intrigue, and four defensive fleets cost no more than seven each.
+
+- **Weapon and ambassador development:** Concealed Weapon replaces First Squadron.
+  At three influence it gives the original Londo two Strife Marks: one from the
+  weapon and one from his weaponless-to-armed trigger. Equipping before replacing
+  him with Lord Mollari transfers these and adds the Lord's printed third mark
+  (R2:p65:e6–e7, 1999-01-27). Strife increases attack damage, not conflict support.
+  Successful Manipulation and Exploit Opportunities remain singletons on the
+  ambassador. Covert Allies converts Diplomacy into Intrigue, but costs eight and
+  receives no Shadow discount. Hacker adds defensive Intrigue and a participation
+  Strife Mark; its Intrigue bonus is not a universal offensive bonus.
+- **Shadow engine:** one guaranteed opening Growth in Chaos is retained; its spare
+  becomes Chaos Reigns for mark-scaled hand refresh. A spare agenda can legally
+  refresh the Leadership activation (R2:p48:e5), but this deck has no offensive
+  fleet plan to justify that slot. Three Contact with Shadows and three What Do
+  You Want? remain; the latter rotates the ambassador and competes with his
+  participation. Morden replaces one zero-Intrigue Aide. At three faction marks
+  the agenda discounts his cost from eight to five; his three printed Shadow
+  Marks give him six Intrigue and immediately feed agenda power. His separate
+  discount action helps all players for the turn (R2:p75:e1–e3), not just his owner.
+- **The Long Night:** all three copies remain, with different intended recipients:
+  Londo, Morden and a third operative seeded with Contact with Shadows. Only one
+  named permanent aftermath fits each recipient (R1 p.13). Each must already
+  have a Shadow Mark and have supported a conflict its owner initiated and won
+  (R2:p122:e11, 1999-03-22). This is not three repeatable marks on Londo. All these
+  mark-granting cards can accelerate the Shadow War; Chaos Reigns can also refresh
+  other Shadow factions' hands.
+- **Conflict plan:** three On All Fronts Military conflicts become two Seeds of
+  Anarchy and one Precision Strike. Seeds requires two faction Shadow Marks and
+  penalizes all but the sole highest supported faction; a tie for highest costs
+  everyone influence (R2:p105:e5, 2000-09-20). Precision Strike requires three marks
+  and needs five-point margins to discard cards. Two Extermination replace Sponsor
+  Rebels and the spare Centauri Prime, turning faction Shadow Marks into automatic
+  support and severe damage, including against an already neutralized target
+  (R2:p40:e2, 1999-07-26). Three Prey on the Weak provide primary income; two
+  Attacking Pawns provide supporting-character removal with explicit margins and
+  Doom costs; two Forced Impairment blank opposing engines. Prey and Seeds permit
+  support for different factions rather than ordinary opposition. One Centauri
+  Prime remains to increase qualifying conflict income; it is Limited.
+- **Recruitment:** three Centauri Agents remain the efficient Intrigue core.
+  Attache Cotto replaces another Aide and must upgrade the guaranteed opening Vir
+  rather than be sponsored normally (R2:p11:e1, 1999-12-15). One Aide remains as a
+  cheap recruit and Diplomacy fallback. Centauri Courtier replaces Carn Mollari,
+  adding spending capacity rather than power. Ambitious Captain replaces the
+  zero-Intrigue Centauri Captain, contributing both Intrigue and defensive
+  Leadership. Adira Tyree retains useful Intrigue and combat growth; Lord Refa is
+  strong Intrigue with an unrest cost. Minister Durano is retained for his nine
+  Intrigue, not his contingency recovery ability: this list has no contingencies.
+- **Defense and flexible support:** all three remaining expensive battle fleets
+  are removed. Colonial, Deep Space, Homeworld and Utility Fleet make the defensive
+  wing; Growth in Chaos, Lord Mollari and Ambitious Captain can supply Leadership.
+  Colonial Fleet is restricted to conflicts targeting its controller unless at
+  war. Centauri Homeworld Fleet participates only in conflicts targeting its
+  controller, with no war requirement. It replaces Patrol Fleet: seven influence
+  buys eight Military instead of six influence for Patrol's three plus three
+  when opposing Military conflicts. This trades some participation flexibility
+  for stronger home defense. No war is required by the plan. The spare Emergency
+  Repairs becomes a second Intrigues Mature,
+  letting the Intrigue board contest Diplomacy conflicts (all players receive the
+  permission). One Emergency Repairs remains for urgent fleet healing at two
+  influence per damage. Level the Playing Field remains single-card flexibility.
+  Shadow Strike remains two conditional removal events: two marks, payment based
+  on current fleet Military, and enough Shadow influence are still required.
+- **Cards and recovery:** three Meditation and three Not Meant to Be remain for
+  draw and event reversal; one Recalled to Service recovers discarded characters.
+  Recalled to Service cannot recover a personality removed from the game by
+  replacement. No Psi Corps, Emperor, Ranger, Vorlon, or foreign racial package
+  is required by any inclusion. Black Omega Squadron is excluded: its nonracial
+  status does not waive the Conspiracy quota for non-Corps sponsorship (R1 p.31;
+  R2:p13:e4, 1999-11-28).
+
+These are curated deck-efficiency choices, not new construction rules. Positive
+ambassador aftermaths rarely leave play, so the list does not spend slots on
+spares for exceptional removal. The original raw card data and rules behavior
+are unchanged. Native regressions check the weapon-to-Lord transfer and Morden's
+actual admission, discounted cost, Intrigue and faction marks. Construction,
+diversity and readiness checks verify the revised lists; no comparative match
+performance or win-rate improvement is claimed.
+
 To load a deck for future server integration:
 
 ```js

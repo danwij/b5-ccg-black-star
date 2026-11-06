@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 9,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -658,7 +658,7 @@
       "faction": "Centauri",
       "race": "Centauri",
       "title": "Centauri Republic â€” Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Recruit Centauri Agents and Aides, build influence, and concentrate the initial Shadow Marks on Londo to enable Lord Mollari. Contact with Shadows, What Do You Want? and The Long Night supply marks; Growth in Chaos converts them into power and temporary Leadership. Use Prey on the Weak for early Intrigue income, Attacking Pawns to remove opposing support, and On All Fronts once you have three Shadow Marks. Successful Manipulation and Exploit Opportunities strengthen Londo. The six battle fleets defend the faction and can use the agenda's Leadership bonus; Shadow Strike is situational protection when Shadow influence is high enough. Stay with Growth in Chaos and aim for standard victory. Mark removal, character damage and accidentally accelerating the Shadow War are the main risks. Forced Impairment attacks opposing card engines without changing the Shadow-mark plan. Level the Playing Field helps cover an off-ability conflict and Recalled to Service recovers a discarded character.",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit Centauri Agents; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Hacker adds defensive Intrigue and Strife during Intrigue participation. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space, Homeworld and Utility Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits and Emergency Repairs for urgent fleet healing. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -674,7 +674,7 @@
         "archive",
         "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-02 against local card text and linked historical strategy. Non-Multiple characters are singletons by library policy; distinct replacement upgrades are intentional. Conflicts and support follow the described primary plan. Intended for multiplayer constructed play; setup and implementation coverage are checked, but matchup balance is not established by playtesting. Revised against the supplied B5_Decks.doc ideas: focused substitutions and newly enabled five-card packages; no measured win-rate claim.",
+      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Four defensive fleets cost at most seven each. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
       "cards": [
         {
           "printingId": 33,
@@ -682,14 +682,19 @@
           "name": "Adira Tyree"
         },
         {
+          "printingId": 70,
+          "count": 1,
+          "name": "Ambitious Captain"
+        },
+        {
+          "printingId": 103,
+          "count": 1,
+          "name": "Attache Cotto"
+        },
+        {
           "printingId": 110,
           "count": 2,
           "name": "Attacking Pawns"
-        },
-        {
-          "printingId": 202,
-          "count": 1,
-          "name": "Carn Mollari"
         },
         {
           "printingId": 212,
@@ -698,18 +703,33 @@
         },
         {
           "printingId": 213,
-          "count": 3,
+          "count": 1,
           "name": "Centauri Aide"
         },
         {
-          "printingId": 215,
+          "printingId": 216,
           "count": 1,
-          "name": "Centauri Captain"
+          "name": "Centauri Courtier"
         },
         {
           "printingId": 219,
-          "count": 2,
+          "count": 1,
           "name": "Centauri Prime"
+        },
+        {
+          "printingId": 228,
+          "count": 1,
+          "name": "Chaos Reigns"
+        },
+        {
+          "printingId": 243,
+          "count": 1,
+          "name": "Colonial Fleet"
+        },
+        {
+          "printingId": 258,
+          "count": 1,
+          "name": "Concealed Weapon"
         },
         {
           "printingId": 273,
@@ -717,19 +737,29 @@
           "name": "Contact with Shadows"
         },
         {
+          "printingId": 293,
+          "count": 1,
+          "name": "Covert Allies"
+        },
+        {
+          "printingId": 328,
+          "count": 1,
+          "name": "Deep Space Fleet"
+        },
+        {
           "printingId": 443,
-          "count": 2,
+          "count": 1,
           "name": "Emergency Repairs"
         },
         {
           "printingId": 478,
-          "count": 2,
+          "count": 1,
           "name": "Exploit Opportunities"
         },
         {
-          "printingId": 511,
+          "printingId": 484,
           "count": 2,
-          "name": "First Battle Fleet"
+          "name": "Extermination"
         },
         {
           "printingId": 543,
@@ -738,13 +768,23 @@
         },
         {
           "printingId": 608,
-          "count": 2,
+          "count": 1,
           "name": "Growth in Chaos"
         },
         {
-          "printingId": 694,
+          "printingId": 615,
           "count": 1,
-          "name": "Influential Lords"
+          "name": "Hacker"
+        },
+        {
+          "printingId": 649,
+          "count": 1,
+          "name": "Homeworld Fleet"
+        },
+        {
+          "printingId": 711,
+          "count": 2,
+          "name": "Intrigues Mature"
         },
         {
           "printingId": 797,
@@ -777,14 +817,19 @@
           "name": "Minister Durano"
         },
         {
+          "printingId": 940,
+          "count": 1,
+          "name": "Morden"
+        },
+        {
           "printingId": 1016,
           "count": 3,
           "name": "Not Meant to Be"
         },
         {
-          "printingId": 1036,
-          "count": 3,
-          "name": "On All Fronts"
+          "printingId": 1124,
+          "count": 1,
+          "name": "Precision Strike"
         },
         {
           "printingId": 1131,
@@ -797,9 +842,9 @@
           "name": "Recalled to Service"
         },
         {
-          "printingId": 1286,
+          "printingId": 1312,
           "count": 2,
-          "name": "Second Battle Fleet"
+          "name": "Seeds of Anarchy"
         },
         {
           "printingId": 1336,
@@ -807,13 +852,8 @@
           "name": "Shadow Strike"
         },
         {
-          "printingId": 1386,
-          "count": 1,
-          "name": "Sponsor Rebels"
-        },
-        {
           "printingId": 1421,
-          "count": 2,
+          "count": 1,
           "name": "Successful Manipulation"
         },
         {
@@ -822,9 +862,9 @@
           "name": "The Long Night"
         },
         {
-          "printingId": 1526,
-          "count": 2,
-          "name": "Third Battle Fleet"
+          "printingId": 1609,
+          "count": 1,
+          "name": "Utility Fleet"
         },
         {
           "printingId": 1625,
@@ -833,7 +873,7 @@
         },
         {
           "printingId": 1681,
-          "count": 2,
+          "count": 3,
           "name": "What Do You Want?"
         }
       ],

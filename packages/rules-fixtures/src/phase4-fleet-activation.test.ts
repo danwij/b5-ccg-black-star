@@ -24,6 +24,16 @@ describe("Fleet enhancement activation batch",()=>{
 
 
 describe("Fleet activation lifecycle, costs and R2 squadron rules",()=>{
+ it.each([[0,0,false],[1,0,true],[1,1,false],[2,1,true]] as const)("R1 p31 / Centauri Black Omega sponsorship: %i Conspiracy, %i Corps cards, allowed=%s",(marks,existing,allowed)=>{
+  const s=factionStatSetup("owner:140");s.seat.race="Centauri";s.sponsor.marks.conspiracy=marks;
+  const fleet=statPeer(s,"Centauri","fleet",7,HUMAN),paid=s.seat.appliedInfluence;
+  if(existing){const prior=injectCard(s.engine,HUMAN,s.definition,"support"),otherFleet=statPeer(s,"Centauri","fleet",8,HUMAN);prior.attachedTo=otherFleet.id;}
+  expect(getBehavior(s.definition.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.psiCorpsCard).toBe(true);
+  const result=chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`);expect(result.ok).toBe(allowed);
+  if(!allowed){expect(s.engine.state.instances[s.subject.id].zone).toBe("hand");expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(paid);return;}
+  for(let n=0;n<5;n++){const flow=s.engine.state.pending?.resume.flow;if(flow==="sponsor-pick")must(play(s.engine,HUMAN,s.sponsor.id));else if(flow==="attach-enhancement" || flow==="sponsor-enhancement-host")must(play(s.engine,HUMAN,fleet.id));else break;}
+  expect(s.subject.attachedTo).toBe(fleet.id);expect(s.seat.appliedInfluence-paid).toBe(5);
+ });
  for(const id of fleetActivationIds)for(const mode of ["blanked","removed","neutralized"])
  it(`${id}: ${mode} source cannot activate or rotate/pay`,()=>{const s=activationSetup(id);s.fleet.rotated=true;if(mode==="blanked")s.subject.suppressed=true;if(mode==="removed")s.engine["removeInstance"](s.subject,"discard");if(mode==="neutralized")s.subject.neutralized=true;const paid=s.seat.appliedInfluence;expect(activate(s).ok).toBe(false);expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(paid);});
  for(const name of ["Excalibur","Victory"])it(`Repeating Lasers has zero cost on ${name}, without reducing its printed cost`,()=>{const s=activationSetup("owner:1232",{hostName:name,influence:0});expect(s.seat.appliedInfluence).toBe(0);expect(s.subject.attachedTo).toBe(s.fleet.id);expect(s.definition.printedCost).toBe(12);});
