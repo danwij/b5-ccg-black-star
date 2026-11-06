@@ -1,0 +1,882 @@
+{
+  "reviewedOn": "2026-11-06",
+  "ruleset": "published-original-v1",
+  "baseline": {
+    "commit": "6930557ed888a6fc045db99a3a30045aeffcac0b",
+    "seedVersion": 9,
+    "seedSha256": "c3ba486da229968d7ea97b294588da6f0e73b29f737fff2dc9e9a76da731cf91",
+    "ownerDatabaseSha256": "b437eb1457104c5a85380dbfe7f12bd568836be9b37f72050cc208687a5ec851"
+  },
+  "scope": "Ten other default decks; supported substitutions only. Londo is unchanged. No computer-player matches or win-rate claims.",
+  "decks": [
+    {
+      "deckId": "human-diplomacy",
+      "title": "Earth Alliance â€” A Rising Power",
+      "findings": [
+        "Spare guaranteed opening agenda; three ambassador-only Diplomatic Advantages; duplicate Limited Diplomatic Corps, Earth and Homeworld Fleet."
+      ],
+      "decision": "Keep one A Rising Power, Diplomatic Advantage, Diplomatic Corps and Earth. Three distinct fleets include a cheap Picket Fleet. Senator King adds Diplomacy; more Silver Tongue, Popular Support, Debt of Gratitude and Carpe Diem support diplomatic income, promotion and event recovery.",
+      "changes": [
+        {
+          "printingId": 16,
+          "name": "A Rising Power",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 203,
+          "name": "Carpe Diem",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "printingId": 319,
+          "name": "Debt of Gratitude",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "printingId": 362,
+          "name": "Diplomatic Advantage",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 365,
+          "name": "Diplomatic Corps",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 427,
+          "name": "Earth",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 650,
+          "name": "Homeworld Fleet",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1094,
+          "name": "Picket Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1111,
+          "name": "Popular Support",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 1318,
+          "name": "Senator King",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1363,
+          "name": "Silver Tongue",
+          "from": 2,
+          "to": 3
+        }
+      ]
+    },
+    {
+      "deckId": "minbari-fleets",
+      "title": "Minbari Federation — Heralds of Order",
+      "findings": [
+        "Duplicate ambassador-only Diplomatic Advantage and Triluminary, plus Limited Minbar.",
+        "Expensive battle fleets and Warleader's Fleet conflict with a peaceful diplomatic plan; the latter blocks other Minbari fleets while ready."
+      ],
+      "decision": "One Triluminary and Diplomatic Advantage suffice. Retain two Servants of Order deliberately: the opening copy is discarded when switching to Disciple of Light, so the second enables the planned return. Four defensive fleets become Homeworld, Planet Defense and two Multiple Picket Fleets. Katz replaces Warleader Shakiri as a Grey Council diplomat with damage protection; Personal Protection, Silver Tongue and Popular Support reinforce diplomacy.",
+      "changes": [
+        {
+          "printingId": 362,
+          "name": "Diplomatic Advantage",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 513,
+          "name": "First Battle Fleet",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 651,
+          "name": "Homeworld Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 747,
+          "name": "Katz",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 906,
+          "name": "Minbar",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1088,
+          "name": "Personal Protection",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1095,
+          "name": "Picket Fleet",
+          "from": 0,
+          "to": 2
+        },
+        {
+          "printingId": 1100,
+          "name": "Planet Defense Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1111,
+          "name": "Popular Support",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1288,
+          "name": "Second Battle Fleet",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1322,
+          "name": "Servants of Order",
+          "from": 3,
+          "to": 2
+        },
+        {
+          "printingId": 1363,
+          "name": "Silver Tongue",
+          "from": 0,
+          "to": 2
+        },
+        {
+          "printingId": 1527,
+          "name": "Third Battle Fleet",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1562,
+          "name": "Triluminary",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1660,
+          "name": "Warleader Shakiri",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1661,
+          "name": "Warleader's Fleet",
+          "from": 1,
+          "to": 0
+        }
+      ]
+    },
+    {
+      "deckId": "narn-war",
+      "title": "Narn Regime â€” Total War",
+      "findings": [
+        "Three each of First and Second Battle Fleet cannot coexist under Total War, which supplies no Limited-copy permission.",
+        "Duplicate Narn Homeworld and spare guaranteed Total War."
+      ],
+      "decision": "Keep Total War as the sole agenda. First and Second Battle Fleet become singletons; fill their slots with third copies of Multiple Heavy and Strike Fleets, plus Vengeance Fleet and Homeworld Fleet. Homeworld Fleet can participate beyond home defense while at war. Another Combat Experience develops a different leader and a third Gunboat Diplomacy supports military income.",
+      "changes": [
+        {
+          "printingId": 247,
+          "name": "Combat Experience",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "printingId": 514,
+          "name": "First Battle Fleet",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 613,
+          "name": "Gunboat Diplomacy",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 625,
+          "name": "Heavy Fleet",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 652,
+          "name": "Homeworld Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 973,
+          "name": "Narn Homeworld",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1289,
+          "name": "Second Battle Fleet",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 1413,
+          "name": "Strike Fleet",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 1550,
+          "name": "Total War",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1618,
+          "name": "Vengeance Fleet",
+          "from": 0,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "non-aligned-coalition",
+      "title": "League of Non-Aligned Worlds â€” Fulcrum Coalition",
+      "findings": [
+        "Three ambassador-only Diplomatic Advantages; duplicate Limited Diplomatic Corps and Vree Saucers.",
+        "Redundant Fulcrum and Safety in Numbers copies do not improve their passive power/spending effects."
+      ],
+      "decision": "Keep one Fulcrum and one Safety in Numbers for the planned one-way development-to-finish switch. Add Miziri Tal, She'lah and Vlur/Nhar: nine species ambassadors now provide four Safety in Numbers power when all nine are Inner Circle. A third Debt of Gratitude supports distinct promotions; Carpe Diem and Personal Protection support recovery and diplomacy defense. Multiple Brakiri Cruisers, Drazi Sunhawks and merchants remain intentional.",
+      "changes": [
+        {
+          "printingId": 203,
+          "name": "Carpe Diem",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 319,
+          "name": "Debt of Gratitude",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 362,
+          "name": "Diplomatic Advantage",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 365,
+          "name": "Diplomatic Corps",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 557,
+          "name": "Fulcrum of Power",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 930,
+          "name": "Miziri Tal",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1088,
+          "name": "Personal Protection",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1269,
+          "name": "Safety in Numbers",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1350,
+          "name": "She'lah",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1629,
+          "name": "Vlur/Nhar",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1647,
+          "name": "Vree Saucers",
+          "from": 2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "psi-corps-control",
+      "title": "Psi Corps â€” Thought Police",
+      "findings": [
+        "Duplicate Limited Black Omega Fighters and Elite Black Omega.",
+        "Gestalt benefits non-Corps teeps, while this faction's teeps are Corps. Lindstrom originally had no event granting a Psi bonus to find.",
+        "Extra Mother/Father/Thought Police copies do not serve the documented single searched transition."
+      ],
+      "decision": "Use one Mother/Father/Thought Police chain; Father searches Thought Police. Keep Lindstrom and give him three Ego Boost targets in place of Gestalt and redundant package copies. Add Psionic Sabotage and Say What They Want for opposition, plus Black Omega Squadron where Corps sponsorship is appropriate. Be Seeing You, Exercises of the Mind, Commercial Telepaths and Secret Police retain multiple distinct recipients.",
+      "changes": [
+        {
+          "printingId": 138,
+          "name": "Black Omega Fighters",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 140,
+          "name": "Black Omega Squadron",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 430,
+          "name": "Ego Boost",
+          "from": 0,
+          "to": 3
+        },
+        {
+          "printingId": 437,
+          "name": "Elite Black Omega",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 587,
+          "name": "Gestalt",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1158,
+          "name": "Psionic Sabotage",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1278,
+          "name": "Say What They Want",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1480,
+          "name": "The Corps Is Mother",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1481,
+          "name": "The Corps is Father",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1534,
+          "name": "Thought Police",
+          "from": 2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "drakh-pawns",
+      "title": "Drakh â€” The Secret Masters",
+      "findings": [
+        "Duplicate Limited Drakh Entire and Espers; spare Exploit Opportunities cannot stack on the ambassador.",
+        "Three Secret Masters copies are redundant with La'shan's guaranteed search.",
+        "Three Personal Protections protect only Diplomacy attacks, while the Pawn plan uses Intrigue/Psi."
+      ],
+      "decision": "Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Ego Boost and Level the Playing Field support Pawn strength and flexible defense. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged.",
+      "changes": [
+        {
+          "printingId": 13,
+          "name": "A Meeting of Minds",
+          "from": 0,
+          "to": 2
+        },
+        {
+          "printingId": 288,
+          "name": "Counterintelligence",
+          "from": 0,
+          "to": 2
+        },
+        {
+          "printingId": 406,
+          "name": "Drakh Entire",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 430,
+          "name": "Ego Boost",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 459,
+          "name": "Espers",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 478,
+          "name": "Exploit Opportunities",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 615,
+          "name": "Hacker",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 797,
+          "name": "Level the Playing Field",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1088,
+          "name": "Personal Protection",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 1508,
+          "name": "The Secret Masters",
+          "from": 3,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "human-home-politics",
+      "title": "Earth Home Faction — Clark's Intelligence State",
+      "findings": [
+        "Duplicate Limited Earth and Homeworld Fleet; spare ambassador-only aftermaths; three copies of the opening agenda.",
+        "Luis Santiago and Frederick Lantz supply no Intrigue, while every conflict card uses Intrigue. Power Posturing supplies Diplomacy and cannot feed Covert Allies.",
+        "The agenda's presidential bonus is dormant until a presidency-changing effect exists; Presidential Coup is blocked and needs marks plus four Inner Circle characters."
+      ],
+      "decision": "Keep one opening agenda, Earth and each permanent ambassador aftermath. Replace the spare Homeworld Fleet with Utility Fleet. Add Nightwatch Agent, Mister Welles, and the legal Zack Allan -> Mister Allan -> Chief Allan upgrade path; Stephen Franklin adds healing and Intrigue. Matthew Gideon replaces Lantz, with his free sponsorship conditional on a Human fleet and no Corps fleets. Hacker, Counterintelligence and Carpe Diem support control. Do not add blocked Presidential Coup yet.",
+      "changes": [
+        {
+          "printingId": 203,
+          "name": "Carpe Diem",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 232,
+          "name": "Chief Allan",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 288,
+          "name": "Counterintelligence",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "printingId": 427,
+          "name": "Earth",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 478,
+          "name": "Exploit Opportunities",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 549,
+          "name": "Frederick Lantz",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 615,
+          "name": "Hacker",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 650,
+          "name": "Homeworld Fleet",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 842,
+          "name": "Luis Santiago",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 882,
+          "name": "Matthew Gideon",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 928,
+          "name": "Mister Allan",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 929,
+          "name": "Mister Welles",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 998,
+          "name": "Nightwatch Agent",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1119,
+          "name": "Power Posturing",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1401,
+          "name": "Stephen Franklin",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1421,
+          "name": "Successful Manipulation",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 1479,
+          "name": "The Conspiracy Deepens",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 1610,
+          "name": "Utility Fleet",
+          "from": 0,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "minbari-home-warriors",
+      "title": "Minbari Home Faction â€” Warrior Council",
+      "findings": [
+        "War Footing permits two Limited fleets, not the original three battle fleets of each name.",
+        "Duplicate Minbar; a second Warleader's Fleet is unnecessary and doubles the ready-fleet participation bottleneck."
+      ],
+      "decision": "Keep two each of the battle fleets and Expeditionary Fleet under War Footing, with one Warleader's Fleet. Keep two War Footings for access to the essential non-opening fleet-copy engine; only one may be active. Add two Multiple Support Fleets, a third Decisive Tactics, Combat Experience and Recalled to Service. Rotate/commit Warleader's Fleet before other racial fleets; Support Fleets boost other fleets and cannot support or attack themselves.",
+      "changes": [
+        {
+          "printingId": 247,
+          "name": "Combat Experience",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 320,
+          "name": "Decisive Tactics",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 513,
+          "name": "First Battle Fleet",
+          "from": 3,
+          "to": 2
+        },
+        {
+          "printingId": 906,
+          "name": "Minbar",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1211,
+          "name": "Recalled to Service",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1288,
+          "name": "Second Battle Fleet",
+          "from": 3,
+          "to": 2
+        },
+        {
+          "printingId": 1428,
+          "name": "Support Fleet",
+          "from": 0,
+          "to": 2
+        },
+        {
+          "printingId": 1527,
+          "name": "Third Battle Fleet",
+          "from": 3,
+          "to": 2
+        },
+        {
+          "printingId": 1661,
+          "name": "Warleader's Fleet",
+          "from": 2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "centauri-home-intrigue",
+      "title": "Centauri Home Faction â€” Refa's Court",
+      "findings": [
+        "Duplicate Limited Centauri Prime and First Battle Fleet; redundant permanent ambassador aftermaths and passive agenda copies.",
+        "Four expensive battle fleets do not support the main Intrigue plan. Courtly Intrigue enables the Centauri Security Fleet's entry requirement."
+      ],
+      "decision": "Keep Courtly Intrigue -> Knowledge is Power as a one-way switch, one each, with single ambassador aftermaths. Replace the battle wing with Colonial, Homeworld, Utility and Security Fleet. Sponsor Security Fleet while Courtly Intrigue supplies the two-faction permission; it can then supply Military to Intrigue conflicts. Lady Daggair and Lady Mariel grow the court alongside Courtier, Hacker, Counterintelligence, Intrigues Mature and a third Meditation. Existing Prime Minister Refa and The Eye remain supported by the noble roster and Lord Kiro.",
+      "changes": [
+        {
+          "printingId": 216,
+          "name": "Centauri Courtier",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 219,
+          "name": "Centauri Prime",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 243,
+          "name": "Colonial Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 288,
+          "name": "Counterintelligence",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 291,
+          "name": "Courtly Intrigue",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 362,
+          "name": "Diplomatic Advantage",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 478,
+          "name": "Exploit Opportunities",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 511,
+          "name": "First Battle Fleet",
+          "from": 2,
+          "to": 0
+        },
+        {
+          "printingId": 615,
+          "name": "Hacker",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 649,
+          "name": "Homeworld Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 711,
+          "name": "Intrigues Mature",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 758,
+          "name": "Knowledge is Power",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 769,
+          "name": "Lady Daggair",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 771,
+          "name": "Lady Mariel",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 894,
+          "name": "Meditation",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 1286,
+          "name": "Second Battle Fleet",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1303,
+          "name": "Security Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1421,
+          "name": "Successful Manipulation",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 1526,
+          "name": "Third Battle Fleet",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "printingId": 1609,
+          "name": "Utility Fleet",
+          "from": 0,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "deckId": "narn-home-peace",
+      "title": "Narn Home Faction â€” Na'Far's Diplomacy",
+      "findings": [
+        "Duplicate Limited fleets, homeworld and Diplomatic Corps; three copies of the same ambassador draw aftermath."
+      ],
+      "decision": "One Diplomatic Advantage, Diplomatic Corps and Narn Homeworld suffice. Four fleets now include a cheap Picket alongside First Battle, Heavy and Homeworld. Du'Rog supplies Diplomacy/Intrigue, G'Drog adds defensive leadership, and more Popular Support, Silver Tongue and Carpe Diem reinforce the diplomatic plan. Retain two A Rising Powers deliberately to return to the finishing agenda after optional The Path to Peace; do not count their power simultaneously.",
+      "changes": [
+        {
+          "printingId": 203,
+          "name": "Carpe Diem",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 362,
+          "name": "Diplomatic Advantage",
+          "from": 3,
+          "to": 1
+        },
+        {
+          "printingId": 365,
+          "name": "Diplomatic Corps",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 417,
+          "name": "Du'Rog",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 514,
+          "name": "First Battle Fleet",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 561,
+          "name": "G'Drog",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 652,
+          "name": "Homeworld Fleet",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 973,
+          "name": "Narn Homeworld",
+          "from": 2,
+          "to": 1
+        },
+        {
+          "printingId": 1096,
+          "name": "Picket Fleet",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "printingId": 1111,
+          "name": "Popular Support",
+          "from": 2,
+          "to": 3
+        },
+        {
+          "printingId": 1363,
+          "name": "Silver Tongue",
+          "from": 2,
+          "to": 3
+        }
+      ]
+    }
+  ],
+  "resultSeedVersion": 10,
+  "resultSeedSha256": "694bbe88954541a501639b3e424333de092c64d1d14c6df27527843cc7efcef3"
+}

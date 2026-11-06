@@ -1,4 +1,5 @@
 import type { OwnerCardFace } from "./card-face";
+import { deckPriorityBehavior } from "./deck-priority-bindings";
 
 /** Heuristic mechanism buckets — advisory only; never auto-enables unreviewed text. */
 export type MechanismBucket =
@@ -2167,6 +2168,7 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
 }
 
 function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): string | null {
+  const priority = deckPriorityBehavior(card); if(priority)return priority;
   if(card.id==="owner:327" && card.printedCost===0 && card.name==="Deep Scan" && normalizeText(card.rulesText)===normalizeText("Target another player.  If you succeed by at least 10 examine the target player's hand.  For each 10 by which this conflict succeeds, put 1 card of your choice from that player's hand on the bottom of his draw pile."))return "conflict.deep-scan";
   if(card.id==="owner:482" && card.printedCost===0 && card.name==="Exposed" && normalizeText(card.rulesText)===normalizeText("Target another player. Diplomacy and Intrigue may be used to oppose this conflict.  If successful, the target must win a conflict in the next two turns, or his agenda is discarded (including a Major Agenda)."))return "conflict.exposed";
   if(card.id==="owner:1006" && card.printedCost===0 && card.name==="No Surprises" && normalizeText(card.rulesText)===normalizeText("Intrigue may be used to oppose this conflict. Target a faction with at least one Contingency Card in play. If successful, review their Contingency Cards. You may discard one of these Contingency Cards for each 10 by which you won the conflict."))return "conflict.no-surprises";

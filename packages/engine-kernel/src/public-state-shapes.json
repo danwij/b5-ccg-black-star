@@ -1414,6 +1414,17 @@
           "array": {
             "ref": "Record513"
           }
+        },
+        "presidentialCoupPlayed": "scalar",
+        "airRestorationOffers": {
+          "array": {
+            "fields": {
+              "sourceId": "scalar",
+              "generation": "scalar",
+              "recipient": "scalar",
+              "turn": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -1934,7 +1945,9 @@
         "leadingFleetId": "scalar",
         "leadingFleetGeneration": "scalar",
         "stopped": "scalar",
-        "factionAttackWardRace": "scalar"
+        "factionAttackWardRace": "scalar",
+        "halfLeadership": "scalar",
+        "boostUntilTurn": "scalar"
       }
     },
     "Record44": {
@@ -1983,7 +1996,9 @@
         "neutralizeSourceWithTarget": "scalar",
         "readyLock": "scalar",
         "existingAbilitiesOnly": "scalar",
-        "worksWhileNeutralized": "scalar"
+        "worksWhileNeutralized": "scalar",
+        "psiContribution": "scalar",
+        "psiAttackedPenalty": "scalar"
       }
     },
     "Record47": {
@@ -2330,7 +2345,44 @@
           }
         },
         "ongoingPromotion": {
-          "ref": "OngoingPromotion"
+          "fields": {
+            "sourceGeneration": "scalar",
+            "hostId": "scalar",
+            "hostGeneration": "scalar",
+            "controllerSeat": "scalar",
+            "active": "scalar"
+          }
+        },
+        "shadowPlay": {
+          "fields": {
+            "generation": "scalar",
+            "turn": "scalar",
+            "value": "scalar"
+          }
+        },
+        "teamPlayerDiscount": {
+          "fields": {
+            "generation": "scalar",
+            "hostId": "scalar",
+            "hostGeneration": "scalar",
+            "turn": "scalar",
+            "amount": "scalar"
+          }
+        },
+        "designatedPlayer": {
+          "fields": {
+            "generation": "scalar",
+            "seatId": "scalar"
+          }
+        },
+        "aftermathOrigin": {
+          "fields": {
+            "generation": "scalar",
+            "actor": "scalar",
+            "conflict": {
+              "ref": "ConflictState"
+            }
+          }
         }
       },
       "omitted": [
@@ -3035,6 +3087,14 @@
             "id": "scalar",
             "margin": "scalar"
           }
+        },
+        "restrictedApplied": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "amount": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -3269,7 +3329,47 @@
         "racialHomeworldRace": "scalar",
         "loyaltyRace": "scalar",
         "chaos": "scalar",
-        "controllerSeat": "scalar"
+        "controllerSeat": "scalar",
+        "shadowPlay": {
+          "fields": {
+            "generation": "scalar",
+            "turn": "scalar",
+            "value": "scalar"
+          }
+        },
+        "teamPlayerDiscount": {
+          "fields": {
+            "generation": "scalar",
+            "hostId": "scalar",
+            "hostGeneration": "scalar",
+            "turn": "scalar",
+            "amount": "scalar"
+          }
+        },
+        "designatedPlayer": {
+          "fields": {
+            "generation": "scalar",
+            "seatId": "scalar"
+          }
+        },
+        "aftermathOrigin": {
+          "fields": {
+            "generation": "scalar",
+            "actor": "scalar",
+            "conflict": {
+              "ref": "ConflictState"
+            }
+          }
+        },
+        "ongoingPromotion": {
+          "fields": {
+            "sourceGeneration": "scalar",
+            "hostId": "scalar",
+            "hostGeneration": "scalar",
+            "controllerSeat": "scalar",
+            "active": "scalar"
+          }
+        }
       }
     },
     "Record125": {
@@ -4129,7 +4229,18 @@
         "voteWeight": "scalar",
         "lastPassSequence": "scalar",
         "lastTargetOfWonWarTurn": "scalar",
-        "lastSubstantiveSequence": "scalar"
+        "lastSubstantiveSequence": "scalar",
+        "restrictedRestorations": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "sourceId": "scalar",
+              "sourceGeneration": "scalar",
+              "remaining": "scalar",
+              "turn": "scalar"
+            }
+          }
+        }
       }
     },
     "Record178": {
@@ -4587,7 +4698,8 @@
         "sourceInstanceId": "scalar",
         "amount": "scalar",
         "role": "scalar",
-        "sideSeat": "scalar"
+        "sideSeat": "scalar",
+        "contests": "scalar"
       }
     },
     "Record201": {
@@ -7663,7 +7775,9 @@
       "freeCharacterEntries": "boundary",
       "nextActionEventProtections": "public",
       "submittedDeckLists": "boundary",
-      "deckObservations": "boundary"
+      "deckObservations": "boundary",
+      "presidentialCoupPlayed": "public",
+      "airRestorationOffers": "public"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -7814,7 +7928,11 @@
       "discardAtEndOfTurnNumber": "public",
       "discardAtNextAftermathOpen": "public",
       "providedHostMarksState": "public",
-      "ongoingPromotion": "public"
+      "ongoingPromotion": "public",
+      "shadowPlay": "public",
+      "teamPlayerDiscount": "public",
+      "designatedPlayer": "public",
+      "aftermathOrigin": "public"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",
@@ -7859,7 +7977,8 @@
       "voteWeight": "public",
       "lastPassSequence": "public",
       "lastTargetOfWonWarTurn": "public",
-      "lastSubstantiveSequence": "public"
+      "lastSubstantiveSequence": "public",
+      "restrictedRestorations": "public"
     },
     "ConflictState": {
       "historicalParticipantSeats": "public",
@@ -8034,7 +8153,8 @@
       "until": "public",
       "createsPsi": "public",
       "sponsorActionReceipt": "public",
-      "aftermathOutcomeBefore": "public"
+      "aftermathOutcomeBefore": "public",
+      "restrictedApplied": "public"
     },
     "EventPlayRecord": {
       "prevented": "public",

@@ -11,7 +11,8 @@ describe("Drakh computer development through native commands",()=>{
   const agent=()=>new HeuristicAgent(catalogMap().values());
   const report=await runSeatAgents(engine,{human:agent(),narn:agent()},{maxSteps:1,deadlineMs:1000},160);
   const seat=engine.state.factions.find(f=>f.seatId==="narn")!;
-  expect(report.reason).toBe("decision-limit");
+  expect(["decision-limit","finished"]).toContain(report.reason);
+  if(report.reason==="finished")expect(engine.state.winners).toContainEqual({seatId:"narn",method:"major-secret-masters"});
   expect(seat.drakh).toBe(true);
   expect(seat.race).toBe("Centauri");
   expect(seat.designations).toContain("drakh");

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 483 blocked printings; 25 assessed; 458 unreviewed. 171 work packages cover the assessed sample. These are not 171 missing engine primitives.
+Current generated pool: 469 blocked printings; 24 assessed; 445 unreviewed. 171 work packages cover the assessed sample. These are not 171 missing engine primitives.
 
 ## How to use
 
@@ -2617,13 +2617,13 @@ Acceptance focus: Public race choices, concurrent per-race copies, recipient gen
 
 ### as-if-elder-play-context
 
-Classification: extension-needed. Currently blocked: 2.
+Classification: extension-needed. Currently blocked: 1.
 
 Capability: Optional non-agenda play context substituting faction mark counts for elder influence.
 
 Cards:
 
-- Dark Legacy (owner:311; enhancement; blocked)
+- Dark Legacy (owner:311; enhancement; enabled)
 - We Have Always Been Here (owner:1673; enhancement; blocked)
 
 Existing code to inspect: Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12.

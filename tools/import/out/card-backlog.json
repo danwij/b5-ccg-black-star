@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 483,
-  "assessedBlockedCount": 25,
-  "unreviewedCount": 458,
+  "blockedCount": 469,
+  "assessedBlockedCount": 24,
+  "unreviewedCount": 445,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -5531,7 +5531,7 @@
           "id": "owner:311",
           "name": "Dark Legacy",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "When you play a non-agenda card, you may play it as if Shadow Influence was equal to the number of Shadow Marks in your faction."
         },
         {
@@ -5546,7 +5546,7 @@
       "evidence": "Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12",
       "gap": "Both remain blocked. A complete implementation needs a serialized optional context for requirements and effects through all nested card-play choices. Values may be higher or lower than actual influence; never mutate actual elder influence or start the Shadow War from a play-permission substitution.",
       "acceptance": "Actual versus substituted choice; non-agenda scope; both higher and lower values; no reverse mark substitution; Over the Brink; nested choices, source departure and replay.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "live-agenda-power-policies",
@@ -6602,12 +6602,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:68",
-      "name": "Alyt",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:69",
       "name": "Ambassador Kosh",
       "type": "character",
@@ -7160,12 +7154,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:415",
-      "name": "Drop Your Barriers",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:418",
       "name": "Duel to the Death",
       "type": "event",
@@ -7451,12 +7439,6 @@
       "id": "owner:592",
       "name": "Good Press",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:594",
-      "name": "Goods and Services",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7793,12 +7775,6 @@
       "id": "owner:776",
       "name": "Lashing Out",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:783",
-      "name": "League Spokesbeing",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8144,12 +8120,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1022",
-      "name": "Now He's Ready",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1024",
       "name": "Nowhere to Hide",
       "type": "enhancement",
@@ -8324,12 +8294,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1116",
-      "name": "Power Brokers",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1120",
       "name": "Power Supreme",
       "type": "agenda",
@@ -8351,12 +8315,6 @@
       "id": "owner:1129",
       "name": "President Sheridan",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1130",
-      "name": "Presidential Coup",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8552,12 +8510,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1235",
-      "name": "Reprogramming Team",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1240",
       "name": "Resigned to His Fate",
       "type": "event",
@@ -8606,12 +8558,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1263",
-      "name": "Rule By the Masses",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1264",
       "name": "Rumor Mongers",
       "type": "group",
@@ -8651,12 +8597,6 @@
       "id": "owner:1297",
       "name": "Secret and Arrogant",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1309",
-      "name": "Security Training",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8774,12 +8714,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1377",
-      "name": "Something in the Air",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1392",
       "name": "Starfire Wheel",
       "type": "conflict",
@@ -8879,12 +8813,6 @@
       "id": "owner:1451",
       "name": "Taunts and Games",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1452",
-      "name": "Team Player",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -9101,12 +9029,6 @@
       "id": "owner:1590",
       "name": "Unexpected Return",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1594",
-      "name": "United We Stand",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

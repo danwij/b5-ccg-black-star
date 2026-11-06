@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import { createMultiplayerMatch } from "../../../tools/import/src/computer-player-multiplayer";
+import {catalogMap} from "@b5/card-catalog";
+import {injectCard} from "./card-matrix/inject";
 
 it("offers On All Fronts only when the declaration's Shadow-mark requirement is met", () => {
   const engine = createMultiplayerMatch({ seed: 1103, decks: ["human-diplomacy", "centauri-shadows"], rotation: 0 });
   const seat = engine.state.factions.find(f => f.seatId === "seat-2")!;
-  const conflict = Object.values(engine.state.instances).find(c => c.ownerSeat === seat.seatId && c.definitionId === "owner:1036")!;
-  conflict.zone = "hand";
-  engine.state.deckOrder[seat.seatId] = engine.state.deckOrder[seat.seatId].filter(id => id !== conflict.id);
+  const conflict = injectCard(engine,seat.seatId,catalogMap().get("owner:1036")!,"hand");
   const refresh = () => {
     engine.restore(engine.snapshot());
     engine.state.factions.find(f => f.seatId === seat.seatId)!.conflictDeclared = false;

@@ -3458,12 +3458,41 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Warrior Caste character. The target may rotate to add half his Leadership to the military of a Minbari fleet that is being led by a Minbari. Neutralize the target if the fleet he aids is neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.alyt"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alyt.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p13:e13",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-01-20",
+        "locator": "R2:p13:e13 Border Raid",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:68",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 1."
+      },
       {
         "id": "owner:68",
         "title": "Owner card collection",
@@ -3475,9 +3504,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 68 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16063,12 +16092,41 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When you play a non-agenda card, you may play it as if Shadow Influence was equal to the number of Shadow Marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.dark-legacy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dark_legacy.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p27:e13",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-07-17",
+        "locator": "R2:p27:e13 Dark Legacy",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:311",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 1."
+      },
       {
         "id": "owner:311",
         "title": "Owner card collection",
@@ -16080,9 +16138,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked",
+    "coverageNote": "Owner printing 311 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21395,12 +21453,32 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this enhancement and target a teep you control with Psi of 7 or higher.The target applies 4 additional support/opposition when he uses Psi to support or oppose a conflict, but he also takes 2 extra damage when attacked using Psi. You may sustain this effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.drop-your-barriers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drop_your_barriers.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:415",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 0."
+      },
       {
         "id": "owner:415",
         "title": "Owner card collection",
@@ -21412,9 +21490,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 415 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30643,12 +30721,32 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Restore any amount of influence, up to an amount equal to Babylon 5's current influence. You may only use this restored influence to pay for the cost of promoting characters into your Inner Circle, or for repairing fleet damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.goods-and-services"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "goods_and_services.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:594",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 0."
+      },
       {
         "id": "owner:594",
         "title": "Owner card collection",
@@ -30660,9 +30758,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 594 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40459,12 +40557,77 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. If you are a Non-Aligned faction, rotate your ambassador to sponsor this card for free. Target another Species Ambassador in your Inner Circle. The target gains +2 Diplomacy, +2 Intrigue, and becomes your new faction ambassador; your previous faction ambassador remains in your Inner Circle (but transfer all attached cards that must target an ambassador). Once per turn, at the end of the ready round, you may transfer this Enhancement to another Species Ambassador in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.league-spokesbeing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "league_spokesbeing.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p61:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-05-31",
+        "locator": "R2:p61:e1 League Spokesbeing",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p61:e2",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-05-14",
+        "locator": "R2:p61:e2 League Spokesbeing",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p61:e3",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-05-11",
+        "locator": "R2:p61:e3 League Spokesbeing",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p61:e4",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-03-27",
+        "locator": "R2:p61:e4 League Spokesbeing",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p61:e5",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-03-27",
+        "locator": "R2:p61:e5 League Spokesbeing",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:783",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 5."
+      },
       {
         "id": "owner:783",
         "title": "Owner card collection",
@@ -40476,9 +40639,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 783 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52772,12 +52935,59 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Promote your target participant supporting character for free. If the target supports a lost conflict or opposes a won conflict, discard this aftermath (demote the character). As an action, you may apply the amount of influence that would be required to promote the target if he were still a supporting character to return this aftermath to your hand and keep the target in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.now-hes-ready"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "now_he's_ready.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p83:e11",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-12-17",
+        "locator": "R2:p83:e11 Now He's Ready",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p83:e12",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-11-24",
+        "locator": "R2:p83:e12 Now He's Ready",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p84:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-11-23",
+        "locator": "R2:p84:e1 Now He's Ready",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1022",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 3."
+      },
       {
         "id": "owner:1022",
         "title": "Owner card collection",
@@ -52789,9 +52999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Owner printing 1022 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57581,12 +57791,50 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may rotate this group and target a character. The target character may support or oppose any one conflict this turn using his highest ability, instead of the normal ability for that conflict. If you use this ability, lose 1 influence. Any other player who uses this ability must transfer 1 influence to your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.power-brokers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_brokers.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p63:e10",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-07-05",
+        "locator": "R2:p63:e10 Level the Playing Field",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p90:e3",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-03-12",
+        "locator": "R2:p90:e3 Power Brokers",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1116",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 2."
+      },
       {
         "id": "owner:1116",
         "title": "Owner card collection",
@@ -57598,9 +57846,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1116 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58289,12 +58537,41 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "William Morgan Clark must be in play and you must have 3 Shadow Marks.  Discard Luis Santiago if he is in play, and he cannot subsequently enter play. Clark becomes Earth Alliance President and gains +5 Diplomacy. Human unrest increases by +1. This enhancement cannot be discarded or have its effect text blanked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.presidential-coup"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "presidential_coup.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p91:e10",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-01-20",
+        "locator": "R2:p91:e10 Presidential Coup",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1130",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 1."
+      },
       {
         "id": "owner:1130",
         "title": "Owner card collection",
@@ -58306,9 +58583,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1130 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63671,12 +63948,41 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi Corps Group. Rotate Reprogramming Team and apply 8 influence to target an aftermath on a character you control. You may move the aftermath to another valid character you control, ignoring participation restrictions."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.reprogramming-team"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reprogramming_team.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p100:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-08-21",
+        "locator": "R2:p100:e1 Reprogramming Team",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1235",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 1."
+      },
       {
         "id": "owner:1235",
         "title": "Owner card collection",
@@ -63688,9 +63994,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps, aftermath-targeting, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 1235 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -65108,12 +65414,50 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. You may sponsor this agenda without rotating an Inner Circle character. If the number of species ambassadors in your Inner Circle is not greater than Babylon 5 influence, you may rotate this card as an action to promote a species ambassador you control for free. As an action, you may rotate this Agenda and remove it from play to draw a number of cards equal to the number of species in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.rule-by-the-masses"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rule_by_the_masses.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p102:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-05-19",
+        "locator": "R2:p102:e1 Rule By The Masses",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p112:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-09-07",
+        "locator": "R2:p112:e1 Species",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1263",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 2."
+      },
       {
         "id": "owner:1263",
         "title": "Owner card collection",
@@ -65125,9 +65469,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 1263 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67458,12 +67802,41 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control and choose a character for him to protect.  If ready and non-neutralized, target character takes damage in place of the protected character when the protected character is attacked in an Intrigue conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.security-training"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "security_training.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p105:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-05-20",
+        "locator": "R2:p105:e1 Security Training",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1309",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 1."
+      },
       {
         "id": "owner:1309",
         "title": "Owner card collection",
@@ -67475,9 +67848,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1309 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71007,12 +71380,32 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Draw a card when you sponsor this enhancement. Target your ambassador and designate another player. Whenever you or the designated player sponsors a character, fleet, or location, the other may restore 1 point of influence. Discard this card if either of your tensions toward the other exceeds 3."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.something-in-the-air"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "something_in_the_air.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1377",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 0."
+      },
       {
         "id": "owner:1377",
         "title": "Owner card collection",
@@ -71024,9 +71417,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1377 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74852,12 +75245,32 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an agenda that allows you to initiate conflicts by applying influence. Your ambassador's abilities are each reduced by an amount equal to your unrest. During the Conflict Round, you may rotate your ambassador to reduce the cost to initiate conflicts through the agenda by an amount equal to your ambassador's highest ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.team-player"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "team_player.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1452",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 0."
+      },
       {
         "id": "owner:1452",
         "title": "Owner card collection",
@@ -74869,9 +75282,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 1452 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82143,12 +82556,50 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction and place 1 Unity Token on this Aftermath for each different race and each different species that supported your conflict. Rotate this Aftermath to apply opposition to a conflict targeting you equal to the number of Unity tokens on this card; that conflict is considered to be contested."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.united-we-stand"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "united_we_stand.webp"
     ],
     "provenance": [
+      {
+        "id": "R1",
+        "title": "Babylon 5 CCG rulebook v1.3",
+        "publicationDate": "2000-03-10",
+        "locator": "rule_books/1. B5r13.md",
+        "url": null,
+        "category": "rulebook",
+        "use": "Published-original-v1 timing, targeting, costs and duration."
+      },
+      {
+        "id": "R2:p130:e4",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "2000-06-06",
+        "locator": "R2:p130:e4 United We Stand",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "R2:p112:e1",
+        "title": "Babylon 5 CCG dated rulings",
+        "publicationDate": "1999-09-07",
+        "locator": "R2:p112:e1 Species",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "rulings",
+        "use": "Card-specific ruling reviewed in docs/deck-priority-card-rulings.json."
+      },
+      {
+        "id": "DECK-PRIORITY-2026-11-06",
+        "title": "Deck priority implementation worksheet",
+        "publicationDate": "2026-11-06",
+        "locator": "docs/deck-priority-card-rulings.json#owner:1594",
+        "url": null,
+        "category": "technical",
+        "use": "Native and boundary fixtures: phase4-deck-priority*.test.ts; all five matrix layers. R3 unavailable; no new R3 errata claimed. Applicable dated R2 entries: 2."
+      },
       {
         "id": "owner:1594",
         "title": "Owner card collection",
@@ -82160,9 +82611,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1594 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives. Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

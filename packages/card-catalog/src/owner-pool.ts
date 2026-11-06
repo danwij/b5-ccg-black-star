@@ -1,3 +1,4 @@
+import {deckPrioritySources} from "./deck-priority-bindings";
 import type { AbilityName, CardDefinition, CardType, CoverageState, IdentityClass, MarkName } from "@b5/rules-api";
 import type { OwnerCardFace } from "./card-face";
 import {normalizedCharacterRoles} from "@b5/rules-api";
@@ -236,6 +237,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     clarificationIds: [],
     imageRefs: face.imageFile ? [face.imageFile] : [],
     provenance: [
+      ...deckPrioritySources(face.id,behaviorId),
       {
         id: `owner:${face.printingId}`,
         title: "Owner card collection",
@@ -252,7 +254,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
       ...(guerillasVariableCost ? [{ id: "R2-guerillas-cost", title: "Babylon 5 Rulings Update", publicationDate: "1999-08-12", locator: "Guerillas; PDF p48 (compiled 17 July 2001)", url: "https://obj.vassalengine.org/images/b/b1/Rulings.pdf", category: "rulings" as const, use: "Undefined cost for cost-referencing effects; calculate sponsorship price separately." }] : []),
     ],
     coverageByRuleset: { [RULESET]: coverage },
-    coverageNote: note,
+    coverageNote: note+(deckPrioritySources(face.id,behaviorId).length?" Source decision: docs/deck-priority-card-rulings.json; native fixtures: phase4-deck-priority.test.ts; five matrix layers.":""),
     startingAmbassador: (face.id==="owner:566" && face.name==="G'Kar" && face.printedCost===0 && face.boldText.replace(/\s+/g," ").trim()==="Starting Narn Ambassador. Member of the Kha'Ri.") || openingSpecies.length>0 || (face.id === "owner:982" && mappedBehavior === "character.neroon-home-ambassador") || (face.id === "owner:826" && mappedBehavior === "character.refa-home-ambassador") || (face.id === "owner:1692" && mappedBehavior === "character.clark-home-ambassador") || (face.id === "owner:959" && /^Starting Narn Home Faction Ambassador\.$/i.test(face.boldText)) || /starting ambassador/i.test(face.boldText) || (face.id === "owner:731" && /^Starting Human Ambassador\.$/i.test(face.boldText)),
     raceRestricted: Boolean(face.race && face.race !== "Neutral" && (["character", "fleet", "group"].includes(primaryType) || [219, 427, 869, 896, 906, 912, 973, 1146, 1731].includes(Number(face.printingId)))),
     damageResistance: false,

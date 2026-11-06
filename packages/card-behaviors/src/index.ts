@@ -638,7 +638,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
+  chooseInfluence?: "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
   effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -730,6 +730,8 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  psiContribution?: number;
+  psiAttackedPenalty?: number;
   /** A fixed ongoing bonus is not interrupted by neutralization (R1). */
   worksWhileNeutralized?: boolean;
   existingAbilitiesOnly?:boolean;
@@ -778,6 +780,9 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  deckService?: "species-promotion" | "species-draw" | "promotion-buyout" | "unity-opposition" | "reprogram";
+  powerBroker?: boolean;
+  minimumTargetPsi?: number;
   attachedHostBeneficiary?:boolean;
   corpsFatherSearch?:boolean;
   factionAttackWardRace?: string;
@@ -1385,6 +1390,13 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  teamPlayer?:boolean;
+  somethingInAir?:boolean;
+  presidentialCoup?: boolean;
+  darkLegacy?: boolean;
+  leagueSpokesbeing?: boolean;
+  alyt?: boolean;
+  personalProtectionConflictType?: string;
   freeSponsorWithoutRotation?:boolean;
   requiredHostName?:string;
   peaceBabylonIncome?:boolean;
@@ -2036,6 +2048,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  promotionBuyout?: boolean;
+  unityTokens?: boolean;
   resolutionChange?: "better-place" | "alone" | "pundits";
   optionalFreeDrawCount?: number;
   wonMarginAtLeast?: number;
@@ -3912,6 +3926,23 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "enhancement.personal-protection",
     enhancement: { attachTo: "character", personalProtection: true },
   }),
+  behavior({id:"enhancement.security-training",enhancement:{attachTo:"character",personalProtection:true,personalProtectionConflictType:"intrigue"}}),
+  behavior({id:"enhancement.dark-legacy",enhancement:{targetFaction:true,targetSelfFaction:true,darkLegacy:true}}),
+  behavior({id:"enhancement.presidential-coup",enhancement:{global:true,presidentialCoup:true,sponsorMarksRequired:{mark:"shadow",amount:3}}}),
+  behavior({id:"enhancement.team-player",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",teamPlayer:true}}),
+  behavior({id:"enhancement.something-in-the-air",enhancement:{attachTo:"character",requireHostAmbassador:true,somethingInAir:true,onSponsored:[{op:"drawCards",amount:1}]}}),
+  behavior({id:"enhancement.league-spokesbeing",enhancement:{attachTo:"character",leagueSpokesbeing:true,ambassadorOnlySponsor:true,allowNeutralizedHost:true,flagshipTransfer:"endReady",hostAbilities:[{ability:"diplomacy",amount:2},{ability:"intrigue",amount:2}]}}),
+  behavior({id:"event.goods-and-services",event:{influenceCost:0,target:"none",chooseInfluence:"restore-services",recordEffects:true,ops:[]}}),
+  behavior({id:"enhancement.alyt",enhancement:{attachTo:"character",hostControl:"any",requireHostTrait:"Warrior Caste",alyt:true}}),
+  behavior({id:"group.power-brokers",group:{activated:{rotate:true,anyPlayer:true,powerBroker:true,target:"character",validateTargets:true,ops:[{op:"participationPolicy",kind:"highest",oneConflict:true}]}}}),
+  behavior({id:"group.reprogramming-team",group:{psiCorpsCard:true,activated:{rotate:true,influenceCost:8,target:"any-in-play",validateTargets:true,deckService:"reprogram",ops:[]}}}),
+  behavior({id:"enhancement.drop-your-barriers",enhancement:{targetFaction:true,targetSelfFaction:true,activated:{rotate:true,target:"controlled-character",requireTeep:true,minimumTargetPsi:7,validateTargets:true,sustainedBoost:{kind:"ability",ability:"psi",amount:0,psiContribution:4,psiAttackedPenalty:2},ops:[]}}}),
+  behavior({id:"agenda.rule-by-the-masses",agenda:{hidden:false,major:false,blocksStandardVictory:false,sponsorWithoutRotation:true,activatedChoices:[
+    {choiceId:"promote",label:"Promote a Species Ambassador for free",rotate:true,target:"controlled-character",validateTargets:true,deckService:"species-promotion",ops:[{op:"promoteTargetToInnerCircle"}]},
+    {choiceId:"draw",label:"Remove this agenda to draw for your species",rotate:true,target:"none",validateTargets:true,deckService:"species-draw",ops:[]}
+  ]}}),
+  behavior({id:"aftermath.now-hes-ready",aftermath:{allowParticipantLeaders:true,needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",requireTargetOwnController:true,requireTargetSupportingRow:true,validateTargetEntries:true,uniquePerHost:true,remainsInPlay:true,ongoingPromotion:true,promotionBuyout:true,ops:[{op:"promoteTargetToInnerCircle"}],activated:{rotate:false,allowRotated:true,target:"none",validateTargets:true,deckService:"promotion-buyout",ops:[]}}}),
+  behavior({id:"aftermath.united-we-stand",aftermath:{needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",remainsInPlay:true,factionAftermath:true,unityTokens:true,ops:[],activated:{rotate:true,target:"conflict",validateTargets:true,conflictMustTargetController:true,oppositionOnly:true,deckService:"unity-opposition",ops:[]}}}),
   behavior({
     id: "conflict.test-their-mettle",
     conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true},targetChoosesMilitary:true,doubleRacialDiplomacyAtResolution:true,exchangeOutcomeInfluence:true},

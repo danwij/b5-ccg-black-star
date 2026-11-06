@@ -30,5 +30,6 @@ export function probeClark(counterpart?: CardDefinition) {
   expect(engine["sponsorInnerCircleAllowed"]("narn", coup)).toBe(true);
   engine.restore(saved);
   expect(engine["sponsorInnerCircleAllowed"]("narn", coup)).toBe(false);
-  expect(coup.coverageByRuleset["published-original-v1"]).toBe("blocked");
+  expect(coup.coverageByRuleset["published-original-v1"]).toBe("enabled");
+  expect(coup.behaviorRefsByRuleset["published-original-v1"]).toBe("enhancement.presidential-coup");
 }

@@ -26,6 +26,7 @@ export function validateSeed(seed, cards) {
     if (!['Human', 'Minbari', 'Centauri', 'Narn', 'Non-Aligned'].includes(deck.race)) fail('invalid starting race');
     const counts = new Map();
     const identities = new Map();
+    const warFooting = deck.cards.some(entry => cards.get(entry.printingId)?.Name === 'War Footing');
     for (const entry of deck.cards) {
       const card = cards.get(entry.printingId);
       if (!card || card.Name !== entry.name) fail(`printing/name mismatch: ${entry.printingId}`);
@@ -41,6 +42,15 @@ export function validateSeed(seed, cards) {
         && !/\bMultiple\./i.test(`${card.BoldText ?? ''} ${card.EffectsText ?? ''}`)) {
         fail(`non-Multiple character must be a singleton: ${card.Name}`);
       }
+      // Curated deck efficiency, not a stricter original-constructed copy rule.
+      // War Footing permits two racial Limited fleets; it does not waive Unique.
+      const printedText = `${card.BoldText ?? ''} ${card.EffectsText ?? ''}`;
+      if (['Fleet', 'Location', 'Group'].includes(card.typeName) && !/\bMultiple\./i.test(printedText)) {
+        const allowance = card.typeName === 'Fleet' && warFooting && !/\bUnique\./i.test(printedText) ? 2 : 1;
+        if (identities.get(identity) > allowance) fail(`exceeds curated in-play copy allowance (${allowance}): ${card.Name}`);
+      }
+      if (card.typeName === 'Aftermath' && ['Diplomatic Advantage', 'Exploit Opportunities', 'Successful Manipulation'].includes(card.Name)
+        && identities.get(identity) > 1) fail(`ambassador-only development aftermath must be a singleton: ${card.Name}`);
       // Foreign characters may be recruited at double cost. Other racial cards need permission.
       if (card.raceName && !['Neutral', deck.race].includes(card.raceName) && card.typeName !== 'Character') {
         if (!(deck.conversion && card.raceName === 'Drakh')) fail(`foreign racial card ${card.Name}`);

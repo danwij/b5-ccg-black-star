@@ -186,6 +186,29 @@ actual admission, discounted cost, Intrigue and faction marks. Construction,
 diversity and readiness checks verify the revised lists; no comparative match
 performance or win-rate improvement is claimed.
 
+Seed version 10 (2026-11-06) applies the same review to the other ten lists,
+substituting 72 slots while retaining every 60-card total and opening. Limited
+groups/locations/fleets and permanent ambassador-only development aftermaths now
+have curation guards; War Footing's two-fleet allowance and explicit Multiple
+cards remain supported. Intentional agenda returns and distinct-target aftermath
+copies are documented rather than removed indiscriminately. Londo's version 9
+deck remains unchanged.
+
+The [complete review](../../docs/default-deck-strategy-review.md) records each
+deck's findings, before/after quantities, retained exceptions and limitations.
+[strategy-review.json](strategy-review.json) preserves machine-readable changes
+and source hashes. [card-priorities.json](card-priorities.json) is the ranked
+implementation shortlist: fourteen currently blocked printings, their target
+decks, possible replacement slots, requirements and needed rules work. These
+cards are not inserted into playable lists.
+
+Run `npm run audit:decks:priorities` to refresh that shortlist's status against
+the live catalog. An implemented card becomes `ready-for-deck-review`; coverage
+does not automatically add it to a deck or establish a performance improvement.
+The first seven priority entries are Security Training, Drop Your Barriers,
+Dark Legacy, Rule By the Masses, League Spokesbeing, Alyt and Goods and Services.
+Presidential Coup and Team Player remain explicitly conditional package choices.
+
 To load a deck for future server integration:
 
 ```js

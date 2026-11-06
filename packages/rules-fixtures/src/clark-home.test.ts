@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { probeClark } from "./clark-home-fixtures";
 
 describe("Clark home ambassador — R1 Home Factions; R2:p139:e8", () => {
-  it("sets initial unrest and applies the complete Inner Circle gate without enabling Coup", () => probeClark());
+  it("sets initial unrest and applies the complete Inner Circle gate to the enabled Coup", () => probeClark());
   it("sets up Clark's saved 60-card deck and Sarah opening in both seat orders", () => {
     for (const reverseSeats of [false, true]) {
       const engine = createComputerSmokeMatch(23, { opponentDeckId: "human-home-politics", reverseSeats });

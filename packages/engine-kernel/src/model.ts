@@ -80,6 +80,8 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  halfLeadership?: boolean;
+  boostUntilTurn?:number;
   factionAttackWardRace?: string;
   id: string;
   sourceId: string;
@@ -198,8 +200,12 @@ export interface CardInstance {
   /** Aggregate depleted attachment grants: marks have no source identity. */
   purgedAttachedMarks?: Partial<Record<MarkName, number>>;
   namedEvent?:string;
+  teamPlayerDiscount?:{generation:number;hostId:string;hostGeneration:number;turn:number;amount:number};
+  designatedPlayer?:{generation:number;seatId:string};
+  shadowPlay?:{generation:number;turn:number;value:number};
   protectedCharacter?:{id:string;generation:number;hostGeneration:number};
   ongoingPromotion?:{sourceGeneration:number;hostId:string;hostGeneration:number;controllerSeat:string;active:boolean};
+  aftermathOrigin?:{generation:number;actor:string;conflict:ConflictState};
   textSuppressions?: Array<{ cardActionId?: string; id: string; sourceId: string; turn: number; generation: number }>;
   sustainedAbility?: { id: string; generation: number; spec: SustainedBoostSpec; targets: Array<{ id: string; generation: number }> };
   combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
@@ -328,6 +334,7 @@ export interface FactionState {
   originalRace: string;
   influenceRating: number;
   appliedInfluence: number;
+  restrictedRestorations?:Array<{id:string;sourceId:string;sourceGeneration:number;remaining:number;turn:number}>;
   temporaryInfluence: number;
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
@@ -448,7 +455,7 @@ export interface ConflictState {
   discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
-  strengthAdjustments?: Array<{ actorSeat?:string;sourceGeneration?:number;cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
+  strengthAdjustments?: Array<{ contests?:boolean;actorSeat?:string;sourceGeneration?:number;cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
   /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
   unrestOutcomeApplied?: boolean;
   /** Effective traits of the card that initiated this conflict, including generated conflicts. */
@@ -522,7 +529,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -589,6 +596,7 @@ export type OperationKind = "aftermathOutcome" | "conflictIncomeRedirect" | "paw
   | "sponsorAction";
 
 export interface OperationRecord {
+  restrictedApplied?:Array<{id:string;amount:number}>;
   aftermathOutcomeBefore?: ConflictState["aftermathOutcome"];
   entryPolicyId?:string;
   temporaryElder?:boolean;
@@ -609,7 +617,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
+  discardedEnhancement?: Pick<CardInstance, "ongoingPromotion" | "aftermathOrigin" | "teamPlayerDiscount" | "designatedPlayer" | "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
   attachmentMove?:{from:string;fromGeneration:number;to:string;toGeneration:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
@@ -818,6 +826,8 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  airRestorationOffers?:Array<{sourceId:string;generation:number;recipient:string;turn:number}>;
+  presidentialCoupPlayed?:boolean;
   nextActionEventProtections?:Array<{protectedSeat:string;actorSeat:string}>;
   conflictIncomeRedirects?:Array<{id:string;conflictId:string;actor:string;turn:number;canceled?:boolean}>;
   pawnPermissions?:Array<{id:string;actor:string;targetId:string;generation:number;canceled?:boolean}>;

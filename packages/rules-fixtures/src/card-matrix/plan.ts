@@ -368,6 +368,8 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  const priorities:Record<string,CardType[]>={"owner:1309":["character"],"owner:415":["character","conflict"],"owner:311":["event","conflict","agenda"],"owner:1263":["character","fleet","group","location"],"owner:783":["character","enhancement","aftermath"],"owner:68":["character","fleet"],"owner:594":["character","fleet"],"owner:1022":["character","aftermath"],"owner:1594":["character","fleet","location","conflict"],"owner:1377":["character","fleet","location"],"owner:1116":["character","conflict"],"owner:1235":["aftermath","character"],"owner:1130":["character","enhancement","event"],"owner:1452":["agenda","character","conflict"]};
+  if(priorities[card.id])return priorities[card.id];
   if(["owner:327","owner:482","owner:1006","owner:1103","owner:1395"].includes(card.id))return ["agenda","contingency"];
   if(["owner:520","owner:1291","owner:1529"].includes(card.id))return ["fleet","character"];
   if(["owner:6","owner:7","owner:8"].includes(card.id))return ["event","conflict","aftermath","enhancement","contingency"];

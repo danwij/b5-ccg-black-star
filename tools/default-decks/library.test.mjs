@@ -55,9 +55,44 @@ test('curated lists reject duplicate non-Multiple characters without banning Mul
     // Keep 60 cards while moving six conflict slots into events.
     for (const name of ['Affirmation of Power', 'Trade Pact']) deck.cards.find(c => c.name === name).count = 1;
     deck.cards.find(c => c.name === 'Test Their Mettle').count = 1;
-    for (const name of ['Carpe Diem', 'Emergency Repairs']) deck.cards.find(c => c.name === name).count = 3;
-    deck.cards.push({ printingId: 273, name: 'Contact with Shadows', count: 3 });
+    let slots = 6;
+    for (const entry of deck.cards.filter(entry => cards.get(entry.printingId).typeName === 'Event')) {
+      const added = Math.min(3 - entry.count, slots);
+      entry.count += added;
+      slots -= added;
+    }
+    assert.equal(slots, 0, 'fixture must preserve all 60 slots');
     assert.throws(() => validateSeed(starved, cards), /10–18 conflict cards/);
+  } finally { catalog.close(); }
+});
+
+test('curated identity guards reject redundant Limited cards and ambassador aftermaths while preserving War Footing and Multiple', () => {
+  const catalog = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
+  try {
+    const cards = new Map(catalog.prepare(`SELECT c.*, t.CardTypeText typeName, r.RaceName raceName
+      FROM CardInformation c JOIN CardType t ON t.KeyID=c.Type JOIN Races r ON r.KeyID=c.Race`)
+      .all().map(c => [c.KeyID, c]));
+    validateSeed(readSeed(), cards);
+    for (const [deckId, name, message] of [
+      ['human-diplomacy', 'Earth', /copy allowance/],
+      ['human-diplomacy', 'Diplomatic Corps', /copy allowance/],
+      ['narn-war', 'First Battle Fleet', /copy allowance/],
+      ['minbari-home-warriors', 'First Battle Fleet', /copy allowance \(2\)/],
+      ['human-diplomacy', 'Diplomatic Advantage', /ambassador-only/],
+      ['human-home-politics', 'Successful Manipulation', /ambassador-only/],
+      ['centauri-home-intrigue', 'Exploit Opportunities', /ambassador-only/],
+    ]) {
+      const seed = readSeed(), deck = seed.decks.find(deck => deck.id === deckId);
+      deck.cards.find(card => card.name === name).count++;
+      deck.cards.find(card => card.name === 'Meditation').count--;
+      assert.throws(() => validateSeed(seed, cards), message, `${deckId}: ${name}`);
+    }
+    // A different printing cannot bypass identity limits.
+    const seed = readSeed(), deck = seed.decks.find(deck => deck.id === 'human-diplomacy');
+    cards.set(999998, { ...cards.get(427), KeyID: 999998 });
+    deck.cards.push({ printingId: 999998, name: 'Earth', count: 1 });
+    deck.cards.find(card => card.name === 'Meditation').count--;
+    assert.throws(() => validateSeed(seed, cards), /copy allowance/);
   } finally { catalog.close(); }
 });
 

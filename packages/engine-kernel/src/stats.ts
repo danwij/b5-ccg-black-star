@@ -52,6 +52,8 @@ function councilAmbassadorPolicies(state:MatchState,card:CardInstance,catalog:Ma
   return activeAgendaPolicies(state,card.controllerSeat,catalog).flatMap(effect=>{const rule=effect.homeCouncil?.ambassador;return rule && (rule.names?.includes(def.name) || rule.traits?.some(trait=>hasCharacterTrait(card,def,trait,state,catalog)))?[rule]:[];});
 }
 
+function presidentialClark(state:MatchState,card:CardInstance,definition:CardDefinition,catalog:Map<string,CardDefinition>):boolean{return definition.name==="William Morgan Clark" && ["support","innerCircle"].includes(card.zone) && Object.values(state.instances).some(c=>["support","innerCircle"].includes(c.zone) && getBehavior(catalog.get(c.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.presidentialCoup);}
+
 /** Printed traits plus reviewed "treat as" effects, without modifying catalog provenance. */
 export function effectiveTraits(state: MatchState, card: CardInstance, definition: CardDefinition, catalog: Map<string, CardDefinition>): string[] {
   const acquired=["support","innerCircle","agenda"].includes(card.zone) ? (card.acquiredTraits??[]).filter(grant=>grant.generation===card.entryGeneration).map(grant=>grant.trait) : [];
@@ -64,7 +66,8 @@ export function effectiveTraits(state: MatchState, card: CardInstance, definitio
   const contextualCorps=getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.psiCorpsFactionIdentity && state.factions.some(seat=>seat.seatId===card.controllerSeat && seat.psiCorps) && !cardTextBlanked(state,card,catalog)?["Psi Corps"]:[];
   const isa=activeRangers(state,catalog) && (babylon5Fleet(definition) || [...definition.boldTraits,...aliases,...granted,...acquired].some(trait=>/\bRanger\b/i.test(trait))) ? ["ISA"] : [];
   const forbidCorps=(!cardTextBlanked(state,card,catalog) && !!getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBePsiCorps) || blankingAttachments(state, card.id).some(source=>source.attachedTo===card.id && !source.neutralized && ["support","innerCircle"].includes(source.zone) && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.hostCannotBePsiCorps);
-  return [...new Set([...definition.boldTraits,...(definition.normalizedTraits??[]), ...aliases, ...granted,...acquired,...isa,...contextualCorps,...drakhAssistant,...normalizedCharacterRoles(definition.primaryType,definition.printedRace,[...definition.boldTraits,...aliases,...granted,...acquired,...drakhAssistant]),...(card.racialHomeworldRace && ["support","innerCircle"].includes(card.zone)?[`${card.racialHomeworldRace} Homeworld`]:[])])].filter(trait => !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
+  const president=presidentialClark(state,card,definition,catalog);
+  return [...new Set([...(president?["Earth Alliance President"]:[]),...definition.boldTraits,...(definition.normalizedTraits??[]), ...aliases, ...granted,...acquired,...isa,...contextualCorps,...drakhAssistant,...normalizedCharacterRoles(definition.primaryType,definition.printedRace,[...definition.boldTraits,...aliases,...granted,...acquired,...drakhAssistant]),...(card.racialHomeworldRace && ["support","innerCircle"].includes(card.zone)?[`${card.racialHomeworldRace} Homeworld`]:[])])].filter(trait => !(president && /Earth Alliance Vice President/i.test(trait)) && !(forbidCorps && /psi corps/i.test(trait)) && !card.suppressedBoldTraits.some(suppressed => suppressed.toLowerCase() === trait.toLowerCase()));
 }
 
 /** Attack-local White Star Fleet permission; never a placed or permanent mark. */
@@ -419,7 +422,24 @@ export function controlled(state: MatchState, seatId: string, zone?: CardInstanc
 }
 
 export function availableOrdinary(entry: FactionState): number {
-  return entry.influenceRating - entry.appliedInfluence;
+  return Math.max(0,entry.influenceRating - entry.appliedInfluence - restrictedRestored(entry));
+}
+
+export function restrictedRestored(entry:FactionState):number{return Math.min(Math.max(0,entry.influenceRating-entry.appliedInfluence),(entry.restrictedRestorations??[]).reduce((sum,grant)=>sum+grant.remaining,0));}
+export function reconcileRestrictedInfluence(entry:FactionState):void{
+ let excess=Math.max(0,(entry.restrictedRestorations??[]).reduce((sum,grant)=>sum+grant.remaining,0)-Math.max(0,entry.influenceRating-entry.appliedInfluence));
+ for(const grant of entry.restrictedRestorations??[]){const lost=Math.min(excess,grant.remaining);grant.remaining-=lost;excess-=lost;}
+}
+export function developmentSpendable(entry:FactionState):number{return spendable(entry)+restrictedRestored(entry);}
+/** Restored influence is reserved for promotion and fleet repair, never sponsorship. */
+export function applyDevelopmentInfluence(entry:FactionState,amount:number):string|null{
+ reconcileRestrictedInfluence(entry);
+ if(amount<0 || !Number.isFinite(amount))return "Influence costs cannot be negative.";
+ if(developmentSpendable(entry)<amount)return "Not enough influence.";
+ let restricted=Math.min(amount,restrictedRestored(entry)),used=restricted;
+ const error=applyInfluence(entry,amount-restricted);if(error)return error;
+ for(const grant of entry.restrictedRestorations??[]){const spent=Math.min(grant.remaining,restricted);grant.remaining-=spent;restricted-=spent;}
+ entry.appliedInfluence+=used;return null;
 }
 
 export function spendable(entry: FactionState): number {
@@ -586,6 +606,7 @@ export function loseInfluence(entry: FactionState, amount: number, floor: number
   const fromApplied = Math.min(entry.appliedInfluence, actual);
   entry.appliedInfluence -= fromApplied;
   entry.influenceRating -= actual;
+  reconcileRestrictedInfluence(entry);
   return actual;
 }
 
@@ -695,6 +716,8 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   const blocksIncrease = blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state,catalog);
+  if(definition.primaryType==="character" && state.factions.some(f=>f.ambassadorInstanceId===card.id))for(const {source,effect} of tableEnhancements(state,catalog))if(effect.teamPlayer && source.controllerSeat===card.controllerSeat && state.instances[source.attachedTo??""]?.zone==="agenda")total-=faction(state,card.controllerSeat).unrest;
+  if(!blocksIncrease && ability==="diplomacy" && presidentialClark(state,card,definition,catalog))total+=5;
   const floorValue=!blocksIncrease && ["support","innerCircle"].includes(card.zone)?Math.max(0,...tableEnhancements(state,catalog).filter(({source,effect})=>source.attachedTo===card.id && effect.hostAbilityFloor?.ability===ability).map(({effect})=>effect.hostAbilityFloor!.value)):0;
   if(floorValue && !card.zeroed){
     const printed=baseAbility({...card,continuous:[]},definition,ability,state,catalog);
@@ -938,7 +961,9 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
         if (leaderDef) {
           const diplomacyLead = !cardTextBlanked(state, card, catalog) && behavior?.fleet?.unitedFleet === "ambassador-diplomacy-lead" &&
             state.factions.some(seat => seat.ambassadorInstanceId === leader.id && seat.seatId === card.controllerSeat);
-          total += currentAbility(state, leader, leaderDef, diplomacyLead ? "diplomacy" : "leadership", catalog);
+          const value=currentAbility(state, leader, leaderDef, diplomacyLead ? "diplomacy" : "leadership", catalog);
+          const alyt=(state.sourceActions??[]).some(a=>a.sourceId===leader.id && a.generation===leader.entryGeneration && a.leadingFleetId===card.id && a.leadingFleetGeneration===card.entryGeneration && a.halfLeadership && !a.stopped && actionActive(state,a.id));
+          total += alyt?Math.ceil(value/2):value;
         }
       }
     }
@@ -1307,6 +1332,7 @@ function blankingAttachments(state: MatchState, hostId: string | null | undefine
 }
 
 function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.presidentialCoup)return false;
   if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked)return false;
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
