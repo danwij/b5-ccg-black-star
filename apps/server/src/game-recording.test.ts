@@ -102,6 +102,9 @@ describe("game archive", () => {
         kind: "setPreference", args: { autoDeclineOptional: false } });
       expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).status).toBe(200);
       expect(store.frames(id, -1, 100).map(frame => frame.sequence)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).body).toHaveLength(1);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=3`)).body).toHaveLength(3);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=100`)).body).toHaveLength(9);
       const write = vi.spyOn(store, "write").mockImplementationOnce(() => { throw new Error("disk unavailable"); });
       const preference = { matchId: restored.state.matchId, expectedVersion: restored.state.version,
         commandId: "recording-failure", kind: "setPreference", args: { autoDeclineOptional: true } };

@@ -275,6 +275,18 @@ describe("complete private choice paging", () => {
 });
 
 
+describe("archival board", () => {
+  it("keeps in-play cards when the whole deck is revealed without an inspection", () => {
+    const observation = baseObservation();
+    observation.cards.push(...Array.from({ length: 12 }, (_, index) => ({ ...observation.hand[0]!, viewRef: `deck-${index}`, zone: "deck" as const })));
+    observation.cards.push(...Array.from({ length: 8 }, (_, index) => ({ ...observation.cards[1]!, viewRef: `opp-deck-${index}`, ownerSeat: "seat-2", controllerSeat: "seat-2", zone: "deck" as const })));
+    const layout = layoutMatchTable(1200, 800, observation);
+    expect(layout.ownBoard.map(card => card.card.viewRef)).toEqual(["b1"]);
+    expect(layout.opponents[0]!.board.map(card => card.card.viewRef)).toEqual(["o1"]);
+    expect(layout.opponentHandBacks.length).toBeGreaterThan(0);
+  });
+});
+
 describe("private deck inspection geometry", () => {
   it.each([[1200, 800], [390, 844], [320, 700]])("%s by %s shows three ordered deck cards with inspect hits", (width, height) => {
     const observation = baseObservation();

@@ -893,6 +893,7 @@ canvas.addEventListener("pointerdown", (event) => {
 
 canvas.addEventListener("pointermove", (event) => {
   if (inspectFace) return;
+  if (mode === "replay") { const point = pointerToLocal(event); replayScreen.pointerMove(point.x, point.y); }
   if (mode === "practice" && event.pointerType !== "touch") {
     const point = pointerToLocal(event); practiceSetup.hover(point.x, point.y);
   }
@@ -900,6 +901,7 @@ canvas.addEventListener("pointermove", (event) => {
 });
 
 canvas.addEventListener("pointerup", (event) => {
+  if (mode === "replay") replayScreen.pointerUp();
   if (mode === "catalog") catalogScreen.handlePointerUp();
   try {
     canvas.releasePointerCapture(event.pointerId);
@@ -910,6 +912,7 @@ canvas.addEventListener("pointerup", (event) => {
 
 canvas.addEventListener("pointerleave", () => practiceSetup.clearHover());
 canvas.addEventListener("pointercancel", () => {
+  if (mode === "replay") replayScreen.pointerUp();
   practiceSetup.clearHover();
   if (mode === "catalog") catalogScreen.handlePointerUp();
 });

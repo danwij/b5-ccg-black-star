@@ -21,6 +21,7 @@ import {
   Texture,
   TransformNode,
   Vector3,
+  Viewport,
   type AbstractMesh,
 } from "@babylonjs/core";
 import {
@@ -31,10 +32,12 @@ import {
   Image as GuiImage,
   InputText,
   ScrollViewer,
+  Slider,
   StackPanel,
   TextBlock,
 } from "@babylonjs/gui";
 import type { ConflictPlaque } from "../conflict-briefing";
+import { layoutReplayTransport, REPLAY_TRANSPORT_HEIGHT, type ReplayTransportState } from "../replay-transport";
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
@@ -103,6 +106,8 @@ export interface LiveTableView {
   legalCardRefs?: ReadonlySet<string>;
   targetCardRefs?: ReadonlySet<string>;
   placements?: ReadonlyMap<string, LivePlacement[]>;
+  /** Read-only film bar. Absent during a live match. */
+  transport?: ReplayTransportState;
 }
 
 export interface PreviewAction {
@@ -155,6 +160,15 @@ export class TablePreviewScreen {
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
+  private controlPanel: Rectangle | null = null;
+  private transportBar: Rectangle | null = null;
+  private transportCaptionBack: Rectangle | null = null;
+  private transportCaption: TextBlock | null = null;
+  private transportPlay: Button | null = null;
+  private transportPrevious: Button | null = null;
+  private transportNext: Button | null = null;
+  private transportSlider: Slider | null = null;
+  private transportSync = false;
   private liveChat: InputText | null = null;
   private readonly frontMaterials = new Map<string, StandardMaterial>();
   private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
@@ -256,7 +270,152 @@ export class TablePreviewScreen {
     details.resizeToFit = true;
     this.liveActions.addControl(details);
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
+    this.syncTransport();
     this.paintFocus();
+  }
+
+  refreshChrome(): void { this.syncLiveControls(); }
+
+  private buildReplayTransport(ui: AdvancedDynamicTexture): void {
+    if (!this.live?.transport) return;
+    const bar = new Rectangle("replay-transport");
+    bar.thickness = 0;
+    bar.background = "#102018";
+    bar.isPointerBlocker = true;
+    bar.zIndex = 20;
+    bar.clipChildren = false;
+    ui.addControl(bar);
+    this.transportBar = bar;
+    const edge = new Rectangle("replay-transport-edge");
+    edge.height = "2px";
+    edge.thickness = 0;
+    edge.background = "#8aa0b4";
+    edge.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    edge.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    edge.width = "100%";
+    edge.isHitTestVisible = false;
+    bar.addControl(edge);
+    const captionBack = new Rectangle("replay-caption-back");
+    captionBack.thickness = 0;
+    captionBack.background = "#163028";
+    captionBack.isHitTestVisible = false;
+    captionBack.zIndex = 21;
+    captionBack.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    captionBack.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    ui.addControl(captionBack);
+    this.transportCaptionBack = captionBack;
+    const caption = new TextBlock("replay-caption", "");
+    caption.color = "#f7f3ea";
+    caption.fontSize = 15;
+    caption.fontFamily = "Georgia, serif";
+    caption.textWrapping = false;
+    caption.resizeToFit = false;
+    caption.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    caption.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    caption.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+    caption.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    caption.width = "100%";
+    caption.height = "100%";
+    caption.paddingLeft = "8px";
+    caption.paddingRight = "8px";
+    caption.isHitTestVisible = false;
+    captionBack.addControl(caption);
+    this.transportCaption = caption;
+    const play = this.transportButton("play", "Play");
+    const previous = this.transportButton("step-previous", "Prev");
+    const next = this.transportButton("step-next", "Next");
+    const slider = new Slider("replay-slider");
+    slider.minimum = 0;
+    slider.maximum = 1;
+    slider.step = 1;
+    slider.color = "#c4a46a";
+    slider.background = "#253646";
+    slider.borderColor = "#8aa0b4";
+    slider.thumbColor = "#f7f3ea";
+    slider.isThumbClamped = true;
+    slider.thumbWidth = "18px";
+    slider.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    slider.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    slider.onValueChangedObservable.add(value => {
+      if (this.transportSync) return;
+      const sequence = Math.round(value);
+      if (sequence === this.live?.transport?.sequence) return;
+      this.live?.onAction(`seek:${sequence}`);
+    });
+    bar.addControl(play); bar.addControl(previous); bar.addControl(next); bar.addControl(slider);
+    this.transportPlay = play; this.transportPrevious = previous; this.transportNext = next; this.transportSlider = slider;
+    this.layoutTransport();
+  }
+
+  private transportButton(id: string, label: string): Button {
+    const button = Button.CreateSimpleButton(id, label);
+    button.cornerRadius = 6;
+    button.thickness = 1;
+    button.color = "#8aa0b4";
+    button.background = "#3d5c49";
+    button.fontFamily = "Georgia, serif";
+    button.paddingLeft = "4px";
+    button.paddingRight = "4px";
+    button.paddingTop = "0px";
+    button.paddingBottom = "0px";
+    button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    if (button.textBlock) {
+      button.textBlock.color = "#f7f3ea";
+      button.textBlock.fontSize = 15;
+      button.textBlock.fontFamily = "Georgia, serif";
+      button.textBlock.textWrapping = false;
+      button.textBlock.paddingLeft = "0px";
+      button.textBlock.paddingRight = "0px";
+    }
+    button.onPointerClickObservable.add(() => { if (button.isEnabled) this.live?.onAction(id); });
+    return button;
+  }
+
+  private layoutTransport(): void {
+    const bar = this.transportBar;
+    if (!bar || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext || !this.transportSlider) return;
+    const width = this.canvas.clientWidth || 1280;
+    const height = this.canvas.clientHeight || 800;
+    const layout = layoutReplayTransport(width, height);
+    const place = (control: Control, rect: { x: number; y: number; w: number; h: number }, origin: { x: number; y: number }) => {
+      control.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      control.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      control.leftInPixels = rect.x - origin.x;
+      control.topInPixels = rect.y - origin.y;
+      control.widthInPixels = rect.w;
+      control.heightInPixels = rect.h;
+    };
+    bar.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    bar.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    bar.left = "0px";
+    bar.top = `${layout.bar.y}px`;
+    bar.width = `${layout.bar.w}px`;
+    bar.height = `${layout.bar.h}px`;
+    if (this.transportCaptionBack) place(this.transportCaptionBack, layout.caption, { x: 0, y: 0 });
+    place(this.transportPlay, layout.play, layout.bar);
+    place(this.transportPrevious, layout.previous, layout.bar);
+    place(this.transportNext, layout.next, layout.bar);
+    place(this.transportSlider, layout.slider, layout.bar);
+  }
+
+  private syncTransport(): void {
+    const transport = this.live?.transport;
+    if (!transport || !this.transportSlider || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext) return;
+    this.fitControlPanel();
+    this.layoutTransport();
+    this.applyViewport();
+    this.transportCaption.text = transport.caption;
+    const playLabel = transport.ended ? "Ended" : transport.paused ? "Play" : "Pause";
+    if (this.transportPlay.textBlock) this.transportPlay.textBlock.text = playLabel;
+    this.transportPlay.isEnabled = !transport.ended;
+    this.transportPrevious.isEnabled = transport.sequence > 0;
+    this.transportNext.isEnabled = !transport.ended;
+    this.transportSync = true;
+    this.transportSlider.maximum = Math.max(1, transport.lastSequence);
+    this.transportSlider.value = transport.sequence;
+    this.transportSlider.isEnabled = transport.lastSequence > 0;
+    this.transportSync = false;
   }
 
   private syncConflictPlaques(): void {
@@ -364,7 +523,7 @@ export class TablePreviewScreen {
   private readonly onCanvasDown = (event: PointerEvent) => {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId) return;
     const p = this.pointerPoint(event);
-    if (p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    if (this.pointerInTransport(p.y, p.height) || p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     const destination = this.pickDestination(p.x, p.y);
     if (destination) { this.playDestination(destination); return; }
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
@@ -442,6 +601,7 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (this.pointerInTransport(y, bounds.height)) { this.clearHover(); return; }
     if (this.drag) {
       if (event.pointerId !== this.drag.pointerId) return;
       this.drag.active ||= Math.hypot(x - this.drag.x, y - this.drag.y) > 8;
@@ -502,6 +662,8 @@ export class TablePreviewScreen {
     this.cancelDrag();
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
+    this.fitControlPanel();
+    this.layoutTransport();
     this.state = snapMotion(this.state);
     this.motionFrom = null;
     this.dismissHover();
@@ -1071,6 +1233,7 @@ export class TablePreviewScreen {
     this.layoutInfluenceColumn();
 
     const panel = new Rectangle("controls");
+    this.controlPanel = panel;
     panel.width = "280px";
     panel.height = "100%";
     panel.thickness = 0;
@@ -1078,6 +1241,8 @@ export class TablePreviewScreen {
     panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
     panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.isPointerBlocker = true;
+    panel.clipChildren = true;
+    panel.clipContent = true;
     ui.addControl(panel);
 
     const scroller = new ScrollViewer("control-scroll");
@@ -1118,6 +1283,7 @@ export class TablePreviewScreen {
       this.liveScorePanel = scores;
       this.liveStatus = bodyText("match-status", 14, 100);
       this.liveStatus.resizeToFit = true;
+      this.liveStatus.paddingTop = "4px";
       this.liveStatus.paddingBottom = "12px";
       stack.addControl(this.liveStatus);
       this.liveActions = new StackPanel("match-actions");
@@ -1140,6 +1306,7 @@ export class TablePreviewScreen {
       conflicts.isHitTestVisible = false;
       ui.addControl(conflicts);
       this.conflictBoard = conflicts;
+      this.buildReplayTransport(ui);
       this.syncLiveControls();
       this.buildSidePreview(ui);
       return;
@@ -1463,7 +1630,29 @@ export class TablePreviewScreen {
     camera.alpha = frame.alpha;
     camera.beta = frame.beta;
     camera.radius = frame.radius;
+    this.applyViewport();
     this.layoutInfluenceColumn();
+  }
+
+  private pointerInTransport(y: number, height: number): boolean {
+    return Boolean(this.live?.transport) && y >= height - REPLAY_TRANSPORT_HEIGHT;
+  }
+
+  private applyViewport(): void {
+    const camera = this.camera;
+    if (!camera) return;
+    const height = Math.max(this.canvas.clientHeight || 1, 1);
+    if (this.live?.transport) {
+      const fraction = Math.min(0.45, REPLAY_TRANSPORT_HEIGHT / height);
+      camera.viewport = new Viewport(0, fraction, 1, 1 - fraction);
+    } else camera.viewport = new Viewport(0, 0, 1, 1);
+  }
+
+  private fitControlPanel(): void {
+    if (!this.controlPanel) return;
+    if (!this.live?.transport) { this.controlPanel.height = "100%"; return; }
+    const height = this.canvas.clientHeight || 800;
+    this.controlPanel.height = `${Math.max(120, height - REPLAY_TRANSPORT_HEIGHT)}px`;
   }
 
   private layoutInfluenceColumn(): void {

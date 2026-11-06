@@ -7,7 +7,8 @@ import { TableScreen } from "./table-screen";
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import type { TableGraphics } from "./table-graphics";
-import { ReplayPlayback } from "./replay-playback";
+import { openingSequence, ReplayFrameCache, ReplayPlayback } from "./replay-playback";
+import { layoutReplayTransport, REPLAY_TRANSPORT_HEIGHT, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
 
 async function get<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -39,6 +40,12 @@ export class ReplayScreen {
   private active = false;
   private width = 1000;
   private height = 800;
+  private readonly cache = new ReplayFrameCache();
+  private gameId: string | null = null;
+  private seekTimer: ReturnType<typeof setTimeout> | null = null;
+  private seekGeneration = 0;
+  private draggingSlider = false;
+  private transportLayout: ReplayTransportLayout | null = null;
   constructor(private readonly catalog: OwnerCardFace[], private readonly canvas: HTMLCanvasElement,
     private readonly a11y: HTMLElement, private readonly graphics: () => TableGraphics,
     private readonly visible3d: (visible: boolean) => void, private readonly paint: () => void,
@@ -57,6 +64,7 @@ export class ReplayScreen {
   }
   private stopTable(): void {
     this.playback?.pause(); this.generation++;
+    this.cancelQueuedSeek(); this.cache.clear(); this.gameId = null; this.draggingSlider = false; this.transportLayout = null;
     if (this.timer) clearInterval(this.timer); this.timer = null;
     this.abort?.abort(); this.abort = null;
     this.live?.dispose(); this.live = null; this.visible3d(false);
@@ -68,8 +76,6 @@ export class ReplayScreen {
     return [
       { id: "archive", label: "Recorded games", disabled: false },
       { id: "copy-id", label: "Copy game UUID", disabled: false },
-      { id: "play", label: p.ended ? "Replay ended" : p.paused ? "Play (2 seconds per action)" : "Pause", disabled: p.ended },
-      { id: "step", label: "Next action (2s minimum)", disabled: p.ended },
       { id: "cards", label: "Inspect all players’ cards / hands", disabled: false },
       ...p.frame.observation.factions.map(seat => ({ id: `hand:${seat.seatId}`,
         label: `Inspect hand: ${seat.displayName}`, disabled: false })),
@@ -99,14 +105,16 @@ export class ReplayScreen {
       // Never expose stored choices as interactive game commands.
       const viewObservation = { ...observation, legalActions: [], pending: null };
       if (this.graphics() !== "2d" && !this.fallback) {
+        this.transportLayout = null;
         const generation = this.generation;
         const view = liveMatchView(viewObservation, this.catalog, this.status(), this.graphics(), {
           enabled: false, channel: "all", messages: [], draft: "", speakingSeats: new Set(), micMuted: true,
           voiceStatus: "", humans: [], catalog: this.catalog,
         }, null, this.opponent, id => this.perform(id), ref => this.inspectRef(ref), () => {});
-        view.actions = this.controls(); view.summary = this.status().split("\n")[0];
+        view.actions = this.controls(); view.summary = this.status().split("\n")[0]; view.transport = this.transportState();
         view.onPreview = () => {
-          this.pause(); view.actions = this.controls(); view.summary = this.status().split("\n")[0]; this.syncA11y();
+          this.pause(); view.actions = this.controls(); view.summary = this.status().split("\n")[0];
+          view.transport = this.transportState(); this.live?.refreshChrome(); this.syncA11y();
         };
         try {
           if (!this.live) {
@@ -128,10 +136,11 @@ export class ReplayScreen {
           queueMicrotask(() => void this.show(width, height));
         }
       } else {
-        this.visible3d(false); this.root.addChild(this.table.root);
-        // Local viewer controls use the table's existing canvas action layout.
-        await this.table.show(width, height, { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
+        this.visible3d(false); this.transportLayout = null; this.root.addChild(this.table.root);
+        // The film bar owns the bottom strip, so the near hand stays above it.
+        await this.table.show(width, Math.max(1, height - REPLAY_TRANSPORT_HEIGHT), { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
           .map(action => ({ id: action.id, label: action.label, explanation: "Replay viewer control" })) }, this.status());
+        this.drawTransport();
         this.syncA11y();
       }
       this.paint();
@@ -146,6 +155,50 @@ export class ReplayScreen {
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
       button.addEventListener("focus", () => this.live?.focusAction(action.id)); this.a11y.append(button);
     }
+    this.appendTransportA11y();
+  }
+  private transportState() {
+    if (!this.playback) return undefined;
+    const playback = this.playback;
+    return { sequence: playback.frame.sequence, lastSequence: playback.lastSequence, paused: playback.paused,
+      ended: playback.ended, caption: this.status().split("\n")[0] ?? "" };
+  }
+  private appendTransportA11y(): void {
+    const transport = this.transportState();
+    if (!transport) return;
+    const button = (label: string, id: string, disabled: boolean) => {
+      const element = document.createElement("button"); element.textContent = label; element.disabled = disabled;
+      element.addEventListener("click", () => this.perform(id)); this.a11y.append(element);
+    };
+    button(transport.ended ? "Replay ended" : transport.paused ? "Play" : "Pause", "play", transport.ended);
+    button("Previous action", "step-previous", transport.sequence <= 0);
+    button("Next action", "step-next", transport.ended);
+    const range = document.createElement("input");
+    range.type = "range"; range.min = "0"; range.max = String(transport.lastSequence); range.step = "1";
+    range.value = String(transport.sequence); range.disabled = transport.lastSequence <= 0;
+    range.setAttribute("aria-label", "Replay action");
+    range.addEventListener("input", () => this.perform(`seek:${range.value}`));
+    this.a11y.append(range);
+  }
+  private drawTransport(): void {
+    const transport = this.transportState();
+    if (!transport) { this.transportLayout = null; return; }
+    const layout = layoutReplayTransport(this.width, this.height);
+    this.transportLayout = layout;
+    this.root.addChild(new Graphics().rect(layout.bar.x, layout.bar.y, layout.bar.w, layout.bar.h).fill(0x102018));
+    const caption = new Text({ text: transport.caption, style: { fill: "#f4e7c5", fontSize: 14, wordWrap: true, wordWrapWidth: Math.max(40, layout.caption.w) } });
+    caption.position.set(layout.caption.x, layout.caption.y); this.root.addChild(caption);
+    const button = (rect: ReplayTransportLayout["play"], label: string, enabled: boolean) => {
+      this.root.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(enabled ? 0x3d5c49 : 0x2a3330));
+      const text = new Text({ text: label, style: { fill: enabled ? "#f7f3ea" : "#8a938c", fontSize: 15 } });
+      text.position.set(rect.x + 10, rect.y + 14); this.root.addChild(text);
+    };
+    button(layout.play, transport.ended ? "Ended" : transport.paused ? "Play" : "Pause", !transport.ended);
+    button(layout.previous, "Prev", transport.sequence > 0);
+    button(layout.next, "Next", !transport.ended);
+    this.root.addChild(new Graphics().roundRect(layout.slider.x, layout.slider.y + 16, layout.slider.w, 16, 8).fill(0x253646));
+    const center = thumbCenter(transport.sequence, layout.slider, transport.lastSequence);
+    this.root.addChild(new Graphics().roundRect(center - 9, layout.slider.y + 8, 18, 32, 6).fill(0xf4e7c5));
   }
   private showList(): void {
     this.visible3d(false);
@@ -199,8 +252,10 @@ export class ReplayScreen {
       else { this.offset = Math.max(0, this.offset + (id === "next" ? this.visibleCount || 1 : -this.rowsPerPage())); void this.list(); return; }
     } else if (id.startsWith("game:")) { void this.open(id.slice(5)); return; }
     else if (id.startsWith("inspect:")) { this.inspectRef(id.slice(8)); return; }
-    else if (id === "play") { if (this.playback?.paused) this.playback.play(); else this.pause(); }
-    else if (id === "step") { this.pause(); void this.advance(true); }
+    else if (id === "play") { this.cancelQueuedSeek(); if (this.playback?.paused) this.playback.play(); else this.pause(); }
+    else if (id === "step-next") { this.cancelQueuedSeek(); this.pause(); void this.advance(true); return; }
+    else if (id === "step-previous") { this.cancelQueuedSeek(); void this.seekTo((this.playback?.frame.sequence ?? 1) - 1); return; }
+    else if (id.startsWith("seek:")) { this.queueSeek(Number(id.slice(5))); return; }
     else if (id === "cards" || id.startsWith("hand:")) {
       this.pause(); this.browsingCards = true; this.cardPage = 0; this.handSeat = id === "cards" ? null : id.slice(5);
     }
@@ -214,13 +269,13 @@ export class ReplayScreen {
     try {
       const summary = await get<ReplaySummary>(`/replays/${encodeURIComponent(id)}`);
       if (summary.schemaVersion !== 1) throw new Error("This recording uses an unsupported replay format.");
-      const frames = await get<ReplayFrame[]>(`/replays/${encodeURIComponent(id)}/frames`);
+      this.gameId = id;
+      const opening = await this.loadOpening(id, summary.lastSequence, generation);
       if (!this.active || generation !== this.generation) return;
       this.summary = summary;
-      if (!frames[0]) throw new Error("Recording has no board frames.");
       this.message = ""; this.opponent = undefined; this.fallback = false;
-      this.playback = new ReplayPlayback(frames[0], summary.lastSequence,
-        async after => (await get<ReplayFrame[]>(`/replays/${encodeURIComponent(id)}/frames?after=${after}`))[0],
+      this.playback = new ReplayPlayback(opening, summary.lastSequence,
+        after => this.loadFrame(after),
         async () => { await this.show(this.width, this.height); });
       await this.show(this.width, this.height);
       if (!this.active || generation !== this.generation) return;
@@ -237,11 +292,88 @@ export class ReplayScreen {
     if (card) { this.pause(); this.inspect(card); }
   }
   pointer(x: number, y: number): void {
+    if (this.playback && !this.browsingCards && this.transportLayout && !this.live) {
+      const action = transportControl(this.transportLayout, x, y);
+      if (action === "slider") {
+        this.draggingSlider = true;
+        this.perform(`seek:${sequenceFromSlider(x, this.transportLayout.slider, this.playback.lastSequence)}`);
+        return;
+      }
+      if (action === "bar") return;
+      if (action === "play" && this.playback.ended) return;
+      if (action === "step-next" && this.playback.ended) return;
+      if (action === "step-previous" && this.playback.frame.sequence <= 0) return;
+      if (action) { this.perform(action); return; }
+    }
     if (!this.playback || this.browsingCards) { const hit = hitTest(this.hits, x, y); if (hit) this.perform(hit.id); }
     else if (!this.live) this.table.handlePointer(x, y);
   }
+  pointerMove(x: number, y: number): void {
+    if (!this.draggingSlider || !this.playback || !this.transportLayout || this.live) return;
+    this.perform(`seek:${sequenceFromSlider(x, this.transportLayout.slider, this.playback.lastSequence)}`);
+  }
+  pointerUp(): void { this.draggingSlider = false; }
   key(event: KeyboardEvent): void {
-    if (event.key === "Escape") this.perform(this.browsingCards ? "board" : "archive");
-    else this.live?.handleKey(event);
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "BUTTON")) {
+      if (event.key === "Escape") this.perform(this.browsingCards ? "board" : "archive");
+      return;
+    }
+    if (event.key === "Escape") { this.perform(this.browsingCards ? "board" : "archive"); return; }
+    if (!this.browsingCards && this.playback) {
+      if (event.key === " " || event.key === "Spacebar") { event.preventDefault(); this.perform("play"); return; }
+      if (event.key === "ArrowLeft") { event.preventDefault(); this.perform("step-previous"); return; }
+      if (event.key === "ArrowRight") { event.preventDefault(); this.perform("step-next"); return; }
+    }
+    this.live?.handleKey(event);
+  }
+  private cancelQueuedSeek(): void {
+    if (this.seekTimer) clearTimeout(this.seekTimer);
+    this.seekTimer = null; this.seekGeneration += 1;
+  }
+  private queueSeek(sequence: number): void {
+    if (!this.playback || !Number.isFinite(sequence)) return;
+    this.playback.pause();
+    const generation = ++this.seekGeneration;
+    if (this.seekTimer) clearTimeout(this.seekTimer);
+    this.seekTimer = setTimeout(() => {
+      this.seekTimer = null;
+      if (generation !== this.seekGeneration) return;
+      void this.seekTo(sequence);
+    }, 150);
+  }
+  private async seekTo(sequence: number): Promise<void> {
+    if (!this.playback) return;
+    if (this.drawing) await this.drawFinished;
+    if (!this.active || !this.playback) return;
+    try { await this.playback.seek(sequence); }
+    catch (error) { this.pause(); this.message = String(error); await this.show(this.width, this.height); }
+  }
+  private async loadFrame(after: number): Promise<ReplayFrame | undefined> {
+    const cached = this.cache.get(after + 1);
+    if (cached) return cached;
+    const id = this.gameId;
+    if (!id) return undefined;
+    const next = (await get<ReplayFrame[]>(`/replays/${encodeURIComponent(id)}/frames?after=${after}`))[0];
+    if (this.gameId !== id) return undefined;
+    if (next) this.cache.put(next);
+    return next;
+  }
+  private async loadOpening(id: string, lastSequence: number, generation: number): Promise<ReplayFrame> {
+    const gathered: ReplayFrame[] = [];
+    let after = -1;
+    while (gathered.length < 64 && generation === this.generation) {
+      const batch = await get<ReplayFrame[]>(`/replays/${encodeURIComponent(id)}/frames?after=${after}&limit=16`);
+      if (generation !== this.generation) break;
+      if (!batch.length) break;
+      for (const frame of batch) { this.cache.put(frame); gathered.push(frame); }
+      if (batch.some(frame => frame.observation.status === "playing")) break;
+      const tail = batch[batch.length - 1];
+      if (!tail || tail.sequence >= lastSequence) break;
+      after = tail.sequence;
+    }
+    if (!gathered[0]) throw new Error("Recording has no board frames.");
+    const sequence = openingSequence(gathered);
+    return this.cache.get(sequence) ?? gathered.find(frame => frame.sequence === sequence) ?? gathered[0];
   }
 }

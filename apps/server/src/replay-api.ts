@@ -16,6 +16,9 @@ export function replayResponse(store: ReplayStore, url: URL): { status: number; 
   if (!summary) return { status: 404, body: { error: "Recording not found." } };
   if (locked(summary)) return { status: 409, body: { error: "This human match is still in progress." } };
   if (parts.length === 2) return { status: 200, body: summary };
-  if (parts.length === 3 && parts[2] === "frames") return { status: 200, body: store.frames(summary.id, integer("after", -1, -1), 1) };
+  if (parts.length === 3 && parts[2] === "frames") {
+    // One action is the default. A short prefix is enough to find the dealt opening.
+    return { status: 200, body: store.frames(summary.id, integer("after", -1, -1), Math.min(16, integer("limit", 1, 1))) };
+  }
   return { status: 404, body: { error: "Unknown replay resource." } };
 }

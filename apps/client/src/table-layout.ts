@@ -203,7 +203,12 @@ export function layoutMatchTable(
   const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
 
   const ownHand = placeRow(ownHandCards, handY, phone ? 6 : 10, width, margin, cardW, cardH, phone);
-  const shownDeck = observation.cards.filter(card => card.ownerSeat === you && card.zone === "deck" && !card.hidden);
+  // A live inspection shows those few revealed cards. A full archival deck has no pending choice, so the board stays in play.
+  const inspecting = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection");
+  const revealed = (seatId: string) => inspecting
+    ? observation.cards.filter(card => card.ownerSeat === seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden)
+    : [];
+  const shownDeck = revealed(you).filter(card => card.zone === "deck");
   const ownBoard = placeRow(shownDeck.length ? shownDeck : ownBoardCards, ownBoardY, phone ? 5 : 8, width, margin, cardW, cardH, phone);
 
   const seatW = phone ? 140 : 180;
@@ -243,7 +248,7 @@ export function layoutMatchTable(
       (card) => card.controllerSeat === opponent.seatId && isBoardZone(card.zone) && !card.hidden && !conflictCardRefs.has(card.viewRef),
     );
     const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
-    const shownHand = observation.cards.filter(card => card.ownerSeat === opponent.seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden);
+    const shownHand = revealed(opponent.seatId);
     opponents.push({
       seatId: opponent.seatId,
       role: "facing",
@@ -283,7 +288,7 @@ export function layoutMatchTable(
           h: dockH,
           label: `${opponent.displayName} · ${handCount} in hand · ${influenceText(opponent, false)}`,
         },
-        board: placeRow(observation.cards.filter(card => card.ownerSeat === opponent.seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden),
+        board: placeRow(revealed(opponent.seatId),
           opponentHandY + dockH + 6 + pileH + 6, 3, width, margin,
           Math.round(Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)) * 356 / 510),
           Math.min(cardH, Math.max(64, centerY - (opponentHandY + dockH + 6 + pileH) - 12)), phone),
