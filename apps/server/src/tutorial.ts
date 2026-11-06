@@ -6,11 +6,12 @@ import { createPracticeEngine, practicePrinting } from "./practice-decks";
 
 const catalog = catalogMap();
 const YOU = "seat-1";
-export const TUTORIAL_TYPES: CardType[] = ["fleet", "group", "location", "enhancement", "contingency", "character", "event", "agenda", "conflict", "aftermath"];
+const OPENING_TYPES: CardType[] = ["character", "agenda", "event"];
+export const TUTORIAL_TYPES: CardType[] = ["fleet", "group", "location", "enhancement", "contingency", "conflict", "aftermath"];
 // R1 v1.3b (10 March 2000), pp. 4–8, 10–15, 15–22. These are teaching
 // summaries; effective printed text and the original-profile engine govern play.
 const explanations: Record<CardType, string> = {
-  character: "Characters supply Diplomacy, Intrigue, Psi, Military and Leadership. Your ambassador starts in the Inner Circle. Recruit other characters into support; promotion brings them into the Inner Circle. A ready Inner Circle character can rotate to build influence.",
+  character: "Characters supply Diplomacy, Intrigue, Psi, Military and Leadership. Your ambassador starts in the Inner Circle. Recruit other characters into support; promotion brings them into the Inner Circle.",
   fleet: "Fleets provide Military strength. Sponsor them using an eligible Inner Circle sponsor and the printed cost. They can participate in suitable Military conflicts; a character with Leadership can lead a fleet. Conflicts and attacks are separate actions.",
   group: "Groups represent organizations rather than individual characters. Sponsor them with an eligible sponsor, then use the abilities and restrictions printed on the card. Do not treat a group as a character or an Inner Circle builder.",
   location: "Locations represent places your faction controls. Sponsor them and follow their printed benefits and restrictions. Some locations can become targets of Military conflicts; losing an important location can change your strategy.",
@@ -25,17 +26,17 @@ const intros = [
   ["Welcome to your first table", "You lead the Earth Alliance on the normal match table. Start alone and meet your opponent after learning the basics. This training version of A Rising Power keeps its normal opening and includes all ten card types. Tutorial draws are arranged to introduce them one at a time; ordinary matches shuffle. You can inspect cards, minimize the guide or exit at any time.", "Explore the opening"],
   ["Your normal starting hand", "You select four opening cards rather than drawing randomly: Jeffrey Sinclair plus Susan Ivanova, A Rising Power and Not Meant to Be. The three additional cards have different types. Sinclair starts in play, so three cards remain in your hand. Select any visible card to read it at full size.", "Meet your ambassador"],
   ["Characters and rotation", explanations.character + " Rotating a card uses it for the turn. Ready restores cards at the start of the next turn; a rotated card cannot simply be used again.", "Inspect your agenda"],
-  ["An agenda gives you a plan", explanations.agenda + " A Rising Power is your opening agenda. Keep it in hand for this first exercise so Sinclair is free to build.", "Meet your event"],
+  ["An agenda gives you a plan", explanations.agenda + " A Rising Power is your opening agenda. Leave it in your hand while we learn the table.", "Meet your event"],
   ["Events have timing", explanations.event + " Keep Not Meant to Be for an eligible opposing event; there is no need to play every card immediately.", "Learn influence"],
-  ["Influence: rating versus budget", "You start at influence rating 4. Available influence is your spending budget; applying influence moves it to applied influence without reducing your rating. Ready restores that budget. Each point of rating also contributes one base power. Temporary influence helps pay costs but adds no rating or power.", "Try building influence"],
+  ["Influence: rating versus budget", "You start at influence rating 4. Available influence is your spending budget; applying influence moves it to applied influence without reducing your rating. Ready restores that budget. Each point of rating also contributes one base power. Temporary influence helps pay costs but adds no rating or power.", "Continue to your first action"],
 ] as const;
 
 export function createTutorialEngine(displayName = "Player") {
   const prepared = createPracticeEngine("human-diplomacy", "narn-war", displayName, 11, (_engine, decks) => {
     const cards = decks[0]!.deck.cards;
     const duplicate = cards.find(c => c.definitionId === practicePrinting(1016))!;
-    duplicate.count -= 2;
-    decks[0]!.deck.cards = [...cards, { definitionId: practicePrinting(309), count: 1 }, { definitionId: practicePrinting(16), count: 1 }];
+    duplicate.count -= 1;
+    decks[0]!.deck.cards = [...cards, { definitionId: practicePrinting(309), count: 1 }];
   });
   const { engine } = prepared;
   // Setup-only permutation of actual deck instances; no extra draws or fake cards.
@@ -44,6 +45,7 @@ export function createTutorialEngine(displayName = "Player") {
   const chosen = TUTORIAL_TYPES.map(type => {
     const id = order.find(id => !used.has(id) && catalog.get(engine.state.instances[id].definitionId)?.primaryType === type &&
       (type !== "conflict" || catalog.get(engine.state.instances[id].definitionId)?.name === "Affirmation of Power") &&
+      (type !== "fleet" || catalog.get(engine.state.instances[id].definitionId)?.name === "Picket Fleet") &&
       (type !== "aftermath" || catalog.get(engine.state.instances[id].definitionId)?.name === "Diplomatic Advantage"));
     if (!id) throw new Error(`Tutorial deck is missing ${type}.`);
     used.add(id); return id;
@@ -54,7 +56,7 @@ export function createTutorialEngine(displayName = "Player") {
 }
 
 function draws(engine: Engine) {
-  return (engine.state.drawHistory ?? []).filter(draw => draw.seatId === YOU).slice(0, 10);
+  return (engine.state.drawHistory ?? []).filter(draw => draw.seatId === YOU).slice(0, TUTORIAL_TYPES.length);
 }
 function drawnCard(engine: Engine, index: number) {
   const record = draws(engine)[index];
@@ -84,6 +86,20 @@ function advanceUntil(engine: Engine, stop: () => boolean) {
   throw new Error("The tutorial could not reach its next decision.");
 }
 function ownAction(engine: Engine) { const p = own(engine).pending; return p?.youAreChooser && p.decision?.kind === "action"; }
+function susan(engine: Engine) {
+  return Object.values(engine.state.instances).find(c => c.ownerSeat === YOU && c.definitionId === practicePrinting(1437))!;
+}
+function trainingCard(engine: Engine, name: string) {
+  return Object.values(engine.state.instances).find(c => c.ownerSeat === YOU && catalog.get(c.definitionId)?.name === name)!;
+}
+function readyForConflicts(engine: Engine): boolean {
+  return engine.state.tutorial!.explainedDraws >= TUTORIAL_TYPES.length && susan(engine).zone === "innerCircle" &&
+    own(engine).factions.find(f => f.seatId === YOU)!.influenceRating >= 10;
+}
+function startEarlyRecruitment(engine: Engine): void {
+  if (engine.state.tutorial!.stage === "develop" && ownAction(engine) && susan(engine).zone === "hand" &&
+    own(engine).factions.find(f => f.seatId === YOU)!.influenceRating >= 6) engine.state.tutorial!.stage = "recruit";
+}
 function cardRef(engine: Engine, definitionId: string) {
   return [...own(engine).hand, ...own(engine).cards].find(c => c.definitionId === definitionId)?.viewRef;
 }
@@ -93,12 +109,13 @@ export function tutorialView(engine: Engine): TutorialView | undefined {
   if (!state) return undefined;
   const history = draws(engine);
   const types = history.map(d => catalog.get(engine.state.instances[d.instanceId].definitionId)!.primaryType);
-  const base = { revision: state.revision, drawnTypes: types, explainedTypes: types.slice(0, state.explainedDraws),
-    hideOpponent: ["intro", "develop", "recruit"].includes(state.stage), complete: state.stage === "complete" };
+  const openingTypes = state.stage === "intro" ? OPENING_TYPES.slice(0, Math.max(0, Math.min(3, state.intro - 1))) : OPENING_TYPES;
+  const base = { revision: state.revision, drawnTypes: types, explainedTypes: [...openingTypes, ...types.slice(0, state.explainedDraws)],
+    hideOpponent: ["intro", "sponsor-agenda", "sponsor-fleet", "develop", "recruit", "promote"].includes(state.stage), complete: state.stage === "complete" };
   const card = drawnCard(engine, state.explainedDraws);
   if (card) {
     const definition = catalog.get(card.definitionId)!;
-    return { ...base, title: `New type ${state.explainedDraws + 1}/10: ${definition.primaryType}`, body: `You drew ${definition.name}, shown first in your hand. ${explanations[definition.primaryType]} Select “Inspect card” to read its actual text. Further draws wait until you continue.`, action: "Understood · continue", cardRef: cardRef(engine, card.definitionId) };
+    return { ...base, title: `New type ${base.explainedTypes.length + 1}/10: ${definition.primaryType}`, body: `You drew ${definition.name}, shown first in your hand. ${explanations[definition.primaryType]} Select “Inspect card” to read its actual text. Further draws wait until you continue.`, action: "Understood · continue", cardRef: cardRef(engine, card.definitionId) };
   }
   if (state.stage === "intro") {
     const [title, body, action] = intros[state.intro]!;
@@ -106,19 +123,37 @@ export function tutorialView(engine: Engine): TutorialView | undefined {
     return { ...base, title, body, action, cardRef: ids[state.intro] ? cardRef(engine, practicePrinting(ids[state.intro]!)) : undefined };
   }
   const rating = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
+  if (state.stage === "sponsor-agenda") return { ...base, title: "Play your agenda: A Rising Power", body: "Start by putting a useful card into play. Sponsoring A Rising Power costs 0 influence, but Sinclair must rotate as its Inner Circle sponsor. A zero influence cost does not make an action free of other costs. The agenda goes beside your ambassador and stays in play. Its text provides a plan for later diplomatic conflicts; you do not need to start a conflict now.", action: "Sponsor A Rising Power · apply 0", cardRef: cardRef(engine, practicePrinting(16)) };
+  if (state.stage === "sponsor-fleet") {
+    const fleet = trainingCard(engine, "Picket Fleet");
+    return { ...base, title: "Sponsor a fleet for defense", body: "Now put the fleet you drew into play. Picket Fleet costs 3 influence, and Sinclair rotates to sponsor it. Your influence rating stays at 4 while your available budget falls to 1. The fleet enters your support area. Its printed restriction allows participation only in conflicts targeting you, so it is a defensive investment. Developing cards gives you useful options as your economy grows.", action: "Sponsor Picket Fleet · apply 3", cardRef: cardRef(engine, fleet.definitionId) };
+  }
   if (state.stage === "develop") {
     const build = option(engine, id => id.startsWith("build:"));
-    return { ...base, title: rating < 10 ? `Build your economy · ${rating}/10 influence` : `All ten card types · ${state.explainedDraws}/10 drawn`,
-      body: rating < 10 ? "Build influence: apply 3 and rotate a ready Inner Circle character to raise your rating by 1. The new point is immediately available. Building stops at rating 10. More ready Inner Circle characters and enough influence allow several builds in one turn. Try it with Sinclair, then finish the turn. The tutorial passes unused opportunities, keeps your hand and takes only the free draw. Ready restores your influence and readies your cards. Turn order: Ready → Conflict → Action → Resolution → Draw."
-        : "You reached rating 10. Building can no longer raise it; conflicts and card effects can. We will finish introducing every card type, one distinct free draw per turn. Keep these cards in hand as examples. Applying influence still spends only the current turn's budget.",
-      action: build && rating < 10 ? "Build influence · apply 3" : state.explainedDraws < 10 ? "Finish turn · draw next card type" : "Recruit your first character" };
+    const secondBuilder = susan(engine).zone === "innerCircle";
+    const builder = build && catalog.get(engine.state.instances[build.id.slice(6)].definitionId)!.name;
+    const building = "Each build applies 3 influence and rotates one ready Inner Circle character. Your rating rises by 1 and that new point is immediately available. Building stops at rating 10.";
+    const strategy = !build ? "You have used this turn's building opportunities. Finish the turn to restore your budget and ready both Inner Circle members. Next turn, each can rotate for a separate build."
+      : rating === 8 ? "You now have 8 influence and two ready Inner Circle members. Build twice this turn, once with Sinclair and once with Susan. Even if a player with only their ambassador is at 9, both can reach 10 this turn, while you also have the extra Inner Circle member. That is the tempo benefit of investing in development early."
+      : `Susan is now in the Inner Circle, so building is no longer limited to Sinclair's one rotation. ${rating === 7 || rating === 9 ? "Sinclair has built; Susan can still build in this same Action round." : "Use Sinclair and Susan for separate builds this turn, paying 3 each time."}`;
+    return { ...base, title: rating < 10 ? `${secondBuilder ? "Two Inner Circle builders" : "Build your economy"} · ${rating}/10 influence` : `Card types · ${base.explainedTypes.length}/10 explained`,
+      body: rating < 10 ? (secondBuilder ? `${strategy} ${building}` : `You have put an agenda and a fleet into play. Now build influence with Sinclair. ${building} Reaching 10 influence is often the best first goal before pursuing conflicts: a larger budget makes your faction more capable each turn. You can still sponsor useful cards along the way. This is a strategic guideline; the right card or opportunity can justify an earlier conflict. Ready restores your budget and readies cards. Turn order: Ready → Conflict → Action → Resolution → Draw.`)
+        : "You reached rating 10 with Susan already in the Inner Circle. Building can no longer raise your rating; conflicts and card effects can. We will finish the remaining new card types. Character, agenda and event were covered by your opening cards, so no extra draws are needed to teach them again.",
+      action: build && rating < 10 ? `Build with ${builder === "Susan Ivanova" ? "Susan" : "Sinclair"} · apply 3` : state.explainedDraws < TUTORIAL_TYPES.length ? "Finish turn · draw next card type" : "Continue to conflicts" };
   }
-  if (state.stage === "recruit") return { ...base, title: "Recruit Susan Ivanova", body: "Sponsoring brings a supporting character into play. Susan costs 4 influence; an eligible Inner Circle character must sponsor her and rotate. She enters support, not the Inner Circle. The guide uses Sinclair as sponsor and keeps your other cards for later practice.", action: "Sponsor Susan Ivanova · apply 4", cardRef: cardRef(engine, practicePrinting(1437)) };
-  if (state.stage === "declare") return { ...base, title: "Beyond ten: declare a conflict", body: "Now meet the Narn opponent. This teaching opponent passes so you can see the full sequence. In a real match they may oppose, play events or negotiate. At the next Conflict round, declare Affirmation of Power. A successful result gives you and Babylon 5 influence; failure costs influence. This can grow your rating beyond the building limit.", action: option(engine, id => id.startsWith("declare:") && catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power") ? "Declare Affirmation of Power" : "Continue to the Conflict round" };
+  if (state.stage === "recruit") return { ...base, title: "Invest early: recruit Susan", body: "You have reached 6 influence. Instead of building every turn until 10, invest in another character now. Sponsoring Susan costs 4 influence and rotates Sinclair. She enters support; she cannot build influence there. Next we will promote her into the Inner Circle. Spending on development slows your rating briefly but creates more useful actions on later turns.", action: "Sponsor Susan Ivanova · apply 4", cardRef: cardRef(engine, practicePrinting(1437)) };
+  if (state.stage === "promote") {
+    const promote = option(engine, id => id === `promote:${susan(engine).id}`);
+    return { ...base, title: "Promote Susan to the Inner Circle", body: promote
+      ? "Promotion is separate from recruitment. Apply Susan's printed cost of 4 plus 1 for Sinclair, the existing Inner Circle member: 5 influence. Sinclair rotates to promote her. Susan stays ready, but your remaining 1 influence cannot pay for a build. After Ready restores your budget and readies Sinclair, both characters can build."
+      : "Susan is in support. Her promotion costs 5: her printed 4 plus 1 for the current Inner Circle member. You spent 4 on recruitment and have only 2 influence available, so finish the turn first. Ready restores your budget and readies Sinclair, who can then rotate to promote her.",
+      action: promote ? "Promote Susan · apply 5" : "Finish turn · restore influence", cardRef: cardRef(engine, practicePrinting(1437)) };
+  }
+  if (state.stage === "declare") return { ...base, title: "Beyond ten: declare a conflict", body: "You developed an agenda, a fleet and a second Inner Circle member while working toward 10 influence. That is often a strong first goal before pursuing conflicts, rather than a rule requiring you to wait. Now meet the Narn teaching opponent, who passes for this example. In real play they may oppose, play events or negotiate. Declare Affirmation of Power in the Conflict round. Success gives you and Babylon 5 influence; failure costs influence. Conflicts can grow your rating beyond the building limit.", action: option(engine, id => id.startsWith("declare:") && catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power") ? "Declare Affirmation of Power" : "Continue to the Conflict round" };
   if (state.stage === "support") return { ...base, title: "Support is a separate action", body: "Declaring a conflict does not commit a character. In the Action round, rotate Sinclair to support it with his Diplomacy. Opponents can commit opposition; attacks can damage participants. Read the live strength totals and the printed outcome rather than assuming every conflict is won by declaring it.", action: "Rotate Sinclair to support" };
   if (state.stage === "resolve") return { ...base, title: "Resolve the conflict", body: "Once all factions pass, conflicts resolve in order. Support must beat opposition unless the card specifies otherwise. Printed rewards and any aftermath opportunities follow. Watch your influence rating and Babylon 5's influence after this diplomatic success.", action: "Pass and resolve · see the reward" };
   if (state.stage === "victory") return { ...base, title: `From influence to victory · ${rating} influence`, body: `Your conflict raised your rating from ${state.influenceBeforeConflict} to ${rating}, beyond the building ceiling. Rating contributes base power; agendas and other cards can add conditional power. Standard victory is checked at the end of the Draw round: reach at least 20 power and lead every other player, or lead while Babylon 5 has at least 20 influence. A tie is not a standard win. Conflicts supply rewards, deny opponents, and advance your agenda; choose those that serve your plan. Revealed Major Agendas use their own victory conditions. The Shadow War prevents standard victory. Ten influence is an economic milestone, not victory.`, action: "Finish tutorial" };
-  return { ...base, title: "Ready to play", body: "You have seen all ten card types, built to ten, recruited a character and won a diplomatic conflict. Continue exploring this training table with normal legal actions, or leave and choose Practice against computer for a shuffled, active opponent.", action: "Keep exploring" };
+  return { ...base, title: "Ready to play", body: "You have seen all ten card types, sponsored an agenda and a fleet, recruited and promoted Susan, built twice in one turn and won a diplomatic conflict. Continue exploring this training table with normal legal actions, or leave and choose Practice against computer for a shuffled, active opponent.", action: "Keep exploring" };
 }
 
 export function advanceTutorial(engine: Engine, revision: number): void {
@@ -126,28 +161,52 @@ export function advanceTutorial(engine: Engine, revision: number): void {
   if (!state || revision !== state.revision) throw new Error("This tutorial step has already changed.");
   if (drawnCard(engine, state.explainedDraws)) {
     state.explainedDraws++;
+    if (state.stage === "develop" && readyForConflicts(engine)) {
+      state.stage = "declare"; state.revision++; return;
+    }
     advanceUntil(engine, () => Boolean(ownAction(engine)));
-    if (state.stage === "develop" && state.explainedDraws === 10) state.stage = "recruit";
+    startEarlyRecruitment(engine);
     state.revision++; return;
   }
   if (state.stage === "intro") {
-    if (++state.intro === intros.length) state.stage = "develop";
+    if (++state.intro === intros.length) state.stage = "sponsor-agenda";
+  } else if (state.stage === "sponsor-agenda" || state.stage === "sponsor-fleet") {
+    const agenda = state.stage === "sponsor-agenda";
+    const card = trainingCard(engine, agenda ? "A Rising Power" : "Picket Fleet");
+    const sponsor = option(engine, id => id === `sponsor:${card.id}`);
+    if (!sponsor) throw new Error(`There is no legal sponsor for ${catalog.get(card.definitionId)!.name}.`);
+    choose(engine, sponsor.id);
+    state.stage = agenda ? "sponsor-fleet" : "develop";
+    advanceUntil(engine, () => Boolean(ownAction(engine)));
   } else if (state.stage === "develop") {
     const rating = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
     const build = option(engine, id => id.startsWith("build:"));
-    if (rating < 10 && build) choose(engine, build.id);
-    else if (rating >= 10 && state.explainedDraws >= 10 && ownAction(engine)) state.stage = "recruit";
+    if (rating < 10 && build) {
+      choose(engine, build.id);
+      if (readyForConflicts(engine)) state.stage = "declare";
+      else advanceUntil(engine, () => Boolean(ownAction(engine)));
+    }
+    else if (rating >= 10 && state.explainedDraws >= TUTORIAL_TYPES.length && ownAction(engine)) state.stage = "declare";
     else {
       const turn = engine.state.turn;
       advanceUntil(engine, () => Boolean(ownAction(engine)) && engine.state.turn > turn);
     }
   } else if (state.stage === "recruit") {
-    const susan = Object.values(engine.state.instances).find(c => c.ownerSeat === YOU && c.zone === "hand" && c.definitionId === practicePrinting(1437))!;
-    const sponsor = option(engine, id => id === `sponsor:${susan.id}`);
+    const sponsor = option(engine, id => id === `sponsor:${susan(engine).id}`);
     if (!sponsor) throw new Error("Susan has no legal sponsor yet.");
     choose(engine, sponsor.id);
     advanceUntil(engine, () => Boolean(ownAction(engine)));
-    state.stage = "declare";
+    state.stage = "promote";
+  } else if (state.stage === "promote") {
+    const promote = option(engine, id => id === `promote:${susan(engine).id}`);
+    if (promote) {
+      choose(engine, promote.id);
+      advanceUntil(engine, () => Boolean(ownAction(engine)));
+      state.stage = "develop";
+    } else {
+      const turn = engine.state.turn;
+      advanceUntil(engine, () => Boolean(ownAction(engine)) && engine.state.turn > turn);
+    }
   } else if (state.stage === "declare") {
     const declaration = option(engine, id => id.startsWith("declare:") && catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power");
     if (!declaration) {

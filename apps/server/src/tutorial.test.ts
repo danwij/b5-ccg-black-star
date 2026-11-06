@@ -22,14 +22,28 @@ describe("guided original-rules tutorial", () => {
     expect(visible.legalActions).toEqual([]);
   });
 
-  it("teaches all ten distinct free draws before proceeding and wins a real conflict beyond the build ceiling", () => {
+  it("mixes sponsorship with building, teaches seven new types and develops Susan before the conflict", () => {
     const { engine } = createTutorialEngine();
-    let builds = 0, sawCompleteHand = false;
+    const builds: Array<{ turn: number; rating: number; builder: string }> = [];
+    const sponsored: string[] = [];
+    let sawAllTypes = false, recruited = false, promoted = false;
     for (let guard = 0; guard < 65; guard++) {
       const state = engine.state.tutorial!, view = tutorialView(engine)!;
       if (view.complete) break;
       const before = engine.project("seat-1").factions[0];
-      if (state.stage === "develop" && view.action === "Build influence · apply 3") builds++;
+      const beforeTurn = engine.state.turn;
+      const isAgenda = state.stage === "sponsor-agenda" && view.action.startsWith("Sponsor");
+      const isFleet = state.stage === "sponsor-fleet" && view.action.startsWith("Sponsor");
+      if (state.stage === "develop" && view.action.startsWith("Build with")) {
+        expect(sponsored).toEqual(["A Rising Power", "Picket Fleet"]);
+        const builder = engine.project("seat-1").legalActions.find(a => a.id.startsWith("build:"))!.id.slice(6);
+        builds.push({ turn: beforeTurn, rating: before.influenceRating, builder: catalog.get(engine.state.instances[builder].definitionId)!.name });
+        if (before.influenceRating === 8) {
+          const ready = engine.project("seat-1").cards.filter(c => c.controllerSeat === "seat-1" && c.zone === "innerCircle" && !c.rotated);
+          expect(ready).toHaveLength(2);
+          expect(before.availableInfluence).toBe(8);
+        }
+      }
       const count = (engine.state.drawHistory ?? []).filter(d => d.seatId === "seat-1").length;
       if (view.title.startsWith("New type")) {
         expect(count).toBe(state.explainedDraws + 1);
@@ -38,27 +52,52 @@ describe("guided original-rules tutorial", () => {
         expect(tutorialObservation(engine, "seat-1").hand[0].viewRef).toBe(view.cardRef);
       }
       if (state.stage === "recruit") {
-        const hand = engine.project("seat-1").hand;
-        expect(new Set(hand.map(c => c.primaryType)).size).toBe(10);
-        expect(hand).toHaveLength(13);
-        expect(engine.project("seat-1").legalActions.some(a => a.id.startsWith("build"))).toBe(false);
-        sawCompleteHand = true;
+        expect(before.influenceRating).toBe(6);
+        expect(before.availableInfluence).toBe(6);
+        recruited = true;
+      }
+      const isPromotion = state.stage === "promote" && view.action.startsWith("Promote Susan");
+      if (state.stage === "declare") {
+        const observation = engine.project("seat-1");
+        expect(new Set([...observation.hand, ...observation.cards.filter(c => c.controllerSeat === "seat-1")].map(c => c.primaryType)).size).toBe(10);
+        if (!sawAllTypes) expect(observation.hand).toHaveLength(7);
+        expect(before.influenceRating).toBe(10);
+        expect(observation.legalActions.some(a => a.id.startsWith("build"))).toBe(false);
+        sawAllTypes = true;
       }
       advanceTutorial(engine, view.revision);
       const after = engine.project("seat-1").factions[0];
+      if (isAgenda || isFleet) {
+        const name = isAgenda ? "A Rising Power" : "Picket Fleet";
+        expect(after.influenceRating).toBe(4);
+        expect(after.availableInfluence).toBe(before.availableInfluence - (isAgenda ? 0 : 3));
+        expect(engine.state.instances[engine.state.factions[0].ambassadorInstanceId!].rotated).toBe(true);
+        expect(engine.project("seat-1").cards.find(c => c.name === name)).toMatchObject({ zone: isAgenda ? "agenda" : "support" });
+        sponsored.push(name);
+      }
       if (after.influenceRating > before.influenceRating && before.influenceRating < 10) {
         expect(after.influenceRating).toBe(before.influenceRating + 1);
-        expect(after.availableInfluence).toBe(before.availableInfluence - 2);
+        if (engine.state.turn === beforeTurn) expect(after.availableInfluence).toBe(before.availableInfluence - 2);
+      }
+      if (isPromotion) {
+        expect(after.influenceRating).toBe(6);
+        expect(after.availableInfluence).toBe(1);
+        expect(engine.project("seat-1").cards.find(c => c.name === "Susan Ivanova")).toMatchObject({ zone: "innerCircle", rotated: false });
         expect(engine.state.instances[engine.state.factions[0].ambassadorInstanceId!].rotated).toBe(true);
+        promoted = true;
       }
     }
     const state = engine.state.tutorial!;
     expect(state.stage).toBe("complete");
-    expect(builds).toBe(6);
-    expect(sawCompleteHand).toBe(true);
-    const firstDraws = (engine.state.drawHistory ?? []).filter(d => d.seatId === "seat-1").slice(0, 10);
+    expect(builds.map(b => b.rating)).toEqual([4, 5, 6, 7, 8, 9]);
+    expect(builds.map(b => b.turn)).toEqual([3, 4, 7, 7, 8, 8]);
+    expect(builds.slice(-2).map(b => b.builder)).toEqual(["Jeffrey Sinclair", "Susan Ivanova"]);
+    expect(sawAllTypes && recruited && promoted).toBe(true);
+    const firstDraws = (engine.state.drawHistory ?? []).filter(d => d.seatId === "seat-1").slice(0, TUTORIAL_TYPES.length);
     expect(firstDraws.map(d => catalog.get(engine.state.instances[d.instanceId].definitionId)!.primaryType)).toEqual(TUTORIAL_TYPES);
     expect(firstDraws.every(d => d.kind === "free")).toBe(true);
+    expect(firstDraws).toHaveLength(7);
+    expect(TUTORIAL_TYPES.some(type => ["character", "agenda", "event"].includes(type))).toBe(false);
     expect(tutorialView(engine)!.explainedTypes).toHaveLength(10);
     const conflict = engine.state.conflicts.find(c => c.id === state.conflictId)!;
     expect(conflict).toMatchObject({ status: "resolved", won: true });
@@ -66,7 +105,7 @@ describe("guided original-rules tutorial", () => {
     expect(state.influenceBeforeConflict).toBe(10);
     expect(engine.project("seat-1").factions[0].influenceRating).toBe(11);
     expect(engine.project("seat-1").globals.babylon5Influence).toBe(5);
-    expect(engine.project("seat-1").cards.some(c => c.name === "Susan Ivanova" && c.zone === "support")).toBe(true);
+    expect(engine.project("seat-1").cards.some(c => c.name === "Susan Ivanova" && c.zone === "innerCircle")).toBe(true);
     expect(tutorialView(engine)!.body).toContain("all ten card types");
     expect(tutorialObservation(engine, "seat-1").factions).toHaveLength(2);
     expect(tutorialObservation(engine, "seat-1").legalActions.length).toBeGreaterThan(0);
@@ -80,12 +119,13 @@ describe("guided original-rules tutorial", () => {
     expect(created.direct.filter(m => m.type === "error")).toEqual([]);
     let engine = gateway.engineForSeat(token)!;
     const matchId = engine.state.matchId;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 8; i++) {
       const revision = engine.state.tutorial!.revision;
       const result = await gateway.handle(token, { type: "advanceTutorial", matchId, revision });
       expect(result.direct.filter(m => m.type === "error")).toEqual([]);
     }
     const checkpoint = engine.snapshot();
+    expect(checkpoint.tutorial!.stage).toBe("sponsor-fleet");
     const rejected = await gateway.handle(token, { type: "advanceTutorial", matchId, revision: 0 });
     expect(rejected.direct).toContainEqual(expect.objectContaining({ type: "error", code: "tutorial" }));
     expect(engine.snapshot()).toEqual(checkpoint);

@@ -829,7 +829,7 @@ export interface MatchState {
   /** Scripted teaching session; rules still execute through ordinary legal choices. */
   tutorial?: {
     revision: number;
-    stage: "intro" | "develop" | "recruit" | "declare" | "support" | "resolve" | "victory" | "complete";
+    stage: "intro" | "sponsor-agenda" | "sponsor-fleet" | "develop" | "recruit" | "promote" | "declare" | "support" | "resolve" | "victory" | "complete";
     intro: number;
     explainedDraws: number;
     conflictId?: string;
