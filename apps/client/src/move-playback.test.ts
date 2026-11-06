@@ -9,6 +9,19 @@ function view(version: number, summaries: string[] = []): SeatObservation {
 }
 afterEach(() => vi.useRealTimers());
 describe("move playback", () => {
+  it("announces victory immediately past a paused backlog and cancels stale moves", () => {
+    vi.useFakeTimers(); const show = vi.fn(); const playback = new MovePlayback(show);
+    playback.receive(view(1)); playback.receive(view(2, ["One", "Two"])); playback.togglePause();
+    playback.receive(view(3, ["One", "Two", "Three"]));
+    const finished = { ...view(4, ["One", "Two", "Three", "Victory"]), status: "finished" };
+    playback.receive(finished);
+    expect(show.mock.lastCall).toEqual([finished, null]);
+    expect(playback.active).toBe(false); expect(playback.paused).toBe(false);
+    const calls = show.mock.calls.length;
+    vi.runAllTimers(); playback.receive(finished);
+    expect(show).toHaveBeenCalledTimes(calls);
+    expect(show.mock.lastCall).toEqual([finished, null]);
+  });
   it("splits lengthy explanations into readable subtitles without losing text", () => {
     const summary = Array.from({ length: 60 }, (_, i) => `word${i}`).join(" ");
     const cues = moveCues(view(1), view(2, [summary]));

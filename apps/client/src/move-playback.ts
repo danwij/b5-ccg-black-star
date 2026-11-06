@@ -40,6 +40,10 @@ export class MovePlayback {
       this.reset(); this.latest = observation; this.show(observation, null); return;
     }
     if (observation.version <= this.latest.version) return;
+    // A completed match must be announced even while earlier moves are paused or queued.
+    if (observation.status === "finished") {
+      this.reset(); this.latest = observation; this.show(observation, null); return;
+    }
     const cues = moveCues(this.latest, observation);
     this.latest = observation;
     for (const cue of cues) this.queue.push({ observation, cue });

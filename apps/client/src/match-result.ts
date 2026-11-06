@@ -1,0 +1,13 @@
+import type { SeatObservation } from "@b5/rules-api";
+
+export interface MatchResult { key: string; title: string; detail: string; announcement: string }
+
+export function matchResult(observation: SeatObservation): MatchResult | null {
+  if (observation.status !== "finished") return null;
+  const names = observation.winners.map(winner => observation.factions.find(seat => seat.seatId === winner.seatId)?.displayName ?? winner.seatId);
+  const title = names.length > 1 ? "Shared victory!" : observation.winners[0]?.seatId === observation.recipient
+    ? "You won!" : names.length ? `${names[0]} wins!` : "Match finished";
+  const detail = names.length > 1 ? `${names.join(" and ")} share the victory.`
+    : names.length ? `${names[0]} is the winner.` : "This match ended without a winner.";
+  return { key: JSON.stringify([observation.recipient, observation.winners]), title, detail, announcement: `${title} ${detail}` };
+}

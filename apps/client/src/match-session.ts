@@ -11,6 +11,7 @@ import type { SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
 import { ChoiceSelection } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
+import { matchResult } from "./match-result";
 
 export type MatchSessionListener = {
   onLobby?: (lobby: LobbyView) => void;
@@ -41,8 +42,7 @@ export class MatchSession {
     this.listeners.onObservation?.(observation);
     if (observation.status === "finished" && !cue) {
       this.teardownVoice();
-      const winners = observation.winners.map(winner => winner.seatId).join(", ");
-      this.listeners.onStatus?.(winners ? `Victory: ${winners}` : "Match finished");
+      this.listeners.onStatus?.(matchResult(observation)!.announcement);
     } else this.listeners.onStatus?.(cue ? "Watching moves · Pause (P) or Next (N)" :
       observation.pending?.youAreChooser ? observation.pending.publicPrompt : `${observation.phase} · turn ${observation.turn}`);
   });

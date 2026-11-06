@@ -1,5 +1,6 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
+import { matchResult } from "./match-result";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -253,7 +254,7 @@ export class TableScreen {
     const finished = observation.status === "finished";
     const sideQuestion = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.conflictId);
     const promptBody = finished
-      ? status || `Victory: ${observation.winners.map((winner) => winner.seatId).join(", ") || "match over"}`
+      ? matchResult(observation)!.announcement
       : sideQuestion || layout.arrangement === "multi-pending" ||
           (observation.pending?.youAreChooser && (["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ||
             observation.pending.decision?.min !== 1 || observation.pending.decision?.max !== 1))

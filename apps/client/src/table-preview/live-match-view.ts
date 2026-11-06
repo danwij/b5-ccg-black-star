@@ -10,13 +10,14 @@ import { actionReferencesCard, cardTargetOption, legalCardActions } from "../car
 import { decisionFocus } from "./decision-focus";
 import { conflictPlaques } from "../conflict-briefing";
 import { discardPileViews } from "../discard-pile";
+import { matchResult } from "../match-result";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
   opponentSeat: string | undefined, onAction: (id: string) => void, onCard: (id: string) => void,
   onDraft: (text: string) => void): LiveTableView {
   const lines = [`Turn ${observation.turn} · ${observation.phase} · ${observation.substep}`,
-    observation.status === "finished" ? `Match finished: ${observation.winners.map(winner => winner.seatId).join(", ")}` : observation.pending?.publicPrompt ?? "Waiting for the next decision.", status];
+    matchResult(observation)?.announcement ?? observation.pending?.publicPrompt ?? "Waiting for the next decision.", status];
   for (const seat of observation.factions) {
     lines.push(`${seat.displayName}${seat.seatId === observation.recipient ? " (you)" : ""}: influence ${seat.availableInfluence}/${seat.influenceRating}, applied ${seat.appliedInfluence}, temporary ${seat.temporaryInfluence}, power ${seat.power}, unrest ${seat.unrest}. Deck ${observation.deckCounts[seat.seatId] ?? 0}, discard ${observation.discardCounts[seat.seatId] ?? 0}, hand ${seat.seatId === observation.recipient ? observation.hand.length : observation.opponentHandCounts[seat.seatId] ?? 0}`);
   }

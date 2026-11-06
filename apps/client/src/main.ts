@@ -8,6 +8,8 @@ import { LobbyScreen } from "./lobby-screen";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { MoveSubtitles } from "./move-subtitles";
+import { matchResult } from "./match-result";
+import { MatchResultOverlay } from "./match-result-overlay";
 import { matchCardFace } from "./public-card-face";
 import { legalCardActions, cardTargetOption, targetedCardActions } from "./card-actions";
 import { publicDiscardPile } from "./discard-pile";
@@ -76,6 +78,9 @@ let table: TableScreen | null = null;
 let session: MatchSession | null = null;
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
   () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
+const resultOverlay = new MatchResultOverlay(() => {
+  void refresh().then(() => a11y.querySelector<HTMLButtonElement>("button")?.focus());
+}, leaveMatch);
 let graphics = loadTableGraphics();
 let liveTable: TablePreviewScreen | null = null;
 let liveLoading = false;
@@ -232,6 +237,7 @@ function closeInspector(refreshTable = true): void {
   inspector = null;
   inspectFace = null;
   subtitles.setObscured(false);
+  resultOverlay.setObscured(false);
   clearInspectorBridge();
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
@@ -247,6 +253,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
   subtitles.setObscured(true);
+  resultOverlay.setObscured(true);
   inspectorActions = actions;
   const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
   const token = ++inspectorToken;
@@ -309,6 +316,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  resultOverlay.show(null);
   disposeLiveTable();
   graphicsFallback = false; opponentSeat = undefined;
   session?.dispose();
@@ -758,6 +766,7 @@ async function setMode(next: AppMode): Promise<void> {
   }
   mode = next;
   if (next !== "table") subtitles.show(null);
+  if (next !== "table") resultOverlay.show(null);
   await refresh();
 }
 
@@ -780,6 +789,7 @@ function bindSessionListeners(): MatchSession {
     onObservation: (observation) => {
       boardTargetChoice = null;
       if (inspectFace && mode === "table") closeInspector(false);
+      resultOverlay.show(matchResult(observation));
       if (observation.status !== "setup") {
         void setMode("table");
         void session?.ensureVoice();
