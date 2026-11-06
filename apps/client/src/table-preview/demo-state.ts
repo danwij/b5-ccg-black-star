@@ -11,7 +11,7 @@ export const TABLE_CAP = 12;
 export const INITIAL_TABLE_COUNT = 3;
 export const INITIAL_HAND_COUNT = 5;
 
-export type DemoZone = "deck" | "hand" | "table";
+export type DemoZone = "deck" | "hand" | "table" | "discard";
 
 export interface DemoFace {
   id: string;
@@ -107,7 +107,7 @@ export function zoneCounts(state: DemoState, seat: DemoSeat = "player"): { deck:
     if (card.seat !== seat) continue;
     if (card.zone === "deck") deck += 1;
     else if (card.zone === "hand") hand += 1;
-    else table += 1;
+    else if (card.zone !== "discard") table += 1;
   }
   return { deck, hand, table };
 }

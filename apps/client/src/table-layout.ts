@@ -1,4 +1,5 @@
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { publicDiscardPile } from "./discard-pile";
 import { cardOptions, nonCardOptions } from "./choice-targeting";
 import { cardTargetOption, legalCardActions } from "./card-actions";
 import { conflictPlaques } from "./conflict-briefing";
@@ -50,6 +51,7 @@ export interface OpponentLane {
   board: PlacedCard[];
   handBacks: Array<{ x: number; y: number; w: number; h: number; index: number }>;
   deck: { x: number; y: number; w: number; h: number; label: string };
+  discard: { x: number; y: number; w: number; h: number; label: string };
 }
 
 export type ChatChannelId = "all" | string;
@@ -216,7 +218,7 @@ export function layoutMatchTable(
   const pileW = phone ? 52 : 64;
   const pileH = Math.round(pileW * (510 / 356));
   const ownDeckCount = observation.deckCounts[you] ?? 0;
-  const ownDiscardCount = observation.discardCounts[you] ?? 0;
+  const ownDiscardCount = publicDiscardPile(observation, you).count;
 
   const ownSeat = {
     x: margin,
@@ -268,6 +270,13 @@ export function layoutMatchTable(
         h: pileH,
         label: `Deck ${observation.deckCounts[opponent.seatId] ?? 0}`,
       },
+      discard: {
+        x: width - margin - pileW,
+        y: opponentHandY,
+        w: pileW,
+        h: pileH,
+        label: `Discard ${publicDiscardPile(observation, opponent.seatId).count}`,
+      },
     });
   } else {
     // Provisional multi-seat dock: identity + hand count only. Do not stretch the duel mirror
@@ -278,6 +287,8 @@ export function layoutMatchTable(
     otherFactions.forEach((opponent, index) => {
       const handCount = observation.opponentHandCounts[opponent.seatId] ?? 0;
       const x = margin + index * (dockW + gap);
+      const dockPileW = Math.min(pileW, Math.max(28, Math.floor((dockW - 4) / 2)));
+      const dockPileH = Math.round(dockPileW * (510 / 356));
       opponents.push({
         seatId: opponent.seatId,
         role: roles[index] ?? "far",
@@ -296,9 +307,16 @@ export function layoutMatchTable(
         deck: {
           x,
           y: opponentHandY + dockH + 6,
-          w: Math.min(pileW, dockW),
-          h: Math.round(Math.min(pileW, dockW) * (510 / 356)),
+          w: dockPileW,
+          h: dockPileH,
           label: `Deck ${observation.deckCounts[opponent.seatId] ?? 0}`,
+        },
+        discard: {
+          x: x + dockPileW + 4,
+          y: opponentHandY + dockH + 6,
+          w: dockPileW,
+          h: dockPileH,
+          label: `Discard ${publicDiscardPile(observation, opponent.seatId).count}`,
         },
       });
     });
@@ -336,7 +354,7 @@ export function layoutMatchTable(
   }));
 
   const hits: TableHitBox[] = [];
-  hits.push({ id: "menu:home", x: width - 150, y: 12, w: 130, h: 36, label: "Leave table", kind: "menu", band: "chrome" });
+  hits.push({ id: "menu:home", x: width - 150 - pileW - 8, y: 12, w: 130, h: 36, label: "Leave table", kind: "menu", band: "chrome" });
   for (const conflict of conflicts) {
     hits.push({
       id: `conflict:${conflict.id}`,
@@ -352,7 +370,7 @@ export function layoutMatchTable(
   }
   hits.push({ id: "seat:own", ...ownSeat, kind: "seat", band: "chrome", seatId: you });
   hits.push({ id: "pile:own-deck", ...ownDeck, kind: "pile", band: "chrome" });
-  hits.push({ id: "pile:own-discard", ...ownDiscard, kind: "pile", band: "chrome" });
+  hits.push({ id: "pile:own-discard", ...ownDiscard, kind: "pile", band: "chrome", seatId: you });
 
   for (const lane of opponents) {
     hits.push({
@@ -365,6 +383,13 @@ export function layoutMatchTable(
     hits.push({
       id: `pile:deck:${lane.seatId}`,
       ...lane.deck,
+      kind: "pile",
+      band: "chrome",
+      seatId: lane.seatId,
+    });
+    hits.push({
+      id: `pile:discard:${lane.seatId}`,
+      ...lane.discard,
       kind: "pile",
       band: "chrome",
       seatId: lane.seatId,

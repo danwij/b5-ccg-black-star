@@ -4,6 +4,7 @@ import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { ambassadorFaceForSeat, loadAmbassadorPortrait } from "./ambassador-portrait";
 import { composeCard } from "./card-view";
+import { layoutDiscardBrowser, publicDiscardPile } from "./discard-pile";
 import { matchCardFace } from "./public-card-face";
 import {
   hitTable,
@@ -57,6 +58,7 @@ export class TableScreen {
   private layout: TableLayoutModel | null = null;
   private readonly faces = new Container();
   private readonly chrome = new Container();
+  private readonly overlay = new Container();
   private renderToken = 0;
   private chatInput: HTMLInputElement | null = null;
   private draft = "";
@@ -67,6 +69,32 @@ export class TableScreen {
   constructor(private readonly handlers: TableScreenHandlers) {
     this.root.addChild(this.chrome);
     this.root.addChild(this.faces);
+    this.root.addChild(this.overlay);
+  }
+
+  private browsingDiscardSeat: string | null = null;
+  private discardPage = 0;
+
+  openDiscard(seatId: string): void {
+    if (this.browsingDiscardSeat !== seatId) this.discardPage = 0;
+    this.browsingDiscardSeat = seatId;
+    this.redraw?.();
+  }
+
+  closeDiscard(): void {
+    this.browsingDiscardSeat = null;
+    this.discardPage = 0;
+    this.redraw?.();
+  }
+
+  discardBrowserSeat(): string | null {
+    return this.browsingDiscardSeat;
+  }
+
+  handleKey(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !this.browsingDiscardSeat) return;
+    event.preventDefault();
+    this.closeDiscard();
   }
 
   getComposeDraft(): string {
@@ -96,6 +124,7 @@ export class TableScreen {
     this.redraw = () => { void this.show(width, height, observation, status, social, lab); };
     this.chrome.removeChildren();
     this.faces.removeChildren();
+    this.overlay.removeChildren();
     const socialOpts: TableSocialLayoutOpts | null =
       social?.enabled
         ? {
@@ -148,7 +177,10 @@ export class TableScreen {
     };
     drawPile(layout.ownDeck);
     drawPile(layout.ownDiscard);
-    for (const lane of layout.opponents) drawPile(lane.deck);
+    for (const lane of layout.opponents) {
+      drawPile(lane.deck);
+      drawPile(lane.discard);
+    }
 
     for (const lane of layout.opponents) {
       for (const back of lane.handBacks) {
@@ -245,8 +277,86 @@ export class TableScreen {
       face.y = entry.y;
       this.faces.addChild(face);
     }
+    const paintDiscardTop = async (seatId: string, box: { x: number; y: number; w: number; h: number }) => {
+      const top = publicDiscardPile(observation, seatId).ordered ? publicDiscardPile(observation, seatId).cards[0] : undefined;
+      if (!top || box.w <= 0) return;
+      const face = await composeCard(
+        matchCardFace(top, catalog, raceBySeat.get(top.controllerSeat) ?? null),
+        box.w,
+        () => this.handlers.onRender?.(),
+      );
+      if (token !== this.renderToken) return;
+      face.x = box.x;
+      face.y = box.y;
+      this.faces.addChild(face);
+    };
+    await paintDiscardTop(observation.recipient, layout.ownDiscard);
+    for (const lane of layout.opponents) await paintDiscardTop(lane.seatId, lane.discard);
+    if (token !== this.renderToken) return;
+    this.drawDiscardBrowser(width, height, observation);
     this.faces.addChild(graphics);
     this.handlers.onRender?.();
+  }
+
+  private drawDiscardBrowser(width: number, height: number, observation: SeatObservation): void {
+    const seatId = this.browsingDiscardSeat;
+    const faction = seatId ? observation.factions.find(seat => seat.seatId === seatId) : undefined;
+    if (!seatId || !faction) {
+      this.browsingDiscardSeat = null;
+      return;
+    }
+    const pile = publicDiscardPile(observation, seatId);
+    const layout = layoutDiscardBrowser(width, height, pile, seatId === observation.recipient ? "Your discard pile" : `${faction.displayName}'s discard pile`, this.discardPage);
+    this.discardPage = layout.page;
+    const dim = new Graphics();
+    dim.rect(0, 0, width, height).fill({ color: 0x07110c, alpha: 0.72 });
+    this.overlay.addChild(dim);
+    const panel = new Graphics();
+    panel.roundRect(layout.panel.x, layout.panel.y, layout.panel.w, layout.panel.h, 8).fill(0x102018).stroke({ width: 1, color: 0x8aa0b4 });
+    this.overlay.addChild(panel);
+    const title = new Text({
+      text: layout.title,
+      style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 18, wordWrap: true, wordWrapWidth: layout.panel.w - 24 },
+    });
+    title.x = layout.panel.x + 12;
+    title.y = layout.panel.y + 12;
+    this.overlay.addChild(title);
+    const note = new Text({
+      text: layout.note,
+      style: { fill: "#d7e0d4", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: layout.panel.w - 24 },
+    });
+    note.x = layout.panel.x + 12;
+    note.y = layout.panel.y + 44;
+    this.overlay.addChild(note);
+    const paintControl = (control: { id: string; label: string; x: number; y: number; w: number; h: number; viewRef?: string }) => {
+      const button = new Graphics();
+      button.roundRect(control.x, control.y, control.w, control.h, 4).fill(0x3d5c49);
+      this.overlay.addChild(button);
+      const label = new Text({
+        text: control.label,
+        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: Math.max(40, control.w - 16) },
+      });
+      label.x = control.x + 8;
+      label.y = control.y + 10;
+      this.overlay.addChild(label);
+      this.hits.push({
+        id: control.id,
+        x: control.x,
+        y: control.y,
+        w: control.w,
+        h: control.h,
+        label: control.label,
+        kind: control.viewRef ? "card" : "menu",
+        band: "chrome",
+        viewRef: control.viewRef,
+        seatId,
+      });
+    };
+    this.hits = [{ id: "discard:panel", x: layout.panel.x, y: layout.panel.y, w: layout.panel.w, h: layout.panel.h, label: layout.title, kind: "menu", band: "chrome" }];
+    for (const row of layout.rows) paintControl(row);
+    if (layout.previous) paintControl(layout.previous);
+    if (layout.next) paintControl(layout.next);
+    paintControl(layout.close);
   }
 
   private drawLabBar(width: number, inset: number, lab: TableLabView): void {
@@ -304,6 +414,20 @@ export class TableScreen {
     if (hit.id === "action:local:actions:next" || hit.id === "action:local:actions:previous") {
       this.actionPage += hit.id.endsWith(":next") ? 1 : -1;
       this.redraw?.(); return;
+    }
+    if (hit.id === "discard:close") {
+      this.closeDiscard();
+      return;
+    }
+    if (hit.id === "discard:panel") return;
+    if (hit.id === "discard:page:prev" || hit.id === "discard:page:next") {
+      this.discardPage += hit.id.endsWith(":next") ? 1 : -1;
+      this.redraw?.();
+      return;
+    }
+    if (hit.id === "pile:own-discard" || hit.id.startsWith("pile:discard:")) {
+      if (hit.seatId) this.openDiscard(hit.seatId);
+      return;
     }
     if (hit.id === "menu:home") {
       this.handlers.onLeave();

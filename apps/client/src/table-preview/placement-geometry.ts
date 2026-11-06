@@ -42,5 +42,6 @@ export function visualCardPose(state: DemoState, id: string, camera: CameraFrame
   return layoutPose({ zone: card.zone, order: card.order,
     handCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "hand").length,
     deckCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "deck").length,
+    discardCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "discard").length,
     seat, instanceId: card.instanceId, tableCards, camera });
 }

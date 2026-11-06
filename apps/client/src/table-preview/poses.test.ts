@@ -138,6 +138,22 @@ describe("table preview poses", () => {
     expect(opponentDeck.position.x).toBeLessThan(0);
   });
 
+  it("lays each discard pile face-up beside that seat's deck", () => {
+    const player = layoutPose({ zone: "discard", order: 0, handCount: 0, deckCount: 1, discardCount: 2 });
+    const under = layoutPose({ zone: "discard", order: 1, handCount: 0, deckCount: 1, discardCount: 2 });
+    const deck = layoutPose({ zone: "deck", order: 0, handCount: 0, deckCount: 1 });
+    expect(player.rotation.x).toBe(0);
+    expect(player.position.y).toBeGreaterThan(under.position.y);
+    expect(player.position.z).toBeCloseTo(deck.position.z);
+    expect(player.position.x).toBeGreaterThan(deck.position.x);
+    expect(player.position.x - deck.position.x).toBeGreaterThan(CARD_WIDTH * 0.9);
+    const opponent = layoutPose({ zone: "discard", order: 0, handCount: 0, deckCount: 1, discardCount: 1, seat: "opponent" });
+    expect(opponent.position.z).toBeCloseTo(-player.position.z);
+    expect(opponent.position.x).toBeCloseTo(player.position.x);
+    expect(opponent.rotation.x).toBe(0);
+    expect(opponent.rotation.y).toBeCloseTo(Math.PI);
+  });
+
   it("stacks the next draw on top of the deck and lays those cards face down", () => {
     expect(deckPosition(0, 5).y).toBeGreaterThan(deckPosition(4, 5).y);
     const pose = layoutPose({ zone: "deck", order: 0, handCount: 5, deckCount: 16 });

@@ -4,7 +4,7 @@ export type CameraPreset = "low" | "medium" | "high";
 
 export type MotionKind = "draw" | "play" | "inspect-open" | "inspect-close";
 
-export type DemoZone = "deck" | "hand" | "table";
+export type DemoZone = "deck" | "hand" | "table" | "discard";
 
 export type DemoSeat = "player" | "opponent";
 
@@ -197,6 +197,18 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
   };
 }
 
+/** Face-up pile beside the draw deck. `order` 0 is the top card. */
+export function discardPosition(order: number, shown: number): Vec3 {
+  const deck = deckPosition(0, 1);
+  const depth = Math.max(1, shown);
+  const stacked = Math.max(depth - 1 - Math.max(0, order), 0);
+  return {
+    x: deck.x + CARD_WIDTH * 1.2,
+    y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.008),
+    z: deck.z,
+  };
+}
+
 /** `order` 0 is the top of the deck (next draw), so it sits highest. */
 export function deckPosition(order: number, deckCount: number): Vec3 {
   const right = AGENDA_X - CARD_WIDTH * 1.2;
@@ -213,6 +225,7 @@ export function layoutPose(input: {
   order: number;
   handCount: number;
   deckCount: number;
+  discardCount?: number;
   seat?: DemoSeat;
   instanceId?: string;
   tableCards?: readonly FieldCard[];
@@ -223,7 +236,7 @@ export function layoutPose(input: {
   const player = playerPose(input, camera);
   if (input.seat !== "opponent") return player;
   const position = {
-    x: input.zone === "deck" ? player.position.x : -player.position.x,
+    x: input.zone === "deck" || input.zone === "discard" ? player.position.x : -player.position.x,
     y: player.position.y,
     z: -player.position.z,
   };
@@ -236,6 +249,7 @@ function playerPose(
     order: number;
     handCount: number;
     deckCount: number;
+    discardCount?: number;
     instanceId?: string;
     tableCards?: readonly FieldCard[];
   },
@@ -245,6 +259,12 @@ function playerPose(
     return {
       position: deckPosition(input.order, input.deckCount),
       rotation: { x: Math.PI, y: 0, z: 0 },
+    };
+  }
+  if (input.zone === "discard") {
+    return {
+      position: discardPosition(input.order, input.discardCount ?? 1),
+      rotation: { x: 0, y: 0, z: 0 },
     };
   }
   if (input.zone === "hand") return playerHandPose(input.order, input.handCount, camera);

@@ -9,6 +9,7 @@ import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { matchCardFace } from "./public-card-face";
 import { legalCardActions, cardTargetOption, targetedCardActions } from "./card-actions";
+import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption } from "@b5/rules-api";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
@@ -673,6 +674,25 @@ async function refresh(): Promise<void> {
       focusChat.addEventListener("click", () => screen.focusCompose());
       a11y.append(mic, focusChat);
     }
+    for (const faction of choiceObservation.factions) {
+      const pile = publicDiscardPile(choiceObservation, faction.seatId);
+      const open = document.createElement("button");
+      open.textContent = faction.seatId === choiceObservation.recipient ? `Examine your discard (${pile.count})` : `Examine ${faction.displayName}'s discard (${pile.count})`;
+      open.addEventListener("click", () => screen.openDiscard(faction.seatId));
+      a11y.append(open);
+      if (screen.discardBrowserSeat() === faction.seatId) {
+        for (const card of pile.cards) {
+          const inspect = document.createElement("button");
+          inspect.textContent = `Inspect discarded ${card.name ?? "card"}`;
+          inspect.addEventListener("click", () => inspectMatchCard(card.viewRef));
+          a11y.append(inspect);
+        }
+        const close = document.createElement("button");
+        close.textContent = "Close discard pile";
+        close.addEventListener("click", () => screen.closeDiscard());
+        a11y.append(close);
+      }
+    }
     for (const card of [...session.observation.cards.filter(card => (card.zone === "hand" || card.zone === "deck") && !card.hidden), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
       const inspect = document.createElement("button"); inspect.textContent = "Inspect " + card.name;
       inspect.addEventListener("click", () => inspectMatchCard(card.viewRef));
@@ -930,6 +950,7 @@ window.addEventListener("keydown", (event) => {
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
   if (mode === "table" && event.key === "Escape" && boardTargetChoice) { boardTargetChoice = null; void refresh(); }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
+  if (mode === "table" && !liveTable && !inspectFace) table?.handleKey(event);
   if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();
   if (event.key === "Escape" && inspectFace) {
     event.preventDefault();

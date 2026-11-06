@@ -1,5 +1,6 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { publicDiscardPile } from "../discard-pile";
 import { matchCardFace } from "../public-card-face";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
@@ -12,6 +13,8 @@ export interface MatchPresentation {
   diplomaticStates: string;
   crystalInfluence: CrystalInfluence[];
 }
+
+const DISCARD_STACK = 3;
 
 /** Only the recipient's projection enters the renderer. Never reconstruct hidden decks. */
 export function matchPresentation(observation: SeatObservation, catalog: readonly OwnerCardFace[], opponentSeat?: string): MatchPresentation {
@@ -41,6 +44,36 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   }
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;
+    const pile = publicDiscardPile(observation, seatId);
+    const shown = pile.ordered ? pile.cards.slice(0, DISCARD_STACK) : [];
+    if (!shown.length) {
+      cards.push({
+        instanceId: `discard-pile:${seatId}`,
+        definitionId: `discard-pile:${seatId}`,
+        name: pile.count ? `Discard ${pile.count}` : "Discard",
+        zone: "discard",
+        seat,
+        order: 0,
+        primaryType: "Character",
+        ambassador: false,
+      });
+    }
+    for (const [index, card] of shown.entries()) {
+      const effective = matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null);
+      const face = { ...effective, id: card.viewRef };
+      faces.push(face);
+      publicCards.set(card.viewRef, card);
+      cards.push({
+        instanceId: card.viewRef,
+        definitionId: card.viewRef,
+        name: card.name ?? "Card",
+        zone: "discard",
+        seat,
+        order: index,
+        primaryType: face.primaryType,
+        ambassador: false,
+      });
+    }
     for (const zone of ["deck", "hand"] as const) {
       if (zone === "hand" && seat === "player") continue;
       const count = zone === "deck" ? observation.deckCounts[seatId] ?? 0 : observation.opponentHandCounts[seatId] ?? 0;

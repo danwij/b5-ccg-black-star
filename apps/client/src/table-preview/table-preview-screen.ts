@@ -37,6 +37,8 @@ import {
   TextBlock,
 } from "@babylonjs/gui";
 import type { ConflictPlaque } from "../conflict-briefing";
+import type { DiscardPileView } from "../discard-pile";
+import { discardCardLabel, discardPileNote } from "../discard-pile";
 import { layoutReplayTransport, REPLAY_TRANSPORT_HEIGHT, type ReplayTransportState } from "../replay-transport";
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
@@ -99,6 +101,7 @@ export interface LiveTableView {
   conflictPlaques?: readonly ConflictPlaque[];
   decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
   actions: PreviewAction[];
+  discardPiles?: DiscardPileView[];
   onAction: (id: string) => void;
   onCard: (id: string) => void;
   /** Viewer hook: browsing a card can suspend replay without changing live play. */
@@ -161,6 +164,9 @@ export class TablePreviewScreen {
   private liveScores: TextBlock | null = null;
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
+  private discardBrowser: Rectangle | null = null;
+  private discardBrowserSeat: string | null = null;
+  private discardBrowserKey = "";
   private controlPanel: Rectangle | null = null;
   private transportBar: Rectangle | null = null;
   private transportCaptionBack: Rectangle | null = null;
@@ -259,7 +265,7 @@ export class TablePreviewScreen {
     }
     for (const child of [...this.liveActions.children]) child.dispose();
     this.buttons.clear();
-    for (const action of this.getActions().filter(action => !action.id.startsWith("select:") && !action.id.startsWith("target:"))) {
+    for (const action of this.getActions().filter(action => !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close")) {
       const button = this.makeButton(action.id, action.label);
       button.isEnabled = !action.disabled;
       button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
@@ -272,10 +278,87 @@ export class TablePreviewScreen {
     this.liveActions.addControl(details);
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.syncTransport();
+    this.syncDiscardBrowser();
     this.paintFocus();
   }
 
   refreshChrome(): void { this.syncLiveControls(); }
+
+  private openDiscardPile(seatId: string | null): void {
+    this.discardBrowserSeat = seatId;
+    if (seatId) this.live?.onPreview?.();
+    this.syncDiscardBrowser();
+    this.handlers.onAccessibility();
+  }
+
+  private syncDiscardBrowser(): void {
+    const pile = this.live?.discardPiles?.find(entry => entry.seatId === this.discardBrowserSeat);
+    if (!pile || !this.ui) {
+      this.discardBrowserSeat = pile ? this.discardBrowserSeat : null;
+      this.discardBrowserKey = "";
+      this.discardBrowser?.dispose();
+      this.discardBrowser = null;
+      return;
+    }
+    const key = `${pile.seatId}:${pile.ordered}:${pile.cards.map(card => card.viewRef).join("|")}`;
+    if (key === this.discardBrowserKey && this.discardBrowser) return;
+    this.discardBrowserKey = key;
+    this.discardBrowser?.dispose();
+    this.discardBrowser = null;
+    const panel = new Rectangle("discard-browser");
+    const panelHeight = Math.max(320, Math.min(680, (this.canvas.clientHeight || 720) - 24));
+    panel.width = "380px";
+    panel.height = `${panelHeight}px`;
+    panel.thickness = 1;
+    panel.color = "#8aa0b4";
+    panel.background = "#102018";
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    panel.left = "-16px";
+    panel.isPointerBlocker = true;
+    panel.zIndex = 50;
+    this.ui.addControl(panel);
+    this.discardBrowser = panel;
+    const title = bodyText("discard-title", 18, 56);
+    title.width = "360px";
+    title.text = pile.title;
+    title.top = "8px";
+    title.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.addControl(title);
+    const note = bodyText("discard-note", 14, 88);
+    note.width = "360px";
+    note.text = discardPileNote(pile);
+    note.top = "64px";
+    note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.addControl(note);
+    const reader = new ScrollViewer("discard-scroll");
+    reader.width = "360px";
+    reader.height = `${Math.max(120, panelHeight - 228)}px`;
+    reader.top = "156px";
+    reader.thickness = 0;
+    reader.barSize = 12;
+    reader.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    const list = new StackPanel("discard-list");
+    list.width = "340px";
+    list.adaptHeightToChildren = true;
+    if (!pile.cards.length) {
+      const empty = bodyText("discard-empty", 15, 48);
+      empty.text = pile.count ? `${pile.count} cards are not visible.` : "Empty.";
+      list.addControl(empty);
+    }
+    pile.cards.forEach((card, index) => {
+      const button = this.makeButton(`inspect:${card.viewRef}`, discardCardLabel(pile, index));
+      button.width = "320px";
+      list.addControl(button);
+    });
+    reader.addControl(list);
+    panel.addControl(reader);
+    const close = this.makeButton("discard:close", "Close discard pile");
+    close.width = "340px";
+    close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    close.top = "-12px";
+    panel.addControl(close);
+  }
 
   private buildReplayTransport(ui: AdvancedDynamicTexture): void {
     if (!this.live?.transport) return;
@@ -524,7 +607,7 @@ export class TablePreviewScreen {
     return { x: event.clientX - bounds.left, y: event.clientY - bounds.top, width: bounds.width, height: bounds.height };
   }
   private readonly onCanvasDown = (event: PointerEvent) => {
-    if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId) return;
+    if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
     if (this.pointerInTransport(p.y, p.height) || p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     const destination = this.pickDestination(p.x, p.y);
@@ -532,6 +615,15 @@ export class TablePreviewScreen {
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
     if (!card || (this.hidesFace(card) && !this.live?.targetCardRefs?.has(card.instanceId))) return;
+    if (card.zone === "discard") {
+      const targeted = this.live?.targetCardRefs?.has(card.instanceId) || this.live?.legalCardRefs?.has(card.instanceId);
+      if (targeted) { this.live?.onCard(card.instanceId); return; }
+      const seatId = card.instanceId.startsWith("discard-pile:")
+        ? card.instanceId.slice("discard-pile:".length)
+        : this.live?.presentation.publicCards.get(card.instanceId)?.ownerSeat;
+      if (seatId) this.openDiscardPile(seatId);
+      return;
+    }
     if (this.live && !this.live.placements?.get(card.instanceId)?.length) { this.live.onCard(card.instanceId); return; }
     if (this.state.placement?.preview.targets.length && card.zone === "table") return;
     const previous = this.state.selectedId;
@@ -601,6 +693,7 @@ export class TablePreviewScreen {
   };
   private readonly onCanvasMove = (event: PointerEvent) => {
     if (this.closing || !this.scene || !this.state) return;
+    if (this.discardBrowserSeat) { this.clearHover(); return; }
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
@@ -703,6 +796,9 @@ export class TablePreviewScreen {
     this.canvas.removeEventListener("lostpointercapture", this.cancelDrag);
     this.engine?.stopRenderLoop();
     this.engine?.onContextLostObservable.removeCallback(this.handleLost);
+    this.discardBrowserSeat = null;
+    this.discardBrowserKey = "";
+    this.discardBrowser = null;
     this.ui?.dispose();
     this.influenceCrystals?.dispose();
     this.influenceCrystals = null;
@@ -735,6 +831,11 @@ export class TablePreviewScreen {
     if (this.closing || !this.state) return;
     if (this.live) {
       if (event.key === "Escape") {
+        if (this.discardBrowserSeat) {
+          event.preventDefault();
+          this.openDiscardPile(null);
+          return;
+        }
         this.cancelDrag();
         this.state = { ...this.state, selectedId: null, placement: undefined };
         this.clearDestinations(); this.snapAll(); this.syncView(); this.handlers.onAccessibility();
@@ -768,12 +869,21 @@ export class TablePreviewScreen {
   }
 
   getActions(): PreviewAction[] {
-    if (this.live) return [
-      { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
-      ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
-      ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
-      ...this.live.actions,
-    ];
+    if (this.live) {
+      const piles = this.live.discardPiles ?? [];
+      const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
+      return [
+        { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
+        ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
+        ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
+        ...this.live.actions,
+        ...piles.map(pile => ({ id: `discard:${pile.seatId}`, label: pile.examineLabel, disabled: false })),
+        ...(open ? [
+          { id: "discard:close", label: "Close discard pile", disabled: false },
+          ...open.cards.map((card, index) => ({ id: `inspect:${card.viewRef}`, label: `Inspect discarded ${discardCardLabel(open, index)}`, disabled: false })),
+        ] : []),
+      ];
+    }
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
@@ -820,6 +930,16 @@ export class TablePreviewScreen {
 
   perform(id: string): void {
     if (this.closing || !this.state) return;
+    if (this.live && id.startsWith("discard:")) {
+      this.openDiscardPile(id === "discard:close" ? null : id.slice("discard:".length));
+      return;
+    }
+    if (this.live && id.startsWith("inspect:") && this.discardBrowserSeat) {
+      this.live.onPreview?.();
+      this.live.onAction(id);
+      this.handlers.onAccessibility();
+      return;
+    }
     if (this.live && id !== "camera") {
       if (id.startsWith("select:") && this.live.placements?.has(id.slice(7))) {
         this.commit(selectCard(this.state, id.slice(7))); return;

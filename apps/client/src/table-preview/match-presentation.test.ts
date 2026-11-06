@@ -73,7 +73,8 @@ describe("live match presentation", () => {
     input.factions[0]!.displayName = "Player";
     input.factions[1]!.displayName = "Computer";
     const view = matchPresentation(input, []);
-    expect(view.state.cards.some(card => card.instanceId === "finished-conflict")).toBe(false);
+    expect(view.state.cards.some(card => card.instanceId === "finished-conflict" && card.zone === "table")).toBe(false);
+    expect(view.state.cards.some(card => card.zone === "discard" && card.instanceId === "discard-pile:you")).toBe(true);
     expect(view.diplomaticStates).toBe("Trade pact: Player (Human) ↔ Computer (Narn)");
     input.states[0]!.active = false;
     expect(matchPresentation(input, []).diplomaticStates).toContain("(inactive)");
@@ -176,5 +177,37 @@ describe("live match presentation", () => {
     view.perform("legal:pass"); expect(onAction).toHaveBeenCalledTimes(1); expect(onAction).toHaveBeenCalledWith("legal:pass");
     expect(JSON.stringify(presentation.state)).toBe(before);
     expect(view.getActions().some(action => action.id === "draw")).toBe(false);
+  });
+  it("shows an ordered discard face-up and keeps an unordered pile from claiming a top card", () => {
+    const ordered = observation();
+    ordered.cards.push(card("older", "you", "discard", { name: "Older" }), card("newer", "you", "discard", { name: "Newer" }));
+    ordered.discardCounts = { you: 2, other: 0, third: 0 };
+    ordered.discardPiles = { you: { topToBottom: ["newer", "older"], complete: true } };
+    const shown = matchPresentation(ordered, []).state.cards.filter(entry => entry.zone === "discard" && entry.seat === "player");
+    expect(shown.map(entry => entry.instanceId)).toEqual(["newer", "older"]);
+    const unordered = observation();
+    unordered.cards.push(card("loose", "you", "discard", { name: "Loose" }));
+    unordered.discardCounts = { you: 1 };
+    unordered.discardPiles = { you: { topToBottom: [], complete: false } };
+    const marker = matchPresentation(unordered, []).state.cards.find(entry => entry.seat === "player" && entry.zone === "discard");
+    expect(marker?.instanceId).toBe("discard-pile:you");
+    expect(matchPresentation(unordered, []).faces.some(face => face.id === "loose")).toBe(false);
+  });
+  it("opens a public discard pile and inspects a listed card", () => {
+    const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+    const presentation = matchPresentation(observation(), []);
+    const onAction = vi.fn();
+    Reflect.set(view, "state", presentation.state);
+    Reflect.set(view, "live", {
+      presentation, status: "", actions: [], onAction, onCard() {},
+      discardPiles: [{ seatId: "you", title: "Your discard pile", examineLabel: "Examine your discard (1)", ordered: true, count: 1, cards: [{ viewRef: "gone", name: "Gone" }] }],
+    });
+    expect(view.getActions().some(action => action.id === "discard:you")).toBe(true);
+    view.perform("discard:you");
+    expect(view.getActions().some(action => action.label === "Inspect discarded Top: Gone")).toBe(true);
+    view.perform("inspect:gone");
+    expect(onAction).toHaveBeenCalledWith("inspect:gone");
+    view.perform("discard:close");
+    expect(view.getActions().some(action => action.id.startsWith("inspect:"))).toBe(false);
   });
 });

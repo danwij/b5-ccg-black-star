@@ -9,6 +9,7 @@ import { livePlacements } from "./live-placement";
 import { actionReferencesCard, cardTargetOption, legalCardActions } from "../card-actions";
 import { decisionFocus } from "./decision-focus";
 import { conflictPlaques } from "../conflict-briefing";
+import { discardPileViews } from "../discard-pile";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
@@ -50,6 +51,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const own = observation.factions.find(seat => seat.seatId === observation.recipient);
   const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), conflictPlaques: conflictPlaques(observation), actions,
+    discardPiles: discardPileViews(observation),
     decisionFocus: decisionFocus(observation),
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
       ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),

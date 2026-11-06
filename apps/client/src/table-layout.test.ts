@@ -199,6 +199,25 @@ describe("match table layout", () => {
     expect(choosing.conflicts[0].highlighted).toBe(true);
   });
 
+  it("places a discard pile beside each deck", () => {
+    const observation = baseObservation();
+    observation.discardCounts = { "seat-1": 2, "seat-2": 1, "seat-3": 0, "seat-4": 0 };
+    const layout = layoutMatchTable(1200, 800, observation);
+    const own = layout.hits.find(hit => hit.id === "pile:own-discard");
+    const other = layout.hits.find(hit => hit.id === "pile:discard:seat-2");
+    expect(own?.label).toBe("Discard 2");
+    expect(other?.label).toBe("Discard 1");
+    expect(own && own.x).toBeGreaterThan(layout.ownDeck.x);
+    expect(other?.x).toBe(layout.opponentDeck.x);
+    expect(other && other.y).toBeLessThan(layout.opponentDeck.y);
+    expect(hitTable(layout.hits, own!.x + own!.w / 2, own!.y + own!.h / 2)?.id).toBe("pile:own-discard");
+    expect(hitTable(layout.hits, other!.x + other!.w / 2, other!.y + other!.h / 2)?.id).toBe("pile:discard:seat-2");
+    const multi = layoutMatchTable(1200, 800, baseObservation([
+      { ...observation.factions[1], seatId: "seat-3", displayName: "Centauri", factionId: "centauri-3" },
+    ]));
+    expect(multi.hits.filter(hit => hit.id.startsWith("pile:discard:")).map(hit => hit.seatId).sort()).toEqual(["seat-2", "seat-3"]);
+  });
+
   it("hits own hand cards for selection", () => {
     const layout = layoutMatchTable(1200, 800, baseObservation());
     const hand = layout.ownHand[0];
