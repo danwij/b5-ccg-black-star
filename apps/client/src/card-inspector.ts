@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
 import { composeCard } from "./card-view";
@@ -57,10 +57,15 @@ export async function buildCardInspector(
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const actions = options.actions ?? [];
-  const actionHeight = actions.length ? 186 : 0;
+  // Keep the decision readable even when the card shrinks to fit a short viewport.
+  const actionPanelW = Math.min(width - margin * 2, phone ? width - margin * 2 : 488);
+  const actionStyle = new TextStyle({ fill: "#f7f3ea", fontFamily: "Arial", fontSize: 13,
+    wordWrap: true, wordWrapWidth: actionPanelW - 52 });
+  const actionRowH = Math.max(64, ...actions.map(action => Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
+  const actionHeight = actions.length ? actionRowH * 2 + 58 : 0;
   const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow });
 
-  const panelW = Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
+  const panelW = actions.length ? actionPanelW : Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
   const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
   const panelX = (width - panelW) / 2;
   const panelY = Math.max(margin, (height - panelH) / 2);
@@ -267,11 +272,12 @@ export async function buildCardInspector(
       };
       const y = panelY + panelH - actionHeight;
       actions.slice(page * 2, page * 2 + 2).forEach((action, index) =>
-        button(action.label, panelX + 16, y + index * 70, panelW - 32, 64, action.invoke));
+        button(action.label, panelX + 16, y + index * (actionRowH + 6), panelW - 32, actionRowH, action.invoke));
       if (actions.length > 2) {
         const pages = Math.ceil(actions.length / 2);
-        button("Previous", panelX + 16, y + 142, 100, 32, () => { page = (page + pages - 1) % pages; renderActions(); });
-        button(`Next (${page + 1}/${pages})`, panelX + panelW - 136, y + 142, 120, 32, () => { page = (page + 1) % pages; renderActions(); });
+        const navigationY = y + 2 * (actionRowH + 6) + 2;
+        button("Previous", panelX + 16, navigationY, 100, 32, () => { page = (page + pages - 1) % pages; renderActions(); });
+        button(`Next (${page + 1}/${pages})`, panelX + panelW - 136, navigationY, 120, 32, () => { page = (page + 1) % pages; renderActions(); });
       }
       onRender?.();
     };

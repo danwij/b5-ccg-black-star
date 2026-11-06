@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HUMAN, NARN, cards, must, play, startAction } from "./helpers";
+import { responseSetup, chooseAction } from "./conflict-responses-five-fixtures";
+import { setup as strengthSetup, sponsor, conflict as strengthConflict } from "./applied-strength-five-fixtures";
 
 function setup() {
   const engine = startAction({ humanThird: "fixture.conflict.diplomacy", declareHuman: true });
@@ -8,6 +10,39 @@ function setup() {
 }
 
 describe("public conflict briefing", () => {
+  it("names conflicts in an event target list", () => {
+    const { engine, subject, conflict } = responseSetup();
+    const second = { ...structuredClone(conflict), id: "second-event-target" };
+    engine.state.conflicts.push(second);
+    must(chooseAction(engine, HUMAN, `play:${subject.id}`));
+    const decision = engine.project(HUMAN).pending!.decision!;
+    expect(decision.kind).toBe("target");
+    const visible = decision.options.find(option => option.id === conflict.id)!;
+    const other = decision.options.find(option => option.id === second.id)!;
+    expect(visible.label).toContain("started by Narn against Human");
+    expect(visible.conflictId).toBe(conflict.id);
+    expect(other.label).toContain("started by Narn against Human");
+    expect(visible.label).not.toContain(conflict.id);
+    expect(other.label).not.toContain(second.id);
+  });
+
+  it("names conflicts in an activated strength target list", () => {
+    const s = strengthSetup("owner:1411");
+    sponsor(s);
+    const conflict = strengthConflict(s);
+    const second = { ...structuredClone(conflict), id: "second-ability-target", initiatorSeat: NARN };
+    s.e.state.conflicts.push(second);
+    must(chooseAction(s.e, HUMAN, `activate:${s.source.id}`));
+    expect(s.e.state.pending?.resume.flow).toBe("activate-target");
+    const options = s.e.project(HUMAN).pending!.decision!.options;
+    expect(options.find(option => option.id === conflict.id)?.label).toContain("started by Human");
+    expect(options.find(option => option.id === second.id)?.label).toContain("started by Narn");
+    for (const option of options) {
+      expect(option.conflictId).toBe(option.id);
+      expect(option.label).not.toContain(option.id);
+    }
+  });
+
   it("shows live support, opposition, and who is on each side", () => {
     const { engine, conflict } = setup();
     const supporter = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
@@ -30,6 +65,23 @@ describe("public conflict briefing", () => {
     expect(view.briefing?.participants.every(participant => participant.name)).toBe(true);
     expect(view.support).toBe(0);
     expect(view.opposition).toBe(0);
+  });
+
+  it("distinguishes participation in simultaneous conflicts by initiator and target", () => {
+    const { engine, conflict } = setup();
+    conflict.targetFactionSeat = NARN;
+    const second = { ...structuredClone(conflict), id: "another-conflict", initiatorSeat: NARN, targetFactionSeat: HUMAN };
+    engine.state.conflicts.push(second);
+    engine["promptAction"](false);
+    const supporter = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
+    const options = engine.project(HUMAN).legalActions;
+    const first = options.find(option => option.id === `support:${supporter.id}:${conflict.id}`)!;
+    const other = options.find(option => option.id === `support:${supporter.id}:${second.id}`)!;
+    expect(first.label).toContain("Fixture Diplomacy Conflict");
+    expect(first.label).toContain("started by Human against Narn");
+    expect(other.label).toContain("started by Narn against Human");
+    expect(first.label).not.toContain(conflict.id);
+    expect(other.label).not.toContain(second.id);
   });
 
   it("names the conflict and each faction when a side is chosen", () => {
@@ -66,6 +118,10 @@ describe("public conflict briefing", () => {
     expect(other.briefing?.targetLabel).toBeUndefined();
     expect(other.briefing?.standing).toEqual({ concealed: true });
     expect(JSON.stringify(other)).not.toContain(secretName);
+    const label = engine["supportSideLabel"](conflict, NARN, HUMAN);
+    expect(label).toContain("a face-down conflict, started by Human");
+    expect(label).not.toContain(secretName);
+    expect(label).not.toContain(conflict.id);
     conflict.faceDown = false;
     secret.faceDown = false;
     const hidden = Object.values(engine.state.instances).find(card => card.ownerSeat === NARN && card.zone === "hand")!;

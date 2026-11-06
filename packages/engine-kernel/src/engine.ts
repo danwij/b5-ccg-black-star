@@ -7874,7 +7874,7 @@ export class Engine {
         visibility: "public",
         prompt: "Choose a conflict.",
         publicPrompt: `${this.name(actor)} is choosing a conflict.`,
-        options: conflicts.map((conflict) => ({ id: conflict.id, contextualControl:this.contextualControlPreviews(actor,card,{targetId:conflict.id}), participationTactics:participationTactics?.filter(q=>q.conflictId===conflict.id), label: `${conflict.type} (${conflict.id})${behavior.event!.conflictControl?` — apply ${this.eventInfluenceCost(actor,card,conflict.id)} influence`:""}` })),
+        options: conflicts.map((conflict) => ({ id: conflict.id, conflictId: conflict.id, contextualControl:this.contextualControlPreviews(actor,card,{targetId:conflict.id}), participationTactics:participationTactics?.filter(q=>q.conflictId===conflict.id), label: `${this.conflictTitle(conflict, actor)}${behavior.event!.conflictControl?` — apply ${this.eventInfluenceCost(actor,card,conflict.id)} influence`:""}` })),
         min: 1,
         max: 1,
         resume: { flow: "target", instanceId: card.id, mode: "event", sourceGeneration: card.entryGeneration },
@@ -9149,7 +9149,7 @@ export class Engine {
       if(!conflicts.some(conflict=>conflict.id===selectedConflictId))throw new Error("That conflict no longer targets the character.");
     }
     if(behavior.event.chooseInfluence==="per-player-inspection" && variableAmount===undefined){this.promptInspectionPayment(actor,card,[]);return;}
-    if(behavior.event.sortie){const target=this.state.instances[targetId!],conflicts=this.sortieConflicts(target);if(!card.sortieConflictId){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the Military conflict this location may oppose.",publicPrompt:`${this.name(actor)} is choosing a conflict for Sortie.`,options:conflicts.map(c=>({id:c.id,label:c.id})),min:1,max:1,resume:{flow:"sortie-conflict",sourceId:card.id,sourceGeneration:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration}}));return;}if(!conflicts.some(c=>c.id===card.sortieConflictId))throw new Error("That conflict is no longer eligible for Sortie.");}
+    if(behavior.event.sortie){const target=this.state.instances[targetId!],conflicts=this.sortieConflicts(target);if(!card.sortieConflictId){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the Military conflict this location may oppose.",publicPrompt:`${this.name(actor)} is choosing a conflict for Sortie.`,options:conflicts.map(c=>({id:c.id,conflictId:c.id,label:this.conflictTitle(c,actor)})),min:1,max:1,resume:{flow:"sortie-conflict",sourceId:card.id,sourceGeneration:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration}}));return;}if(!conflicts.some(c=>c.id===card.sortieConflictId))throw new Error("That conflict is no longer eligible for Sortie.");}
     if (behavior.event.chooseInfluence && variableAmount === undefined) {
       const mode = behavior.event.chooseInfluence;
       const availableHand = this.hand(actor).filter(entry => entry.id !== card.id).length;
@@ -14567,7 +14567,7 @@ export class Engine {
     if(!finish){
       const choices=this.strengthParticipationOptions(card,plans.map(p=>p.conflictId),suppliedTarget).filter(p=>spendable(faction(this.state,actor))>=cost+this.futilityParticipationCost(card,p.source));
       if(oneConflict && !choices.length)throw new Error("That conflict no longer permits this ability.");
-      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:oneConflict?`Choose the ability and side ${this.def(card).name} supplies. This does not make it a participant.`:`Choose another conflict role for ${this.def(card).name}, or finish and rotate once.`,publicPrompt:`${this.name(actor)} is choosing conflict roles for ${this.def(card).name}.`,options:[...(!oneConflict?[{id:"finish",label:`Finish: ${plans.length} conflicts`}]:[]),...choices.map((p,i)=>{const c=this.state.conflicts.find(entry=>entry.id===p.conflictId)!;const side=p.role==="oppose"?this.opposeSideLabel(c,actor):`Support ${c.multiSide?`${this.theFaction(p.sideSeat)} in `:""}${this.conflictShortName(c,actor)} — ${this.sideStandingPhrase(c,c.multiSide?p.sideSeat:c.initiatorSeat)}`;return {id:String(i),conflictId:p.conflictId,label:`${side}: ${p.half?"half ":""}${p.source} as ${p.as}`};})],min:1,max:1,resume:{flow:"strength-participation",sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,plans,plansAvailable:choices,...(suppliedTarget?{suppliedTarget}:{})}}));return;
+      this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:oneConflict?`Choose the ability and side ${this.def(card).name} supplies. This does not make it a participant.`:`Choose another conflict role for ${this.def(card).name}, or finish and rotate once.`,publicPrompt:`${this.name(actor)} is choosing conflict roles for ${this.def(card).name}.`,options:[...(!oneConflict?[{id:"finish",label:`Finish: ${plans.length} conflicts`}]:[]),...choices.map((p,i)=>{const c=this.state.conflicts.find(entry=>entry.id===p.conflictId)!;const side=p.role==="oppose"?this.opposeSideLabel(c,actor):`Support ${c.multiSide?`${this.theFaction(p.sideSeat)} in `:""}${this.conflictTitle(c,actor)} — ${this.sideStandingPhrase(c,c.multiSide?p.sideSeat:c.initiatorSeat)}`;return {id:String(i),conflictId:p.conflictId,label:`${side}: ${p.half?"half ":""}${p.source} as ${p.as}`};})],min:1,max:1,resume:{flow:"strength-participation",sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,plans,plansAvailable:choices,...(suppliedTarget?{suppliedTarget}:{})}}));return;
     }
     if(oneConflict && plans.length!==1)throw new Error("Choose one conflict role.");
     if(spec.influenceCost || extra){const error=applyInfluence(faction(this.state,actor),(spec.influenceCost??0)+extra);if(error)throw new Error(error);}
@@ -21512,7 +21512,7 @@ export class Engine {
     } else if (activated.target === "conflict") {
       options = this.state.conflicts
         .filter((conflict) => conflict.status === "initiated" && (!activated.conflictType || conflict.type === activated.conflictType) && (!activated.validateTargets || this.activatedTargetLegal(actor,card,activated,undefined,conflict.id)))
-        .map((conflict) => ({ id: conflict.id, label: `${conflict.type} (${conflict.id})` }));
+        .map((conflict) => ({ id: conflict.id, conflictId: conflict.id, label: this.conflictTitle(conflict, actor) }));
     } else if (activated.target === "faction") {
       options = this.turnOrder()
         .filter((seatId) => {
@@ -23528,15 +23528,15 @@ export class Engine {
 
   private supportSideLabel(conflict: ConflictState, actor: string, sideSeat: string): string {
     const standing = this.sideStandingPhrase(conflict, conflict.multiSide ? sideSeat : conflict.initiatorSeat);
-    return `Support ${this.theFaction(sideSeat)} in ${this.conflictShortName(conflict, actor)} — ${standing}`;
+    return `Support ${this.theFaction(sideSeat)} in ${this.conflictTitle(conflict, actor)} — ${standing}`;
   }
 
   private opposeSideLabel(conflict: ConflictState, actor: string): string {
-    return `Oppose ${this.conflictShortName(conflict, actor)} — ${this.sideStandingPhrase(conflict, "oppose")}`;
+    return `Oppose ${this.conflictTitle(conflict, actor)} — ${this.sideStandingPhrase(conflict, "oppose")}`;
   }
 
   private participationLabel(card: CardInstance, conflict: ConflictState, role: "support" | "oppose"): string {
-    const short = this.conflictShortName(conflict, card.controllerSeat);
+    const short = this.conflictTitle(conflict, card.controllerSeat);
     const who = this.def(card).name;
     if (role === "oppose") return `Oppose ${short} with ${who} — ${this.sideStandingPhrase(conflict, "oppose")}.`;
     if (conflict.multiSide) return `Support a side of ${short} with ${who}.`;

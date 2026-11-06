@@ -1,6 +1,11 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
-import { CARD_THICKNESS, layoutPose, type CameraFrame, type CardPose } from "./poses";
+import { CARD_THICKNESS, layoutPose, tableDivider, type CameraFrame, type CardPose } from "./poses";
+
+/** Shared table space halfway between the two seats, independent of the camera. */
+export function conflictRowCenter() {
+  return tableDivider().position;
+}
 
 export function placementPose(state: DemoState, source: DemoCard, target: CardPlacementPreview["targets"][number], camera: CameraFrame): CardPose {
   return visualCardPose({ ...state, cards: state.cards.map(card => card.instanceId === source.instanceId ? {
@@ -29,7 +34,8 @@ export function visualCardPose(state: DemoState, id: string, camera: CameraFrame
     const index = Math.max(0, row.findIndex(entry => entry.instanceId === id));
     const span = 1.35;
     const origin = -((row.length - 1) * span) / 2;
-    return { position: { x: origin + index * span, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+    const center = conflictRowCenter();
+    return { position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } };
   }
   const seat = card.placementSeat ?? card.seat;
   const tableCards = state.cards.filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo);

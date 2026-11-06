@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { Container, EventBoundary, FederatedPointerEvent, Text } from "pixi.js";
+import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector } from "./card-inspector";
 
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
   const pixi = await original<typeof import("pixi.js")>();
-  return { ...pixi, Text: class extends pixi.Container {
+  return { ...pixi, CanvasTextMetrics: { measureText: vi.fn(() => ({ height: 32 })) }, Text: class extends pixi.Container {
     text: string;
     anchor = { set: vi.fn() };
     constructor(options: { text: string }) {
@@ -19,6 +19,28 @@ vi.mock("pixi.js", async (original) => {
 vi.mock("./card-view", () => ({ composeCard: async () => new Container() }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("keeps wrapped conflict actions inside their buttons without overlapping navigation", async () => {
+  vi.mocked(CanvasTextMetrics.measureText).mockReturnValueOnce({ height: 96 } as ReturnType<typeof CanvasTextMetrics.measureText>);
+  const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", boldText: "", rulesText: "", flavorText: "" } as OwnerCardFace,
+    390, 844, vi.fn(), undefined, vi.fn(), { actions: [
+      "Support Trade Pact (diplomacy), started by Narn against Human with Ambassador — support is 0.",
+      "Oppose Trade Pact (diplomacy), started by Human against Narn with Ambassador — opposition is 0.",
+      "Build influence",
+    ].map(label => ({ label, invoke: vi.fn() })) });
+  try {
+    const layer = handle.root.children.at(-1) as Container;
+    const [first, second, previous] = layer.children as Container[];
+    const firstHeight = first.children[0].getLocalBounds().height;
+    const secondHeight = second.children[0].getLocalBounds().height;
+    expect(firstHeight).toBeGreaterThanOrEqual(96 + 16);
+    expect(first.y + firstHeight).toBeLessThan(second.y);
+    expect(second.y + secondHeight).toBeLessThan(previous.y);
+    expect(previous.y + 32).toBeLessThanOrEqual(844);
+  } finally {
+    handle.dispose();
+  }
+});
 
 it("keeps the card visible and pages through its legal action controls", async () => {
   const invoke = vi.fn(), close = vi.fn();

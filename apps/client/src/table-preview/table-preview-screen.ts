@@ -1,6 +1,6 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
-import { placementPose, visualCardPose } from "./placement-geometry";
+import { conflictRowCenter, placementPose, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
 import { InfluenceCrystals } from "./influence-crystals";
@@ -290,6 +290,13 @@ export class TablePreviewScreen {
     }
     const tallest = plaques.reduce((height, plaque) => Math.max(height, 20 + plaque.text.split("\n").length * 22), 96);
     board.height = `${tallest}px`;
+    const width = this.canvas.clientWidth || 1280;
+    const height = this.canvas.clientHeight || 720;
+    const center = conflictRowCenter();
+    const anchor = projectNdc(center, this.cameraFrame);
+    const nearEdge = projectNdc({ ...center, z: center.z + CARD_HEIGHT / 2 }, this.cameraFrame);
+    board.left = `${anchor.x * width / 2}px`;
+    board.top = `${-nearEdge.y * height / 2 + 12 + tallest / 2}px`;
   }
 
   private placementContext = "";
