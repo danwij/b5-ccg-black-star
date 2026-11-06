@@ -20,6 +20,7 @@ import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics 
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
+import { TutorialPanel } from "./tutorial-panel";
 import { ReplayScreen } from "./replay-screen";
 import type { PracticeDeckSummary } from "@b5/protocol";
 
@@ -76,6 +77,7 @@ const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
+const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch });
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
   () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
 const resultOverlay = new MatchResultOverlay(() => {
@@ -189,6 +191,7 @@ function performLiveAction(id: string): void {
 
 function syncLiveA11y(): void {
   if (!liveTable || inspectFace || mode !== "table") return;
+  tutorialPanel.rememberFocus();
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.liveAction : undefined;
   a11y.replaceChildren();
   const status = document.createElement("div"); status.textContent = liveTable.getStatusText(); a11y.append(status);
@@ -206,6 +209,7 @@ function syncLiveA11y(): void {
     input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) performLiveAction("send"); });
     a11y.append(input);
   }
+  tutorialPanel.syncAccessibility(a11y);
 }
 let chatChannel: ChatChannelId = "all";
 let chatDraft = "";
@@ -223,6 +227,8 @@ const labScreen = new MechanicLabScreen(app, a11y, catalog, {
 });
 
 function paint(): void {
+  tutorialPanel.show(mode === "table" ? session?.tutorial : undefined, session?.tutorialBusy, !inspectFace);
+  tutorialPanel.syncAccessibility(a11y);
   app.render();
 }
 
@@ -490,6 +496,7 @@ async function openPreview(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
+  tutorialPanel.rememberFocus();
   if (mode === "preview" && preview) return;
   if (inspectFace) {
     paint();
@@ -533,7 +540,9 @@ async function refresh(): Promise<void> {
     const previewBtn = document.createElement("button");
     previewBtn.textContent = "3D Table Preview";
     previewBtn.addEventListener("click", () => void openPreview());
-    a11y.append(practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
+    const tutorialBtn = document.createElement("button"); tutorialBtn.textContent = "Learn to play · guided tutorial";
+    tutorialBtn.addEventListener("click", () => void startTutorial());
+    a11y.append(tutorialBtn, practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
     const replayButton = document.createElement("button"); replayButton.textContent = "Recorded games";
     replayButton.addEventListener("click", () => void openReplays()); a11y.append(replayButton);
     const graphicsButton = document.createElement("button");
@@ -638,7 +647,7 @@ async function refresh(): Promise<void> {
           if (update !== liveRefresh) { void refresh(); return; }
         } else await liveTable.updateLive(view);
         if (generation !== liveGeneration || update !== liveRefresh) return;
-        setPreviewVisible(!inspectFace); syncLiveA11y();
+        setPreviewVisible(!inspectFace); syncLiveA11y(); paint();
       } catch {
         if (generation !== liveGeneration) return;
         disposeLiveTable(); graphicsFallback = true;
@@ -835,6 +844,17 @@ async function startPractice(): Promise<void> {
   if (mode === "practice") await refresh();
 }
 
+async function startTutorial(): Promise<void> {
+  disposeSession();
+  statusMessage = "Opening guided tutorial…";
+  session = bindSessionListeners();
+  try { await session.startTutorial(); }
+  catch (error) {
+    statusMessage = error instanceof Error ? error.message : "Could not start tutorial.";
+    disposeSession(); await setMode("home");
+  }
+}
+
 async function startSelectedPractice(playerDeckId: string, computerDeckId: string): Promise<void> {
   if (practiceSetup.busy) return;
   disposeSession();
@@ -921,6 +941,7 @@ canvas.addEventListener("pointerdown", (event) => {
   if (mode === "home") {
     const action = home.hit(point.x, point.y);
     if (action === "practice") void startPractice();
+    if (action === "tutorial") void startTutorial();
     if (action === "host") void startHost();
     if (action === "join") void startJoin();
     if (action === "reconnect") void startReconnect();

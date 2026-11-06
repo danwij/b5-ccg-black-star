@@ -4,12 +4,43 @@ import { GameGateway } from "../../server/src/gateway";
 import { MemoryMatchStore } from "../../server/src/store";
 import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
+import { createTutorialEngine, advanceTutorial, tutorialObservation, tutorialView } from "../../server/src/tutorial";
+import { matchPresentation } from "./table-preview/match-presentation";
 
 /**
  * Exercise the same practice steps the browser MatchSession sends, then prove the
  * duel table layout can place own hand below own board with one facing opponent.
  */
 describe("practice table handoff", () => {
+  it("uses the normal renderers for a solo tutorial and updates lessons without a rules-version change", async () => {
+    vi.stubGlobal("sessionStorage", { setItem: vi.fn() });
+    try {
+      const onObservation = vi.fn(), send = vi.fn();
+      const session = new MatchSession({ onObservation });
+      Reflect.set(session, "beginSession", async () => {});
+      Reflect.set(session, "send", send);
+      await session.startTutorial();
+      expect(send).toHaveBeenCalledWith({ type: "createTutorial", displayName: "Player" });
+      const { engine } = createTutorialEngine();
+      Reflect.set(session, "lobby", { practice: true, matchId: engine.state.matchId, seats: [] });
+      const receive = () => Reflect.get(session, "onMessage").call(session, { type: "projection", matchId: engine.state.matchId,
+        sequence: engine.state.sequence, observation: tutorialObservation(engine, "seat-1"), tutorial: tutorialView(engine) });
+      receive();
+      expect(layoutMatchTable(1280, 800, session.observation!).opponents).toHaveLength(0);
+      expect(matchPresentation(session.observation!, []).state.cards.some(card => card.seat === "opponent")).toBe(false);
+      const version = session.observation!.version;
+      session.advanceTutorial(); session.advanceTutorial();
+      expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
+      expect(session.tutorialBusy).toBe(true);
+      advanceTutorial(engine, 0); receive();
+      expect(session.observation!.version).toBe(version);
+      expect(session.tutorial?.title).toBe("Your normal starting hand");
+      expect(session.tutorialBusy).toBe(false);
+      expect(session.playback.active).toBe(false);
+      expect(onObservation).toHaveBeenCalledTimes(3);
+      session.playback.reset();
+    } finally { vi.unstubAllGlobals(); }
+  });
   it("sends both chosen decks and does not auto-submit the old fixture deck", async () => {
     const session = new MatchSession();
     const send = vi.fn();

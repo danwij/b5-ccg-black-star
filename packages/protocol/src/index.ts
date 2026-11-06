@@ -33,6 +33,18 @@ export interface PracticeDeckSummary {
   unavailableReason: string | null;
 }
 
+export interface TutorialView {
+  revision: number;
+  title: string;
+  body: string;
+  action: string;
+  cardRef?: string;
+  drawnTypes: string[];
+  explainedTypes: string[];
+  hideOpponent: boolean;
+  complete: boolean;
+}
+
 /** All-table chat, or a whisper to one human seat. */
 export type ChatChannel = "all" | { dm: string };
 
@@ -42,6 +54,8 @@ export type VoiceSignalPayload =
   | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
 
 export type ClientMessage =
+  | { type: "createTutorial"; displayName: string }
+  | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string }
   | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string }
   | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
@@ -90,7 +104,7 @@ export type IceServerConfig = { urls: string | string[]; username?: string; cred
 export type ServerMessage =
   | { type: "session"; token: string; seatId: string }
   | { type: "lobby"; lobby: LobbyView }
-  | { type: "projection"; matchId: string; sequence: number; observation: SeatObservation }
+  | { type: "projection"; matchId: string; sequence: number; observation: SeatObservation; tutorial?: TutorialView }
   | { type: "commandResult"; commandId: string; ok: boolean; error?: string; version: number }
   | { type: "error"; code: string; message: string }
   | { type: "chatMessage"; message: ChatMessageView }

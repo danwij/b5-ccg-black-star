@@ -6,6 +6,7 @@ import type {
   LobbyView,
   ServerMessage,
   VoiceSignalPayload,
+  TutorialView,
 } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
@@ -50,6 +51,8 @@ export class MatchSession {
   token = "";
   lobby: LobbyView | null = null;
   observation: SeatObservation | null = null;
+  tutorial: TutorialView | undefined;
+  tutorialBusy = false;
   chatMessages: ChatMessageView[] = [];
   speakingSeats = new Set<string>();
   mutedSeats = new Map<string, boolean>();
@@ -70,6 +73,20 @@ export class MatchSession {
     this.deckSubmitted = true;
     this.openingSubmitted = true;
     this.send({ type: "createPractice", displayName, playerDeckId, computerDeckId });
+  }
+
+  async startTutorial(): Promise<void> {
+    await this.beginSession("Player");
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.send({ type: "createTutorial", displayName: "Player" });
+  }
+
+  advanceTutorial(): void {
+    if (!this.tutorial || this.tutorialBusy || !this.lobby?.matchId) return;
+    this.tutorialBusy = true;
+    this.send({ type: "advanceTutorial", matchId: this.lobby.matchId, revision: this.tutorial.revision });
+    this.listeners.onObservation?.(this.observation!);
   }
 
   async hostPrivate(displayName = "Player", race = "Human"): Promise<void> {
@@ -311,6 +328,7 @@ export class MatchSession {
 
   private onMessage(message: ServerMessage): void {
     if (message.type === "error") {
+      this.tutorialBusy = false;
       this.choiceSelection.retry();
       this.listeners.onError?.(message.message);
       return;
@@ -372,8 +390,12 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
+      this.tutorial = message.tutorial;
+      this.tutorialBusy = false;
       this.choiceSelection.retry();
       if (this.lobby?.matchId) sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
+      // Lessons have their own revision and may change without a rules command.
+      if (message.tutorial) this.playback.reset();
       this.playback.receive(message.observation);
       if (this.socialEnabled()) void this.ensureVoice();
     }

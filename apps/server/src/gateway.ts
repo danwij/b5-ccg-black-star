@@ -15,6 +15,7 @@ import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-o
 import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 import { createPracticeEngine } from "./practice-decks";
+import { advanceTutorial, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
 
 interface SeatRecord {
   token: string;
@@ -109,7 +110,33 @@ export class GameGateway {
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
     }
-    if (message.type === "createPractice") {
+    if (message.type === "createTutorial") {
+      try {
+        const prepared = createTutorialEngine(message.displayName || session.displayName);
+        const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
+          token: index === 0 ? session.token : `tutorial-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
+          acknowledged: true, deck: prepared.decks[index]!.deck }));
+        const lobby: LobbyRecord = { id: randomUUID(), seats, engine: prepared.engine, matchId: prepared.engine.state.matchId,
+          privateCode: null, practice: true, lab: false, chat: new ChatRoom(), voiceMuted: new Map() };
+        this.lobbies.set(lobby.id, lobby);
+        for (const seat of seats) this.tokenLobby.set(seat.token, lobby.id);
+        await this.persist(lobby);
+      } catch (error) {
+        return { direct: [{ type: "error", code: "tutorial", message: error instanceof Error ? error.message : "Could not start tutorial." }], projections: [] };
+      }
+    } else if (message.type === "advanceTutorial") {
+      const lobby = this.lobbyFor(session.token);
+      if (!lobby?.engine?.state.tutorial || lobby.matchId !== message.matchId || this.actingSeat(lobby, session.token)?.seatId !== "seat-1")
+        return { direct: [{ type: "error", code: "tutorial", message: "No tutorial at this seat." }], projections: [] };
+      const checkpoint = lobby.engine.snapshot();
+      try {
+        advanceTutorial(lobby.engine, message.revision);
+        await this.persist(lobby);
+      } catch (error) {
+        lobby.engine.restore(checkpoint);
+        direct.push({ type: "error", code: "tutorial", message: error instanceof Error ? error.message : "Could not advance tutorial." });
+      }
+    } else if (message.type === "createPractice") {
       try {
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
           (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
@@ -232,6 +259,8 @@ export class GameGateway {
       const seat = this.actingSeat(lobby, session.token);
       if (!seat) return { direct: [{ type: "error", code: "auth", message: "You are not seated." }], projections: [] };
       const command = { ...message.command, args: { ...message.command.args } };
+      if (lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete")
+        return { direct: [{ type: "error", code: "tutorial", message: "Follow the current tutorial step first." }], projections: [] };
       delete command.args.actorId;
       const result = lobby.engine.apply(seat.seatId, command);
       direct.push({
@@ -619,6 +648,7 @@ export class GameGateway {
   private async advanceComputers(lobby: LobbyRecord): Promise<void> {
     const engine = lobby.engine;
     if (!engine) return;
+    if (engine.state.tutorial && engine.state.tutorial.stage !== "complete") return;
     for (let guard = 0; guard < 1024; guard += 1) {
       const pending = engine.state.pending;
       if (!pending) return;
@@ -782,7 +812,8 @@ export class GameGateway {
           type: "projection",
           matchId: lobby.matchId!,
           sequence: lobby.engine!.state.sequence,
-          observation: lobby.engine!.project(seat.seatId),
+          observation: tutorialObservation(lobby.engine!, seat.seatId),
+          tutorial: tutorialView(lobby.engine!),
         },
       }));
   }
@@ -793,7 +824,7 @@ export class GameGateway {
       status: lobby.engine?.state.status === "finished" ? "finished" : lobby.engine?.state.status === "playing" ? "playing" : "open",
       matchId: lobby.matchId,
       manifestHash: lobby.engine?.state.manifest.manifestHash ?? null,
-      rulesTitle: lobby.seats.some(seat => seat.computerPolicy === "heuristic") ? "Published original · saved deck modules" : "Published original + Phase 3 politics modules",
+      rulesTitle: lobby.engine?.state.tutorial ? "Published original · guided tutorial" : lobby.seats.some(seat => seat.computerPolicy === "heuristic") ? "Published original · saved deck modules" : "Published original + Phase 3 politics modules",
       privateCode: lobby.privateCode,
       practice: lobby.practice,
       lab: lobby.lab,

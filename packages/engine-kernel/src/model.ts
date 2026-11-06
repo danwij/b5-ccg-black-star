@@ -826,6 +826,15 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  /** Scripted teaching session; rules still execute through ordinary legal choices. */
+  tutorial?: {
+    revision: number;
+    stage: "intro" | "develop" | "recruit" | "declare" | "support" | "resolve" | "victory" | "complete";
+    intro: number;
+    explainedDraws: number;
+    conflictId?: string;
+    influenceBeforeConflict?: number;
+  };
   airRestorationOffers?:Array<{sourceId:string;generation:number;recipient:string;turn:number}>;
   presidentialCoupPlayed?:boolean;
   nextActionEventProtections?:Array<{protectedSeat:string;actorSeat:string}>;

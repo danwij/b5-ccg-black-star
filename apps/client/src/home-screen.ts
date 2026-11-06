@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay";
+export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -36,6 +36,7 @@ export class HomeScreen {
     y += blurb.height + 20;
 
     const entries = [
+      { id: "menu:tutorial", label: "Learn to play · guided tutorial" },
       { id: "menu:practice", label: "Practice against computer" },
       { id: "menu:host", label: "Host private table" },
       { id: "menu:join", label: "Join with code" },
@@ -49,9 +50,9 @@ export class HomeScreen {
     this.hits = entries.map((entry, index) => ({
       id: entry.id,
       x,
-      y: y + index * 56,
+      y: y + index * Math.min(56, Math.max(34, (height - y - 30) / entries.length)),
       w: panelW,
-      h: 48,
+      h: Math.min(48, Math.max(30, (height - y - 30) / entries.length - 6)),
       label: entry.label,
       kind: "menu" as const,
     }));
@@ -82,6 +83,7 @@ export class HomeScreen {
 
   hit(x: number, y: number): HomeAction | null {
     const box = hitTest(this.hits, x, y);
+    if (box?.id === "menu:tutorial") return "tutorial";
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";
     if (box?.id === "menu:replay") return "replay";
