@@ -1,4 +1,4 @@
-import { Color3, DynamicTexture, Mesh, MeshBuilder, RawTexture, StandardMaterial, Texture, TransformNode, Vector3, type Scene } from "@babylonjs/core";
+import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, type Scene } from "@babylonjs/core";
 import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
@@ -46,7 +46,7 @@ export function crystalSlots(value: CrystalInfluence) {
 }
 
 export function crystalLabel(value: CrystalInfluence): string {
-  return `${value.name}\n${value.available}/${value.rating}${value.temporary ? `  +${value.temporary} temp` : ""}\nLit: Ready   Dim: Spent\nPower: ${value.power ?? value.rating}`;
+  return `${value.name}\n${value.available}/${value.rating}${value.temporary ? `  +${value.temporary} temp` : ""}\nPower: ${value.power ?? value.rating}`;
 }
 
 export function powerCalculationText(value: CrystalInfluence): string {
@@ -65,7 +65,6 @@ export class InfluenceCrystals {
   private readonly bright: StandardMaterial;
   private readonly dim: StandardMaterial;
   private readonly temporary: StandardMaterial;
-  private readonly shimmerTexture: RawTexture;
   private readonly shimmerEnabled: boolean;
   private shimmerTime = 0;
   private initialized = false;
@@ -78,19 +77,11 @@ export class InfluenceCrystals {
       mat.specularColor = new Color3(0.22, 0.28, 0.32); mat.specularPower = 48;
       return mat;
     };
-    this.bright = material("memory-crystal-lit", new Color3(0.24, 0.46, 0.62), 0.12);
-    this.dim = material("memory-crystal-spent", new Color3(0.12, 0.18, 0.23), 0);
-    this.temporary = material("memory-crystal-temporary", new Color3(0.55, 0.4, 0.19), 0.12);
-    // A narrow inner vein lights the face, without bloom washing out neighbouring crystals.
-    const pixels = new Uint8Array(32 * 64 * 4);
-    for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) {
-      const core = Math.exp(-Math.pow((x - 15.5) / 4, 2) - Math.pow((y - 31.5) / 23, 2));
-      const offset = (y * 32 + x) * 4;
-      pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = Math.round(core * 255);
-      pixels[offset + 3] = 255;
-    }
-    this.shimmerTexture = RawTexture.CreateRGBATexture(pixels, 32, 64, scene, false, false, Texture.BILINEAR_SAMPLINGMODE);
-    this.bright.emissiveTexture = this.temporary.emissiveTexture = this.shimmerTexture;
+    // Light the entire faceted crystal. A faint, UV-mapped vein was almost
+    // invisible on these small polyhedra, especially in reduced graphics mode.
+    this.bright = material("memory-crystal-lit", new Color3(0.22, 0.62, 0.85), 1.25);
+    this.dim = material("memory-crystal-spent", new Color3(0.07, 0.1, 0.14), 0);
+    this.temporary = material("memory-crystal-temporary", new Color3(0.95, 0.65, 0.22), 1.25);
     this.shimmerEnabled = quality === "full";
   }
 
@@ -138,7 +129,7 @@ export class InfluenceCrystals {
 
   update(dt: number, reducedMotion: boolean): void {
     if (!reducedMotion && this.shimmerEnabled) this.shimmerTime += Math.min(Math.max(dt, 0), 100);
-    const shimmer = reducedMotion || !this.shimmerEnabled ? 0.12 : 0.12 + Math.sin(this.shimmerTime / 1700) * 0.025;
+    const shimmer = reducedMotion || !this.shimmerEnabled ? 1.25 : 1.25 + Math.sin(this.shimmerTime / 1700) * 0.08;
     this.bright.diffuseColor.scaleToRef(shimmer, this.bright.emissiveColor);
     this.temporary.diffuseColor.scaleToRef(shimmer, this.temporary.emissiveColor);
     for (const token of this.tokens.values()) {
@@ -254,19 +245,16 @@ export class InfluenceCrystals {
       const compactLine = (text: string,y: number,size: number,bold=false,color="#c6e6f4") => line(text,y*fontScale,font(size,bold),color);
       compactLine(value.seat === "player" ? "You" : "Opponent",32,28);
       compactLine(`${value.available}/${value.rating}`,90,56,true,"#ffffff");
-      compactLine(`Ready ${value.available}`,128,28);
-      compactLine(`Spent ${value.applied}`,164,28);
-      if(value.temporary)compactLine(`+${value.temporary} temp`,198,28,false,"#f3ce83");
-      compactLine("Power",232,28);
-      compactLine(String(value.power??value.rating),280,44,true,"#ffffff");
+      if(value.temporary)compactLine(`+${value.temporary} temp`,150,28,false,"#f3ce83");
+      compactLine("Power",210,28);
+      compactLine(String(value.power??value.rating),270,44,true,"#ffffff");
       ctx.restore();
     } else {
       line(value.name, 40, "32px Arial", "#d7eaf6");
       line(`${value.available}/${value.rating}`, 108, "bold 64px Arial", "#ffffff");
-      line("Lit: Ready   Dim: Spent", 150, "28px Arial", "#c6e6f4");
-      if (value.temporary) line(`+${value.temporary} temporary`, 188, "28px Arial", "#f3ce83");
-      line(`Power: ${value.power ?? value.rating}`, 240, "bold 44px Arial", "#ffffff");
-      line("Hover / click for details", 282, "28px Arial", "#c6e6f4");
+      if (value.temporary) line(`+${value.temporary} temporary`, 158, "28px Arial", "#f3ce83");
+      line(`Power: ${value.power ?? value.rating}`, 216, "bold 44px Arial", "#ffffff");
+      line("Hover / click for details", 270, "28px Arial", "#c6e6f4");
     }
     // Canvas rows run downward; Babylon plane UVs require the normal Y-flipped upload.
     label.texture.update(true);
@@ -275,7 +263,7 @@ export class InfluenceCrystals {
   dispose(): void {
     for (const token of this.tokens.values()) token.mesh.dispose();
     for (const label of this.labels.values()) { label.texture.dispose(); label.mesh.dispose(false, true); }
-    this.tokens.clear(); this.labels.clear(); this.shimmerTexture.dispose();
+    this.tokens.clear(); this.labels.clear();
     for (const group of this.roots.values()) group.root.dispose();
     this.roots.clear();
     this.bright.dispose(); this.dim.dispose(); this.temporary.dispose();
