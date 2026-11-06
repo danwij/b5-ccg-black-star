@@ -534,6 +534,7 @@ export interface ConflictBriefing {
     requiredMargin?: number;
   };
   participants: ConflictBriefingParticipant[];
+}
 
 /**
  * How normal damage, severe damage and neutralization change the abilities a player can use.
