@@ -13,7 +13,7 @@ export function nextFuture(s:ReturnType<typeof futureSetup>){s.engine.state.pend
 export function probeFuture(id:string,peer?:CardDefinition){const s=futureSetup(id);
  let destiny=2,doom=3;
  if(id==="owner:1207"&&peer){const card=injectCard(s.engine,HUMAN,peer,"support");card.marks.destiny=1;card.marks.doom=1;destiny=s.engine["factionMarkTotal"](s.seat,"destiny");doom=s.engine["factionMarkTotal"](s.seat,"doom");}
- playFuture(s);expect(s.seat.appliedInfluence).toBe(s.definition.printedCost);nextFuture(s);
+ playFuture(s);expect(s.seat.appliedInfluence).toBe(s.definition.printedCost ?? 0);nextFuture(s);
  if(id==="owner:45"){const def=peer??s.catalog.get("fixture.human.location")??[...s.catalog.values()].find(c=>c.primaryType==="location"&&c.printedCost!==null)!;const actual=s.engine["sponsorCost"](s.seat,def);s.engine.state.turnRules=[];const base=s.engine["sponsorCost"](s.seat,def);if(typeof base==="number")expect(actual).toBe(Math.max(0,base-2));}
  if(id==="owner:259"){
    expect(s.engine["extraCardConflictAvailable"](HUMAN)).toBe(true);s.engine.state.phase="conflict";s.engine.state.cursor=0;s.seat.conflictDeclared=false;s.other.conflictDeclared=false;

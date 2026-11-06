@@ -18,7 +18,7 @@ export function ruleConflict(s: ReturnType<typeof turnRuleSetup>) {
   return { origin: "agenda" as const, initiatorSeat: HUMAN, type: "diplomacy", cardInstanceId: null, behaviorId: "agenda.generate", faceDown: false, resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, alternateParticipationAbilities: [], locationsCapturedIds: [], locationsNeutralizedIds: [], revealedCardId: null };
 }
 export function probeTurnRule(definition: CardDefinition, counterpart?: CardDefinition) {
-  const s = turnRuleSetup(definition.id); beginTurnRule(s); expect(s.subject.zone).toBe("discard"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(definition.printedCost!);
+  const s = turnRuleSetup(definition.id); beginTurnRule(s); expect(s.subject.zone).toBe("discard"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(definition.printedCost ?? 0);
   const source = counterpart ? injectCard(s.engine, HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support") : s.ambassador;
   if (definition.id === "owner:112") {
     s.engine["applyOps"](NARN, source, [{ op: "adjustTension", amount: 1 }], [s.ambassador.id]); expect(s.engine.state.tensions["Narn->Human"]).toBe(2);

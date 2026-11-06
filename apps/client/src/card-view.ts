@@ -80,8 +80,7 @@ export async function composeCard(
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
-  const showCost = card.printedCost !== null
-    && !(card.printedCost === 0 && (card.primaryType === "Character" || card.primaryType === "Fleet"));
+  const showCost = card.printedCost !== null && card.printedCost !== 0;
 
   const abilities = displayedAbilities(card.primaryType, card.abilities, card.damageReadout);
   const abilityJobs = ABILITY_ICONS.filter(([ability]) => {

@@ -2646,7 +2646,7 @@
           "name": "Ties to the Mighty",
           "type": "enhancement",
           "coverage": "enabled",
-          "effectiveText": "Target a character who cannot become an Inner Circle character.  This enhancement's coat is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character."
+          "effectiveText": "Target a character who cannot become an Inner Circle character.  This enhancement's cost is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character."
         },
         {
           "id": "owner:1603",

@@ -18010,9 +18010,10 @@ export class Engine {
     const cardBehavior = getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId]);
     if(definition.printedRace==="Drakh" && !seat.drakh)return "illegal";
     if(cardBehavior?.enhancement?.drakhSponsorshipOnly && !seat.drakh)return "illegal";
-    if ((definition.printedCost === null || definition.undefinedInfluenceCost) && !cardBehavior?.enhancement?.sponsorCostPerPlayer) return "illegal";
+    // Agendas have no printed cost bubble but retain their ordinary sponsorship method.
+    if ((definition.printedCost === null || definition.undefinedInfluenceCost) && definition.primaryType !== "agenda" && !cardBehavior?.enhancement?.sponsorCostPerPlayer) return "illegal";
     const override=cardBehavior?.character?.sponsorBaseCostForRaces;
-    const printedBase = override?.races.includes(seat.race) ? override.cost : cardBehavior?.enhancement?.sponsorCostPerPlayer ? activeFactions(this.state).length : definition.printedCost!;
+    const printedBase = override?.races.includes(seat.race) ? override.cost : cardBehavior?.enhancement?.sponsorCostPerPlayer ? activeFactions(this.state).length : definition.printedCost ?? 0;
     const ambassador=this.ambassadorCard(seat),half=cardBehavior?.group?.halfCostWithPsiCopAmbassador && ambassador && hasCharacterTrait(ambassador,this.def(ambassador),"Psi Cop",this.state,this.deps.catalog);
     const baseCost=half?Math.ceil(printedBase/2):printedBase;
     if(this.rangersFleetPermission(seat,definition))return Math.max(0,baseCost+this.factionCostDelta(seat,definition)+this.shadowCardSurcharge(seat,definition));

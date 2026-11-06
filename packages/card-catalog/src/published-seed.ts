@@ -202,7 +202,7 @@ export const PUBLISHED_ENABLED: readonly CardDefinition[] = [
     overlayId: "published.not-meant-to-be",
     primaryType: "event",
     race: null,
-    printedCost: 0,
+    printedCost: null,
     identityClass: "multiple",
     behaviorId: "event.not-meant-to-be",
     coverage: "enabled",

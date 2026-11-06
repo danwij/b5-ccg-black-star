@@ -15,7 +15,7 @@ export function declareFirstOne(s:ReturnType<typeof outcomeSetup>,target="shadow
 export function probeOutcomeCard(id:string,peer?:CardDefinition){
  if(peer)probeOutcomePeer(id,peer);
  const s=outcomeSetup(id,true);if(id==="owner:62")otherBabylonFleets(s);
- must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.host.id));expect(s.subject.zone).toBe(s.definition.primaryType==="agenda"?"agenda":"support");expect(s.seat.appliedInfluence).toBe(s.definition.printedCost);
+ must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.host.id));expect(s.subject.zone).toBe(s.definition.primaryType==="agenda"?"agenda":"support");expect(s.seat.appliedInfluence).toBe(s.definition.printedCost ?? 0);
  if(id==="owner:16"){
   const c=conflictFor(s.engine,s.host.id,"diplomacy");c.commitments=[];c.behaviorId="conflict.affirmation-of-power";must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,c.id));s.engine["scoreConflict"](c);expect(c.support).toBe(5);expect(c.commitments).toHaveLength(0);
  }else if(id==="owner:42"){

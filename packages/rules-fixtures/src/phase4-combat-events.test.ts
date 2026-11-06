@@ -8,11 +8,18 @@ import { attackCombatVictim, combatCard, combatEventIds, combatEventSetup, expir
 describe("temporary combat restrictions / R1 Events, R2 Inconclusive Strike", () => {
   for (const id of combatEventIds) {
     it(`${id}: complete event command and effect ledger`, () => { probeCombatEvent(combatCard(id)); });
-    it(`${id}: insufficient influence rejects without effects or rotation`, () => {
+    it(`${id}: enforces influence payment while allowing an event with no influence payment`, () => {
       const s = combatEventSetup(id); factionOf(s.engine, HUMAN).influenceRating = 0;
-      if (s.definition.printedCost === 0) { s.source.zone = "discard"; }
       let result = chooseAction(s.engine, HUMAN, `play:${s.source.id}`);
       if (result.ok && s.engine.state.pending?.resume.flow === "target") result = play(s.engine, HUMAN, s.victim.id);
+      if (id === "owner:1365") {
+        expect(s.definition.printedCost).toBeNull();
+        expect(result.ok).toBe(true);
+        expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+        expect(s.engine.state.instances[s.source.id].zone).toBe("discard");
+        expect(s.engine.state.instances[s.victim.id].combatRestrictions?.length).toBeGreaterThan(0);
+        return;
+      }
       expect(result.ok).toBe(false);
       expect(s.engine.state.instances[s.victim.id].combatRestrictions ?? []).toHaveLength(0);
       if (s.mage) expect(s.engine.state.instances[s.mage.id].rotated).toBe(false);

@@ -47,7 +47,7 @@ export function probeMarkEvent(definition: CardDefinition, counterpart?: CardDef
   if (leader) must(chooseAction(s.engine, HUMAN, `lead:${leader.id}:${s.target.id}`));
   const shadow = s.engine.state.shadowInfluence; const vorlon = s.engine.state.vorlonInfluence;
   useMarkEvent(s);
-  expect(s.subject.zone).toBe("discard"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(definition.printedCost);
+  expect(s.subject.zone).toBe("discard"); expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(definition.printedCost ?? 0);
   if (definition.id === "owner:133") expect(totalMarks(s)).toBe(before + 1);
   if (definition.id === "owner:465") { expect(s.human.marks.vorlon).toBe(4); expect(s.narn.marks.shadow).toBe(2); expect(s.engine.state.shadowInfluence).toBe(shadow + 1); }
   if (definition.id === "owner:577") { expect(s.target.neutralized).toBe(true); expect(factionOf(s.engine, HUMAN).unrest).toBe(3); if (leader) expect(leader.neutralized).toBe(true); }

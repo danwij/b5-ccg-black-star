@@ -2,6 +2,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadOwnerCards } from "./owner-collection";
+import printedCostReview from "../data/printed-cost-corrections.json";
+import { OWNER_POOL } from "./owner-pool-catalog";
+import { PUBLISHED_SEED } from "./published-seed";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -13,6 +16,19 @@ describe("owner card collection", () => {
     const missing = cards.filter((card) => card.imageFile === null);
     expect(missing.map((card) => card.name)).toEqual([]);
     expect(cards.every((card) => card.enabled === false && card.coverage === "normalized")).toBe(true);
+  });
+
+  it("keeps every approved scan cost in both imported faces and generated definitions", () => {
+    expect(printedCostReview.corrections).toHaveLength(456);
+    expect(printedCostReview.corrections.filter(entry => entry.printedCost === null)).toHaveLength(454);
+    for (const entry of printedCostReview.corrections) {
+      const id = `owner:${entry.printingId}`;
+      expect(cards.find(card => card.id === id), id).toMatchObject({
+        name: entry.expectedName, primaryType: entry.expectedType, printedCost: entry.printedCost,
+      });
+      expect(OWNER_POOL.find(card => card.id === id)?.printedCost, id).toBe(entry.printedCost);
+    }
+    expect(PUBLISHED_SEED.find(card => card.id === "published.not-meant-to-be")?.printedCost).toBeNull();
   });
 
   it("keeps Delenn's printed race frame, art, ability and pictured mark", () => {

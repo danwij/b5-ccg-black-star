@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameFile, imageSlugVariants, type OwnerCardFace, type CardRuling } from "./card-face";
+import printedCostReview from "../data/printed-cost-corrections.json";
 
 const ABILITY_COLUMNS = [
   ["Diplomacy", "diplomacy"],
@@ -26,6 +27,8 @@ const PRINTED_COST_CORRECTIONS: Readonly<Record<number, { name: string; cost: nu
   1631: { name: "Vorlon Allies", cost: 5 },
   1730: { name: "Zero Sum Game", cost: 6 },
 };
+
+const REVIEWED_PRINTED_COSTS = new Map(printedCostReview.corrections.map(entry => [entry.printingId, entry]));
 
 const MARK_COLUMNS = [
   ["ConspiracyMarks", "conspiracy"],
@@ -145,6 +148,14 @@ function toFace(
       throw new Error(`${costCorrection.name} cost correction no longer matches its source printing.`);
     }
     printedCost = costCorrection.cost;
+  }
+  const reviewedCost = REVIEWED_PRINTED_COSTS.get(Number(row.KeyID));
+  if (reviewedCost) {
+    if (name !== reviewedCost.expectedName || primaryType !== reviewedCost.expectedType
+      || (printedCost !== 0 && printedCost !== reviewedCost.printedCost)) {
+      throw new Error(`${reviewedCost.expectedName} reviewed cost no longer matches its source printing.`);
+    }
+    printedCost = reviewedCost.printedCost;
   }
   return {
     id: `owner:${Number(row.KeyID)}`,
