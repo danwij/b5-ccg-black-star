@@ -2,6 +2,8 @@ import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
 import { composeCard } from "./card-view";
+import { damageLesson, damageLessonText } from "./damage-lesson";
+import type { MatchCardFace } from "./public-card-face";
 
 export interface CardInspectorHandle {
   root: Container;
@@ -26,11 +28,11 @@ function typeLine(card: OwnerCardFace): string {
 export function enlargedCardSize(
   width: number,
   height: number,
-  options: { showUtilityRow?: boolean } = {},
+  options: { showUtilityRow?: boolean; extraTop?: number } = {},
 ): { cardW: number; cardH: number } {
   const showUtilityRow = options.showUtilityRow ?? false;
   const phone = width < 800;
-  const topChrome = 96;
+  const topChrome = 96 + (options.extraTop ?? 0);
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
@@ -43,7 +45,7 @@ export function enlargedCardSize(
 
 /** Canvas inspector: large composed card face with compact chrome (not a full-height empty panel). */
 export async function buildCardInspector(
-  card: OwnerCardFace,
+  card: MatchCardFace,
   width: number,
   height: number,
   onClose: () => void,
@@ -53,7 +55,20 @@ export async function buildCardInspector(
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
   const phone = width < 800;
-  const topChrome = 96;
+  const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
+  const lessonBody = lesson ? damageLessonText(lesson) : "";
+  const lessonWrap = Math.max(160, Math.min(width - (phone ? 24 : 48) * 2, phone ? width - 48 : 488) - 32);
+  const lessonStyle = new TextStyle({
+    fill: card.damageReadout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a",
+    fontFamily: "Arial, Helvetica, sans-serif",
+    fontSize: 14,
+    fontWeight: "700",
+    wordWrap: true,
+    wordWrapWidth: lessonWrap,
+  });
+  const lessonHeight = lessonBody ? Math.ceil(CanvasTextMetrics.measureText(lessonBody, lessonStyle).height) + 12 : 0;
+  const extraTop = lessonHeight + (lessonHeight && card.rulings?.length ? 44 : 0);
+  const topChrome = 96 + extraTop;
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const actions = options.actions ?? [];
@@ -63,20 +78,20 @@ export async function buildCardInspector(
     wordWrap: true, wordWrapWidth: actionPanelW - 52 });
   const actionRowH = Math.max(64, ...actions.map(action => Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
   const actionHeight = actions.length ? actionRowH * 2 + 58 : 0;
-  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow });
+  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow, extraTop });
 
   const panelW = actions.length ? actionPanelW : Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
   const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
   const panelX = (width - panelW) / 2;
   const panelY = Math.max(margin, (height - panelH) / 2);
 
-  const plainText = formatCardPlainText({
+  const plainText = [formatCardPlainText({
     name: card.name,
     typeLine: typeLine(card),
     boldText: card.boldText,
     rulesText: card.rulesText,
     flavorText: card.flavorText,
-  });
+  }), lessonBody].filter(Boolean).join("\n\n");
 
   const root = new Container();
   root.eventMode = "static";
@@ -127,6 +142,16 @@ export async function buildCardInspector(
   title.x = panelX + 16;
   title.y = panelY + 14;
   root.addChild(title);
+
+  if (lessonBody) {
+    const lessonLabel = new Text({
+      text: lessonBody,
+      style: lessonStyle,
+    });
+    lessonLabel.x = panelX + 16;
+    lessonLabel.y = panelY + 48;
+    root.addChild(lessonLabel);
+  }
 
   const face = await composeCard(card, cardW, onRender);
   face.x = panelX + (panelW - cardW) / 2;
@@ -196,7 +221,7 @@ export async function buildCardInspector(
       button(overlay, "Previous", panelX + 16, panelY + panelH - 52, 100, () => { page = (page + rulings.length - 1) % rulings.length; showRuling(); });
       button(overlay, "Next", panelX + panelW - 116, panelY + panelH - 52, 100, () => { page = (page + 1) % rulings.length; showRuling(); });
     };
-    button(root, `Rulings (${rulings.length}) · open`, panelX + 16, panelY + 54, 210, showRuling);
+    button(root, `Rulings (${rulings.length}) · open`, panelX + 16, lessonHeight ? panelY + 44 + lessonHeight : panelY + 54, 210, showRuling);
     // Keep the ruling panel above the card and its trigger.
     root.setChildIndex(overlay, root.children.length - 1);
     const keyboard = (event: KeyboardEvent) => {

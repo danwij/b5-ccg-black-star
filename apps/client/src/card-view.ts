@@ -16,7 +16,8 @@ import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
 import { fitCardTextSizes } from "./card-text-fit";
 import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
 import { readableFrameTexture, type CardTextTexture } from "./card-text-texture";
-import { visibleCardAbilities } from "./card-abilities";
+import { displayedAbilities } from "./card-abilities";
+import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
 
@@ -65,7 +66,7 @@ export type ComposeCardOptions = {
  * Pass `options.awaitArtwork` when the caller needs the portrait in the returned tree.
  */
 export async function composeCard(
-  card: OwnerCardFace,
+  card: MatchCardFace,
   width: number,
   onArtLoaded?: () => void,
   options?: ComposeCardOptions,
@@ -80,7 +81,7 @@ export async function composeCard(
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
 
-  const abilities = visibleCardAbilities(card.primaryType, card.abilities);
+  const abilities = displayedAbilities(card.primaryType, card.abilities, card.damageReadout);
   const abilityJobs = ABILITY_ICONS.filter(([ability]) => {
     const value = abilities[ability as AbilityKind];
     return value !== undefined && value !== null;
@@ -148,9 +149,11 @@ export async function composeCard(
   root.addChild(name);
 
   abilityJobs.forEach(([ability], index) => {
-    const value = card.abilities[ability as AbilityKind];
+    const value = abilities[ability as AbilityKind];
     const icon = abilityIcons[index];
     if (value === undefined || value === null || !icon) return;
+    const impaired = card.damageReadout?.abilities.find((entry) => entry.ability === ability);
+    const reduced = impaired !== undefined && impaired.current < impaired.beforeDamage;
     const y = abilitySlotY(ability as AbilityKind, card.primaryType) * scale;
     const iconW = ABILITY_STACK.width * scale;
     const iconH = ABILITY_STACK.height * scale;
@@ -163,7 +166,7 @@ export async function composeCard(
     const label = new Text({
       text: String(value),
       style: {
-        fill: "#ffffff",
+        fill: !reduced ? "#ffffff" : value === 0 ? "#ffb4a2" : "#ffe08a",
         fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
         fontSize,
         fontWeight: "700",

@@ -534,6 +534,26 @@ export interface ConflictBriefing {
     requiredMargin?: number;
   };
   participants: ConflictBriefingParticipant[];
+
+/**
+ * How normal damage, severe damage and neutralization change the abilities a player can use.
+ * `current` is authoritative. `beforeDamage` is the value before normal-damage subtraction.
+ * Severe damage is reported separately: it does not lower abilities.
+ */
+export interface AbilityDamageLine {
+  ability: AbilityName;
+  beforeDamage: number;
+  current: number;
+}
+
+export type DamageReadoutKind = "ordinary" | "ignored" | "neutralized" | "severe" | "altered";
+
+export interface DamageReadout {
+  kind: DamageReadoutKind;
+  normalDamage: number;
+  severeDamage: number;
+  neutralized: boolean;
+  abilities: AbilityDamageLine[];
 }
 
 export interface PublicCard {
@@ -569,6 +589,8 @@ export interface PublicCard {
   leaderOf?: string;
   leadingFleetIds?: string[];
   abilities?: Partial<Record<AbilityName, number>>;
+  /** Present when this revealed card is damaged or neutralized. Hidden cards omit it. */
+  damageReadout?: DamageReadout;
   printedCost?: number | null;
   text?: string;
   errata?: boolean;
@@ -598,6 +620,8 @@ export interface SeatObservation {
     scheduledInfluence?: Array<{turn: number; amount: number;purpose?:"character-sponsor";remaining?:number;markAtActivation?:MarkName}>;
     readyPayments?: Array<{turn:number;timing:"ready"|"endReady";amount:number;perFreeTrade?:boolean;perMark?:MarkName}>;
     availableInfluence: number;
+    /** Restored influence usable only for character promotion and fleet repair. */
+    developmentInfluence?:number;
     power: number;
     unrest: number;
     /** Face-down Crusade pile size. Identities and order stay hidden. */

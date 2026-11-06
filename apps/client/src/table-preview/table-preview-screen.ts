@@ -46,6 +46,7 @@ import { InfluencePlaque } from "./influence-plaque";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
+import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
 import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
 import { randomPreviewDecks } from "./demo-deck";
@@ -509,6 +510,8 @@ export class TablePreviewScreen {
   private starAmbienceEnabled = true;
   private sidePreview: Rectangle | null = null;
   private sideImage: GuiImage | null = null;
+  private sideLesson: TextBlock | null = null;
+  private readonly damagePlates = new Map<string, { plate: Rectangle; text: TextBlock }>();
   private borderPulse = 0;
   private motionFrom: CardPose | null = null;
   private elapsed = 0;
@@ -688,6 +691,7 @@ export class TablePreviewScreen {
     this.placementToken++;
     this.placementRequest?.abort();
     this.clearDestinations();
+    this.clearDamagePlates();
     this.stats.running = false;
     if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
     this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
@@ -1241,6 +1245,7 @@ export class TablePreviewScreen {
     panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
     panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.isPointerBlocker = true;
+    panel.zIndex = 30;
     panel.clipChildren = true;
     panel.clipContent = true;
     ui.addControl(panel);
@@ -1345,6 +1350,7 @@ export class TablePreviewScreen {
     inspect.paddingRight = "12px";
     inspect.isVisible = false;
     inspect.isPointerBlocker = true;
+    inspect.zIndex = 40;
     ui.addControl(inspect);
     this.inspectPanel = inspect;
 
@@ -1394,14 +1400,31 @@ export class TablePreviewScreen {
     panel.left = "-18px";
     panel.isVisible = false;
     panel.isPointerBlocker = true;
+    panel.zIndex = 40;
     ui.addControl(panel);
     const image = new GuiImage("side-preview-face", "");
     image.width = "317px";
     image.height = "455px";
     image.stretch = GuiImage.STRETCH_UNIFORM;
     panel.addControl(image);
+    const lesson = new TextBlock("side-damage-lesson", "");
+    lesson.width = "330px";
+    lesson.height = "150px";
+    lesson.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    lesson.top = "-8px";
+    lesson.color = "#ffe08a";
+    lesson.fontFamily = "Arial, Helvetica, sans-serif";
+    lesson.fontSize = 15;
+    lesson.textWrapping = true;
+    lesson.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    lesson.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    lesson.paddingLeft = "12px";
+    lesson.paddingRight = "12px";
+    lesson.isVisible = false;
+    panel.addControl(lesson);
     this.sidePreview = panel;
     this.sideImage = image;
+    this.sideLesson = lesson;
   }
 
   private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
@@ -1409,9 +1432,18 @@ export class TablePreviewScreen {
       && x >= width - 376 && x <= width - 18 && Math.abs(y - height / 2) <= 267.5;
   }
 
-  private showSidePreview(card: { definitionId: string }): void {
+  private showSidePreview(card: { definitionId: string; instanceId: string }): void {
     const canvas = this.faceCanvases.get(card.definitionId);
     if (!canvas || !this.sideImage || !this.sidePreview) return;
+    const readout = this.live?.presentation.publicCards.get(card.instanceId)?.damageReadout;
+    if (this.sideLesson) {
+      this.sideLesson.text = readout ? damageLessonText(damageLesson(readout)) : "";
+      this.sideLesson.isVisible = Boolean(readout);
+      this.sideLesson.color = readout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a";
+    }
+    this.sideImage.height = readout ? "340px" : "455px";
+    this.sideImage.verticalAlignment = readout ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
+    this.sideImage.top = readout ? "8px" : "0px";
     let url = this.faceUrls.get(card.definitionId);
     if (!url) {
       // Lossless pixels keep small glyphs and pale edges free of compression artifacts.
@@ -1495,6 +1527,7 @@ export class TablePreviewScreen {
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
+    this.layoutDamageBadges();
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
@@ -1874,6 +1907,100 @@ export class TablePreviewScreen {
   private requireState(): DemoState {
     if (!this.state) throw new Error("Preview state is not ready.");
     return this.state;
+  }
+
+  /** Readable impairment on each damaged card. The badge follows hover enlargement. */
+  private layoutDamageBadges(): void {
+    if (!this.ui || !this.state || !this.live) return;
+    const wanted = new Set<string>();
+    for (const card of this.state.cards) {
+      if (card.zone !== "table") continue;
+      const readout = this.live.presentation.publicCards.get(card.instanceId)?.damageReadout;
+      const host = this.hoverId === card.instanceId && this.hoverCopy ? this.hoverCopy : this.nodes.get(card.instanceId)?.root;
+      if (!readout || !host) continue;
+      const rect = this.screenRectOf(host);
+      if (!rect) continue;
+      wanted.add(card.instanceId);
+      let entry = this.damagePlates.get(card.instanceId);
+      if (!entry) {
+        const plate = new Rectangle(`damage-${card.instanceId}`);
+        plate.thickness = 2;
+        plate.cornerRadius = 6;
+        plate.background = "#140e08";
+        plate.alpha = 0.94;
+        plate.isPointerBlocker = false;
+        plate.clipChildren = true;
+        plate.zIndex = 4;
+        plate.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        plate.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        const text = new TextBlock(`damage-text-${card.instanceId}`, "");
+        text.color = "#f7f3ea";
+        text.fontFamily = "Arial, Helvetica, sans-serif";
+        text.textWrapping = true;
+        text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        text.paddingLeft = "8px";
+        text.paddingRight = "8px";
+        text.paddingTop = "6px";
+        text.paddingBottom = "6px";
+        text.isPointerBlocker = false;
+        plate.addControl(text);
+        this.ui.addControl(plate);
+        entry = { plate, text };
+        this.damagePlates.set(card.instanceId, entry);
+      }
+      const bandHeight = Math.max(52, Math.min(rect.h * 0.46, rect.h >= 280 ? 320 : 150));
+      const bandWidth = Math.max(96, rect.w - 8);
+      const layout = layoutDamageBadge(readout, bandWidth, bandHeight);
+      entry.text.text = layout.text;
+      entry.text.fontSize = layout.fontSize;
+      entry.text.color = readout.kind === "neutralized" ? "#ffd0c4" : "#f7f3ea";
+      entry.plate.color = readout.kind === "neutralized" ? "#e07a6a" : "#e7c27a";
+      entry.plate.width = `${Math.round(bandWidth)}px`;
+      entry.plate.height = `${Math.round(bandHeight)}px`;
+      entry.plate.left = `${Math.round(rect.x + (rect.w - bandWidth) / 2)}px`;
+      entry.plate.top = `${Math.round(rect.y + rect.h - bandHeight - 4)}px`;
+      entry.plate.isVisible = true;
+    }
+    for (const [id, entry] of this.damagePlates) {
+      if (wanted.has(id)) continue;
+      entry.plate.dispose();
+      this.damagePlates.delete(id);
+    }
+  }
+
+  private clearDamagePlates(): void {
+    for (const entry of this.damagePlates.values()) entry.plate.dispose();
+    this.damagePlates.clear();
+  }
+
+  private screenRectOf(node: TransformNode): { x: number; y: number; w: number; h: number } | null {
+    if (!this.engine) return null;
+    node.computeWorldMatrix(true);
+    const { min, max } = node.getHierarchyBoundingVectors(true);
+    if (max.x - min.x < 0.01 && max.z - min.z < 0.01) return null;
+    const width = this.canvas.clientWidth || this.engine.getRenderWidth();
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const x of [min.x, max.x]) {
+      for (const y of [min.y, max.y]) {
+        for (const z of [min.z, max.z]) {
+          const ndc = projectNdc({ x, y, z }, this.cameraFrame);
+          if (ndc.depth <= 0) continue;
+          const px = (ndc.x * 0.5 + 0.5) * width;
+          const py = (0.5 - ndc.y * 0.5) * height;
+          left = Math.min(left, px);
+          right = Math.max(right, px);
+          top = Math.min(top, py);
+          bottom = Math.max(bottom, py);
+        }
+      }
+    }
+    if (!Number.isFinite(left) || right - left < 24 || bottom - top < 24) return null;
+    return { x: left, y: top, w: right - left, h: bottom - top };
   }
 
   private readonly handleLost = (): void => {

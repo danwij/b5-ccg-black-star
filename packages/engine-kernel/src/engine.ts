@@ -2,6 +2,7 @@ import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledg
 import { cloneMatchData } from "./clone-match-data";
 import { capturePublicState, replacementPlanningState } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
+import { damageReadout } from "./damage-readout";
 import { participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
@@ -9582,7 +9583,7 @@ export class Engine {
     return out;
   }
   private planningCardView(card:CardInstance):import("@b5/rules-api").PublicCard{
-    return withProjectionStatCache(this.state,this.deps.catalog,()=>({viewRef:card.id,definitionId:card.definitionId,name:this.def(card).name,primaryType:this.def(card).primaryType,ownerSeat:card.ownerSeat,controllerSeat:card.controllerSeat,zone:card.zone,rotated:card.rotated,neutralized:card.neutralized,normalDamage:card.normalDamage,severeDamage:card.severeDamage,marks:this.visibleAppliedMarks(card),hidden:false,race:this.race(card),printedCost:this.def(card).printedCost,effectiveTraits:this.effectiveBoldTraits(card),abilities:Object.fromEntries(ABILITIES.map(ability=>[ability,currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)]))}));
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>{const readout=damageReadout(this.state,card,this.def(card),this.deps.catalog);return {viewRef:card.id,definitionId:card.definitionId,name:this.def(card).name,primaryType:this.def(card).primaryType,ownerSeat:card.ownerSeat,controllerSeat:card.controllerSeat,zone:card.zone,rotated:card.rotated,neutralized:card.neutralized,normalDamage:card.normalDamage,severeDamage:card.severeDamage,marks:this.visibleAppliedMarks(card),hidden:false,race:this.race(card),printedCost:this.def(card).printedCost,effectiveTraits:this.effectiveBoldTraits(card),abilities:Object.fromEntries(ABILITIES.map(ability=>[ability,currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)])),...(readout?{damageReadout:readout}:{})};});
   }
   /** Native legality and projected hand identities in an already-redacted world. */
   private filteringCards(actor:string,extraDefinitions:readonly string[]=[]):import("@b5/rules-api").FilteringCard[]{
@@ -23663,6 +23664,7 @@ export class Engine {
       leaderOf: ledFleetIds(this.state,card)[0],
       leadingFleetIds: ledFleetIds(this.state,card).length ? ledFleetIds(this.state,card) : undefined,
       abilities: reveal ? Object.fromEntries((["diplomacy", "intrigue", "psi", "military", "leadership"] as const).map((ability) => [ability, currentAbility(this.state, card, this.def(card), ability, this.deps.catalog)])) : undefined,
+      ...((readout => readout ? { damageReadout: readout } : {})(reveal ? damageReadout(this.state, card, this.def(card), this.deps.catalog) : undefined)),
       printedCost: reveal ? this.def(card).printedCost : undefined,
       text: reveal ? this.def(card).effectiveTextByRuleset[this.state.manifest.rulesetId] : undefined,
       errata: reveal ? this.def(card).id.startsWith("published.") : undefined,
@@ -23729,6 +23731,7 @@ export class Engine {
         influenceRating: seat.influenceRating,
         appliedInfluence: seat.appliedInfluence,
         temporaryInfluence: seat.temporaryInfluence,
+        ...(restrictedRestored(seat)?{developmentInfluence:restrictedRestored(seat)}:{}),
         ...(seat.bankedSponsorshipDiscount ? {bankedSponsorshipDiscount:seat.bankedSponsorshipDiscount} : {}),
         scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount, ...(grant.purpose?{purpose:grant.purpose,remaining:grant.remaining??grant.amount}:{}), ...(grant.markAtActivation?{markAtActivation:grant.markAtActivation}:{})})),
         ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade,perMark})=>({turn,timing,amount,perFreeTrade,perMark}))} : {}),
