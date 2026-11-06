@@ -9652,6 +9652,17 @@ export class Engine {
   private planningCardView(card:CardInstance):import("@b5/rules-api").PublicCard{
     return withProjectionStatCache(this.state,this.deps.catalog,()=>{const readout=damageReadout(this.state,card,this.def(card),this.deps.catalog);return {viewRef:card.id,definitionId:card.definitionId,name:this.def(card).name,primaryType:this.def(card).primaryType,ownerSeat:card.ownerSeat,controllerSeat:card.controllerSeat,zone:card.zone,rotated:card.rotated,neutralized:card.neutralized,normalDamage:card.normalDamage,severeDamage:card.severeDamage,marks:this.visibleAppliedMarks(card),hidden:false,race:this.race(card),printedCost:this.def(card).printedCost,effectiveTraits:this.effectiveBoldTraits(card),abilities:Object.fromEntries(ABILITIES.map(ability=>[ability,currentAbility(this.state,card,this.def(card),ability,this.deps.catalog)])),...(readout?{damageReadout:readout}:{})};});
   }
+  /** Share lookup indexes only across one immutable batch, never a continuation. */
+  private planningCardViews(cards: readonly CardInstance[]) {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => cards.map(card => this.planningCardView(card)));
+  }
+  private planningAssetChanges(before: readonly import("@b5/rules-api").PublicCard[]) {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => before.map(card => ({
+      before: card,
+      after: this.state.instances[card.viewRef] && this.inPlay(this.state.instances[card.viewRef])
+        ? this.planningCardView(this.state.instances[card.viewRef]) : undefined,
+    })));
+  }
   /** Native legality and projected hand identities in an already-redacted world. */
   private filteringCards(actor:string,extraDefinitions:readonly string[]=[]):import("@b5/rules-api").FilteringCard[]{
     if(!this.replacementPlanningActor)throw new Error("Filtering inputs require an isolated public world.");
@@ -9799,7 +9810,7 @@ export class Engine {
     try {
       const context=this.characterOpportunityContext(actor),{initial,control,power,before}=context,base=initial.state;
       const counts=Object.fromEntries(this.state.factions.map(f=>[f.seatId,(this.state.deckOrder[f.seatId]??[]).length]));
-      const declarations=initial.priorityDeclarations(actor),assets=Object.values(base.instances).filter(c=>initial.inPlay(c)&&!c.faceDown).map(c=>initial.planningCardView(c));
+      const declarations=initial.priorityDeclarations(actor),assets=initial.planningCardViews(Object.values(base.instances).filter(c=>initial.inPlay(c)&&!c.faceDown));
       const fork=(world:Engine)=>{const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(world.state));q.replacementPlanningActor=actor;q.priorityTransferBoundary=flow==="flagship-transfer";q.priorityDraws=cloneMatchData(world.priorityDraws??{remaining:counts,drawn:{}});q.state.pending=null;return q;};
       const allowed=new Set(["sponsor-enhancement-host","sponsor-pick","sponsor-destination","attach-enhancement","air-partner","air-restore","personal-protection","activate-choice","activate-target","reprogram-host","aftermath-target","event-chosen-influence","dark-legacy","target","repair-amount","promotion-fleet-discount","entry-mark-purge","chaos"]);
       for(const {option,source} of candidates) {
@@ -9822,7 +9833,7 @@ export class Engine {
           if(q.state.randomState!==base.randomState||q.state.randomLog.length!==base.randomLog.length)return false;
           const active=q.state.instances[source.id],after=q.actionOpportunityControlMeasure(actor,new Set(before.map(c=>c.id))),impact=q.planningControlDelta(control,after,source.id);
           const nextDeclarations=q.priorityDeclarations(actor),refs=new Set([...declarations,...nextDeclarations].map(d=>d.ref));
-          quote.plans.push({outcome:{influenceCost:Math.max(0,spendable(faction(base,actor))-spendable(faction(q.state,actor))),power:q.opportunityPowerDelta(power),rating:q.opportunityRatingDelta(power),after:q.knownTransferOpportunities(actor,false,false,true),impact},assets:assets.map(b=>({before:b,after:q.state.instances[b.viewRef]&&q.inPlay(q.state.instances[b.viewRef])?q.planningCardView(q.state.instances[b.viewRef]):undefined})),draws:q.priorityDraws?.drawn[actor]??0,preservedPromotionOptions:q.inPlay(active)&&q.behavior(active)?.id==="agenda.rule-by-the-masses"?q.targetsFor(actor,"controlled-character").filter(t=>q.activatedTargetLegal(actor,active,q.behavior(active)!.agenda!.activatedChoices![0],t)).length:0,restored:Math.max(0,spendable(faction(q.state,actor))-spendable(faction(base,actor))),recovered:source.zone!=="hand"&&active?.zone==="hand",consumed:["removed","discard"].includes(active?.zone),declarations:[...refs].map(ref=>({ref,before:declarations.find(d=>d.ref===ref),after:nextDeclarations.find(d=>d.ref===ref)}))});
+          quote.plans.push({outcome:{influenceCost:Math.max(0,spendable(faction(base,actor))-spendable(faction(q.state,actor))),power:q.opportunityPowerDelta(power),rating:q.opportunityRatingDelta(power),after:q.knownTransferOpportunities(actor,false,false,true),impact},assets:q.planningAssetChanges(assets),draws:q.priorityDraws?.drawn[actor]??0,preservedPromotionOptions:q.inPlay(active)&&q.behavior(active)?.id==="agenda.rule-by-the-masses"?q.targetsFor(actor,"controlled-character").filter(t=>q.activatedTargetLegal(actor,active,q.behavior(active)!.agenda!.activatedChoices![0],t)).length:0,restored:Math.max(0,spendable(faction(q.state,actor))-spendable(faction(base,actor))),recovered:source.zone!=="hand"&&active?.zone==="hand",consumed:["removed","discard"].includes(active?.zone),declarations:[...refs].map(ref=>({ref,before:declarations.find(d=>d.ref===ref),after:nextDeclarations.find(d=>d.ref===ref)}))});
           // One additional native use after sponsorship, or one actual development
           // expenditure after Goods and Services. Alternatives never stack benefits.
           if(!followup){
