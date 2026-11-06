@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { PracticeSetupScreen, practiceSetupLayout, practiceCardContains } from "./practice-setup-screen";
+import { PracticeSetupScreen, practiceSetupLayout, practiceDeckLayout, practiceCardContains } from "./practice-setup-screen";
 import type { PracticeDeckSummary } from "@b5/protocol";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { Container } from "pixi.js";
@@ -53,7 +53,7 @@ describe("practice deck selection", () => {
   it("keeps selectors separate and starts with both chosen IDs", () => {
     const onStart = vi.fn();
     const screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
-    screen.setDecks(["human-diplomacy", "narn-war", "minbari-fleets"].map(id => ({ id, title: id, race: id, cardCount: 60, ambassadorPrintingId: 731, openingPrintingIds: [], description: "", opening: [], unavailableReason: null } satisfies PracticeDeckSummary)));
+    screen.setDecks(["human-diplomacy", "narn-war", "minbari-fleets"].map(id => ({ id, title: id, race: id, cardCount: 60, ambassadorPrintingId: 731, openingPrintingIds: [], cards: [], description: "", opening: [], unavailableReason: null } satisfies PracticeDeckSummary)));
     // Hit/action wiring is independent of a browser graphics context.
     Reflect.set(screen, "actions", ["player:next", "computer:next", "start"].map(id => ({ id, disabled: false })));
     screen.perform("player:next"); screen.perform("computer:next"); screen.perform("start");
@@ -67,6 +67,41 @@ describe("practice deck selection", () => {
         expect(panel.y + panel.h).toBeLessThanOrEqual(layout.footerY);
       }
       expect(layout.footerY + 40).toBeLessThanOrEqual(height!);
+    }
+  });
+  it("browses either full deck, inspects non-opening cards and preserves the pairing", () => {
+    const onInspect = vi.fn(), onStart = vi.fn();
+    const screen = new PracticeSetupScreen({ onStart, onInspect, onBack() {}, onChange() {} });
+    screen.setDecks(["human-diplomacy", "narn-war"].map((id, i) => ({
+      id, title: id, race: id, cardCount: 60, ambassadorPrintingId: 731, openingPrintingIds: [],
+      cards: [{ printingId: 100 + i, count: 3 }], description: "", opening: [], unavailableReason: null,
+    })));
+    const faces = [{ printingId: 100, name: "Player card" }, { printingId: 101, name: "Computer card" }] as OwnerCardFace[];
+    Reflect.set(screen, "catalog", faces);
+    const actions = (ids: string[]) => Reflect.set(screen, "actions", ids.map(id => ({ id, disabled: false })));
+    for (const side of ["player", "computer"]) {
+      actions([`${side}:deck`]); screen.perform(`${side}:deck`);
+      expect(screen.selectionDescription()).toContain("Full deck: 60 cards");
+      actions(["deck:card:0", "deck:next", "deck:close"]);
+      screen.perform("deck:card:0");
+      expect(onInspect).toHaveBeenLastCalledWith(faces[side === "player" ? 0 : 1]);
+      screen.perform("deck:next");
+      // Background selection/start actions cannot fire while the deck browser is open.
+      screen.perform("start"); expect(onStart).not.toHaveBeenCalled();
+      screen.closeDeck();
+      expect(screen.focusedAction()).toBe(`${side}:deck`);
+    }
+    actions(["start"]); screen.perform("start");
+    expect(onStart).toHaveBeenCalledWith("human-diplomacy", "narn-war");
+  });
+  it("keeps all paged deck rows above navigation on desktop and phone", () => {
+    for (const [width, height] of [[1280, 720], [390, 844], [360, 640]]) {
+      for (const contentTop of [82, 150]) {
+        const layout = practiceDeckLayout(width!, height!, contentTop);
+        expect(contentTop + (layout.rows - 1) * 48 + 40).toBeLessThanOrEqual(layout.footerY - 24);
+        expect(layout.footerY + 40).toBeLessThanOrEqual(height!);
+        expect(layout.pageSize).toBeGreaterThan(0);
+      }
     }
   });
 });

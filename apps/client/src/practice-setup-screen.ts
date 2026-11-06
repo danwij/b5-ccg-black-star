@@ -41,6 +41,12 @@ export function practiceSetupLayout(width: number, height: number) {
   ], footerY: 82 + availableHeight + 12 };
 }
 
+export function practiceDeckLayout(width: number, height: number, contentTop = 82) {
+  const rows = Math.max(1, Math.floor((height - contentTop - 94) / 48));
+  const columns = width >= 900 ? 2 : 1;
+  return { rows, columns, pageSize: rows * columns, footerY: height - 60 };
+}
+
 interface SetupAction extends HitBox { disabled: boolean }
 
 export class PracticeSetupScreen {
@@ -55,6 +61,8 @@ export class PracticeSetupScreen {
   private hovered: CardTarget | undefined;
   private hoverLayer: Container | undefined;
   private viewport = { w: 0, h: 0 };
+  private deckBrowser: { side: number; page: number } | undefined;
+  private catalog: readonly OwnerCardFace[] = [];
   constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
 
   clearHover(): void {
@@ -107,9 +115,20 @@ export class PracticeSetupScreen {
     id: `inspect:${index}`, label: `Inspect ${card.face.name}`, x: card.x, y: card.y, w: 0, h: 0, kind: "menu", disabled: false,
   }))]; }
   selectionDescription(): string {
+    if (this.deckBrowser) {
+      const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+      return `${deck.title}. Full deck: ${deck.cardCount} cards. Select a card to inspect its text and artwork.`;
+    }
     return this.selected.map((index, side) => { const deck = this.decks[index]; return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${deck.unavailableReason ?? deck.description}` : "Loading decks."; }).join("\n");
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
+  focusedAction(): string { return this.focused; }
+  closeDeck(): void {
+    if (!this.deckBrowser) return;
+    this.focused = `${this.deckBrowser.side === 0 ? "player" : "computer"}:deck`;
+    this.deckBrowser = undefined;
+    this.handlers.onChange();
+  }
   hit(x: number, y: number): void {
     const card = this.cardAt(x, y);
     if (card) { this.clearHover(); this.handlers.onInspect?.(card.face); return; }
@@ -122,10 +141,31 @@ export class PracticeSetupScreen {
       return;
     }
     if (!this.actions.some(action => action.id === id && !action.disabled)) return;
+    this.focused = id;
+    if (this.deckBrowser) {
+      if (id === "deck:close") { this.closeDeck(); return; }
+      if (id === "deck:previous" || id === "deck:next") {
+        this.deckBrowser.page += id === "deck:next" ? 1 : -1;
+        this.handlers.onChange(); return;
+      }
+      if (id.startsWith("deck:card:")) {
+        const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+        const entry = deck.cards[Number(id.split(":")[2])];
+        const face = this.catalog.find(card => card.printingId === entry?.printingId);
+        if (face) this.handlers.onInspect?.(face);
+      }
+      return;
+    }
     if (id === "back") { this.handlers.onBack(); return; }
     if (id === "start") { this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id); return; }
     const [side, direction] = id.split(":");
     const index = side === "player" ? 0 : 1;
+    if (direction === "deck") {
+      this.clearHover();
+      this.deckBrowser = { side: index, page: 0 };
+      this.focused = "deck:close";
+      this.handlers.onChange(); return;
+    }
     this.selected[index] = (this.selected[index]! + (direction === "next" ? 1 : -1) + this.decks.length) % this.decks.length;
     this.handlers.onChange();
   }
@@ -134,31 +174,59 @@ export class PracticeSetupScreen {
     this.clearHover();
     this.cards = [];
     this.viewport = { w: width, h: height };
+    this.catalog = catalog;
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
     this.actions = [];
     const text = (parent: Container, value: string, x: number, y: number, w: number, size = 16, color = "#e2e9ef") => {
       const label = new Text({ text: value, style: { fontFamily: "Georgia, serif", fontSize: size, fill: color, wordWrap: true, wordWrapWidth: Math.max(1, w) } });
       label.position.set(x, y); parent.addChild(label); return label;
     };
-    text(this.root, "Practice against the computer", 20, 16, width - 40, width < 600 ? 22 : 28);
-    text(this.root, "Choose both decks. Each uses its saved opening cards.", 20, 52, width - 40, 14);
     const { panels, footerY } = practiceSetupLayout(width, height);
     const button = (id: string, label: string, x: number, y: number, w: number, disabled: boolean) => {
       this.actions.push({ id, label, x, y, w, h: 40, kind: "menu", disabled });
       const box = new Graphics().roundRect(x, y, w, 40, 6).fill(disabled ? 0x24313b : 0x26475d);
       if (this.focused === id) box.stroke({ color: 0xf4e7c5, width: 3 });
-      this.root.addChild(box); text(this.root, label, x + 10, y + 11, w - 20, 14, disabled ? "#7d8c98" : "#f4e7c5");
+      this.root.addChild(box);
+      const caption = text(this.root, label, x + 10, y + 4, w - 20, 14, disabled ? "#7d8c98" : "#f4e7c5");
+      if (caption.height > 32) caption.scale.set(32 / caption.height);
+      caption.y = y + (40 - caption.height) / 2;
     };
+    if (this.deckBrowser) {
+      const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+      const title = text(this.root, deck.title, 20, 16, width - 40, width < 600 ? 22 : 28);
+      const subtitle = text(this.root, `Full deck · ${deck.cardCount} cards · Select a card to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
+      const contentTop = subtitle.y + subtitle.height + 16;
+      const { rows, columns, pageSize, footerY } = practiceDeckLayout(width, height, contentTop);
+      const entries = deck.cards ?? [];
+      const pages = Math.max(1, Math.ceil(entries.length / pageSize));
+      this.deckBrowser.page = Math.min(this.deckBrowser.page, pages - 1);
+      const start = this.deckBrowser.page * pageSize;
+      const cellWidth = (width - 40 - (columns - 1) * 12) / columns;
+      entries.slice(start, start + pageSize).forEach((entry, offset) => {
+        const face = catalog.find(card => card.printingId === entry.printingId);
+        button(`deck:card:${start + offset}`, `${entry.count}× ${face?.name ?? `Card ${entry.printingId} unavailable`}`,
+          20 + Math.floor(offset / rows) * (cellWidth + 12), contentTop + offset % rows * 48, cellWidth, !face);
+      });
+      const y = footerY;
+      const bw = (width - 56) / 3;
+      button("deck:close", "Back to decks", 20, y, bw, false);
+      button("deck:previous", "Previous", 28 + bw, y, bw, this.deckBrowser.page === 0);
+      button("deck:next", "Next", 36 + bw * 2, y, bw, this.deckBrowser.page >= pages - 1);
+      text(this.root, `Page ${this.deckBrowser.page + 1} of ${pages}`, 20, y - 24, width - 40, 14);
+      return;
+    }
+    text(this.root, "Practice against the computer", 20, 16, width - 40, width < 600 ? 22 : 28);
+    text(this.root, "Choose both decks. Each uses its saved opening cards.", 20, 52, width - 40, 14);
     panels.forEach((panel, index) => {
       this.root.addChild(new Graphics().roundRect(panel.x, panel.y, panel.w, panel.h, 8).fill(0x162635));
       const content = new Container(); this.root.addChild(content);
-      const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - 62).fill(0xffffff);
+      const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - 110).fill(0xffffff);
       this.root.addChild(mask); content.mask = mask;
       const deck = this.decks[this.selected[index]!];
       const x = panel.x + 16, w = panel.w - 32;
       text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
       if (deck) {
-        const galleryW = Math.min(300, w * 0.52), galleryH = panel.h - 104;
+        const galleryW = Math.min(300, w * 0.52), galleryH = panel.h - 152;
         const galleryY = panel.y + 36;
         const ratio = CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
         const addCard = (printingId: number, cardW: number, centerX: number, bottomY: number, rotation = 0) => {
@@ -173,7 +241,7 @@ export class PracticeSetupScreen {
           if (face) {
             const id = `inspect:${this.cards.length}`;
             this.cards.push({ face, x: centerX, y: bottomY, w: cardW, h: cardH, rotation,
-              clip: { x: panel.x + 12, y: panel.y + 8, w: panel.w - 24, h: panel.h - 62 } });
+              clip: { x: panel.x + 12, y: panel.y + 8, w: panel.w - 24, h: panel.h - 110 } });
             if (this.focused === id) slot.addChild(new Graphics().rect(-2, -2, cardW + 4, cardH + 4).stroke({ color: 0xf4e7c5, width: 3 }));
           }
           const placeholder = text(slot, face ? face.name : "Card unavailable", 6, 10, cardW - 12, Math.min(13, cardW / 7), "#92b6ce");
@@ -211,6 +279,7 @@ export class PracticeSetupScreen {
       } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";
       const bw = (panel.w - 40) / 2;
+      button(`${side}:deck`, "Inspect full deck", x, panel.y + panel.h - 96, w, !deck?.cards?.length);
       button(`${side}:previous`, "Previous deck", x, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
       button(`${side}:next`, "Next deck", x + bw + 8, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
     });

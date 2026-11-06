@@ -533,7 +533,7 @@ async function refresh(): Promise<void> {
   }
 
   if (mode === "practice") {
-    const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.practiceAction : undefined;
+    const focused = practiceSetup.focusedAction() || (document.activeElement instanceof HTMLElement ? document.activeElement.dataset.practiceAction : undefined);
     practiceSetup.show(width, height, statusMessage, catalog);
     stage.addChild(practiceSetup.root);
     a11y.replaceChildren();
@@ -972,7 +972,7 @@ window.addEventListener("keydown", (event) => {
   if (mode === "table" && event.key === "Escape" && boardTargetChoice) { boardTargetChoice = null; void refresh(); }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);
   if (mode === "table" && !liveTable && !inspectFace) table?.handleKey(event);
-  if (mode === "practice" && event.key === "Escape") practiceSetup.clearHover();
+  if (mode === "practice" && event.key === "Escape" && !inspectFace) { practiceSetup.clearHover(); practiceSetup.closeDeck(); }
   if (event.key === "Escape" && inspectFace) {
     event.preventDefault();
     closeInspector();

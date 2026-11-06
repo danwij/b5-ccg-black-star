@@ -22,6 +22,8 @@ describe("real-deck practice", () => {
       expect(summary.ambassadorPrintingId).toBe(saved.ambassador);
       expect(summary.secondaryAmbassadorPrintingId).toBe(saved.secondaryAmbassador);
       expect(summary.openingPrintingIds).toEqual(saved.opening);
+      expect(summary.cards).toEqual(saved.cards.map(({ printingId, count }) => ({ printingId, count })));
+      expect(summary.cards.reduce((sum, card) => sum + card.count, 0)).toBe(summary.cardCount);
       const { engine } = createPracticeEngine(saved.id, saved.race === "Human" ? "narn-war" : "human-diplomacy");
       const cards = Object.values(engine.state.instances).filter(card => card.ownerSeat === "seat-1");
       expect(engine.state.status).toBe("playing");

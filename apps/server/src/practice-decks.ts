@@ -75,6 +75,7 @@ export function practiceDeckSummaries(): PracticeDeckSummary[] {
       ambassadorPrintingId: deck.ambassador,
       secondaryAmbassadorPrintingId: deck.secondaryAmbassador,
       openingPrintingIds: [...deck.opening],
+      cards: deck.cards.map(card => ({ printingId: card.printingId, count: card.count })),
       cardCount: deck.cards.reduce((sum, card) => sum + card.count, 0),
       opening: [deck.ambassador, ...(deck.secondaryAmbassador ? [deck.secondaryAmbassador] : []), ...deck.opening]
         .map(id => catalog.get(`owner:${id}`)?.name ?? `Card ${id}`), unavailableReason };

@@ -28,6 +28,7 @@ export interface PracticeDeckSummary {
   ambassadorPrintingId: number;
   secondaryAmbassadorPrintingId?: number;
   openingPrintingIds: number[];
+  cards: Array<{ printingId: number; count: number }>;
   opening: string[];
   unavailableReason: string | null;
 }
