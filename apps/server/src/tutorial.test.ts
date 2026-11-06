@@ -105,6 +105,12 @@ describe("guided original-rules tutorial", () => {
       }
       const isPromotion = action?.startsWith("promote:");
       if (state.stage === "declare") {
+        if (action === "pass") {
+          expect(view.title).toBe("Ten influence: meet your opponent");
+          expect(view.body).toContain("Next turn");
+          expect(view.instruction).toContain("Pass");
+          expect(tutorialObservation(engine, "seat-1").factions).toHaveLength(2);
+        }
         const observation = engine.project("seat-1");
         expect(new Set([...observation.hand, ...observation.cards.filter(c => c.controllerSeat === "seat-1")].map(c => c.primaryType)).size).toBe(10);
         if (!sawAllTypes) expect(observation.hand).toHaveLength(7);

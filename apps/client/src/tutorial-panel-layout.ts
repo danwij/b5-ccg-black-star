@@ -13,6 +13,9 @@ export function placeTutorialPanel(viewport: { w: number; h: number }, preferred
   const variants = [
     { w: preferred.w, h: preferred.h, compact: false },
     { w: preferred.w, h: Math.min(preferred.h, preferred.minimumHeight), compact: false },
+    // A populated opponent row can leave only the control sidebar clear. Keep
+    // the lesson readable there before falling back to a title-only strip.
+    { w: Math.min(preferred.w, 256), h: Math.min(viewport.h - 2 * margin, Math.max(preferred.h, 366)), compact: false },
     { w: Math.min(preferred.w, 260), h: 48, compact: true },
     { w: Math.min(preferred.w, 180), h: 48, compact: true },
   ];

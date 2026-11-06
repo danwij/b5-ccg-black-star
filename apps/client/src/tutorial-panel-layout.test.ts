@@ -49,6 +49,15 @@ describe("tutorial window placement", () => {
     avoids(result, cards, size);
     expect(result!.compact).toBe(true);
   });
+  it("keeps a readable guide beside the populated opponent table", () => {
+    const size = { w: 844, h: 390 };
+    const cards = [{ x: 280, y: 0, w: 564, h: 390 }];
+    const result = placeTutorialPanel(size, preferred, { cards });
+    avoids(result, cards, size);
+    expect(result!.compact).toBe(false);
+    expect(result!.w).toBe(256);
+    expect(result!.h).toBe(366);
+  });
   it("never chooses a card-covered position when there is no free space", () => {
     expect(placeTutorialPanel(viewport, preferred, { cards: [{ x: 0, y: 0, w: 1280, h: 720 }] })).toBeNull();
   });

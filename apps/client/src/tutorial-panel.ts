@@ -62,12 +62,12 @@ export class TutorialPanel {
     const ctx = this.canvas.getContext("2d")!;
     ctx.font = "15px Georgia";
     this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
-    const titles = this.wrap(ctx, this.view.title, width - 90);
-    const titleHeight = Math.max(24, titles.length * 20);
-    const bodyTop = 38 + titleHeight;
+    let titles = this.wrap(ctx, this.view.title, width - 90);
+    let titleHeight = Math.max(24, titles.length * 20);
+    let bodyTop = 38 + titleHeight;
     ctx.font = "bold 14px sans-serif";
-    const instructionLines = this.wrap(ctx, this.view.instruction ?? "", width - 32);
-    const instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
+    let instructionLines = this.wrap(ctx, this.view.instruction ?? "", width - 32);
+    let instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
     const naturalHeight = bodyTop + this.bodyLines.length * 21 + 112 + instructionHeight;
     const preferredHeight = this.collapsed ? 48 : Math.min(naturalHeight, Math.max(260, window.innerHeight * (waiting ? 0.43 : 0.53)));
     this.preferred = { w: width, h: preferredHeight, minimumHeight: this.collapsed ? 48 : bodyTop + instructionHeight + 146 };
@@ -79,6 +79,19 @@ export class TutorialPanel {
       return;
     }
     width = placement.w;
+    // Placement may use a narrower card-free column. Reflow every text block
+    // to its actual width so the required action remains visible.
+    ctx.font = "15px Georgia";
+    this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
+    titles = this.wrap(ctx, this.view.title, width - 90);
+    titleHeight = Math.max(24, titles.length * 20);
+    bodyTop = 38 + titleHeight;
+    ctx.font = "bold 14px sans-serif";
+    const visibleInstruction = width < 350 && this.view.instruction
+      ? this.view.cardRef ? "Next: open the highlighted card and choose its enabled action." : this.view.instruction.split(" Minimize")[0] + " Hide this guide to reach the control."
+      : this.view.instruction ?? "";
+    instructionLines = this.wrap(ctx, visibleInstruction, width - 32);
+    instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
     const height = placement.h, compact = this.collapsed || placement.compact;
     this.canvas.style.display = this.visible && !this.dismissed ? "block" : "none";
     this.canvas.style.left = `${placement.x}px`;
