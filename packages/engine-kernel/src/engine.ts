@@ -9469,7 +9469,7 @@ export class Engine {
     let nextSerial=this.state.nextSerial;
     const measured=withProjectionStatCache(this.state,this.deps.catalog,()=>{
       const conflicts=this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&!c.multiSide).slice(0,8);
-      const margins=conflicts.flatMap(c=>{if(excludedMargins?.has(c.id))return [];const strength=this.publicConflictStrength(c);if(!strength)return [];const people:Array<{ref:string;seatId:string;role:string;strength:number}>=[];const capacities=activeFactions(this.state).map(f=>{const opts=this.participationOptions(f.seatId,c);for(const o of opts){const [role,ref]=o.id.split(":");people.push({ref,seatId:f.seatId,role,strength:o.participationStrength??0});}return {seatId:f.seatId,support:opts.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:opts.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};});return [{conflictId:c.id,margin:strength.support-strength.opposition,capacities,people}];});
+      const margins=conflicts.flatMap(c=>{if(excludedMargins?.has(c.id))return [];const strength=this.publicConflictStrength(c);if(!strength)return [];const people:Array<{ref:string;seatId:string;role:string;strength:number}>=[];const capacities=activeFactions(this.state).map(f=>{const opts=this.participationOptions(f.seatId,c,false);for(const o of opts){const [role,ref]=o.id.split(":");people.push({ref,seatId:f.seatId,role,strength:o.participationStrength??0});}return {seatId:f.seatId,support:opts.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:opts.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};});return [{conflictId:c.id,margin:strength.support-strength.opposition,capacities,people}];});
       const recruits=recruitments?this.hand(actor).filter(c=>this.def(c).primaryType==="character").slice(0,8).map(c=>{const seat=faction(this.state,actor),costs=this.sponsorshipSponsors(seat,c).flatMap(s=>{const cost=this.sponsorCost(seat,this.def(c),undefined,s.id);return typeof cost==="number"&&this.sponsorAffordable(seat,c,s,cost)?[this.sponsorPayable(seat,this.def(c),cost)+this.hostRotateInfluenceCost(s)]:[];});const cost=this.sponsorCost(seat,this.def(c),undefined,"faction");if(this.factionMaySponsor(seat,c)&&typeof cost==="number"&&this.sponsorPayable(seat,this.def(c),cost)<=spendable(seat))costs.push(this.sponsorPayable(seat,this.def(c),cost));return {cardRef:c.id,cost:costs.length?Math.min(...costs):undefined};}):[];
       const pairs:Array<{key:string;attacker:CardInstance;target:CardInstance;amount:number;ability:AbilityName}>=[];
       if(attacks)for(const c of conflicts)for(const attacker of Object.values(this.state.instances)){
@@ -18910,8 +18910,9 @@ export class Engine {
     return currentAbility(preview,card,this.def(card),ability,this.deps.catalog);
   }
 
-  /** One read-only batch; command-time validation still uses canParticipate. */
-  private participationOptions(seatId: string, conflict: ConflictState): ChoiceOption[] {
+  /** One read-only batch; internal capacity probes can omit unused display labels.
+   * Command-time validation still uses canParticipate. */
+  private participationOptions(seatId: string, conflict: ConflictState, includeLabels = true): ChoiceOption[] {
     if (conflict.status !== "initiated") return [];
     return withProjectionStatCache(this.state, this.deps.catalog, () => {
       const options: ChoiceOption[] = [];
@@ -18919,7 +18920,7 @@ export class Engine {
         if ((card.zone !== "innerCircle" && card.zone !== "support") || card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) continue;
         for (const role of ["support", "oppose"] as const) {
           if (role === "oppose" && conflict.multiSide) continue;
-          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, conflictId: conflict.id, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.eligiblePublicParticipationStrength(card,conflict,role), label: this.participationLabel(card, conflict, role)});
+          if (this.calculateParticipation(card, conflict, role, card.controllerSeat)) options.push({id: `${role}:${card.id}:${conflict.id}`, conflictId: conflict.id, participationStrength: Object.values(this.state.instances).some(c=>c.faceDown && this.inPlay(c)) ? undefined : this.eligiblePublicParticipationStrength(card,conflict,role), label: includeLabels ? this.participationLabel(card, conflict, role) : ""});
         }
       }
       return options;
