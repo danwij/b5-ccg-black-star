@@ -11,7 +11,7 @@
   "decks": [
     {
       "deckId": "human-diplomacy",
-      "title": "Earth Alliance â€” A Rising Power",
+      "title": "Earth Alliance — A Rising Power",
       "findings": [
         "Spare guaranteed opening agenda; three ambassador-only Diplomatic Advantages; duplicate Limited Diplomatic Corps, Earth and Homeworld Fleet."
       ],
@@ -194,7 +194,7 @@
     },
     {
       "deckId": "narn-war",
-      "title": "Narn Regime â€” Total War",
+      "title": "Narn Regime — Total War",
       "findings": [
         "Three each of First and Second Battle Fleet cannot coexist under Total War, which supplies no Limited-copy permission.",
         "Duplicate Narn Homeworld and spare guaranteed Total War."
@@ -265,7 +265,7 @@
     },
     {
       "deckId": "non-aligned-coalition",
-      "title": "League of Non-Aligned Worlds â€” Fulcrum Coalition",
+      "title": "League of Non-Aligned Worlds — Fulcrum Coalition",
       "findings": [
         "Three ambassador-only Diplomatic Advantages; duplicate Limited Diplomatic Corps and Vree Saucers.",
         "Redundant Fulcrum and Safety in Numbers copies do not improve their passive power/spending effects."
@@ -342,7 +342,7 @@
     },
     {
       "deckId": "psi-corps-control",
-      "title": "Psi Corps â€” Thought Police",
+      "title": "Psi Corps — Thought Police",
       "findings": [
         "Duplicate Limited Black Omega Fighters and Elite Black Omega.",
         "Gestalt benefits non-Corps teeps, while this faction's teeps are Corps. Lindstrom originally had no event granting a Psi bonus to find.",
@@ -414,7 +414,7 @@
     },
     {
       "deckId": "drakh-pawns",
-      "title": "Drakh â€” The Secret Masters",
+      "title": "Drakh — The Secret Masters",
       "findings": [
         "Duplicate Limited Drakh Entire and Espers; spare Exploit Opportunities cannot stack on the ambassador.",
         "Three Secret Masters copies are redundant with La'shan's guaranteed search.",
@@ -606,7 +606,7 @@
     },
     {
       "deckId": "minbari-home-warriors",
-      "title": "Minbari Home Faction â€” Warrior Council",
+      "title": "Minbari Home Faction — Warrior Council",
       "findings": [
         "War Footing permits two Limited fleets, not the original three battle fleets of each name.",
         "Duplicate Minbar; a second Warleader's Fleet is unnecessary and doubles the ready-fleet participation bottleneck."
@@ -671,7 +671,7 @@
     },
     {
       "deckId": "centauri-home-intrigue",
-      "title": "Centauri Home Faction â€” Refa's Court",
+      "title": "Centauri Home Faction — Refa's Court",
       "findings": [
         "Duplicate Limited Centauri Prime and First Battle Fleet; redundant permanent ambassador aftermaths and passive agenda copies.",
         "Four expensive battle fleets do not support the main Intrigue plan. Courtly Intrigue enables the Centauri Security Fleet's entry requirement."
@@ -802,7 +802,7 @@
     },
     {
       "deckId": "narn-home-peace",
-      "title": "Narn Home Faction â€” Na'Far's Diplomacy",
+      "title": "Narn Home Faction — Na'Far's Diplomacy",
       "findings": [
         "Duplicate Limited fleets, homeworld and Diplomatic Corps; three copies of the same ambassador draw aftermath."
       ],

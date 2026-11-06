@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector } from "./card-inspector";
+import { composeCard } from "./card-view";
 
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
@@ -16,9 +17,19 @@ vi.mock("pixi.js", async (original) => {
     get height() { return 1200; }
   } };
 });
-vi.mock("./card-view", () => ({ composeCard: async () => new Container() }));
+vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it.each([[1280, 720], [390, 844], [360, 640]])("keeps deck previews the same size as in-game previews at %sx%s", async (width, height) => {
+  const card = { name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace;
+  const game = await buildCardInspector(card, width, height, vi.fn(), vi.fn());
+  const gameWidth = vi.mocked(composeCard).mock.lastCall![1];
+  const deck = await buildCardInspector(card, width, height, vi.fn(), vi.fn(), undefined,
+    { navigation: { label: "2 / 41", previous: vi.fn(), next: vi.fn() } });
+  expect(vi.mocked(composeCard).mock.lastCall![1]).toBe(gameWidth);
+  game.dispose(); deck.dispose();
+});
 
 it("offers previous/next controls and accepts horizontal swipes while ignoring taps, vertical drags and canceled gestures", async () => {
   const previous = vi.fn(), next = vi.fn();
