@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ArcRotateCamera, Matrix, NullEngine, Scene, Vector3, Viewport } from "@babylonjs/core";
+import { ArcRotateCamera, Mesh, MeshBuilder, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { InfluenceCrystals, crystalColumnSlot, crystalLabel, crystalSlots, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
 import { frameCamera, projectNdc } from "./poses";
 
@@ -13,27 +13,41 @@ describe("board influence memory crystals", () => {
     expect(powerCalculationText(current)).toContain("Total: 9");
     expect(powerCalculationText({...value,power:9})).toContain("unavailable in this snapshot");
   });
-  it("renders the opponent crystals and label above the board divider", () => {
+  it("fits readable labels below each grid without crossing the divider at different camera angles and sizes", () => {
     const engine = new NullEngine(), scene = new Scene(engine);
+    const crystals = new InfluenceCrystals(scene, "reduced", false);
     try {
-      for (const preset of ["low", "medium", "high"] as const) {
-        const frame = frameCamera(preset, 1280 / 720, 292 / 1280);
+      crystals.sync([value,{...value,seatId:"other",seat:"opponent"}],true);
+      for (const id of ["you","other"]) {
+        const mesh = MeshBuilder.CreatePlane(id,{width:2.1,height:2.1*300/440},scene);
+        mesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
+        Reflect.get(crystals,"labels").set(id,{mesh,texture:{dispose(){}},value:""});
+      }
+      for (const [width,height] of [[1280,720],[1920,1080],[720,960],[390,844],[1024,600]]) for (const preset of ["low", "medium", "high"] as const) {
+        const frame = frameCamera(preset, width/height, Math.min(.36,292/width));
         const camera = new ArcRotateCamera("test", frame.alpha, frame.beta, frame.radius,
           new Vector3(frame.target.x, frame.target.y, frame.target.z), scene);
+        scene.activeCamera = camera;
         camera.fov = 0.8;
-        const transform = camera.getViewMatrix().multiply(camera.getProjectionMatrix());
-        const project = (point: Vector3) => Vector3.Project(point, Matrix.Identity(), transform, new Viewport(0, 0, 1280, 720));
-        const slot = crystalColumnSlot("opponent", frame, 1280, 720);
-        const root = new Vector3(slot.position.x, slot.position.y, slot.position.z);
-        // Include the lower edge of the billboard, not just its centre.
-        const label = root.add(new Vector3(0, 0.1, 1.08).scale(slot.scale))
-          .subtract(new Vector3(0, Math.cos(frame.elevationDeg * Math.PI / 180), -Math.sin(frame.elevationDeg * Math.PI / 180)).scale(0.475 * slot.scale));
-        expect(root.z).toBeLessThan(-4);
-        expect(project(root).y).toBeLessThan(project(Vector3.Zero()).y);
-        expect(project(label).y).toBeLessThan(project(Vector3.Zero()).y);
+        crystals.layout(frame,width,height);
+        const dividerY = (1-projectNdc(Vector3.Zero(),frame).y)*height/2;
+        for (const id of ["you","other"]) {
+          const label = scene.getMeshByName(id)!;
+          const p = projectNdc(label.position,frame);
+          const labelHeight = label.scaling.y * (2.1*300/440) / (2*p.depth*frame.tanY)*height;
+          const labelWidth = label.scaling.x * 2.1 / (2*p.depth*frame.tanX)*width;
+          const centreY = (1-p.y)*height/2;
+          const lowerEdgeY = label.position.y - label.scaling.y * (2.1*300/440/2) * Math.cos(frame.elevationDeg*Math.PI/180);
+          expect(lowerEdgeY).toBeGreaterThan(0);
+          expect(labelWidth*28/440*Math.max(1,220/labelWidth)).toBeGreaterThanOrEqual(13.999);
+          expect((p.x+1)*width/2+labelWidth/2).toBeLessThan(width);
+          if (id==="other") expect(centreY+labelHeight/2).toBeLessThanOrEqual(dividerY-11.9);
+          else expect(centreY-labelHeight/2).toBeGreaterThan(dividerY);
+          expect(centreY+labelHeight/2).toBeLessThan(height*.82);
+        }
         camera.dispose();
       }
-    } finally { scene.dispose(); engine.dispose(); }
+    } finally { crystals.dispose(); scene.dispose(); engine.dispose(); }
   });
   it("keeps both grids in the left board column across camera angles and sizes", () => {
     for (const [width, height] of [[1280, 720], [1920, 1080], [1024, 768], [720, 960]]) {
@@ -44,7 +58,11 @@ describe("board influence memory crystals", () => {
           const point = projectNdc(slot.position, camera);
           const pixelX = (point.x + 1) * width! / 2;
           expect(pixelX).toBeGreaterThan(308);
-          expect(pixelX).toBeLessThan(400);
+          expect(pixelX).toBeLessThanOrEqual(448.001);
+          const displayWidth = slot.scale * 2.1 / (2 * point.depth * camera.tanX) * width!;
+          expect(displayWidth).toBeGreaterThanOrEqual(220 - 0.001);
+          expect(displayWidth).toBeLessThanOrEqual(280 + 0.001);
+          expect(displayWidth * 28 / 440).toBeGreaterThanOrEqual(14 - 0.001);
           return point;
         });
         expect(points[0]!.x).toBeCloseTo(points[1]!.x);

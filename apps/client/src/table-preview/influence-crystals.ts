@@ -2,7 +2,9 @@ import { Color3, DynamicTexture, Mesh, MeshBuilder, RawTexture, StandardMaterial
 import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
-  const pixelWidth = Math.min(160, Math.max(100, (width - 312) * 0.2));
+  // Size in CSS pixels: camera distance and high-DPI screens must not shrink
+  // captions below 14px. The crystals share this scale and column alignment.
+  const pixelWidth = Math.min(Math.max(64, width - 324), Math.min(280, Math.max(220, (width - 312) * 0.2)));
   const x = -1 + (292 + 16 + pixelWidth / 2) * 2 / Math.max(1, width);
   // Anchor the entire opponent group to the far supporting row, on the board
   // plane. This leaves room for the label below the crystals above the divider.
@@ -59,7 +61,7 @@ export function powerCalculationText(value: CrystalInfluence): string {
 export class InfluenceCrystals {
   private readonly roots = new Map<string, { root: TransformNode; seat: "player" | "opponent" }>();
   private readonly tokens = new Map<string, { mesh: Mesh; from: Vector3; target: Vector3; elapsed: number }>();
-  private readonly labels = new Map<string, { mesh: Mesh; texture: DynamicTexture; value: string }>();
+  private readonly labels = new Map<string, { mesh: Mesh; texture: DynamicTexture; value: string; pixelWidth: number }>();
   private readonly bright: StandardMaterial;
   private readonly dim: StandardMaterial;
   private readonly temporary: StandardMaterial;
@@ -109,7 +111,7 @@ export class InfluenceCrystals {
           const mesh = MeshBuilder.CreatePolyhedron(`memory-crystal:${slot.id}`, { type: 1, sizeX: 0.065, sizeY: 0.19, sizeZ: 0.06, flat: true }, this.scene);
           mesh.isPickable = false;
           mesh.parent = group.root;
-          mesh.rotation.set(0.3, this.tokens.size * 1.7, 0.12);
+          mesh.rotation.set(0.3, 0, 0.12);
           mesh.position.copyFrom(slot.position);
           token = { mesh, from: slot.position.clone(), target: slot.position.clone(), elapsed: 500 };
           this.tokens.set(slot.id, token);
@@ -149,10 +151,55 @@ export class InfluenceCrystals {
   }
 
   layout(camera: CameraFrame, width: number, height: number): void {
-    for (const group of this.roots.values()) {
+    for (const [seatId, group] of this.roots) {
       const slot = crystalColumnSlot(group.seat, camera, width, height);
       group.root.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
       group.root.scaling.setAll(slot.scale);
+      const label = this.labels.get(seatId);
+      if (!label) continue;
+      const pixelWidth = slot.scale * 2.1 / (2 * projectNdc(slot.position, camera).depth * camera.tanX) * width;
+      const pixelHeight = Math.max(220, pixelWidth) * 300 / 440;
+      if (Math.abs(label.pixelWidth - pixelWidth) > 0.01) {
+        label.pixelWidth = pixelWidth;
+        const value = this.values.find(value => value.seatId === seatId);
+        if (value) this.syncLabel(value);
+      }
+      const dividerY = (1 - projectNdc({x:0,y:0,z:0}, camera).y) * height / 2;
+      const bottom = group.seat === "opponent" ? dividerY - 12 : height * 0.81;
+      const top = group.seat === "opponent" ? 12 : dividerY + 24;
+      const tokens = [...this.tokens.values()].filter(token => token.mesh.parent === group.root);
+      const bounds = () => {
+        let min = height, max = 0;
+        for (const token of tokens) {
+          token.mesh.computeWorldMatrix(true);
+          for (const point of token.mesh.getBoundingInfo().boundingBox.vectorsWorld) {
+            const y = (1 - projectNdc(point, camera).y) * height / 2;
+            min = Math.min(min, y); max = Math.max(max, y);
+          }
+        }
+        return tokens.length ? {min,max} : {min:top,max:top};
+      };
+      let grid = bounds();
+      const gridSpace = Math.max(24, bottom - top - pixelHeight - 8);
+      if (grid.max - grid.min > gridSpace) {
+        group.root.scaling.scaleInPlace(gridSpace / (grid.max - grid.min));
+        grid = bounds();
+      }
+      const shift = Math.max(top - grid.min, Math.min(0, bottom - pixelHeight - 8 - grid.max));
+      const root = projectNdc(group.root.position, camera);
+      const moved = viewPoint(camera, root.x, root.y - shift * 2 / height, root.depth);
+      group.root.position.copyFromFloats(moved.x,moved.y,moved.z);
+      grid = bounds();
+      // Labels have their own screen size instead of inheriting table perspective
+      // or the grid's fit scale. They remain depth-tested scene surfaces.
+      const centreY = Math.min(bottom - pixelHeight / 2, grid.max + 8 + pixelHeight / 2);
+      // Keep the entire billboard above the tabletop: a lower screen position
+      // at the grid's depth would push its lower lines through the table plane.
+      const labelDepth = root.depth * 0.65;
+      const position = viewPoint(camera, root.x, 1 - centreY * 2 / height, labelDepth);
+      label.mesh.position.copyFromFloats(position.x,position.y,position.z);
+      const labelScale = slot.scale * labelDepth / root.depth;
+      label.mesh.scaling.set(labelScale, labelScale * Math.max(1,220/pixelWidth), labelScale);
     }
   }
 
@@ -166,33 +213,61 @@ export class InfluenceCrystals {
   private syncLabel(value: CrystalInfluence): void {
     let label = this.labels.get(value.seatId);
     if (!label) {
-      const mesh = MeshBuilder.CreatePlane(`crystal-score:${value.seatId}`, { width: 2.1, height: 0.95 }, this.scene);
+      const mesh = MeshBuilder.CreatePlane(`crystal-score:${value.seatId}`, { width: 2.1, height: 2.1 * 300 / 440 }, this.scene);
       mesh.billboardMode = Mesh.BILLBOARDMODE_ALL; mesh.isPickable = true;
       mesh.metadata = { powerSeatId: value.seatId };
-      mesh.parent = this.roots.get(value.seatId)!.root;
-      const texture = new DynamicTexture(`crystal-score-text:${value.seatId}`, { width: 672, height: 304 }, this.scene, false);
+      const texture = new DynamicTexture(`crystal-score-text:${value.seatId}`, { width: 440, height: 300 }, this.scene, false);
       texture.hasAlpha = true;
       const material = new StandardMaterial(`crystal-score-material:${value.seatId}`, this.scene);
       material.diffuseTexture = texture; material.useAlphaFromDiffuseTexture = true;
       material.disableLighting = true; material.emissiveColor = Color3.White(); mesh.material = material;
-      label = { mesh, texture, value: "" }; this.labels.set(value.seatId, label);
+      label = { mesh, texture, value: "", pixelWidth: 220 }; this.labels.set(value.seatId, label);
     }
-    const lastRow = Math.max(0, Math.ceil((value.available + value.applied + value.temporary) / 5) - 1);
-    label.mesh.position.set(0, 0.1, Math.max(1.08, lastRow * 0.32 + 0.53));
-    const text = crystalLabel(value);
+    const text = `${label.pixelWidth}:${crystalLabel(value)}`;
     if (text === label.value) return;
     label.value = text;
     const ctx = label.texture.getContext() as CanvasRenderingContext2D;
-    ctx.clearRect(0, 0, 672, 304); ctx.textAlign = "center";
-    ctx.fillStyle = "#d7eaf6"; ctx.font = "26px Arial"; ctx.fillText(value.name, 336, 34, 650);
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 78px Arial"; ctx.fillText(`${value.available}/${value.rating}`, 336, 116);
-    ctx.fillStyle = "#a8d7ed"; ctx.font = "25px Arial";
-    ctx.fillText("Lit: Ready     Dim: Spent", 336, 162);
-    if (value.temporary) { ctx.fillStyle = "#f3ce83"; ctx.fillText(`+${value.temporary} temporary`, 336, 202); }
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px Arial";
-    ctx.fillText(`Power: ${value.power ?? value.rating}`, 336, 253);
-    ctx.fillStyle = "#a8d7ed"; ctx.font = "22px Arial";
-    ctx.fillText("Hover or click for calculation", 336, 288);
+    ctx.clearRect(0, 0, 440, 300); ctx.textAlign = "center";
+    // On phone-width boards the two resource columns can overlap. Keep the
+    // compact readout legible above table models, while crystals stay on-table.
+    label.mesh.renderingGroupId = label.pixelWidth < 220 ? 1 : 0;
+    if (label.pixelWidth < 220) {
+      ctx.fillStyle = "#0b1824"; ctx.fillRect(0,0,440,300);
+    }
+    // An outline keeps labels readable over both the bright planet and table.
+    ctx.lineJoin = "round"; ctx.strokeStyle = "#071018"; ctx.lineWidth = 4;
+    const line = (text: string, y: number, font: string, color: string) => {
+      ctx.font = font; ctx.fillStyle = color;
+      let shown = text;
+      while (shown.length > 1 && ctx.measureText(shown).width > 420)
+        shown = shown.replace(/…$/, "").slice(0, -1) + "…";
+      ctx.strokeText(shown, 220, y); ctx.fillText(shown, 220, y);
+    };
+    // Compact screens retain the same font sizes in CSS pixels; use shorter,
+    // stacked captions rather than squeezing the lettering to the column width.
+    const fontScale = Math.max(1,220/label.pixelWidth);
+    const font = (size: number, bold = false) => `${bold ? "bold " : ""}${size*fontScale}px Arial`;
+    if (label.pixelWidth < 220) {
+      // The texture stretches vertically with the compact column, so keep
+      // vertical font dimensions constant while widening glyphs in texture space.
+      ctx.save(); ctx.scale(1,1/fontScale);
+      const compactLine = (text: string,y: number,size: number,bold=false,color="#c6e6f4") => line(text,y*fontScale,font(size,bold),color);
+      compactLine(value.seat === "player" ? "You" : "Opponent",32,28);
+      compactLine(`${value.available}/${value.rating}`,90,56,true,"#ffffff");
+      compactLine(`Ready ${value.available}`,128,28);
+      compactLine(`Spent ${value.applied}`,164,28);
+      if(value.temporary)compactLine(`+${value.temporary} temp`,198,28,false,"#f3ce83");
+      compactLine("Power",232,28);
+      compactLine(String(value.power??value.rating),280,44,true,"#ffffff");
+      ctx.restore();
+    } else {
+      line(value.name, 40, "32px Arial", "#d7eaf6");
+      line(`${value.available}/${value.rating}`, 108, "bold 64px Arial", "#ffffff");
+      line("Lit: Ready   Dim: Spent", 150, "28px Arial", "#c6e6f4");
+      if (value.temporary) line(`+${value.temporary} temporary`, 188, "28px Arial", "#f3ce83");
+      line(`Power: ${value.power ?? value.rating}`, 240, "bold 44px Arial", "#ffffff");
+      line("Hover / click for details", 282, "28px Arial", "#c6e6f4");
+    }
     // Canvas rows run downward; Babylon plane UVs require the normal Y-flipped upload.
     label.texture.update(true);
   }

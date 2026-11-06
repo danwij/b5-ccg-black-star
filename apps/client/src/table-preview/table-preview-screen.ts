@@ -610,7 +610,7 @@ export class TablePreviewScreen {
     scroll.width = `${width-24}px`; scroll.height = `${height-68}px`;
     scroll.top = "12px"; scroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     scroll.thickness = 0; scroll.barSize = 12;
-    const body = bodyText("power-calculation-text", 16, 40);
+    const body = bodyText("power-calculation-text", 20, 48);
     body.width = `${width-48}px`; body.text = text;
     body.resizeToFit = true; body.textWrapping = true;
     scroll.addControl(body); panel.addControl(scroll);
