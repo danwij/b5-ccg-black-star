@@ -241,12 +241,14 @@ function closeInspector(refreshTable = true): void {
 
 let inspectorActions: Array<{ label: string; invoke: () => void }> = [];
 async function openInspector(card: OwnerCardFace, actions: typeof inspectorActions = []): Promise<void> {
+  const focusedNavigation = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.inspectorNavigation : undefined;
   closeInspector(false);
   if (mode === "replay") { replayScreen.pause(); setPreviewVisible(false); }
   if (liveTable) setPreviewVisible(false);
   inspectFace = card;
   subtitles.setObscured(true);
   inspectorActions = actions;
+  const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
   const token = ++inspectorToken;
   const handle = await buildCardInspector(
     card,
@@ -261,7 +263,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
       }
     },
     () => paint(),
-    { actions },
+    { actions, navigation },
   );
   if (token !== inspectorToken) {
     handle.dispose();
@@ -291,6 +293,14 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
     bridgeField?.select();
   });
   a11y.append(closeBtn, copyBtn, bridgeField);
+  if (navigation) {
+    for (const [label, invoke] of [["Previous card", navigation.previous], ["Next card", navigation.next]] as const) {
+      const button = document.createElement("button"); button.textContent = label;
+      button.dataset.inspectorNavigation = label;
+      button.addEventListener("click", invoke); a11y.append(button);
+      if (focusedNavigation === label) button.focus({ preventScroll: true });
+    }
+  }
   for (const action of actions) {
     const button = document.createElement("button"); button.textContent = action.label;
     button.addEventListener("click", action.invoke); a11y.append(button);
@@ -968,6 +978,12 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if (mode === "practice" && inspectFace && !event.isComposing &&
+    !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLElement && event.target.isContentEditable) &&
+    (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    const navigation = practiceSetup.inspectorNavigation(inspectFace);
+    if (navigation) { event.preventDefault(); if (event.key === "ArrowLeft") navigation.previous(); else navigation.next(); return; }
+  }
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
   if (mode === "table" && event.key === "Escape" && boardTargetChoice) { boardTargetChoice = null; void refresh(); }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);

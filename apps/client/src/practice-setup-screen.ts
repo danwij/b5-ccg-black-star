@@ -9,6 +9,7 @@ import { getCardTextTexture } from "./card-text-texture";
 
 interface CardTarget {
   face: OwnerCardFace;
+  actionId?: string;
   x: number; y: number; w: number; h: number; rotation: number;
   clip: { x: number; y: number; w: number; h: number };
 }
@@ -41,10 +42,26 @@ export function practiceSetupLayout(width: number, height: number) {
   ], footerY: 82 + availableHeight + 12 };
 }
 
-export function practiceDeckLayout(width: number, height: number, contentTop = 82) {
-  const rows = Math.max(1, Math.floor((height - contentTop - 94) / 48));
-  const columns = width >= 900 ? 2 : 1;
-  return { rows, columns, pageSize: rows * columns, footerY: height - 60 };
+export function practiceDeckLayout(width: number, height: number, contentTop = 82, cardCount = 60) {
+  const gap = 10, availableWidth = Math.max(1, width - 40);
+  const availableHeight = Math.max(1, height - contentTop - 94);
+  const ratio = CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
+  // Fit the entire contact sheet when thumbnails remain recognizable. On small
+  // screens, page at a larger size so touch targets and artwork remain useful.
+  let cardW = 0, columns = 1, rows = 1;
+  for (let candidateRows = 1; candidateRows <= Math.max(1, cardCount); candidateRows++) {
+    const candidateColumns = Math.ceil(Math.max(1, cardCount) / candidateRows);
+    const candidateWidth = Math.min(160,
+      (availableWidth - (candidateColumns - 1) * gap) / candidateColumns,
+      (availableHeight - (candidateRows - 1) * gap) / candidateRows / ratio);
+    if (candidateWidth > cardW) { cardW = candidateWidth; columns = candidateColumns; rows = candidateRows; }
+  }
+  if (cardW < (width < 600 ? 96 : 72)) {
+    columns = Math.max(1, Math.floor((availableWidth + gap) / (96 + gap)));
+    cardW = Math.min(160, (availableWidth - (columns - 1) * gap) / columns, availableHeight / ratio);
+    rows = Math.max(1, Math.floor((availableHeight + gap) / (cardW * ratio + gap)));
+  }
+  return { rows, columns, cardW, cardH: cardW * ratio, gap, pageSize: rows * columns, footerY: height - 60 };
 }
 
 interface SetupAction extends HitBox { disabled: boolean }
@@ -63,6 +80,7 @@ export class PracticeSetupScreen {
   private viewport = { w: 0, h: 0 };
   private deckBrowser: { side: number; page: number } | undefined;
   private catalog: readonly OwnerCardFace[] = [];
+  private deckPageSize = 1;
   constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
 
   clearHover(): void {
@@ -111,9 +129,9 @@ export class PracticeSetupScreen {
       Math.max(0, decks.findIndex(deck => deck.id === "narn-war" && !deck.unavailableReason))];
   }
 
-  getActions(): SetupAction[] { return [...this.actions, ...this.cards.map((card, index): SetupAction => ({
+  getActions(): SetupAction[] { return [...this.actions, ...this.cards.flatMap((card, index): SetupAction[] => card.actionId ? [] : [{
     id: `inspect:${index}`, label: `Inspect ${card.face.name}`, x: card.x, y: card.y, w: 0, h: 0, kind: "menu", disabled: false,
-  }))]; }
+  }])]; }
   selectionDescription(): string {
     if (this.deckBrowser) {
       const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
@@ -123,6 +141,23 @@ export class PracticeSetupScreen {
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
   focusedAction(): string { return this.focused; }
+  inspectorNavigation(face: OwnerCardFace) {
+    if (!this.deckBrowser) return undefined;
+    const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+    const entries = deck.cards.filter(entry => this.catalog.some(card => card.printingId === entry.printingId));
+    const index = entries.findIndex(entry => entry.printingId === face.printingId);
+    if (index < 0 || entries.length < 2) return undefined;
+    const move = (direction: number) => {
+      const entry = entries[(index + direction + entries.length) % entries.length]!;
+      const next = this.catalog.find(card => card.printingId === entry.printingId)!;
+      const deckIndex = deck.cards.indexOf(entry);
+      this.focused = `deck:card:${deckIndex}`;
+      this.deckBrowser!.page = Math.floor(deckIndex / this.deckPageSize);
+      this.clearHover();
+      this.handlers.onInspect?.(next);
+    };
+    return { label: `${index + 1} / ${entries.length}`, previous: () => move(-1), next: () => move(1) };
+  }
   closeDeck(): void {
     if (!this.deckBrowser) return;
     this.focused = `${this.deckBrowser.side === 0 ? "player" : "computer"}:deck`;
@@ -131,7 +166,10 @@ export class PracticeSetupScreen {
   }
   hit(x: number, y: number): void {
     const card = this.cardAt(x, y);
-    if (card) { this.clearHover(); this.handlers.onInspect?.(card.face); return; }
+    if (card) {
+      if (card.actionId) { this.perform(card.actionId); return; }
+      this.clearHover(); this.handlers.onInspect?.(card.face); return;
+    }
     const hit = hitTest(this.actions, x, y); if (hit) this.perform(hit.id);
   }
   perform(id: string): void {
@@ -152,7 +190,7 @@ export class PracticeSetupScreen {
         const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
         const entry = deck.cards[Number(id.split(":")[2])];
         const face = this.catalog.find(card => card.printingId === entry?.printingId);
-        if (face) this.handlers.onInspect?.(face);
+        if (face) { this.clearHover(); this.handlers.onInspect?.(face); }
       }
       return;
     }
@@ -194,18 +232,37 @@ export class PracticeSetupScreen {
     if (this.deckBrowser) {
       const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
       const title = text(this.root, deck.title, 20, 16, width - 40, width < 600 ? 22 : 28);
-      const subtitle = text(this.root, `Full deck · ${deck.cardCount} cards · Select a card to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
+      const subtitle = text(this.root, `Full deck · ${deck.cardCount} cards · Hover to preview · Click or tap to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
       const contentTop = subtitle.y + subtitle.height + 16;
-      const { rows, columns, pageSize, footerY } = practiceDeckLayout(width, height, contentTop);
       const entries = deck.cards ?? [];
+      const { columns, cardW, cardH, gap, pageSize, footerY } = practiceDeckLayout(width, height, contentTop, entries.length);
+      this.deckPageSize = pageSize;
       const pages = Math.max(1, Math.ceil(entries.length / pageSize));
       this.deckBrowser.page = Math.min(this.deckBrowser.page, pages - 1);
       const start = this.deckBrowser.page * pageSize;
-      const cellWidth = (width - 40 - (columns - 1) * 12) / columns;
+      const gridX = (width - (columns * cardW + (columns - 1) * gap)) / 2;
       entries.slice(start, start + pageSize).forEach((entry, offset) => {
         const face = catalog.find(card => card.printingId === entry.printingId);
-        button(`deck:card:${start + offset}`, `${entry.count}× ${face?.name ?? `Card ${entry.printingId} unavailable`}`,
-          20 + Math.floor(offset / rows) * (cellWidth + 12), contentTop + offset % rows * 48, cellWidth, !face);
+        const id = `deck:card:${start + offset}`;
+        const x = gridX + offset % columns * (cardW + gap);
+        const y = contentTop + Math.floor(offset / columns) * (cardH + gap);
+        const slot = new Container(); slot.position.set(x, y); this.root.addChild(slot);
+        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).fill(0x162635));
+        const placeholder = text(slot, face?.name ?? `Card ${entry.printingId} unavailable`, 6, 8, cardW - 12, 12, "#92b6ce");
+        this.actions.push({ id, label: `Inspect ${face?.name ?? `card ${entry.printingId}`} (${entry.count} copies)`, x, y, w: cardW, h: cardH, kind: "menu", disabled: !face });
+        if (face) {
+          this.cards.push({ face, actionId: id, x: x + cardW / 2, y: y + cardH, w: cardW, h: cardH, rotation: 0,
+            clip: { x, y, w: cardW, h: cardH } });
+          void deckCard(face, cardW).then(card => {
+            if (slot.destroyed) { card.destroy({ children: true }); return; }
+            placeholder.visible = false;
+            slot.addChildAt(card, 1);
+            this.handlers.onRender?.();
+          }).catch(() => { if (!slot.destroyed) { placeholder.text = `${face.name}\nArtwork unavailable`; this.handlers.onRender?.(); } });
+        }
+        slot.addChild(new Graphics().roundRect(0, 0, cardW, cardH, 4).stroke({ color: this.focused === id ? 0xf4e7c5 : 0x456079, width: this.focused === id ? 3 : 1 }));
+        slot.addChild(new Graphics().roundRect(cardW - 36, cardH - 26, 34, 24, 4).fill(0x0c1720));
+        text(slot, `×${entry.count}`, cardW - 31, cardH - 23, 28, 14, "#f4e7c5");
       });
       const y = footerY;
       const bw = (width - 56) / 3;

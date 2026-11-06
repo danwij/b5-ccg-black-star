@@ -20,6 +20,30 @@ vi.mock("./card-view", () => ({ composeCard: async () => new Container() }));
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("offers previous/next controls and accepts horizontal swipes while ignoring taps, vertical drags and canceled gestures", async () => {
+  const previous = vi.fn(), next = vi.fn();
+  const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,
+    390, 844, vi.fn(), undefined, undefined, { navigation: { label: "2 / 41", previous, next } });
+  const button = (label: string) => handle.root.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
+  const event = (x: number, y: number) => {
+    const result = new FederatedPointerEvent(new EventBoundary());
+    result.global.set(x, y); result.pointerId = 1; result.button = 0; return result;
+  };
+  button("← Previous").emit("pointertap", event(0, 0));
+  button("Next →").emit("pointertap", event(0, 0));
+  expect(previous).toHaveBeenCalledOnce(); expect(next).toHaveBeenCalledOnce();
+  const face = handle.root.children.find(child => child.listenerCount("pointerdown"))!;
+  face.emit("pointerdown", event(200, 100)); face.emit("pointerup", event(100, 105));
+  expect(next).toHaveBeenCalledTimes(2);
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerupoutside", event(200, 105));
+  expect(previous).toHaveBeenCalledTimes(2);
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerup", event(110, 100));
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerup", event(160, 200));
+  face.emit("pointerdown", event(100, 100)); face.emit("pointercancel", event(100, 100)); face.emit("pointerup", event(200, 100));
+  expect(next).toHaveBeenCalledTimes(2); expect(previous).toHaveBeenCalledTimes(2);
+  handle.dispose();
+});
+
 it("keeps wrapped conflict actions inside their buttons without overlapping navigation", async () => {
   vi.mocked(CanvasTextMetrics.measureText).mockReturnValueOnce({ height: 96 } as ReturnType<typeof CanvasTextMetrics.measureText>);
   const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", boldText: "", rulesText: "", flavorText: "" } as OwnerCardFace,

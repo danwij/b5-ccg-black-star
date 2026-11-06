@@ -94,14 +94,68 @@ describe("practice deck selection", () => {
     actions(["start"]); screen.perform("start");
     expect(onStart).toHaveBeenCalledWith("human-diplomacy", "narn-war");
   });
-  it("keeps all paged deck rows above navigation on desktop and phone", () => {
+  it("keeps contact sheet cards inside the viewport and above navigation", () => {
     for (const [width, height] of [[1280, 720], [390, 844], [360, 640]]) {
       for (const contentTop of [82, 150]) {
-        const layout = practiceDeckLayout(width!, height!, contentTop);
-        expect(contentTop + (layout.rows - 1) * 48 + 40).toBeLessThanOrEqual(layout.footerY - 24);
+        const layout = practiceDeckLayout(width!, height!, contentTop, 41);
+        expect(contentTop + layout.rows * layout.cardH + (layout.rows - 1) * layout.gap).toBeLessThanOrEqual(layout.footerY - 24);
+        expect(layout.columns * layout.cardW + (layout.columns - 1) * layout.gap).toBeLessThanOrEqual(width! - 40);
         expect(layout.footerY + 40).toBeLessThanOrEqual(height!);
         expect(layout.pageSize).toBeGreaterThan(0);
       }
     }
+  });
+  it("fits a whole desktop deck while keeping phone thumbnails large and paged", () => {
+    const desktop = practiceDeckLayout(1280, 720, 100, 41);
+    expect(desktop.pageSize).toBeGreaterThanOrEqual(41);
+    expect(desktop.cardW).toBeGreaterThanOrEqual(72);
+    const phone = practiceDeckLayout(390, 844, 150, 41);
+    expect(phone.pageSize).toBeLessThan(41);
+    expect(phone.cardW).toBeGreaterThanOrEqual(96);
+  });
+  it("previews contact sheet cards and opens the same face on click", async () => {
+    vi.mocked(composeCard).mockResolvedValueOnce(new Container());
+    const onInspect = vi.fn();
+    const screen = new PracticeSetupScreen({ onStart() {}, onBack() {}, onChange() {}, onInspect });
+    const face = { printingId: 100, name: "Contact card" } as OwnerCardFace;
+    Reflect.set(screen, "viewport", { w: 1280, h: 720 });
+    Reflect.set(screen, "catalog", [face]);
+    screen.setDecks([{ id: "human-diplomacy", title: "Deck", race: "Human", cardCount: 3, ambassadorPrintingId: 100,
+      openingPrintingIds: [], cards: [{ printingId: 100, count: 3 }], description: "", opening: [], unavailableReason: null }]);
+    Reflect.set(screen, "deckBrowser", { side: 0, page: 0 });
+    Reflect.set(screen, "cards", [{ ...geometry, rotation: 0, face, actionId: "deck:card:0" }]);
+    Reflect.set(screen, "actions", [{ id: "deck:card:0", disabled: false }]);
+    screen.hover(100, 150);
+    expect(composeCard).toHaveBeenLastCalledWith(face, 768, undefined, expect.anything());
+    await Promise.resolve();
+    expect(screen.root.children).toHaveLength(1);
+    expect(screen.getActions().map(action => action.id)).toEqual(["deck:card:0"]);
+    screen.hit(100, 150);
+    expect(onInspect).toHaveBeenCalledWith(face);
+    expect(screen.focusedAction()).toBe("deck:card:0");
+    expect(screen.root.children).toHaveLength(0);
+  });
+  it("navigates across contact sheet pages, skips missing faces and wraps around", () => {
+    const onInspect = vi.fn();
+    const screen = new PracticeSetupScreen({ onStart() {}, onBack() {}, onChange() {}, onInspect });
+    const faces = [100, 102, 103].map(printingId => ({ printingId, name: String(printingId) })) as OwnerCardFace[];
+    screen.setDecks([{ id: "human-diplomacy", title: "Deck", race: "Human", cardCount: 4, ambassadorPrintingId: 100,
+      openingPrintingIds: [], cards: [100, 101, 102, 103].map(printingId => ({ printingId, count: 1 })), description: "", opening: [], unavailableReason: null }]);
+    Reflect.set(screen, "catalog", faces);
+    const browser = { side: 0, page: 0 };
+    Reflect.set(screen, "deckBrowser", browser);
+    Reflect.set(screen, "deckPageSize", 2);
+    screen.inspectorNavigation(faces[0]!)!.next();
+    expect(onInspect).toHaveBeenLastCalledWith(faces[1]);
+    expect(browser.page).toBe(1);
+    expect(screen.focusedAction()).toBe("deck:card:2");
+    expect(screen.inspectorNavigation(faces[1]!)!.label).toBe("2 / 3");
+    screen.inspectorNavigation(faces[0]!)!.previous();
+    expect(onInspect).toHaveBeenLastCalledWith(faces[2]);
+    screen.inspectorNavigation(faces[2]!)!.next();
+    expect(onInspect).toHaveBeenLastCalledWith(faces[0]);
+    expect(browser.page).toBe(0);
+    screen.closeDeck();
+    expect(screen.inspectorNavigation(faces[0]!)).toBeUndefined();
   });
 });

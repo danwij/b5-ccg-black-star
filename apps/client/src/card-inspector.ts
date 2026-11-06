@@ -1,4 +1,4 @@
-import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
+import { CanvasTextMetrics, Container, Graphics, Text, TextStyle, type FederatedPointerEvent } from "pixi.js";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
 import { composeCard } from "./card-view";
@@ -12,6 +12,7 @@ export interface CardInspectorHandle {
 }
 
 export interface CardInspectorOptions {
+  navigation?: { label: string; previous: () => void; next: () => void };
   actions?: Array<{ label: string; invoke: () => void }>;
   /** Outer-panel header. Defaults to the card name. Catalog passes the printing edition. */
   headerText?: string;
@@ -54,6 +55,7 @@ export async function buildCardInspector(
   options: CardInspectorOptions = {},
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
+  const navigationHeight = options.navigation ? 52 : 0;
   const phone = width < 800;
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
   const lessonBody = lesson ? damageLessonText(lesson) : "";
@@ -69,7 +71,7 @@ export async function buildCardInspector(
   const lessonHeight = lessonBody ? Math.ceil(CanvasTextMetrics.measureText(lessonBody, lessonStyle).height) + 12 : 0;
   const extraTop = lessonHeight + (lessonHeight && card.rulings?.length ? 44 : 0);
   const topChrome = 96 + extraTop;
-  const bottomChrome = showUtilityRow ? 60 : 20;
+  const bottomChrome = (showUtilityRow ? 60 : 20) + navigationHeight;
   const margin = phone ? 12 : 24;
   const actions = options.actions ?? [];
   // Keep the decision readable even when the card shrinks to fit a short viewport.
@@ -78,7 +80,7 @@ export async function buildCardInspector(
     wordWrap: true, wordWrapWidth: actionPanelW - 52 });
   const actionRowH = Math.max(64, ...actions.map(action => Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
   const actionHeight = actions.length ? actionRowH * 2 + 58 : 0;
-  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow, extraTop });
+  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight - navigationHeight, { showUtilityRow, extraTop });
 
   const panelW = actions.length ? actionPanelW : Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
   const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
@@ -160,6 +162,40 @@ export async function buildCardInspector(
   face.on("pointertap", (event) => event.stopPropagation());
   root.addChild(face);
 
+  if (options.navigation) {
+    const navigation = options.navigation;
+    const y = face.y + cardH + 8;
+    const button = (label: string, x: number, invoke: () => void) => {
+      const control = new Container(); control.position.set(x, y);
+      control.addChild(new Graphics().roundRect(0, 0, 84, 44, 4).fill(0x3d5c49));
+      const caption = new Text({ text: label, style: { fill: "#f7f3ea", fontFamily: "Arial", fontSize: 14 } });
+      caption.anchor.set(0.5); caption.position.set(42, 22); control.addChild(caption);
+      control.eventMode = "static"; control.cursor = "pointer";
+      control.on("pointertap", event => { event.stopPropagation(); invoke(); });
+      root.addChild(control);
+    };
+    button("← Previous", panelX + 16, navigation.previous);
+    button("Next →", panelX + panelW - 100, navigation.next);
+    const position = new Text({ text: navigation.label, style: { fill: "#c8d2c4", fontFamily: "Arial", fontSize: 14 } });
+    position.anchor.set(0.5); position.position.set(width / 2, y + 22); root.addChild(position);
+    let start: { x: number; y: number; pointerId: number } | undefined;
+    face.on("pointerdown", (event: FederatedPointerEvent) => {
+      if (event.button !== 0) return;
+      start = { x: event.global.x, y: event.global.y, pointerId: event.pointerId };
+    });
+    const finish = (event: FederatedPointerEvent) => {
+      if (!start || start.pointerId !== event.pointerId) return;
+      const dx = event.global.x - start.x, dy = event.global.y - start.y;
+      start = undefined;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      event.stopPropagation();
+      if (dx < 0) navigation.next(); else navigation.previous();
+    };
+    face.on("pointerup", finish);
+    face.on("pointerupoutside", finish);
+    face.on("pointercancel", () => { start = undefined; });
+  }
+
   const rulings = card.rulings ?? [];
   let removeRulingKeyboard = () => {};
   if (rulings.length) {
@@ -225,7 +261,7 @@ export async function buildCardInspector(
     // Keep the ruling panel above the card and its trigger.
     root.setChildIndex(overlay, root.children.length - 1);
     const keyboard = (event: KeyboardEvent) => {
-      if (actions.length && !overlay.visible) return; // Let the native action buttons retain keyboard access.
+      if ((actions.length || options.navigation) && !overlay.visible) return; // Let native controls retain keyboard access.
       const available = controls.filter(({ control }) => overlay.visible ? control.parent === overlay : control.parent === root);
       if (event.key === "Tab") {
         event.preventDefault();
@@ -252,7 +288,7 @@ export async function buildCardInspector(
 
   if (showUtilityRow && onCopy) {
     const copyBtn = new Graphics();
-    const copyY = face.y + cardH + 12;
+    const copyY = face.y + cardH + 12 + navigationHeight;
     copyBtn.roundRect(panelX + 16, copyY, 120, 32, 4).fill(0x3d5c49);
     copyBtn.eventMode = "static";
     copyBtn.cursor = "pointer";
