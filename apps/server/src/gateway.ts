@@ -64,7 +64,8 @@ export class GameGateway {
   private readonly iceServers = parseIceServers(process.env.B5_ICE_SERVERS);
 
   constructor(private readonly store: MatchStore,
-    private readonly record?: (engine: Engine, seats: SeatRecord[]) => void) {}
+    private readonly record?: (engine: Engine, seats: SeatRecord[]) => void,
+    private readonly publish?: (projections: GatewayResult["projections"]) => void) {}
 
   openSession(displayName: string, resumeToken?: string): { token: string } {
     const token = resumeToken && resumeToken.length > 0 ? resumeToken : randomUUID();
@@ -281,6 +282,8 @@ export class GameGateway {
     }
     const lobby = this.lobbyFor(session.token);
     if (lobby) {
+      // Show the accepted human move before computers advance the table.
+      this.publish?.(this.projections(lobby));
       try { await this.runComputers(lobby); }
       catch (error) { direct.push({ type: "error", code: "computer", message: error instanceof Error ? error.message : "Computer could not finish its decision. Reconnect to retry." }); }
     }
@@ -638,6 +641,7 @@ export class GameGateway {
       });
       if (!result.ok) throw new Error(`Computer decision rejected: ${result.error?.message ?? "Unknown error"}. Reconnect to retry.`);
       await this.persist(lobby);
+      this.publish?.(this.projections(lobby));
       if (guard % 32 === 31) await new Promise<void>(resolve => setImmediate(resolve));
     }
     if (lobby.seats.some(seat => seat.controller === "computer" && seat.seatId === engine.state.pending?.chooserSeat))

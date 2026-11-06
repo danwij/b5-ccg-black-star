@@ -93,7 +93,10 @@ function assetFile(url: string): { file: string; type: string } | null {
 const port = Number(process.env.PORT ?? 8787);
 const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
   store: replays, id: engine.state.matchId, source: engine.state.lab ? "lab" : "match", seats,
-}));
+}), projections => {
+  for (const projection of projections)
+    for (const socket of sockets.get(projection.token) ?? []) socket.send(JSON.stringify(projection.message));
+});
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {

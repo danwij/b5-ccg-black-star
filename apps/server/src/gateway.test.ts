@@ -69,7 +69,8 @@ describe("websocket authority", () => {
   });
 
   it("practice lobby reaches a playing duel with board cards for the human seat", async () => {
-    const gateway = new GameGateway(new MemoryMatchStore());
+    const published: import("./gateway").GatewayResult["projections"] = [];
+    const gateway = new GameGateway(new MemoryMatchStore(), undefined, projections => published.push(...projections));
     const human = gateway.openSession("Sheridan");
     const created = await gateway.handle(human.token, { type: "createLobby", displayName: "Sheridan", race: "Human", practice: true });
     const lobby = created.direct.find((message) => message.type === "lobby");
@@ -105,6 +106,13 @@ describe("websocket authority", () => {
     );
     expect(ownBoard.length).toBeGreaterThan(0);
     expect(live.observation.opponentHandCounts["seat-2"]).toBeGreaterThanOrEqual(0);
+    const frames = published.filter(entry => entry.token === human.token && entry.message.type === "projection").map(entry => {
+      if (entry.message.type !== "projection") throw new Error("not a projection");
+      return entry.message.observation;
+    });
+    expect(frames.some(frame => frame.status === "playing")).toBe(true);
+    expect(frames.every(frame => frame.recipient === "seat-1")).toBe(true);
+    expect(frames.every(frame => frame.hand.every(card => card.controllerSeat === "seat-1"))).toBe(true);
   });
 
   it("treats a repeated command id as a retry and rejects a stale version", async () => {

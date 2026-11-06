@@ -7,6 +7,7 @@ import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
+import { MoveSubtitles } from "./move-subtitles";
 import { matchCardFace } from "./public-card-face";
 import { legalCardActions, cardTargetOption, targetedCardActions } from "./card-actions";
 import { publicDiscardPile } from "./discard-pile";
@@ -73,6 +74,8 @@ const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home
 const lobby = new LobbyScreen();
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
+const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
+  () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
 let graphics = loadTableGraphics();
 let liveTable: TablePreviewScreen | null = null;
 let liveLoading = false;
@@ -728,11 +731,13 @@ async function setMode(next: AppMode): Promise<void> {
     app.renderer.resize(size.width, size.height);
   }
   mode = next;
+  if (next !== "table") subtitles.show(null);
   await refresh();
 }
 
 function bindSessionListeners(): MatchSession {
   return new MatchSession({
+    onMoveCue: cue => subtitles.show(cue),
     onStatus: (status) => {
       statusMessage = status;
       void refresh();

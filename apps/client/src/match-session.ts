@@ -10,10 +10,12 @@ import type {
 import type { SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
 import { ChoiceSelection } from "./choice-selection";
+import { MovePlayback, type MoveCue } from "./move-playback";
 
 export type MatchSessionListener = {
   onLobby?: (lobby: LobbyView) => void;
   onObservation?: (observation: SeatObservation) => void;
+  onMoveCue?: (cue: MoveCue | null) => void;
   onError?: (message: string) => void;
   onStatus?: (status: string) => void;
   onChatMessage?: (message: ChatMessageView) => void;
@@ -33,6 +35,17 @@ const STORAGE_NAME = "b5.session.displayName";
  * Catalog search does not use this — deck builder / table play will.
  */
 export class MatchSession {
+  readonly playback = new MovePlayback((observation, cue) => {
+    this.observation = observation;
+    this.listeners.onMoveCue?.(cue);
+    this.listeners.onObservation?.(observation);
+    if (observation.status === "finished" && !cue) {
+      this.teardownVoice();
+      const winners = observation.winners.map(winner => winner.seatId).join(", ");
+      this.listeners.onStatus?.(winners ? `Victory: ${winners}` : "Match finished");
+    } else this.listeners.onStatus?.(cue ? "Watching moves · Pause (P) or Next (N)" :
+      observation.pending?.youAreChooser ? observation.pending.publicPrompt : `${observation.phase} · turn ${observation.turn}`);
+  });
   private readonly choiceSelection = new ChoiceSelection();
   token = "";
   lobby: LobbyView | null = null;
@@ -179,6 +192,7 @@ export class MatchSession {
   }
 
   async chooseLegalAction(optionId: string): Promise<void> {
+    if (this.playback.active) return;
     if (!this.observation || !this.lobby?.matchId) return;
     if(optionId.startsWith("anytime-free:") && this.observation.legalActions.some(action=>action.id===optionId)){
       this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"freeCharacterEntry",args:{actionId:optionId}}});return;
@@ -205,7 +219,11 @@ export class MatchSession {
   }
 
   choiceObservation(): SeatObservation | null {
-    return this.observation ? this.choiceSelection.view(this.observation) : null;
+    if (!this.observation) return null;
+    if (this.playback.active) return { ...this.observation, legalActions: [],
+      pending: this.observation.pending ? { ...this.observation.pending, youAreChooser: false, decision: null,
+        publicPrompt: "Watching moves · Pause (P) or Next (N)" } : null };
+    return this.choiceSelection.view(this.observation);
   }
 
   async advancePracticeSetup(): Promise<void> {
@@ -222,6 +240,8 @@ export class MatchSession {
   }
 
   dispose(): void {
+    this.playback.reset();
+    this.listeners.onMoveCue?.(null);
     this.teardownVoice();
     this.socket?.close();
     this.socket = null;
@@ -242,6 +262,7 @@ export class MatchSession {
   }
 
   private async beginSession(displayName: string): Promise<void> {
+    this.playback.reset();
     this.deckSubmitted = false;
     this.openingSubmitted = false;
     this.observation = null;
@@ -352,20 +373,8 @@ export class MatchSession {
     }
     if (message.type === "projection") {
       this.choiceSelection.retry();
-      this.observation = message.observation;
       if (this.lobby?.matchId) sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
-      this.listeners.onObservation?.(message.observation);
-      if (message.observation.status === "finished") {
-        this.teardownVoice();
-        const winners = message.observation.winners.map((winner) => winner.seatId).join(", ");
-        this.listeners.onStatus?.(winners ? `Victory: ${winners}` : "Match finished");
-        return;
-      }
-      this.listeners.onStatus?.(
-        message.observation.pending?.youAreChooser
-          ? message.observation.pending.publicPrompt
-          : `${message.observation.phase} · turn ${message.observation.turn}`,
-      );
+      this.playback.receive(message.observation);
       if (this.socialEnabled()) void this.ensureVoice();
     }
   }
