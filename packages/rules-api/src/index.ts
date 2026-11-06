@@ -631,6 +631,8 @@ export interface SeatObservation {
     /** Restored influence usable only for character promotion and fleet repair. */
     developmentInfluence?:number;
     power: number;
+    /** Authoritative, public contributions; amounts sum to power. */
+    powerBreakdown?: Array<{ label: string; amount: number }>;
     unrest: number;
     /** Face-down Crusade pile size. Identities and order stay hidden. */
     crusadePile?: number;

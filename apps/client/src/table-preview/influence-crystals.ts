@@ -20,27 +20,39 @@ export interface CrystalInfluence {
   available: number;
   applied: number;
   temporary: number;
+  power?: number;
+  powerBreakdown?: Array<{label:string;amount:number}>;
 }
 
 export function crystalSlots(value: CrystalInfluence) {
   const slots: Array<{ id: string; spent: boolean; temporary: boolean; position: Vector3 }> = [];
-  const position = (index: number, spent: boolean, temporary: boolean) => new Vector3(
-    0.85 - (spent ? 1.25 : 0) - (index % 4) * 0.22,
-    0.18 + Math.floor(index / 16) * 0.14,
-    -0.3 + Math.floor(index % 16 / 4) * 0.22 + (temporary ? -0.45 : 0),
+  // One layer on the tabletop, five per row. Readiness changes material only.
+  const position = (index: number) => new Vector3(
+    0.72 - (index % 5) * 0.36,
+    0.18,
+    -0.3 + Math.floor(index / 5) * 0.32,
   );
   for (let index = 0; index < value.available + value.applied; index++) {
     const spent = index < value.applied;
     slots.push({ id: `${value.seatId}:${index}`, spent, temporary: false,
-      position: position(spent ? index : index - value.applied, spent, false) });
+      position: position(index) });
   }
   for (let index = 0; index < value.temporary; index++)
-    slots.push({ id: `${value.seatId}:temporary:${index}`, spent: false, temporary: true, position: position(index, false, true) });
+    slots.push({ id: `${value.seatId}:temporary:${index}`, spent: false, temporary: true,
+      position: position(value.available + value.applied + index) });
   return slots;
 }
 
 export function crystalLabel(value: CrystalInfluence): string {
-  return `${value.name}\n${value.available}/${value.rating}${value.temporary ? `  +${value.temporary} temp` : ""}\nAvailable     Spent`;
+  return `${value.name}\n${value.available}/${value.rating}${value.temporary ? `  +${value.temporary} temp` : ""}\nLit: Ready   Dim: Spent\nPower: ${value.power ?? value.rating}`;
+}
+
+export function powerCalculationText(value: CrystalInfluence): string {
+  const rows = value.powerBreakdown;
+  return [`${value.name} — Power ${value.power ?? value.rating}`,
+    ...(rows?.length ? rows.map(row => `${row.amount > 0 ? "+" : ""}${row.amount}  ${row.label}`)
+      : ["Detailed calculation is unavailable in this snapshot."]),
+    `Total: ${value.power ?? value.rating}`].join("\n\n");
 }
 
 /** Persistent, depth-tested memory crystals; updates retarget existing meshes rather than replaying history. */
@@ -55,6 +67,7 @@ export class InfluenceCrystals {
   private readonly shimmerEnabled: boolean;
   private shimmerTime = 0;
   private initialized = false;
+  private values: readonly CrystalInfluence[] = [];
 
   constructor(private readonly scene: Scene, quality: "full" | "reduced" = "full", private readonly showLabels = true) {
     const material = (name: string, color: Color3, emission: number) => {
@@ -80,11 +93,12 @@ export class InfluenceCrystals {
   }
 
   sync(values: readonly CrystalInfluence[], reducedMotion: boolean): void {
+    this.values = values;
     const keep = new Set<string>();
     for (const value of values) {
       let group = this.roots.get(value.seatId);
       if (!group) {
-        group = { root: new TransformNode(`crystal-piles:${value.seatId}`, this.scene), seat: value.seat };
+        group = { root: new TransformNode(`crystal-grid:${value.seatId}`, this.scene), seat: value.seat };
         this.roots.set(value.seatId, group);
       }
       group.seat = value.seat;
@@ -142,30 +156,43 @@ export class InfluenceCrystals {
     }
   }
 
+  /** Pick the actual billboard transform, including viewport/camera changes. */
+  powerAt(x: number, y: number): CrystalInfluence | undefined {
+    const pick = this.scene.pick(x, y, mesh => Boolean(mesh.metadata?.powerSeatId));
+    const id = pick?.pickedMesh?.metadata?.powerSeatId;
+    return this.values.find(value => value.seatId === id);
+  }
+
   private syncLabel(value: CrystalInfluence): void {
     let label = this.labels.get(value.seatId);
     if (!label) {
-      const mesh = MeshBuilder.CreatePlane(`crystal-score:${value.seatId}`, { width: 2.1, height: 0.7 }, this.scene);
-      mesh.billboardMode = Mesh.BILLBOARDMODE_ALL; mesh.isPickable = false;
+      const mesh = MeshBuilder.CreatePlane(`crystal-score:${value.seatId}`, { width: 2.1, height: 0.95 }, this.scene);
+      mesh.billboardMode = Mesh.BILLBOARDMODE_ALL; mesh.isPickable = true;
+      mesh.metadata = { powerSeatId: value.seatId };
       mesh.parent = this.roots.get(value.seatId)!.root;
-      const texture = new DynamicTexture(`crystal-score-text:${value.seatId}`, { width: 672, height: 224 }, this.scene, false);
+      const texture = new DynamicTexture(`crystal-score-text:${value.seatId}`, { width: 672, height: 304 }, this.scene, false);
       texture.hasAlpha = true;
       const material = new StandardMaterial(`crystal-score-material:${value.seatId}`, this.scene);
       material.diffuseTexture = texture; material.useAlphaFromDiffuseTexture = true;
       material.disableLighting = true; material.emissiveColor = Color3.White(); mesh.material = material;
       label = { mesh, texture, value: "" }; this.labels.set(value.seatId, label);
     }
-    label.mesh.position.set(-0.1, 0.1, 0.95);
+    const lastRow = Math.max(0, Math.ceil((value.available + value.applied + value.temporary) / 5) - 1);
+    label.mesh.position.set(0, 0.1, Math.max(1.08, lastRow * 0.32 + 0.53));
     const text = crystalLabel(value);
     if (text === label.value) return;
     label.value = text;
     const ctx = label.texture.getContext() as CanvasRenderingContext2D;
-    ctx.clearRect(0, 0, 672, 224); ctx.textAlign = "center";
+    ctx.clearRect(0, 0, 672, 304); ctx.textAlign = "center";
     ctx.fillStyle = "#d7eaf6"; ctx.font = "26px Arial"; ctx.fillText(value.name, 336, 34, 650);
     ctx.fillStyle = "#ffffff"; ctx.font = "bold 78px Arial"; ctx.fillText(`${value.available}/${value.rating}`, 336, 116);
     ctx.fillStyle = "#a8d7ed"; ctx.font = "25px Arial";
-    ctx.fillText("Available                 Spent", 336, 162);
+    ctx.fillText("Lit: Ready     Dim: Spent", 336, 162);
     if (value.temporary) { ctx.fillStyle = "#f3ce83"; ctx.fillText(`+${value.temporary} temporary`, 336, 202); }
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px Arial";
+    ctx.fillText(`Power: ${value.power ?? value.rating}`, 336, 253);
+    ctx.fillStyle = "#a8d7ed"; ctx.font = "22px Arial";
+    ctx.fillText("Hover or click for calculation", 336, 288);
     // Canvas rows run downward; Babylon plane UVs require the normal Y-flipped upload.
     label.texture.update(true);
   }

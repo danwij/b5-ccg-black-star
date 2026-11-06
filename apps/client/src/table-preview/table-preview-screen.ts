@@ -3,7 +3,7 @@ import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api
 import { conflictRowCenter, placementPose, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
-import { InfluenceCrystals } from "./influence-crystals";
+import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
 import type { TableGraphics } from "../table-graphics";
 import {
   ArcRotateCamera,
@@ -286,6 +286,7 @@ export class TablePreviewScreen {
   refreshChrome(): void { this.syncLiveControls(); }
 
   private openDiscardPile(seatId: string | null): void {
+    this.closePowerDetails();
     this.discardBrowserSeat = seatId;
     if (seatId) this.live?.onPreview?.();
     this.syncDiscardBrowser();
@@ -559,6 +560,66 @@ export class TablePreviewScreen {
   private shadowMap: RenderTargetTexture | null = null;
   private camera: ArcRotateCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
+  private powerDetails: Rectangle | null = null;
+  private powerDetailsSeat: string | null = null;
+  private powerDetailsPinned = false;
+  private powerDetailsKey = "";
+  private powerDetailsBounds = {x:0,y:0,width:0,height:0};
+
+  private crystalValues(): readonly CrystalInfluence[] {
+    return this.live?.presentation.crystalInfluence ?? (["player", "opponent"] as const).map(seat => ({
+      seatId: `preview-${seat}`, name: seat === "player" ? "You" : "Opponent", seat,
+      rating: 4, available: 4, applied: 0, temporary: 0, power: 4,
+      powerBreakdown: [{label:"Influence rating (spent influence still counts)",amount:4}],
+    }));
+  }
+
+  private closePowerDetails(): void {
+    this.powerDetails?.dispose(); this.powerDetails = null;
+    this.powerDetailsSeat = null; this.powerDetailsPinned = false; this.powerDetailsKey = "";
+  }
+
+  private overPowerDetails(x: number, y: number): boolean {
+    const b = this.powerDetailsBounds;
+    return Boolean(this.powerDetails && x >= b.x && x <= b.x+b.width && y >= b.y && y <= b.y+b.height);
+  }
+
+  private showPowerDetails(value: CrystalInfluence, pinned: boolean, x = 420, y = 120): void {
+    if (!this.ui) return;
+    const text = powerCalculationText(value);
+    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${text}`;
+    this.powerDetailsSeat = value.seatId;
+    this.powerDetailsPinned = pinned;
+    if (this.powerDetailsKey === key && this.powerDetails) return;
+    this.powerDetails?.dispose();
+    this.powerDetailsKey = key;
+    const width = Math.min(380, Math.max(220, this.canvas.clientWidth - 32));
+    const height = Math.min(420, Math.max(160, this.canvas.clientHeight - 32));
+    const left = Math.max(16, Math.min(x + 18, this.canvas.clientWidth - width - 16));
+    const top = Math.max(16, Math.min(y + 12, this.canvas.clientHeight - height - 16));
+    this.powerDetailsBounds = {x:left,y:top,width,height};
+    const panel = new Rectangle("power-calculation");
+    panel.width = `${width}px`; panel.height = `${height}px`;
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.left = `${left}px`; panel.top = `${top}px`;
+    panel.background = "#102018"; panel.color = "#8aa0b4"; panel.thickness = 1;
+    panel.isPointerBlocker = true; panel.zIndex = 60;
+    const scroll = new ScrollViewer("power-calculation-scroll");
+    scroll.width = `${width-24}px`; scroll.height = `${height-68}px`;
+    scroll.top = "12px"; scroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    scroll.thickness = 0; scroll.barSize = 12;
+    const body = bodyText("power-calculation-text", 16, 40);
+    body.width = `${width-48}px`; body.text = text;
+    body.resizeToFit = true; body.textWrapping = true;
+    scroll.addControl(body); panel.addControl(scroll);
+    const close = Button.CreateSimpleButton("power-calculation-close", "Close (Esc)");
+    close.width = `${width-24}px`; close.height = "36px";
+    close.color = "#f7f3ea"; close.background = "#253646";
+    close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; close.top = "-10px";
+    close.onPointerClickObservable.add(() => { this.closePowerDetails(); this.handlers.onAccessibility(); });
+    panel.addControl(close); this.ui.addControl(panel); this.powerDetails = panel;
+  }
   private state: DemoState | null = null;
   private cameraFrame: CameraFrame = frameCamera("medium", 16 / 9, 0.18);
   private aspect = 16 / 9;
@@ -611,6 +672,10 @@ export class TablePreviewScreen {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
     if (this.pointerInTransport(p.y, p.height) || p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    if (this.overPowerDetails(p.x, p.y)) return;
+    const power = this.influenceCrystals?.powerAt(p.x, p.y);
+    if (power) { this.clearHover(); this.showPowerDetails(power, true, p.x, p.y); this.handlers.onAccessibility(); return; }
+    this.closePowerDetails();
     const destination = this.pickDestination(p.x, p.y);
     if (destination) { this.playDestination(destination); return; }
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
@@ -698,6 +763,12 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (this.overPowerDetails(x, y)) { this.clearHover(); return; }
+    if (!this.drag && !this.state.inspectingId && !this.state.motion && x >= 292 && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
+      const power = this.influenceCrystals?.powerAt(x, y);
+      if (power) { this.clearHover(); if (!this.powerDetailsPinned) this.showPowerDetails(power, false, x, y); return; }
+    }
+    if (!this.powerDetailsPinned) this.closePowerDetails();
     if (this.pointerInTransport(y, bounds.height)) { this.clearHover(); return; }
     if (this.drag) {
       if (event.pointerId !== this.drag.pointerId) return;
@@ -727,6 +798,7 @@ export class TablePreviewScreen {
     this.hoverFromPointer(pickCardMesh(this.scene, x, y));
   };
   private readonly onCanvasLeave = () => {
+    if (!this.powerDetailsPinned) this.closePowerDetails();
     if (this.drag) return;
     this.hoveredDestination = null;
     this.paintDestinations();
@@ -830,6 +902,9 @@ export class TablePreviewScreen {
 
   handleKey(event: KeyboardEvent): void {
     if (this.closing || !this.state) return;
+    if (event.key === "Escape" && this.powerDetails) {
+      event.preventDefault(); this.closePowerDetails(); this.handlers.onAccessibility(); return;
+    }
     if (this.live) {
       if (event.key === "Escape") {
         if (this.discardBrowserSeat) {
@@ -878,6 +953,8 @@ export class TablePreviewScreen {
         ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
         ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
         ...this.live.actions,
+        ...this.live.presentation.crystalInfluence.map(value => ({ id: `power:${value.seatId}`, label: `${value.name}: Power ${value.power ?? value.rating}; show calculation`, disabled: false })),
+        ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
         ...piles.map(pile => ({ id: `discard:${pile.seatId}`, label: pile.examineLabel, disabled: false })),
         ...(open ? [
           { id: "discard:close", label: "Close discard pile", disabled: false },
@@ -888,6 +965,8 @@ export class TablePreviewScreen {
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
+      ...this.crystalValues().map(value => ({id:`power:${value.seatId}`,label:`${value.name}: Power ${value.power ?? value.rating}; show calculation`,disabled:false})),
+      ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
       { id: "draw", label: "Draw", disabled: !gate.draw },
       { id: "play", label: "Play selected", disabled: !gate.play },
       { id: "inspect", label: "Inspect", disabled: !gate.inspect },
@@ -910,7 +989,10 @@ export class TablePreviewScreen {
   }
 
   getStatusText(): string {
-    if (this.live) return this.live.status;
+    if (this.live) {
+      const power = this.live.presentation.crystalInfluence.find(value => value.seatId === this.powerDetailsSeat);
+      return this.live.status + (power ? `\n${powerCalculationText(power)}` : "");
+    }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
     const counts = zoneCounts(state);
@@ -926,10 +1008,18 @@ export class TablePreviewScreen {
     if (this.previewDeckTitles) lines.push(`Your deck: ${this.previewDeckTitles[0]}`, `Opponent deck: ${this.previewDeckTitles[1]}`);
     const reason = standingReason(state);
     if (reason) lines.push(reason);
+    const power = this.crystalValues().find(value => value.seatId === this.powerDetailsSeat);
+    if (power) lines.push(powerCalculationText(power));
     return lines.join(". ");
   }
 
   perform(id: string): void {
+    if (id === "power:close") { this.closePowerDetails(); this.handlers.onAccessibility(); return; }
+    if (id.startsWith("power:")) {
+      const value = this.crystalValues().find(value => value.seatId === id.slice(6));
+      if (value) { this.showPowerDetails(value, true); this.handlers.onAccessibility(); }
+      return;
+    }
     if (this.closing || !this.state) return;
     if (this.live && id.startsWith("discard:")) {
       this.openDiscardPile(id === "discard:close" ? null : id.slice("discard:".length));
@@ -1857,10 +1947,13 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
-    this.influenceCrystals?.sync(this.live?.presentation.crystalInfluence ?? [
-      { seatId: "preview-player", name: "You", seat: "player", rating: 4, available: 4, applied: 0, temporary: 0 },
-      { seatId: "preview-opponent", name: "Opponent", seat: "opponent", rating: 4, available: 4, applied: 0, temporary: 0 },
-    ], this.state?.reducedMotion ?? true);
+    if (this.state?.inspectingId || this.discardBrowserSeat) this.closePowerDetails();
+    if (this.powerDetailsSeat) {
+      const value = this.crystalValues().find(value => value.seatId === this.powerDetailsSeat);
+      if (value) this.showPowerDetails(value, this.powerDetailsPinned, this.powerDetailsBounds.x-18, this.powerDetailsBounds.y-12);
+      else this.closePowerDetails();
+    }
+    this.influenceCrystals?.sync(this.crystalValues(), this.state?.reducedMotion ?? true);
     if (this.engine) this.influenceCrystals?.layout(this.cameraFrame,
       this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight());
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }

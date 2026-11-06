@@ -11810,13 +11810,13 @@ export class Engine {
         const who = op.who ?? "actor";
         const seatId = who === "target" ? this.targetSeat(targets, actor) : actor;
         faction(this.state, seatId).powerBonus += op.amount;
-        this.recordBenefit({ kind: "powerBonus", seatId, amount: op.amount });
+        this.recordBenefit({ kind: "powerBonus", seatId, amount: op.amount, sourceInstanceId: source.id });
       } else if (op.op === "powerBonusExceptActorAndTarget") {
         const targetSeat = this.targetSeat(targets, actor);
         for (const entry of activeFactions(this.state)) {
           if (entry.seatId === actor || entry.seatId === targetSeat) continue;
           entry.powerBonus += op.amount;
-          this.recordBenefit({ kind: "powerBonus", seatId: entry.seatId, amount: op.amount });
+          this.recordBenefit({ kind: "powerBonus", seatId: entry.seatId, amount: op.amount, sourceInstanceId: source.id });
         }
       } else if (op.op === "discardTargetControlledGroup") {
         this.beginDiscardTargetControlledGroup(actor, targets);
@@ -12900,10 +12900,10 @@ export class Engine {
   ): void {
     const conflictId = partial.conflictId ?? this.conflictRewardContextId ?? undefined;
     const aftermathPlayId = partial.aftermathPlayId ?? this.aftermathPlayContextId ?? undefined;
-    if (!conflictId && !aftermathPlayId && !this.recordingEventEffects) return;
+    if (!conflictId && !aftermathPlayId && !this.recordingEventEffects && partial.kind !== "powerBonus") return;
     this.state.operations.push({
       id: `op-${this.state.nextSerial++}`,
-      reversible: true,
+      reversible: Boolean(conflictId || aftermathPlayId || this.recordingEventEffects),
       reversed: false,
       conflictId,
       aftermathPlayId,
@@ -23967,6 +23967,8 @@ export class Engine {
       factions: this.state.factions.map((seat) => {
         const availableInfluence = availableOrdinary(seat);
         const developmentInfluence = Math.max(0, seat.influenceRating - seat.appliedInfluence - availableInfluence);
+        const powerBreakdown: Array<{label:string;amount:number}> = [];
+        const power = powerOf(seat, this.state, this.deps.catalog, false, powerBreakdown);
         return ({
         seatId: seat.seatId,
         displayName: seat.displayName,
@@ -23980,7 +23982,8 @@ export class Engine {
         scheduledInfluence: (seat.scheduledInfluence ?? []).map(grant => ({turn: grant.turn, amount: grant.amount, ...(grant.purpose?{purpose:grant.purpose,remaining:grant.remaining??grant.amount}:{}), ...(grant.markAtActivation?{markAtActivation:grant.markAtActivation}:{})})),
         ...((this.state.readyPayments ?? []).some(payment=>payment.seatId===seat.seatId) ? {readyPayments:this.state.readyPayments!.filter(payment=>payment.seatId===seat.seatId).map(({turn,timing,amount,perFreeTrade,perMark})=>({turn,timing,amount,perFreeTrade,perMark}))} : {}),
         availableInfluence,
-        power: powerOf(seat, this.state, this.deps.catalog),
+        power,
+        powerBreakdown,
         unrest: seat.unrest,
         crusadePile: (this.state.crusadeOrder[seat.seatId] ?? []).length,
         ambassadorViewRef: seat.ambassadorInstanceId,

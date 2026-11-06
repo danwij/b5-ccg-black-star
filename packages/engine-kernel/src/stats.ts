@@ -1430,25 +1430,35 @@ export function powerOf(
   state?: MatchState,
   catalog?: Map<string, CardDefinition>,
   omitLeaderMatch=false,
+  breakdown?: Array<{label:string;amount:number}>,
 ): number {
   const rating =
     state && catalog ? effectiveInfluenceRating(state, entry, catalog) : entry.influenceRating;
+  breakdown?.push({label:"Influence rating (spent influence still counts)",amount:rating});
+  const sourceName = (source?: CardInstance) => source?.faceDown ? "Face-down card effect" : catalog?.get(source?.definitionId ?? "")?.name ?? "Card effect";
   if (state && catalog) {
     const bound = state.influenceOnlyAgendaBindings?.some(binding => binding.seatId === entry.seatId && state.instances[binding.agendaId]?.zone === "agenda" && state.instances[binding.agendaId].entryGeneration === binding.generation);
     const restricted = tableEnhancements(state,catalog).some(({source,effect}) => effect.influenceOnlyPower === "global" || (effect.influenceOnlyPower === "target" && factionEnhancementSeats(state,source,{textActive:card=>!cardTextBlanked(state,card,catalog),identity:card=>catalog.get(card.definitionId)?.identityKey??card.definitionId}).includes(entry.seatId)));
-    if ((bound || restricted) && !activeAgendaPolicies(state,entry.seatId,catalog).some(agenda=>agenda.ignoreInfluenceOnlyPower)) return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
+    if ((bound || restricted) && !activeAgendaPolicies(state,entry.seatId,catalog).some(agenda=>agenda.ignoreInfluenceOnlyPower)) {
+      breakdown?.push({label:"Power restricted to influence only; other bonuses and penalties do not count",amount:0});
+      return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
+    }
   }
   let penalty = 0;
   if (state && catalog) {
     for (const source of Object.values(state.instances)) {
       if ((source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
       const definition = catalog.get(source.definitionId);
-      if (definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.globalPowerPenaltyUnrestMinusOne) penalty += entry.unrest - 1;
+      if (definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.globalPowerPenaltyUnrestMinusOne) {
+        penalty += entry.unrest - 1;
+        if(entry.unrest!==1)breakdown?.push({label:`${sourceName(source)}: unrest ${entry.unrest} minus 1`,amount:-(entry.unrest-1)});
+      }
       const effect = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.racePowerPenaltyPerFactionMarks;
       if (effect?.race !== entry.race) continue;
       const count = controlled(state, entry.seatId).filter((card) => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
         .reduce((sum, card) => sum + (card.marks[effect.mark] ?? 0), 0);
       penalty += Math.floor(count / effect.per);
+      if(count>=effect.per)breakdown?.push({label:`${sourceName(source)}: ${count} ${effect.mark} marks / ${effect.per} (rounded down)`,amount:-Math.floor(count/effect.per)});
     }
   }
   let agendaPower = 0;
@@ -1498,11 +1508,31 @@ export function powerOf(
     if(!duplicate && !suppressed && !forbidden){
       const halves=policies.filter(({source:modifier,effect})=>effect.halveHostAgendaPower && modifier.attachedTo===source.id).length;
       agendaPower+=Math.ceil(sourcePower/(2**halves));
+      if(sourcePower)breakdown?.push({label:`${sourceName(source)}: agenda power${halves ? " (reduced by attached effects, rounded up)" : ""}`,amount:Math.ceil(sourcePower/(2**halves))});
     }
   }
   const enhancementPower=state && catalog?tableEnhancements(state,catalog).reduce((sum,{source,effect})=>sum+(source.controllerSeat===entry.seatId && (catalog.get(source.definitionId)?.primaryType!=="conflict" || source.convertedCardType==="enhancement") ? effect.powerWhileInPlay??0:0),0):0;
   const excludedPermanentAgendaPower=state&&catalog?(entry.permanentAgendaPower??[]).reduce((sum,gain)=>{const definition=catalog.get(gain.definitionId);return sum+(definition&&!agendaPowerAllowed(state,entry.seatId,definition,catalog)?gain.amount:0);},0):0;
   const characterPower=state&&catalog?controlled(state,entry.seatId).filter(card=>["support","innerCircle"].includes(card.zone)&&!cardTextBlanked(state,card,catalog)&&getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.powerPerMutualOneRace).length*tensionRaceCount(state,entry,true):0;
+  if(breakdown){
+    let recorded=0;
+    if(state && catalog)for(const operation of state.operations){
+      if(operation.kind!=="powerBonus" || operation.seatId!==entry.seatId || operation.reversed || !operation.amount)continue;
+      const event=state.eventPlays.find(play=>play.operationIds.includes(operation.id));
+      const aftermath=state.aftermathPlays.find(play=>play.id===operation.aftermathPlayId);
+      const conflict=state.conflicts.find(conflict=>conflict.id===operation.conflictId);
+      const source=state.instances[operation.sourceInstanceId??""];
+      const definitionId=event?.definitionId??aftermath?.definitionId;
+      const label=source?sourceName(source):definitionId?catalog.get(definitionId)?.name:conflict?.cardInstanceId?sourceName(state.instances[conflict.cardInstanceId]):undefined;
+      const payoff = source && !source.faceDown && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.contingency?.voteResponse === "cancel-payoff";
+      breakdown.push({label:payoff?`${label}: power cost to cancel a council vote`:label?`${label}: previous ${event?"event":aftermath?"aftermath":conflict?"conflict reward":"action"}`:"Previous power effect",amount:operation.amount});
+      recorded+=operation.amount;
+    }
+    if(entry.powerBonus!==recorded)breakdown.push({label:"Other permanent power gains / losses from previous effects",amount:entry.powerBonus-recorded});
+    if(excludedPermanentAgendaPower)breakdown.push({label:"Permanent agenda power excluded by current effects",amount:-excludedPermanentAgendaPower});
+    if(enhancementPower)breakdown.push({label:"Power from enhancements in play",amount:enhancementPower});
+    if(characterPower)breakdown.push({label:"Character power from mutual tensions of 1",amount:characterPower});
+  }
   return composePower({ influenceRating: rating, bankedPower: entry.powerBonus-excludedPermanentAgendaPower+enhancementPower+characterPower, agendaPower, powerPenalty: penalty });
 }
 

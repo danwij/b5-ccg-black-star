@@ -18,6 +18,27 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("passes authoritative power reasons to the board and exposes a read-only keyboard action", () => {
+    const input = observation();
+    Object.assign(input.factions[0]!, {displayName:"You",influenceRating:10,availableInfluence:7,appliedInfluence:3,temporaryInfluence:0,power:9,
+      powerBreakdown:[{label:"Influence rating",amount:10},{label:"Diplomatic Payoff: power cost to cancel a council vote",amount:-1}]});
+    const presentation = matchPresentation(input, []);
+    expect(presentation.crystalInfluence[0]!.power).toBe(9);
+    expect(presentation.crystalInfluence[0]!.powerBreakdown).toEqual(input.factions[0]!.powerBreakdown);
+    const accessibility = vi.fn(), onAction = vi.fn();
+    const view = new TablePreviewScreen({} as HTMLCanvasElement, {onExit(){},onAccessibility:accessibility,onContextLost(){}});
+    Reflect.set(view,"state",presentation.state);
+    Reflect.set(view,"live",{presentation,status:"Choose",actions:[],onAction});
+    const show = vi.fn();
+    Reflect.set(view,"showPowerDetails",show);
+    expect(view.getActions()).toContainEqual({id:"power:you",label:"You: Power 9; show calculation",disabled:false});
+    view.perform("power:you");
+    expect(show).toHaveBeenCalledWith(presentation.crystalInfluence[0],true);
+    expect(onAction).not.toHaveBeenCalled();
+    expect(accessibility).toHaveBeenCalled();
+    Reflect.set(view,"powerDetailsSeat","you");
+    expect(view.getStatusText()).toContain("-1  Diplomatic Payoff: power cost to cancel a council vote");
+  });
   it("keeps unchanged cards visible while a changed face renders", async () => {
     let resolve!: (value: Map<string, HTMLCanvasElement>) => void;
     const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(done => { resolve = done; }));

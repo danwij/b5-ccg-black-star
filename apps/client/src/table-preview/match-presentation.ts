@@ -95,7 +95,8 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
     crystalInfluence: [observation.recipient, other].flatMap(id => {
       const seat = observation.factions.find(faction => faction.seatId === id);
       return seat ? [{ seatId: seat.seatId, name: seat.displayName, seat: id === observation.recipient ? "player" as const : "opponent" as const,
-        rating: seat.influenceRating, available: seat.availableInfluence, applied: seat.appliedInfluence, temporary: seat.temporaryInfluence }] : [];
+        rating: seat.influenceRating, available: seat.availableInfluence, applied: seat.appliedInfluence, temporary: seat.temporaryInfluence,
+        power: seat.power, powerBreakdown: seat.powerBreakdown }] : [];
     }),
     diplomaticStates: (observation.states ?? []).map(state => {
       const parties = state.parties.map(id => {
