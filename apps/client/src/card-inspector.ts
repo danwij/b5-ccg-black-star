@@ -1,4 +1,4 @@
-import { CanvasTextMetrics, Container, Graphics, Text, TextStyle, type FederatedPointerEvent } from "pixi.js";
+import { CanvasTextMetrics, Container, Graphics, Rectangle, Text, TextStyle, type FederatedPointerEvent } from "pixi.js";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
 import { composeCard } from "./card-view";
@@ -111,8 +111,12 @@ export async function buildCardInspector(
   panel.on("pointertap", (event) => event.stopPropagation());
   root.addChild(panel);
 
-  const close = new Graphics();
-  close.roundRect(panelX + panelW - 52, panelY + 12, 36, 32, 4).fill(0x3d5c49);
+  const close = new Container();
+  close.position.set(panelX + panelW - 52, panelY + 12);
+  close.addChild(new Graphics().roundRect(0, 0, 36, 32, 4).fill(0x3d5c49));
+  // The cross and background share one touch target; decorative text must not intercept taps.
+  close.hitArea = new Rectangle(-4, -6, 44, 44);
+  close.interactiveChildren = false;
   close.eventMode = "static";
   close.cursor = "pointer";
   close.on("pointertap", (event) => {
@@ -125,9 +129,8 @@ export async function buildCardInspector(
     style: { fill: "#f7f3ea", fontFamily: "Arial, sans-serif", fontSize: 16 },
   });
   closeLabel.anchor.set(0.5);
-  closeLabel.x = panelX + panelW - 34;
-  closeLabel.y = panelY + 28;
-  root.addChild(closeLabel);
+  closeLabel.position.set(18, 16);
+  close.addChild(closeLabel);
 
   const title = new Text({
     text: options.headerText ?? card.name,

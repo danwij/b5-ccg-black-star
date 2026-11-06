@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Text } from "pixi.js";
+import "pixi.js/events";
+import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Rectangle, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector } from "./card-inspector";
 import { composeCard } from "./card-view";
@@ -20,6 +21,43 @@ vi.mock("pixi.js", async (original) => {
 vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it.each([[1280, 720], [390, 844], [360, 640]])("closes from the cross and button edges at %sx%s without clicking through", async (width, height) => {
+  const close = vi.fn(), underneath = vi.fn();
+  const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,
+    width, height, close);
+  const stage = new Container();
+  stage.position.set(12, 8);
+  stage.scale.set(0.75);
+  stage.eventMode = "static";
+  stage.on("pointertap", underneath);
+  stage.addChild(handle.root);
+  const cross = handle.root.children.flatMap(child => [child, ...child.children])
+    .find(child => child instanceof Text && child.text === "✕")!;
+  // Supply glyph bounds because this suite mocks browser-dependent text measurement.
+  cross.hitArea = new Rectangle(-8, -8, 16, 16);
+  // Refresh the transforms normally supplied by the renderer before hit testing.
+  const updateTransforms = (node: Container) => {
+    node.worldTransform.copyFrom(node.getGlobalTransform());
+    node.children.forEach(updateTransforms);
+  };
+  updateTransforms(stage);
+  const center = cross.getGlobalPosition();
+  const boundary = new EventBoundary(stage);
+  try {
+    for (const [dx, dy] of [[0, 0], [-15, -10], [15, 10], [-20, -20], [20, 20]]) {
+      const event = new FederatedPointerEvent(boundary);
+      event.global.set(center.x + dx * stage.scale.x, center.y + dy * stage.scale.y);
+      event.target = boundary.hitTest(event.global.x, event.global.y);
+      boundary.dispatchEvent(event, "pointertap");
+    }
+    expect(close).toHaveBeenCalledTimes(5);
+    expect(underneath).not.toHaveBeenCalled();
+  } finally {
+    handle.dispose();
+    stage.destroy();
+  }
+});
 
 it.each([[1280, 720], [390, 844], [360, 640]])("keeps deck previews the same size as in-game previews at %sx%s", async (width, height) => {
   const card = { name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace;
