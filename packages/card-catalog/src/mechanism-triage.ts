@@ -2736,12 +2736,41 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
   return null;
 }
 
+// These reviewed printings moved a leading trait from EffectsText to BoldText.
+// Reconstruct only the matcher input: keep the corrected display/rules fields intact,
+// and retain the existing full-text behavior guards rather than matching by name alone.
+const SPLIT_TRAIT_PRINTINGS: Readonly<Record<number, readonly [string, string, string?]>> = {
+  138: ["Black Omega Fighters", "Psi Corps Fleet."],
+  140: ["Black Omega Squadron", "Psi Corps Enhancement."],
+  156: ["Body Armor", "Armor."],
+  437: ["Elite Black Omega", "Psi Corps Fleet."],
+  441: ["Elric", "Techno-mage.", "Technomage."],
+  967: ["Napar'ishu", "Drakh Ambassador's Assistant."],
+  1007: ["Nobody Can Stop Us", "Psi Corps Agenda."],
+  1152: ["Psi Corps Intelligence", "Psi Corps Group."],
+  1235: ["Reprogramming Team", "Psi Corps Group."],
+  1454: ["Techno-mage", "Techno-mage."],
+  1461: ["Telepath Recruiters", "Psi Corps Group."],
+  1476: ["The Badge & The Gloves", "Psi Corps Enhancement."],
+  1480: ["The Corps Is Mother", "Psi Corps Agenda."],
+  1481: ["The Corps is Father", "Psi Corps Enhancement."],
+};
+
+function behaviorMatchingFace(card: OwnerCardFace): OwnerCardFace {
+  const entry = SPLIT_TRAIT_PRINTINGS[card.printingId];
+  if (!entry || card.id !== `owner:${card.printingId}` || card.name !== entry[0]) return card;
+  const [, prefix, printedPrefix = prefix] = entry;
+  if (normalizeText(card.boldText) !== printedPrefix || normalizeText(card.rulesText).startsWith(prefix)) return card;
+  return { ...card, rulesText: `${prefix} ${card.rulesText}` };
+}
+
 export function triageCard(card: OwnerCardFace, overlayPrintingIds: ReadonlySet<number>): TriageEntry {
-  const buckets = bucketsFor(card);
-  const proposedBehaviorId = proposedBehavior(card, buckets);
-  const decisionGates = decisionGatesFor(card, buckets);
-  const primitiveCoverage = assessPrimitive(card, buckets, decisionGates, proposedBehaviorId);
-  const suggestedWave = suggestWave(card, buckets, primitiveCoverage, proposedBehaviorId);
+  const matchingCard = behaviorMatchingFace(card);
+  const buckets = bucketsFor(matchingCard);
+  const proposedBehaviorId = proposedBehavior(matchingCard, buckets);
+  const decisionGates = decisionGatesFor(matchingCard, buckets);
+  const primitiveCoverage = assessPrimitive(matchingCard, buckets, decisionGates, proposedBehaviorId);
+  const suggestedWave = suggestWave(matchingCard, buckets, primitiveCoverage, proposedBehaviorId);
   return {
     printingId: card.printingId,
     id: card.id,

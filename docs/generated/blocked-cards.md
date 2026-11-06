@@ -1,6 +1,6 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-06T09:45:05.518Z
+Generated: 2026-11-06T15:22:23.202Z
 
 ## Totals
 
@@ -39,7 +39,7 @@ Generated: 2026-11-06T09:45:05.518Z
 - **search-shuffle**: 36
 - **contingency**: 31
 - **complex-unclassified**: 24
-- **psi-corps**: 6
+- **psi-corps**: 5
 
 ## Blocked by reason class
 

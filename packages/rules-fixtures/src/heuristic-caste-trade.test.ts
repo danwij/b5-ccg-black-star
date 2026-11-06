@@ -52,7 +52,7 @@ describe("caste aura and faction ability trade policy", () => {
   it("prefers a developed Warrior board but declines a Religious board or no recipients", () => {
     const { engine, subject, host, seat } = setup("Warrior Caste"); seat.race = "Minbari";
     host.definitionId = definition("Neroon").id;
-    for (const name of ["Coplann", "Deeron", "Durlan"]) injectCard(engine, HUMAN, definition(name), "support");
+    for (const name of ["Coplann", "Deeron", "Hedronn"]) injectCard(engine, HUMAN, definition(name), "support");
     const id = `sponsor:${subject.id}`;
     expect(score(engine, id).score).toBeGreaterThan(0);
     host.definitionId = definition("Delenn").id;

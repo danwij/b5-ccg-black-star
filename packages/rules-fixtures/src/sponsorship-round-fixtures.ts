@@ -15,6 +15,8 @@ export function roundSetup(id: string, counterpart?: CardDefinition) {
   const subject = injectCard(engine, HUMAN, definition, "hand");
   const sponsor = cards(engine.state, HUMAN, "fixture.human.ambassador")[0]; sponsor.rotated = false;
   const peer = counterpart ? injectCard(engine, HUMAN, counterpart, "support") : sponsor;
+  // Non-Corps factions need a Conspiracy Mark for the printed Psi Corps Fleet trait.
+  if (id === "owner:138") sponsor.marks.conspiracy = 1;
   if (id === "owner:846") peer.marks.vorlon = 3;
   if (id === "owner:1277") seat.unrest = 4;
   return { engine, definition, subject, sponsor, peer };

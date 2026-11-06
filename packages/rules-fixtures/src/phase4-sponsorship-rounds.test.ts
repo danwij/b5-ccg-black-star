@@ -15,6 +15,18 @@ describe("Sponsorship and round hooks: published-original-v1 / R1 costs, Ready, 
     expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0); expect(s.subject.zone).toBe("hand");
   });
 
+  it("Black Omega Fighters requires a Conspiracy Mark for non-Corps sponsorship", () => {
+    const s = setup("owner:138");
+    s.sponsor.marks.conspiracy = 0;
+    expect(chooseAction(s.engine, HUMAN, `sponsor:${s.subject.id}`).ok).toBe(false);
+    expect(s.subject.zone).toBe("hand");
+    expect(s.sponsor.rotated).toBe(false);
+    expect(factionOf(s.engine, HUMAN).appliedInfluence).toBe(0);
+    const legal = setup("owner:138");
+    sponsorRound(legal);
+    expect(legal.subject.zone).toBe("support");
+  });
+
   it("Lyta counts owned in-play marks once, including neutralized hosts, and ignores enemy/offboard marks", () => {
     const s = setup("owner:846"); s.sponsor.marks.vorlon = 0;
     const marked = injectCard(s.engine, HUMAN, OWNER_POOL.find((card) => (card.printedMarks.vorlon ?? 0) > 0)!, "support");

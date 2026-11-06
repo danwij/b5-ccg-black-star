@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-06T09:44:57.408Z",
+  "generatedAt": "2026-11-06T15:22:23.111Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -11,10 +11,10 @@
     "enhancement-attach": 164,
     "conflict-declare": 235,
     "marks": 401,
-    "complex-unclassified": 204,
+    "complex-unclassified": 205,
     "influence-economy": 422,
     "agenda": 129,
-    "psi-corps": 35,
+    "psi-corps": 32,
     "contingency": 80,
     "vanilla-body": 45,
     "outside-game": 16,
@@ -26,8 +26,8 @@
     "simple-events": 255,
     "conflict-aftermath": 410,
     "blocked": 248,
-    "replace-attach": 295,
-    "politics": 40,
+    "replace-attach": 297,
+    "politics": 38,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
@@ -2658,7 +2658,7 @@
       "race": "Human",
       "edition": "Psi Corps",
       "buckets": [
-        "psi-corps"
+        "complex-unclassified"
       ],
       "primitiveCoverage": "covered",
       "decisionGates": [],
@@ -16554,13 +16554,12 @@
       "buckets": [
         "influence-economy",
         "marks",
-        "psi-corps",
         "activated-rotate",
         "enhancement-attach"
       ],
       "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "politics",
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": false,
       "notes": "Needs manual behavior worksheet."
@@ -31436,13 +31435,12 @@
         "influence-economy",
         "damage-attack",
         "marks",
-        "psi-corps",
         "activated-rotate",
         "enhancement-attach"
       ],
       "primitiveCoverage": "needs-review",
       "decisionGates": [],
-      "suggestedWave": "politics",
+      "suggestedWave": "replace-attach",
       "proposedBehaviorId": null,
       "overlayLinked": true,
       "notes": "Needs manual behavior worksheet."

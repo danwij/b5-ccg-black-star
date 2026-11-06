@@ -181,6 +181,7 @@ describe("agenda activation policy", () => {
 describe("conspiracy mark development", () => {
   it("buys Badge & Gloves toward a held Drake gate, selects an own Psi Corps host, and retains the mark", async () => {
     const { engine, host } = setup(); host.definitionId = [...catalog.values()].find(c => c.name === "Bester" && c.printedCost === null)!.id;
+    factionOf(engine, HUMAN).psiCorps = true; // Bester leads the Corps faction in this setup.
     const badge = [...catalog.values()].find(c => c.behaviorRefsByRuleset["published-original-v1"] === "enhancement.badge-gloves")!;
     const source = injectCard(engine, HUMAN, badge, "hand");
     injectCard(engine, HUMAN, definition("Administrator Drake"), "hand");

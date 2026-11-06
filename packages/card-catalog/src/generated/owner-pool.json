@@ -7119,11 +7119,13 @@
       "military": 2
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Fleet."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Fleet. Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict.",
+    "printedText": "Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Fleet. Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict."
+      "published-original-v1": "Black Omega Auxiliary gains +4 Military while you are the target of a Military conflict."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "fleet.mil-while-controller-targeted-mil-4"
@@ -7171,11 +7173,13 @@
       "military": 2
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Fleet."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military.",
+    "printedText": "Black Omega Fighters may participate in Intrigue conflicts using Military.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Fleet. Black Omega Fighters may participate in Intrigue conflicts using Military."
+      "published-original-v1": "Black Omega Fighters may participate in Intrigue conflicts using Military."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "fleet.black-omega-fighters"
@@ -7276,11 +7280,13 @@
     "printedCost": 5,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Enhancement."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Enhancement. While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)",
+    "printedText": "While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Enhancement. While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
+      "published-original-v1": "While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "enhancement.black-omega-squadron"
@@ -8102,11 +8108,13 @@
     "printedCost": 5,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Armor."
+    ],
     "identityClass": "multiple",
-    "printedText": "Armor.  Reduce any damage target suffers in attacks by 1.",
+    "printedText": "Reduce any damage target suffers in attacks by 1.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Armor.  Reduce any damage target suffers in attacks by 1."
+      "published-original-v1": "Reduce any damage target suffers in attacks by 1."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "enhancement.armor-1"
@@ -11378,7 +11386,9 @@
       "military": 20
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Centauri Homeworld."
+    ],
     "identityClass": "limited",
     "printedText": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.",
     "effectiveTextByRuleset": {
@@ -21519,7 +21529,9 @@
       "leadership": 4
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Member of the Kha'Ri."
+    ],
     "identityClass": "limited",
     "printedText": "If Du'Nar is injured but not neutralized, remove 1 damage token from him during each ready round.",
     "effectiveTextByRuleset": {
@@ -21788,7 +21800,7 @@
     },
     "printedMarks": {},
     "boldTraits": [
-      "Grey Council Member. Warrior Caste."
+      "Grey Council Member. Worker Caste."
     ],
     "identityClass": "limited",
     "printedText": "Rotate to give a character +1 Leadership for the rest of the turn.",
@@ -22043,7 +22055,9 @@
       "military": 15
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Human Homeworld."
+    ],
     "identityClass": "limited",
     "printedText": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.",
     "effectiveTextByRuleset": {
@@ -22555,11 +22569,13 @@
       "military": 2
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Fleet."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Fleet. May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks.",
+    "printedText": "May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Fleet. May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
+      "published-original-v1": "May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "fleet.elite-black-omega"
@@ -22782,11 +22798,13 @@
       "diplomacy": 4
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Technomage."
+    ],
     "identityClass": "limited",
-    "printedText": "Techno-mage.  Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks.",
+    "printedText": "Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Techno-mage.  Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks."
+      "published-original-v1": "Treat Elric as a Seeress.  Discard Elric if the Shadow War has started.  Discard Elric if you have any Shadow Marks or Vorlon Marks."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "character.elric"
@@ -25240,11 +25258,13 @@
     "printedCost": null,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Ranger Agenda."
+    ],
     "identityClass": "multiple",
-    "printedText": "Ranger Agenda. All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power.",
+    "printedText": "All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Ranger Agenda. All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power."
+      "published-original-v1": "All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
@@ -31880,11 +31900,13 @@
     "printedCost": null,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Ranger Agenda."
+    ],
     "identityClass": "multiple",
-    "printedText": "Ranger Agenda. You may sponsor and promote Ranger characters at 2 less cost. Ranger groups you control cannot be discarded. All Ranger characters you control with a printed 0 Leadership gain a printed Leadership of 1. Ranger characters you control gain +1 to each of their non-zero abilities.",
+    "printedText": "You may sponsor and promote Ranger characters at 2 less cost. Ranger groups you control cannot be discarded. All Ranger characters you control with a printed 0 Leadership gain a printed Leadership of 1. Ranger characters you control gain +1 to each of their non-zero abilities.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Ranger Agenda. You may sponsor and promote Ranger characters at 2 less cost. Ranger groups you control cannot be discarded. All Ranger characters you control with a printed 0 Leadership gain a printed Leadership of 1. Ranger characters you control gain +1 to each of their non-zero abilities."
+      "published-original-v1": "You may sponsor and promote Ranger characters at 2 less cost. Ranger groups you control cannot be discarded. All Ranger characters you control with a printed 0 Leadership gain a printed Leadership of 1. Ranger characters you control gain +1 to each of their non-zero abilities."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
@@ -34744,12 +34766,14 @@
     "printedCost": 10,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "ISA."
+    ],
     "identityClass": "limited",
     "irrevocable": true,
-    "printedText": "Irrevocable. Limited. ISA. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member.",
+    "printedText": "Irrevocable. Limited. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Irrevocable. Limited. ISA. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member."
+      "published-original-v1": "Irrevocable. Limited. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
@@ -45475,11 +45499,13 @@
     "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Enhancement."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Enhancement. If your ambassador does not have a Conspiracy Mark, discard this enhancement. As your first action, you may rotate a teep and predict (aloud) which of this turn's opposable conflicts will succeed and which will fail (you must make a prediction for each such conflict in play). For each correct prediction, you may apply 3 additional influence next turn. For each incorrect prediction, apply 3 influence for no effect during next turn's Ready Round.",
+    "printedText": "If your ambassador does not have a Conspiracy Mark, discard this enhancement. As your first action, you may rotate a teep and predict (aloud) which of this turn's opposable conflicts will succeed and which will fail (you must make a prediction for each such conflict in play). For each correct prediction, you may apply 3 additional influence next turn. For each incorrect prediction, apply 3 influence for no effect during next turn's Ready Round.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Enhancement. If your ambassador does not have a Conspiracy Mark, discard this enhancement. As your first action, you may rotate a teep and predict (aloud) which of this turn's opposable conflicts will succeed and which will fail (you must make a prediction for each such conflict in play). For each correct prediction, you may apply 3 additional influence next turn. For each incorrect prediction, apply 3 influence for no effect during next turn's Ready Round."
+      "published-original-v1": "If your ambassador does not have a Conspiracy Mark, discard this enhancement. As your first action, you may rotate a teep and predict (aloud) which of this turn's opposable conflicts will succeed and which will fail (you must make a prediction for each such conflict in play). For each correct prediction, you may apply 3 additional influence next turn. For each incorrect prediction, apply 3 influence for no effect during next turn's Ready Round."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
@@ -45500,7 +45526,7 @@
     "coverageByRuleset": {
       "published-original-v1": "blocked"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, psi-corps, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, enhancement-attach] wave=replace-attach",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46943,7 +46969,9 @@
       "military": 25
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Minbari Homeworld."
+    ],
     "identityClass": "limited",
     "printedText": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.",
     "effectiveTextByRuleset": {
@@ -47730,7 +47758,9 @@
       "intrigue": 2
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Centauri Prime Minister."
+    ],
     "identityClass": "limited",
     "printedText": "Rotate Minister Malachi to draw a card.",
     "effectiveTextByRuleset": {
@@ -50092,11 +50122,16 @@
       "leadership": 1
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Drakh Ambassador's Assistant."
+    ],
+    "normalizedTraits": [
+      "Ambassador's Assistant"
+    ],
     "identityClass": "limited",
-    "printedText": "Drakh Ambassador's Assistant. Rotate to place a Chaos Token on this character.",
+    "printedText": "Rotate to place a Chaos Token on this character.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Drakh Ambassador's Assistant. Rotate to place a Chaos Token on this character."
+      "published-original-v1": "Rotate to place a Chaos Token on this character."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "character.naparishu"
@@ -50398,7 +50433,9 @@
       "military": 20
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Narn Homeworld."
+    ],
     "identityClass": "limited",
     "printedText": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.",
     "effectiveTextByRuleset": {
@@ -51542,7 +51579,9 @@
       "intrigue": 4
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Pak'ma'ra."
+    ],
     "identityClass": "limited",
     "printedText": "You may select a character in your discard pile who was once in play but is not currently in play and remove him from the game to fully heal any Pak'ma'ra character, even if the character is neutralized.",
     "effectiveTextByRuleset": {
@@ -52169,11 +52208,13 @@
     "printedMarks": {
       "strife": 1
     },
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Agenda."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Agenda. All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence.",
+    "printedText": "All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Agenda. All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
+      "published-original-v1": "All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "agenda.nobody-can-stop-us"
@@ -59702,11 +59743,13 @@
     "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Group."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Group. This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck.",
+    "printedText": "This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Group. This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
+      "published-original-v1": "This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "group.psi-corps-intelligence"
@@ -63942,11 +63985,13 @@
     "printedCost": 8,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Group."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Group. Rotate Reprogramming Team and apply 8 influence to target an aftermath on a character you control. You may move the aftermath to another valid character you control, ignoring participation restrictions.",
+    "printedText": "Rotate Reprogramming Team and apply 8 influence to target an aftermath on a character you control. You may move the aftermath to another valid character you control, ignoring participation restrictions.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Group. Rotate Reprogramming Team and apply 8 influence to target an aftermath on a character you control. You may move the aftermath to another valid character you control, ignoring participation restrictions."
+      "published-original-v1": "Rotate Reprogramming Team and apply 8 influence to target an aftermath on a character you control. You may move the aftermath to another valid character you control, ignoring participation restrictions."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "group.reprogramming-team"
@@ -65255,7 +65300,9 @@
       "intrigue": 3
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Soul Hunter."
+    ],
     "identityClass": "limited",
     "printedText": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play.",
     "effectiveTextByRuleset": {
@@ -71494,7 +71541,9 @@
       "diplomacy": 2
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Soul Hunter."
+    ],
     "identityClass": "limited",
     "printedText": "Cannot be sponsored by the Minbari faction. Rotate to cause the top character in another player's discard pile to become a supporting character for you for the rest of the turn.  At the end of the turn, return him to the same discard pile. If the character is Limited, no other copy of that character may be in play.",
     "effectiveTextByRuleset": {
@@ -74629,11 +74678,13 @@
       "military": 5
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Location."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Location. May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership.",
+    "printedText": "May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Location. May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership."
+      "published-original-v1": "May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
@@ -75362,11 +75413,13 @@
       "intrigue": 5
     },
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Techno-mage."
+    ],
     "identityClass": "limited",
-    "printedText": "Techno-mage.  Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks.",
+    "printedText": "Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Techno-mage.  Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
+      "published-original-v1": "Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "character.techno-mage"
@@ -75724,11 +75777,13 @@
     "printedCost": 4,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Group."
+    ],
     "identityClass": "limited",
-    "printedText": "Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character).",
+    "printedText": "You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character).",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
+      "published-original-v1": "You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "group.telepath-recruiters"
@@ -76491,11 +76546,13 @@
     "printedMarks": {
       "conspiracy": 1
     },
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Enhancement."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Enhancement. Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle.",
+    "printedText": "Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Enhancement. Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle."
+      "published-original-v1": "Target a Psi Corps character you control. The target gains a Conspiracy Mark. The target gains +1 damage resistance for each Psi Cop in your Inner Circle."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "enhancement.badge-gloves"
@@ -76689,11 +76746,13 @@
     "printedCost": null,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Agenda."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Agenda. You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card.",
+    "printedText": "You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Agenda. You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
+      "published-original-v1": "You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "agenda.the-corps-is-mother"
@@ -76741,11 +76800,13 @@
     "printedCost": 0,
     "printedAbilities": {},
     "printedMarks": {},
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Enhancement."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Enhancement. You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)",
+    "printedText": "You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Enhancement. You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
+      "published-original-v1": "You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "enhancement.the-corps-is-father"
@@ -86333,11 +86394,13 @@
     "printedMarks": {
       "conspiracy": 1
     },
-    "boldTraits": [],
+    "boldTraits": [
+      "Psi Corps Enhancement."
+    ],
     "identityClass": "multiple",
-    "printedText": "Psi Corps Enhancement. Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark.",
+    "printedText": "Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Psi Corps Enhancement. Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark."
+      "published-original-v1": "Each player may only control one copy of Wastelands. All characters you control inflict additional damage equal to their number of Conspiracy Marks during attacks. Rotate this enhancement, apply 7 influence, and target a character you control to give that character a Conspiracy Mark."
     },
     "behaviorRefsByRuleset": {},
     "clarificationIds": [],
