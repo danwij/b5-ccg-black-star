@@ -23839,10 +23839,10 @@ export class Engine {
 
   /** Archival only. Never deliver this projection through the live match protocol. */
   projectReplay(): SeatObservation {
-    return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(this.state.factions[0].seatId, true));
+    return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(this.state.factions[0].seatId, true, true, false));
   }
 
-  private projectView(recipient: string, replay = false, includeDeckKnowledge=true): SeatObservation {
+  private projectView(recipient: string, replay = false, includeDeckKnowledge=true, includeDecisions=true): SeatObservation {
     const you = recipient === "spectator" ? null : recipient;
     const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
       ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
@@ -23900,7 +23900,7 @@ export class Engine {
     });
     const pending = this.state.pending;
     const chooser = pending?.chooserSeat === you;
-    const decision = pending && (chooser || pending.visibility === "public")
+    const decision = includeDecisions && pending && (chooser || pending.visibility === "public")
       ? {
           decisionId: pending.decisionId,
           kind: pending.kind,
@@ -24037,10 +24037,10 @@ export class Engine {
         isaFounder: this.state.isa.founderSeat,
         isaMembers: this.state.isa.members,
       },
-      pending: pending
+      pending: includeDecisions && pending
         ? { decisionId: pending.decisionId, chooserSeat: pending.chooserSeat, youAreChooser: Boolean(chooser), publicPrompt: pending.publicPrompt, decision: chooser ? decision : pending.visibility === "public" ? decision : null }
         : null,
-      legalActions: [...(chooser && decision ? decision.options.map((option) => ({ id: option.id, label: option.label, explanation: option.label })) : []),...(you ? [...this.powerRestrictionActions(you),...this.freeCharacterEntryActions(you)] : [])],
+      legalActions: includeDecisions ? [...(chooser && decision ? decision.options.map((option) => ({ id: option.id, label: option.label, explanation: option.label })) : []),...(you ? [...this.powerRestrictionActions(you),...this.freeCharacterEntryActions(you)] : [])] : [],
       log: this.projectEvents(you),
       winners: this.state.winners,
       status: this.state.status,
