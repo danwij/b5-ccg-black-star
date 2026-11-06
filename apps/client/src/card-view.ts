@@ -80,6 +80,8 @@ export async function composeCard(
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
+  const showCost = card.printedCost !== null
+    && !(card.printedCost === 0 && (card.primaryType === "Character" || card.primaryType === "Fleet"));
 
   const abilities = displayedAbilities(card.primaryType, card.abilities, card.damageReadout);
   const abilityJobs = ABILITY_ICONS.filter(([ability]) => {
@@ -97,7 +99,7 @@ export async function composeCard(
   const [frame, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
     loadSprite(`/assets/graphics/${card.frameFile}`),
     loadSprite("/assets/graphics/quote.png"),
-    card.printedCost !== null ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
+    showCost ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
     Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
     Promise.all(markJobs.map((job) => loadSprite(`/assets/graphics/${job.file}`))),
   ]);
@@ -345,7 +347,7 @@ export async function composeCard(
     markX += 30 * scale;
   }
 
-  if (card.printedCost !== null) {
+  if (showCost) {
     if (costIcon) {
       costIcon.width = 32 * scale;
       costIcon.height = 44 * scale;

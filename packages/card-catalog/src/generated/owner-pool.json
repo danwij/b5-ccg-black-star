@@ -29979,7 +29979,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:580",
-    "printedCost": 0,
+    "printedCost": 10,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -51906,7 +51906,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1002",
-    "printedCost": 0,
+    "printedCost": 5,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -55426,7 +55426,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1070",
-    "printedCost": 0,
+    "printedCost": 8,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -61326,7 +61326,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1184",
-    "printedCost": 0,
+    "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -68910,7 +68910,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1330",
-    "printedCost": 0,
+    "printedCost": 8,
     "printedAbilities": {},
     "printedMarks": {
       "shadow": 1
@@ -70847,7 +70847,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1367",
-    "printedCost": 0,
+    "printedCost": 5,
     "printedAbilities": {
       "military": 50
     },
@@ -75669,7 +75669,7 @@
     "species": [],
     "personalityKey": "owner-personality-1460",
     "identityKey": "owner:1460",
-    "printedCost": 0,
+    "printedCost": 6,
     "printedAbilities": {
       "psi": 5
     },
@@ -79566,9 +79566,9 @@
     "printedMarks": {},
     "boldTraits": [],
     "identityClass": "multiple",
-    "printedText": "Target a character who cannot become an Inner Circle character.  This enhancement's coat is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character.",
+    "printedText": "Target a character who cannot become an Inner Circle character.  This enhancement's cost is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Target a character who cannot become an Inner Circle character.  This enhancement's coat is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character."
+      "published-original-v1": "Target a character who cannot become an Inner Circle character.  This enhancement's cost is equal to that character's influence cost.  The target character is no longer restricted against becoming an Inner Circle Character."
     },
     "behaviorRefsByRuleset": {
       "published-original-v1": "enhancement.ties-to-the-mighty"
@@ -84462,7 +84462,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1630",
-    "printedCost": 0,
+    "printedCost": 8,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],
@@ -84568,7 +84568,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1631",
-    "printedCost": 0,
+    "printedCost": 5,
     "printedVorlonRequirement": 3,
     "printedAbilities": {},
     "printedMarks": {
@@ -89691,7 +89691,7 @@
     "species": [],
     "personalityKey": null,
     "identityKey": "owner:1730",
-    "printedCost": 0,
+    "printedCost": 6,
     "printedAbilities": {},
     "printedMarks": {},
     "boldTraits": [],

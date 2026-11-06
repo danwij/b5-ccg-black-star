@@ -12,6 +12,21 @@ const ABILITY_COLUMNS = [
   ["Leadership", "leadership"],
 ] as const;
 
+// Owner corrections (2026-11-06) to zero costs in the immutable database.
+// Telepath Recruit is also confirmed by the owner-supplied full card scan.
+const PRINTED_COST_CORRECTIONS: Readonly<Record<number, { name: string; cost: number }>> = {
+  580: { name: "Gear Up for War", cost: 10 },
+  1002: { name: "No Compromises", cost: 5 },
+  1070: { name: "Past Victories", cost: 8 },
+  1184: { name: "Rabble Rousers", cost: 6 },
+  1330: { name: "Shadow Implants", cost: 8 },
+  1367: { name: "Sleeping Z'ha'dum", cost: 5 },
+  1460: { name: "Telepath Recruit", cost: 6 },
+  1630: { name: "Voice of the Resistance", cost: 8 },
+  1631: { name: "Vorlon Allies", cost: 5 },
+  1730: { name: "Zero Sum Game", cost: 6 },
+};
+
 const MARK_COLUMNS = [
   ["ConspiracyMarks", "conspiracy"],
   ["DestinyMarks", "destiny"],
@@ -113,6 +128,24 @@ function toFace(
     if (value > 0) marks[mark] = value;
   }
   const startingAmbassador = /starting ambassador/i.test(boldText);
+  let rulesText = String(row.EffectsText ?? "");
+  if (Number(row.KeyID) === 1536) {
+    // Owner-confirmed transcription correction, 2026-11-06.
+    const typo = "This enhancement's coat is equal to that character's influence cost.";
+    const corrected = "This enhancement's cost is equal to that character's influence cost.";
+    if (name !== "Ties to the Mighty" || (!rulesText.includes(typo) && !rulesText.includes(corrected))) {
+      throw new Error("Ties to the Mighty text correction no longer matches its source printing.");
+    }
+    rulesText = rulesText.replace(typo, corrected);
+  }
+  let printedCost = startingAmbassador ? null : Number(row.Cost ?? 0);
+  const costCorrection = PRINTED_COST_CORRECTIONS[Number(row.KeyID)];
+  if (costCorrection) {
+    if (name !== costCorrection.name || (printedCost !== 0 && printedCost !== costCorrection.cost)) {
+      throw new Error(`${costCorrection.name} cost correction no longer matches its source printing.`);
+    }
+    printedCost = costCorrection.cost;
+  }
   return {
     id: `owner:${Number(row.KeyID)}`,
     printingId: Number(row.KeyID),
@@ -122,11 +155,11 @@ function toFace(
     race,
     edition: tables.editions.get(Number(row.Edition)) ?? "",
     rarity: tables.rarities.get(Number(row.Rarity)) ?? "",
-    printedCost: startingAmbassador ? null : Number(row.Cost ?? 0),
+    printedCost,
     abilities,
     marks,
     boldText,
-    rulesText: String(row.EffectsText ?? ""),
+    rulesText,
     flavorText: String(row.FlavorText ?? ""),
     imageFile,
     frameFile: frameFile(primaryType, race),
