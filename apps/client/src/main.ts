@@ -6,6 +6,7 @@ import { hitPreviewGate, renderPreviewGate } from "./table-preview/preview-gate"
 import { CatalogScreen } from "./catalog-screen";
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
+import { requestRoomCode } from "./room-code-dialog";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { MoveSubtitles } from "./move-subtitles";
@@ -76,6 +77,7 @@ let inspectFace: OwnerCardFace | null = null;
 const home = new HomeScreen();
 const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
+let joinCodePending = false;
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
 const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
@@ -620,16 +622,16 @@ async function refresh(): Promise<void> {
     lobby.show(width, height, session?.lobby ?? null, session?.observation ?? null, statusMessage);
     stage.addChild(lobby.root);
     a11y.replaceChildren();
-    const ready = document.createElement("button");
-    ready.textContent = "Acknowledge and submit starter deck";
-    ready.addEventListener("click", () => void session?.prepareSeat());
-    const opening = document.createElement("button");
-    opening.textContent = "Select opening cards";
-    opening.addEventListener("click", () => void session?.selectOpeningFromHand());
-    const leave = document.createElement("button");
-    leave.textContent = "Leave";
-    leave.addEventListener("click", () => leaveMatch());
-    a11y.append(ready, opening, leave);
+    const description = document.createElement("p"); description.textContent = lobby.getStatusText(); a11y.append(description);
+    for (const action of lobby.getActions()) {
+      const button = document.createElement("button"); button.textContent = action.label;
+      button.addEventListener("click", () => {
+        if (action.id === "ready") void session?.prepareSeat();
+        else if (action.id === "opening") void session?.selectOpeningFromHand();
+        else leaveMatch();
+      });
+      a11y.append(button);
+    }
     paint();
     return;
   }
@@ -912,7 +914,10 @@ async function startHost(): Promise<void> {
 }
 
 async function startJoin(): Promise<void> {
-  const code = window.prompt("Enter the private table code");
+  if (joinCodePending) return;
+  joinCodePending = true;
+  let code: string | null;
+  try { code = await requestRoomCode(a11y); } finally { joinCodePending = false; }
   if (!code) return;
   disposeSession();
   statusMessage = "Joining private table…";
@@ -1009,6 +1014,9 @@ const canvasTouch = bindTouchTaps(canvas, {
     return id ? `${mode}:${session?.choiceObservation()?.version ?? ""}:${id}` : null;
   },
   activate: activateCanvasPointer,
+  scroll: (delta, event) => {
+    if (mode === "lobby") { const point = pointerToLocal(event); if (lobby.scrollAt(point.x, point.y, delta)) paint(); }
+  },
 });
 canvas.addEventListener("pointerdown", activateCanvasPointer);
 
@@ -1047,6 +1055,10 @@ canvas.addEventListener(
   (event) => {
     if (inspector) return;
     if (mode === "catalog") catalogScreen.handleWheel(pointerToLocal(event as unknown as PointerEvent), event);
+    if (mode === "lobby") {
+      const point = pointerToLocal(event as unknown as PointerEvent);
+      if (lobby.scrollAt(point.x, point.y, event.deltaY)) { event.preventDefault(); paint(); }
+    }
   },
   { passive: false },
 );

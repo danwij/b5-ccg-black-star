@@ -316,7 +316,12 @@ export class GameGateway {
       catch (error) { direct.push({ type: "error", code: "computer", message: error instanceof Error ? error.message : "Computer could not finish its decision. Reconnect to retry." }); }
     }
     if (lobby) direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
-    return { direct, projections: lobby ? this.projections(lobby) : [] };
+    // Existing seats need the updated room metadata too: setup automation waits
+    // for both humans, and an observation alone does not update that seat list.
+    const lobbyUpdates = lobby && ["joinLobby", "acknowledge", "submitDeck", "selectOpening"].includes(message.type)
+      ? lobby.seats.filter(seat => seat.controller === "human" && seat.token !== session.token)
+        .map(seat => ({ token: seat.token, message: { type: "lobby" as const, lobby: this.lobbyView(lobby, seat.token) } })) : [];
+    return { direct, projections: lobby ? [...this.projections(lobby), ...lobbyUpdates] : [] };
   }
 
   private handleSocial(
