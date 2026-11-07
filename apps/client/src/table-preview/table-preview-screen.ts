@@ -2219,6 +2219,9 @@ export class TablePreviewScreen {
     }
     if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) return null;
     if (this.state.motion || this.state.inspectingId) return null;
+    if (this.chromeLayout().compact) {
+      for (const [id, { label }] of this.destinations) if (!label.notRenderable && this.guiContains(label, event)) return `destination:${id}`;
+    }
     const power = this.influenceCrystals?.powerAt(p.x, p.y);
     if (power) return `power:${power.seatId}`;
     const destination = this.pickDestination(p.x, p.y);
@@ -2500,6 +2503,7 @@ export class TablePreviewScreen {
       text.textWrapping = true;
       text.isPointerBlocker = false;
       label.addControl(text);
+      label.onPointerClickObservable.add(() => { if (this.chromeLayout().compact) this.playDestination(target.id); });
       this.ui.addControl(label);
       label.linkWithMesh(mesh);
       label.linkOffsetY = -62;
@@ -2519,16 +2523,28 @@ export class TablePreviewScreen {
 
   private paintDestinations(): void {
     for (const [id, { mesh, label }] of this.destinations) {
+      label.isPointerBlocker = this.chromeLayout().compact;
       if (this.camera && this.ui) {
         if (this.chromeLayout().compact) {
           label.linkWithMesh(null);
+          const board = this.chromeLayout().board;
+          const width = Math.min(280, Math.max(1, board.w - 24));
+          const text = label.children.find(child => child instanceof TextBlock) as TextBlock | undefined;
+          const lines = Math.ceil((text?.text.length ?? 0) / Math.max(1, Math.floor((width - 16) / 7.5)));
+          const height = Math.min(board.h, Math.max(44, lines * 18 + 12));
+          label.width = `${width}px`; label.height = `${height}px`;
+          if (text) { text.paddingLeft = "8px"; text.paddingRight = "8px"; }
           const point = projectToCanvas(mesh.getAbsolutePosition(), this.camera, this.canvas.clientWidth, this.canvas.clientHeight);
           label.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
           label.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
           label.notRenderable = point.z < 0 || point.z > 1;
-          label.leftInPixels = point.x - 90;
-          label.topInPixels = point.y - 84;
-        } else label.linkWithMesh(mesh);
+          label.leftInPixels = Math.max(12, Math.min(board.w - width - 12, point.x - width / 2));
+          label.topInPixels = Math.max(board.y, Math.min(board.y + board.h - height, point.y - height - 40));
+        } else {
+          label.width = "180px"; label.height = "44px";
+          for (const child of label.children) if (child instanceof TextBlock) { child.paddingLeft = "0px"; child.paddingRight = "0px"; }
+          label.linkWithMesh(mesh);
+        }
       }
       const active = id === this.hoveredDestination || this.focused === `target:${id}`;
       label.color = active ? "#ffffff" : "#57ebbc";

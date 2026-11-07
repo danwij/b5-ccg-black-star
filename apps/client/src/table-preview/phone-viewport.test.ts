@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { ArcRotateCamera, FreeCamera, MeshBuilder, NullEngine, Scene, Vector3 } from "@babylonjs/core";
-import { Rectangle, Control } from "@babylonjs/gui";
+import { Rectangle, Control, TextBlock } from "@babylonjs/gui";
 import { createDemoState } from "./demo-state";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { pickCardMesh } from "./card-picking";
@@ -50,8 +50,22 @@ it("places phone target labels inside the board viewport after unlinking from th
     Reflect.get(view,"paintDestinations").call(view);
     expect(label.horizontalAlignment).toBe(Control.HORIZONTAL_ALIGNMENT_LEFT);
     expect(label.verticalAlignment).toBe(Control.VERTICAL_ALIGNMENT_TOP);
-    expect(label.leftInPixels).toBeCloseTo(105); expect(label.topInPixels).toBeGreaterThan(88);
+    expect(label.leftInPixels).toBeCloseTo(55); expect(label.topInPixels).toBeGreaterThan(88);
     expect(label.topInPixels+44).toBeLessThan(792); expect(label.notRenderable).toBe(false);
+    for (const x of [-10,10]) {
+      mesh.position.x=x; mesh.computeWorldMatrix(true);
+      Reflect.get(view,"paintDestinations").call(view);
+      expect(label.leftInPixels).toBeGreaterThanOrEqual(12);
+      expect(label.leftInPixels+label.widthInPixels).toBeLessThanOrEqual(378);
+      expect(label.isPointerBlocker).toBe(true);
+    }
+    const text=new TextBlock("label-text","Sponsor A Rising Power for 0 influence. Sponsor rotates."); label.addControl(text);
+    Reflect.get(view,"paintDestinations").call(view);
+    expect(label.heightInPixels).toBeGreaterThan(44);
+    Object.assign(Reflect.get(view,"canvas"),{clientWidth:1280,clientHeight:800});
+    Reflect.get(view,"paintDestinations").call(view);
+    expect(label.widthInPixels).toBe(180); expect(label.heightInPixels).toBe(44);
+    expect(label.isPointerBlocker).toBe(false); expect(text.paddingLeftInPixels).toBe(0);
     label.dispose();
   } finally {scene.dispose();engine.dispose();}
 });

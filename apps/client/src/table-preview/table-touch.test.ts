@@ -104,6 +104,14 @@ describe("3D touch and responsive chrome", () => {
     expect(Reflect.get(f.view,"guiContains").call(f.view,{isVisible:true,isEnabled:true,contains},{clientX:120,clientY:60})).toBe(true);
     expect(contains).toHaveBeenCalledExactlyOnceWith(200,100);
   });
+  it("taps a phone destination label without requiring a precision board hit", () => {
+    const f=setup(); const label={notRenderable:false};
+    Reflect.get(f.view,"destinations").set("support",{label});
+    Reflect.set(f.view,"guiContains",(control:unknown)=>control===label);
+    const play=vi.fn(); Reflect.set(f.view,"playDestination",play);
+    f.send("pointerdown"); expect(play).not.toHaveBeenCalled(); f.send("pointerup");
+    expect(play).toHaveBeenCalledExactlyOnceWith("support"); expect(f.onCard).not.toHaveBeenCalled();
+  });
 
   it.each(["discard", "inspect", "power"])("scrolls the %s reader without clicking through to cards", kind => {
     const f=setup(); const reader={heightInPixels:100,verticalBar:{value:0},isVisible:true}, content={heightInPixels:300};
