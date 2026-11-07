@@ -1,0 +1,35 @@
+# Participation-control batch — 22 October 2026
+
+Exactly five owner printings in `published-original-v1`: Exhaustion (469), Internal Disruptions (702), Milashi Voktal (901), Negotiation Deadline (980) and Obey (1029). Previous batch is committed in `bbaa47a`. This batch remains uncommitted.
+
+## Worksheet and historical evidence
+
+Raw printing data is immutable. Exact normalized-text guards bind typed behavior; costs, traits, race, identity, marks and artwork are preserved. Reviewed: specification sections 6/7, C16–C20, existing decisions, R1 actions/participation, sustained actions and Bonuses and Blanking, the scoped local Enginechanges errata, and dated R2 entries. No applicable local published-card erratum changes these five printings. The R3 errata URL remains unavailable; no new remote erratum is claimed. R4 remains an index.
+
+- R2:p54:e11, 9 February 1999: Internal Disruptions counts a fleet and its leader as two participants. Active, generation-valid commitments count by distinct card, not by number of roles. A new fleet and its automatically joining leaders must fit together; an action cannot commit only half that group. Existing participants are not removed when unrest increases or the enhancement enters play.
+- R2:p73:e5, 18 July 2000: Milashi does not participate by activating his ability. R2:p73:e6, 20 January 1999: his target remains a participant. Suppression of opposition is distinct from withdrawal and from reducing the character's actual ability.
+- R1/C18: leading is a separate action, and a leader participates without necessarily supporting. Exhaustion expressly removes participation; it does not ready a character, cancel unrelated actions or state that the character stops leading. The engine removes current roster entries, including leader and attack roles, while preserving the leading relation and completed history. Future participation is not prohibited by Exhaustion.
+- R1 sustained-action guidelines require an ability bonus or explicit while-rotated duration. Milashi's opposition suppression is not sustainable. Its accepted effect lasts for the turn, has no while-source dependency, and survives later source departure; canceling its accepted action removes the effect and scoped restoration restores it.
+- Negotiation Deadline starts with the playing faction's next substantive action, not another faction's action or a pass. A failed action does not advance the effect. The ban affects Diplomacy as source or effective participation ability, including existing support/opposition after activation. Alternate Leadership participation and attacks remain distinct under C16/C17.
+
+## Typed behaviors, choices and lifetimes
+
+`withdrawParticipation` removes all of the selected owned character's entries from initiated conflicts. Resolved history and other cards' commitments remain intact. A ready target is rotated; an already rotated target stays rotated. The event records exact withdrawn entries and a separate forced-rotation receipt. Reversal restores only still-initiated, generation-valid entries with active underlying actions, without duplicates or whole-state rollback. It cannot recreate an old character entry or erase a later card's participation.
+
+`blockTargetConflictParticipation` requires a character actually targeted by an initiated conflict. Obey requires a ready controlled character with current Psi at least five as a rotation payment. A player chooses the affected conflict when several target that character; this choice is serialized before influence or rotation is committed. Source, target and payer generations, current Psi, ownership, availability and the conflict's current target are rechecked. The resulting generation-scoped lock prevents further participation, including entering through fleet leadership, while leaving existing commitments and contributions intact. Event reversal removes only the recorded lock.
+
+`participantCapAtUnrest` is a live global enhancement policy. At unrest four or five, each faction may admit participants only while its current valid participants plus the incoming group fit the three-card cap. Ordinary neutralized participants still count; canceled actions, departed entries and invalid leading relations do not. Duplicate roles do not inflate the count. Blanking or removing the source reopens admission without canceling existing participants.
+
+`requireOpposingOwnConflict` qualifies Milashi's target by active opposition to the controller's initiated Diplomacy conflict. `suppressOppositionAtResolution` records a target-generation and accepted-action-bound turn effect. Only resolution opposition becomes zero; attack strength, actual abilities, participant identity and supporting commitments are preserved.
+
+`banParticipationAbilityNextAction` records a delayed, reversible conflict-scoped turn effect. Action menus filter the affected player's next participation choices prospectively; accepted substantive actions activate the effect before their execution. Existing contributions use the activated state. Passing does not activate it. Invalid commands roll back the activation. Reversal removes that precise effect; expiry prevents carryover to a later turn.
+
+The shared `ParticipationEffect` state is serializable and uses existing action-lifetime records. It distinguishes a future-entry prohibition, resolution-only suppression and an ability ban. No imported text is evaluated as code, and no new UI-only rule authority is introduced.
+
+## Acceptance evidence
+
+Focused tests cover every full legal command path, illegal timing/targets/payment, both individual and atomic fleet/leader admission, active versus canceled leader relations, source blanking/departure, current Psi, target reentry, delayed activation, failed-action rollback, alternate abilities, precise reversal, turn expiry and new-engine state/projection replay. The public MatchSession fixture chooses between two conflicts targeting the same character and verifies that the payer and influence remain unspent until the choice completes. Five-layer probes use the production pool and stratified character, fleet, enhancement and conflict samples.
+
+Final validation: **10,679 five-layer matrix checks** passed. **36 dedicated tests plus one public MatchSession test** pass. Broad regressions passed **4,503 tests**, retaining exactly the same 18 known baseline failure names; the previously known sponsorship-rounds file was excluded as in preceding batches. TypeScript retains 278 baseline diagnostics, with no new-file or changed-line diagnostics.
+
+Regenerated triage, coverage, blocked inventory and backlog: **687 enabled / 1,029 blocked / 13 overlay-linked / 1,729 total**. Backlog: **62 packages / 38 assessed blocked / 991 unreviewed**. Against `bbaa47a`, exactly owners 469, 702, 901, 980 and 1029 changed, solely in behavior mappings, coverage and notes. All raw fields and every other definition are identical. Temporary validation files are removed and the lifetime baseline file is absent. No commit, push, deployment or other-chat message was made.

@@ -1,15 +1,89 @@
 import type { DeckList, MatchCommand, SeatObservation } from "@b5/rules-api";
 
+export interface ReplaySummary {
+  schemaVersion: 1;
+  /** Stable recording UUID, preserved across match recovery and replay. */
+  id: string; matchId: string; source: "match" | "evaluation" | "lab";
+  startedAt: string; updatedAt: string; status: SeatObservation["status"]; lastSequence: number; hasHuman: boolean;
+  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deck?: DeckList; computerPlayerId?: string; computerPlayerHash?: string }>;
+  manifest: SeatObservation["manifest"]; seed?: number;
+  provenance: { cwd: string; argv: string[]; node?: string; frozenSource?: string; frozenHash?: string };
+}
+export interface ReplayFrame {
+  sequence: number; recordedAt: string; actor?: string; command?: MatchCommand; actionLabel?: string; observation: SeatObservation;
+}
+
 export interface SessionToken {
   token: string;
   seatId: string;
   displayName: string;
 }
 
+export interface PracticeDeckSummary {
+  id: string;
+  title: string;
+  race: string;
+  description: string;
+  cardCount: number;
+  ambassadorPrintingId: number;
+  secondaryAmbassadorPrintingId?: number;
+  openingPrintingIds: number[];
+  cards: Array<{ printingId: number; count: number }>;
+  opening: string[];
+  unavailableReason: string | null;
+}
+
+export interface ComputerPlayerSummary {
+  id: string; title: string; description: string;
+  calibration: "baseline" | "experimental" | "evaluated";
+  hash: string;
+}
+
+export interface TutorialView {
+  revision: number;
+  title: string;
+  body: string;
+  action: string;
+  cardRef?: string;
+  drawnTypes: string[];
+  explainedTypes: string[];
+  hideOpponent: boolean;
+  complete: boolean;
+  /** Gameplay steps must be completed through the normal card/table controls. */
+  waitingForAction?: boolean;
+  instruction?: string;
+}
+
+/** All-table chat, or a whisper to one human seat. */
+export type ChatChannel = "all" | { dm: string };
+
+export type VoiceSignalPayload =
+  | { kind: "offer"; sdp: string }
+  | { kind: "answer"; sdp: string }
+  | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
+
 export type ClientMessage =
+  | { type: "createTutorial"; displayName: string }
+  | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string }
-  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean }
-  | { type: "joinLobby"; lobbyId: string; displayName: string; race: string; designations?: string[] }
+  | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }
+  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
+  | {
+      type: "createLab";
+      displayName: string;
+      races: [string, string];
+      extraInfluence: number;
+      subjectId: string;
+      placements: Array<{
+        key: string;
+        definitionId: string;
+        seatId: string;
+        zone: "play" | "hand" | "discard";
+        hostKey?: string;
+      }>;
+    }
+  | { type: "setLabSeat"; seatId: string }
+  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; designations?: string[] }
   | { type: "submitDeck"; lobbyId: string; deck: DeckList }
   | { type: "acknowledge"; lobbyId: string }
   | { type: "selectOpening"; lobbyId: string; ambassadorId: string; otherIds: string[]; secondaryAmbassadorId?: string }
@@ -17,22 +91,56 @@ export type ClientMessage =
   | { type: "submitCommand"; command: MatchCommand }
   | { type: "requestSnapshot"; matchId: string }
   | { type: "spectate"; matchId: string }
-  | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean };
+  | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean }
+  | { type: "sendChat"; matchId: string; channel: ChatChannel; text: string; clientMsgId: string }
+  | { type: "voiceReady"; matchId: string }
+  | { type: "voiceSignal"; matchId: string; toSeatId: string; signal: VoiceSignalPayload }
+  | { type: "voiceSpeaking"; matchId: string; speaking: boolean }
+  | { type: "voiceMute"; matchId: string; muted: boolean };
+
+export interface ChatMessageView {
+  messageId: string;
+  matchId: string;
+  fromSeatId: string;
+  channel: ChatChannel;
+  text: string;
+  sentAt: number;
+  clientMsgId?: string;
+}
+
+export type IceServerConfig = { urls: string | string[]; username?: string; credential?: string };
 
 export type ServerMessage =
   | { type: "session"; token: string; seatId: string }
   | { type: "lobby"; lobby: LobbyView }
-  | { type: "projection"; matchId: string; sequence: number; observation: SeatObservation }
+  | { type: "projection"; matchId: string; sequence: number; observation: SeatObservation; tutorial?: TutorialView }
   | { type: "commandResult"; commandId: string; ok: boolean; error?: string; version: number }
-  | { type: "error"; code: string; message: string };
+  | { type: "error"; code: string; message: string }
+  | { type: "chatMessage"; message: ChatMessageView }
+  | { type: "chatHistory"; matchId: string; messages: ChatMessageView[] }
+  | { type: "chatError"; code: string; message: string; clientMsgId?: string }
+  | {
+      type: "voicePeer";
+      matchId: string;
+      peers: Array<{ seatId: string; muted: boolean }>;
+      iceServers: IceServerConfig[];
+      /** Local seat should create offers toward seats with a lower seatId (mesh bootstrap). */
+      you: string;
+    }
+  | { type: "voiceSignal"; matchId: string; fromSeatId: string; signal: VoiceSignalPayload }
+  | { type: "voiceSpeaking"; matchId: string; seatId: string; speaking: boolean }
+  | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
 
 export interface LobbySeatView {
   seatId: string;
   displayName: string;
   race: string;
+  designations?: string[];
   deckReady: boolean;
   acknowledged: boolean;
   controller: "human" | "computer";
+  computerPlayerId?: string;
+  computerPlayerTitle?: string;
 }
 
 export interface LobbyView {
@@ -41,6 +149,13 @@ export interface LobbyView {
   matchId: string | null;
   manifestHash: string | null;
   rulesTitle: string;
+  /** Short join code for private 2-player rooms. */
+  privateCode?: string | null;
+  practice?: boolean;
+  /** Mechanic lab: one browser plays both seats. Not a private or practice table. */
+  lab?: boolean;
+  /** Subject mechanic line for the lab banner. */
+  labNote?: string | null;
   unavailablePresets: Array<{ id: string; title: string; reason: string }>;
   seats: LobbySeatView[];
   you: string | null;

@@ -9,18 +9,43 @@
     "tools/*"
   ],
   "scripts": {
+    "experiment:workspace": "node tools/import/src/create-validation-workspace.mjs",
+    "train:computer": "tsx tools/import/src/train-computer-player.ts",
+    "pilot:computer": "node tools/import/src/run-computer-training.mjs",
+    "paired:computer": "tsx tools/import/src/paired-continuations.ts",
+    "install:computer": "tsx tools/import/src/install-computer-player.ts",
+    "audit:computer:decks": "tsx tools/import/src/computer-player-readiness.ts",
+    "audit:decks:priorities": "tsx tools/default-decks/card-priorities.ts",
+    "benchmark:computer:suite": "tsx tools/import/src/computer-player-suite.ts",
+    "profile:computer": "tsx tools/import/src/computer-player-profile.ts",
+    "benchmark:computer": "tsx tools/import/src/computer-player-paired.ts",
+    "benchmark:computer:multiplayer": "tsx tools/import/src/computer-player-multiplayer-suite.ts",
+    "smoke:computer:multiplayer": "tsx tools/import/src/computer-player-multiplayer.ts",
+    "smoke:computer": "tsx tools/import/src/computer-player-smoke.ts",
+    "diagnose:computer": "tsx tools/import/src/computer-player-diagnostics.ts",
+    "seed:decks": "node tools/default-decks/library.mjs",
+    "test:decks": "node --test tools/default-decks/library.test.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:matrix": "vitest run packages/rules-fixtures/src/card-matrix",
+    "test:matrix:full": "tsx tools/import/src/run-matrix-full.ts",
     "dev:server": "tsx apps/server/src/index.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "triage:cards": "tsx tools/import/src/triage.ts",
+    "inventory:blocked": "tsx tools/import/src/blocked-inventory.ts",
+    "backlog:cards": "tsx tools/import/src/card-backlog.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "benchmark:computer:profiles": "tsx tools/import/src/compare-computer-profiles.ts",
+    "tune:computer": "tsx tools/import/src/tune-computer-weights.ts",
+    "test:batch": "node tools/testing/run-validation.mjs batch",
+    "test:validate": "node tools/testing/run-validation.mjs full"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@types/ws": "^8.5.13",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^4.1.12"
   }
 }

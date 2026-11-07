@@ -1,0 +1,27 @@
+{
+  "templateOnly": true,
+  "decisionId": "REPLACE-WITH-PROJECT-ID",
+  "status": "unresolved",
+  "ruleset": {
+    "id": "published-original",
+    "version": "PROJECT-VERSION"
+  },
+  "question": "State the precise disputed interaction.",
+  "sources": [
+    {
+      "title": "Actual source title",
+      "publicationDate": null,
+      "locator": "Page or dated entry",
+      "url": null,
+      "category": "unclassified",
+      "sourceHash": null
+    }
+  ],
+  "affectedCardIds": [],
+  "interpretations": [],
+  "selectedInterpretation": null,
+  "rationale": null,
+  "testIds": [],
+  "blockedCoverage": [],
+  "reviewedBy": null
+}

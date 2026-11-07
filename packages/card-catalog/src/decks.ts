@@ -1,5 +1,22 @@
 import type { DeckList } from "@b5/rules-api";
 import { CATALOG, isEnabled } from "./cards";
+import { assertPlayableRace } from "./races";
+
+const SHARED_EVENTS = [
+  "fixture.event.gain-one",
+  "fixture.event.spend-three",
+  "fixture.event.boost",
+  "fixture.event.power",
+  "fixture.event.vote",
+  "fixture.event.war",
+  "fixture.event.trade",
+  "fixture.event.strife",
+  "fixture.event.babylon",
+  "fixture.conflict.diplomacy",
+  "fixture.conflict.military",
+  "fixture.conflict.first",
+  "fixture.aftermath.won",
+] as const;
 
 const FILLERS: Record<string, readonly string[]> = {
   Human: [
@@ -34,6 +51,8 @@ const FILLERS: Record<string, readonly string[]> = {
     "fixture.event.civil-war",
     "fixture.event.end-civil-war",
     "fixture.event.force-war",
+    "fixture.event.replace",
+    "fixture.event.cancel",
     "fixture.conflict.diplomacy",
     "fixture.conflict.military",
     "fixture.conflict.first",
@@ -48,6 +67,7 @@ const FILLERS: Record<string, readonly string[]> = {
     "fixture.event.power",
     "fixture.event.search",
     "fixture.event.vote",
+    "fixture.event.join-isa",
     "fixture.conflict.diplomacy",
     "fixture.conflict.military",
     "fixture.conflict.first",
@@ -56,6 +76,26 @@ const FILLERS: Record<string, readonly string[]> = {
     "fixture.event.strife",
     "fixture.event.babylon",
     "fixture.event.cancel",
+  ],
+  Minbari: ["fixture.minbari.diplomat", "fixture.minbari.cruiser", ...SHARED_EVENTS],
+  Centauri: ["fixture.centauri.diplomat", "fixture.centauri.cruiser", ...SHARED_EVENTS],
+  Vorlon: ["fixture.vorlon.diplomat", "fixture.vorlon.cruiser", ...SHARED_EVENTS],
+  "Non-Aligned": [
+    "fixture.na.drazi",
+    "fixture.na.vree",
+    "fixture.na.cruiser",
+    "fixture.event.gain-one",
+    "fixture.event.spend-three",
+    "fixture.event.boost",
+    "fixture.event.power",
+    "fixture.event.vote",
+    "fixture.event.war",
+    "fixture.conflict.diplomacy",
+    "fixture.conflict.military",
+    "fixture.conflict.first",
+    "fixture.aftermath.won",
+    "fixture.event.strife",
+    "fixture.event.babylon",
   ],
 };
 
@@ -69,12 +109,13 @@ const AMBASSADOR: Record<string, string> = {
 };
 
 export function starterDeck(race: string, minimum = 45): DeckList {
-  const ambassador = AMBASSADOR[race];
-  if (!ambassador) throw new Error(`No starter ambassador for ${race}.`);
+  const gated = assertPlayableRace(race);
+  const ambassador = AMBASSADOR[gated];
+  if (!ambassador) throw new Error(`No starter ambassador for ${gated}.`);
   const counts = new Map<string, number>();
   counts.set(ambassador, 1);
-  if (race === "Non-Aligned") counts.set("fixture.na.vree", 1);
-  const fillers = FILLERS[race] ?? FILLERS.Human;
+  if (gated === "Non-Aligned") counts.set("fixture.na.vree", 1);
+  const fillers = FILLERS[gated] ?? FILLERS.Human;
   let total = [...counts.values()].reduce((sum, n) => sum + n, 0);
   let index = 0;
   while (total < minimum) {
@@ -90,7 +131,7 @@ export function starterDeck(race: string, minimum = 45): DeckList {
     if (index > 500) throw new Error("Could not fill a legal deck.");
   }
   return {
-    factionRace: race,
+    factionRace: gated,
     cards: [...counts.entries()].map(([definitionId, count]) => ({ definitionId, count })),
   };
 }

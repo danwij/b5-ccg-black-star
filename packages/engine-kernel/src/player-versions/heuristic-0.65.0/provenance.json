@@ -1,0 +1,13 @@
+{
+  "scope": "Policy and local scoring helpers are preserved here. Rules/card behavior follow the selected engine. Full original runtime is frozen locally under .b5-experiments/computer-training/baseline-heuristic-0.65.0.",
+  "id": "heuristic-0.65.0",
+  "sourceCommit": "83dfbd9122484560a007da7b6219bc088fe7ae74",
+  "files": {
+    "heuristic-agent.ts": "817befe6c1ad8068b4acbbad8eb592c552f05316883b5697232e0c289dd262cf",
+    "computer-profile.ts": "47fbb0508c2b7d54c0ab4cfb95b99499bce119ac2f305b11aaa53feadfc45d4c",
+    "deck-knowledge.ts": "d0cd0435b525655d2ab22dfa7fac2919091402e91751c22ab1c0cfa316e10255",
+    "ability-payment-plan.ts": "812f752851e4655be3585f7c1a142596e1a379059cb234d82624890e0a5bb971"
+  },
+  "schema": "b5.preserved-policy.v1",
+  "savedAt": "2026-11-06"
+}

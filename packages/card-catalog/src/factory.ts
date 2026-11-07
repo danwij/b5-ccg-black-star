@@ -15,6 +15,7 @@ export function defineCard(input: {
   printedMarks?: Partial<Record<MarkName, number>>;
   boldTraits?: readonly string[];
   identityClass?: IdentityClass;
+  irrevocable?: boolean;
   text: string;
   behaviorId?: string;
   coverage: CoverageState;
@@ -44,6 +45,7 @@ export function defineCard(input: {
     printedMarks: input.printedMarks ?? {},
     boldTraits: input.boldTraits ?? [],
     identityClass: input.identityClass ?? (input.primaryType === "character" || input.primaryType === "fleet" || input.primaryType === "location" || input.primaryType === "group" ? "limited" : "multiple"),
+    ...(input.irrevocable ? { irrevocable: true } : {}),
     printedText: input.text,
     effectiveTextByRuleset: { [RULESET]: input.text },
     behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},

@@ -1,0 +1,85 @@
+{
+  "status": "complete",
+  "ruleset": "published-original-v1",
+  "enabledPrintings": [
+    {
+      "id": "owner:287",
+      "name": "Councilor Na'Far",
+      "behavior": "character.councilor-nafar",
+      "existingDecks": [
+        "narn-home-peace"
+      ]
+    },
+    {
+      "id": "owner:1613",
+      "name": "Va'Kal",
+      "behavior": "character.vakal",
+      "existingDecks": [
+        "narn-home-peace"
+      ]
+    },
+    {
+      "id": "owner:557",
+      "name": "Fulcrum of Power",
+      "behavior": "agenda.fulcrum-of-power",
+      "existingDecks": [
+        "non-aligned-coalition"
+      ]
+    },
+    {
+      "id": "owner:1077",
+      "name": "Peaceful Unification",
+      "behavior": "agenda.peaceful-unification",
+      "existingDecks": [
+        "non-aligned-coalition"
+      ]
+    },
+    {
+      "id": "owner:1550",
+      "name": "Total War",
+      "behavior": "agenda.total-war",
+      "existingDecks": [
+        "minbari-fleets",
+        "minbari-home-warriors",
+        "narn-war"
+      ]
+    }
+  ],
+  "newlyReadyDecks": [
+    "narn-home-peace",
+    "non-aligned-coalition"
+  ],
+  "coverage": {
+    "enabled": 1188,
+    "blocked": 528,
+    "normalized": 13
+  },
+  "validation": {
+    "fullSuite": {
+      "passed": 30904,
+      "failed": 0,
+      "skipped": 0,
+      "files": 386,
+      "command": "npm test -- --maxWorkers=4 --minWorkers=2 --reporter=json",
+      "reportSha256": "eda9fa78d1c5b38e86a3a6fc6893fb11acb22f070e69dcd3cf69c2ea954dbac6"
+    },
+    "matrix": {
+      "allPassed": 20868,
+      "newPrintingCasesPassed": 56,
+      "expandedSelectedCasesPassed": 140
+    },
+    "focused": {
+      "newNative": 40,
+      "newMatchSession": 5,
+      "unchangedDeckOpenings": 2,
+      "existingCharacterTiming": 42,
+      "affectedDamageAndScopedEvents": 132
+    },
+    "typecheckExitCode": 0,
+    "deckLibraryTestsPassed": 2,
+    "whitespaceCheckPassed": true,
+    "exactFiveAuditPassed": true
+  },
+  "commitCreated": false,
+  "unfinishedWork": []
+}

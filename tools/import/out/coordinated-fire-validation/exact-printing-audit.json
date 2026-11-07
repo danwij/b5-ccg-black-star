@@ -1,0 +1,69 @@
+{
+  "status": "complete",
+  "ownerPrintingsEnabled": [
+    280
+  ],
+  "metadataOnlyCorrections": [
+    566
+  ],
+  "definitionsAudited": 1729,
+  "changedFields": {
+    "owner:280": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:566": [
+      "startingAmbassador"
+    ]
+  },
+  "allOtherFieldsAndPrintingsPreserved": true,
+  "rawTextArtTraitsMarksCostsProvenancePreserved": true,
+  "deckMemberships": {
+    "owner:280": {
+      "savedDecks": [
+        "narn-war"
+      ],
+      "shippedDecks": [
+        "narn-war"
+      ]
+    },
+    "owner:566": {
+      "savedDecks": [
+        "narn-war"
+      ],
+      "shippedDecks": [
+        "narn-war"
+      ]
+    }
+  },
+  "deckListChanges": [],
+  "coverageCompleteExistingDecks": [
+    "human-diplomacy",
+    "minbari-fleets",
+    "narn-war",
+    "centauri-shadows",
+    "non-aligned-coalition",
+    "psi-corps-control",
+    "drakh-pawns",
+    "human-home-politics",
+    "minbari-home-warriors",
+    "centauri-home-intrigue",
+    "narn-home-peace"
+  ],
+  "remainingInDeckBlockedPrintings": [],
+  "coverage": {
+    "enabled": 1211,
+    "blocked": 505,
+    "normalized": 13
+  },
+  "computerBenchmarkCaveat": "All11 lists pass current readiness/setup; this is not a claim about competitive play or a successful victory strategy.",
+  "validation": {
+    "fullSuitePassed": 31827,
+    "failed": 0,
+    "files": 422,
+    "matrixCases": 21236,
+    "typecheck": "passed",
+    "existingDeckReadiness": "11 of11 ready"
+  }
+}

@@ -1,0 +1,7 @@
+import {describe,it,expect} from "vitest";
+import {MatchSession} from "./match-session";
+import {refs,setup,conflictPhase,HUMAN,must} from "../../../packages/rules-fixtures/src/table-politics-five-fixtures";
+function client(s:ReturnType<typeof setup>){const c=new MatchSession();c.lobby={matchId:s.e.state.matchId} as NonNullable<MatchSession["lobby"]>;c.observation=s.e.project(HUMAN);c["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.e.apply(HUMAN,m.command));c.observation=s.e.project(HUMAN);};return c;}
+describe("table politics semantic client choices",()=>{
+ for(const id of Object.keys(refs))it(`${id} declares or activates through MatchSession`,async()=>{const s=setup(id),{e,c}=s;if(id==="owner:1075")e["promptAction"](false);else{conflictPhase(e);e["promptConflict"]();}const ui=client(s),prefix=id==="owner:1075"?"activate:":id==="owner:1118"?"declare-table-agenda:":id==="owner:1315"?"declare-printed:":"declare-discard:";const option=e.state.pending!.options.find(o=>o.id.startsWith(prefix+c.id))!;expect(option).toBeTruthy();await ui.chooseLegalAction(option.id);if(e.state.pending?.resume.flow==="generated-discard-type" || e.state.pending?.resume.flow==="peace-tension-pair")await ui.chooseLegalAction(e.state.pending.options[0].id);if(id==="owner:1075")expect(s.seat.appliedInfluence).toBeGreaterThanOrEqual(10);else expect(e.state.conflicts.some(x=>x.initiatorSeat===HUMAN)).toBe(true);});
+});

@@ -1,0 +1,35 @@
+# Blocked / not-yet-implemented cards
+
+Owner printings that are not playable under `published-original-v1` stay **`blocked`** (or overlay-linked as `normalized`). They are browsable; deck readiness must reject them.
+
+## Current inventory
+
+The machine-readable listing is regenerated with triage:
+
+```bash
+npm run triage:cards
+```
+
+Open **[generated/blocked-cards.md](generated/blocked-cards.md)** for:
+
+- Totals (enabled / blocked / overlay-linked)
+- Counts by primary type and triage bucket
+- Counts by blocked-reason prefix
+- Sample rows (name, type, behavior proposal if any, coverage note)
+
+## How to use it
+
+Start with the [mechanism backlog](generated/card-backlog.md) for the initial assessed batch and suggested implementation order. Its [machine-readable export](../tools/import/out/card-backlog.json) records assessed work packages and every remaining unreviewed blocked printing. Refresh it with `npm run backlog:cards` after triage. Planning classifications do not change card coverage.
+
+1. Pick a **bucket** or short-text cluster that matches an existing EffectOp / behavior flag.
+   - `capture-control` means real transfer language (`gain/take control`, `capture`, `steal`), not ordinary “you control …” permission text.
+   - Contingencies need a typed `ContingencyBehavior` (host + trigger + ops); empty/optional text alone is not enough for real printings.
+2. Implement the hook + discriminating fixtures ([card-testing.md](card-testing.md)).
+3. Expand triage matchers only for text that is fully enforced.
+4. Re-run `npm run triage:cards` and confirm the card moves from blocked → enabled with a real `behaviorRefsByRuleset` id.
+
+Do not clear a blocked note by enabling a silent no-op.
+
+## Decision-gate notes
+
+Resolved decisions (D01 staged modifiers, D02 aftermath default target, D05 distinct elimination, D06 mercenary tie, D07 tournament) are **not** re-tagged on blocked cards and must not appear as `Blocked pending D0x`. No open decision gates currently soft-block enablement.

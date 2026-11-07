@@ -13,19 +13,40 @@
         background: #102018;
         overflow: hidden;
       }
-      #table {
+      #table, #table-preview, #loading {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         height: 100dvh;
         display: block;
         touch-action: none;
       }
+      #table-preview {
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 2;
+      }
+      #table-preview.active {
+        visibility: visible;
+        pointer-events: auto;
+      }
+      #loading {
+        z-index: 3;
+        background: #102018;
+      }
+      #table.preview-hidden {
+        visibility: hidden;
+        pointer-events: none;
+      }
       #a11y { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     </style>
   </head>
   <body>
     <canvas id="table"></canvas>
+    <canvas id="table-preview" aria-hidden="true"></canvas>
+    <canvas id="loading" role="status" aria-label="Loading...">Loading...</canvas>
     <div id="a11y" aria-live="polite"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>

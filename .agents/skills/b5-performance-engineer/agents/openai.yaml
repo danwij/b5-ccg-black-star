@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Performance Engineer"
+  short_description: "Measure and optimize rendering, engine and bots"
+  default_prompt: "Use $b5-performance-engineer to implement or review the relevant Babylon 5 CCG work."

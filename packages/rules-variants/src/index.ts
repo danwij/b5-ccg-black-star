@@ -1,5 +1,13 @@
 import { ENGINE_API_VERSION, STATE_SCHEMA_VERSION, type RulesPackageDescriptor } from "@b5/rules-api";
 
+export {
+  MODULE_DRAKH,
+  MODULE_HOME_FACTIONS,
+  MODULE_ISA,
+  MODULE_PSI_CORPS,
+  PHASE3_POLITICS_MODULES,
+} from "./politics-modules";
+
 /** Shown in the lobby as unavailable. It does not implement Engine rules. */
 export const ENGINE_EDITION: RulesPackageDescriptor = {
   id: "engine-edition",
@@ -21,18 +29,17 @@ export const ENGINE_EDITION: RulesPackageDescriptor = {
 
 export const CRUSADE_EXPANSION: RulesPackageDescriptor = {
   id: "crusade-expansion",
-  version: "0.0.0",
+  version: "1.0.0",
   title: "Crusade expansion",
   kind: "module",
-  releaseStatus: "blocked",
-  blockedReason: "D04: Crusade setup counting is unresolved, so the expansion cannot be enabled.",
+  releaseStatus: "reviewed",
   engineApi: ENGINE_API_VERSION,
   schemaVersion: STATE_SCHEMA_VERSION,
   dependsOn: ["published-original-v1"],
   conflictsWith: [],
   replaces: [],
   providesBase: false,
-  clientCapabilities: ["list-choice"],
+  clientCapabilities: ["list-choice", "action"],
   sourceIds: ["R2", "R3"],
   productPreset: true,
 };

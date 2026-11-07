@@ -1,0 +1,70 @@
+{
+  "seed": 23,
+  "limit": 400,
+  "timeoutSeconds": 120,
+  "reverse": false,
+  "status": "wall-timeout",
+  "code": null,
+  "signal": "SIGTERM",
+  "elapsedMs": 120056.8516,
+  "environment": {
+    "node": "v26.11.1",
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "logicalCpus": 20
+  },
+  "lastEvent": {
+    "phase": "apply",
+    "durationMs": 27.36250000000291,
+    "turn": 25,
+    "seat": "human",
+    "version": 252,
+    "ok": true
+  },
+  "lastCheckpoint": {
+    "phase": "checkpoint",
+    "decisions": 225,
+    "turn": 23,
+    "elapsedMs": 98366.6199,
+    "commandCounts": {
+      "human": {
+        "accepted": 104,
+        "rejected": 0
+      },
+      "narn": {
+        "accepted": 121,
+        "rejected": 0
+      }
+    },
+    "instances": 120,
+    "conflicts": 4,
+    "memory": {
+      "rss": 296570880,
+      "heapTotal": 202809344,
+      "heapUsed": 137305544,
+      "external": 11363639,
+      "arrayBuffers": 8594740
+    }
+  },
+  "lastCommand": {
+    "phase": "apply-start",
+    "seat": "human",
+    "turn": 25,
+    "version": 251,
+    "command": {
+      "matchId": "computer-smoke",
+      "commandId": "agent-human-251-245",
+      "expectedVersion": 251,
+      "kind": "submitChoice",
+      "args": {
+        "decisionId": "dec-173-3114",
+        "optionIds": [
+          "none"
+        ]
+      }
+    }
+  },
+  "interpretation": "completed-run means the diagnostic process exited normally; inspect its run reason for victory versus decision limit. A timeout is neither a draw nor a loss. Journals contain controller commands; keep them private.",
+  "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\profile-23-fast.json"
+}

@@ -1,0 +1,21 @@
+{
+  "enabled": 66,
+  "blocked": 1650,
+  "linked": 13,
+  "waveCounts": {
+    "politics": 124,
+    "blocked": 819,
+    "conflict-aftermath": 239,
+    "replace-attach": 342,
+    "reversal-uncommon": 155,
+    "simple-events": 4,
+    "vanilla": 45,
+    "activated": 1
+  },
+  "primitiveCounts": {
+    "needs-review": 1185,
+    "covered": 289,
+    "needs-new-primitive": 240,
+    "needs-decision": 15
+  }
+}

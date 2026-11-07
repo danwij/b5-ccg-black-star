@@ -1,0 +1,81 @@
+[
+  {
+    "mode": "full",
+    "status": "failed",
+    "durationMs": 23127,
+    "stages": [
+      {
+        "name": "typecheck",
+        "durationMs": 23126,
+        "exitCode": 2,
+        "signal": null
+      }
+    ],
+    "tests": null,
+    "report": ".test-results/2026-11-02T19-45-55-643Z-full-21236/summary.json"
+  },
+  {
+    "mode": "full",
+    "status": "failed",
+    "durationMs": 406629,
+    "stages": [
+      {
+        "name": "typecheck",
+        "durationMs": 22378,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "deck-library",
+        "durationMs": 2082,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "vitest",
+        "durationMs": 382110,
+        "exitCode": 1,
+        "signal": null
+      }
+    ],
+    "tests": {
+      "total": 32430,
+      "passed": 32370,
+      "failed": 60,
+      "pending": 0
+    },
+    "report": ".test-results/2026-11-02T19-47-05-030Z-full-55936/summary.json"
+  },
+  {
+    "mode": "full",
+    "status": "failed",
+    "durationMs": 416707,
+    "stages": [
+      {
+        "name": "typecheck",
+        "durationMs": 29019,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "deck-library",
+        "durationMs": 749,
+        "exitCode": 0,
+        "signal": null
+      },
+      {
+        "name": "vitest",
+        "durationMs": 386865,
+        "exitCode": 1,
+        "signal": null
+      }
+    ],
+    "tests": {
+      "total": 32431,
+      "passed": 32428,
+      "failed": 3,
+      "pending": 0
+    },
+    "report": ".test-results/2026-11-02T19-50-41-464Z-full-51248/summary.json"
+  }
+]

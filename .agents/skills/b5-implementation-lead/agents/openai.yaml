@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Implementation Lead"
+  short_description: "Coordinate a faithful canvas CCG implementation"
+  default_prompt: "Use $b5-implementation-lead to implement or review the relevant Babylon 5 CCG work."

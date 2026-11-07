@@ -1,0 +1,117 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { Engine } from "@b5/engine-kernel";
+import { catalogMap, starterDeck } from "@b5/card-catalog";
+import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
+import { replayResponse } from "./replay-api";
+import { GameGateway } from "./gateway";
+import { MemoryMatchStore } from "./store";
+
+describe("game archive", () => {
+  it("recovers an archived action across the gateway's two-store crash window", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "b5-replay-gateway-"));
+    const archive = new ReplayStore(join(dir, "replays.sqlite"));
+    try {
+      const recovery = new MemoryMatchStore();
+      const make = () => new GameGateway(recovery, (engine, seats) => recordGame(engine, {
+        id: engine.state.matchId, source: "match", store: archive, seats,
+      }));
+      const gateway = make(), first = gateway.openSession("First"), second = gateway.openSession("Second");
+      const created = await gateway.handle(first.token, { type: "createLobby", displayName: "First", race: "Human" });
+      const lobby = created.direct.find(message => message.type === "lobby");
+      if (lobby?.type !== "lobby") throw new Error("No lobby");
+      await gateway.handle(second.token, { type: "joinLobby", lobbyId: lobby.lobby.lobbyId, displayName: "Second", race: "Narn" });
+      const engine = gateway.engineForSeat(first.token)!;
+      const oldVersion = engine.state.version;
+      expect(engine.apply("seat-1", { matchId: engine.state.matchId, expectedVersion: oldVersion,
+        commandId: "crash-window", kind: "setPreference", args: { autoDeclineOptional: true } }).ok).toBe(true);
+      expect((await recovery.load(engine.state.matchId))?.version).toBe(oldVersion);
+      const restarted = make();
+      expect(await restarted.resume(engine.state.matchId)).toBe(true);
+      expect(restarted.engineForSeat(first.token)?.state.version).toBe(oldVersion + 1);
+      expect((await recovery.load(engine.state.matchId))?.version).toBe(oldVersion + 1);
+      expect(archive.summary(engine.state.matchId)?.lastSequence).toBe(1);
+    } finally { archive.close(); rmSync(dir, { recursive: true, force: true }); }
+  });
+  it("persists every accepted action and full cards without altering live projections, then resumes recording after restart", () => {
+    const dir = mkdtempSync(join(tmpdir(), "b5-replays-")), path = join(dir, "archive.sqlite");
+    let store = new ReplayStore(path);
+    try {
+      const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "archive-test" });
+      const engine = new Engine("recording-test", manifest, [
+        { seatId: "first", race: "Human", factionId: "one", displayName: "Player one", designations: [] },
+        { seatId: "second", race: "Narn", factionId: "two", displayName: "Bot", designations: [] },
+      ], 71, { catalog: catalogMap() });
+      const seats = [{ seatId: "first", controller: "human" as const, deckName: "Human starter" }, { seatId: "second", controller: "computer" as const, deckName: "Narn starter" }];
+      expect(() => recordGame(engine, { source: "match", store, seats, id: "not-a-uuid" })).toThrow("must be a UUID");
+      expect(store.list()).toEqual([]);
+      const id = recordGame(engine, { source: "match", seed: 71, store, seats });
+      expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      expect(store.summary(id)?.id).toBe(id);
+      let serial = 0;
+      const apply = (seat: string, kind: string, args = {}) => engine.apply(seat, { matchId: engine.state.matchId,
+        commandId: `cmd-${++serial}`, expectedVersion: engine.state.version, kind, args });
+      for (const [seat, race] of [["first", "Human"], ["second", "Narn"]]) {
+        expect(apply(seat, "acknowledge").ok).toBe(true);
+        expect(apply(seat, "submitDeck", { deck: starterDeck(race) }).ok).toBe(true);
+      }
+      expect(store.summary(id)?.lastSequence).toBe(4);
+      engine.apply("first", { matchId: engine.state.matchId, commandId: "cmd-1", expectedVersion: 0, kind: "acknowledge", args: {} });
+      expect(store.summary(id)?.lastSequence).toBe(4);
+      expect(apply("first", "not-a-command").ok).toBe(false);
+      expect(store.summary(id)?.lastSequence).toBe(4);
+      for (const seat of ["first", "second"]) {
+        const hand = engine.project(seat).hand;
+        const ambassador = hand.find(card => card.name?.includes("Ambassador"))!;
+        const others = [hand.find(card => card.primaryType === "character" && card.viewRef !== ambassador.viewRef)!,
+          hand.find(card => card.primaryType === "fleet")!, hand.find(card => card.primaryType === "event")!];
+        expect(apply(seat, "selectOpening", { ambassadorId: ambassador.viewRef, otherIds: others.map(card => card.viewRef) }).ok).toBe(true);
+      }
+      const live = engine.project("first");
+      expect(live.hand.length).toBeGreaterThan(0);
+      expect(live.cards.filter(card => card.ownerSeat === "second" && card.zone === "hand")).toHaveLength(0);
+      const frame = store.frames(id, 5)[0];
+      expect(frame.observation.recipient).toBe("first");
+      expect(frame.observation.cards.some(card => card.ownerSeat === "second" && card.zone === "hand" && !card.hidden)).toBe(true);
+      expect(frame.observation.cards.some(card => card.zone === "deck" && !card.hidden)).toBe(true);
+      expect(frame.observation.legalActions).toEqual([]); expect(frame.observation.pending).toBeNull();
+      expect(engine.project("first")).toEqual(live);
+      expect(store.summary(id)?.players[1].deck?.cards.length).toBeGreaterThan(0);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).status).toBe(409);
+      const listed = JSON.stringify(replayResponse(store, new URL("http://local/replays")).body);
+      expect(listed).not.toContain("definitionId"); expect(listed).not.toContain('"seed"');
+      const checkpoint = engine.snapshot(); store.close(); store = new ReplayStore(path);
+      const restored = new Engine("recording-test", manifest, [], 71, { catalog: catalogMap() }, checkpoint);
+      recordGame(restored, { id, source: "match", store, seats });
+      expect(store.summary(id)?.id).toBe(id);
+      expect(store.summary(id)?.lastSequence).toBe(6);
+      restored.apply("first", { matchId: restored.state.matchId, commandId: "preference", expectedVersion: restored.state.version,
+        kind: "setPreference", args: { autoDeclineOptional: true } });
+      expect(store.summary(id)?.lastSequence).toBe(7);
+      expect(store.summary(id)?.players[0].deckName).toBe("Human starter");
+      const behind = new Engine("recording-test", manifest, [], 71, { catalog: catalogMap() }, checkpoint);
+      recordGame(behind, { id, source: "match", store, seats });
+      expect(behind.state.version).toBe(restored.state.version);
+      expect(behind.project("first")).toEqual(restored.project("first"));
+      expect(store.summary(id)?.lastSequence).toBe(7);
+      restored.state.status = "finished";
+      restored.apply("first", { matchId: restored.state.matchId, commandId: "after-finish", expectedVersion: restored.state.version,
+        kind: "setPreference", args: { autoDeclineOptional: false } });
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).status).toBe(200);
+      expect(store.frames(id, -1, 100).map(frame => frame.sequence)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).body).toHaveLength(1);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=3`)).body).toHaveLength(3);
+      expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=100`)).body).toHaveLength(9);
+      const write = vi.spyOn(store, "write").mockImplementationOnce(() => { throw new Error("disk unavailable"); });
+      const preference = { matchId: restored.state.matchId, expectedVersion: restored.state.version,
+        commandId: "recording-failure", kind: "setPreference", args: { autoDeclineOptional: true } };
+      expect(() => restored.apply("first", preference)).toThrow("disk unavailable");
+      expect(() => restored.apply("first", { ...preference, commandId: "must-not-continue", expectedVersion: restored.state.version })).toThrow("Recording failed");
+      expect(store.summary(id)?.lastSequence).toBe(8);
+      write.mockRestore();
+    } finally { store.close(); rmSync(dir, { recursive: true, force: true }); }
+  });
+});

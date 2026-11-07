@@ -2,17 +2,28 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { basename, extname, join, normalize } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
+import { catalogMap } from "@b5/card-catalog";
+import { summarizeMechanic } from "@b5/card-catalog/mechanic";
 import { WebSocketServer } from "ws";
 import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
+import { visualPlacement } from "./visual-placement";
+import { practiceDeckSummaries } from "./practice-decks";
+import { ComputerPlayerRegistry } from "./computer-players";
+import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
+import { replayResponse } from "./replay-api";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
-const ownerCards = ownerCatalog.cards;
+const artworkAliases = new Map<string, string[]>();
+for (const definition of catalogMap().values()) for (const printing of definition.printingIds)
+  artworkAliases.set(printing, [...(artworkAliases.get(printing) ?? []), definition.id]);
+const ownerCards = ownerCatalog.cards.map(card => ({ ...card, definitionIds: artworkAliases.get(card.id) }));
 const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
 const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
 const store = new SqliteMatchStore(matchDbPath);
+const replays = new ReplayStore();
 const assetRoots = {
   cards: join(root, "card_images"),
   graphics: join(root, "graphics"),
@@ -31,6 +42,14 @@ const STATIC_TYPES: Record<string, string> = {
   ".json": "application/json",
   ".woff2": "font/woff2",
 };
+
+/** Owner card art + chrome: filenames are stable content keys. */
+const IMAGE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+const CLIENT_CACHE_CONTROL = "public, max-age=300";
+
+function isImageContentType(type: string): boolean {
+  return type.startsWith("image/");
+}
 
 function clientFile(url: string): { file: string; type: string } | null {
   if (!existsSync(clientDist)) return null;
@@ -73,10 +92,56 @@ function assetFile(url: string): { file: string; type: string } | null {
 }
 
 const port = Number(process.env.PORT ?? 8787);
-const gateway = new GameGateway(store);
+const computerPlayers = new ComputerPlayerRegistry();
+const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
+  store: replays, id: engine.state.matchId, source: engine.state.lab ? "lab" : "match", seats,
+}), projections => {
+  for (const projection of projections)
+    for (const socket of sockets.get(projection.token) ?? []) socket.send(JSON.stringify(projection.message));
+}, computerPlayers);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.method === "GET" && request.url === "/practice/players") {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(computerPlayers.list())); return;
+  }
+  if (request.method === "GET" && request.url?.startsWith("/replays")) {
+    const url = new URL(request.url, "http://localhost");
+    const result = replayResponse(replays, url);
+    response.writeHead(result.status, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(result.body)); return;
+  }
+  if (request.method === "GET" && request.url === "/practice/decks") {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(practiceDeckSummaries()));
+    return;
+  }
+  if (request.method === "POST" && request.url === "/lab/placement") {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    request.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size <= 32768) chunks.push(chunk);
+    });
+    request.on("end", () => {
+      try {
+        if (size > 32768) throw new Error("Visual table is too large.");
+        const result = visualPlacement(JSON.parse(Buffer.concat(chunks).toString()));
+        response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        response.end(JSON.stringify(result));
+      } catch {
+        response.writeHead(400, { "content-type": "application/json" });
+        response.end(JSON.stringify({ targets: [], reason: "Unable to read this visual table." }));
+      }
+    });
+    return;
+  }
+  if (request.url === "/sources/published-card-errata.pdf") {
+    response.writeHead(200, { "content-type": "application/pdf" });
+    createReadStream(join(root, "rule_books", "2. Enginechanges.pdf")).pipe(response);
+    return;
+  }
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
     response.end(JSON.stringify({ ok: true, cards: ownerCards.length, store: "sqlite", matchDb: matchDbPath }));
@@ -92,9 +157,15 @@ const server = createServer((request, response) => {
     response.end(JSON.stringify(ownerCatalog.abilityRanges));
     return;
   }
+  if (request.url?.startsWith("/lab/mechanic")) {
+    const id = new URL(request.url, "http://127.0.0.1").searchParams.get("id") ?? "";
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(summarizeMechanic(id)));
+    return;
+  }
   const asset = request.url ? assetFile(request.url) : null;
   if (asset) {
-    response.writeHead(200, { "content-type": asset.type, "cache-control": "public, max-age=86400" });
+    response.writeHead(200, { "content-type": asset.type, "cache-control": IMAGE_CACHE_CONTROL });
     createReadStream(asset.file).pipe(response);
     return;
   }
@@ -102,8 +173,8 @@ const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
     request.on("data", (chunk) => chunks.push(chunk));
     request.on("end", () => {
-      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}") as { displayName?: string };
-      const session = gateway.openSession(body.displayName || "Player");
+      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}") as { displayName?: string; token?: string };
+      const session = gateway.openSession(body.displayName || "Player", body.token);
       response.writeHead(200, { "content-type": "application/json" });
       response.end(JSON.stringify(session));
     });
@@ -111,7 +182,10 @@ const server = createServer((request, response) => {
   }
   const page = request.url ? clientFile(request.url) : null;
   if (page) {
-    response.writeHead(200, { "content-type": page.type, "cache-control": "public, max-age=300" });
+    response.writeHead(200, {
+      "content-type": page.type,
+      "cache-control": isImageContentType(page.type) ? IMAGE_CACHE_CONTROL : CLIENT_CACHE_CONTROL,
+    });
     createReadStream(page.file).pipe(response);
     return;
   }

@@ -23,7 +23,7 @@ Use typed target/permission descriptors. Preserve the distinction between supply
 
 ## Validate interactions
 
-Cover normal use, an illegal use, each applicable erratum, source leaving, target leaving, neutralization/blanking where relevant, and a paired interaction that distinguishes an easy misreading. Reuse mechanism tests rather than testing every possible card pair. Add pairwise cases named by rulings and dependency analysis.
+Follow the always-on project rule `.cursor/rules/b5-card-implementation-tests.mdc` and [docs/card-testing.md](../../../docs/card-testing.md). Cover normal use, an illegal use, each applicable erratum, source leaving, target leaving, neutralization/blanking where relevant, and a paired interaction that distinguishes an easy misreading. Reuse mechanism tests rather than testing every possible card pair. Add pairwise cases named by rulings and dependency analysis. Keep [docs/blocked-cards.md](../../../docs/blocked-cards.md) / generated inventory current via `npm run triage:cards`.
 
 Link behavior, edition, source decisions and passing fixtures in the coverage record. Enable only cards whose needed mechanisms and choices work end to end. Imported/normalized/implemented/reviewed/tested/enabled are distinct states. An unsupported effect must fail deck readiness; silently doing nothing is forbidden.
 

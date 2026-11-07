@@ -1,0 +1,40 @@
+Event	Rotate a technomage. When this action round is supposed to end, you may take one final action. The action round then ends.
+Event	Rotate a character with Psi greater than zero. Add half that character's Psi to all non-zero abilities of another target character with Psi greater than zero.
+Agenda	Rotate this agenda to provide +5 support to any Diplomacy conflict that will give you influence. Count each 10 Diplomacy you have from ready characters you control as +1 power.
+Character	You may discard a card from your hand and rotate this character when you sponsor or promote a Minbari character. If you do so, your cost for that action is reduced by 2.
+Event	Rotate your ambassador to sponsor or promote a character at a cost reduced by half the ambassador's Diplomacy.
+Event	Rotate a Nightwatch character you control and target a character loyal to a race other than your own. The target suffers damage equal to your tension toward the target's race.
+Group	Your cost to sponsor any Ranger card is reduced by 2. Rotate and target a Ranger character. The target character gains +2 to each of his abilities while this group remains rotated.
+Event	Rotate your ambassador. If the mutual tensions of two races at war are each below 4, the war ends during the draw round.
+Aftermath	The target ambassador's faction must rotate an Inner Circle character when initiating a conflict.
+Location	Location's Military may only be used to oppose conflicts targeting this location. Rotate to draw a card. If neutralized, remove Balus from the game.
+Character	Bester may not rotate to support a conflict you initiate unless another character has already participated.
+Enhancement	Target your faction. Rotate and target a conflict. Any character that attacks one of your participant characters suffers 1 point of damage before the attack is resolved.
+Character	Rotate Black Ops Consultant and target any character. The target character may use Leadership as Intrigue for the rest of the turn.
+Event	Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership.
+Character	Rotate and Neutralize this character to cause him to gain +1 Diplomacy. This character loses 1 Diplomacy whenever any player sponsors a Minbari character.
+Character	Rotate Captain Pierce and declare a target Human character. That character is not neutralized if the fleet he is leading is neutralized.
+Character	Rotate Catherine Sakai and apply 5 influence. Go through your deck until you find the first location. Put the location in your hand and shuffle your deck.
+Location	Location's Military may only be used to oppose conflicts targeting this location. Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.
+Character	Rotate Centauri Telepath to look at 3 random cards from one player's hand. You may place one of these cards on the top of his deck.
+Aftermath	No character in the target ambassador's faction may rotate to lead a fleet unless there is no ready character in the faction with more leadership.
+Fleet	Rotate this fleet and target any other fleet. The target fleet inflicts +2 damage during attacks for the rest of the turn.
+Character	Must Replace Susan Ivanova. Transfer all Aftermaths and Enhancements. Rotate to give any Human character +1 Leadership for the rest of the turn.
+Group	Multiple. Rotate and target an Intrigue conflict. Your characters participating in that conflict take half damage, rounded up, when attacked
+Enhancement	Rotate this enhancement and apply influence. For each 3 influence you apply, add +1 support or opposition to one Diplomacy conflict.
+Character	Rotate Cynthia Torqueman to support or oppose any number of conflicts at the same time. You decide whether she supports or opposes each conflict.
+Group	Multiple. Rotate and target one of your fleets. That fleet takes half damage, rounded up, when attacked for the rest of the turn.
+Character	Rotate Dan Randall and apply 3 influence to force another player to apply 4 influence (for no effect).
+Event	Requires a tension of 5 towards the target race. Rotate your ambassador. Your race and the target race are at war.
+Group	Rotate and target a character. That character gains +2 Diplomacy while this group remains rotated.
+Contingency	Play on your ambassador. Reveal this card during a Babylon 5 vote. Rotate your ambassador. Cancel the vote. Lose one power.
+Character	Rotate Doctor Lilian Hobbs and apply any amount of influence. For each 3 influence applied, remove one point of severe damage from any character.
+Character	May replace Private Durman. Remove Private Durman from the game. Rotate and discard Dodger to discard one Lost Aftermath from a character you control.
+Fleet	Multiple. Rotate this fleet and target another player's ready fleet with a lower Military than this fleet. Rotate the target for no effect and inflict 1 point of damage on it.
+Character	Multiple. Rotate to restore 1 point of your spent influence to your available influence.
+Character	Rotate to give a character +1 Leadership for the rest of the turn.
+Event	Rotate a character with 2 or more Vorlon Marks. Apply the Vorlon's influence as opposition to a target Intrigue conflict. The Vorlons then gain +1 influence.
+Location	Location's Military may only be used to oppose conflicts targeting this location. Whenever you gain influence from a conflict, rotate this location to gain +1 additional influence.
+Character	Cannot be blanked. Must replace your Prime Minister Mollari, transferring any attached cards and marks you choose. Rotate to gain +1 power. You cannot score a Standard Victory.
+Character	Emperor Turhan cannot become an Inner Circle character. Rotate to alter any Centauri tension by 1.
+Event	Target a character you control. The character is no longer participating in any conflict in any fashion. Rotate the character if he is not already rotated

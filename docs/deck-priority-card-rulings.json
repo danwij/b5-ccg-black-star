@@ -1,0 +1,471 @@
+{
+  "ruleset": "published-original-v1",
+  "reviewedOn": "2026-11-06",
+  "status": "implemented-enabled; validation passed",
+  "sources": {
+    "R1": "rule_books/1. B5r13.md, 2000-03-10; sponsorship/promotion, enhancement/agenda, actions/sustain, resolution, marks and glossary",
+    "RE": "rule_books/2. Enginechanges.md, published-card section searched by all fourteen names; no named correction. Engine functional deltas excluded.",
+    "R2": {
+      "path": "packages/card-catalog/data/rulings-r2.json",
+      "sha256": "3e054f5b18a8594b2ecdfb97b94ef3f1752d1bc541fa8ccddbfd107c82197779",
+      "compiled": "2001-07-17",
+      "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf"
+    },
+    "R3": {
+      "url": "https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata",
+      "result": "Unavailable through browsing; root page redirect loop. No claim of new R3 errata retrieval."
+    },
+    "R4": {
+      "url": "https://b5quest.pbworks.com/f/rulings.pdf",
+      "role": "Index only, not overriding dated R2."
+    }
+  },
+  "cards": [
+    {
+      "id": "owner:1309",
+      "name": "Security Training",
+      "behaviorId": "enhancement.security-training",
+      "implementationWork": [
+        "Bind protector and protected character with generation-safe attack-damage redirection.",
+        "Respect Intrigue-only scope, readiness, blanking, neutralization and source/host departure."
+      ],
+      "requirements": [
+        "A ready, non-neutralized protector must remain available; this does not protect against Psi attacks."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p105:e1",
+          "date": "1999-05-20",
+          "subject": "Security Training",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Sponsorship chooses an owned protector and any protected character, binding both entries. Ready, non-neutralized protection redirects attacked Intrigue-conflict damage without rotating the protector. Blanking, departure, renewed entries, other conflicts and self-protection use the shared damage-packet policy.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:415",
+      "name": "Drop Your Barriers",
+      "behaviorId": "enhancement.drop-your-barriers",
+      "implementationWork": [
+        "Implement rotated-source sustained Psi contribution bonus and the paired incoming Psi-attack damage penalty.",
+        "Test actual versus prospective participation, sustained lifetime, source departure and damage classification."
+      ],
+      "requirements": [
+        "Target must have Psi at least seven.",
+        "The recipient takes two extra damage when attacked using Psi; sustained use has a real risk."
+      ],
+      "rulings": [],
+      "noNamedR2Entry": true,
+      "semantics": "Faction enhancement; rotate to target an owned teep whose current Psi is at least seven. Supplies four support/opposition with Psi, without changing the Psi rating, and increases attacked Psi damage by two. Both are one action-bound temporary effect, renewed together through native sustain; completed current-turn results survive source departure, but a discarded source cannot sustain.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:311",
+      "name": "Dark Legacy",
+      "behaviorId": "enhancement.dark-legacy",
+      "implementationWork": [
+        "Scope the optional influence substitution to the qualifying play/quote and its resolution.",
+        "Use current faction marks without mutating global influence, triggering war or applying the substitution to agendas."
+      ],
+      "requirements": [
+        "Optional substitute Shadow influence applies only when playing non-agenda cards.",
+        "It does not increase global Shadow influence or qualify an agenda."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p27:e13",
+          "date": "2000-07-17",
+          "subject": "Dark Legacy",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Optional Shadow-influence value for a non-agenda play, including direct event/sponsorship and aftermath continuations and card-conflict declarations. The substitution uses only the acting faction Shadow Marks; global influence, mark requirements, agenda gates, later activations and victory are unchanged. The choice is serialized and cleared after the play.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1263",
+      "name": "Rule By the Masses",
+      "behaviorId": "agenda.rule-by-the-masses",
+      "implementationWork": [
+        "Implement conditional free species-ambassador promotion with native admission and rotation.",
+        "Implement self-removal and draw by current species count, with Unique history and correct agenda transitions."
+      ],
+      "requirements": [
+        "Unique; only one use per game.",
+        "Must respect the current species-ambassador/Babylon 5 influence gate.",
+        "Plan Fulcrum -> Rule By the Masses -> Safety in Numbers; it cannot operate alongside another agenda."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p102:e1",
+          "date": "2000-05-19",
+          "subject": "Rule By The Masses",
+          "related": "Taunts and Games"
+        },
+        {
+          "id": "R2:p112:e1",
+          "date": "1999-09-07",
+          "subject": "Species",
+          "related": "Species applies to Non-Aligned cards only; Psi Corps is not a species."
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Unique agenda. Initial sponsorship waives the sponsor rotation; agenda replacement retains its normal costs. A rotated free-promotion action checks the current number of Non-Aligned Species Ambassadors in the IC against current B5 influence. A separate rotated removal action draws for distinct Non-Aligned species represented anywhere in the controlled in-play faction, across card types. Normal Unique history prevents reuse.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:783",
+      "name": "League Spokesbeing",
+      "behaviorId": "enhancement.league-spokesbeing",
+      "implementationWork": [
+        "Implement ambassador reassignment rather than personality replacement.",
+        "Implement end-of-Ready transfer, Limited identity, attachment relocation and source teardown without replaying sponsorship."
+      ],
+      "requirements": [
+        "Another Species Ambassador must already be in the Inner Circle.",
+        "Must transfer ambassador-only attachments and preserve the former ambassador."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p61:e1",
+          "date": "2000-05-31",
+          "subject": "League Spokesbeing",
+          "related": "Plague"
+        },
+        {
+          "id": "R2:p61:e2",
+          "date": "2000-05-14",
+          "subject": "League Spokesbeing",
+          "related": ""
+        },
+        {
+          "id": "R2:p61:e3",
+          "date": "2000-05-11",
+          "subject": "League Spokesbeing",
+          "related": "Drakh"
+        },
+        {
+          "id": "R2:p61:e4",
+          "date": "2000-03-27",
+          "subject": "League Spokesbeing",
+          "related": ""
+        },
+        {
+          "id": "R2:p61:e5",
+          "date": "2000-03-27",
+          "subject": "League Spokesbeing",
+          "related": "Plague"
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Non-Aligned-only free sponsorship rotates the current ambassador. Another owned IC Species Ambassador may be neutralized. +2 Diplomacy/+2 Intrigue stay attached; designation is permanent, keeps the old ambassador in the IC, and moves only role-bound attachments. At end Ready, one generation-safe transfer per turn changes the designation. Drakh conversion blocks new designations and transfers while retaining existing bonuses.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:68",
+      "name": "Alyt",
+      "behaviorId": "enhancement.alyt",
+      "implementationWork": [
+        "Add the additional aiding action without creating a second normal fleet leader.",
+        "Handle derived Leadership, rotation/sustain boundary, fleet departure and linked neutralization."
+      ],
+      "requirements": [
+        "Warrior Caste recipient; Minbari fleet already led by a Minbari.",
+        "The aiding character is neutralized if the aided fleet is neutralized."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p13:e13",
+          "date": "2000-01-20",
+          "subject": "Border Raid",
+          "related": "Agamemnon"
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Warrior Caste host may rotate to aid an already Minbari-led Minbari fleet, including a foreign fleet. This is an additional real leader/participant, bypassing the ordinary leader-count limit, supplying half current Leadership rounded upward. Normal leader damage, neutralization protection, participation restrictions and sustain apply; removing Alyt does not turn an accepted half-leader action into full Leadership.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:594",
+      "name": "Goods and Services",
+      "behaviorId": "event.goods-and-services",
+      "implementationWork": [
+        "Source the legal event/repair timing and represent earmarked restored influence through native payment.",
+        "Reject spending it on recruitment, events or conflict initiation; test expiry, partial use and reversal."
+      ],
+      "requirements": [
+        "Restoration is capped by current Babylon 5 influence.",
+        "Restored influence is restricted to promotion and repair; it is not income, power or unrestricted sponsorship money."
+      ],
+      "rulings": [],
+      "noNamedR2Entry": true,
+      "semantics": "Choose restoration up to both current B5 influence and currently applied influence. Restoration does not raise rating or power. A separately tracked pool can pay only actual character-promotion and fleet-repair costs, including Emergency Repairs, and is excluded from ordinary spending, location repairs and a promotion-sized aftermath buyout. Ready clears the pool. Reversal withdraws only the unspent restoration; reversed repair effect-costs refund into the same restricted pool.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1022",
+      "name": "Now He's Ready",
+      "behaviorId": "aftermath.now-hes-ready",
+      "implementationWork": [
+        "Implement ongoing promotion/demotion and the optional payment that makes promotion permanent.",
+        "Track later conflict outcomes, current ordinary promotion cost, attachment cleanup and promotion reversals."
+      ],
+      "requirements": [
+        "Recipient must be a participant supporting character.",
+        "Supporting a lost conflict or opposing a won conflict can discard the attachment and demote the character."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p83:e11",
+          "date": "1999-12-17",
+          "subject": "Now He's Ready",
+          "related": ""
+        },
+        {
+          "id": "R2:p83:e12",
+          "date": "1999-11-24",
+          "subject": "Now He's Ready",
+          "related": ""
+        },
+        {
+          "id": "R2:p84:e1",
+          "date": "1999-11-23",
+          "subject": "Now He's Ready",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Retained Won aftermath on an owned participating supporting-row character: ongoing free IC promotion, normal promotion prohibitions and unique-name attachment rules. Explicit later lost support or won opposition discards it and demotes; merely leading is distinct. Buyout uses current hypothetical promotion cost including every current IC member, applies ordinary influence without rotation, returns the aftermath to hand and preserves the promotion. Honored Position Jeffrey is specifically permitted; replacing him discards this aftermath and keeps Entil'zha in the IC. R1 participant-character eligibility includes fleet leaders; leading alone remains distinct from directly supporting or opposing for the later discard trigger.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1594",
+      "name": "United We Stand",
+      "behaviorId": "aftermath.united-we-stand",
+      "implementationWork": [
+        "Snapshot eligible supported races and species without counting the same category twice.",
+        "Implement retained faction attachment, rotation and real contested opposition, including departure and blanking."
+      ],
+      "requirements": [
+        "Unity is based on the races/species that actually supported the qualifying conflict.",
+        "The opposition expressly makes its target conflict contested."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p130:e4",
+          "date": "2000-06-06",
+          "subject": "United We Stand",
+          "related": "\"any player may be supporte"
+        },
+        {
+          "id": "R2:p112:e1",
+          "date": "1999-09-07",
+          "subject": "Species",
+          "related": "Species applies to Non-Aligned cards only; Psi Corps is not a species."
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Retained Won faction aftermath of the initiator. Snapshot distinct non-Neutral races plus distinct Non-Aligned species of real supporters, including other sides in a support-any-player conflict. Rotating supplies fixed token opposition to a conflict targeting the controller and records explicit contested status, even with zero opposition or no opposing participant. Tokens are not spent.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1377",
+      "name": "Something in the Air",
+      "behaviorId": "enhancement.something-in-the-air",
+      "implementationWork": [
+        "Implement sponsor draw, partner binding and either-player recruitment triggers.",
+        "Discard on either directed tension exceeding the threshold; test current control, trigger order and resource caps."
+      ],
+      "requirements": [
+        "Both directed tensions toward the chosen partner must stay at three or less.",
+        "The partner also benefits; restores spending, not permanent influence rating."
+      ],
+      "rulings": [],
+      "noNamedR2Entry": true,
+      "semantics": "Sponsor on the acting ambassador, designate another active player and draw once. Subsequent actual sponsorship of a character, fleet or location by either partner queues an optional one-influence restoration for the other, with a persistent recipient-owned choice. Replacement and put-into-play do not replay this sponsorship trigger. Either directed tension exceeding three discards the enhancement.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1116",
+      "name": "Power Brokers",
+      "behaviorId": "group.power-brokers",
+      "implementationWork": [
+        "Implement any-player activation, actor/owner payments and chosen-character permission for exactly one conflict.",
+        "Use current highest ability, legal rechecks and ordinary rotation/participation rules."
+      ],
+      "requirements": [
+        "The owner loses one influence when using it.",
+        "Other players can use it by transferring one influence to the owner; it is not a private or free conversion engine."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p63:e10",
+          "date": "2000-07-05",
+          "subject": "Level the Playing Field",
+          "related": "Power Brokers"
+        },
+        {
+          "id": "R2:p90:e3",
+          "date": "1999-03-12",
+          "subject": "Power Brokers",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Any player may rotate the group and target a character, even before any conflict exists. The controller loses one influence; another actor transfers one to the controller, respecting the influence floor. Existing native participation policies determine highest ability at participation, retain ability-use restrictions and bind the one conflict when the special permission is used.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1235",
+      "name": "Reprogramming Team",
+      "behaviorId": "group.reprogramming-team",
+      "implementationWork": [
+        "Move an existing aftermath through native attachment and mark provenance instead of replaying its entry effect.",
+        "Implement controlled character destinations, costs, source/target generations and waived participation checks only."
+      ],
+      "requirements": [
+        "Psi Corps group admission still applies.",
+        "Costs eight to sponsor and eight per relocation; this is a late control option.",
+        "Only participation restrictions are waived; valid-target and duplicate-attachment restrictions remain."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p100:e1",
+          "date": "1999-08-21",
+          "subject": "Reprogramming Team",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Psi Corps group admission is explicit. Action: rotate, apply eight, choose an aftermath attached to an owned character, then another owned valid host. Original public conflict context is saved on retained aftermaths; target filters are reevaluated with participation waived, while type, row, trait, race, mark, ownership, damage and duplicate restrictions remain. Transfers do not replay entry effects; ongoing promotion and physical mark provenance move through existing reconciliation. Converted character aftermaths retain their original target descriptors.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1130",
+      "name": "Presidential Coup",
+      "behaviorId": "enhancement.presidential-coup",
+      "implementationWork": [
+        "Implement presidency title change, Luis Santiago discard/future-entry ban, Human unrest increase and +5 Diplomacy.",
+        "Enforce Clark's four-Inner-Circle gate and the three-Shadow-Mark condition.",
+        "Preserve the enhancement's cannot-discard/cannot-blank restriction and global title/source behavior."
+      ],
+      "requirements": [
+        "A package change, not a drop-in: three faction Shadow Marks and four Inner Circle characters are required for this Clark printing.",
+        "Clark starts with one Shadow Mark; add two Contact with Shadows, or one after Senator Young supplies the second.",
+        "Replacing an Intrigue support slot plus two flexible slots is a deliberate Shadow commitment; review the Shadow War risk."
+      ],
+      "rulings": [
+        {
+          "id": "R2:p91:e10",
+          "date": "2000-01-20",
+          "subject": "Presidential Coup",
+          "related": ""
+        }
+      ],
+      "noNamedR2Entry": false,
+      "semantics": "Global enhancement requires an in-play William Morgan Clark and three acting-faction Shadow Marks. Clark's existing four-IC gate remains authoritative. Sponsorship discards Santiago, establishes a subsequent-entry ban, changes Clark's public title and adds five Diplomacy, and raises Human unrest once. Discard and text blanking cannot affect the enhancement. Day of the Dead is the explicit temporary-return exception to the Santiago ban.",
+      "state": "implemented-enabled"
+    },
+    {
+      "id": "owner:1452",
+      "name": "Team Player",
+      "behaviorId": "enhancement.team-player",
+      "implementationWork": [
+        "Compose the unrest ability penalty and ambassador rotation with native agenda declaration quotes and payment.",
+        "Use the ambassador's current highest ability and handle agenda/host departure, blanking and cancellation."
+      ],
+      "requirements": [
+        "Must target an agenda that initiates conflicts by applying influence.",
+        "Reduces all ambassador abilities by unrest and rotates the ambassador to obtain the discount, sacrificing his participation.",
+        "Not a drop-in net improvement: compare the saved influence with the lost Intrigue."
+      ],
+      "rulings": [],
+      "noNamedR2Entry": true,
+      "semantics": "Attach only to a controlled agenda with a paid conflict-declaration ability. Current unrest reduces each current ambassador ability continuously and can immediately neutralize an already damaged ambassador. During Conflict Round, an optional ambassador rotation snapshots the current highest ability into the agenda declaration discount. Menu, target continuation and actual payment share the price; blanking, source/agenda departure or entry change prevents a stale discount.",
+      "state": "implemented-enabled"
+    }
+  ],
+  "tests": [
+    "packages/rules-fixtures/src/phase4-deck-priority.test.ts",
+    "packages/rules-fixtures/src/phase4-deck-priority-boundaries.test.ts",
+    "packages/rules-fixtures/src/card-matrix: core/mechanism/spot/type-interaction/property",
+    "packages/rules-fixtures/src/public-state-reconstruction.test.ts",
+    "packages/rules-fixtures/src/clark-home.test.ts",
+    "packages/rules-fixtures/src/conflict-declaration-marks.test.ts"
+  ],
+  "visibility": "Reviewed explicit public-state descriptors for action-bound boosts, Unity contest entries, restricted influence and payment receipts, designated partners, agenda discounts and aftermath-origin contexts. Opponent hand/deck identities and private continuations remain outside public reconstruction.",
+  "validation": {
+    "focused": {
+      "command": "npm run test:batch -- --cards (all fourteen) --files (native, boundary and affected regressions) --workers 4",
+      "passed": 485,
+      "report": ".test-results/2026-11-06T09-22-46-171Z-batch-22408/summary.json"
+    },
+    "latestCardFixtures": {
+      "passed": 71,
+      "command": "npx vitest run packages/rules-fixtures/src/phase4-deck-priority.test.ts packages/rules-fixtures/src/phase4-deck-priority-boundaries.test.ts"
+    },
+    "profiledRegression": {
+      "seed": 233,
+      "deck": "drakh-pawns",
+      "directory": ".test-results/drakh-233-profiled-1793957745326",
+      "sequential": true,
+      "profileStatus": "complete for both seat orders",
+      "result": "Drakh converts and searches, then wins by major-secret-masters after 133 decisions on turn 11. The older fixed decision-limit assertion was stale; this is not a strength comparison.",
+      "preparationAttempt": {
+        "directory": ".test-results/drakh-233-1793957644919",
+        "status": "failed before profiling: frozen tsconfig.base.json was initially missing",
+        "profiles": "No CPU profile was produced for this setup attempt; it is not used as match evidence."
+      }
+    },
+    "lineEndingsNormalized": [
+      "docs/card-mechanics.md",
+      "packages/card-behaviors/src/index.ts",
+      "packages/card-catalog/src/mechanism-triage.ts",
+      "packages/card-catalog/src/owner-pool.ts",
+      "packages/engine-kernel/src/engine.ts",
+      "packages/engine-kernel/src/model.ts",
+      "packages/rules-fixtures/src/card-matrix/plan.ts",
+      "packages/rules-fixtures/src/clark-home-fixtures.ts"
+    ],
+    "full": {
+      "command": "npm run test:validate -- --workers 4",
+      "status": "passed",
+      "report": ".test-results/2026-11-06T10-11-26-532Z-full-67736/summary.json",
+      "passed": 34340,
+      "failed": 0,
+      "files": 541,
+      "typecheck": "passed",
+      "deckLibrary": "5 checks passed"
+    },
+    "finalSupplemental": {
+      "status": "passed",
+      "report": ".test-results/deck-priority-final-supplemental.json",
+      "passed": 118,
+      "failed": 0,
+      "files": 8,
+      "typecheck": "passed again",
+      "reason": "Concurrent changes during the full run adjusted the restricted-influence observation projection and card-option source parsing. Fresh card, reconstruction, projection, influence-display and option-targeting checks validate the final source.",
+      "sourceHashes": {
+        "packages/engine-kernel/src/engine.ts": "4879bde6bdb69e85bc785936c8932eafc923f8e8866dfd6051259e49febc79e7",
+        "packages/engine-kernel/src/model.ts": "9adf9de4fa019bce5f1967e81f0b6df890c12bdaaf7d4a768d70af49cdaf7f0e",
+        "packages/engine-kernel/src/stats.ts": "89566f020e96573fedfd62409c6bbac6722c6426819ccca56086794805affd55",
+        "packages/engine-kernel/src/public-state-shapes.json": "8c8ab7ebc434db2e42efc61581f395853d24c76b73bfe45f73cfdef4c0106c06",
+        "packages/card-behaviors/src/index.ts": "b1bf82bea31eae3cabc99738eac16b8bf7450e5567222ffe2edf465f3bf1d5e2",
+        "packages/card-catalog/src/deck-priority-bindings.ts": "f739b7edd96ad81f1cd42b22d085b842dc04b43527d40d6308e05400b7773b87",
+        "packages/card-catalog/src/generated/owner-pool.json": "d6cf925c03599317fa647296465468f801877fe5864a58f290d8c194e9ae17e5",
+        "packages/rules-api/src/index.ts": "8037d6b8b71ee951850cb673756df724c295002c82e97a2c75cad100c17427b8",
+        "apps/client/src/choice-targeting.ts": "751e87d0b8713e0c3110392393b495b78b6273cd4d850080b95ceb00755bf0fc"
+      },
+      "sourceVerification": "All nine checked runtime source hashes unchanged through the supplemental run."
+    },
+    "cardAudit": {
+      "blocked": 0,
+      "readyForDeckReview": 14,
+      "automaticDeckInsertion": false
+    },
+    "whitespace": "git diff --check passed for implementation files"
+  }
+}

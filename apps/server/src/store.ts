@@ -1,14 +1,32 @@
 import type { MatchState } from "@b5/engine-kernel";
 
+export interface PersistedLobbySeat {
+  token: string;
+  seatId: string;
+  displayName: string;
+  race: string;
+  designations?: string[];
+  controller: "human" | "computer";
+  computerPolicy?: "heuristic";
+  computerPlayerId?: string;
+  computerPlayerHash?: string;
+}
+
 export interface PersistedMatch {
   matchId: string;
   version: number;
   snapshot: MatchState;
+  /** Present when the match was hosted through the gateway lobby. */
+  lobbyId?: string;
+  seats?: PersistedLobbySeat[];
+  /** Short join code for private rooms (not practice). */
+  privateCode?: string | null;
 }
 
 export interface MatchStore {
   save(match: PersistedMatch): Promise<void>;
   load(matchId: string): Promise<PersistedMatch | null>;
+  loadByPrivateCode?(code: string): Promise<PersistedMatch | null>;
   append(matchId: string, sequence: number, payload: unknown): Promise<void>;
 }
 
@@ -23,6 +41,14 @@ export class MemoryMatchStore implements MatchStore {
   async load(matchId: string): Promise<PersistedMatch | null> {
     const found = this.matches.get(matchId);
     return found ? structuredClone(found) : null;
+  }
+
+  async loadByPrivateCode(code: string): Promise<PersistedMatch | null> {
+    const normalized = code.trim().toUpperCase();
+    for (const match of this.matches.values()) {
+      if (match.privateCode?.toUpperCase() === normalized) return structuredClone(match);
+    }
+    return null;
   }
 
   async append(matchId: string, sequence: number, payload: unknown): Promise<void> {

@@ -1,0 +1,103 @@
+{
+  "definitionCount": 1729,
+  "exactEnabledPrintings": {
+    "owner:54": "character.alfred-bester",
+    "owner:125": "aftermath.be-seeing-you",
+    "owner:445": "conflict.empathy",
+    "owner:587": "event.gestalt",
+    "owner:1149": "conflict.psi-attack"
+  },
+  "changedFields": {
+    "owner:54": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote",
+      "undefinedInfluenceCost"
+    ],
+    "owner:125": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:445": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:587": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1149": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ]
+  },
+  "suppliedTextIdentityArtworkMarksRawCostsProvenanceUnchanged": true,
+  "normalizedSemanticFlag": {
+    "owner:54": {
+      "undefinedInfluenceCost": true,
+      "source": "R2:p125:e7, 1999-09-20",
+      "rawPrintedCostPreserved": 12
+    }
+  },
+  "deckListsUnchanged": true,
+  "memberships": {
+    "54": [
+      "psi-corps-control"
+    ],
+    "125": [
+      "psi-corps-control"
+    ],
+    "445": [
+      "psi-corps-control"
+    ],
+    "587": [
+      "psi-corps-control"
+    ],
+    "1149": [
+      "psi-corps-control"
+    ]
+  },
+  "shippedSeedMemberships": {
+    "54": [
+      "psi-corps-control"
+    ],
+    "125": [
+      "psi-corps-control"
+    ],
+    "445": [
+      "psi-corps-control"
+    ],
+    "587": [
+      "psi-corps-control"
+    ],
+    "1149": [
+      "psi-corps-control"
+    ]
+  },
+  "remainingBlockers": {
+    "centauri-home-intrigue": [],
+    "centauri-shadows": [],
+    "drakh-pawns": [
+      406,
+      864,
+      1445,
+      1508,
+      1702
+    ],
+    "human-diplomacy": [],
+    "human-home-politics": [],
+    "minbari-fleets": [],
+    "minbari-home-warriors": [],
+    "narn-home-peace": [],
+    "narn-war": [
+      280
+    ],
+    "non-aligned-coalition": [],
+    "psi-corps-control": []
+  },
+  "postValidationGeneratedInventoryAuditPassed": true
+}

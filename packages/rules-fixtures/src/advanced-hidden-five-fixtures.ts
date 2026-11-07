@@ -1,0 +1,33 @@
+import {expect} from "vitest";
+import {Engine} from "@b5/engine-kernel";
+import type {CardDefinition} from "@b5/rules-api";
+import {powerSetup,HUMAN,NARN,injectCard,must,play,command,chooseAction,conflictFor} from "./power-basis-card-fixtures";
+export const advancedRefs:Record<string,string>={"owner:450":"character.emperor-refa","owner:796":"character.lethke-zum-bartrado","owner:1154":"enhancement.psi-spies","owner:1557":"character.trakis","owner:1581":"conflict.undercover-investigation"};
+export const advancedIds=Object.keys(advancedRefs);
+export function advancedSetup(id="owner:796",hand=false){const s=powerSetup(id,hand?"hand":"support");for(const [key,ref]of Object.entries(advancedRefs))s.catalog.set(key,{...s.catalog.get(key)!,behaviorRefsByRuleset:{"published-original-v1":ref}});s.seat.influenceRating=30;s.other.influenceRating=10;if(id==="owner:796"||id==="owner:1557")s.seat.race="Non-Aligned";return {...s,get subject(){return s.engine.state.instances[s.subject.id];},get host(){return s.engine.state.instances[s.host.id];}};}
+export function contingency(s:ReturnType<typeof advancedSetup>,definition?:CardDefinition){const card=injectCard(s.engine,NARN,definition??s.catalog.get("owner:994")!,"support");card.faceDown=true;card.attachedTo=s.other.ambassadorInstanceId;return card;}
+export function reviewAdvanced(s:ReturnType<typeof advancedSetup>){while(s.engine.state.pending?.resume.flow==="hand-inspection"){const p=s.engine.state.pending;must(play(s.engine,HUMAN,p.options.some(o=>o.id===`page:${Number(p.resume.page)+1}`)?`page:${Number(p.resume.page)+1}`:"done"));}}
+export function declareAdvanced(s:ReturnType<typeof advancedSetup>){s.engine.state.phase="conflict";s.engine.state.cursor=0;s.seat.conflictDeclared=false;s.engine["promptConflict"]();must(play(s.engine,HUMAN,`declare:${s.subject.id}`));if(s.engine.state.pending?.options.some(o=>o.id===`faction-target:${NARN}`))must(play(s.engine,HUMAN,`faction-target:${NARN}`));const c=s.engine.state.conflicts.at(-1)!;c.status="initiated";c.faceDown=false;s.subject.faceDown=false;return c;}
+export function probeAdvanced(definition:CardDefinition,peer?:CardDefinition){
+ const s=advancedSetup(definition.id,definition.id==="owner:1581");
+ if(definition.id==="owner:796"){
+  const card=injectCard(s.engine,NARN,peer??s.catalog.get("fixture.narn.diplomat")!,"deck");s.engine.state.deckOrder[NARN]=[card.id,...s.engine.state.deckOrder[NARN].filter(id=>id!==card.id)];const before=[...s.engine.state.deckOrder[NARN]];
+  must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));reviewAdvanced(s);must(play(s.engine,HUMAN,card.id));expect(s.engine.state.instances[card.id].zone).toBe("outside");expect(s.subject.retainedDeckEntry?.id).toBe(card.id);s.subject.rotated=false;expect(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`).ok).toBe(false);s.engine["markNeutralized"](s.subject);expect(s.engine.state.deckOrder[NARN]).toEqual(before);
+ }else if(definition.id==="owner:450"){
+  const prior=injectCard(s.engine,HUMAN,s.catalog.get("owner:1134")!,"innerCircle");s.subject.zone="hand";s.subject.faceDown=true;prior.marks.doom=2;
+  const attached=peer && ["enhancement","aftermath"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,"support"):undefined;if(attached)attached.attachedTo=prior.id;
+  if(peer?.primaryType==="character"){const other=injectCard(s.engine,HUMAN,peer,"support");expect(s.engine["canNamedReplace"](other,s.subject)).toBe(peer.name==="Prime Minister Refa");}
+  s.engine["finishReplace"](HUMAN,prior.id,s.subject.id,{free:false,transferMarks:false});expect(s.subject.marks.doom).toBe(2);if(attached)expect(attached.attachedTo).toBe(s.subject.id);
+  const target=contingency(s,peer?.primaryType==="contingency"?peer:undefined);must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,target.id));expect(s.engine.state.deckOrder[NARN][0]).toBe(target.id);expect(s.engine.state.instances[target.id].faceDown).toBe(true);
+ }else if(definition.id==="owner:1557"){
+  const target=contingency(s,peer?.primaryType==="contingency"?peer:undefined);if(peer?.primaryType==="character")target.attachedTo=injectCard(s.engine,NARN,peer,"support").id;
+  must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,target.id));expect(s.engine.state.pending?.resume.flow).toBe("hidden-title-guess");must(play(s.engine,HUMAN,s.catalog.get(target.definitionId)!.name));expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(4);reviewAdvanced(s);expect(["deck","discard"]).toContain(s.engine.state.instances[target.id].zone);
+ }else if(definition.id==="owner:1154"){
+  const target=contingency(s,peer?.primaryType==="contingency"?peer:undefined),teep=injectCard(s.engine,HUMAN,peer?.primaryType==="character"?peer:s.catalog.get("owner:796")!,"support");teep.printedDelta.psi=100;
+  must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,target.id));if(s.engine.state.pending?.resume.flow==="contingency-inspection-teep-cost")must(play(s.engine,HUMAN,teep.id));expect(s.engine.state.instances[teep.id].rotated).toBe(true);expect(s.engine.state.pending?.resume.flow).toBe("hand-inspection");expect(s.engine.project(HUMAN).cards.find(c=>c.viewRef===target.id)?.definitionId).toBe(target.definitionId);reviewAdvanced(s);
+ }else{
+  const hand=injectCard(s.engine,NARN,peer??s.catalog.get("fixture.narn.diplomat")!,"hand"),c=declareAdvanced(s);s.host.printedDelta.intrigue=20;must(chooseAction(s.engine,HUMAN,`support:${s.host.id}:${c.id}`));if(s.engine.state.pending?.resume.flow==="participation-ability")must(play(s.engine,HUMAN,s.engine.state.pending.options[0].id));injectCard(s.engine,HUMAN,s.catalog.get("fixture.aftermath.destined")!,"hand");s.engine.state.pending=null;s.engine.state.phase="resolution";s.engine.state.cursor=0;s.engine.state.resolutionQueue=[c.id];s.engine["resolveNextConflict"]();expect(c.won).toBe(true);const entries=s.engine.snapshot().pending!.resume.cards as Array<{id:string}>;expect(entries.some(entry=>entry.id===hand.id)).toBe(true);reviewAdvanced(s);expect(s.engine.snapshot().pending?.resume.flow).toBe("filter");expect(s.engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating).toBe(31);
+ }
+ const restored=new Engine(s.engine.state.matchId,s.engine.state.manifest,[],1,{catalog:s.catalog},s.engine.snapshot());for(const actor of [HUMAN,NARN,"spectator"])expect(restored.project(actor)).toEqual(s.engine.project(actor));return s;
+}
+export {HUMAN,NARN,injectCard,must,play,command,chooseAction,conflictFor};

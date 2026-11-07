@@ -1,0 +1,722 @@
+{
+  "seeds": [
+    37,
+    41
+  ],
+  "limit": 800,
+  "timeoutSeconds": 180,
+  "opponentDeckId": "human-home-politics",
+  "plannedGames": 4,
+  "completedEvaluations": 4,
+  "sameRecordedSources": true,
+  "statuses": {
+    "finished": 4,
+    "decision-limit": 0,
+    "wall-timeout": 0,
+    "failed": 0,
+    "incomplete": 0
+  },
+  "interpretation": "Sequential games, both faction orders per seed, normal initiative unchanged. Timeouts and decision-limit stops are not draws or losses. One deck matchup does not calibrate difficulty. Human fallback counts cover only that seat; null means unavailable.",
+  "games": [
+    {
+      "seed": 37,
+      "order": "forward",
+      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-forward.json",
+      "status": "finished",
+      "elapsedMs": 172779.0596,
+      "execution": {
+        "code": 0
+      },
+      "provenance": {
+        "gitHead": "a847483b38857b9ed706aa3b4aabdee884e51c8a",
+        "sourceHashes": {
+          "packages/engine-kernel/src/heuristic-agent.ts": "48509428a99747dbc82da39c776a9a210f5963ba91ba457caffe45c1e297b949",
+          "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+          "packages/engine-kernel/src/engine.ts": "fadd3ff0cc72e109fd9a7fee9e8e57e4445a632907e240ce5bd5b7f52d1d860e",
+          "packages/engine-kernel/src/stats.ts": "18dd1ed921222498b73ec3c6f6ca319bcd3cf3197fdd2d7712790047cb0a73b9",
+          "packages/card-behaviors/src/index.ts": "3f75f0b80b0c63a6b129502c32528f66b8b057cf260582bf56c007fcd8107b62",
+          "packages/card-catalog/src/generated/owner-pool.json": "925d907047f2fc9c51b83ef803ae28ce38ae550c106a14d1314aa1861b5baa11",
+          "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+          "tools/import/src/computer-player-smoke.ts": "d4d639727dfd0f860816f9936dd5ebb379e700c22d491b05dd53f7d143545f0e",
+          "tools/import/src/computer-player-diagnostics.ts": "94415a1829e35074f02cc45e04338dd28e98d08f158b15b27b421be9001bf24b"
+        }
+      },
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "opponent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "manifest": {
+        "rulesetId": "published-original-v1",
+        "rulesetVersion": "1.0.0",
+        "formatId": "original-constructed",
+        "packages": [
+          {
+            "id": "published-original-v1",
+            "version": "1.0.0",
+            "contentHash": "7b216e11",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "original-constructed",
+            "version": "1.0.0",
+            "contentHash": "a4a19aca",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "sample-card-pool",
+            "version": "1.0.0",
+            "contentHash": "996cc702",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "module-home-factions",
+            "version": "1.0.0",
+            "contentHash": "7df54713",
+            "releaseStatus": "reviewed"
+          }
+        ],
+        "decisionsHash": "cd497f53",
+        "cardSemanticsHash": "computer-smoke-local-catalog",
+        "phaseGraphHash": "085c9cda",
+        "manifestHash": "df392461",
+        "schemaVersion": 1,
+        "engineApi": "1.0.0",
+        "deckMinimum": 45,
+        "victoryPower": 20,
+        "majorMargin": 10,
+        "mechanismOwners": {
+          "deckConstruction": "published-original-v1",
+          "setup": "published-original-v1",
+          "turnSequence": "published-original-v1",
+          "initiative": "published-original-v1",
+          "economy": "published-original-v1",
+          "sponsorship": "published-original-v1",
+          "abilities": "published-original-v1",
+          "participation": "published-original-v1",
+          "attacks": "published-original-v1",
+          "damage": "published-original-v1",
+          "identity": "published-original-v1",
+          "politics": "published-original-v1",
+          "voting": "published-original-v1",
+          "aftermaths": "published-original-v1",
+          "draws": "published-original-v1",
+          "victories": "published-original-v1",
+          "elimination": "published-original-v1",
+          "effectTiming": "published-original-v1",
+          "effectLifetimes": "published-original-v1"
+        },
+        "clientCapabilities": [
+          "list-choice",
+          "target-choice",
+          "amount-choice",
+          "vote-choice"
+        ],
+        "cardPoolId": "sample-card-pool"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 482,
+        "decisionKinds": {
+          "action": 176,
+          "response": 50,
+          "discard": 102,
+          "buy": 94,
+          "declare": 24,
+          "vote": 3,
+          "sponsor-pick": 15,
+          "aftermath": 8,
+          "homeworld-bonus": 7,
+          "target": 3
+        }
+      },
+      "turn": 51,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "babylon-5"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "human",
+          "power": 19,
+          "influence": 18
+        },
+        {
+          "seat": "narn",
+          "power": 18,
+          "influence": 18
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 244,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 238,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 171,
+      "lastCheckpoint": {
+        "phase": "checkpoint",
+        "decisions": 475,
+        "turn": 51,
+        "elapsedMs": 169890.5194,
+        "commandCounts": {
+          "human": {
+            "accepted": 239,
+            "rejected": 0
+          },
+          "narn": {
+            "accepted": 236,
+            "rejected": 0
+          }
+        },
+        "instances": 120,
+        "conflicts": 9,
+        "memory": {
+          "rss": 321757184,
+          "heapTotal": 221765632,
+          "heapUsed": 174782632,
+          "external": 10902692,
+          "arrayBuffers": 8133793
+        }
+      }
+    },
+    {
+      "seed": 37,
+      "order": "reverse",
+      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-reverse.json",
+      "status": "finished",
+      "elapsedMs": 149903.4991,
+      "execution": {
+        "code": 0
+      },
+      "provenance": {
+        "gitHead": "a847483b38857b9ed706aa3b4aabdee884e51c8a",
+        "sourceHashes": {
+          "packages/engine-kernel/src/heuristic-agent.ts": "48509428a99747dbc82da39c776a9a210f5963ba91ba457caffe45c1e297b949",
+          "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+          "packages/engine-kernel/src/engine.ts": "fadd3ff0cc72e109fd9a7fee9e8e57e4445a632907e240ce5bd5b7f52d1d860e",
+          "packages/engine-kernel/src/stats.ts": "18dd1ed921222498b73ec3c6f6ca319bcd3cf3197fdd2d7712790047cb0a73b9",
+          "packages/card-behaviors/src/index.ts": "3f75f0b80b0c63a6b129502c32528f66b8b057cf260582bf56c007fcd8107b62",
+          "packages/card-catalog/src/generated/owner-pool.json": "925d907047f2fc9c51b83ef803ae28ce38ae550c106a14d1314aa1861b5baa11",
+          "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+          "tools/import/src/computer-player-smoke.ts": "d4d639727dfd0f860816f9936dd5ebb379e700c22d491b05dd53f7d143545f0e",
+          "tools/import/src/computer-player-diagnostics.ts": "94415a1829e35074f02cc45e04338dd28e98d08f158b15b27b421be9001bf24b"
+        }
+      },
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "opponent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "manifest": {
+        "rulesetId": "published-original-v1",
+        "rulesetVersion": "1.0.0",
+        "formatId": "original-constructed",
+        "packages": [
+          {
+            "id": "published-original-v1",
+            "version": "1.0.0",
+            "contentHash": "7b216e11",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "original-constructed",
+            "version": "1.0.0",
+            "contentHash": "a4a19aca",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "sample-card-pool",
+            "version": "1.0.0",
+            "contentHash": "996cc702",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "module-home-factions",
+            "version": "1.0.0",
+            "contentHash": "7df54713",
+            "releaseStatus": "reviewed"
+          }
+        ],
+        "decisionsHash": "cd497f53",
+        "cardSemanticsHash": "computer-smoke-local-catalog",
+        "phaseGraphHash": "085c9cda",
+        "manifestHash": "df392461",
+        "schemaVersion": 1,
+        "engineApi": "1.0.0",
+        "deckMinimum": 45,
+        "victoryPower": 20,
+        "majorMargin": 10,
+        "mechanismOwners": {
+          "deckConstruction": "published-original-v1",
+          "setup": "published-original-v1",
+          "turnSequence": "published-original-v1",
+          "initiative": "published-original-v1",
+          "economy": "published-original-v1",
+          "sponsorship": "published-original-v1",
+          "abilities": "published-original-v1",
+          "participation": "published-original-v1",
+          "attacks": "published-original-v1",
+          "damage": "published-original-v1",
+          "identity": "published-original-v1",
+          "politics": "published-original-v1",
+          "voting": "published-original-v1",
+          "aftermaths": "published-original-v1",
+          "draws": "published-original-v1",
+          "victories": "published-original-v1",
+          "elimination": "published-original-v1",
+          "effectTiming": "published-original-v1",
+          "effectLifetimes": "published-original-v1"
+        },
+        "clientCapabilities": [
+          "list-choice",
+          "target-choice",
+          "amount-choice",
+          "vote-choice"
+        ],
+        "cardPoolId": "sample-card-pool"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 482,
+        "decisionKinds": {
+          "action": 176,
+          "response": 50,
+          "discard": 102,
+          "buy": 94,
+          "declare": 24,
+          "vote": 3,
+          "sponsor-pick": 15,
+          "aftermath": 8,
+          "homeworld-bonus": 7,
+          "target": 3
+        }
+      },
+      "turn": 51,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "babylon-5"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "narn",
+          "power": 18,
+          "influence": 18
+        },
+        {
+          "seat": "human",
+          "power": 19,
+          "influence": 18
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 244,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 238,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 171,
+      "lastCheckpoint": {
+        "phase": "checkpoint",
+        "decisions": 475,
+        "turn": 51,
+        "elapsedMs": 148150.1518,
+        "commandCounts": {
+          "human": {
+            "accepted": 239,
+            "rejected": 0
+          },
+          "narn": {
+            "accepted": 236,
+            "rejected": 0
+          }
+        },
+        "instances": 120,
+        "conflicts": 9,
+        "memory": {
+          "rss": 260829184,
+          "heapTotal": 173395968,
+          "heapUsed": 101176184,
+          "external": 2913206,
+          "arrayBuffers": 144307
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "order": "forward",
+      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-forward.json",
+      "status": "finished",
+      "elapsedMs": 57133.676400000004,
+      "execution": {
+        "code": 0
+      },
+      "provenance": {
+        "gitHead": "a847483b38857b9ed706aa3b4aabdee884e51c8a",
+        "sourceHashes": {
+          "packages/engine-kernel/src/heuristic-agent.ts": "48509428a99747dbc82da39c776a9a210f5963ba91ba457caffe45c1e297b949",
+          "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+          "packages/engine-kernel/src/engine.ts": "fadd3ff0cc72e109fd9a7fee9e8e57e4445a632907e240ce5bd5b7f52d1d860e",
+          "packages/engine-kernel/src/stats.ts": "18dd1ed921222498b73ec3c6f6ca319bcd3cf3197fdd2d7712790047cb0a73b9",
+          "packages/card-behaviors/src/index.ts": "3f75f0b80b0c63a6b129502c32528f66b8b057cf260582bf56c007fcd8107b62",
+          "packages/card-catalog/src/generated/owner-pool.json": "925d907047f2fc9c51b83ef803ae28ce38ae550c106a14d1314aa1861b5baa11",
+          "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+          "tools/import/src/computer-player-smoke.ts": "d4d639727dfd0f860816f9936dd5ebb379e700c22d491b05dd53f7d143545f0e",
+          "tools/import/src/computer-player-diagnostics.ts": "94415a1829e35074f02cc45e04338dd28e98d08f158b15b27b421be9001bf24b"
+        }
+      },
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "opponent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "manifest": {
+        "rulesetId": "published-original-v1",
+        "rulesetVersion": "1.0.0",
+        "formatId": "original-constructed",
+        "packages": [
+          {
+            "id": "published-original-v1",
+            "version": "1.0.0",
+            "contentHash": "7b216e11",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "original-constructed",
+            "version": "1.0.0",
+            "contentHash": "a4a19aca",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "sample-card-pool",
+            "version": "1.0.0",
+            "contentHash": "996cc702",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "module-home-factions",
+            "version": "1.0.0",
+            "contentHash": "7df54713",
+            "releaseStatus": "reviewed"
+          }
+        ],
+        "decisionsHash": "cd497f53",
+        "cardSemanticsHash": "computer-smoke-local-catalog",
+        "phaseGraphHash": "085c9cda",
+        "manifestHash": "df392461",
+        "schemaVersion": 1,
+        "engineApi": "1.0.0",
+        "deckMinimum": 45,
+        "victoryPower": 20,
+        "majorMargin": 10,
+        "mechanismOwners": {
+          "deckConstruction": "published-original-v1",
+          "setup": "published-original-v1",
+          "turnSequence": "published-original-v1",
+          "initiative": "published-original-v1",
+          "economy": "published-original-v1",
+          "sponsorship": "published-original-v1",
+          "abilities": "published-original-v1",
+          "participation": "published-original-v1",
+          "attacks": "published-original-v1",
+          "damage": "published-original-v1",
+          "identity": "published-original-v1",
+          "politics": "published-original-v1",
+          "voting": "published-original-v1",
+          "aftermaths": "published-original-v1",
+          "draws": "published-original-v1",
+          "victories": "published-original-v1",
+          "elimination": "published-original-v1",
+          "effectTiming": "published-original-v1",
+          "effectLifetimes": "published-original-v1"
+        },
+        "clientCapabilities": [
+          "list-choice",
+          "target-choice",
+          "amount-choice",
+          "vote-choice"
+        ],
+        "cardPoolId": "sample-card-pool"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 308,
+        "decisionKinds": {
+          "action": 128,
+          "response": 32,
+          "discard": 54,
+          "buy": 49,
+          "declare": 25,
+          "vote": 3,
+          "aftermath": 7,
+          "sponsor-pick": 5,
+          "target": 3,
+          "homeworld-bonus": 2
+        }
+      },
+      "turn": 27,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "human",
+          "power": 20,
+          "influence": 18
+        },
+        {
+          "seat": "narn",
+          "power": 14,
+          "influence": 14
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 146,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 162,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 94,
+      "lastCheckpoint": {
+        "phase": "checkpoint",
+        "decisions": 300,
+        "turn": 27,
+        "elapsedMs": 55267.9566,
+        "commandCounts": {
+          "human": {
+            "accepted": 141,
+            "rejected": 0
+          },
+          "narn": {
+            "accepted": 159,
+            "rejected": 0
+          }
+        },
+        "instances": 120,
+        "conflicts": 7,
+        "memory": {
+          "rss": 271736832,
+          "heapTotal": 185319424,
+          "heapUsed": 107227912,
+          "external": 2913206,
+          "arrayBuffers": 144307
+        }
+      }
+    },
+    {
+      "seed": 41,
+      "order": "reverse",
+      "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\41-reverse.json",
+      "status": "finished",
+      "elapsedMs": 55820.13250000001,
+      "execution": {
+        "code": 0
+      },
+      "provenance": {
+        "gitHead": "a847483b38857b9ed706aa3b4aabdee884e51c8a",
+        "sourceHashes": {
+          "packages/engine-kernel/src/heuristic-agent.ts": "48509428a99747dbc82da39c776a9a210f5963ba91ba457caffe45c1e297b949",
+          "packages/engine-kernel/src/agents.ts": "83ebf2aa5812d8ea567d0b268e90638113f17e9620983dd4f67137c9162435bc",
+          "packages/engine-kernel/src/engine.ts": "fadd3ff0cc72e109fd9a7fee9e8e57e4445a632907e240ce5bd5b7f52d1d860e",
+          "packages/engine-kernel/src/stats.ts": "18dd1ed921222498b73ec3c6f6ca319bcd3cf3197fdd2d7712790047cb0a73b9",
+          "packages/card-behaviors/src/index.ts": "3f75f0b80b0c63a6b129502c32528f66b8b057cf260582bf56c007fcd8107b62",
+          "packages/card-catalog/src/generated/owner-pool.json": "925d907047f2fc9c51b83ef803ae28ce38ae550c106a14d1314aa1861b5baa11",
+          "tools/default-decks/seed.json": "d3e7631477712f34f02fb5a8aa350ebb04d92b0e604cd29fdf1ebe74fdf83b0f",
+          "tools/import/src/computer-player-smoke.ts": "d4d639727dfd0f860816f9936dd5ebb379e700c22d491b05dd53f7d143545f0e",
+          "tools/import/src/computer-player-diagnostics.ts": "94415a1829e35074f02cc45e04338dd28e98d08f158b15b27b421be9001bf24b"
+        }
+      },
+      "agent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "opponent": {
+        "type": "heuristic",
+        "version": "0.4.0"
+      },
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "manifest": {
+        "rulesetId": "published-original-v1",
+        "rulesetVersion": "1.0.0",
+        "formatId": "original-constructed",
+        "packages": [
+          {
+            "id": "published-original-v1",
+            "version": "1.0.0",
+            "contentHash": "7b216e11",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "original-constructed",
+            "version": "1.0.0",
+            "contentHash": "a4a19aca",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "sample-card-pool",
+            "version": "1.0.0",
+            "contentHash": "996cc702",
+            "releaseStatus": "reviewed"
+          },
+          {
+            "id": "module-home-factions",
+            "version": "1.0.0",
+            "contentHash": "7df54713",
+            "releaseStatus": "reviewed"
+          }
+        ],
+        "decisionsHash": "cd497f53",
+        "cardSemanticsHash": "computer-smoke-local-catalog",
+        "phaseGraphHash": "085c9cda",
+        "manifestHash": "df392461",
+        "schemaVersion": 1,
+        "engineApi": "1.0.0",
+        "deckMinimum": 45,
+        "victoryPower": 20,
+        "majorMargin": 10,
+        "mechanismOwners": {
+          "deckConstruction": "published-original-v1",
+          "setup": "published-original-v1",
+          "turnSequence": "published-original-v1",
+          "initiative": "published-original-v1",
+          "economy": "published-original-v1",
+          "sponsorship": "published-original-v1",
+          "abilities": "published-original-v1",
+          "participation": "published-original-v1",
+          "attacks": "published-original-v1",
+          "damage": "published-original-v1",
+          "identity": "published-original-v1",
+          "politics": "published-original-v1",
+          "voting": "published-original-v1",
+          "aftermaths": "published-original-v1",
+          "draws": "published-original-v1",
+          "victories": "published-original-v1",
+          "elimination": "published-original-v1",
+          "effectTiming": "published-original-v1",
+          "effectLifetimes": "published-original-v1"
+        },
+        "clientCapabilities": [
+          "list-choice",
+          "target-choice",
+          "amount-choice",
+          "vote-choice"
+        ],
+        "cardPoolId": "sample-card-pool"
+      },
+      "run": {
+        "reason": "finished",
+        "decisions": 308,
+        "decisionKinds": {
+          "action": 128,
+          "response": 32,
+          "discard": 54,
+          "buy": 49,
+          "declare": 25,
+          "vote": 3,
+          "aftermath": 7,
+          "sponsor-pick": 5,
+          "target": 3,
+          "homeworld-bonus": 2
+        }
+      },
+      "turn": 27,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "factions": [
+        {
+          "seat": "narn",
+          "power": 14,
+          "influence": 14
+        },
+        {
+          "seat": "human",
+          "power": 20,
+          "influence": 18
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 146,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 162,
+          "rejected": 0
+        }
+      },
+      "humanFallbacks": 94,
+      "lastCheckpoint": {
+        "phase": "checkpoint",
+        "decisions": 300,
+        "turn": 27,
+        "elapsedMs": 53997.4568,
+        "commandCounts": {
+          "human": {
+            "accepted": 141,
+            "rejected": 0
+          },
+          "narn": {
+            "accepted": 159,
+            "rejected": 0
+          }
+        },
+        "instances": 120,
+        "conflicts": 7,
+        "memory": {
+          "rss": 299311104,
+          "heapTotal": 214155264,
+          "heapUsed": 165645488,
+          "external": 2913206,
+          "arrayBuffers": 144307
+        }
+      }
+    }
+  ]
+}

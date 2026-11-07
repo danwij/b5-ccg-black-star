@@ -1,0 +1,76 @@
+{
+  "schema": "b5-bot-summary-v1",
+  "groups": [
+    {
+      "agent_id": "heuristic-0.6.1",
+      "rules_manifest": "85f1962b0043e9a15687f0e8fa0271aebf9973ccb0b37ad9f14f6067c5244a15",
+      "content_manifest": "5f0a3be4a8d759768acca8218ea0a9455b1441216515a43e2cee1c370362f30b",
+      "deck_id": "human-diplomacy",
+      "opponent_group": "non-aligned-coalition-heuristic-0.6.1",
+      "games": 2,
+      "completed": 2,
+      "outcomes": {
+        "aborted": 0,
+        "draw": 0,
+        "loss": 0,
+        "timeout": 0,
+        "win": 2
+      },
+      "completion_rate": 1.0,
+      "win_rate_completed": 1.0,
+      "draw_rate_completed": 0.0,
+      "decisions": 264,
+      "illegal_decisions": 0,
+      "illegal_decision_rate": 0.0,
+      "fallbacks": 166,
+      "fallback_rate": 0.6287878787878788,
+      "latency_samples": 0,
+      "decision_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "seat_counts": {
+        "0": 1,
+        "1": 1
+      },
+      "seed_groups": 1
+    },
+    {
+      "agent_id": "heuristic-0.6.1",
+      "rules_manifest": "ba30771a78b75fc81b05992b1bf839ed1ac81dc9563a1c0f1d7b12ffa107de58",
+      "content_manifest": "5f0a3be4a8d759768acca8218ea0a9455b1441216515a43e2cee1c370362f30b",
+      "deck_id": "human-diplomacy",
+      "opponent_group": "narn-home-peace-heuristic-0.6.1",
+      "games": 2,
+      "completed": 2,
+      "outcomes": {
+        "aborted": 0,
+        "draw": 0,
+        "loss": 2,
+        "timeout": 0,
+        "win": 0
+      },
+      "completion_rate": 1.0,
+      "win_rate_completed": 0.0,
+      "draw_rate_completed": 0.0,
+      "decisions": 226,
+      "illegal_decisions": 0,
+      "illegal_decision_rate": 0.0,
+      "fallbacks": 156,
+      "fallback_rate": 0.6902654867256637,
+      "latency_samples": 0,
+      "decision_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "seat_counts": {
+        "0": 1,
+        "1": 1
+      },
+      "seed_groups": 1
+    }
+  ],
+  "limits": "Descriptive only. No fairness test, confidence interval, paired inference, or strength certification. Fault outcomes remain separate."
+}

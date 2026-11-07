@@ -1,0 +1,100 @@
+{
+  "agent": "heuristic-0.6.0",
+  "sameRecordedSources": true,
+  "games": [
+    {
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "turn": 38,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 411,
+        "decisionKinds": {
+          "action": 160,
+          "response": 40,
+          "discard": 76,
+          "buy": 73,
+          "declare": 23,
+          "faction-conflict-target": 2,
+          "aftermath": 5,
+          "list": 4,
+          "vote": 4,
+          "sponsor-pick": 12,
+          "war-target": 3,
+          "target": 3,
+          "homeworld-bonus": 6
+        }
+      },
+      "commands": {
+        "human": {
+          "accepted": 203,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 208,
+          "rejected": 0
+        }
+      },
+      "fleetRecruitments": {
+        "human": 0,
+        "narn": 0
+      },
+      "chosenFleetScores": []
+    },
+    {
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "turn": 38,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 411,
+        "decisionKinds": {
+          "action": 160,
+          "response": 40,
+          "discard": 76,
+          "buy": 73,
+          "declare": 23,
+          "faction-conflict-target": 2,
+          "aftermath": 5,
+          "list": 4,
+          "vote": 4,
+          "sponsor-pick": 12,
+          "war-target": 3,
+          "target": 3,
+          "homeworld-bonus": 6
+        }
+      },
+      "commands": {
+        "human": {
+          "accepted": 203,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 208,
+          "rejected": 0
+        }
+      },
+      "fleetRecruitments": {
+        "human": 0,
+        "narn": 0
+      },
+      "chosenFleetScores": []
+    }
+  ]
+}

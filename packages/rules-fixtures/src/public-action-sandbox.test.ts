@@ -1,0 +1,525 @@
+import { OWNER_POOL } from "@b5/card-catalog";
+import { injectCard } from "./card-matrix/inject";
+import { expect, it, vi } from "vitest";
+import { exportPublicHealing, simulatePublicHealing, NativePlanningAgent, HeuristicAgent, runSeatAgents, inspectPublicReconstruction } from "@b5/engine-kernel";
+import { startAction, HUMAN, NARN, cards, must, play } from "./helpers";
+import { chooseAction, conflictFor } from "./passive-wave-fixtures";
+
+it("executes isolated native healing using only exported public data", () => {
+  const engine = startAction(), catalog = engine["deps"].catalog, target = cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  target.normalDamage = 1; engine["promptAction"](false);
+  const packet = exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const before = engine.snapshot(), outcome = simulatePublicHealing(packet,`heal:${target.id}`,packet.binding,catalog.values());
+  expect(engine.snapshot()).toEqual(before);
+  expect(outcome.cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(0);
+  expect(outcome.cards.find(c=>c.viewRef===target.id)!.rotated).toBe(true);
+  const hidden = Object.values(engine.state.instances).find(c=>c.ownerSeat===NARN && c.zone==="hand")!;
+  hidden.definitionId="fixture.event.power"; engine.state.deckOrder[NARN].reverse();
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toEqual(packet);
+  must(chooseAction(engine,HUMAN,`heal:${target.id}`));
+  const actual=engine.project(HUMAN).cards.find(c=>c.viewRef===target.id)!;
+  expect(outcome.cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(actual.normalDamage);
+  expect(()=>simulatePublicHealing(packet,"buy",packet.binding,catalog.values())).toThrow("Unsupported");
+  expect(()=>simulatePublicHealing(packet,`heal:${target.id}`,{...packet.binding,version:packet.binding.version+1},catalog.values())).toThrow("Stale");
+});
+
+it("refuses unexported active effects and private continuations", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  target.normalDamage=1; engine["promptAction"](false);
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeDefined();
+  target.ignoreNormalDamageUntilEot=true;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  delete target.ignoreNormalDamageUntilEot;
+  engine.state.resumeStack.push({type:"after-action",actor:HUMAN,substantive:true});
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
+
+it("runs the native planner through the normal controller and validator", async () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  catalog.set(target.definitionId,{...catalog.get(target.definitionId)!,printedAbilities:{diplomacy:5}});
+  target.normalDamage=2; engine["promptAction"](false);
+  engine.state.pending!.options=engine.state.pending!.options.filter(o=>o.id===`heal:${target.id}` || o.id==="pass");
+  const report=await runSeatAgents(engine,{[HUMAN]:new NativePlanningAgent(catalog.values())},{maxSteps:8,deadlineMs:5000},1);
+  expect(report.decisions).toBe(1); expect(target.normalDamage).toBe(0); expect(target.rotated).toBe(true);
+});
+
+it("simulates two recovery actions with explicit intervening passes and independent branches", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, first=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const second=injectCard(engine,HUMAN,catalog.get(first.definitionId)!,"support");
+  first.normalDamage=1; second.normalDamage=1; engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!, before=engine.snapshot();
+  const outcome=simulatePublicHealing(packet,`heal:${first.id}`,packet.binding,catalog.values(),`heal:${second.id}`);
+  expect(outcome.actions).toEqual([`heal:${first.id}`,`heal:${second.id}`]); expect(outcome.assumptions).toEqual([`${NARN} passes`]);
+  for(const target of [first,second])expect(outcome.cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(0);
+  expect(engine.snapshot()).toEqual(before);
+  const alternate=simulatePublicHealing(packet,`heal:${second.id}`,packet.binding,catalog.values());
+  expect(alternate.cards.find(c=>c.viewRef===first.id)!.normalDamage).toBe(1);
+  expect(()=>simulatePublicHealing(packet,`heal:${first.id}`,packet.binding,catalog.values(),`heal:${first.id}`)).toThrow("unavailable");
+});
+it("rejects two full repairs that compete for the same influence", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition=[...catalog.values()].find(d=>d.id==="fixture.human.cruiser")!;
+  const first=injectCard(engine,HUMAN,definition,"support"), second=injectCard(engine,HUMAN,definition,"support");
+  first.normalDamage=3; second.normalDamage=3;
+  const seat=engine.state.factions.find(f=>f.seatId===HUMAN)!; seat.influenceRating=4; seat.appliedInfluence=0;
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet.options).toContain(`repair:${first.id}`); expect(packet.options).toContain(`repair:${second.id}`);
+  expect(()=>simulatePublicHealing(packet,`repair:${first.id}`,packet.binding,catalog.values(),`repair:${second.id}`)).toThrow("continuation");
+  expect(first.normalDamage).toBe(3); expect(seat.appliedInfluence).toBe(0);
+});
+
+
+it("recruits a fleet then contributes its native military strength without touching live state", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const recruit=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12;
+  const conflict=conflictFor(engine,cards(engine.state,NARN,"fixture.narn.ambassador")[0].id,"military");
+  conflict.commitments=[]; conflict.rewardMargin=3;
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined(); expect(packet.options).toContain(`sponsor:${recruit.id}`);
+  const before=engine.snapshot();
+  const result=simulatePublicHealing(packet,`sponsor:${recruit.id}`,packet.binding,catalog.values(),`support:${recruit.id}:${conflict.id}`);
+  expect(engine.snapshot()).toEqual(before);
+  expect(result.cards.find(c=>c.viewRef===recruit.id)?.zone).toBe("support");
+  expect(result.conflicts[0].currentStrength!.support).toBeGreaterThan(0);
+  must(chooseAction(engine,HUMAN,`sponsor:${recruit.id}`));
+  for(let i=0;i<6 && engine.state.pending?.resume.flow!=="action";i++) {
+    const p=engine.state.pending!;
+    must(play(engine,p.chooserSeat,p.resume.flow==="response"?"decline":p.options[0].id));
+  }
+  must(chooseAction(engine,NARN,"pass"));
+  const resumedIssues:string[]=[];
+  const resumed=exportPublicHealing(engine,HUMAN,catalog,resumedIssues);
+  expect(resumedIssues).toEqual([]); expect(resumed).toBeDefined();
+  expect(resumed!.cards.find(c=>c.ref===recruit.id)).toMatchObject({lastEntryMethod:"sponsor",sponsoredAtTurn:engine.state.turn,sponsoredBySeat:HUMAN});
+  const resumedResult=simulatePublicHealing(JSON.parse(JSON.stringify(resumed)),`support:${recruit.id}:${conflict.id}`,resumed!.binding,catalog.values());
+  expect(resumedResult.conflicts[0].currentStrength).toEqual(result.conflicts[0].currentStrength);
+  must(chooseAction(engine,HUMAN,`support:${recruit.id}:${conflict.id}`));
+  expect(result.conflicts[0].currentStrength).toEqual(engine.project(HUMAN).conflicts[0].currentStrength);
+});
+
+it("combines two participants and rejects stale or modified commitments", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const first=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const second=injectCard(engine,HUMAN,catalog.get(first.definitionId)!,"support");
+  const conflict=conflictFor(engine,cards(engine.state,NARN,"fixture.narn.ambassador")[0].id);
+  conflict.commitments=[]; conflict.rewardMargin=2; engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  const one=simulatePublicHealing(packet,`support:${first.id}:${conflict.id}`,packet.binding,catalog.values());
+  const two=simulatePublicHealing(packet,`support:${first.id}:${conflict.id}`,packet.binding,catalog.values(),`support:${second.id}:${conflict.id}`);
+  expect(one.conflicts[0].currentStrength!.support).toBe(1);
+  expect(two.conflicts[0].currentStrength!.support).toBe(2);
+  conflict.commitments=[{instanceId:first.id,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy",entryGeneration:first.entryGeneration+1}];
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  conflict.commitments[0].entryGeneration=first.entryGeneration;
+  conflict.commitments[0].highestTraitAbility=true;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
+
+
+it("does not reuse a rotated sponsor for a second recruitment", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const first=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  const second=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12;
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet.options).toContain(`sponsor:${second.id}`);
+  expect(()=>simulatePublicHealing(packet,`sponsor:${first.id}`,packet.binding,catalog.values(),`sponsor:${second.id}`)).toThrow("unavailable");
+});
+
+it("chooses a legal recruitment plan through the controller and remains invariant to hidden cards", async () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const recruit=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12;
+  const conflict=conflictFor(engine,cards(engine.state,NARN,"fixture.narn.ambassador")[0].id,"military");
+  conflict.commitments=[]; conflict.rewardMargin=3; engine["promptAction"](false);
+  engine.state.pending!.options=engine.state.pending!.options.filter(o=>o.id===`sponsor:${recruit.id}` || o.id==="pass");
+  const observation=engine.project(HUMAN), simulation=exportPublicHealing(engine,HUMAN,catalog)!;
+  const agent=new NativePlanningAgent(catalog.values());
+  const input={observation,simulation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:8,deadlineMs:5000}};
+  const selected=await agent.decide(input);
+  expect(selected.command.args.optionIds).toEqual([`sponsor:${recruit.id}`]);
+  const hidden=Object.values(engine.state.instances).find(c=>c.ownerSeat===NARN && c.zone==="hand")!;
+  hidden.definitionId="fixture.event.power"; engine.state.deckOrder[NARN].reverse();
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toEqual(simulation);
+  expect((await agent.decide({...input,simulation:exportPublicHealing(engine,HUMAN,catalog)})).command.args.optionIds).toEqual(selected.command.args.optionIds);
+  must(engine.apply(HUMAN,selected.command));
+});
+
+
+it("uses the native follow-up to prefer a recruit that reaches the conflict threshold", async () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const base=catalog.get("fixture.human.cruiser")!;
+  const weak={...base,id:"fixture.weak-fleet",printedAbilities:{military:1}}, strong={...base,id:"fixture.strong-fleet",printedAbilities:{military:5}};
+  catalog.set(weak.id,weak); catalog.set(strong.id,strong);
+  const first=injectCard(engine,HUMAN,weak,"hand"), second=injectCard(engine,HUMAN,strong,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12;
+  const conflict=conflictFor(engine,cards(engine.state,NARN,"fixture.narn.ambassador")[0].id,"military");
+  conflict.commitments=[]; conflict.rewardMargin=3; engine["promptAction"](false);
+  const observation=engine.project(HUMAN), simulation=exportPublicHealing(engine,HUMAN,catalog)!;
+  // Hold immediate preferences fixed to test the contribution of native lookahead.
+  const ranking=vi.spyOn(HeuristicAgent.prototype,"rank").mockReturnValue([
+    {id:`sponsor:${first.id}`,score:10,reason:"Immediate preference"},
+    {id:`sponsor:${second.id}`,score:9,reason:"Immediate preference"}
+  ]);
+  try {
+    const agent=new NativePlanningAgent(catalog.values());
+    const input={observation,simulation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:8,deadlineMs:5000}};
+    expect((await agent.decide({...input,budget:{maxSteps:1,deadlineMs:5000}})).command.args.optionIds).toEqual([`sponsor:${first.id}`]);
+    expect((await agent.decide(input)).command.args.optionIds).toEqual([`sponsor:${second.id}`]);
+  } finally { ranking.mockRestore(); }
+});
+
+
+it("reconstructs a natively declared and revealed conflict card", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0], actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  expect(conflict.cardInstanceId).toBeTruthy(); expect(conflict.status).toBe("initiated");
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  expect(packet.conflicts![0].source?.ref).toBe(conflict.cardInstanceId);
+  const before=engine.snapshot();
+  const result=simulatePublicHealing(packet,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(engine.snapshot()).toEqual(before);
+  must(chooseAction(engine,HUMAN,`support:${actor.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+
+it("recruits then supports a revealed military conflict and preserves hidden-information isolation", () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0];
+  const recruit=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12; engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  const hidden=Object.values(engine.state.instances).find(c=>c.ownerSeat===NARN && c.zone==="hand")!;
+  hidden.definitionId="fixture.event.power"; engine.state.deckOrder[NARN].reverse();
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toEqual(packet);
+  const outcome=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`sponsor:${recruit.id}`,packet.binding,catalog.values(),`support:${recruit.id}:${conflict.id}`);
+  must(chooseAction(engine,HUMAN,`sponsor:${recruit.id}`));
+  for(let i=0;i<6 && engine.state.pending?.resume.flow!=="action";i++) {
+    const p=engine.state.pending!; must(play(engine,p.chooserSeat,p.resume.flow==="response"?"decline":p.options[0].id));
+  }
+  must(chooseAction(engine,NARN,"pass")); must(chooseAction(engine,HUMAN,`support:${recruit.id}:${conflict.id}`));
+  expect(outcome.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+it("rejects concealed, missing, stale, and unsupported conflict sources", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const conflict=engine.state.conflicts[0], source=engine.state.instances[conflict.cardInstanceId!];
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet).toBeDefined();
+  const tampered=structuredClone(packet); tampered.conflicts![0].source!.generation++;
+  expect(()=>simulatePublicHealing(tampered,packet.options[0],packet.binding,catalog.values())).toThrow("Invalid public conflict source");
+  source.faceDown=true; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); source.faceDown=false;
+  conflict.declarationSourceGeneration!++; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); conflict.declarationSourceGeneration!--;
+  delete engine.state.instances[source.id]; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); engine.state.instances[source.id]=source;
+  const definition=catalog.get(source.definitionId)!;
+  catalog.set(source.definitionId,{...definition,behaviorRefsByRuleset:{...definition.behaviorRefsByRuleset,[engine.state.manifest.rulesetId]:"conflict.resolve-first"}});
+  conflict.behaviorId="conflict.resolve-first";
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
+
+
+it.each(["permanent", "endOfTurn", "whileSourceInPlay", "whileSourceRotated"] as const)("reconstructs public %s modifiers through native participation", until => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const target=injectCard(engine,HUMAN,catalog.get(source.definitionId)!,"support");
+  const conflict=engine.state.conflicts[0];
+  source.normalDamage=1; target.printedDelta.diplomacy=1;
+  target.continuous.push({sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy",amount:2,until,createsPsi:false});
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const before=engine.snapshot();
+  const result=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`heal:${source.id}`,packet.binding,catalog.values(),`support:${target.id}:${conflict.id}`);
+  expect(engine.snapshot()).toEqual(before);
+  expect(result.conflicts[0].currentStrength!.support).toBe(4);
+  must(chooseAction(engine,HUMAN,`heal:${source.id}`)); must(chooseAction(engine,NARN,"pass"));
+  must(chooseAction(engine,HUMAN,`support:${target.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  expect(result.cards.find(c=>c.viewRef===target.id)?.abilities).toEqual(engine.project(HUMAN).cards.find(c=>c.viewRef===target.id)?.abilities);
+  packet.cards.find(c=>c.ref===target.id)!.modifiers[0].amount=99;
+  expect(target.continuous[0].amount).toBe(2);
+});
+
+it("keeps rotation-dependent bonuses inactive until their public source rotates", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const target=injectCard(engine,HUMAN,catalog.get(source.definitionId)!,"support");
+  target.continuous.push({sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy",amount:3,until:"whileSourceRotated",createsPsi:false});
+  engine["promptAction"](false); const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  const conflict=engine.state.conflicts[0];
+  const result=simulatePublicHealing(packet,`support:${target.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(result.conflicts[0].currentStrength!.support).toBe(1);
+});
+
+it("rejects hidden, stale, and action-linked modifier sources", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0]; target.normalDamage=1;
+  const source=injectCard(engine,HUMAN,catalog.get(target.definitionId)!,"support");
+  const modifier={sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy" as const,amount:2,until:"permanent" as const,createsPsi:false};
+  target.continuous.push(modifier); engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const forged=structuredClone(packet); forged.cards.find(c=>c.ref===target.id)!.modifiers[0].sourceGeneration!++;
+  expect(()=>simulatePublicHealing(forged,`heal:${target.id}`,packet.binding,catalog.values())).toThrow("Unsupported public ability modifier");
+  source.faceDown=true; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); source.faceDown=false;
+  modifier.sourceGeneration++; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); modifier.sourceGeneration--;
+  target.continuous[0].cardActionId="unexported-action";
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
+
+
+it("reconstructs Veteran Fleet and its host for native conflict participation", () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}), catalog=engine["deps"].catalog;
+  const definition=OWNER_POOL.find(c=>c.name==="Veteran Fleet")!; catalog.set(definition.id,definition);
+  const host=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"support");
+  const attachment=injectCard(engine,HUMAN,definition,"support"); attachment.attachedTo=host.id;
+  engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  expect(packet.cards.find(c=>c.ref===attachment.id)?.attachment).toEqual({hostRef:host.id,hostGeneration:host.entryGeneration});
+  const conflict=engine.state.conflicts[0], before=engine.snapshot();
+  const result=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`support:${host.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(engine.snapshot()).toEqual(before);
+  must(chooseAction(engine,HUMAN,`support:${host.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  expect(result.conflicts[0].currentStrength!.support).toBe((catalog.get(host.definitionId)!.printedAbilities.military ?? 0)+1);
+});
+
+it("reconstructs Latent Telepath using native Psi creation", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition=OWNER_POOL.find(c=>c.name==="Latent Telepath")!; catalog.set(definition.id,definition);
+  const host=injectCard(engine,HUMAN,catalog.get("fixture.human.diplomat")!,"support");
+  const attachment=injectCard(engine,HUMAN,definition,"support"); attachment.attachedTo=host.id;
+  const conflict=conflictFor(engine,cards(engine.state,NARN,"fixture.narn.ambassador")[0].id,"psi"); conflict.commitments=[];
+  engine["promptAction"](false); const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const result=simulatePublicHealing(packet,`support:${host.id}:${conflict.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${host.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  expect(result.conflicts[0].currentStrength!.support).toBe(3);
+});
+
+it("rejects invalid attachment links and enhancements with unsupported effects", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition=OWNER_POOL.find(c=>c.name==="Veteran Fleet")!; catalog.set(definition.id,definition);
+  const host=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"support"); host.normalDamage=1;
+  const attachment=injectCard(engine,HUMAN,definition,"support"); attachment.attachedTo=host.id;
+  engine["promptAction"](false); const packet=exportPublicHealing(engine,HUMAN,catalog)!; expect(packet).toBeDefined();
+  const forged=structuredClone(packet); forged.cards.find(c=>c.ref===attachment.id)!.attachment!.hostGeneration++;
+  expect(()=>simulatePublicHealing(forged,`repair:${host.id}`,packet.binding,catalog.values())).toThrow("Invalid public attachment");
+  attachment.attachedTo="missing-host"; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  attachment.attachedTo=attachment.id; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  attachment.attachedTo=host.id; host.faceDown=true; expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined(); host.faceDown=false;
+  const unsupported=OWNER_POOL.find(c=>c.name==="First Squadron")!; catalog.set(unsupported.id,unsupported); attachment.definitionId=unsupported.id;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+});
+
+
+it("simulates leadership followed by participation and re-exports native action lifetimes", () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}), catalog=engine["deps"].catalog;
+  const leader=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], fleet=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"support");
+  const conflict=engine.state.conflicts[0]; engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet.options).toContain(`lead:${leader.id}:${fleet.id}`);
+  const result=simulatePublicHealing(packet,`lead:${leader.id}:${fleet.id}`,packet.binding,catalog.values(),`support:${fleet.id}:${conflict.id}`);
+  must(chooseAction(engine,HUMAN,`lead:${leader.id}:${fleet.id}`));must(chooseAction(engine,NARN,"pass"));
+  const ledPacket=exportPublicHealing(engine,HUMAN,catalog)!; expect(ledPacket).toBeDefined();
+  expect(ledPacket.actions.some(a=>a.leadingFleetId===fleet.id)).toBe(true);
+  const resumed=simulatePublicHealing(JSON.parse(JSON.stringify(ledPacket)),`support:${fleet.id}:${conflict.id}`,ledPacket.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${fleet.id}:${conflict.id}`));
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);expect(resumed.conflicts).toEqual(result.conflicts);
+});
+
+it.each([false,true])("preserves cancellation of action-linked ability bonuses: %s", canceled => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], target=injectCard(engine,HUMAN,catalog.get(source.definitionId)!,"support");
+  source.rotated=true;source.rotationSequence=10;
+  engine.state.sourceActions=[{id:"card-action-700",sourceId:source.id,generation:source.entryGeneration,turn:engine.state.turn,rotationSequence:10,key:"boost",canceled,preserved:false}];
+  target.continuous.push({sourceId:source.id,sourceGeneration:source.entryGeneration,ability:"diplomacy",amount:3,until:"whileSourceRotated",createsPsi:false,cardActionId:"card-action-700"});
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  const conflict=engine.state.conflicts[0], result=simulatePublicHealing(packet,`support:${target.id}:${conflict.id}`,packet.binding,catalog.values());
+  expect(result.conflicts[0].currentStrength!.support).toBe(canceled?1:4);
+  must(chooseAction(engine,HUMAN,`support:${target.id}:${conflict.id}`));expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+it.each(["The Hope of Peace","Military Buildup","Build Infrastructure"])("reconstructs public agenda %s with world and faction state", name => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const definition=OWNER_POOL.find(c=>c.name===name)!;catalog.set(definition.id,definition);injectCard(engine,HUMAN,definition,"agenda");
+  engine.state.babylon5Influence=12;engine.state.factions.find(f=>f.seatId===HUMAN)!.powerBonus=2;
+  engine.state.relations.push({id:"public-relation",kind:"war",parties:[HUMAN,NARN]});
+  const actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], conflict=engine.state.conflicts[0];engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  expect(packet.world.scalars.babylon5Influence).toBe(12);expect(packet.world.relations[0].parties).toEqual([HUMAN,NARN]);
+  const result=simulatePublicHealing(packet,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${actor.id}:${conflict.id}`));expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);expect(result.factions).toEqual(engine.project(HUMAN).factions);
+});
+
+
+it("reconstructs a temporary sponsorship rule and its resulting ability reductions", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const recruit=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"hand");
+  engine.state.factions.find(f=>f.seatId===HUMAN)!.influenceRating=12;
+  engine.state.turnRules=[{id:"public-rule",sourceId:source.id,kind:"halve-sponsored-abilities",startTurn:engine.state.turn,endTurn:engine.state.turn,passedSeats:[]}];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  const result=simulatePublicHealing(packet,`sponsor:${recruit.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`sponsor:${recruit.id}`));
+  for(let i=0;i<6 && engine.state.pending?.resume.flow!=="action";i++) {const p=engine.state.pending!;must(play(engine,p.chooserSeat,p.resume.flow==="response"?"decline":p.options[0].id));}
+  expect(result.cards.find(c=>c.viewRef===recruit.id)?.abilities).toEqual(engine.project(HUMAN).cards.find(c=>c.viewRef===recruit.id)?.abilities);
+  expect(result.cards.find(c=>c.viewRef===recruit.id)?.abilities?.military).toBeLessThan(catalog.get(recruit.definitionId)!.printedAbilities.military!);
+});
+
+it("preserves marks, fractional commitments and public histories across JSON reconstruction", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], other=injectCard(engine,HUMAN,catalog.get(actor.definitionId)!,"support");
+  actor.marks.destiny=2;
+  actor.continuous.push({sourceId:actor.id,ability:"diplomacy",amount:1,perMark:"destiny",perMarkAmount:2,until:"permanent",createsPsi:false});
+  const conflict=engine.state.conflicts[0]; other.rotated=true;
+  conflict.commitments.push({instanceId:other.id,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy",entryGeneration:other.entryGeneration,halfContribution:true});
+  engine.state.participationHistory=[{sourceId:other.id,generation:other.entryGeneration,turn:engine.state.turn,conflictId:conflict.id}];
+  engine.state.conflictVictories=[{conflictId:"earlier-public-conflict",seatId:HUMAN,turn:0}];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  expect(packet.world.participationHistory).toEqual(engine.state.participationHistory);
+  const result=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${actor.id}:${conflict.id}`));expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);expect(result.factions).toEqual(engine.project(HUMAN).factions);
+});
+
+it("reports unsupported reconstruction without exposing private continuations", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];actor.normalDamage=1;engine["promptAction"](false);
+  expect(inspectPublicReconstruction(engine,HUMAN,catalog).executable).toBe(true);
+  engine.state.resumeStack.push({type:"after-action",actor:HUMAN,substantive:true});
+  const report=inspectPublicReconstruction(engine,HUMAN,catalog);
+  expect(report.executable).toBe(false);expect(report.issues).toContain("Unreconstructed match field: resumeStack.");
+  expect(JSON.stringify(report)).not.toContain("substantive");
+  engine.state.resumeStack=[];
+  engine.state.turnRules=[{id:"unknown-draw",kind:"catchup-draw",sourceId:actor.id,startTurn:1,endTurn:1,passedSeats:[]}];
+  expect(inspectPublicReconstruction(engine,HUMAN,catalog).issues).toContain("Unknown draw transition: catchup-draw.");
+});
+
+
+it("reconstructs action-bound damage protection without leaking action checkpoints", () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}), catalog=engine["deps"].catalog;
+  const source=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], fleet=injectCard(engine,HUMAN,catalog.get("fixture.human.cruiser")!,"support");
+  source.rotated=true;source.rotationSequence=5;fleet.normalDamage=2;
+  engine.state.sourceActions=[{id:"protection-action",sourceId:source.id,generation:source.entryGeneration,turn:engine.state.turn,rotationSequence:5,key:"protect",canceled:false,preserved:false}];
+  engine.state.actionGrants=[{actionId:"protection-action",targetId:fleet.id,generation:fleet.entryGeneration,turn:engine.state.turn,kind:"ignoreDamage"}];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  const conflict=engine.state.conflicts[0], result=simulatePublicHealing(packet,`support:${fleet.id}:${conflict.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${fleet.id}:${conflict.id}`));expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  expect(result.conflicts[0].currentStrength!.support).toBe(catalog.get(fleet.definitionId)!.printedAbilities.military);
+  expect(JSON.stringify(packet.actions)).not.toContain("snapshot");
+});
+
+it("preserves public participation suppression", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], conflict=engine.state.conflicts[0];
+  engine.state.participationEffects=[{id:"public-suppression",kind:"suppress-support",turn:engine.state.turn,sourceSeat:NARN,targetId:actor.id,generation:actor.entryGeneration,conflictId:conflict.id,active:true}];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  const result=simulatePublicHealing(packet,`oppose:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`oppose:${actor.id}:${conflict.id}`));expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+});
+
+
+it("preserves the current seat cursor when planning from the second seat", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const first=cards(engine.state,NARN,"fixture.narn.ambassador")[0], second=injectCard(engine,NARN,catalog.get(first.definitionId)!,"support");
+  first.normalDamage=1;second.normalDamage=1;
+  must(chooseAction(engine,HUMAN,"pass"));
+  const packet=exportPublicHealing(engine,NARN,catalog)!;expect(packet).toBeDefined();
+  const result=simulatePublicHealing(packet,`heal:${first.id}`,packet.binding,catalog.values(),`heal:${second.id}`);
+  expect(result.assumptions).toEqual([`${HUMAN} passes`]);
+  must(chooseAction(engine,NARN,`heal:${first.id}`));must(chooseAction(engine,HUMAN,"pass"));must(chooseAction(engine,NARN,`heal:${second.id}`));
+  expect(result.cards.find(c=>c.viewRef===second.id)?.normalDamage).toBe(engine.project(NARN).cards.find(c=>c.viewRef===second.id)?.normalDamage);
+});
+
+
+it("preserves suppressed agenda text and neutralized character recovery", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition=OWNER_POOL.find(c=>c.name==="The Hope of Peace")!;catalog.set(definition.id,definition);
+  const agenda=injectCard(engine,HUMAN,definition,"agenda");agenda.suppressed=true;
+  const actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];actor.neutralized=true;actor.neutralizedAtTurn=0;actor.normalDamage=1;
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();
+  const result=simulatePublicHealing(packet,`heal:${actor.id}`,packet.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`heal:${actor.id}`));
+  const simulated=result.cards.find(c=>c.viewRef===actor.id)!, actual=engine.project(HUMAN).cards.find(c=>c.viewRef===actor.id)!;
+  expect(simulated.neutralized).toBe(false);expect(simulated.abilities).toEqual(actual.abilities);
+  expect(result.factions).toEqual(engine.project(HUMAN).factions);
+});
+
+it("rejects newly added public effect fields instead of silently omitting them", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];actor.normalDamage=1;
+  engine.state.relations=[{id:"future-relation",kind:"war",parties:[HUMAN,NARN]}];
+  Object.assign(engine.state.relations[0],{unreviewedEffect:true});engine["promptAction"](false);
+  expect(inspectPublicReconstruction(engine,HUMAN,catalog).issues).toEqual(["Unreconstructed public section: relations."]);
+});
+
+
+it("reconstructs native ambassador assistance and sustained boost records", () => {
+  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}), catalog=engine["deps"].catalog;
+  const definition={...catalog.get("fixture.human.diplomat")!,id:"fixture.public-assistant",boldTraits:["Human Ambassador's Assistant"]};catalog.set(definition.id,definition);
+  const source=injectCard(engine,HUMAN,definition,"support"), target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0], conflict=engine.state.conflicts[0];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet.options).toContain(`assist:${source.id}:abilities`);
+  const result=simulatePublicHealing(packet,`assist:${source.id}:abilities`,packet.binding,catalog.values(),`support:${target.id}:${conflict.id}`);
+  must(chooseAction(engine,HUMAN,`assist:${source.id}:abilities`));must(chooseAction(engine,NARN,"pass"));
+  const assisted=exportPublicHealing(engine,HUMAN,catalog)!;expect(assisted).toBeDefined();
+  expect(assisted.actions.some(a=>a.assistance?.mode==="abilities" && a.boost)).toBe(true);
+  const resumed=simulatePublicHealing(JSON.parse(JSON.stringify(assisted)),`support:${target.id}:${conflict.id}`,assisted.binding,catalog.values());
+  must(chooseAction(engine,HUMAN,`support:${target.id}:${conflict.id}`));
+  expect(result.conflicts[0].currentStrength!.support).toBe(2);
+  expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);expect(resumed.conflicts).toEqual(result.conflicts);
+});
+
+it("preserves ambassador assistance discounts during native recruitment", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition={...catalog.get("fixture.human.diplomat")!,id:"fixture.discount-assistant",boldTraits:["Human Ambassador's Assistant"]};catalog.set(definition.id,definition);
+  const source=injectCard(engine,HUMAN,definition,"support"), recruit=cards(engine.state,HUMAN,"fixture.human.cruiser")[0];
+  engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  const result=simulatePublicHealing(packet,`assist:${source.id}:discount`,packet.binding,catalog.values(),`sponsor:${recruit.id}`);
+  must(chooseAction(engine,HUMAN,`assist:${source.id}:discount`));must(chooseAction(engine,NARN,"pass"));
+  const assisted=exportPublicHealing(engine,HUMAN,catalog)!;expect(assisted).toBeDefined();
+  expect(assisted.world.factions.find(f=>f.seatId===HUMAN)!.assistantDiscounts).toHaveLength(1);
+  const resumed=simulatePublicHealing(assisted,`sponsor:${recruit.id}`,assisted.binding,catalog.values());
+  expect(result.factions).toEqual(resumed.factions);
+});
+
+
+it("preserves relevant Unique recruitment history without exposing unrelated concealed identities", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog, target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  target.normalDamage=1;
+  const definition=catalog.get("fixture.human.cruiser")!;
+  const unique:typeof definition={...definition,id:"fixture.unique-recruit",identityClass:"unique",identityKey:"unique-recruit"};catalog.set(unique.id,unique);
+  const recruit=injectCard(engine,HUMAN,unique,"hand");
+  engine.state.usedUnique.push("unique-recruit","hidden-conflict-identity");engine["promptAction"](false);
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+  expect(packet.world.usedRecruitIdentities).toContain("unique-recruit");
+  expect(packet.world.usedRecruitIdentities).not.toContain("hidden-conflict-identity");
+  expect(packet.options).not.toContain(`sponsor:${recruit.id}`);
+  engine.state.usedUnique.push("another-hidden-identity");
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toEqual(packet);
+  expect(()=>simulatePublicHealing(packet,`heal:${target.id}`,packet.binding,catalog.values(),`sponsor:${recruit.id}`)).toThrow("unavailable");
+});
+
+
+it("generates lead-then-participate plans when leadership alone misses the threshold", async () => {
+  const engine=startAction({humanThird:"fixture.conflict.military",declareHuman:true}),catalog=engine["deps"].catalog;
+  const leader=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],base=catalog.get("fixture.human.cruiser")!;
+  const weak={...base,id:"fixture.weak-led-fleet",printedAbilities:{military:1}},strong={...base,id:"fixture.strong-led-fleet",printedAbilities:{military:8}};
+  catalog.set(weak.id,weak);catalog.set(strong.id,strong);
+  const first=injectCard(engine,HUMAN,weak,"support"),second=injectCard(engine,HUMAN,strong,"support");
+  engine.state.conflicts[0].rewardMargin=6;engine["promptAction"](false);
+  const observation=engine.project(HUMAN),simulation=exportPublicHealing(engine,HUMAN,catalog)!;
+  const ranking=vi.spyOn(HeuristicAgent.prototype,"rank").mockReturnValue([
+    {id:`lead:${leader.id}:${first.id}`,score:10,reason:"Immediate preference"},
+    {id:`lead:${leader.id}:${second.id}`,score:9,reason:"Immediate preference"}
+  ]);
+  try {
+    const agent=new NativePlanningAgent(catalog.values());
+    const input={observation,simulation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:8,deadlineMs:5000}};
+    expect((await agent.decide({...input,budget:{maxSteps:1,deadlineMs:5000}})).command.args.optionIds).toEqual([`lead:${leader.id}:${first.id}`]);
+    expect((await agent.decide(input)).command.args.optionIds).toEqual([`lead:${leader.id}:${second.id}`]);
+  } finally {ranking.mockRestore();}
+});

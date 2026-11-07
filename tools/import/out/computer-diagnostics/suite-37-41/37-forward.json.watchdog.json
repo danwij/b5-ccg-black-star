@@ -1,0 +1,101 @@
+{
+  "seed": 37,
+  "limit": 800,
+  "legacyProjection": false,
+  "timings": {
+    "setup-end": {
+      "count": 1,
+      "totalMs": 171.61390000000006,
+      "medianMs": 171.61390000000006,
+      "p95Ms": 171.61390000000006,
+      "maxMs": 171.61390000000006
+    },
+    "project": {
+      "count": 482,
+      "totalMs": 39449.45749999987,
+      "medianMs": 78.67659999999887,
+      "p95Ms": 172.72410000002128,
+      "maxMs": 304.5362000000023
+    },
+    "controller": {
+      "count": 482,
+      "totalMs": 240.37039999995932,
+      "medianMs": 0.2448999999996886,
+      "p95Ms": 1.232899999973597,
+      "maxMs": 43.87189999999828
+    },
+    "apply": {
+      "count": 482,
+      "totalMs": 127432.92470000008,
+      "medianMs": 61.527200000004086,
+      "p95Ms": 1001.6483000000007,
+      "maxMs": 1604.2294999999867
+    }
+  },
+  "timeoutSeconds": 180,
+  "reverse": false,
+  "status": "completed-run",
+  "code": 0,
+  "signal": null,
+  "elapsedMs": 172779.0596,
+  "environment": {
+    "node": "v26.11.1",
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700KF",
+    "logicalCpus": 20
+  },
+  "lastEvent": {
+    "phase": "apply",
+    "durationMs": 80.95259999998962,
+    "turn": 51,
+    "seat": "narn",
+    "version": 488,
+    "ok": true
+  },
+  "lastCheckpoint": {
+    "phase": "checkpoint",
+    "decisions": 475,
+    "turn": 51,
+    "elapsedMs": 169890.5194,
+    "commandCounts": {
+      "human": {
+        "accepted": 239,
+        "rejected": 0
+      },
+      "narn": {
+        "accepted": 236,
+        "rejected": 0
+      }
+    },
+    "instances": 120,
+    "conflicts": 9,
+    "memory": {
+      "rss": 321757184,
+      "heapTotal": 221765632,
+      "heapUsed": 174782632,
+      "external": 10902692,
+      "arrayBuffers": 8133793
+    }
+  },
+  "lastCommand": {
+    "phase": "apply-start",
+    "seat": "narn",
+    "turn": 51,
+    "version": 487,
+    "command": {
+      "matchId": "computer-smoke",
+      "commandId": "agent-narn-487-481",
+      "expectedVersion": 487,
+      "kind": "submitChoice",
+      "args": {
+        "decisionId": "dec-364-4320",
+        "optionIds": [
+          "decline"
+        ]
+      }
+    }
+  },
+  "interpretation": "completed-run means the diagnostic process exited normally; inspect its run reason for victory versus decision limit. A timeout is neither a draw nor a loss. Journals contain controller commands; keep them private.",
+  "output": "C:\\Users\\user\\repos\\b5-ccg-play\\tools\\import\\out\\computer-diagnostics\\suite-37-41\\37-forward.json"
+}

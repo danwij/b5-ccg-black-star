@@ -1,0 +1,2786 @@
+import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
+import { bindTouchTaps } from "../touch-tap";
+import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
+import { conflictRowCenter, placementPose, visualCardPose } from "./placement-geometry";
+import type { MatchPresentation } from "./match-presentation";
+import type { LivePlacement } from "./live-placement";
+import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
+import type { TableGraphics } from "../table-graphics";
+import {
+  ArcRotateCamera,
+  Color3,
+  Color4,
+  DirectionalLight,
+  DynamicTexture,
+  Engine,
+  FreeCamera,
+  HemisphericLight,
+  MeshBuilder,
+  RenderTargetTexture,
+  Scene,
+  ShadowGenerator,
+  StandardMaterial,
+  Texture,
+  TransformNode,
+  Vector3,
+  Viewport,
+  type AbstractMesh,
+} from "@babylonjs/core";
+import {
+  AdvancedDynamicTexture,
+  Button,
+  Control,
+  Rectangle,
+  Image as GuiImage,
+  InputText,
+  ScrollViewer,
+  Slider,
+  StackPanel,
+  TextBlock,
+} from "@babylonjs/gui";
+import type { ConflictPlaque } from "../conflict-briefing";
+import type { DiscardPileView } from "../discard-pile";
+import { discardCardLabel, discardPileNote } from "../discard-pile";
+import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
+import { resourceHudLayout, resourceMetrics } from "../player-resources";
+import { fitGuiResolution } from "./gui-resolution";
+import { pickCardMesh } from "./card-picking";
+import { StarAmbience } from "./star-ambience";
+import { buildBabylonStation } from "./babylon-station";
+import { buildElderShipMarkers } from "./elder-ships";
+import { InfluencePlaque } from "./influence-plaque";
+import { InfluenceCounter } from "./influence-counter";
+import { influenceColumnSlot } from "./influence-layout";
+import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
+import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
+import { projectToCanvas } from "./screen-projection";
+import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
+import { cycleCardTextTexture, getCardTextTexture } from "../card-text-texture";
+import { randomPreviewDecks } from "./demo-deck";
+import {
+  actionAvailability,
+  closeInspect,
+  createDemoState,
+  cycleCamera,
+  draw,
+  inspectSelected,
+  playSelected,
+  resetDemo,
+  selectCard,
+  selectStep,
+  snapMotion,
+  standingReason,
+  toggleReducedMotion,
+  zoneCounts,
+  type CommandResult,
+  type DemoState,
+} from "./demo-state";
+import {
+  CARD_HEIGHT,
+  CARD_THICKNESS,
+  CARD_WIDTH,
+  frameCamera,
+  hoverPose,
+  handFocusPose,
+  handDragPose,
+  inspectPose,
+  tableDivider,
+  motionDuration,
+  projectNdc,
+  sampleCardMotion,
+  sampleHoverMotion,
+  type CameraFrame,
+  type CardPose,
+} from "./poses";
+
+export interface TablePreviewHandlers {
+  onExit: () => void;
+  onAccessibility: () => void;
+  onContextLost: () => void;
+  onFrame?: () => void;
+}
+
+export interface LiveTableView {
+  presentation: MatchPresentation;
+  status: string;
+  summary?: string;
+  conflictPlaques?: readonly ConflictPlaque[];
+  decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
+  actions: PreviewAction[];
+  discardPiles?: DiscardPileView[];
+  onAction: (id: string) => void;
+  onCard: (id: string) => void;
+  /** Viewer hook: browsing a card can suspend replay without changing live play. */
+  onPreview?: () => void;
+  chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
+  legalCardRefs?: ReadonlySet<string>;
+  targetCardRefs?: ReadonlySet<string>;
+  placements?: ReadonlyMap<string, LivePlacement[]>;
+  /** Read-only film bar. Absent during a live match. */
+  transport?: ReplayTransportState;
+}
+
+export interface PreviewAction {
+  id: string;
+  label: string;
+  disabled: boolean;
+}
+
+export interface PreviewStats {
+  frameTimesMs: number[];
+  textureCount: number;
+  running: boolean;
+  userAgent: string;
+}
+
+declare global {
+  interface Window {
+    __b5TablePreview?: PreviewStats;
+  }
+}
+
+interface CardNodes {
+  root: TransformNode;
+  outline: AbstractMesh;
+  pickable: AbstractMesh[];
+  edge: AbstractMesh;
+  front: AbstractMesh;
+  back: AbstractMesh;
+}
+
+const CAMERA_LABEL: Record<DemoState["camera"], string> = {
+  low: "Low 35°",
+  medium: "Medium 50°",
+  high: "High 65°",
+};
+
+type PreviewStyle = "place" | "side";
+type InfluenceKey = "babylon5Influence" | "vorlonInfluence" | "shadowInfluence";
+
+/**
+ * Shared Babylon table renderer. Live matches use an authorized projection and
+ * delegate commands to MatchSession; isolated preview commands stay in demo-state.
+ */
+export class TablePreviewScreen {
+  private live: LiveTableView | null = null;
+  private quality: TableGraphics = "full";
+  private liveStatus: TextBlock | null = null;
+  private conflictBoard: StackPanel | null = null;
+  private influenceCrystals: InfluenceCrystals | null = null;
+  private liveScores: TextBlock | null = null;
+  private liveScorePanel: Rectangle | null = null;
+  private liveActions: StackPanel | null = null;
+  private discardBrowser: Rectangle | null = null;
+  private discardBrowserSeat: string | null = null;
+  private discardBrowserKey = "";
+  private controlPanel: Rectangle | null = null;
+  private controlScroll: ScrollViewer | null = null;
+  private controlStack: StackPanel | null = null;
+  private drawerButton: Button | null = null;
+  private compactActions: StackPanel | null = null;
+  private discardScroll: ScrollViewer | null = null;
+  private discardList: StackPanel | null = null;
+  private readonly discardButtons = new Map<string, Button>();
+  private drawerExpanded = false;
+  private phoneSheet: PhoneSheet = "actions";
+  private handButton: Button | null = null;
+  private moreButton: Button | null = null;
+  private phoneHud: Rectangle | null = null;
+  private phoneHudText: TextBlock | null = null;
+  private readonly phoneResourceLabels = new Map<string, TextBlock>();
+  private handScroll: ScrollViewer | null = null;
+  private handStack: StackPanel | null = null;
+  private handKey = "";
+  private readonly handButtons = new Map<string, Button>();
+  private readonly phoneButtons = new Map<string, Button>();
+  private touchInput: ReturnType<typeof bindTouchTaps> | null = null;
+  private touchEpoch = 0;
+  private powerScroll: ScrollViewer | null = null;
+  private powerBody: TextBlock | null = null;
+  private powerClose: Button | null = null;
+  private transportBar: Rectangle | null = null;
+  private transportCaptionBack: Rectangle | null = null;
+  private transportCaption: TextBlock | null = null;
+  private transportPlay: Button | null = null;
+  private transportPrevious: Button | null = null;
+  private transportNext: Button | null = null;
+  private transportSlider: Slider | null = null;
+  private transportSync = false;
+  private liveChat: InputText | null = null;
+  private readonly frontMaterials = new Map<string, StandardMaterial>();
+  private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
+  private shadows: ShadowGenerator | null = null;
+  private liveUpdateToken = 0;
+
+  static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
+    const screen = new TablePreviewScreen(canvas, handlers);
+    screen.live = live;
+    screen.quality = quality;
+    const abort = () => screen.dispose();
+    if (signal?.aborted) throw new Error("Table loading canceled.");
+    signal?.addEventListener("abort", abort, { once: true });
+    try { await screen.build([], Math.random); return screen; }
+    catch (error) { screen.dispose(); throw error; }
+    finally { signal?.removeEventListener("abort", abort); }
+  }
+
+  async updateLive(live: LiveTableView): Promise<void> {
+    if (this.closing || !this.scene || !this.state) return;
+    this.touchInput?.cancel(); this.touchEpoch++;
+    this.cancelDrag();
+    this.clearDestinations();
+    this.live = live;
+    const token = ++this.liveUpdateToken;
+    this.dismissHover();
+    const nextCards = new Map(live.presentation.state.cards.map(card => [card.instanceId, card]));
+    // Withdraw departed or newly concealed faces immediately; keep every other card visible while artwork loads.
+    for (const [id, nodes] of this.nodes) {
+      const next = nextCards.get(id);
+      const old = this.state.cards.find(card => card.instanceId === id);
+      if (!next || next.definitionId === "hidden" && old?.definitionId !== "hidden") {
+        this.shadows?.removeShadowCaster(nodes.edge);
+        nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
+      }
+    }
+    const changedFaces = live.presentation.faces.filter(face => JSON.stringify(face) !== JSON.stringify(this.faces.get(face.id)));
+    const canvases = changedFaces.length
+      ? await renderFaceCanvases(changedFaces, getCardTextOutline(), getCardTextTexture()) : new Map<string, HTMLCanvasElement>();
+    if (this.closing || token !== this.liveUpdateToken) return;
+    this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
+    this.faces.clear();
+    for (const face of live.presentation.faces) this.faces.set(face.id, face);
+    for (const [id, canvas] of canvases) {
+      this.faceCanvases.set(id, canvas); this.faceUrls.delete(id);
+      const texture = this.faceTextures.get(id);
+      if (texture) {
+        const size = texture.getSize();
+        const ctx = texture.getContext() as CanvasRenderingContext2D;
+        ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
+        texture.update(true);
+      }
+    }
+    this.buildCards(this.scene, this.faceCanvases, this.shadows);
+    const definitions = new Set(this.state.cards.map(card => card.definitionId));
+    for (const [id, material] of this.frontMaterials) if (!definitions.has(id)) {
+      material.dispose(false, true); this.frontMaterials.delete(id); this.faceTextures.delete(id);
+      this.faceCanvases.delete(id); this.faceUrls.delete(id);
+    }
+    for (const card of this.state.cards) {
+      const to = this.poseOf(card.instanceId), from = this.displayed.get(card.instanceId);
+      if (!from || this.state.reducedMotion) {
+        this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to);
+      } else if (JSON.stringify(this.liveTweens.get(card.instanceId)?.to) !== JSON.stringify(to)) {
+        if (JSON.stringify(from) !== JSON.stringify({ ...to, scale: to.scale ?? 1 }))
+          this.liveTweens.set(card.instanceId, { from, to, elapsed: 0 });
+        else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
+      }
+    }
+    this.handKey = "";
+    this.syncView();
+  }
+
+  private syncLiveControls(): void {
+    if (!this.live || !this.liveActions || !this.liveStatus) return;
+    this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
+    this.syncConflictPlaques();
+    if (this.liveScores && this.liveScorePanel) {
+      const prompt = this.live.decisionFocus?.prompt;
+      const resources = this.allPlayerValues();
+      const text = [resources.length>2 ? resources.map(value=>`${value.name}: ${resourceMetrics(value)}`).join("\n") : "",prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
+      this.liveScores.text = text;
+      this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
+      this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
+      const width = Math.max(100, (this.canvas.clientWidth || 1280) - 312);
+      const charsPerLine = Math.max(8, Math.floor((width - 24) / 9));
+      const lines = text.split("\n").reduce((count, line) => count + Math.max(1, Math.ceil(line.length / charsPerLine)), 0);
+      this.liveScorePanel.height = `${24 + lines * 24}px`;
+      this.liveScorePanel.width = `${width}px`;
+    }
+    for (const child of [...this.liveActions.children]) child.dispose();
+    this.buttons.clear();
+    const compact = this.chromeLayout().compact;
+    this.liveStatus.isVisible = !compact;
+    if (compact) {
+      const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
+      prompt.width = `${(this.canvas.clientWidth || 390) - 32}px`;
+      prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
+      this.liveActions.addControl(prompt);
+    }
+    const actions = compact ? this.visiblePhoneActions() : this.getActions().filter(action => action.id !== "drawer" && !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close");
+    for (const action of actions) {
+      const button = this.makeButton(action.id, action.label);
+      button.isEnabled = !action.disabled;
+      button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
+      if (button.textBlock) button.textBlock.textWrapping = true;
+      this.buttons.set(action.id, button); this.liveActions.addControl(button);
+    }
+    const details = bodyText("match-details", 14, 100);
+    details.text = !compact || this.phoneSheet === "more" ? this.live.status.split("\n\n").slice(2).join("\n\n") : "Tap Hand to inspect a card and choose an enabled action.";
+    details.resizeToFit = true;
+    this.liveActions.addControl(details);
+    if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
+    this.syncTransport();
+    this.fitControlPanel();
+    this.syncDiscardBrowser();
+    this.paintFocus();
+  }
+
+  refreshChrome(): void { this.syncLiveControls(); }
+
+  private openDiscardPile(seatId: string | null): void {
+    this.closePowerDetails();
+    this.discardBrowserSeat = seatId;
+    if (seatId) this.live?.onPreview?.();
+    this.syncDiscardBrowser();
+    this.handlers.onAccessibility();
+  }
+
+  private syncDiscardBrowser(): void {
+    const pile = this.live?.discardPiles?.find(entry => entry.seatId === this.discardBrowserSeat);
+    if (!pile || !this.ui) {
+      this.discardBrowserSeat = pile ? this.discardBrowserSeat : null;
+      this.discardBrowserKey = "";
+      this.discardBrowser?.dispose();
+      this.discardBrowser = null;
+      return;
+    }
+    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${pile.seatId}:${pile.ordered}:${pile.cards.map(card => card.viewRef).join("|")}`;
+    if (key === this.discardBrowserKey && this.discardBrowser) return;
+    this.discardBrowserKey = key;
+    this.discardBrowser?.dispose();
+    this.discardButtons.clear();
+    this.discardBrowser = null;
+    const panel = new Rectangle("discard-browser");
+    const panelHeight = Math.max(120, Math.min(680, (this.canvas.clientHeight || 720) - 24));
+    const panelWidth = Math.min(380, (this.canvas.clientWidth || 1280) - 24);
+    panel.width = `${panelWidth}px`;
+    panel.height = `${panelHeight}px`;
+    panel.thickness = 1;
+    panel.color = "#8aa0b4";
+    panel.background = "#102018";
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    panel.left = "-16px";
+    panel.isPointerBlocker = true;
+    panel.zIndex = 50;
+    this.ui.addControl(panel);
+    this.discardBrowser = panel;
+    const title = bodyText("discard-title", 18, 56);
+    title.width = `${panelWidth - 20}px`;
+    title.text = pile.title;
+    title.top = "8px";
+    title.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.addControl(title);
+    const note = bodyText("discard-note", 14, 88);
+    note.width = `${panelWidth - 20}px`;
+    note.text = discardPileNote(pile);
+    note.top = "64px";
+    note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.addControl(note);
+    const reader = new ScrollViewer("discard-scroll");
+    reader.width = `${panelWidth - 20}px`;
+    reader.height = `${Math.max(this.chromeLayout().compact ? 40 : 120, panelHeight - 228)}px`;
+    reader.top = "156px";
+    reader.thickness = 0;
+    reader.barSize = 12;
+    reader.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    const list = new StackPanel("discard-list");
+    list.width = `${panelWidth - 40}px`;
+    list.adaptHeightToChildren = true;
+    if (!pile.cards.length) {
+      const empty = bodyText("discard-empty", 15, 48);
+      empty.text = pile.count ? `${pile.count} cards are not visible.` : "Empty.";
+      list.addControl(empty);
+    }
+    pile.cards.forEach((card, index) => {
+      const button = this.makeButton(`inspect:${card.viewRef}`, discardCardLabel(pile, index));
+      button.width = `${panelWidth - 60}px`;
+      this.discardButtons.set(`inspect:${card.viewRef}`, button);
+      list.addControl(button);
+    });
+    this.discardScroll = reader; this.discardList = list;
+    reader.addControl(list);
+    panel.addControl(reader);
+    const close = this.makeButton("discard:close", "Close discard pile");
+    close.width = `${panelWidth - 40}px`;
+    close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    close.top = "-12px";
+    this.discardButtons.set("discard:close", close);
+    panel.addControl(close);
+  }
+
+  private buildReplayTransport(ui: AdvancedDynamicTexture): void {
+    if (!this.live?.transport) return;
+    const bar = new Rectangle("replay-transport");
+    bar.thickness = 0;
+    bar.background = "#102018";
+    bar.isPointerBlocker = true;
+    bar.zIndex = 20;
+    bar.clipChildren = false;
+    ui.addControl(bar);
+    this.transportBar = bar;
+    const edge = new Rectangle("replay-transport-edge");
+    edge.height = "2px";
+    edge.thickness = 0;
+    edge.background = "#8aa0b4";
+    edge.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    edge.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    edge.width = "100%";
+    edge.isHitTestVisible = false;
+    bar.addControl(edge);
+    const captionBack = new Rectangle("replay-caption-back");
+    captionBack.thickness = 0;
+    captionBack.background = "#163028";
+    captionBack.isHitTestVisible = false;
+    captionBack.zIndex = 21;
+    captionBack.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    captionBack.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    ui.addControl(captionBack);
+    this.transportCaptionBack = captionBack;
+    const caption = new TextBlock("replay-caption", "");
+    caption.color = "#f7f3ea";
+    caption.fontSize = 15;
+    caption.fontFamily = "Georgia, serif";
+    caption.textWrapping = false;
+    caption.resizeToFit = false;
+    caption.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    caption.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    caption.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+    caption.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    caption.width = "100%";
+    caption.height = "100%";
+    caption.paddingLeft = "8px";
+    caption.paddingRight = "8px";
+    caption.isHitTestVisible = false;
+    captionBack.addControl(caption);
+    this.transportCaption = caption;
+    const play = this.transportButton("play", "Play");
+    const previous = this.transportButton("step-previous", "Prev");
+    const next = this.transportButton("step-next", "Next");
+    const slider = new Slider("replay-slider");
+    slider.minimum = 0;
+    slider.maximum = 1;
+    slider.step = 1;
+    slider.color = "#c4a46a";
+    slider.background = "#253646";
+    slider.borderColor = "#8aa0b4";
+    slider.thumbColor = "#f7f3ea";
+    slider.isThumbClamped = true;
+    slider.thumbWidth = "18px";
+    slider.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    slider.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    slider.onValueChangedObservable.add(value => {
+      if (this.transportSync) return;
+      const sequence = Math.round(value);
+      if (sequence === this.live?.transport?.sequence) return;
+      this.live?.onAction(`seek:${sequence}`);
+    });
+    bar.addControl(play); bar.addControl(previous); bar.addControl(next); bar.addControl(slider);
+    this.transportPlay = play; this.transportPrevious = previous; this.transportNext = next; this.transportSlider = slider;
+    this.layoutTransport();
+  }
+
+  private transportButton(id: string, label: string): Button {
+    const button = Button.CreateSimpleButton(id, label);
+    button.cornerRadius = 6;
+    button.thickness = 1;
+    button.color = "#8aa0b4";
+    button.background = "#3d5c49";
+    button.fontFamily = "Georgia, serif";
+    button.paddingLeft = "4px";
+    button.paddingRight = "4px";
+    button.paddingTop = "0px";
+    button.paddingBottom = "0px";
+    button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    if (button.textBlock) {
+      button.textBlock.color = "#f7f3ea";
+      button.textBlock.fontSize = 15;
+      button.textBlock.fontFamily = "Georgia, serif";
+      button.textBlock.textWrapping = false;
+      button.textBlock.paddingLeft = "0px";
+      button.textBlock.paddingRight = "0px";
+    }
+    button.onPointerClickObservable.add(() => { if (button.isEnabled) this.live?.onAction(id); });
+    return button;
+  }
+
+  private layoutTransport(): void {
+    const bar = this.transportBar;
+    if (!bar || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext || !this.transportSlider) return;
+    const width = this.canvas.clientWidth || 1280;
+    const height = this.canvas.clientHeight || 800;
+    const layout = layoutReplayTransport(width, height);
+    const place = (control: Control, rect: { x: number; y: number; w: number; h: number }, origin: { x: number; y: number }) => {
+      control.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      control.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      control.leftInPixels = rect.x - origin.x;
+      control.topInPixels = rect.y - origin.y;
+      control.widthInPixels = rect.w;
+      control.heightInPixels = rect.h;
+    };
+    bar.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    bar.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    bar.left = "0px";
+    bar.top = `${layout.bar.y}px`;
+    bar.width = `${layout.bar.w}px`;
+    bar.height = `${layout.bar.h}px`;
+    if (this.transportCaptionBack) place(this.transportCaptionBack, layout.caption, { x: 0, y: 0 });
+    place(this.transportPlay, layout.play, layout.bar);
+    place(this.transportPrevious, layout.previous, layout.bar);
+    place(this.transportNext, layout.next, layout.bar);
+    place(this.transportSlider, layout.slider, layout.bar);
+  }
+
+  private syncTransport(): void {
+    const transport = this.live?.transport;
+    if (!transport || !this.transportSlider || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext) return;
+    this.fitControlPanel();
+    this.layoutTransport();
+    this.applyViewport();
+    this.transportCaption.text = (this.canvas.clientWidth || 1280) < 640
+      ? `${transport.paused ? "Paused" : "Playing"} · Action ${transport.sequence}/${transport.lastSequence}` : transport.caption;
+    const playLabel = transport.ended ? "Ended" : transport.paused ? "Play" : "Pause";
+    if (this.transportPlay.textBlock) this.transportPlay.textBlock.text = playLabel;
+    this.transportPlay.isEnabled = !transport.ended;
+    this.transportPrevious.isEnabled = transport.sequence > 0;
+    this.transportNext.isEnabled = !transport.ended;
+    this.transportSync = true;
+    this.transportSlider.maximum = Math.max(1, transport.lastSequence);
+    this.transportSlider.value = transport.sequence;
+    this.transportSlider.isEnabled = transport.lastSequence > 0;
+    this.transportSync = false;
+  }
+
+  private syncConflictPlaques(): void {
+    const board = this.conflictBoard;
+    if (!board || !this.live) return;
+    for (const child of [...board.children]) child.dispose();
+    const plaques = this.live.conflictPlaques ?? [];
+    board.isVisible = plaques.length > 0;
+    for (const plaque of plaques) {
+      const panel = new Rectangle(`conflict-${plaque.id}`);
+      panel.width = "300px";
+      panel.thickness = plaque.highlighted ? 3 : 1;
+      panel.background = plaque.highlighted ? "#3d3420" : "#102018";
+      panel.color = plaque.highlighted ? "#f5cf72" : "#8aa0b4";
+      panel.cornerRadius = 6;
+      panel.isHitTestVisible = false;
+      const lineCount = plaque.text.split("\n").length;
+      panel.height = `${Math.max(96, 20 + lineCount * 22)}px`;
+      const text = new TextBlock(`conflict-text-${plaque.id}`, plaque.text);
+      text.color = "#f7f3ea";
+      text.fontSize = 15;
+      text.fontFamily = "Georgia, serif";
+      text.textWrapping = true;
+      text.paddingLeft = "10px";
+      text.paddingRight = "10px";
+      text.paddingTop = "8px";
+      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      panel.addControl(text);
+      board.addControl(panel);
+    }
+    const tallest = plaques.reduce((height, plaque) => Math.max(height, 20 + plaque.text.split("\n").length * 22), 96);
+    board.height = `${tallest}px`;
+    const width = this.canvas.clientWidth || 1280;
+    const height = this.canvas.clientHeight || 720;
+    const center = conflictRowCenter();
+    const anchor = projectNdc(center, this.cameraFrame);
+    const nearEdge = projectNdc({ ...center, z: center.z + CARD_HEIGHT / 2 }, this.cameraFrame);
+    board.left = `${anchor.x * width / 2}px`;
+    board.top = `${-nearEdge.y * height / 2 + 12 + tallest / 2}px`;
+  }
+
+  private placementContext = "";
+  private placementToken = 0;
+  private placementRequest: AbortController | null = null;
+  private readonly destinations = new Map<string, { mesh: AbstractMesh; label: Rectangle }>();
+  private hoveredDestination: string | null = null;
+  private readonly stats: PreviewStats = {
+    frameTimesMs: [],
+    textureCount: 0,
+    running: false,
+    userAgent: typeof navigator === "undefined" ? "" : navigator.userAgent,
+  };
+  private engine: Engine | null = null;
+  private scene: Scene | null = null;
+  private shadowMap: RenderTargetTexture | null = null;
+  private camera: ArcRotateCamera | null = null;
+  private guiCamera: FreeCamera | null = null;
+  private ui: AdvancedDynamicTexture | null = null;
+  private powerDetails: Rectangle | null = null;
+  private powerDetailsSeat: string | null = null;
+  private powerDetailsPinned = false;
+  private powerDetailsKey = "";
+  private powerDetailsBounds = {x:0,y:0,width:0,height:0};
+
+  private crystalValues(): readonly CrystalInfluence[] {
+    return this.live?.presentation?.crystalInfluence ?? (["player", "opponent"] as const).map(seat => ({
+      seatId: `preview-${seat}`, name: seat === "player" ? "You" : "Opponent", seat,
+      rating: 4, available: 4, applied: 0, temporary: 0, power: 4,
+      powerBreakdown: [{label:"Influence rating (spent influence still counts)",amount:4}],
+    }));
+  }
+
+  private allPlayerValues(): readonly CrystalInfluence[] {
+    return this.live?.presentation?.resourcePlayers ?? this.crystalValues();
+  }
+
+  private closePowerDetails(): void {
+    this.powerDetails?.dispose(); this.powerDetails = null;
+    this.powerScroll = null; this.powerBody = null; this.powerClose = null;
+    this.powerDetailsSeat = null; this.powerDetailsPinned = false; this.powerDetailsKey = "";
+  }
+
+  private overPowerDetails(x: number, y: number): boolean {
+    const b = this.powerDetailsBounds;
+    return Boolean(this.powerDetails && x >= b.x && x <= b.x+b.width && y >= b.y && y <= b.y+b.height);
+  }
+
+  private showPowerDetails(value: CrystalInfluence, pinned: boolean, x = 420, y = 120): void {
+    if (!this.ui) return;
+    const text = powerCalculationText(value);
+    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${text}`;
+    this.powerDetailsSeat = value.seatId;
+    this.powerDetailsPinned = pinned;
+    if (this.powerDetailsKey === key && this.powerDetails) return;
+    this.powerDetails?.dispose();
+    this.powerDetailsKey = key;
+    const width = Math.min(380, Math.max(220, this.canvas.clientWidth - 32));
+    const height = Math.min(420, Math.max(160, this.canvas.clientHeight - 32));
+    const left = Math.max(16, Math.min(x + 18, this.canvas.clientWidth - width - 16));
+    const top = Math.max(16, Math.min(y + 12, this.canvas.clientHeight - height - 16));
+    this.powerDetailsBounds = {x:left,y:top,width,height};
+    const panel = new Rectangle("power-calculation");
+    panel.width = `${width}px`; panel.height = `${height}px`;
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.left = `${left}px`; panel.top = `${top}px`;
+    panel.background = "#102018"; panel.color = "#8aa0b4"; panel.thickness = 1;
+    panel.isPointerBlocker = true; panel.zIndex = 60;
+    const scroll = new ScrollViewer("power-calculation-scroll");
+    scroll.width = `${width-24}px`; scroll.height = `${height-68}px`;
+    scroll.top = "12px"; scroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    scroll.thickness = 0; scroll.barSize = 12;
+    const body = bodyText("power-calculation-text", 20, 48);
+    body.width = `${width-48}px`; body.text = text;
+    body.resizeToFit = true; body.textWrapping = true;
+    scroll.addControl(body); panel.addControl(scroll);
+    this.powerScroll = scroll; this.powerBody = body;
+    const close = Button.CreateSimpleButton("power-calculation-close", "Close (Esc)");
+    close.width = `${width-24}px`; close.height = this.chromeLayout().compact ? "44px" : "36px";
+    this.powerClose = close;
+    close.color = "#f7f3ea"; close.background = "#253646";
+    close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; close.top = "-10px";
+    close.onPointerClickObservable.add(() => { this.closePowerDetails(); this.handlers.onAccessibility(); });
+    panel.addControl(close); this.ui.addControl(panel); this.powerDetails = panel;
+  }
+  private state: DemoState | null = null;
+  private cameraFrame: CameraFrame = frameCamera("medium", 16 / 9, 0.18);
+  private aspect = 16 / 9;
+  private readonly faces = new Map<string, OwnerCardFace>();
+  private previewDeckTitles: readonly [string, string] | null = null;
+  private readonly displayed = new Map<string, CardPose>();
+  private readonly nodes = new Map<string, CardNodes>();
+  private readonly buttons = new Map<string, Button>();
+  private inspectPanel: Rectangle | null = null;
+  private inspectScroll: ScrollViewer | null = null;
+  private inspectText: TextBlock | null = null;
+  private nameText: TextBlock | null = null;
+  private countText: TextBlock | null = null;
+  private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
+  private readonly influenceModelWidths = new Map<InfluenceKey, number>();
+  private influenceStyle: "models" | "plaques" = "plaques";
+  private readonly influencePlaques = new Map<InfluenceKey, InfluencePlaque>();
+  private station: ReturnType<typeof buildBabylonStation> | null = null;
+  private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
+  private reasonText: TextBlock | null = null;
+  private hoverId: string | null = null;
+  private hoverCopy: TransformNode | null = null;
+  private readonly hiddenPreviewSource = new Map<AbstractMesh, boolean>();
+  private hoverCopyTween: { from: CardPose; to: CardPose; elapsed: number } | null = null;
+  private readonly hoverTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
+  private readonly faceCanvases = new Map<string, HTMLCanvasElement>();
+  private readonly faceTextures = new Map<string, DynamicTexture>();
+  private updatingTextOutline = false;
+  private textOutlineError = "";
+  private readonly faceUrls = new Map<string, string>();
+  private previewStyle: PreviewStyle = "place";
+  private starAmbience: StarAmbience | null = null;
+  private starAmbienceEnabled = true;
+  private sidePreview: Rectangle | null = null;
+  private sideImage: GuiImage | null = null;
+  private sideLesson: TextBlock | null = null;
+  private readonly damagePlates = new Map<string, { plate: Rectangle; text: TextBlock }>();
+  private borderPulse = 0;
+  private motionFrom: CardPose | null = null;
+  private elapsed = 0;
+  private focused = "";
+  private loopStarted = false;
+  private closing = false;
+  private drag: { id: string; pointerId: number; x: number; y: number; active: boolean; previous: string | null } | null = null;
+  private pointerPoint(event: PointerEvent): { x: number; y: number; width: number; height: number } {
+    const bounds = this.canvas.getBoundingClientRect();
+    return { x: event.clientX - bounds.left, y: event.clientY - bounds.top, width: bounds.width, height: bounds.height };
+  }
+  private readonly onCanvasDown = (event: PointerEvent) => {
+    if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
+    const p = this.pointerPoint(event);
+    if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) { this.setPhoneSheet("actions"); return; }
+    if (this.pointerInTransport(p.y, p.height) || this.overControls(p.x, p.y) || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    if (this.overPowerDetails(p.x, p.y)) return;
+    const power = this.influenceCrystals?.powerAt(p.x, p.y);
+    if (power) { this.clearHover(); this.showPowerDetails(power, true, p.x, p.y); this.handlers.onAccessibility(); return; }
+    this.closePowerDetails();
+    const destination = this.pickDestination(p.x, p.y);
+    if (destination) { this.playDestination(destination); return; }
+    const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
+    const card = this.state.cards.find((entry) => entry.instanceId === id);
+    if (!card || (this.hidesFace(card) && !this.live?.targetCardRefs?.has(card.instanceId))) return;
+    if (this.chromeLayout().compact && card.zone === "hand" && card.seat === "player" && !this.live?.targetCardRefs?.has(card.instanceId)) { this.setPhoneSheet("hand"); return; }
+    if (card.zone === "discard") {
+      const targeted = this.live?.targetCardRefs?.has(card.instanceId) || this.live?.legalCardRefs?.has(card.instanceId);
+      if (targeted) { this.live?.onCard(card.instanceId); return; }
+      const seatId = card.instanceId.startsWith("discard-pile:")
+        ? card.instanceId.slice("discard-pile:".length)
+        : this.live?.presentation.publicCards.get(card.instanceId)?.ownerSeat;
+      if (seatId) this.openDiscardPile(seatId);
+      return;
+    }
+    if (this.live && !this.live.placements?.get(card.instanceId)?.length) { this.live.onCard(card.instanceId); return; }
+    if (this.state.placement?.preview.targets.length && card.zone === "table") return;
+    const previous = this.state.selectedId;
+    if (card.zone === "hand" && previous === card.instanceId && !this.state.placement?.preview.targets.length) this.placementContext = "";
+    this.commit(selectCard(this.state, card.instanceId));
+    if (card.zone === "hand" && card.seat === "player") {
+      this.drag = { id: card.instanceId, pointerId: event.pointerId, x: p.x, y: p.y, active: false, previous };
+      this.canvas.setPointerCapture(event.pointerId);
+    }
+  };
+  private readonly onCanvasUp = (event: PointerEvent) => {
+    if (!this.drag || this.drag.pointerId !== event.pointerId || !this.state) return;
+    const drag = this.drag;
+    const p = this.pointerPoint(event);
+    this.drag = null;
+    if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId);
+    this.canvas.style.cursor = "";
+    if (!drag.active) {
+      if (this.live) { this.live.onCard(drag.id); return; }
+      // Selecting a card must not dismiss the preview under a stationary pointer.
+      this.hoverFromPointer(this.nodes.get(drag.id)?.front ?? null);
+      return;
+    }
+    const destination = !this.overControls(p.x, p.y) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height) ? this.pickDestination(p.x, p.y) : null;
+    if (destination && this.canPlace()) {
+      this.playDestination(destination);
+    } else this.restoreDrag(drag);
+  };
+  private restoreDrag(drag: { id: string; previous: string | null }): void {
+    if (!this.state) return;
+    this.state = { ...this.state, selectedId: drag.previous };
+    this.tweenCard(drag.id, this.poseOf(drag.id));
+    this.syncView();
+    this.handlers.onAccessibility();
+  }
+
+  private canPlace(): boolean {
+    if (!this.state) return false;
+    return this.live ? Boolean(this.state.selectedId && this.live.placements?.get(this.state.selectedId)?.length)
+      : actionAvailability(this.state).play;
+  }
+
+  private playDestination(id: string): void {
+    if (!this.state) return;
+    if (!this.live) { this.commit(playSelected(this.state, id)); return; }
+    const placement = this.live.placements?.get(this.state.selectedId ?? "")?.find(entry => entry.target.id === id);
+    if (!placement) return;
+    this.dismissHover();
+    this.state = { ...this.state, selectedId: null, placement: undefined };
+    this.clearDestinations();
+    this.snapAll();
+    this.syncLiveControls();
+    this.handlers.onAccessibility();
+    this.live.onAction(`legal:${placement.actionId}`);
+  }
+  private readonly cancelDrag = () => {
+    const drag = this.drag;
+    this.drag = null;
+    if (!drag) return;
+    if (this.canvas.hasPointerCapture(drag.pointerId)) this.canvas.releasePointerCapture(drag.pointerId);
+    this.canvas.style.cursor = "";
+    this.restoreDrag(drag);
+  };
+  private readonly onCanvasLost = (event: Event) => {
+    event.preventDefault();
+    this.handleLost();
+  };
+  private readonly onCanvasMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    if (this.closing || !this.scene || !this.state) return;
+    if (this.discardBrowserSeat) { this.clearHover(); return; }
+    const bounds = this.canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    if (this.overPowerDetails(x, y)) { this.clearHover(); return; }
+    if (!this.drag && !this.state.inspectingId && !this.state.motion && !this.overControls(x, y) && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
+      const power = this.influenceCrystals?.powerAt(x, y);
+      if (power) { this.clearHover(); if (!this.powerDetailsPinned) this.showPowerDetails(power, false, x, y); return; }
+    }
+    if (!this.powerDetailsPinned) this.closePowerDetails();
+    if (this.pointerInTransport(y, bounds.height)) { this.clearHover(); return; }
+    if (this.drag) {
+      if (event.pointerId !== this.drag.pointerId) return;
+      this.drag.active ||= Math.hypot(x - this.drag.x, y - this.drag.y) > 8;
+      if (this.drag.active) {
+        this.dismissHover();
+        this.hoverTweens.delete(this.drag.id);
+        this.hoveredDestination = !this.overControls(x, y) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height) ? this.pickDestination(x, y) : null;
+        this.canvas.style.cursor = this.hoveredDestination ? "copy" : "no-drop";
+        this.paintDestinations();
+        this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame));
+      }
+      return;
+    }
+    if (this.state.placement?.preview.targets.length && !this.overControls(x, y) && !this.state.inspectingId && !this.state.motion) {
+      this.hoveredDestination = this.pickDestination(x, y);
+      this.paintDestinations();
+      // Keep targets in their table poses while the player is choosing a destination.
+      const mesh = pickCardMesh(this.scene, x, y);
+      const card = this.state.cards.find(entry => entry.instanceId === cardIdOf(mesh));
+      if (card?.zone === "table" || this.hoveredDestination) { this.clearHover(); return; }
+    }
+    if (this.overControls(x, y) || this.pointerOverSidePreview(x, y, bounds.width, bounds.height) || this.state.inspectingId || this.state.motion) {
+      if (!this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.clearHover();
+      return;
+    }
+    this.hoverFromPointer(pickCardMesh(this.scene, x, y));
+  };
+  private readonly onCanvasLeave = () => {
+    if (!this.powerDetailsPinned) this.closePowerDetails();
+    if (this.drag) return;
+    this.hoveredDestination = null;
+    this.paintDestinations();
+    this.clearHover();
+  };
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly handlers: TablePreviewHandlers,
+  ) {}
+
+  static async create(
+    canvas: HTMLCanvasElement,
+    catalog: readonly OwnerCardFace[],
+    handlers: TablePreviewHandlers,
+    random: () => number = Math.random,
+  ): Promise<TablePreviewScreen> {
+    const screen = new TablePreviewScreen(canvas, handlers);
+    try {
+      await screen.build(catalog, random);
+      return screen;
+    } catch (error) {
+      screen.dispose();
+      throw error;
+    }
+  }
+
+  resize(width: number, height: number): void {
+    if (this.closing || !this.engine || !this.state) return;
+    this.cancelDrag();
+    this.touchInput?.cancel(); this.touchEpoch++;
+    this.aspect = Math.max(width, 1) / Math.max(height, 1);
+    this.engine.resize();
+    if(this.ui)fitGuiResolution(this.ui,width,height,this.engine.getRenderWidth());
+    this.fitControlPanel();
+    this.layoutTransport();
+    this.state = snapMotion(this.state);
+    this.motionFrom = null;
+    this.dismissHover();
+    this.cameraFrame = this.framedCamera(this.state.camera);
+    this.applyCamera();
+    this.snapAll();
+    this.syncView();
+    this.handlers.onAccessibility();
+  }
+
+  activate(): void {
+    if (this.closing || !this.engine) return;
+    const width = this.canvas.clientWidth || window.innerWidth;
+    const height = this.canvas.clientHeight || window.innerHeight;
+    this.resize(width, height);
+    this.startLoop();
+  }
+
+  dispose(): void {
+    if (this.closing) return;
+    this.cancelDrag();
+    this.closing = true;
+    this.placementToken++;
+    this.placementRequest?.abort();
+    this.clearDestinations();
+    this.clearDamagePlates();
+    this.stats.running = false;
+    if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
+    this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
+    this.touchInput?.dispose(); this.touchInput = null;
+    this.canvas.removeEventListener("pointermove", this.onCanvasMove);
+    this.canvas.removeEventListener("pointerleave", this.onCanvasLeave);
+    this.canvas.removeEventListener("pointerdown", this.onCanvasDown);
+    this.canvas.removeEventListener("pointerup", this.onCanvasUp);
+    this.canvas.removeEventListener("pointercancel", this.cancelDrag);
+    this.canvas.removeEventListener("lostpointercapture", this.cancelDrag);
+    this.engine?.stopRenderLoop();
+    this.engine?.onContextLostObservable.removeCallback(this.handleLost);
+    this.discardBrowserSeat = null;
+    this.discardBrowserKey = "";
+    this.discardBrowser = null;
+    this.ui?.dispose();
+    this.influenceCrystals?.dispose();
+    this.influenceCrystals = null;
+    for (const counter of this.influenceCounters.values()) counter.dispose();
+    this.influenceCounters.clear();
+    for (const plaque of this.influencePlaques.values()) plaque.dispose();
+    this.influencePlaques.clear();
+    this.scene?.dispose();
+    this.shadowMap = null;
+    this.influenceAnchors.clear();
+    this.influenceModelWidths.clear();
+    this.station = null;
+    this.starAmbience = null;
+    this.engine?.dispose();
+    this.engine = null;
+    this.scene = null;
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
+    this.nodes.clear();
+    this.faceTextures.clear();
+    this.frontMaterials.clear();
+    this.liveTweens.clear();
+    this.faceCanvases.clear();
+    this.faceUrls.clear();
+    this.displayed.clear();
+  }
+
+  handleKey(event: KeyboardEvent): void {
+    if (this.closing || !this.state) return;
+    if (event.key === "Escape" && this.powerDetails) {
+      event.preventDefault(); this.closePowerDetails(); this.handlers.onAccessibility(); return;
+    }
+    if (this.live) {
+      if (event.key === "Escape") {
+        if (this.discardBrowserSeat) {
+          event.preventDefault();
+          this.openDiscardPile(null);
+          return;
+        }
+        this.cancelDrag();
+        this.state = { ...this.state, selectedId: null, placement: undefined };
+        this.clearDestinations(); this.snapAll(); this.syncView(); this.handlers.onAccessibility();
+      }
+      return;
+    }
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+    if (event.key === "Escape") {
+      if (this.drag) { event.preventDefault(); this.cancelDrag(); return; }
+      if (this.state.inspectingId || this.state.motion?.kind === "inspect-open") {
+        event.preventDefault();
+        this.perform("close");
+      }
+      return;
+    }
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      this.commit(selectStep(this.state, 1));
+      return;
+    }
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      this.commit(selectStep(this.state, -1));
+    }
+  }
+
+  focusAction(id: string | null): void {
+    this.focused = id ?? "";
+    this.paintFocus();
+  }
+
+  getActions(): PreviewAction[] {
+    if (this.live) {
+      const piles = this.live.discardPiles ?? [];
+      const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
+      return [
+        ...(this.chromeLayout().compact ? [
+          { id: "drawer", label: "Actions", disabled: false },
+          { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
+          { id: "more", label: "More table controls", disabled: false },
+          { id: "cancel-selection", label: "Cancel selection", disabled: !this.state?.selectedId },
+          ...this.state!.cards.filter(card => !this.hidesFace(card) && card.zone !== "deck" && !card.instanceId.startsWith("discard-pile:")).map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: false })),
+        ] : []),
+        { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
+        ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
+        ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
+        ...(this.chromeLayout().compact ? this.state!.cards.filter(card => this.live!.targetCardRefs?.has(card.instanceId))
+          .map(card => ({ id: `choose-card:${card.instanceId}`, label: `Choose ${card.name}`, disabled: false })) : []),
+        ...this.live.actions,
+        ...this.allPlayerValues().map(value => ({ id: `power:${value.seatId}`, label: `${value.name}: Power ${value.power ?? value.rating}; show calculation`, disabled: false })),
+        ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
+        ...piles.map(pile => ({ id: `discard:${pile.seatId}`, label: pile.examineLabel, disabled: false })),
+        ...(open ? [
+          { id: "discard:close", label: "Close discard pile", disabled: false },
+          ...open.cards.map((card, index) => ({ id: `inspect:${card.viewRef}`, label: `Inspect discarded ${discardCardLabel(open, index)}`, disabled: false })),
+        ] : []),
+      ];
+    }
+    const state = this.requireState();
+    const gate = actionAvailability(state);
+    const actions: PreviewAction[] = [
+      ...(this.chromeLayout().compact ? [
+        { id: "drawer", label: "Actions", disabled: false },
+          { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
+          { id: "more", label: "More table controls", disabled: false },
+        { id: "cancel-selection", label: "Cancel selection", disabled: !state.selectedId },
+        ...this.phoneHand().map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: Boolean(state.motion || state.inspectingId) })),
+        ...state.cards.filter(card => card.seat === "player" && card.zone === "hand").map(card => ({ id: `select:${card.instanceId}`, label: `Select ${card.name}`, disabled: Boolean(state.motion || state.inspectingId) })),
+      ] : []),
+      ...this.crystalValues().map(value => ({id:`power:${value.seatId}`,label:`${value.name}: Power ${value.power ?? value.rating}; show calculation`,disabled:false})),
+      ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
+      { id: "draw", label: "Draw", disabled: !gate.draw },
+      { id: "play", label: "Play selected", disabled: !gate.play },
+      { id: "inspect", label: "Inspect", disabled: !gate.inspect },
+    ];
+    if (!state.motion && !state.inspectingId && state.placement?.sourceId === state.selectedId)
+      actions.push(...state.placement.preview.targets.map(target => ({ id: `target:${target.id}`, label: `Play on ${target.label}`, disabled: !gate.play })));
+    if (state.inspectingId) {
+      actions.push({ id: "close", label: "Close inspection", disabled: false });
+      if (this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === state.inspectingId))
+        actions.push({ id: "inspect-play", label: "Choose a destination", disabled: Boolean(state.motion) });
+    }
+    actions.push(
+      { id: "reset", label: "Reset", disabled: false },
+      { id: "camera", label: `Camera: ${CAMERA_LABEL[state.camera]}`, disabled: !gate.camera },
+      { id: "motion", label: `Reduced motion: ${state.reducedMotion ? "On" : "Off"}`, disabled: false },
+      { id: "influence", label: `Influence: ${this.influenceStyle === "models" ? "Models" : "Plaques"}`, disabled: false },
+      { id: "stars", label: `Star ambience: ${this.starAmbienceEnabled ? "On" : "Off"}`, disabled: false },
+      { id: "style", label: `Preview: ${this.previewStyle === "place" ? "In place" : "Side"}`, disabled: false },
+      { id: "text-outline", label: this.updatingTextOutline ? "Text outline: Updating…" : `Text outline: ${cardTextOutlineLabel()}`, disabled: this.updatingTextOutline },
+      { id: "text-texture", label: this.updatingTextOutline ? "Text texture: Updating…" : `Text texture: ${getCardTextTexture()}`, disabled: this.updatingTextOutline },
+      { id: "back", label: "Back", disabled: false },
+    );
+    return actions;
+  }
+
+  getStatusText(): string {
+    if (this.live) {
+      const power = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
+      return this.live.status + (power ? `\n${powerCalculationText(power)}` : "");
+    }
+    const state = this.requireState();
+    const selected = state.cards.find((card) => card.instanceId === state.selectedId);
+    const counts = zoneCounts(state);
+    const opponent = zoneCounts(state, "opponent");
+    const lines = [
+      selected ? selected.name : "No card selected",
+      `Deck ${counts.deck}, hand ${counts.hand}, table ${counts.table}`,
+      `Opponent hand ${opponent.hand}, table ${opponent.table}`,
+      `Babylon 5 influence ${state.babylon5Influence} (preview)`,
+      `Vorlon influence ${state.vorlonInfluence} (preview)`,
+      `Shadow influence ${state.shadowInfluence} (preview)`,
+    ];
+    if (this.previewDeckTitles) lines.push(`Your deck: ${this.previewDeckTitles[0]}`, `Opponent deck: ${this.previewDeckTitles[1]}`);
+    const reason = standingReason(state);
+    if (reason) lines.push(reason);
+    const power = this.crystalValues().find(value => value.seatId === this.powerDetailsSeat);
+    if (power) lines.push(powerCalculationText(power));
+    return lines.join(". ");
+  }
+
+  perform(id: string): void {
+    if (id === "drawer" || id === "hand" || id === "more") {
+      const sheet = id === "drawer" ? "actions" : id;
+      this.setPhoneSheet(sheet, !(this.drawerExpanded && this.phoneSheet === sheet)); return;
+    }
+    if (this.chromeLayout().compact && id.startsWith("inspect:") && !this.discardBrowserSeat) {
+      const ref = id.slice(8), card = this.state?.cards.find(card => card.instanceId === ref);
+      if (!card || this.hidesFace(card) || card.zone === "deck" || this.state?.motion) return;
+      if (this.live) this.live.onAction(id);
+      else if (this.state) { this.commit(selectCard(this.state, ref)); this.commit(inspectSelected(this.state)); }
+      return;
+    }
+    if (id.startsWith("choose-card:") && this.live?.targetCardRefs?.has(id.slice(12))) {
+      this.live.onCard(id.slice(12)); return;
+    }
+    if (id === "inspect-play" && this.state?.inspectingId && !this.state.motion && this.phoneHand().some(card => card.instanceId === this.state!.inspectingId)) {
+      this.commit(closeInspect(this.state)); this.setDrawer(false); return;
+    }
+    if (id === "cancel-selection" && this.state) {
+      this.cancelDrag(); this.state = { ...this.state, selectedId: null, placement: undefined };
+      this.clearDestinations(); this.snapAll(); this.syncView(); this.handlers.onAccessibility(); return;
+    }
+    if (!this.live && id.startsWith("select:") && this.state) {
+      this.commit(selectCard(this.state, id.slice(7))); this.setDrawer(false); return;
+    }
+    if (id === "power:close") { this.closePowerDetails(); this.handlers.onAccessibility(); return; }
+    if (id.startsWith("power:")) {
+      const value = this.allPlayerValues().find(value => value.seatId === id.slice(6));
+      if (value) { this.showPowerDetails(value, true); this.handlers.onAccessibility(); }
+      return;
+    }
+    if (this.closing || !this.state) return;
+    if (this.live && id.startsWith("discard:")) {
+      this.openDiscardPile(id === "discard:close" ? null : id.slice("discard:".length));
+      return;
+    }
+    if (this.live && id.startsWith("inspect:") && this.discardBrowserSeat) {
+      this.live.onPreview?.();
+      this.live.onAction(id);
+      this.handlers.onAccessibility();
+      return;
+    }
+    if (this.live && id !== "camera") {
+      if (id.startsWith("select:") && this.live.placements?.has(id.slice(7))) {
+        this.commit(selectCard(this.state, id.slice(7))); this.setDrawer(false); return;
+      }
+      if (id.startsWith("target:")) { this.playDestination(id.slice(7)); return; }
+      if (this.getActions().some(action => action.id === id && !action.disabled)) this.live.onAction(id);
+      return;
+    }
+    this.cancelDrag();
+    if (id === "back") {
+      this.handlers.onExit();
+      return;
+    }
+    if (id === "draw") this.commit(draw(this.state));
+    else if (id === "play") {
+      const targets = this.state.placement?.preview.targets ?? [];
+      this.commit(playSelected(this.state, targets.length === 1 ? targets[0]!.id : undefined));
+    }
+    else if (id.startsWith("target:")) this.commit(playSelected(this.state, id.slice(7)));
+    else if (id === "inspect") this.commit(inspectSelected(this.state));
+    else if (id === "close") this.commit(closeInspect(this.state));
+    else if (id === "reset") this.commit(resetDemo(this.state));
+    else if (id === "camera") this.commit(cycleCamera(this.state));
+    else if (id === "motion") this.commit(toggleReducedMotion(this.state));
+    else if (id === "text-outline" || id === "text-texture") void this.changeTextAppearance(id);
+    else if (id === "influence") {
+      this.influenceStyle = this.influenceStyle === "models" ? "plaques" : "models";
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
+    else if (id === "stars") {
+      this.starAmbienceEnabled = !this.starAmbienceEnabled;
+      this.starAmbience?.update(0, this.starAmbienceEnabled, this.state.reducedMotion);
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
+    else if (id === "style") {
+      this.releaseHover();
+      this.previewStyle = this.previewStyle === "place" ? "side" : "place";
+      this.syncView();
+      this.handlers.onAccessibility();
+    }
+  }
+
+  private async changeTextAppearance(id: "text-outline" | "text-texture"): Promise<void> {
+    if (this.updatingTextOutline) return;
+    if (id === "text-outline") cycleCardTextOutline();
+    else cycleCardTextTexture();
+    this.updatingTextOutline = true;
+    this.textOutlineError = "";
+    this.syncView();
+    this.handlers.onAccessibility();
+    try {
+      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
+      if (this.closing) return;
+      for (const [id, canvas] of canvases) {
+        this.faceCanvases.set(id, canvas);
+        const texture = this.faceTextures.get(id);
+        if (texture) {
+          const ctx = texture.getContext();
+          const size = texture.getSize();
+          ctx.clearRect(0, 0, size.width, size.height);
+          ctx.drawImage(canvas, 0, 0, size.width, size.height);
+          texture.update(true);
+        }
+      }
+      this.faceUrls.clear();
+      const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
+      if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
+    } catch {
+      this.textOutlineError = "Could not update card text appearance. Try again.";
+    } finally {
+      this.updatingTextOutline = false;
+      if (!this.closing) {
+        this.syncView();
+        this.handlers.onAccessibility();
+      }
+    }
+  }
+
+  private async build(catalog: readonly OwnerCardFace[], random: () => number): Promise<void> {
+    if (this.live) {
+      this.state = { ...this.live.presentation.state, reducedMotion: this.quality === "reduced" || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false) };
+      for (const face of this.live.presentation.faces) this.faces.set(face.id, face);
+    } else {
+    const [playerSource, opponentSource] = randomPreviewDecks(catalog, random);
+    const deck = playerSource.faces;
+    const opponentDeck = opponentSource.faces;
+    this.previewDeckTitles = [playerSource.title, opponentSource.title];
+    for (const face of [...deck, ...opponentDeck]) this.faces.set(face.id, face);
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const previewFace = (face: OwnerCardFace, ambassador: number) => ({
+      id: face.id,
+      name: face.name,
+      primaryType: face.primaryType,
+      ambassador: face.printingId === ambassador,
+    });
+    this.state = createDemoState(deck.map(face => previewFace(face, playerSource.ambassador)), {
+      reducedMotion,
+      presentField: true,
+      opponentFaces: opponentDeck.map(face => previewFace(face, opponentSource.ambassador)),
+    });
+    }
+    this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
+    this.cameraFrame = this.framedCamera(this.state.camera);
+    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
+    for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
+    if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
+
+    const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced" }, this.quality !== "reduced");
+    if (this.quality === "reduced") engine.setHardwareScalingLevel(1.5);
+    this.engine = engine;
+    engine.onContextLostObservable.add(this.handleLost);
+    this.canvas.addEventListener("webglcontextlost", this.onCanvasLost);
+
+    const scene = new Scene(engine);
+    this.scene = scene;
+    scene.clearColor = new Color4(0.04, 0.06, 0.09, 1);
+    const camera = new ArcRotateCamera("preview-camera", this.cameraFrame.alpha, this.cameraFrame.beta, this.cameraFrame.radius, Vector3.Zero(), scene);
+    camera.fov = 0.8;
+    camera.minZ = 0.05;
+    camera.maxZ = 200;
+    this.camera = camera;
+    scene.activeCamera = camera;
+    this.applyCamera();
+
+    const hemi = new HemisphericLight("fill", new Vector3(0, 1, 0.15), scene);
+    hemi.intensity = 0.7;
+    hemi.diffuse = new Color3(0.55, 0.68, 0.86);
+    hemi.groundColor = new Color3(0.04, 0.05, 0.07);
+    hemi.specular = Color3.Black();
+
+    const sun = new DirectionalLight("key", new Vector3(0.35, -1, -0.2), scene);
+    sun.position = new Vector3(-6, 14, 8);
+    sun.intensity = 0.9;
+    const shadows = this.quality === "reduced" ? null : new ShadowGenerator(1024, sun);
+    this.shadows = shadows;
+    scene.shadowsEnabled = this.quality !== "reduced";
+    if (shadows) {
+      shadows.useBlurExponentialShadowMap = true;
+      shadows.blurKernel = 24;
+      shadows.darkness = 0.4;
+      shadows.bias = 0.002;
+      this.shadowMap = shadows.getShadowMap();
+    }
+    // Only card edges cast shadows. Reuse the full-quality blurred map while
+    // they are still; every pose, visibility or camera change invalidates it.
+    if (this.shadowMap) this.shadowMap.refreshRate = RenderTargetTexture.REFRESHRATE_RENDER_ONCE;
+
+    this.buildTable(scene);
+    this.influenceCrystals = new InfluenceCrystals(scene, this.quality === "reduced" ? "reduced" : "full");
+    if (this.quality !== "reduced") this.starAmbience = new StarAmbience(scene);
+    this.buildCards(scene, canvases, shadows);
+    this.buildDivider(scene);
+    const station = buildBabylonStation(scene);
+    this.station = station;
+    const ships = buildElderShipMarkers(scene);
+    this.influenceAnchors.set("babylon5Influence", station.anchor);
+    this.influenceAnchors.set("vorlonInfluence", ships.vorlon.anchor);
+    this.influenceAnchors.set("shadowInfluence", ships.shadow.anchor);
+    this.buildGui(scene);
+    this.snapAll();
+    this.syncView();
+
+    this.installTouchInput();
+    this.fitControlPanel();
+    this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll();
+    this.canvas.addEventListener("pointermove", this.onCanvasMove);
+    this.canvas.addEventListener("pointerleave", this.onCanvasLeave);
+    this.canvas.addEventListener("pointerdown", this.onCanvasDown);
+    this.canvas.addEventListener("pointerup", this.onCanvasUp);
+    this.canvas.addEventListener("pointercancel", this.cancelDrag);
+    this.canvas.addEventListener("lostpointercapture", this.cancelDrag);
+  }
+
+  private buildTable(scene: Scene): void {
+    const ground = MeshBuilder.CreateGround("table", { width: 24, height: 20 }, scene);
+    ground.position.y = -0.01;
+    ground.receiveShadows = true;
+    const markings = new DynamicTexture("markings", { width: 1024, height: 1024 }, scene, false);
+    const ctx = markings.getContext() as CanvasRenderingContext2D;
+    ctx.fillStyle = "#141c28";
+    ctx.fillRect(0, 0, 1024, 1024);
+    ctx.strokeStyle = "#2c455c";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(72, 72, 880, 880);
+    markings.update(false);
+    const material = new StandardMaterial("table-surface", scene);
+    material.diffuseTexture = markings;
+    material.emissiveColor = new Color3(0.04, 0.06, 0.09);
+    material.specularColor = new Color3(0.03, 0.04, 0.05);
+    ground.material = material;
+  }
+
+  private buildDivider(scene: Scene): void {
+    const divider = tableDivider();
+    const mesh = MeshBuilder.CreateBox("table-divider", { width: divider.width, height: 0.02, depth: divider.depth }, scene);
+    mesh.position.set(divider.position.x, divider.position.y, divider.position.z);
+    mesh.material = unlitColor("table-divider", scene, new Color3(0.32, 0.45, 0.58));
+    mesh.isPickable = false;
+    mesh.receiveShadows = false;
+  }
+
+  private pointerOverChrome(): boolean {
+    if (!this.scene) return false;
+    return this.overControls(this.scene.pointerX, this.scene.pointerY) || this.scene.pointerX > this.canvas.clientWidth - 24;
+  }
+
+  private hoverFromPointer(mesh: AbstractMesh | null): void {
+    if (!this.state || this.state.inspectingId || this.state.motion) {
+      this.releaseHover();
+      return;
+    }
+    const cardId = cardIdOf(mesh);
+    const card = cardId ? this.state.cards.find((entry) => entry.instanceId === cardId) : undefined;
+    if (!cardId || !card || !this.nodes.has(cardId) || this.hidesFace(card)) {
+      this.releaseHover();
+      return;
+    }
+    if (this.hoverId === cardId && (this.previewStyle === "place" || this.sidePreview?.isVisible)) return;
+    this.releaseHover();
+    this.hoverId = cardId;
+    this.live?.onPreview?.();
+    if (this.live?.onPreview) this.syncLiveControls();
+    if (this.previewStyle === "side") {
+      this.showSidePreview(card);
+      this.applyPose(cardId, this.poseOf(cardId));
+    } else {
+      const base = this.poseOf(cardId);
+      // The source remains still and remains the only pickable card. Enlargement
+      // must not replace the hit region with a moving, overlapping neighbor.
+      this.hoverCopy = this.nodes.get(cardId)!.root.clone(`preview-${cardId}`, null);
+      if (this.hoverCopy) {
+        for (const mesh of this.hoverCopy.getChildMeshes()) {
+          mesh.isPickable = false;
+          mesh.metadata = null;
+          mesh.renderingGroupId = 2;
+          if (mesh.name.includes("outline")) mesh.setEnabled(false);
+        }
+        const to = card.zone === "hand" ? handFocusPose(base, this.cameraFrame) : hoverPose(base, this.cameraFrame);
+        this.hoverCopyTween = { from: base, to, elapsed: 0 };
+        this.applyHoverCopy(base);
+        for (const mesh of this.nodes.get(cardId)!.root.getChildMeshes()) {
+          this.hiddenPreviewSource.set(mesh, mesh.isVisible);
+          // Custom card picking retains this stationary hit region even when
+          // the source is hidden, so browsing cards remains stable.
+          mesh.isVisible = false;
+        }
+        this.shadowMap?.resetRefreshCounter();
+      }
+    }
+    if (this.nameText) this.nameText.text = card.name;
+  }
+
+  private hidesFace(card: { zone: string; seat: string; instanceId?: string }): boolean {
+    return card.zone === "deck" || (card.seat === "opponent" && card.zone === "hand") || Boolean(card.instanceId && this.live?.presentation.publicCards.get(card.instanceId)?.hidden);
+  }
+
+  private restorePreviewSource(): void {
+    if (this.hiddenPreviewSource.size) this.shadowMap?.resetRefreshCounter();
+    for (const [mesh, visible] of this.hiddenPreviewSource) mesh.isVisible = visible;
+    this.hiddenPreviewSource.clear();
+  }
+
+  private releaseHover(): void {
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
+    this.hoverCopyTween = null;
+    const id = this.hoverId;
+    this.hoverId = null;
+    if (this.previewStyle === "side") {
+      this.hideSidePreview();
+      if (id) {
+        const nodes = this.nodes.get(id);
+        if (nodes) nodes.outline.scaling.setAll(1);
+        this.applyPose(id, this.poseOf(id));
+      }
+    }
+    this.restoreHoverName();
+  }
+
+  private dismissHover(): void {
+    this.restorePreviewSource();
+    this.hoverCopy?.dispose();
+    this.hoverCopy = null;
+    this.hoverCopyTween = null;
+    this.hoverTweens.clear();
+    this.hoverId = null;
+    this.hideSidePreview();
+    this.restoreHoverName();
+  }
+
+  private tweenCard(id: string, to: CardPose): void {
+    const from = this.displayed.get(id) ?? this.poseOf(id);
+    this.hoverTweens.set(id, {
+      from: { position: { ...from.position }, rotation: { ...from.rotation }, scale: from.scale ?? 1 },
+      to: { position: { ...to.position }, rotation: { ...to.rotation }, scale: to.scale ?? 1 },
+      elapsed: 0,
+    });
+  }
+
+  private restoreHoverName(): void {
+    if (!this.nameText || !this.state) return;
+    const selected = this.state.cards.find((card) => card.instanceId === this.state?.selectedId);
+    this.nameText.text = selected ? selected.name : "No card selected";
+  }
+
+  private clearHover(): void {
+    this.releaseHover();
+  }
+
+  private buildCards(scene: Scene, canvases: Map<string, HTMLCanvasElement>, shadows: ShadowGenerator | null): void {
+    const state = this.requireState();
+    const edgeMat = scene.getMaterialByName("card-edge") as StandardMaterial ?? unlitColor("card-edge", scene, new Color3(0.1, 0.09, 0.08));
+    const outlineMat = scene.getMaterialByName("card-outline") as StandardMaterial ?? unlitColor("card-outline", scene, new Color3(0.96, 0.78, 0.35));
+    const backMat = scene.getMaterialByName("card-back") as StandardMaterial ?? new StandardMaterial("card-back", scene);
+    if (!backMat.diffuseTexture) {
+    const backTexture = new Texture(CARD_BACK_URL, scene);
+    backTexture.wrapU = Texture.CLAMP_ADDRESSMODE;
+    backTexture.wrapV = Texture.CLAMP_ADDRESSMODE;
+    backTexture.wAng = Math.PI;
+    backMat.diffuseTexture = backTexture;
+    backMat.emissiveTexture = backTexture;
+    backMat.disableLighting = true;
+    backMat.specularColor = Color3.Black();
+    backMat.backFaceCulling = true;
+    }
+
+    const fronts = this.frontMaterials;
+    for (const card of state.cards) {
+      let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
+      if (!front) {
+        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
+        // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
+        // Anisotropic sampling preserves detail along the angled table surface.
+        const scale = this.quality === "reduced" ? 0.5 : 1;
+        const texture = new DynamicTexture(`face-${card.definitionId}`, { width: Math.round(canvas.width * scale), height: Math.round(canvas.height * scale) }, scene, true, Texture.TRILINEAR_SAMPLINGMODE);
+        texture.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy || 1);
+        texture.wrapU = Texture.CLAMP_ADDRESSMODE;
+        texture.wrapV = Texture.CLAMP_ADDRESSMODE;
+        const ctx = texture.getContext() as CanvasRenderingContext2D;
+        const size = texture.getSize();
+        ctx.drawImage(canvas, 0, 0, size.width, size.height);
+        texture.update(true);
+        this.faceTextures.set(card.definitionId, texture);
+        // The +90° pitch maps the texture top toward the player. A half-turn around the texture center puts the printed name at the far edge.
+        texture.wAng = Math.PI;
+        front = new StandardMaterial(`front-${card.definitionId}`, scene);
+        front.diffuseTexture = texture;
+        front.emissiveTexture = texture;
+        front.disableLighting = true;
+        front.specularColor = Color3.Black();
+        front.backFaceCulling = true;
+        fronts.set(card.definitionId, front);
+      }
+      const existing = this.nodes.get(card.instanceId);
+      if (existing) existing.front.material = front;
+      else this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, front, backMat, edgeMat, outlineMat, shadows));
+    }
+  }
+
+  private makeCard(
+    scene: Scene,
+    cardId: string,
+    frontMat: StandardMaterial,
+    backMat: StandardMaterial,
+    edgeMat: StandardMaterial,
+    outlineMat: StandardMaterial,
+    shadows: ShadowGenerator | null,
+  ): CardNodes {
+    const root = new TransformNode(cardId, scene);
+    const edge = MeshBuilder.CreateBox(`${cardId}-edge`, { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene);
+    edge.parent = root;
+    edge.material = edgeMat;
+    edge.metadata = { cardId };
+    edge.receiveShadows = false;
+    shadows?.addShadowCaster(edge, false);
+
+    // CreatePlane faces -Z. A +90° pitch turns that normal to +Y so the face is visible from above.
+    const front = MeshBuilder.CreatePlane(`${cardId}-front`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    front.parent = root;
+    front.rotation.x = Math.PI / 2;
+    front.position.y = CARD_THICKNESS / 2 + 0.004;
+    front.material = frontMat;
+    front.metadata = { cardId };
+
+    const back = MeshBuilder.CreatePlane(`${cardId}-back`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    back.parent = root;
+    back.rotation.x = -Math.PI / 2;
+    back.position.y = -CARD_THICKNESS / 2 - 0.004;
+    back.material = backMat;
+    back.metadata = { cardId };
+
+    const outline = MeshBuilder.CreatePlane(`${cardId}-outline`, { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene);
+    outline.parent = root;
+    outline.rotation.x = Math.PI / 2;
+    outline.position.y = CARD_THICKNESS / 2 - 0.001;
+    outline.material = outlineMat;
+    outline.isPickable = false;
+    outline.setEnabled(false);
+
+    return { root, outline, pickable: [edge, front, back], edge, front, back };
+  }
+
+  private buildGui(scene: Scene): void {
+    const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
+    this.ui = ui;
+    fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
+
+    for (const [key, anchor] of this.influenceAnchors) {
+      const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
+      this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
+      const position = (anchor.parent as TransformNode).position;
+      this.influencePlaques.set(key, new InfluencePlaque(key, scene, position.x, position.z));
+      const bounds = (anchor.parent as TransformNode).getHierarchyBoundingVectors();
+      this.influenceModelWidths.set(key, bounds.max.x - bounds.min.x);
+    }
+    this.layoutInfluenceColumn();
+
+    const panel = new Rectangle("controls");
+    this.controlPanel = panel;
+    panel.width = "280px";
+    panel.height = "100%";
+    panel.thickness = 0;
+    panel.background = "#102018";
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    panel.isPointerBlocker = true;
+    panel.zIndex = 30;
+    panel.clipChildren = true;
+    panel.clipContent = true;
+    ui.addControl(panel);
+    const drawer = Button.CreateSimpleButton("phone-actions", "Show actions");
+    drawer.height = "52px"; drawer.width = "100%"; drawer.thickness = 0;
+    drawer.color = "#f7f3ea"; drawer.background = "#1a3348"; drawer.fontSize = 16;
+    drawer.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    drawer.onPointerClickObservable.add(() => this.perform("drawer"));
+    panel.addControl(drawer); this.drawerButton = drawer;
+    const hand = Button.CreateSimpleButton("phone-hand", "Hand");
+    const more = Button.CreateSimpleButton("phone-more", "More");
+    for (const [button, action] of [[hand, "hand"], [more, "more"]] as const) {
+      button.height = "52px"; button.thickness = 0; button.color = "#f7f3ea";
+      button.background = "#1a3348"; button.fontSize = 16;
+      button.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+      button.onPointerClickObservable.add(() => this.perform(action)); panel.addControl(button);
+    }
+    this.handButton = hand; this.moreButton = more;
+    const hud = new Rectangle("phone-status"); hud.height = "88px"; hud.width = "100%";
+    hud.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; hud.thickness = 0;
+    hud.background = "#102018"; hud.isPointerBlocker = true; hud.zIndex = 31;
+    hud.onPointerClickObservable.add(() => this.setPhoneSheet("actions"));
+    const hudText = bodyText("phone-status-text", 14, 80); hudText.width = "100%";
+    hudText.paddingLeft = "12px"; hudText.paddingRight = "12px"; hudText.textWrapping = true;
+    hudText.isHitTestVisible = false; hud.addControl(hudText); ui.addControl(hud);
+    this.phoneHud = hud; this.phoneHudText = hudText; this.phoneResourceLabels.clear();
+    const handScroll = new ScrollViewer("phone-hand-scroll"); handScroll.thickness = 0;
+    handScroll.barSize = 12; handScroll.barColor = "#8aa0b4";
+    handScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; panel.addControl(handScroll);
+    const handStack = new StackPanel("phone-hand-cards"); handStack.isVertical = false;
+    handStack.adaptWidthToChildren = true; handStack.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    handScroll.addControl(handStack); this.handScroll = handScroll; this.handStack = handStack;
+
+
+    const scroller = new ScrollViewer("control-scroll");
+    this.controlScroll = scroller;
+    scroller.width = "280px";
+    scroller.height = "100%";
+    scroller.thickness = 0;
+    scroller.barSize = 10;
+    scroller.barColor = "#8aa0b4";
+    panel.addControl(scroller);
+
+    const stack = new StackPanel("control-stack");
+    this.controlStack = stack;
+    stack.width = "260px";
+    stack.paddingTop = "12px";
+    stack.paddingBottom = "16px";
+    scroller.addControl(stack);
+
+    if (this.live) {
+      const scores = new Rectangle("board-influence-scores");
+      scores.height = "92px";
+      scores.top = "12px";
+      scores.left = "-16px";
+      scores.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+      scores.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      scores.background = "#102018";
+      scores.color = "#8aa0b4";
+      scores.thickness = 1;
+      scores.isHitTestVisible = false;
+      const scoreText = new TextBlock("board-influence-text");
+      scoreText.color = "#f7f3ea";
+      scoreText.fontSize = 16;
+      scoreText.fontFamily = "Georgia, serif";
+      scoreText.textWrapping = true;
+      scoreText.paddingLeft = "12px";
+      scoreText.paddingRight = "12px";
+      scores.addControl(scoreText);
+      ui.addControl(scores);
+      this.liveScores = scoreText;
+      this.liveScorePanel = scores;
+      this.liveStatus = bodyText("match-status", 14, 100);
+      this.liveStatus.resizeToFit = true;
+      this.liveStatus.paddingTop = "4px";
+      this.liveStatus.paddingBottom = "12px";
+      stack.addControl(this.liveStatus);
+      this.liveActions = new StackPanel("match-actions");
+      stack.addControl(this.liveActions);
+      if (this.live.chat) {
+        const input = new InputText("chat-draft", this.live.chat.draft);
+        input.width = "240px"; input.height = "44px"; input.color = "white";
+        input.background = "#253646"; input.placeholderText = "Chat message";
+        input.onTextChangedObservable.add(() => this.live?.chat?.onDraft(input.text));
+        input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
+        stack.addControl(input); this.liveChat = input;
+      }
+      const conflicts = new StackPanel("conflict-plaques");
+      conflicts.isVertical = false;
+      conflicts.adaptWidthToChildren = true;
+      conflicts.height = "180px";
+      conflicts.top = "24px";
+      conflicts.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+      conflicts.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+      conflicts.isHitTestVisible = false;
+      ui.addControl(conflicts);
+      this.conflictBoard = conflicts;
+      this.buildReplayTransport(ui);
+      this.syncLiveControls();
+      this.buildSidePreview(ui);
+      return;
+    }
+
+    this.nameText = bodyText("selected-name", 18, 52);
+    this.countText = bodyText("counts", 15, 52);
+    stack.addControl(this.nameText);
+    stack.addControl(this.countText);
+    if (this.previewDeckTitles) {
+      const sources = bodyText("deck-sources", 14, 112);
+      sources.text = `Your deck: ${this.previewDeckTitles[0]}\nOpponent: ${this.previewDeckTitles[1]}`;
+      stack.addControl(sources);
+    }
+    const help = bodyText("hand-help", 14, 76);
+    help.height = "112px";
+    help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
+    stack.addControl(help);
+    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "influence", "style", "text-outline", "text-texture", "back"]) {
+      const button = this.makeButton(id, id);
+      this.buttons.set(id, button);
+      stack.addControl(button);
+    }
+    this.compactActions = new StackPanel("compact-actions"); stack.addControl(this.compactActions);
+    this.reasonText = bodyText("reason", 15, 72);
+    this.reasonText.color = "#e7c27a";
+    stack.addControl(this.reasonText);
+
+    const inspect = new Rectangle("inspect-panel");
+    inspect.width = "340px";
+    inspect.height = "640px";
+    inspect.thickness = 1;
+    inspect.color = "#8aa0b4";
+    inspect.background = "#102018";
+    inspect.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    inspect.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    inspect.paddingRight = "12px";
+    inspect.isVisible = false;
+    inspect.isPointerBlocker = true;
+    inspect.zIndex = 40;
+    ui.addControl(inspect);
+    this.inspectPanel = inspect;
+
+    const close = this.makeButton("close", "Close inspection");
+    close.width = "300px";
+    close.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    close.top = "12px";
+    this.buttons.set("close", close);
+    inspect.addControl(close);
+    const choose = this.makeButton("inspect-play", "Choose a destination");
+    choose.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; choose.top = "-8px";
+    choose.isVisible = false; inspect.addControl(choose); this.buttons.set("inspect-play", choose);
+
+    const reader = new ScrollViewer("inspect-scroll");
+    reader.width = "316px";
+    reader.height = "560px";
+    reader.top = "64px";
+    reader.thickness = 0;
+    reader.barSize = 12;
+    reader.barColor = "#c8d2c4";
+    inspect.addControl(reader);
+    this.inspectScroll = reader;
+    const text = new TextBlock("inspect-text", "");
+    text.textWrapping = true;
+    text.resizeToFit = true;
+    text.width = "290px";
+    text.paddingLeft = "12px";
+    text.paddingRight = "12px";
+    text.paddingTop = "8px";
+    text.paddingBottom = "24px";
+    text.color = "#f7f3ea";
+    text.fontFamily = "Georgia, serif";
+    text.fontSize = 18;
+    text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    reader.addControl(text);
+    this.inspectText = text;
+    this.buildSidePreview(ui);
+  }
+
+  private buildSidePreview(ui: AdvancedDynamicTexture): void {
+    const panel = new Rectangle("side-preview");
+    panel.width = "358px";
+    panel.height = "535px";
+    panel.thickness = 4;
+    panel.color = "#e7c27a";
+    panel.background = "#0c1218";
+    panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+    panel.left = "-18px";
+    panel.isVisible = false;
+    panel.isPointerBlocker = true;
+    panel.zIndex = 40;
+    ui.addControl(panel);
+    const image = new GuiImage("side-preview-face", "");
+    image.width = "317px";
+    image.height = "455px";
+    image.stretch = GuiImage.STRETCH_UNIFORM;
+    panel.addControl(image);
+    const lesson = new TextBlock("side-damage-lesson", "");
+    lesson.width = "330px";
+    lesson.height = "150px";
+    lesson.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    lesson.top = "-8px";
+    lesson.color = "#ffe08a";
+    lesson.fontFamily = "Arial, Helvetica, sans-serif";
+    lesson.fontSize = 15;
+    lesson.textWrapping = true;
+    lesson.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    lesson.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    lesson.paddingLeft = "12px";
+    lesson.paddingRight = "12px";
+    lesson.isVisible = false;
+    panel.addControl(lesson);
+    this.sidePreview = panel;
+    this.sideImage = image;
+    this.sideLesson = lesson;
+  }
+
+  private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
+    return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible)
+      && x >= width - 376 && x <= width - 18 && Math.abs(y - height / 2) <= 267.5;
+  }
+
+  private showSidePreview(card: { definitionId: string; instanceId: string }): void {
+    const canvas = this.faceCanvases.get(card.definitionId);
+    if (!canvas || !this.sideImage || !this.sidePreview) return;
+    const readout = this.live?.presentation.publicCards.get(card.instanceId)?.damageReadout;
+    if (this.sideLesson) {
+      this.sideLesson.text = readout ? damageLessonText(damageLesson(readout)) : "";
+      this.sideLesson.isVisible = Boolean(readout);
+      this.sideLesson.color = readout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a";
+    }
+    this.sideImage.height = readout ? "340px" : "455px";
+    this.sideImage.verticalAlignment = readout ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
+    this.sideImage.top = readout ? "8px" : "0px";
+    let url = this.faceUrls.get(card.definitionId);
+    if (!url) {
+      // Lossless pixels keep small glyphs and pale edges free of compression artifacts.
+      url = canvas.toDataURL("image/png");
+      this.faceUrls.set(card.definitionId, url);
+    }
+    if (this.sideImage.source !== url) this.sideImage.source = url;
+    this.sidePreview.isVisible = true;
+  }
+
+  private hideSidePreview(): void {
+    if (this.sidePreview) this.sidePreview.isVisible = false;
+  }
+
+  private pulsePreviewBorder(dt: number): void {
+    if (!this.state || this.previewStyle !== "side" || !this.hoverId) return;
+    this.borderPulse += dt;
+    const nodes = this.nodes.get(this.hoverId);
+    if (!nodes) return;
+    const wave = this.state.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.borderPulse / 520);
+    const grow = 0.964 + wave * 0.008;
+    nodes.outline.scaling.set(grow, grow, 1);
+    if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
+  }
+
+  private makeButton(id: string, label: string): Button {
+    const button = Button.CreateSimpleButton(id, label);
+    button.width = "248px";
+    button.height = "44px";
+    button.cornerRadius = 6;
+    button.thickness = 1;
+    button.color = "#8aa0b4";
+    button.background = "#1a3348";
+    button.fontFamily = "Georgia, serif";
+    button.paddingTop = "4px";
+    button.paddingBottom = "4px";
+    if (button.textBlock) {
+      button.textBlock.color = "#f7f3ea";
+      button.textBlock.fontSize = 16;
+      button.textBlock.fontFamily = "Georgia, serif";
+    }
+    button.onPointerClickObservable.add(() => this.perform(id));
+    return button;
+  }
+
+  private startLoop(): void {
+    if (this.loopStarted || this.closing || !this.engine) return;
+    this.loopStarted = true;
+    this.stats.running = true;
+    window.__b5TablePreview = this.stats;
+    this.engine.runRenderLoop(() => this.frame());
+  }
+
+  private frame(): void {
+    if (this.closing || !this.engine || !this.scene || !this.state) return;
+    // Browser RAF can still run in hidden tabs. Pause only truly hidden pages,
+    // not visible windows that merely lost focus (the preview may sit by chat).
+    if (typeof document !== "undefined" && document.hidden) return;
+    const dt = this.engine.getDeltaTime();
+    this.stats.textureCount = this.scene.textures.length;
+    if (dt > 0 && dt < 250) {
+      this.stats.frameTimesMs.push(dt);
+      if (this.stats.frameTimesMs.length > 240) this.stats.frameTimesMs.shift();
+    }
+    if (this.state.motion && this.motionFrom) {
+      this.elapsed += Math.min(dt, 64);
+      const duration = motionDuration(this.state.motion.kind, this.state.reducedMotion);
+      const t = duration <= 0 ? 1 : Math.min(1, this.elapsed / duration);
+      const pose = sampleCardMotion(this.state.motion.kind, this.motionFrom, this.poseOf(this.state.motion.cardId), t);
+      this.applyPose(this.state.motion.cardId, pose);
+      if (t >= 1) {
+        this.state = snapMotion(this.state);
+        this.motionFrom = null;
+        this.snapAll();
+        this.syncView();
+        if (!this.closing) this.handlers.onAccessibility();
+      }
+    }
+    this.advanceHover(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.advanceLive(this.state.reducedMotion ? 1000 : Math.min(dt, 64));
+    this.station?.update(dt, this.state.reducedMotion);
+    this.influenceCrystals?.update(dt, this.state.reducedMotion);
+    this.pulsePreviewBorder(dt);
+    if (this.chromeLayout().compact) this.paintDestinations();
+    this.layoutDamageBadges();
+    this.updateInfluenceCounters();
+    this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
+    this.scene.render();
+    this.handlers.onFrame?.();
+  }
+
+  private applyHoverCopy(pose: CardPose): void {
+    if (!this.hoverCopy) return;
+    this.hoverCopy.position.set(pose.position.x, pose.position.y, pose.position.z);
+    this.hoverCopy.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+    this.hoverCopy.scaling.setAll(pose.scale ?? 1);
+  }
+
+  private advanceHover(step: number): void {
+    if (this.hoverCopyTween) {
+      const tween = this.hoverCopyTween;
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 150);
+      this.applyHoverCopy(sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) this.hoverCopyTween = null;
+    }
+    if (!this.state || this.hoverTweens.size === 0) return;
+    const finished: string[] = [];
+    for (const [id, tween] of this.hoverTweens) {
+      if (this.state.motion?.cardId === id) continue;
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 150);
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) finished.push(id);
+    }
+    for (const id of finished) this.hoverTweens.delete(id);
+  }
+
+  private advanceLive(step: number): void {
+    for (const [id, tween] of this.liveTweens) {
+      tween.elapsed += step;
+      const t = Math.min(1, tween.elapsed / 450);
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      if (t >= 1) this.liveTweens.delete(id);
+    }
+  }
+
+  private commit(result: CommandResult): void {
+    this.dismissHover();
+    if (!this.state) return;
+    const previousMotion = this.state.motion;
+    const previousCamera = this.state.camera;
+    this.state = result.state;
+    if (this.state.camera !== previousCamera) {
+      this.cameraFrame = this.framedCamera(this.state.camera);
+      this.applyCamera();
+    }
+    if (this.state.motion && this.state.motion !== previousMotion) {
+      const cardId = this.state.motion.cardId;
+      this.motionFrom = this.displayed.get(cardId) ?? this.poseOf(cardId);
+      this.elapsed = 0;
+      this.snapAll(cardId);
+    } else {
+      this.motionFrom = null;
+      this.elapsed = 0;
+      this.snapAll();
+    }
+    this.syncView();
+    if (!this.closing) this.handlers.onAccessibility();
+  }
+
+  private snapAll(exceptId?: string): void {
+    this.liveTweens.clear();
+    const state = this.state;
+    if (!state) return;
+    for (const card of state.cards) {
+      if (card.instanceId === exceptId) continue;
+      this.applyPose(card.instanceId, this.poseOf(card.instanceId));
+    }
+  }
+
+  private poseOf(instanceId: string): CardPose {
+    const state = this.requireState();
+    const card = state.cards.find((entry) => entry.instanceId === instanceId);
+    if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+    if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
+    const pose = visualCardPose(state, instanceId, this.cameraFrame);
+    const publicCard = this.live?.presentation.publicCards.get(instanceId);
+    if (publicCard?.rotated) return { ...pose, rotation: { ...pose.rotation, y: pose.rotation.y + Math.PI / 2 } };
+    return pose;
+  }
+
+  private applyPose(instanceId: string, pose: CardPose): void {
+    const nodes = this.nodes.get(instanceId);
+    const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
+    if (!nodes || !card || !this.state) return;
+    this.shadowMap?.resetRefreshCounter();
+    nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
+    nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+    const size = pose.scale ?? 1;
+    nodes.root.scaling.set(size, size, size);
+    // Opponent cards share scene depth with the elevated station and ships.
+    // Inspection and hover copies render above those models; own cards keep
+    // their foreground layer in front of the background scene.
+    const renderingGroup = this.state.inspectingId === instanceId ? 2 : card.seat === "opponent" ? 0 : 1;
+    for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = renderingGroup;
+    const hidden = card.zone === "deck";
+    const selected = this.state.selectedId === instanceId && !hidden;
+    const previewed = this.previewStyle === "side" && this.hoverId === instanceId;
+    const focus = this.live?.decisionFocus;
+    const focusing = Boolean(focus && focus.refs.size);
+    const eligible = Boolean(focus?.refs.has(instanceId));
+    nodes.outline.setEnabled(focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
+    if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
+    // Keep cards in their familiar positions and preserve inspection/hit testing.
+    // Mesh visibility is per card; materials can be shared by other cards.
+    // An empty focus set is a side question with no conflict card, so the table stays readable.
+    for (const mesh of nodes.pickable) mesh.visibility = focusing && !eligible ? 0.35 : 1;
+    const pickable = !this.state.motion;
+    for (const mesh of nodes.pickable) mesh.isPickable = pickable;
+    this.displayed.set(instanceId, {
+      position: { ...pose.position },
+      rotation: { ...pose.rotation },
+      scale: pose.scale ?? 1,
+    });
+  }
+
+  private framedCamera(preset: DemoState["camera"]): CameraFrame {
+    const width = Math.max(this.canvas.clientWidth || 1, 1);
+    const layout = this.chromeLayout();
+    return layout.compact ? frameCamera(preset, width / layout.board.h, 0)
+      : frameCamera(preset, this.aspect, Math.min(0.36, 292 / width));
+  }
+
+  private applyCamera(): void {
+    const camera = this.camera;
+    if (!camera) return;
+    this.shadowMap?.resetRefreshCounter();
+    const frame = this.cameraFrame;
+    camera.target.copyFromFloats(frame.target.x, frame.target.y, frame.target.z);
+    camera.alpha = frame.alpha;
+    camera.beta = frame.beta;
+    camera.radius = frame.radius;
+    this.applyViewport();
+    this.layoutInfluenceColumn();
+  }
+
+  private pointerInTransport(y: number, height: number): boolean {
+    return Boolean(this.live?.transport) && y >= height - replayTransportHeight(this.canvas.clientWidth || 1280);
+  }
+
+  private applyViewport(): void {
+    const camera = this.camera;
+    if (!camera) return;
+    const height = Math.max(this.canvas.clientHeight || 1, 1);
+    const layout = this.chromeLayout();
+    // Fullscreen GUI needs a full viewport; shrinking the board camera otherwise
+    // also shrinks every GUI control and makes native GUI picking disagree.
+    if (this.scene && this.ui?.layer) {
+      if (layout.compact || this.live?.transport) {
+        this.guiCamera ??= new FreeCamera("phone-gui-camera", Vector3.Zero(), this.scene);
+        this.guiCamera.layerMask = 0x10000000;
+        this.ui.layer.layerMask = this.guiCamera.layerMask;
+        this.scene.activeCameras = [camera, this.guiCamera];
+        this.scene.cameraToUseForPointers = this.guiCamera;
+      } else {
+        this.scene.activeCameras = null;
+        this.scene.activeCamera = camera;
+        this.scene.cameraToUseForPointers = null;
+        this.ui.layer.layerMask = 0x0fffffff;
+      }
+    }
+    if (layout.compact) {
+      const bottom = (height - layout.board.y - layout.board.h) / height;
+      camera.viewport = new Viewport(0, bottom, 1, layout.board.h / height);
+    } else if (this.live?.transport) {
+      const fraction = Math.min(0.45, replayTransportHeight(this.canvas.clientWidth || 1280) / height);
+      camera.viewport = new Viewport(0, fraction, 1, 1 - fraction);
+    } else camera.viewport = new Viewport(0, 0, 1, 1);
+  }
+
+  private chromeLayout() {
+    return tableChromeLayout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800,
+      this.drawerExpanded, this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,
+      this.resourceHud().height, this.phoneSheet === "hand");
+  }
+
+  private resourceHud() {
+    return resourceHudLayout(this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,
+      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues());
+  }
+
+  private overControls(x: number, y: number): boolean {
+    const layout = this.chromeLayout();
+    return layout.compact ? insideChrome(layout.panel, x, y) : x < 292;
+  }
+
+  private setDrawer(expanded: boolean): void {
+    if (this.drawerExpanded === expanded) return;
+    this.drawerExpanded = expanded; this.touchInput?.cancel(); this.touchEpoch++;
+    this.fitControlPanel();
+    if (this.state && this.camera) {
+      this.dismissHover(); this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll();
+    }
+    this.handlers.onAccessibility();
+  }
+
+  private phoneHand() {
+    return (this.state?.cards ?? []).filter(card => card.seat === "player" && card.zone === "hand" && !this.hidesFace(card));
+  }
+
+  private currentDecision(): string {
+    if (this.live) return this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
+    return this.state?.placement?.preview.reason || (this.state ? standingReason(this.state) : "") || "Tap Hand to inspect a card and choose an action.";
+  }
+
+  private visiblePhoneActions(): PreviewAction[] {
+    return phoneActions(this.getActions(), this.phoneSheet, new Set(this.phoneHand().map(card => card.instanceId)));
+  }
+
+  private setPhoneSheet(sheet: PhoneSheet, expanded = true): void {
+    const changed = this.phoneSheet !== sheet;
+    this.phoneSheet = sheet;
+    if (changed && this.controlScroll) this.controlScroll.verticalBar.value = 0;
+    if (this.drawerExpanded !== expanded) this.setDrawer(expanded);
+    else if (changed) {
+      this.touchInput?.cancel(); this.touchEpoch++;
+      this.fitControlPanel();
+      if (this.state && this.camera) { this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll(); }
+    }
+    this.syncView(); this.handlers.onAccessibility();
+  }
+
+  getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
+    const layout = this.chromeLayout();
+    return layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [layout.panel];
+  }
+
+  private syncHandTray(): void {
+    if (!this.handStack || !this.handScroll || !this.chromeLayout().compact) return;
+    const cards = this.phoneHand(), layout = this.chromeLayout();
+    const size = phoneHandSize(layout.panel.h - layout.headerHeight - 12);
+    const key = JSON.stringify([size, cards.map(card => [card.instanceId,card.definitionId,card.name])]);
+    if (key === this.handKey) return;
+    this.handKey = key;
+    for (const child of [...this.handStack.children]) child.dispose();
+    this.handButtons.clear(); this.handStack.height = `${size.height}px`;
+    this.handStack.horizontalAlignment = cards.length * size.width < layout.panel.w ? Control.HORIZONTAL_ALIGNMENT_CENTER : Control.HORIZONTAL_ALIGNMENT_LEFT;
+    for (const card of cards) {
+      const id = `inspect:${card.instanceId}`;
+      const tile = new Button(id); tile.width = `${size.width}px`; tile.height = `${size.height}px`;
+      tile.color = "#8aa0b4"; tile.background = "#1a2420"; tile.thickness = 1; tile.paddingRight = "8px";
+      const face = this.faceCanvases.get(card.definitionId);
+      if (face) {
+        let url = this.faceUrls.get(card.definitionId);
+        if (!url) { url = face.toDataURL("image/png"); this.faceUrls.set(card.definitionId,url); }
+        const image = new GuiImage(`hand-face:${card.instanceId}`,url);
+        image.width = `${size.width - 12}px`; image.height = `${size.artHeight}px`;
+        image.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; image.stretch = GuiImage.STRETCH_UNIFORM;
+        image.isHitTestVisible = false; tile.addControl(image);
+      }
+      const caption = bodyText(`hand-name:${card.instanceId}`,12,44);
+      caption.width = "100%"; caption.text = card.name; caption.textWrapping = true;
+      caption.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; caption.isHitTestVisible = false;
+      tile.addControl(caption);
+      tile.onPointerClickObservable.add(() => this.perform(id));
+      this.handStack.addControl(tile); this.handButtons.set(id,tile);
+    }
+  }
+
+  private fitControlPanel(): void {
+    if (!this.controlPanel) return;
+    const layout = this.chromeLayout(), { panel, compact, headerHeight } = layout;
+    this.controlPanel.width = `${panel.w}px`; this.controlPanel.height = `${panel.h}px`;
+    this.controlPanel.top = `${panel.y}px`;
+    const handCount = this.phoneHand().length;
+    for (const [index, button, label] of [[0,this.handButton,`Hand (${handCount})`],[1,this.drawerButton,"Actions"],[2,this.moreButton,"More"]] as const) {
+      if (!button) continue;
+      button.isVisible = compact; button.width = "33.333%";
+      button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      button.left = `${index * panel.w / 3}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+      button.background = this.drawerExpanded && this.phoneSheet === (["hand","actions","more"] as const)[index] ? "#3d5c49" : "#1a3348";
+      if (button.textBlock) button.textBlock.text = label;
+    }
+    if (this.phoneHud) {
+      this.phoneHud.isVisible = compact;
+      const resources = this.resourceHud();
+      this.phoneHud.height = `${resources.height}px`;
+      for (const [id,label] of this.phoneResourceLabels) if (!resources.cells.some(cell=>cell.seatId===id)) {
+        label.dispose();this.phoneResourceLabels.delete(id);
+      }
+      for (const cell of resources.cells) {
+        let label = this.phoneResourceLabels.get(cell.seatId);
+        if (!label) {
+          label = bodyText(`resources:${cell.seatId}`,13,44);label.isHitTestVisible=false;label.textWrapping=false;
+          label.horizontalAlignment=Control.HORIZONTAL_ALIGNMENT_LEFT;label.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+          label.textHorizontalAlignment=Control.HORIZONTAL_ALIGNMENT_LEFT;this.phoneHud.addControl(label);this.phoneResourceLabels.set(cell.seatId,label);
+        }
+        label.leftInPixels=cell.x;label.topInPixels=cell.y;label.widthInPixels=cell.w;label.heightInPixels=cell.h;
+        label.text=`${cell.name}\n${cell.metrics}`;
+      }
+      if (this.phoneHudText) {
+        this.phoneHudText.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+        this.phoneHudText.topInPixels=resources.height-resources.footer;this.phoneHudText.heightInPixels=resources.footer;this.phoneHudText.fontSize=13;
+        this.phoneHudText.isVisible=resources.footer>=18;
+      }
+    }
+    if (this.phoneHudText && this.state) {
+      const decision = this.currentDecision();
+      const limit = Math.max(16,Math.floor(((this.canvas.clientWidth || 390)-24)/7));
+      const brief = decision.length > limit ? `${decision.slice(0,limit-1)}…` : decision;
+      this.phoneHudText.text = `B5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}${this.resourceHud().footer>=36?`\n${brief}`:""}`;
+    }
+    if (this.handScroll) {
+      this.handScroll.width = `${panel.w}px`; this.handScroll.top = "0px";
+      this.handScroll.height = `${Math.max(0,panel.h-headerHeight)}px`;
+      this.handScroll.isVisible = compact && this.drawerExpanded && this.phoneSheet === "hand";
+    }
+    this.syncHandTray();
+    if (this.controlScroll) {
+      this.controlScroll.width = `${panel.w}px`;
+      this.controlScroll.height = `${Math.max(0, panel.h - headerHeight)}px`;
+      this.controlScroll.top = "0px";
+      this.controlScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      this.controlScroll.isVisible = !compact || this.drawerExpanded && this.phoneSheet !== "hand";
+    }
+    if (this.controlStack) this.controlStack.width = `${panel.w - 20}px`;
+    for (const button of [...this.buttons.values(), ...this.phoneButtons.values()]) if (button.parent === this.controlStack || button.parent === this.liveActions || button.parent === this.compactActions)
+      button.width = `${panel.w - 32}px`;
+    if (this.liveChat) this.liveChat.isVisible = !compact || this.phoneSheet === "more";
+    if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
+    if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
+    if (this.conflictBoard) this.conflictBoard.isVisible = !compact;
+    if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
+  }
+
+  private guiContains(control: Control | null, event: PointerEvent): boolean {
+    if (!control || !control.isVisible || !control.isEnabled || !this.ui) return false;
+    const p = this.pointerPoint(event), size = this.ui.getSize();
+    return control.contains(p.x * size.width / p.width, p.y * size.height / p.height);
+  }
+
+  private touchTarget(event: PointerEvent): string | null {
+    if (!this.state || !this.scene || this.closing) return null;
+    const p = this.pointerPoint(event);
+    if (this.overPowerDetails(p.x, p.y)) return this.guiContains(this.powerClose, event) ? "power:close" : null;
+    if (this.discardBrowserSeat) {
+      for (const [id, button] of this.discardButtons) if (this.guiContains(button, event)
+        && (id === "discard:close" || this.guiContains(this.discardScroll, event))) return `action:${id}`;
+      return null;
+    }
+    if (this.state.inspectingId) {
+      if (this.guiContains(this.buttons.get("close") ?? null, event)) return "action:close";
+      return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
+    }
+    if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
+    if (this.overControls(p.x, p.y)) {
+      if (this.chromeLayout().compact) {
+        if (this.guiContains(this.drawerButton, event)) return "drawer";
+        if (this.guiContains(this.handButton, event)) return "hand";
+        if (this.guiContains(this.moreButton, event)) return "more";
+        if (this.phoneSheet === "hand") {
+          for (const [id, button] of this.handButtons) if (this.guiContains(button, event) && this.guiContains(this.handScroll, event)) return `action:${id}`;
+          return null;
+        }
+      }
+      if (this.chromeLayout().compact && !this.drawerExpanded) return null;
+      for (const [id, button] of [...this.buttons, ...this.phoneButtons]) if (this.guiContains(button, event) && this.guiContains(this.controlScroll, event)) return `action:${id}`;
+      return null;
+    }
+    if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) return null;
+    if (this.state.motion || this.state.inspectingId) return null;
+    if (this.chromeLayout().compact) {
+      for (const [id, { label }] of this.destinations) if (!label.notRenderable && this.guiContains(label, event)) return `destination:${id}`;
+    }
+    const power = this.influenceCrystals?.powerAt(p.x, p.y);
+    if (power) return `power:${power.seatId}`;
+    const destination = this.pickDestination(p.x, p.y);
+    if (destination) return `destination:${destination}`;
+    const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
+    const card = this.state.cards.find(card => card.instanceId === id);
+    if (card?.zone === "hand" && card.seat === "player" && this.chromeLayout().compact && !this.live?.targetCardRefs?.has(card.instanceId)) return "hand";
+    return card && (!this.hidesFace(card) || this.live?.targetCardRefs?.has(card.instanceId)) ? `card:${id}` : null;
+  }
+
+  private activateTouch(event: PointerEvent): void {
+    const target = this.touchTarget(event);
+    if (!target || !this.state) return;
+    if (target === "drawer" || target === "hand" || target === "more") { this.perform(target); return; }
+    if (target.startsWith("action:")) { this.perform(target.slice(7)); return; }
+    if (target.startsWith("power:")) { this.perform(target); return; }
+    if (target.startsWith("destination:")) { this.playDestination(target.slice(12)); return; }
+    const id = target.slice(5), card = this.state.cards.find(card => card.instanceId === id);
+    if (!card) return;
+    if (card.zone === "discard" && this.live) {
+      if (this.live.targetCardRefs?.has(id) || this.live.legalCardRefs?.has(id)) { this.live.onCard(id); return; }
+      const seatId = id.startsWith("discard-pile:") ? id.slice("discard-pile:".length) : this.live.presentation.publicCards.get(id)?.ownerSeat;
+      if (seatId) this.openDiscardPile(seatId);
+      return;
+    }
+    if (this.live && !this.live.placements?.get(id)?.length) { this.live.onCard(id); return; }
+    this.commit(selectCard(this.state, id));
+    this.handlers.onAccessibility();
+  }
+
+  private installTouchInput(): void {
+    let scrollOwner: "controls" | "discard" | "inspect" | "power" | "hand" | null = null;
+    this.touchInput = bindTouchTaps(this.canvas, {
+      enabled: event => {
+        const p = this.pointerPoint(event);
+        return !this.closing
+          && !this.pointerInTransport(p.y, p.height) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height)
+          && !this.guiContains(this.liveChat, event);
+      },
+      target: event => {
+        const p = this.pointerPoint(event);
+        scrollOwner = this.guiContains(this.powerScroll, event) ? "power" : this.discardBrowserSeat ? (this.guiContains(this.discardScroll, event) ? "discard" : null)
+          : this.state?.inspectingId ? (this.guiContains(this.inspectScroll, event) ? "inspect" : null)
+          : this.overControls(p.x, p.y) ? this.phoneSheet === "hand" && this.handScroll?.isVisible ? "hand" : "controls" : null;
+        const target = this.touchTarget(event); return target ? `${this.touchEpoch}:${target}` : null;
+      },
+      activate: event => this.activateTouch(event),
+      pan: dx => {
+        if (scrollOwner !== "hand" || !this.handScroll || !this.handStack) return;
+        const overflow = this.handStack.widthInPixels - this.handScroll.widthInPixels;
+        if (overflow > 0) this.handScroll.horizontalBar.value = Math.max(0,Math.min(1,this.handScroll.horizontalBar.value + dx / overflow));
+      },
+      scroll: delta => {
+        const reader = scrollOwner === "power" ? this.powerScroll : scrollOwner === "discard" ? this.discardScroll : scrollOwner === "inspect" ? this.inspectScroll : scrollOwner === "controls" ? this.controlScroll : null;
+        const content = scrollOwner === "power" ? this.powerBody : scrollOwner === "discard" ? this.discardList : scrollOwner === "inspect" ? this.inspectText : this.controlStack;
+        if (!reader || !content || !reader.isVisible) return;
+        const overflow = content.heightInPixels - reader.heightInPixels;
+        if (overflow > 0) reader.verticalBar.value = Math.max(0, Math.min(1, reader.verticalBar.value + delta / overflow));
+      },
+    });
+  }
+
+  private layoutInfluenceColumn(): void {
+    if (!this.engine) return;
+    const width = this.canvas.clientWidth || this.engine.getRenderWidth();
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    this.influenceCrystals?.layout(this.cameraFrame, width, height);
+    const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
+    for (const [index, key] of order.entries()) {
+      const slot = influenceColumnSlot(index, this.cameraFrame, width, height);
+      const plaque = this.influencePlaques.get(key)?.mesh;
+      if (plaque) {
+        plaque.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
+        plaque.scaling.setAll(slot.worldWidth / 1.65);
+      }
+      const anchor = this.influenceAnchors.get(key);
+      const root = anchor?.parent;
+      const modelWidth = this.influenceModelWidths.get(key);
+      if (anchor && root instanceof TransformNode && modelWidth) {
+        const place = (scale: number) => {
+          root.scaling.setAll(scale);
+          root.position.setAll(0);
+          root.computeWorldMatrix(true);
+          anchor.computeWorldMatrix(true);
+          const offset = anchor.getAbsolutePosition();
+          root.position.set(slot.position.x - offset.x, slot.position.y - offset.y, slot.position.z - offset.z);
+        };
+        place(slot.worldWidth / modelWidth);
+        // Off-axis perspective exposes depth as extra apparent width. Fit the
+        // actual projected bounds on camera/resize changes, never per frame.
+        const centre = projectNdc(slot.position, this.cameraFrame);
+        for (let pass = 0; pass < 3; pass++) {
+          let halfWidth = 0, halfHeight = 0;
+          for (const part of root.getChildMeshes()) {
+            part.computeWorldMatrix(true);
+            for (const vertex of part.getBoundingInfo().boundingBox.vectorsWorld) {
+              const point = projectNdc(vertex, this.cameraFrame);
+              halfWidth = Math.max(halfWidth, Math.abs(point.x - centre.x));
+              halfHeight = Math.max(halfHeight, Math.abs(point.y - centre.y));
+            }
+          }
+          const fit = Math.min(1, slot.halfWidthNdc / halfWidth, slot.halfHeightNdc / halfHeight);
+          if (fit >= 1) break;
+          place(root.scaling.x * fit * 0.98);
+        }
+      }
+    }
+  }
+
+  private syncView(): void {
+    if (this.state?.inspectingId || this.discardBrowserSeat) this.closePowerDetails();
+    if (this.powerDetailsSeat) {
+      const value = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
+      if (value) this.showPowerDetails(value, this.powerDetailsPinned, this.powerDetailsBounds.x-18, this.powerDetailsBounds.y-12);
+      else this.closePowerDetails();
+    }
+    this.influenceCrystals?.sync(this.crystalValues(), this.state?.reducedMotion ?? true);
+    if (this.engine) this.influenceCrystals?.layout(this.cameraFrame,
+      this.canvas.clientWidth || this.engine.getRenderWidth(), this.canvas.clientHeight || this.engine.getRenderHeight());
+    if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
+    this.refreshPlacement();
+    const state = this.state;
+    if (!state || !this.nameText || !this.countText || !this.reasonText || !this.inspectPanel || !this.inspectText) return;
+    const selected = state.cards.find((card) => card.instanceId === state.selectedId);
+    const counts = zoneCounts(state);
+    const opponent = zoneCounts(state, "opponent");
+    this.nameText.text = selected ? selected.name : "No card selected";
+    this.updateInfluenceCounters();
+    this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
+    if (this.chromeLayout().compact) {
+      this.countText.text += `\nBabylon 5 ${state.babylon5Influence} · Vorlon ${state.vorlonInfluence} · Shadow ${state.shadowInfluence}`;
+      this.countText.height = "76px";
+    } else this.countText.height = "52px";
+    this.reasonText.text = this.textOutlineError || standingReason(state);
+    for (const action of this.getActions()) {
+      const button = this.buttons.get(action.id);
+      if (!button) continue;
+      if (button.textBlock) button.textBlock.text = action.label;
+      button.isEnabled = !action.disabled;
+      button.alpha = action.disabled ? 0.45 : 1;
+    }
+    if (this.compactActions) {
+      for (const child of [...this.compactActions.children]) child.dispose();
+      this.phoneButtons.clear();
+      const compact = this.chromeLayout().compact;
+      for (const child of this.controlStack?.children ?? []) child.isVisible = !compact || child === this.compactActions;
+      this.compactActions.isVisible = compact;
+      if (compact) {
+        const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
+        prompt.width = `${this.canvas.clientWidth - 32}px`;
+        prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : this.getStatusText();
+        this.compactActions.addControl(prompt);
+        for (const action of this.visiblePhoneActions()) {
+          const button = this.makeButton(action.id, action.label); button.isEnabled = !action.disabled;
+          button.height = `${Math.max(48, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
+          if (button.textBlock) button.textBlock.textWrapping = true;
+          this.phoneButtons.set(action.id, button); this.compactActions.addControl(button);
+        }
+      }
+    }
+    this.fitControlPanel();
+    const face = selected ? this.faces.get(selected.definitionId) : undefined;
+    this.inspectPanel.isVisible = Boolean(state.inspectingId);
+    if (state.inspectingId && face) this.inspectText.text = printedText(face);
+    const panelHeight = Math.max(280, Math.min(640, (this.canvas.clientHeight || 640) - 24));
+    this.inspectPanel.height = `${panelHeight}px`;
+    if (this.chromeLayout().compact) {
+      const width = Math.min(340, (this.canvas.clientWidth || 390) - 24);
+      this.inspectPanel.width = `${width}px`;
+      if (this.inspectScroll) { this.inspectScroll.width = `${width - 24}px`; this.inspectScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; }
+      this.inspectText.width = `${width - 50}px`;
+      const close = this.buttons.get("close"); if (close) close.width = `${width - 40}px`;
+      const choose = this.buttons.get("inspect-play"); if (choose) choose.width = `${width - 40}px`;
+    } else {
+      this.inspectPanel.width = "340px"; if (this.inspectScroll) { this.inspectScroll.width = "316px"; this.inspectScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER; }
+      this.inspectText.width = "290px"; const close = this.buttons.get("close"); if (close) close.width = "300px";
+    }
+    const choose = this.buttons.get("inspect-play");
+    if (choose) {
+      choose.isVisible = this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === state.inspectingId);
+      choose.isEnabled = !state.motion;
+    }
+    if (this.inspectScroll) this.inspectScroll.height = `${Math.max(80, panelHeight - (choose?.isVisible ? 128 : 80))}px`;
+    this.paintFocus();
+  }
+
+  private paintFocus(): void {
+    for (const [id, button] of [...this.buttons, ...this.phoneButtons, ...this.handButtons, ...([["hand",this.handButton],["drawer",this.drawerButton],["more",this.moreButton]] as const).filter((entry): entry is readonly ["hand" | "drawer" | "more", Button] => entry[1] !== null)]) {
+      const focused = id === this.focused && button.isEnabled;
+      button.thickness = focused ? 3 : 1;
+      button.color = focused ? "#f4e7c5" : "#8aa0b4";
+    }
+    this.paintDestinations();
+  }
+
+  private refreshPlacement(): void {
+    if (this.live) {
+      if (this.state) {
+        const sourceId = this.state.selectedId;
+        const entries = this.live.placements?.get(sourceId ?? "") ?? [];
+        this.state = { ...this.state, placement: sourceId && entries.length
+          ? { sourceId, preview: { targets: entries.map(entry => entry.target), reason: "Drop or click a highlighted destination." } } : undefined };
+      }
+      this.drawDestinations();
+      return;
+    }
+    const state = this.state;
+    const source = state?.cards.find(card => card.instanceId === state.selectedId && card.seat === "player" && card.zone === "hand");
+    if (!state || !source || state.motion || state.inspectingId) {
+      if (this.placementContext) { this.placementToken++; this.placementRequest?.abort(); }
+      this.placementContext = "";
+      this.clearDestinations();
+      if (state) this.state = { ...state, placement: undefined };
+      return;
+    }
+    const request: VisualPlacementRequest = { sourceId: source.instanceId,
+      cards: state.cards.filter(card => card.zone === "table" || (card.seat === "player" && card.zone === "hand"))
+        .map(card => ({ id: card.instanceId, definitionId: card.definitionId, seat: card.seat,
+          zone: card.zone as "hand" | "table", ambassador: card.ambassador, attachedTo: card.attachedTo })) };
+    const context = JSON.stringify(request);
+    if (context === this.placementContext) { this.drawDestinations(); return; }
+    this.placementContext = context;
+    this.placementRequest?.abort();
+    const controller = new AbortController();
+    this.placementRequest = controller;
+    const token = ++this.placementToken;
+    this.state = { ...state, placement: { sourceId: source.instanceId, preview: { targets: [], reason: "Checking destinations…" } } };
+    this.clearDestinations();
+    void (async () => {
+      let preview: CardPlacementPreview;
+      try {
+        const response = await fetch("/lab/placement", { method: "POST", headers: { "content-type": "application/json" }, body: context, signal: controller.signal });
+        if (!response.ok) throw new Error("Placement query failed.");
+        preview = await response.json() as CardPlacementPreview;
+      } catch {
+        preview = { targets: [], reason: "Destinations are unavailable. Select the card again to retry." };
+      }
+      if (this.closing || token !== this.placementToken || !this.state || this.state.selectedId !== source.instanceId) return;
+      this.state = { ...this.state, placement: { sourceId: source.instanceId, preview } };
+      this.syncView();
+      this.handlers.onAccessibility();
+    })();
+  }
+
+  private clearDestinations(): void {
+    for (const { mesh, label } of this.destinations.values()) { label.dispose(); mesh.dispose(false, true); }
+    this.destinations.clear();
+    this.hoveredDestination = null;
+  }
+
+  private drawDestinations(): void {
+    this.clearDestinations();
+    const state = this.state;
+    if (!state || !this.scene || !this.ui || !this.canPlace()) return;
+    const source = state.cards.find(card => card.instanceId === state.selectedId);
+    if (!source || state.placement?.sourceId !== source.instanceId) return;
+    for (const target of state.placement.preview.targets) {
+      const pose = target.kind === "card" ? this.poseOf(target.id) : placementPose(state, source, target, this.cameraFrame);
+      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15 }, this.scene);
+      mesh.position.set(pose.position.x, pose.position.y - CARD_THICKNESS / 2 + 0.003, pose.position.z);
+      mesh.rotation.set(Math.PI / 2, 0, pose.rotation.z);
+      const material = unlitColor(`destination:${target.id}`, this.scene, new Color3(0.25, 0.92, 0.68));
+      material.alpha = 0.3;
+      material.backFaceCulling = false;
+      mesh.material = material;
+      mesh.isPickable = target.kind === "area";
+      mesh.metadata = { destinationId: target.id };
+      const label = new Rectangle(`destination-label:${target.id}`);
+      label.width = "180px";
+      label.height = "44px";
+      label.thickness = 2;
+      label.cornerRadius = 5;
+      label.color = "#57ebbc";
+      label.background = "#102b25";
+      label.isPointerBlocker = false;
+      const text = new TextBlock(`destination-text:${target.id}`, `✓ ${target.label}`);
+      text.color = "#dcfff0";
+      text.fontSize = 14;
+      text.textWrapping = true;
+      text.isPointerBlocker = false;
+      label.addControl(text);
+      label.onPointerClickObservable.add(() => { if (this.chromeLayout().compact) this.playDestination(target.id); });
+      this.ui.addControl(label);
+      label.linkWithMesh(mesh);
+      label.linkOffsetY = -62;
+      this.destinations.set(target.id, { mesh, label });
+    }
+    this.paintDestinations();
+  }
+
+  private pickDestination(x: number, y: number): string | null {
+    if (!this.scene || !this.state || !this.canPlace()) return null;
+    const sourceId = this.state.selectedId;
+    const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
+      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false, this.camera);
+    const id = pick?.pickedMesh?.metadata?.destinationId ?? pick?.pickedMesh?.metadata?.cardId;
+    return id && this.destinations.has(id) ? id : null;
+  }
+
+  private paintDestinations(): void {
+    for (const [id, { mesh, label }] of this.destinations) {
+      label.isPointerBlocker = this.chromeLayout().compact;
+      if (this.camera && this.ui) {
+        if (this.chromeLayout().compact) {
+          label.linkWithMesh(null);
+          const board = this.chromeLayout().board;
+          const width = Math.min(280, Math.max(1, board.w - 24));
+          const text = label.children.find(child => child instanceof TextBlock) as TextBlock | undefined;
+          const lines = Math.ceil((text?.text.length ?? 0) / Math.max(1, Math.floor((width - 16) / 7.5)));
+          const height = Math.min(board.h, Math.max(44, lines * 18 + 12));
+          label.width = `${width}px`; label.height = `${height}px`;
+          if (text) { text.paddingLeft = "8px"; text.paddingRight = "8px"; }
+          const point = projectToCanvas(mesh.getAbsolutePosition(), this.camera, this.canvas.clientWidth, this.canvas.clientHeight);
+          label.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+          label.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+          label.notRenderable = point.z < 0 || point.z > 1;
+          label.leftInPixels = Math.max(12, Math.min(board.w - width - 12, point.x - width / 2));
+          label.topInPixels = Math.max(board.y, Math.min(board.y + board.h - height, point.y - height - 40));
+        } else {
+          label.width = "180px"; label.height = "44px";
+          for (const child of label.children) if (child instanceof TextBlock) { child.paddingLeft = "0px"; child.paddingRight = "0px"; }
+          label.linkWithMesh(mesh);
+        }
+      }
+      const active = id === this.hoveredDestination || this.focused === `target:${id}`;
+      label.color = active ? "#ffffff" : "#57ebbc";
+      label.thickness = active ? 4 : 2;
+      if (mesh.material) mesh.material.alpha = active ? 0.65 : 0.3;
+    }
+  }
+
+  private updateInfluenceCounters(): void {
+    if (!this.state || !this.camera || !this.engine) return;
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    for (const [key, counter] of this.influenceCounters) {
+      const compact = this.chromeLayout().compact;
+      const plaques = this.influenceStyle === "plaques";
+      this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques && !compact);
+      counter.mesh.setEnabled(!plaques && !compact);
+      const plaque = this.influencePlaques.get(key);
+      plaque?.mesh.setEnabled(plaques && !compact);
+      if (plaques) plaque?.update(this.state[key]);
+      else counter.update(this.state[key], this.camera, height);
+    }
+  }
+
+  private requireState(): DemoState {
+    if (!this.state) throw new Error("Preview state is not ready.");
+    return this.state;
+  }
+
+  /** Readable impairment on each damaged card. The badge follows hover enlargement. */
+  private layoutDamageBadges(): void {
+    if (!this.ui || !this.state || !this.live) return;
+    const wanted = new Set<string>();
+    for (const card of this.state.cards) {
+      if (card.zone !== "table") continue;
+      const readout = this.live.presentation.publicCards.get(card.instanceId)?.damageReadout;
+      const host = this.hoverId === card.instanceId && this.hoverCopy ? this.hoverCopy : this.nodes.get(card.instanceId)?.root;
+      if (!readout || !host) continue;
+      const rect = this.screenRectOf(host);
+      if (!rect) continue;
+      wanted.add(card.instanceId);
+      let entry = this.damagePlates.get(card.instanceId);
+      if (!entry) {
+        const plate = new Rectangle(`damage-${card.instanceId}`);
+        plate.thickness = 2;
+        plate.cornerRadius = 6;
+        plate.background = "#140e08";
+        plate.alpha = 0.94;
+        plate.isPointerBlocker = false;
+        plate.clipChildren = true;
+        plate.zIndex = 4;
+        plate.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        plate.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        const text = new TextBlock(`damage-text-${card.instanceId}`, "");
+        text.color = "#f7f3ea";
+        text.fontFamily = "Arial, Helvetica, sans-serif";
+        text.textWrapping = true;
+        text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        text.paddingLeft = "8px";
+        text.paddingRight = "8px";
+        text.paddingTop = "6px";
+        text.paddingBottom = "6px";
+        text.isPointerBlocker = false;
+        plate.addControl(text);
+        this.ui.addControl(plate);
+        entry = { plate, text };
+        this.damagePlates.set(card.instanceId, entry);
+      }
+      const bandHeight = Math.max(52, Math.min(rect.h * 0.46, rect.h >= 280 ? 320 : 150));
+      const bandWidth = Math.max(96, rect.w - 8);
+      const layout = layoutDamageBadge(readout, bandWidth, bandHeight);
+      entry.text.text = layout.text;
+      entry.text.fontSize = layout.fontSize;
+      entry.text.color = readout.kind === "neutralized" ? "#ffd0c4" : "#f7f3ea";
+      entry.plate.color = readout.kind === "neutralized" ? "#e07a6a" : "#e7c27a";
+      entry.plate.width = `${Math.round(bandWidth)}px`;
+      entry.plate.height = `${Math.round(bandHeight)}px`;
+      entry.plate.left = `${Math.round(rect.x + (rect.w - bandWidth) / 2)}px`;
+      entry.plate.top = `${Math.round(rect.y + rect.h - bandHeight - 4)}px`;
+      entry.plate.isVisible = true;
+    }
+    for (const [id, entry] of this.damagePlates) {
+      if (wanted.has(id)) continue;
+      entry.plate.dispose();
+      this.damagePlates.delete(id);
+    }
+  }
+
+  private clearDamagePlates(): void {
+    for (const entry of this.damagePlates.values()) entry.plate.dispose();
+    this.damagePlates.clear();
+  }
+
+  /** Current animated/hovered card bounds in CSS pixels relative to the canvas. */
+  getCardScreenRects(): Array<{ x: number; y: number; w: number; h: number }> {
+    const rects: Array<{ x: number; y: number; w: number; h: number }> = [];
+    for (const { root } of this.nodes.values()) {
+      if (!root.isEnabled()) continue;
+      const rect = this.screenRectOf(root, 1);
+      if (rect) rects.push(rect);
+    }
+    if (this.hoverCopy?.isEnabled()) {
+      const rect = this.screenRectOf(this.hoverCopy, 1);
+      if (rect) rects.push(rect);
+    }
+    return rects;
+  }
+
+  private screenRectOf(node: TransformNode, minimumSize = 24): { x: number; y: number; w: number; h: number } | null {
+    if (!this.engine || !this.camera) return null;
+    node.computeWorldMatrix(true);
+    const { min, max } = node.getHierarchyBoundingVectors(true);
+    if (max.x - min.x < 0.01 && max.z - min.z < 0.01) return null;
+    const width = this.canvas.clientWidth || this.engine.getRenderWidth();
+    const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    let left = Infinity;
+    let right = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const x of [min.x, max.x]) {
+      for (const y of [min.y, max.y]) {
+        for (const z of [min.z, max.z]) {
+          const ndc = projectNdc({ x, y, z }, this.cameraFrame);
+          if (ndc.depth <= 0) continue;
+          const { x: px, y: py } = projectToCanvas(new Vector3(x, y, z), this.camera, width, height);
+          left = Math.min(left, px);
+          right = Math.max(right, px);
+          top = Math.min(top, py);
+          bottom = Math.max(bottom, py);
+        }
+      }
+    }
+    if (!Number.isFinite(left) || right - left < minimumSize || bottom - top < minimumSize) return null;
+    return { x: left, y: top, w: right - left, h: bottom - top };
+  }
+
+  private readonly handleLost = (): void => {
+    if (this.closing) return;
+    this.handlers.onContextLost();
+  };
+}
+
+export function createTablePreview(
+  canvas: HTMLCanvasElement,
+  catalog: readonly OwnerCardFace[],
+  handlers: TablePreviewHandlers,
+): Promise<TablePreviewScreen> {
+  return TablePreviewScreen.create(canvas, catalog, handlers);
+}
+
+function unlitColor(name: string, scene: Scene, color: Color3): StandardMaterial {
+  const material = new StandardMaterial(name, scene);
+  material.diffuseColor = color;
+  material.emissiveColor = color;
+  material.disableLighting = true;
+  material.specularColor = Color3.Black();
+  return material;
+}
+
+function fallbackCanvas(name: string): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 1100;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.fillStyle = "#1c2430";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#f4e7c5";
+  ctx.font = "600 42px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText(name || "Card", canvas.width / 2, canvas.height / 2);
+  return canvas;
+}
+
+function bodyText(name: string, fontSize: number, height: number): TextBlock {
+  const text = new TextBlock(name, "");
+  text.width = "248px";
+  text.height = `${height}px`;
+  text.color = "#f7f3ea";
+  text.fontFamily = "Georgia, serif";
+  text.fontSize = fontSize;
+  text.textWrapping = true;
+  text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  text.paddingLeft = "8px";
+  text.paddingRight = "8px";
+  return text;
+}
+
+function printedText(face: OwnerCardFace): string {
+  const typeLine = [face.race, face.primaryType, face.subtype].filter(Boolean).join(" ");
+  const parts = [face.name, typeLine];
+  if (face.boldText.trim()) parts.push(face.boldText.trim());
+  if (face.rulesText.trim()) parts.push(face.rulesText.trim());
+  if (face.flavorText.trim()) parts.push(face.flavorText.trim());
+  return parts.join("\n\n");
+}
+
+function cardIdOf(mesh: AbstractMesh | null): string | null {
+  const meta = mesh?.metadata as { cardId?: string } | null;
+  return meta?.cardId ?? null;
+}

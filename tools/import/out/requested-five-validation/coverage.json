@@ -1,0 +1,3849 @@
+{
+  "rulesetId": "published-original-v1",
+  "counts": {
+    "imported": 0,
+    "normalized": 13,
+    "behavior-implemented": 0,
+    "rules-reviewed": 0,
+    "tested": 0,
+    "enabled": 1333,
+    "blocked": 494
+  },
+  "enabled": [
+    "fixture.enhancement.alexander-combat",
+    "fixture.human.ambassador",
+    "fixture.narn.ambassador",
+    "fixture.minbari.ambassador",
+    "fixture.centauri.ambassador",
+    "fixture.vorlon.ambassador",
+    "fixture.na.drazi",
+    "fixture.na.vree",
+    "fixture.human.diplomat",
+    "fixture.human.zero-cost",
+    "fixture.human.no-cost",
+    "fixture.human.veteran",
+    "fixture.human.ability-four",
+    "fixture.human.mundane",
+    "fixture.human.officer",
+    "fixture.human.aide",
+    "fixture.narn.diplomat",
+    "fixture.minbari.diplomat",
+    "fixture.centauri.diplomat",
+    "fixture.vorlon.diplomat",
+    "fixture.neutral.mercenary",
+    "fixture.drakh.ambassador",
+    "fixture.drakh.card",
+    "fixture.psi.character",
+    "fixture.human.cruiser",
+    "fixture.narn.cruiser",
+    "fixture.minbari.cruiser",
+    "fixture.centauri.cruiser",
+    "fixture.vorlon.cruiser",
+    "fixture.na.cruiser",
+    "fixture.human.outpost",
+    "fixture.crusade.asset",
+    "fixture.techno.mage",
+    "fixture.human.ministry",
+    "fixture.human.training",
+    "fixture.squadron.enhancement",
+    "fixture.john.sheridan",
+    "fixture.lorien",
+    "fixture.shadow.source",
+    "fixture.vorlon.source",
+    "fixture.pictured-mark",
+    "fixture.resistant",
+    "fixture.unique.event",
+    "fixture.agenda.generate",
+    "fixture.agenda.hidden-major",
+    "fixture.agenda.needs-destiny",
+    "fixture.event.spend-three",
+    "fixture.event.gain-one",
+    "fixture.event.lose-two",
+    "fixture.event.transfer-one",
+    "fixture.event.direct-damage",
+    "fixture.event.direct-damage-five",
+    "fixture.event.attack-damage",
+    "fixture.event.cancel",
+    "fixture.event.vote",
+    "fixture.event.shadow-grant",
+    "fixture.event.strife-ongoing",
+    "fixture.event.purge-strife",
+    "fixture.event.boost",
+    "fixture.event.boost-psi",
+    "fixture.event.zero",
+    "fixture.event.double",
+    "fixture.event.printed",
+    "fixture.event.reverse-gain",
+    "fixture.event.reverse-build",
+    "fixture.event.power",
+    "fixture.event.search",
+    "fixture.event.isa",
+    "fixture.event.join-isa",
+    "fixture.event.civil-war",
+    "fixture.event.end-civil-war",
+    "fixture.event.war",
+    "fixture.event.trade",
+    "fixture.event.shadow-war",
+    "fixture.event.babylon",
+    "fixture.event.discount",
+    "fixture.event.replace",
+    "fixture.event.cost-probe",
+    "fixture.event.fraction",
+    "fixture.event.remove-agenda",
+    "fixture.event.chaos",
+    "fixture.event.force-war",
+    "fixture.event.threshold",
+    "fixture.event.strife",
+    "fixture.conflict.diplomacy",
+    "fixture.conflict.psi",
+    "fixture.conflict.military",
+    "fixture.conflict.first",
+    "fixture.conflict.multi",
+    "fixture.conflict.war",
+    "fixture.conflict.auto",
+    "fixture.aftermath.won",
+    "fixture.aftermath.supported",
+    "fixture.aftermath.immediate",
+    "fixture.aftermath.destined",
+    "fixture.contingency.a",
+    "fixture.contingency.b",
+    "fixture.contingency.conflict",
+    "published.day-of-the-dead",
+    "published.dust",
+    "published.non-aligned-agent",
+    "published.non-aligned-aide",
+    "published.non-aligned-captain",
+    "published.destined-to-be",
+    "published.consultants",
+    "published.tualakh-vitlokh",
+    "published.a-crusade",
+    "published.carrier-group",
+    "published.wastelands",
+    "published.sheridan-reborn",
+    "published.not-meant-to-be",
+    "owner:946",
+    "owner:1",
+    "owner:2",
+    "owner:3",
+    "owner:9",
+    "owner:11",
+    "owner:12",
+    "owner:13",
+    "owner:14",
+    "owner:15",
+    "owner:16",
+    "owner:18",
+    "owner:19",
+    "owner:20",
+    "owner:21",
+    "owner:24",
+    "owner:26",
+    "owner:27",
+    "owner:30",
+    "owner:31",
+    "owner:32",
+    "owner:33",
+    "owner:34",
+    "owner:35",
+    "owner:36",
+    "owner:37",
+    "owner:38",
+    "owner:39",
+    "owner:40",
+    "owner:41",
+    "owner:42",
+    "owner:43",
+    "owner:44",
+    "owner:45",
+    "owner:46",
+    "owner:47",
+    "owner:49",
+    "owner:50",
+    "owner:52",
+    "owner:53",
+    "owner:54",
+    "owner:55",
+    "owner:57",
+    "owner:58",
+    "owner:60",
+    "owner:64",
+    "owner:61",
+    "owner:62",
+    "owner:63",
+    "owner:65",
+    "owner:67",
+    "owner:70",
+    "owner:72",
+    "owner:74",
+    "owner:76",
+    "owner:77",
+    "owner:79",
+    "owner:83",
+    "owner:85",
+    "owner:86",
+    "owner:87",
+    "owner:88",
+    "owner:90",
+    "owner:91",
+    "owner:92",
+    "owner:93",
+    "owner:94",
+    "owner:95",
+    "owner:96",
+    "owner:97",
+    "owner:98",
+    "owner:100",
+    "owner:101",
+    "owner:102",
+    "owner:104",
+    "owner:103",
+    "owner:106",
+    "owner:109",
+    "owner:110",
+    "owner:111",
+    "owner:112",
+    "owner:113",
+    "owner:114",
+    "owner:115",
+    "owner:116",
+    "owner:117",
+    "owner:120",
+    "owner:121",
+    "owner:122",
+    "owner:124",
+    "owner:125",
+    "owner:126",
+    "owner:127",
+    "owner:128",
+    "owner:129",
+    "owner:131",
+    "owner:132",
+    "owner:133",
+    "owner:134",
+    "owner:135",
+    "owner:137",
+    "owner:138",
+    "owner:139",
+    "owner:140",
+    "owner:141",
+    "owner:143",
+    "owner:145",
+    "owner:146",
+    "owner:148",
+    "owner:147",
+    "owner:150",
+    "owner:151",
+    "owner:152",
+    "owner:154",
+    "owner:155",
+    "owner:156",
+    "owner:157",
+    "owner:158",
+    "owner:159",
+    "owner:160",
+    "owner:161",
+    "owner:162",
+    "owner:164",
+    "owner:165",
+    "owner:167",
+    "owner:169",
+    "owner:170",
+    "owner:171",
+    "owner:174",
+    "owner:175",
+    "owner:176",
+    "owner:177",
+    "owner:178",
+    "owner:180",
+    "owner:181",
+    "owner:184",
+    "owner:186",
+    "owner:187",
+    "owner:188",
+    "owner:192",
+    "owner:193",
+    "owner:194",
+    "owner:195",
+    "owner:196",
+    "owner:197",
+    "owner:200",
+    "owner:201",
+    "owner:202",
+    "owner:203",
+    "owner:206",
+    "owner:207",
+    "owner:208",
+    "owner:209",
+    "owner:210",
+    "owner:211",
+    "owner:212",
+    "owner:213",
+    "owner:214",
+    "owner:215",
+    "owner:216",
+    "owner:217",
+    "owner:218",
+    "owner:219",
+    "owner:220",
+    "owner:221",
+    "owner:223",
+    "owner:227",
+    "owner:228",
+    "owner:230",
+    "owner:231",
+    "owner:232",
+    "owner:236",
+    "owner:237",
+    "owner:238",
+    "owner:239",
+    "owner:241",
+    "owner:243",
+    "owner:244",
+    "owner:245",
+    "owner:246",
+    "owner:247",
+    "owner:248",
+    "owner:250",
+    "owner:251",
+    "owner:252",
+    "owner:253",
+    "owner:254",
+    "owner:258",
+    "owner:259",
+    "owner:265",
+    "owner:266",
+    "owner:267",
+    "owner:269",
+    "owner:272",
+    "owner:273",
+    "owner:274",
+    "owner:276",
+    "owner:278",
+    "owner:279",
+    "owner:280",
+    "owner:281",
+    "owner:282",
+    "owner:284",
+    "owner:285",
+    "owner:286",
+    "owner:287",
+    "owner:288",
+    "owner:291",
+    "owner:292",
+    "owner:293",
+    "owner:294",
+    "owner:296",
+    "owner:297",
+    "owner:298",
+    "owner:301",
+    "owner:303",
+    "owner:304",
+    "owner:306",
+    "owner:307",
+    "owner:308",
+    "owner:309",
+    "owner:310",
+    "owner:312",
+    "owner:313",
+    "owner:318",
+    "owner:319",
+    "owner:320",
+    "owner:321",
+    "owner:323",
+    "owner:324",
+    "owner:325",
+    "owner:326",
+    "owner:328",
+    "owner:329",
+    "owner:330",
+    "owner:331",
+    "owner:332",
+    "owner:333",
+    "owner:334",
+    "owner:338",
+    "owner:344",
+    "owner:348",
+    "owner:350",
+    "owner:351",
+    "owner:358",
+    "owner:360",
+    "owner:361",
+    "owner:362",
+    "owner:363",
+    "owner:364",
+    "owner:365",
+    "owner:366",
+    "owner:367",
+    "owner:368",
+    "owner:369",
+    "owner:370",
+    "owner:371",
+    "owner:372",
+    "owner:373",
+    "owner:374",
+    "owner:375",
+    "owner:376",
+    "owner:377",
+    "owner:378",
+    "owner:379",
+    "owner:380",
+    "owner:381",
+    "owner:383",
+    "owner:384",
+    "owner:385",
+    "owner:386",
+    "owner:387",
+    "owner:388",
+    "owner:389",
+    "owner:390",
+    "owner:391",
+    "owner:392",
+    "owner:394",
+    "owner:396",
+    "owner:400",
+    "owner:401",
+    "owner:403",
+    "owner:404",
+    "owner:405",
+    "owner:406",
+    "owner:408",
+    "owner:409",
+    "owner:410",
+    "owner:411",
+    "owner:412",
+    "owner:413",
+    "owner:416",
+    "owner:417",
+    "owner:419",
+    "owner:420",
+    "owner:421",
+    "owner:424",
+    "owner:425",
+    "owner:426",
+    "owner:427",
+    "owner:429",
+    "owner:428",
+    "owner:430",
+    "owner:431",
+    "owner:432",
+    "owner:433",
+    "owner:435",
+    "owner:436",
+    "owner:437",
+    "owner:440",
+    "owner:441",
+    "owner:442",
+    "owner:443",
+    "owner:444",
+    "owner:445",
+    "owner:446",
+    "owner:447",
+    "owner:448",
+    "owner:449",
+    "owner:450",
+    "owner:451",
+    "owner:452",
+    "owner:453",
+    "owner:454",
+    "owner:456",
+    "owner:455",
+    "owner:457",
+    "owner:459",
+    "owner:461",
+    "owner:463",
+    "owner:465",
+    "owner:466",
+    "owner:467",
+    "owner:468",
+    "owner:469",
+    "owner:471",
+    "owner:472",
+    "owner:473",
+    "owner:474",
+    "owner:475",
+    "owner:477",
+    "owner:478",
+    "owner:479",
+    "owner:480",
+    "owner:483",
+    "owner:484",
+    "owner:486",
+    "owner:489",
+    "owner:490",
+    "owner:493",
+    "owner:494",
+    "owner:496",
+    "owner:500",
+    "owner:501",
+    "owner:502",
+    "owner:505",
+    "owner:508",
+    "owner:509",
+    "owner:511",
+    "owner:512",
+    "owner:513",
+    "owner:514",
+    "owner:515",
+    "owner:516",
+    "owner:518",
+    "owner:519",
+    "owner:522",
+    "owner:523",
+    "owner:524",
+    "owner:525",
+    "owner:526",
+    "owner:527",
+    "owner:528",
+    "owner:529",
+    "owner:530",
+    "owner:532",
+    "owner:533",
+    "owner:534",
+    "owner:537",
+    "owner:539",
+    "owner:543",
+    "owner:544",
+    "owner:545",
+    "owner:546",
+    "owner:548",
+    "owner:549",
+    "owner:550",
+    "owner:551",
+    "owner:552",
+    "owner:554",
+    "owner:555",
+    "owner:556",
+    "owner:557",
+    "owner:559",
+    "owner:560",
+    "owner:561",
+    "owner:566",
+    "owner:562",
+    "owner:564",
+    "owner:567",
+    "owner:568",
+    "owner:569",
+    "owner:570",
+    "owner:573",
+    "owner:577",
+    "owner:578",
+    "owner:581",
+    "owner:582",
+    "owner:584",
+    "owner:585",
+    "owner:587",
+    "owner:588",
+    "owner:590",
+    "owner:591",
+    "owner:593",
+    "owner:595",
+    "owner:597",
+    "owner:598",
+    "owner:600",
+    "owner:601",
+    "owner:603",
+    "owner:604",
+    "owner:605",
+    "owner:607",
+    "owner:608",
+    "owner:609",
+    "owner:610",
+    "owner:611",
+    "owner:612",
+    "owner:613",
+    "owner:614",
+    "owner:615",
+    "owner:618",
+    "owner:619",
+    "owner:620",
+    "owner:621",
+    "owner:622",
+    "owner:623",
+    "owner:624",
+    "owner:625",
+    "owner:626",
+    "owner:628",
+    "owner:629",
+    "owner:631",
+    "owner:634",
+    "owner:635",
+    "owner:636",
+    "owner:638",
+    "owner:639",
+    "owner:641",
+    "owner:643",
+    "owner:644",
+    "owner:646",
+    "owner:649",
+    "owner:650",
+    "owner:651",
+    "owner:652",
+    "owner:654",
+    "owner:656",
+    "owner:659",
+    "owner:660",
+    "owner:661",
+    "owner:662",
+    "owner:663",
+    "owner:664",
+    "owner:665",
+    "owner:667",
+    "owner:674",
+    "owner:670",
+    "owner:673",
+    "owner:672",
+    "owner:675",
+    "owner:677",
+    "owner:679",
+    "owner:680",
+    "owner:681",
+    "owner:683",
+    "owner:684",
+    "owner:685",
+    "owner:686",
+    "owner:688",
+    "owner:690",
+    "owner:693",
+    "owner:694",
+    "owner:695",
+    "owner:698",
+    "owner:701",
+    "owner:702",
+    "owner:703",
+    "owner:704",
+    "owner:708",
+    "owner:709",
+    "owner:710",
+    "owner:711",
+    "owner:712",
+    "owner:713",
+    "owner:714",
+    "owner:719",
+    "owner:720",
+    "owner:723",
+    "owner:724",
+    "owner:725",
+    "owner:727",
+    "owner:728",
+    "owner:729",
+    "owner:730",
+    "owner:731",
+    "owner:732",
+    "owner:733",
+    "owner:734",
+    "owner:735",
+    "owner:736",
+    "owner:738",
+    "owner:740",
+    "owner:741",
+    "owner:745",
+    "owner:746",
+    "owner:747",
+    "owner:748",
+    "owner:750",
+    "owner:751",
+    "owner:752",
+    "owner:754",
+    "owner:755",
+    "owner:756",
+    "owner:758",
+    "owner:761",
+    "owner:762",
+    "owner:765",
+    "owner:766",
+    "owner:767",
+    "owner:768",
+    "owner:769",
+    "owner:770",
+    "owner:771",
+    "owner:772",
+    "owner:773",
+    "owner:774",
+    "owner:775",
+    "owner:777",
+    "owner:778",
+    "owner:779",
+    "owner:780",
+    "owner:781",
+    "owner:782",
+    "owner:785",
+    "owner:786",
+    "owner:790",
+    "owner:791",
+    "owner:792",
+    "owner:793",
+    "owner:796",
+    "owner:797",
+    "owner:799",
+    "owner:801",
+    "owner:802",
+    "owner:803",
+    "owner:804",
+    "owner:805",
+    "owner:806",
+    "owner:807",
+    "owner:808",
+    "owner:812",
+    "owner:813",
+    "owner:814",
+    "owner:817",
+    "owner:818",
+    "owner:820",
+    "owner:821",
+    "owner:822",
+    "owner:823",
+    "owner:824",
+    "owner:825",
+    "owner:826",
+    "owner:827",
+    "owner:828",
+    "owner:830",
+    "owner:831",
+    "owner:832",
+    "owner:833",
+    "owner:834",
+    "owner:835",
+    "owner:836",
+    "owner:837",
+    "owner:838",
+    "owner:839",
+    "owner:840",
+    "owner:841",
+    "owner:842",
+    "owner:843",
+    "owner:845",
+    "owner:846",
+    "owner:847",
+    "owner:851",
+    "owner:852",
+    "owner:854",
+    "owner:859",
+    "owner:861",
+    "owner:863",
+    "owner:864",
+    "owner:865",
+    "owner:866",
+    "owner:867",
+    "owner:869",
+    "owner:872",
+    "owner:873",
+    "owner:876",
+    "owner:881",
+    "owner:882",
+    "owner:883",
+    "owner:884",
+    "owner:885",
+    "owner:886",
+    "owner:887",
+    "owner:890",
+    "owner:892",
+    "owner:894",
+    "owner:895",
+    "owner:896",
+    "owner:897",
+    "owner:898",
+    "owner:899",
+    "owner:900",
+    "owner:901",
+    "owner:902",
+    "owner:903",
+    "owner:904",
+    "owner:905",
+    "owner:906",
+    "owner:907",
+    "owner:908",
+    "owner:909",
+    "owner:910",
+    "owner:911",
+    "owner:912",
+    "owner:913",
+    "owner:914",
+    "owner:915",
+    "owner:918",
+    "owner:919",
+    "owner:920",
+    "owner:921",
+    "owner:922",
+    "owner:923",
+    "owner:924",
+    "owner:926",
+    "owner:928",
+    "owner:929",
+    "owner:930",
+    "owner:931",
+    "owner:932",
+    "owner:933",
+    "owner:934",
+    "owner:935",
+    "owner:937",
+    "owner:939",
+    "owner:940",
+    "owner:941",
+    "owner:942",
+    "owner:943",
+    "owner:944",
+    "owner:945",
+    "owner:948",
+    "owner:950",
+    "owner:951",
+    "owner:952",
+    "owner:954",
+    "owner:955",
+    "owner:956",
+    "owner:957",
+    "owner:959",
+    "owner:960",
+    "owner:962",
+    "owner:963",
+    "owner:964",
+    "owner:965",
+    "owner:967",
+    "owner:968",
+    "owner:969",
+    "owner:970",
+    "owner:971",
+    "owner:972",
+    "owner:973",
+    "owner:974",
+    "owner:976",
+    "owner:977",
+    "owner:978",
+    "owner:979",
+    "owner:980",
+    "owner:981",
+    "owner:982",
+    "owner:983",
+    "owner:984",
+    "owner:985",
+    "owner:987",
+    "owner:988",
+    "owner:990",
+    "owner:991",
+    "owner:992",
+    "owner:993",
+    "owner:994",
+    "owner:995",
+    "owner:996",
+    "owner:997",
+    "owner:998",
+    "owner:999",
+    "owner:1000",
+    "owner:1001",
+    "owner:1002",
+    "owner:1003",
+    "owner:1004",
+    "owner:1007",
+    "owner:1012",
+    "owner:1017",
+    "owner:1019",
+    "owner:1020",
+    "owner:1021",
+    "owner:1023",
+    "owner:1027",
+    "owner:1028",
+    "owner:1029",
+    "owner:1032",
+    "owner:1035",
+    "owner:1036",
+    "owner:1039",
+    "owner:1041",
+    "owner:1042",
+    "owner:1045",
+    "owner:1047",
+    "owner:1048",
+    "owner:1052",
+    "owner:1054",
+    "owner:1055",
+    "owner:1057",
+    "owner:1058",
+    "owner:1059",
+    "owner:1060",
+    "owner:1061",
+    "owner:1062",
+    "owner:1064",
+    "owner:1066",
+    "owner:1067",
+    "owner:1068",
+    "owner:1070",
+    "owner:1071",
+    "owner:1072",
+    "owner:1073",
+    "owner:1074",
+    "owner:1075",
+    "owner:1076",
+    "owner:1077",
+    "owner:1078",
+    "owner:1080",
+    "owner:1081",
+    "owner:1084",
+    "owner:1085",
+    "owner:1086",
+    "owner:1087",
+    "owner:1088",
+    "owner:1089",
+    "owner:1090",
+    "owner:1092",
+    "owner:1093",
+    "owner:1094",
+    "owner:1095",
+    "owner:1096",
+    "owner:1097",
+    "owner:1098",
+    "owner:1100",
+    "owner:1101",
+    "owner:1104",
+    "owner:1106",
+    "owner:1107",
+    "owner:1108",
+    "owner:1109",
+    "owner:1110",
+    "owner:1111",
+    "owner:1112",
+    "owner:1113",
+    "owner:1117",
+    "owner:1118",
+    "owner:1119",
+    "owner:1121",
+    "owner:1122",
+    "owner:1123",
+    "owner:1124",
+    "owner:1127",
+    "owner:1131",
+    "owner:1132",
+    "owner:1133",
+    "owner:1134",
+    "owner:1135",
+    "owner:1136",
+    "owner:1141",
+    "owner:1143",
+    "owner:1144",
+    "owner:1146",
+    "owner:1147",
+    "owner:1149",
+    "owner:1150",
+    "owner:1151",
+    "owner:1152",
+    "owner:1153",
+    "owner:1154",
+    "owner:1156",
+    "owner:1158",
+    "owner:1160",
+    "owner:1161",
+    "owner:1164",
+    "owner:1165",
+    "owner:1166",
+    "owner:1167",
+    "owner:1168",
+    "owner:1169",
+    "owner:1172",
+    "owner:1173",
+    "owner:1175",
+    "owner:1176",
+    "owner:1177",
+    "owner:1179",
+    "owner:1181",
+    "owner:1182",
+    "owner:1187",
+    "owner:1189",
+    "owner:1190",
+    "owner:1192",
+    "owner:1193",
+    "owner:1194",
+    "owner:1195",
+    "owner:1197",
+    "owner:1199",
+    "owner:1202",
+    "owner:1203",
+    "owner:1204",
+    "owner:1205",
+    "owner:1206",
+    "owner:1207",
+    "owner:1208",
+    "owner:1210",
+    "owner:1211",
+    "owner:1214",
+    "owner:1216",
+    "owner:1217",
+    "owner:1218",
+    "owner:1219",
+    "owner:1220",
+    "owner:1223",
+    "owner:1224",
+    "owner:1225",
+    "owner:1226",
+    "owner:1227",
+    "owner:1228",
+    "owner:1229",
+    "owner:1230",
+    "owner:1232",
+    "owner:1234",
+    "owner:1236",
+    "owner:1237",
+    "owner:1238",
+    "owner:1239",
+    "owner:1241",
+    "owner:1243",
+    "owner:1244",
+    "owner:1248",
+    "owner:1247",
+    "owner:1249",
+    "owner:1252",
+    "owner:1253",
+    "owner:1254",
+    "owner:1255",
+    "owner:1256",
+    "owner:1258",
+    "owner:1261",
+    "owner:1259",
+    "owner:1260",
+    "owner:1265",
+    "owner:1266",
+    "owner:1267",
+    "owner:1269",
+    "owner:1270",
+    "owner:1271",
+    "owner:1272",
+    "owner:1275",
+    "owner:1276",
+    "owner:1277",
+    "owner:1278",
+    "owner:1279",
+    "owner:1281",
+    "owner:1282",
+    "owner:1284",
+    "owner:1285",
+    "owner:1286",
+    "owner:1287",
+    "owner:1288",
+    "owner:1289",
+    "owner:1290",
+    "owner:1292",
+    "owner:1293",
+    "owner:1294",
+    "owner:1295",
+    "owner:1296",
+    "owner:1298",
+    "owner:1299",
+    "owner:1300",
+    "owner:1301",
+    "owner:1302",
+    "owner:1303",
+    "owner:1304",
+    "owner:1305",
+    "owner:1306",
+    "owner:1307",
+    "owner:1308",
+    "owner:1310",
+    "owner:1311",
+    "owner:1312",
+    "owner:1315",
+    "owner:1317",
+    "owner:1318",
+    "owner:1319",
+    "owner:1320",
+    "owner:1322",
+    "owner:1323",
+    "owner:1324",
+    "owner:1325",
+    "owner:1326",
+    "owner:1327",
+    "owner:1329",
+    "owner:1331",
+    "owner:1332",
+    "owner:1333",
+    "owner:1334",
+    "owner:1336",
+    "owner:1335",
+    "owner:1337",
+    "owner:1341",
+    "owner:1344",
+    "owner:1345",
+    "owner:1346",
+    "owner:1348",
+    "owner:1349",
+    "owner:1350",
+    "owner:1353",
+    "owner:1354",
+    "owner:1355",
+    "owner:1356",
+    "owner:1357",
+    "owner:1358",
+    "owner:1359",
+    "owner:1362",
+    "owner:1363",
+    "owner:1364",
+    "owner:1365",
+    "owner:1368",
+    "owner:1369",
+    "owner:1371",
+    "owner:1372",
+    "owner:1373",
+    "owner:1376",
+    "owner:1378",
+    "owner:1379",
+    "owner:1380",
+    "owner:1381",
+    "owner:1382",
+    "owner:1383",
+    "owner:1384",
+    "owner:1385",
+    "owner:1386",
+    "owner:1387",
+    "owner:1388",
+    "owner:1389",
+    "owner:1390",
+    "owner:1391",
+    "owner:1393",
+    "owner:1394",
+    "owner:1396",
+    "owner:1398",
+    "owner:1399",
+    "owner:1400",
+    "owner:1401",
+    "owner:1402",
+    "owner:1403",
+    "owner:1404",
+    "owner:1406",
+    "owner:1407",
+    "owner:1408",
+    "owner:1410",
+    "owner:1411",
+    "owner:1413",
+    "owner:1415",
+    "owner:1417",
+    "owner:1419",
+    "owner:1421",
+    "owner:1422",
+    "owner:1423",
+    "owner:1424",
+    "owner:1425",
+    "owner:1426",
+    "owner:1427",
+    "owner:1428",
+    "owner:1429",
+    "owner:1430",
+    "owner:1431",
+    "owner:1432",
+    "owner:1433",
+    "owner:1435",
+    "owner:1436",
+    "owner:1437",
+    "owner:1439",
+    "owner:1441",
+    "owner:1444",
+    "owner:1445",
+    "owner:1447",
+    "owner:1449",
+    "owner:1450",
+    "owner:1453",
+    "owner:1454",
+    "owner:1456",
+    "owner:1457",
+    "owner:1459",
+    "owner:1460",
+    "owner:1461",
+    "owner:1462",
+    "owner:1463",
+    "owner:1464",
+    "owner:1467",
+    "owner:1468",
+    "owner:1469",
+    "owner:1472",
+    "owner:1473",
+    "owner:1474",
+    "owner:1475",
+    "owner:1476",
+    "owner:1479",
+    "owner:1480",
+    "owner:1481",
+    "owner:1482",
+    "owner:1483",
+    "owner:1484",
+    "owner:1485",
+    "owner:1488",
+    "owner:1489",
+    "owner:1490",
+    "owner:1492",
+    "owner:1493",
+    "owner:1494",
+    "owner:1495",
+    "owner:1496",
+    "owner:1498",
+    "owner:1499",
+    "owner:1500",
+    "owner:1502",
+    "owner:1503",
+    "owner:1504",
+    "owner:1505",
+    "owner:1507",
+    "owner:1508",
+    "owner:1509",
+    "owner:1513",
+    "owner:1515",
+    "owner:1516",
+    "owner:1517",
+    "owner:1518",
+    "owner:1519",
+    "owner:1520",
+    "owner:1521",
+    "owner:1522",
+    "owner:1524",
+    "owner:1525",
+    "owner:1526",
+    "owner:1527",
+    "owner:1528",
+    "owner:1531",
+    "owner:1532",
+    "owner:1534",
+    "owner:1535",
+    "owner:1536",
+    "owner:1538",
+    "owner:1539",
+    "owner:1540",
+    "owner:1542",
+    "owner:1543",
+    "owner:1544",
+    "owner:1546",
+    "owner:1548",
+    "owner:1549",
+    "owner:1550",
+    "owner:1551",
+    "owner:1553",
+    "owner:1554",
+    "owner:1555",
+    "owner:1556",
+    "owner:1557",
+    "owner:1558",
+    "owner:1559",
+    "owner:1560",
+    "owner:1562",
+    "owner:1564",
+    "owner:1565",
+    "owner:1566",
+    "owner:1567",
+    "owner:1568",
+    "owner:1571",
+    "owner:1573",
+    "owner:1576",
+    "owner:1577",
+    "owner:1578",
+    "owner:1580",
+    "owner:1581",
+    "owner:1582",
+    "owner:1583",
+    "owner:1585",
+    "owner:1586",
+    "owner:1587",
+    "owner:1588",
+    "owner:1591",
+    "owner:1592",
+    "owner:1593",
+    "owner:1597",
+    "owner:1598",
+    "owner:1599",
+    "owner:1600",
+    "owner:1601",
+    "owner:1602",
+    "owner:1603",
+    "owner:1606",
+    "owner:1607",
+    "owner:1608",
+    "owner:1609",
+    "owner:1610",
+    "owner:1611",
+    "owner:1613",
+    "owner:1617",
+    "owner:1618",
+    "owner:1619",
+    "owner:1620",
+    "owner:1621",
+    "owner:1622",
+    "owner:1624",
+    "owner:1623",
+    "owner:1625",
+    "owner:1626",
+    "owner:1627",
+    "owner:1628",
+    "owner:1629",
+    "owner:1630",
+    "owner:1631",
+    "owner:1632",
+    "owner:1634",
+    "owner:1635",
+    "owner:1640",
+    "owner:1642",
+    "owner:1643",
+    "owner:1644",
+    "owner:1646",
+    "owner:1647",
+    "owner:1648",
+    "owner:1649",
+    "owner:1650",
+    "owner:1651",
+    "owner:1653",
+    "owner:1654",
+    "owner:1655",
+    "owner:1656",
+    "owner:1657",
+    "owner:1658",
+    "owner:1659",
+    "owner:1660",
+    "owner:1661",
+    "owner:1662",
+    "owner:1663",
+    "owner:1664",
+    "owner:1665",
+    "owner:1667",
+    "owner:1668",
+    "owner:1669",
+    "owner:1670",
+    "owner:1672",
+    "owner:1674",
+    "owner:1676",
+    "owner:1677",
+    "owner:1679",
+    "owner:1680",
+    "owner:1681",
+    "owner:1682",
+    "owner:1684",
+    "owner:1685",
+    "owner:1686",
+    "owner:1687",
+    "owner:1690",
+    "owner:1692",
+    "owner:1693",
+    "owner:1694",
+    "owner:1695",
+    "owner:1696",
+    "owner:1697",
+    "owner:1699",
+    "owner:1700",
+    "owner:1701",
+    "owner:1702",
+    "owner:1703",
+    "owner:1705",
+    "owner:1706",
+    "owner:1707",
+    "owner:1709",
+    "owner:1710",
+    "owner:1713",
+    "owner:1714",
+    "owner:1715",
+    "owner:1716",
+    "owner:1718",
+    "owner:1725",
+    "owner:1726",
+    "owner:1720",
+    "owner:1722",
+    "owner:1723",
+    "owner:1728",
+    "owner:1724",
+    "owner:1727",
+    "owner:1721",
+    "owner:1729",
+    "owner:1730",
+    "owner:1731"
+  ],
+  "blocked": [
+    {
+      "id": "owner:4",
+      "name": "A Call For Help",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:6",
+      "name": "A Crusade... ",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:7",
+      "name": "A Crusade...  ",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:8",
+      "name": "A Crusade...   ",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:10",
+      "name": "A Final Statement",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:17",
+      "name": "A Shot in the Dark",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:22",
+      "name": "A World Gone Mad",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:23",
+      "name": "Abandoned",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:25",
+      "name": "Above it All",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:28",
+      "name": "Accommodations",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:29",
+      "name": "Acknowledge Legitimacy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:48",
+      "name": "Agitation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:51",
+      "name": "Ain't I a Stinker?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:56",
+      "name": "Alien Takeover",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:59",
+      "name": "All In the Cards",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:66",
+      "name": "Alwyn",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:68",
+      "name": "Alyt",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:69",
+      "name": "Ambassador Kosh",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:71",
+      "name": "Anarchy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:73",
+      "name": "Ancient Enemies",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:75",
+      "name": "And So It Begins",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, search-shuffle, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:78",
+      "name": "Anna Sheridan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:80",
+      "name": "Anti-Psi Training",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:81",
+      "name": "Anti-Telepath Virus",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:82",
+      "name": "Apocalypse Box",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:84",
+      "name": "Apriori Flentak & Nix",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:89",
+      "name": "Arrest Dissidents",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:99",
+      "name": "At Any Cost",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:105",
+      "name": "Attack Babylon 5",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:107",
+      "name": "Attack Outpost",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:108",
+      "name": "Attack the Shadows",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:118",
+      "name": "Backroom Dealing",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:119",
+      "name": "Balance",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:123",
+      "name": "Battle Momentum",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:130",
+      "name": "Between You & The Abyss",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps] wave=politics"
+    },
+    {
+      "id": "owner:136",
+      "name": "Black Market",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:142",
+      "name": "Black Rose Killer",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:144",
+      "name": "Blaylock",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:149",
+      "name": "Blockade",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:153",
+      "name": "Blow the Jump Gate",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:163",
+      "name": "Brakir",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:166",
+      "name": "Brakiri Priest",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:168",
+      "name": "Breaching Pod",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:172",
+      "name": "Broken Allegiance",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:173",
+      "name": "Brother Theo",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:179",
+      "name": "Bureaucratic Infighting",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:182",
+      "name": "But We're Your Allies",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:183",
+      "name": "Buy Favor",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:185",
+      "name": "Byron",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps] wave=politics"
+    },
+    {
+      "id": "owner:189",
+      "name": "Call Their Bluff",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:190",
+      "name": "Calling the Shots",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:191",
+      "name": "Campaign for Support",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:198",
+      "name": "Captain Sheridan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:199",
+      "name": "Captain Sheridan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, search-shuffle, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:205",
+      "name": "Carve Up the Galaxy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:222",
+      "name": "Challenge Psi Corps",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps, agenda] wave=politics"
+    },
+    {
+      "id": "owner:224",
+      "name": "Change of Heart",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:225",
+      "name": "Change of Plans",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:226",
+      "name": "Changeling Net",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:229",
+      "name": "Charting the Course",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:233",
+      "name": "Chosen of God",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:234",
+      "name": "Chrysalis",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:235",
+      "name": "Citizen G'Kar",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:240",
+      "name": "Coincidence",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:242",
+      "name": "Collar Gun",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:249",
+      "name": "Come Join Us",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:255",
+      "name": "Compensation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, agenda, conflict-declare] wave=politics"
+    },
+    {
+      "id": "owner:256",
+      "name": "Competing Interests",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:257",
+      "name": "Complete Support",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:260",
+      "name": "Condemn Deportations",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:261",
+      "name": "Conflicting Desires",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:262",
+      "name": "Conflicting Loyalties",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:263",
+      "name": "Confrontation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked"
+    },
+    {
+      "id": "owner:264",
+      "name": "Confusion in Chaos",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:268",
+      "name": "Consolidated Position",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:271",
+      "name": "Consumed by Shadows",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:275",
+      "name": "Contest the Presidency",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:277",
+      "name": "Convene the Grey Council",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:283",
+      "name": "Corporations Go On",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:289",
+      "name": "Coup de Grace",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:290",
+      "name": "Court the Rebellious",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:295",
+      "name": "Credit Chip",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:299",
+      "name": "Cult of Personality",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:300",
+      "name": "Cultural Connections",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:302",
+      "name": "Cyborg Reconstruction",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:305",
+      "name": "Dagool",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:311",
+      "name": "Dark Legacy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:315",
+      "name": "Death Incarnate",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:316",
+      "name": "Death of Culture",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:317",
+      "name": "Death of Kosh",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:327",
+      "name": "Deep Scan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:335",
+      "name": "Defector Revealed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:336",
+      "name": "Defend the Races",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:337",
+      "name": "Defense Treaty",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:339",
+      "name": "Defensive Tactics",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:340",
+      "name": "Defuse the Situation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:341",
+      "name": "Delay the War",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:342",
+      "name": "Delegate Authority",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:343",
+      "name": "Delenn",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:345",
+      "name": "Delenn",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:347",
+      "name": "Delenn Transformed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:346",
+      "name": "Delenn the Legend",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:349",
+      "name": "Demonstrative Victory",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:352",
+      "name": "Desperate Measures",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:354",
+      "name": "Destiny Fulfilled",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:355",
+      "name": "Destroy Babylon 5",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:356",
+      "name": "Destroy Them From Within",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:357",
+      "name": "Destroy the Opposition",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:359",
+      "name": "Develop Relationship",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:382",
+      "name": "Disillusioned Garibaldi",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:393",
+      "name": "Dogfight",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:395",
+      "name": "Don't You Trust Me?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:397",
+      "name": "Doomed Expedition",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked"
+    },
+    {
+      "id": "owner:398",
+      "name": "Doomsday Weapon",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:399",
+      "name": "Double-cross",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:402",
+      "name": "Draal the Caretaker",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:407",
+      "name": "Drakh Mothership",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:414",
+      "name": "Drone Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:415",
+      "name": "Drop Your Barriers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:418",
+      "name": "Duel to the Death",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:434",
+      "name": "Elections",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:438",
+      "name": "Elizabeth Lochley",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:439",
+      "name": "Elizabeth Lochley",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:458",
+      "name": "Errand of Mercy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:460",
+      "name": "Establish Base",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:462",
+      "name": "Euphrates Treaty",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:464",
+      "name": "Everything Has a Price",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:470",
+      "name": "Exodus",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:476",
+      "name": "Expelled",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:481",
+      "name": "Explore Vorlon Space",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:482",
+      "name": "Exposed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:485",
+      "name": "Extreme Sanction",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:487",
+      "name": "Eye of the Storm",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:488",
+      "name": "Eyes and Ears",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:491",
+      "name": "Facing Oblivion",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:492",
+      "name": "Factional Inertia",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:495",
+      "name": "Far Reaching Schemes",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:497",
+      "name": "Fast Learner",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:498",
+      "name": "Fast Transport",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:499",
+      "name": "Fate Awaits",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:503",
+      "name": "Feast of Strife",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics"
+    },
+    {
+      "id": "owner:504",
+      "name": "Feint",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:506",
+      "name": "Fighter Base",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:507",
+      "name": "Final Destiny",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:510",
+      "name": "Fireball",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:517",
+      "name": "First One Involvement",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:520",
+      "name": "First United Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:521",
+      "name": "Fixed in Their Ways",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:531",
+      "name": "Foment Discord",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:535",
+      "name": "For the Good of All",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:536",
+      "name": "Force Majeure",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:538",
+      "name": "Force Them Back",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:540",
+      "name": "Forced Commitment",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:541",
+      "name": "Forced Down",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:542",
+      "name": "Forced Evolution",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:547",
+      "name": "Forging Alliances",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:553",
+      "name": "Friendless & Forgotten",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:558",
+      "name": "Full Mobilization",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:565",
+      "name": "G'Kar",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:563",
+      "name": "G'Kar Forsaken",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:571",
+      "name": "Galen",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:572",
+      "name": "Galen",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:574",
+      "name": "Galen's Magic Rock",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:575",
+      "name": "Galen's Ship",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:576",
+      "name": "Galen's Staff",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:579",
+      "name": "Gather Rebels",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:580",
+      "name": "Gear Up for War",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:583",
+      "name": "General Ivanova",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:586",
+      "name": "Gerontocracy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:589",
+      "name": "Giant Fusion Bomb",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:592",
+      "name": "Good Press",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:594",
+      "name": "Goods and Services",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:596",
+      "name": "Government Aid",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:599",
+      "name": "Grassroots Support",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:602",
+      "name": "Grey Council Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:606",
+      "name": "Growing Distrust",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:616",
+      "name": "Hand of Valen",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:617",
+      "name": "Handy Dandy Micro Helper",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:627",
+      "name": "Heavy Resistance",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:630",
+      "name": "Hello, Old Friend",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:632",
+      "name": "Heroic Aid",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:633",
+      "name": "Hidden Agent",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:637",
+      "name": "Hidden Pressures",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:640",
+      "name": "High Level Connections",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:642",
+      "name": "Higher Calling",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:645",
+      "name": "Hole In Your Mind",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:647",
+      "name": "Holo-Demons",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:648",
+      "name": "Holo-Dragon",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:653",
+      "name": "Homunculus",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:655",
+      "name": "Hostile Reaction",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:657",
+      "name": "How Dare You?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:658",
+      "name": "How to Succeed in Business",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:666",
+      "name": "Hunting the Blips",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:668",
+      "name": "Hyach Patriarch",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:669",
+      "name": "Hyperspace Getaway",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:671",
+      "name": "ISA President",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:676",
+      "name": "Illegal Raid",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:678",
+      "name": "Immortality Serum",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:682",
+      "name": "Important Visitor",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:687",
+      "name": "Incentives",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:689",
+      "name": "Independence",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:691",
+      "name": "Inevitable Destiny",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:692",
+      "name": "Infiltrate and Exploit",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:696",
+      "name": "Information Control",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:697",
+      "name": "Information Overload",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:699",
+      "name": "Insurrection",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:700",
+      "name": "Intelligence Gathering",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:705",
+      "name": "Internecine Struggle",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:706",
+      "name": "Interstellar Alliance",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting] wave=politics"
+    },
+    {
+      "id": "owner:707",
+      "name": "Interstellar Corporation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:715",
+      "name": "Irrelevant",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:716",
+      "name": "Is That the Whole Truth?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:717",
+      "name": "Isabelle",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:718",
+      "name": "Isabelle's Quest",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:721",
+      "name": "Isolationism",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:722",
+      "name": "It Stops Here",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:726",
+      "name": "Jacob Redway",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:737",
+      "name": "Jonathan Harris",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked"
+    },
+    {
+      "id": "owner:739",
+      "name": "Judgement",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:742",
+      "name": "Junk Food",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:743",
+      "name": "Juphar Trkider",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:744",
+      "name": "Justin",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:749",
+      "name": "Kevin Sprach",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:753",
+      "name": "Kill Them All",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:759",
+      "name": "Knowledge of Shadows",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle] wave=blocked"
+    },
+    {
+      "id": "owner:760",
+      "name": "Knowledge of the Soul",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:757",
+      "name": "Knowledge, Then Action",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:763",
+      "name": "Kosh Naranek",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:764",
+      "name": "Kulan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:776",
+      "name": "Lashing Out",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:783",
+      "name": "League Spokesbeing",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:784",
+      "name": "Learn Their Weakness",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:787",
+      "name": "Led Astray No More",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:788",
+      "name": "Left Vulnerable",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:789",
+      "name": "Legacy of Power",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:794",
+      "name": "Let Them Fight",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:795",
+      "name": "Let the Galaxy Burn",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics"
+    },
+    {
+      "id": "owner:800",
+      "name": "Liberating Resources",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:809",
+      "name": "Liquidating Assets",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:811",
+      "name": "Lise Hampton Edgars",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:810",
+      "name": "Lise Hampton Edgars Garibaldi",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:815",
+      "name": "Lobbyists",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:816",
+      "name": "Local Supremacy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:819",
+      "name": "Londo Mollari",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:829",
+      "name": "Lorien",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:844",
+      "name": "Luxuries of Homeworld",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:849",
+      "name": "Lyta Released",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:850",
+      "name": "M. Garibaldi, CEO",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:853",
+      "name": "Main Gun",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics"
+    },
+    {
+      "id": "owner:855",
+      "name": "Maintain the Peace",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:856",
+      "name": "Major Krantz",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:857",
+      "name": "Major Lianna Kemmer",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:858",
+      "name": "Make Them Angry",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:860",
+      "name": "Man for All Seasons",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:862",
+      "name": "Manifest Destiny",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:868",
+      "name": "Marked Out",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:870",
+      "name": "Mars Conference",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:871",
+      "name": "Martial Law",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:874",
+      "name": "Mass Carnage",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:875",
+      "name": "Mass Drivers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:877",
+      "name": "Master Manipulation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:878",
+      "name": "Master Plan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, psi-corps, activated-rotate, enhancement-attach] wave=politics"
+    },
+    {
+      "id": "owner:879",
+      "name": "Master of All",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:880",
+      "name": "Master of Darkness",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:888",
+      "name": "Meddling With the Unknown",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked"
+    },
+    {
+      "id": "owner:889",
+      "name": "Meddling with Others",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:891",
+      "name": "Media Mogul",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:893",
+      "name": "Medical Database",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:916",
+      "name": "Mindwalkers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:917",
+      "name": "Mindwipe",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:925",
+      "name": "Misdirection",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:927",
+      "name": "Mistaken Identity",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked"
+    },
+    {
+      "id": "owner:936",
+      "name": "Monitored Deal",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:938",
+      "name": "Monopoly",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:947",
+      "name": "Mr. Morden",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:949",
+      "name": "Muddy the Waters",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:953",
+      "name": "Mutual Defense",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:958",
+      "name": "N'Grath",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:961",
+      "name": "Na'Ka'Leen Feeder",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:966",
+      "name": "Nanotech Plague",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:975",
+      "name": "Natchok Var",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:986",
+      "name": "Neutrality Treaty",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:989",
+      "name": "New Priorities",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach"
+    },
+    {
+      "id": "owner:1005",
+      "name": "No One Returns",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1006",
+      "name": "No Surprises",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1008",
+      "name": "Non-Aggression Pact",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1013",
+      "name": "Non-Aligned Support",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1014",
+      "name": "Not Alone",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1015",
+      "name": "Not Dead Yet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:1018",
+      "name": "Not The One",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1022",
+      "name": "Now He's Ready",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:1024",
+      "name": "Nowhere to Hide",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1025",
+      "name": "Nuclear Bluff",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1026",
+      "name": "Nug/Ulg",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1030",
+      "name": "Observation Post",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1031",
+      "name": "Observers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1033",
+      "name": "Offer a Position",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1034",
+      "name": "Officer Exchange",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1037",
+      "name": "Onslaught",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1038",
+      "name": "Open Aggression",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1040",
+      "name": "Opportunism",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1043",
+      "name": "Oqmrritkz",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1044",
+      "name": "Order Above All",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1046",
+      "name": "Organelle Transfer",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1049",
+      "name": "Our Last, Best Hope",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics"
+    },
+    {
+      "id": "owner:1050",
+      "name": "Our Own People First",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1051",
+      "name": "Out of My Sky",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1053",
+      "name": "Outfoxed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, contingency, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1056",
+      "name": "Overwhelmed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1063",
+      "name": "Pak'ma'ra's Hump",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1065",
+      "name": "Paralyzing Injury",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1069",
+      "name": "Partnership for Peace",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1079",
+      "name": "Penultimate Revenge",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:1082",
+      "name": "Perpetual Conflict",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1083",
+      "name": "Personal Crusade",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1091",
+      "name": "Pestilence, Famine, Death",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1099",
+      "name": "Plague",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1102",
+      "name": "Planet-wide Unrest",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1103",
+      "name": "Plans Revealed",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1105",
+      "name": "Playing Both Sides",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1114",
+      "name": "Portrait of the Past",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1115",
+      "name": "Power Block",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1116",
+      "name": "Power Brokers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1120",
+      "name": "Power Supreme",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1125",
+      "name": "Predestination",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1126",
+      "name": "Preeminence",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, agenda] wave=politics"
+    },
+    {
+      "id": "owner:1128",
+      "name": "Premonition",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[contingency, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1129",
+      "name": "President Sheridan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1130",
+      "name": "Presidential Coup",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1137",
+      "name": "Prohibited Area",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1138",
+      "name": "Prolonged Talks",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1139",
+      "name": "Proof of Genocide",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1140",
+      "name": "Propaganda",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1142",
+      "name": "Protected",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1145",
+      "name": "Prove Your Worth",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1148",
+      "name": "Psi Arbitrators",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1155",
+      "name": "Psi Suppressors",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1157",
+      "name": "Psionic Pacification",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1159",
+      "name": "Psychedelic Program",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1162",
+      "name": "Psychic Trauma",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1163",
+      "name": "Psychopath",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:1170",
+      "name": "Punitive Sanctions",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1171",
+      "name": "Puppeteer",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1174",
+      "name": "Pushed to War",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1178",
+      "name": "Quadrant 37",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1180",
+      "name": "Quarantine",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1183",
+      "name": "Quick to Anger",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1184",
+      "name": "Rabble Rousers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1185",
+      "name": "Racial Command",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1186",
+      "name": "Racial Cooperation",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1188",
+      "name": "Racial Ties",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1191",
+      "name": "Raid Shipping",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1196",
+      "name": "Rampage",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1198",
+      "name": "Ranger Lennier",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1200",
+      "name": "Ranger Strike Team",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:1201",
+      "name": "Ranger Training",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1209",
+      "name": "Rebirth Ceremony",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1212",
+      "name": "Recalled",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1213",
+      "name": "Record Returns",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1215",
+      "name": "Red Tape",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1221",
+      "name": "Refusal to Yield",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics"
+    },
+    {
+      "id": "owner:1222",
+      "name": "Reign of Terror",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1231",
+      "name": "Reparations",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1233",
+      "name": "Reprisal",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1235",
+      "name": "Reprogramming Team",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps, aftermath-targeting, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:1240",
+      "name": "Resigned to His Fate",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1242",
+      "name": "Resist the Vorlons",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:1245",
+      "name": "Retributive Strike",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1246",
+      "name": "Return to Ideals",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1250",
+      "name": "Reverse Engineering",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1251",
+      "name": "Right Makes Might",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1257",
+      "name": "Roam the Stars",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1262",
+      "name": "Round Table",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:1263",
+      "name": "Rule By the Masses",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1264",
+      "name": "Rumor Mongers",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1268",
+      "name": "Sacrifice Play",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1273",
+      "name": "Sanctity of The Mind",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1274",
+      "name": "Sanctuary",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1280",
+      "name": "Schism",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked"
+    },
+    {
+      "id": "owner:1283",
+      "name": "Search for a Home",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1291",
+      "name": "Second United Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1297",
+      "name": "Secret and Arrogant",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1309",
+      "name": "Security Training",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1313",
+      "name": "Seeds of Destruction",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1314",
+      "name": "Seeing Shadows",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1316",
+      "name": "Seizing Advantage",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1321",
+      "name": "Serendipity",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1328",
+      "name": "Shadow Cloud",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1330",
+      "name": "Shadow Implants",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1338",
+      "name": "Shadow Tech Upgrade",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1339",
+      "name": "Shadow War Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:1340",
+      "name": "Shadow of a Shadow",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, enhancement-attach] wave=politics"
+    },
+    {
+      "id": "owner:1342",
+      "name": "Shadowwatch",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1343",
+      "name": "Shady Dealings",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, contingency] wave=replace-attach"
+    },
+    {
+      "id": "owner:1347",
+      "name": "Shambah III",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1352",
+      "name": "Sheridan Starkiller",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1360",
+      "name": "Sigma 957",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:1361",
+      "name": "Signs and Portents",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1366",
+      "name": "Sleeper Personality",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1367",
+      "name": "Sleeping Z'ha'dum",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1370",
+      "name": "Sneak Attack",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1374",
+      "name": "Soldier of Darkness",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1375",
+      "name": "Solo Flight",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1377",
+      "name": "Something in the Air",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1392",
+      "name": "Starfire Wheel",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1395",
+      "name": "Statement of Position",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1397",
+      "name": "Steal Babylon 4",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1405",
+      "name": "Stop Hostilities",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1409",
+      "name": "Strange Happenings",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1412",
+      "name": "Strike Back!",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1414",
+      "name": "Strike at the Heart",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1416",
+      "name": "Suarez Cil'tlakh",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1418",
+      "name": "Subtle Influences",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1420",
+      "name": "Subvert the Nexus",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1434",
+      "name": "Surprising Allies",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1438",
+      "name": "Sworn to Shadows",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1440",
+      "name": "Syria Planum",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:1442",
+      "name": "Tactical Error",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1443",
+      "name": "Tactical Nuke",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1446",
+      "name": "Taking Sides",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics"
+    },
+    {
+      "id": "owner:1448",
+      "name": "Talia Winters",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, psi-corps] wave=politics"
+    },
+    {
+      "id": "owner:1451",
+      "name": "Taunts and Games",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1452",
+      "name": "Team Player",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1455",
+      "name": "Technological Espionage",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1458",
+      "name": "Telepath Colony",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1465",
+      "name": "Temporary Aid",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1466",
+      "name": "Temptations",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1470",
+      "name": "Terror Tactics",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1471",
+      "name": "Terrorist Bombings",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1477",
+      "name": "The Chosen Ones",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1478",
+      "name": "The Circle is Joined",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1486",
+      "name": "The First One",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:1487",
+      "name": "The Great Machine",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1491",
+      "name": "The Hive",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1497",
+      "name": "The Messiah Effect",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1501",
+      "name": "The Path of Conquest",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach"
+    },
+    {
+      "id": "owner:1506",
+      "name": "The Regent",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics"
+    },
+    {
+      "id": "owner:1510",
+      "name": "The Tech",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1511",
+      "name": "The Third Age",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1512",
+      "name": "The Trap Is Sprung",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1514",
+      "name": "The Upper Hand",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1523",
+      "name": "They're Killing Us!",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1529",
+      "name": "Third United Fleet",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1530",
+      "name": "Thirdspace",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1533",
+      "name": "Thomas",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1537",
+      "name": "Time Jump",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1541",
+      "name": "To Fight Legends",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1545",
+      "name": "Toast to Victory",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1547",
+      "name": "Tomorrow's Children",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1552",
+      "name": "Trace Miller",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1561",
+      "name": "Trial By Fire",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1563",
+      "name": "Triple-cross",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1570",
+      "name": "Tunnel of Life & Death",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, contingency] wave=replace-attach"
+    },
+    {
+      "id": "owner:1572",
+      "name": "Tyranny Enthroned",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1574",
+      "name": "Ulterior Motives",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1575",
+      "name": "Unauthorized Scan",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1579",
+      "name": "Under Our Protection",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1584",
+      "name": "Underground Resistance",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1589",
+      "name": "Unexpected Activity",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1590",
+      "name": "Unexpected Return",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1594",
+      "name": "United We Stand",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "id": "owner:1595",
+      "name": "Unity",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked"
+    },
+    {
+      "id": "owner:1596",
+      "name": "Universal Enemy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1604",
+      "name": "Unstuck in Time",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "id": "owner:1605",
+      "name": "Unsung Hero",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1612",
+      "name": "VIP Involvement",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1614",
+      "name": "Valarius",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1615",
+      "name": "Valen",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1616",
+      "name": "Valen's War",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked"
+    },
+    {
+      "id": "owner:1645",
+      "name": "Vorlon",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1633",
+      "name": "Vorlon Dreams",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1636",
+      "name": "Vorlon Planet Killer",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1637",
+      "name": "Vorlon Protection",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1638",
+      "name": "Vorlon Proxy",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil] wave=politics"
+    },
+    {
+      "id": "owner:1639",
+      "name": "Vorlon Renegade",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1641",
+      "name": "Vorlon Space",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:1652",
+      "name": "War Crimes Trial",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1671",
+      "name": "We Can't Allow That",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked"
+    },
+    {
+      "id": "owner:1673",
+      "name": "We Have Always Been Here",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked"
+    },
+    {
+      "id": "owner:1675",
+      "name": "We Think Alike",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda, conflict-declare] wave=conflict-aftermath"
+    },
+    {
+      "id": "owner:1678",
+      "name": "We'll Take Over",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach"
+    },
+    {
+      "id": "owner:1683",
+      "name": "Wheel of Fire",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked"
+    },
+    {
+      "id": "owner:1688",
+      "name": "Who's Your Little Pak'ma'ra?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1689",
+      "name": "Why Are You Here?",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, search-shuffle, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1691",
+      "name": "William Edgars",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1698",
+      "name": "With Us or Against Us",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked"
+    },
+    {
+      "id": "owner:1704",
+      "name": "Working Together",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach"
+    },
+    {
+      "id": "owner:1708",
+      "name": "Wushmeshkeshlep Fo",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked"
+    },
+    {
+      "id": "owner:1711",
+      "name": "Yellow Journalism",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1712",
+      "name": "You Are Expendable",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach"
+    },
+    {
+      "id": "owner:1717",
+      "name": "You Have a Destiny",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "id": "owner:1719",
+      "name": "You Three Are One",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "id": "owner:1732",
+      "name": "Z'ha'dum Awakened",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked"
+    },
+    {
+      "id": "owner:1733",
+      "name": "Zog!",
+      "note": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, contingency] wave=blocked"
+    }
+  ],
+  "publishedEnabled": [
+    "published.day-of-the-dead",
+    "published.dust",
+    "published.non-aligned-agent",
+    "published.non-aligned-aide",
+    "published.non-aligned-captain",
+    "published.destined-to-be",
+    "published.consultants",
+    "published.tualakh-vitlokh",
+    "published.a-crusade",
+    "published.carrier-group",
+    "published.wastelands",
+    "published.sheridan-reborn",
+    "published.not-meant-to-be"
+  ],
+  "publishedBlocked": [],
+  "ownerPoolEnabled": 1222,
+  "ownerPoolBlocked": 494,
+  "ownerPoolOverlayLinked": 13,
+  "errataOverlays": 13,
+  "fullPublishedPool": true,
+  "statement": "Phase 4 owner pool mapped (1729 printings): 1222 enabled, 494 blocked, 13 overlay-linked to published seed. Enforced decks reject blocked/imported-only entries. fullPublishedPool is true because every printing is enabled, blocked, or seed-linked.",
+  "ownerCards": 1729,
+  "ownerWithArt": 1729,
+  "ownerEnabledFaces": 0,
+  "ownerLinkedToOverlays": 13,
+  "ownerPoolDefinitions": 1729,
+  "publishedSeedEnabled": 13,
+  "publishedSeedBlocked": 0,
+  "triageHint": "Run: npx tsx tools/import/src/triage.ts"
+}

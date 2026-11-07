@@ -1,0 +1,3199 @@
+{
+  "reviewDate": "2026-11-06",
+  "approvedByOwner": true,
+  "note": "Printed cost bubbles visually checked against CCG Trader scans; approved by the owner in chat. Missing printed cost is undefined (R1 Cards With No Printed Cost), independent of payment instructions in effect text. Scope excludes characters, fleets, conflicts and enhancements.",
+  "corrections": [
+    {
+      "printingId": 2,
+      "expectedName": "A Better Place",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Better+Place&g=B5C&page=1"
+    },
+    {
+      "printingId": 9,
+      "expectedName": "A Dying People",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Dying+People&g=B5C&page=1"
+    },
+    {
+      "printingId": 12,
+      "expectedName": "A Good Lead",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Good+Lead&g=B5C&page=1"
+    },
+    {
+      "printingId": 16,
+      "expectedName": "A Rising Power",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Rising+Power&g=B5C&page=1"
+    },
+    {
+      "printingId": 17,
+      "expectedName": "A Shot in the Dark",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Shot+in+the+Dark&g=B5C&page=1"
+    },
+    {
+      "printingId": 18,
+      "expectedName": "A Show of Guile",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Show+of+Guile&g=B5C&page=1"
+    },
+    {
+      "printingId": 19,
+      "expectedName": "A Time for Heroes",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Time+for+Heroes&g=B5C&page=1"
+    },
+    {
+      "printingId": 21,
+      "expectedName": "A Warning",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=A+Warning&g=B5C&page=1"
+    },
+    {
+      "printingId": 23,
+      "expectedName": "Abandoned",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Abandoned&g=B5C&page=1"
+    },
+    {
+      "printingId": 25,
+      "expectedName": "Above it All",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Above+it+All&g=B5C&page=1"
+    },
+    {
+      "printingId": 27,
+      "expectedName": "Acclaim",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Acclaim&g=B5C&page=1"
+    },
+    {
+      "printingId": 31,
+      "expectedName": "Act of War",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Act+of+War&g=B5C&page=1"
+    },
+    {
+      "printingId": 37,
+      "expectedName": "Affirm Alliance",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Affirm+Alliance&g=B5C&page=1"
+    },
+    {
+      "printingId": 42,
+      "expectedName": "Against the First Ones",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Against+the+First+Ones&g=B5C&page=1"
+    },
+    {
+      "printingId": 44,
+      "expectedName": "Age of Conquest",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Age+of+Conquest&g=B5C&page=1"
+    },
+    {
+      "printingId": 49,
+      "expectedName": "Aiding the Shadows",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Aiding+the+Shadows&g=B5C&page=1"
+    },
+    {
+      "printingId": 50,
+      "expectedName": "Aiding the Vorlons",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Aiding+the+Vorlons&g=B5C&page=1"
+    },
+    {
+      "printingId": 58,
+      "expectedName": "All Alone In the Night",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=All+Alone+In+the+Night&g=B5C&page=1"
+    },
+    {
+      "printingId": 63,
+      "expectedName": "Alliance of Races",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Alliance+of+Races&g=B5C&page=1"
+    },
+    {
+      "printingId": 65,
+      "expectedName": "Altruism",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Altruism&g=B5C&page=1"
+    },
+    {
+      "printingId": 72,
+      "expectedName": "Ancient Data Crystal",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Ancient+Data+Crystal&g=B5C&page=1"
+    },
+    {
+      "printingId": 74,
+      "expectedName": "Ancient Rivals",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Ancient+Rivals&g=B5C&page=1"
+    },
+    {
+      "printingId": 75,
+      "expectedName": "And So It Begins",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=And+So+It+Begins&g=B5C&page=1"
+    },
+    {
+      "printingId": 80,
+      "expectedName": "Anti-Psi Training",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Anti-Psi+Training&g=B5C&page=1"
+    },
+    {
+      "printingId": 83,
+      "expectedName": "Approval of the Grey",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Approval+of+the+Grey&g=B5C&page=1"
+    },
+    {
+      "printingId": 87,
+      "expectedName": "Armistice",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Armistice&g=B5C&page=1"
+    },
+    {
+      "printingId": 88,
+      "expectedName": "Arms Race",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Arms+Race&g=B5C&page=1"
+    },
+    {
+      "printingId": 91,
+      "expectedName": "As It Was Meant To Be",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=As+It+Was+Meant+To+Be&g=B5C&page=1"
+    },
+    {
+      "printingId": 96,
+      "expectedName": "Assigning Blame",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Assigning+Blame&g=B5C&page=1"
+    },
+    {
+      "printingId": 97,
+      "expectedName": "Associates Revealed",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Associates+Revealed&g=B5C&page=1"
+    },
+    {
+      "printingId": 101,
+      "expectedName": "At a Standstill",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=At+a+Standstill&g=B5C&page=1"
+    },
+    {
+      "printingId": 117,
+      "expectedName": "Backlash",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Backlash&g=B5C&page=1"
+    },
+    {
+      "printingId": 119,
+      "expectedName": "Balance",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Balance&g=B5C&page=1"
+    },
+    {
+      "printingId": 122,
+      "expectedName": "Battle Hardened",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Battle+Hardened&g=B5C&page=1"
+    },
+    {
+      "printingId": 124,
+      "expectedName": "Battle Tested",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Battle+Tested&g=B5C&page=1"
+    },
+    {
+      "printingId": 125,
+      "expectedName": "Be Seeing You",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Be+Seeing+You&g=B5C&page=1"
+    },
+    {
+      "printingId": 130,
+      "expectedName": "Between You & The Abyss",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Between+You+%26+The+Abyss&g=B5C&page=1"
+    },
+    {
+      "printingId": 142,
+      "expectedName": "Black Rose Killer",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Black+Rose+Killer&g=B5C&page=1"
+    },
+    {
+      "printingId": 145,
+      "expectedName": "Blessings",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Blessings&g=B5C&page=1"
+    },
+    {
+      "printingId": 150,
+      "expectedName": "Blood Oath",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Blood+Oath&g=B5C&page=1"
+    },
+    {
+      "printingId": 152,
+      "expectedName": "Bloodied but Unbowed",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Bloodied+but+Unbowed&g=B5C&page=1"
+    },
+    {
+      "printingId": 155,
+      "expectedName": "Bluff",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Bluff&g=B5C&page=1"
+    },
+    {
+      "printingId": 158,
+      "expectedName": "Bolstered Defenses",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Bolstered+Defenses&g=B5C&page=1"
+    },
+    {
+      "printingId": 169,
+      "expectedName": "Bread and Circuses",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Bread+and+Circuses&g=B5C&page=1"
+    },
+    {
+      "printingId": 170,
+      "expectedName": "Breaking News",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Breaking+News&g=B5C&page=1"
+    },
+    {
+      "printingId": 176,
+      "expectedName": "Build Infrastructure",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Build+Infrastructure&g=B5C&page=1"
+    },
+    {
+      "printingId": 179,
+      "expectedName": "Bureaucratic Infighting",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Bureaucratic+Infighting&g=B5C&page=1"
+    },
+    {
+      "printingId": 180,
+      "expectedName": "Burnt From Both Ends",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Burnt+From+Both+Ends&g=B5C&page=1"
+    },
+    {
+      "printingId": 181,
+      "expectedName": "Burnt Out",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Burnt+Out&g=B5C&page=1"
+    },
+    {
+      "printingId": 201,
+      "expectedName": "Captured Fleet",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Captured+Fleet&g=B5C&page=1"
+    },
+    {
+      "printingId": 206,
+      "expectedName": "Casualties",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Casualties&g=B5C&page=1"
+    },
+    {
+      "printingId": 207,
+      "expectedName": "Casualty Reports",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Casualty+Reports&g=B5C&page=1"
+    },
+    {
+      "printingId": 208,
+      "expectedName": "Catastrophic Damage",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Catastrophic+Damage&g=B5C&page=1"
+    },
+    {
+      "printingId": 218,
+      "expectedName": "Centauri Festival",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Centauri+Festival&g=B5C&page=1"
+    },
+    {
+      "printingId": 221,
+      "expectedName": "Chain of Command",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Chain+of+Command&g=B5C&page=1"
+    },
+    {
+      "printingId": 222,
+      "expectedName": "Challenge Psi Corps",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Challenge+Psi+Corps&g=B5C&page=1"
+    },
+    {
+      "printingId": 224,
+      "expectedName": "Change of Heart",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Change+of+Heart&g=B5C&page=1"
+    },
+    {
+      "printingId": 225,
+      "expectedName": "Change of Plans",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Change+of+Plans&g=B5C&page=1"
+    },
+    {
+      "printingId": 230,
+      "expectedName": "Cheat Fate",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Cheat+Fate&g=B5C&page=1"
+    },
+    {
+      "printingId": 233,
+      "expectedName": "Chosen of God",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Chosen+of+God&g=B5C&page=1"
+    },
+    {
+      "printingId": 234,
+      "expectedName": "Chrysalis",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Chrysalis&g=B5C&page=1"
+    },
+    {
+      "printingId": 237,
+      "expectedName": "Cloak and Dagger",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Cloak+and+Dagger&g=B5C&page=1"
+    },
+    {
+      "printingId": 240,
+      "expectedName": "Coincidence",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Coincidence&g=B5C&page=1"
+    },
+    {
+      "printingId": 242,
+      "expectedName": "Collar Gun",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Collar+Gun&g=B5C&page=1"
+    },
+    {
+      "printingId": 247,
+      "expectedName": "Combat Experience",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Combat+Experience&g=B5C&page=1"
+    },
+    {
+      "printingId": 249,
+      "expectedName": "Come Join Us",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Come+Join+Us&g=B5C&page=1"
+    },
+    {
+      "printingId": 263,
+      "expectedName": "Confrontation",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Confrontation&g=B5C&page=1"
+    },
+    {
+      "printingId": 264,
+      "expectedName": "Confusion in Chaos",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Confusion+in+Chaos&g=B5C&page=1"
+    },
+    {
+      "printingId": 267,
+      "expectedName": "Conscription",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Conscription&g=B5C&page=1"
+    },
+    {
+      "printingId": 271,
+      "expectedName": "Consumed by Shadows",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Consumed+by+Shadows&g=B5C&page=1"
+    },
+    {
+      "printingId": 272,
+      "expectedName": "Contact First Ones",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Contact+First+Ones&g=B5C&page=1"
+    },
+    {
+      "printingId": 280,
+      "expectedName": "Coordinated Fire",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Coordinated+Fire&g=B5C&page=1"
+    },
+    {
+      "printingId": 282,
+      "expectedName": "Corporate Connections",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Corporate+Connections&g=B5C&page=1"
+    },
+    {
+      "printingId": 291,
+      "expectedName": "Courtly Intrigue",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Courtly+Intrigue&g=B5C&page=1"
+    },
+    {
+      "printingId": 294,
+      "expectedName": "Crawling Chaos",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Crawling+Chaos&g=B5C&page=1"
+    },
+    {
+      "printingId": 296,
+      "expectedName": "Crisis of Self",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Crisis+of+Self&g=B5C&page=1"
+    },
+    {
+      "printingId": 299,
+      "expectedName": "Cult of Personality",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Cult+of+Personality&g=B5C&page=1"
+    },
+    {
+      "printingId": 300,
+      "expectedName": "Cultural Connections",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Cultural+Connections&g=B5C&page=1"
+    },
+    {
+      "printingId": 309,
+      "expectedName": "Danger Sense",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Danger+Sense&g=B5C&page=1"
+    },
+    {
+      "printingId": 316,
+      "expectedName": "Death of Culture",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Death+of+Culture&g=B5C&page=1"
+    },
+    {
+      "printingId": 319,
+      "expectedName": "Debt of Gratitude",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Debt+of+Gratitude&g=B5C&page=1"
+    },
+    {
+      "printingId": 323,
+      "expectedName": "Declaration of War",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Declaration+of+War&g=B5C&page=1"
+    },
+    {
+      "printingId": 324,
+      "expectedName": "Dedicated Assistant",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Dedicated+Assistant&g=B5C&page=1"
+    },
+    {
+      "printingId": 334,
+      "expectedName": "Defeated",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Defeated&g=B5C&page=1"
+    },
+    {
+      "printingId": 335,
+      "expectedName": "Defector Revealed",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Defector+Revealed&g=B5C&page=1"
+    },
+    {
+      "printingId": 336,
+      "expectedName": "Defend the Races",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Defend+the+Races&g=B5C&page=1"
+    },
+    {
+      "printingId": 338,
+      "expectedName": "Defense in Depth",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Defense+in+Depth&g=B5C&page=1"
+    },
+    {
+      "printingId": 342,
+      "expectedName": "Delegate Authority",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Delegate+Authority&g=B5C&page=1"
+    },
+    {
+      "printingId": 351,
+      "expectedName": "Despair",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Despair&g=B5C&page=1"
+    },
+    {
+      "printingId": 356,
+      "expectedName": "Destroy Them From Within",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Destroy+Them+From+Within&g=B5C&page=1"
+    },
+    {
+      "printingId": 359,
+      "expectedName": "Develop Relationship",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Develop+Relationship&g=B5C&page=1"
+    },
+    {
+      "printingId": 361,
+      "expectedName": "Different Perspectives",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Different+Perspectives&g=B5C&page=1"
+    },
+    {
+      "printingId": 362,
+      "expectedName": "Diplomatic Advantage",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Diplomatic+Advantage&g=B5C&page=1"
+    },
+    {
+      "printingId": 368,
+      "expectedName": "Diplomatic Payoff",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Diplomatic+Payoff&g=B5C&page=1"
+    },
+    {
+      "printingId": 370,
+      "expectedName": "Dire Consequences",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Dire+Consequences&g=B5C&page=1"
+    },
+    {
+      "printingId": 371,
+      "expectedName": "Direct Link",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Direct+Link&g=B5C&page=1"
+    },
+    {
+      "printingId": 377,
+      "expectedName": "Disarray",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Disarray&g=B5C&page=1"
+    },
+    {
+      "printingId": 378,
+      "expectedName": "Disciple of Light",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Disciple+of+Light&g=B5C&page=1"
+    },
+    {
+      "printingId": 379,
+      "expectedName": "Disenchantment",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Disenchantment&g=B5C&page=1"
+    },
+    {
+      "printingId": 380,
+      "expectedName": "Disgrace",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Disgrace&g=B5C&page=1"
+    },
+    {
+      "printingId": 399,
+      "expectedName": "Double-cross",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Double-cross&g=B5C&page=1"
+    },
+    {
+      "printingId": 418,
+      "expectedName": "Duel to the Death",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Duel+to+the+Death&g=B5C&page=1"
+    },
+    {
+      "printingId": 425,
+      "expectedName": "EVA Salvaging",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=EVA+Salvaging&g=B5C&page=1"
+    },
+    {
+      "printingId": 426,
+      "expectedName": "Early Warning",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Early+Warning&g=B5C&page=1"
+    },
+    {
+      "printingId": 435,
+      "expectedName": "Electron Incantation",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Electron+Incantation&g=B5C&page=1"
+    },
+    {
+      "printingId": 436,
+      "expectedName": "Eliminate Threats",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Eliminate+Threats&g=B5C&page=1"
+    },
+    {
+      "printingId": 442,
+      "expectedName": "Emergency Military Aid",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Emergency+Military+Aid&g=B5C&page=1"
+    },
+    {
+      "printingId": 443,
+      "expectedName": "Emergency Repairs",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Emergency+Repairs&g=B5C&page=1"
+    },
+    {
+      "printingId": 452,
+      "expectedName": "Empire Builder",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Empire+Builder&g=B5C&page=1"
+    },
+    {
+      "printingId": 454,
+      "expectedName": "Enrage",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Enrage&g=B5C&page=1"
+    },
+    {
+      "printingId": 457,
+      "expectedName": "Entrap",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Entrap&g=B5C&page=1"
+    },
+    {
+      "printingId": 464,
+      "expectedName": "Everything Has a Price",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Everything+Has+a+Price&g=B5C&page=1"
+    },
+    {
+      "printingId": 468,
+      "expectedName": "Exercises of the Mind",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Exercises+of+the+Mind&g=B5C&page=1"
+    },
+    {
+      "printingId": 469,
+      "expectedName": "Exhaustion",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Exhaustion&g=B5C&page=1"
+    },
+    {
+      "printingId": 471,
+      "expectedName": "Expanded Network",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Expanded+Network&g=B5C&page=1"
+    },
+    {
+      "printingId": 478,
+      "expectedName": "Exploit Opportunities",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Exploit+Opportunities&g=B5C&page=1"
+    },
+    {
+      "printingId": 480,
+      "expectedName": "Exploration",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Exploration&g=B5C&page=1"
+    },
+    {
+      "printingId": 487,
+      "expectedName": "Eye of the Storm",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Eye+of+the+Storm&g=B5C&page=1"
+    },
+    {
+      "printingId": 488,
+      "expectedName": "Eyes and Ears",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Eyes+and+Ears&g=B5C&page=1"
+    },
+    {
+      "printingId": 493,
+      "expectedName": "Failed Goals",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Failed+Goals&g=B5C&page=1"
+    },
+    {
+      "printingId": 494,
+      "expectedName": "Falsified Orders",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Falsified+Orders&g=B5C&page=1"
+    },
+    {
+      "printingId": 501,
+      "expectedName": "Fate Favors",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Fate+Favors&g=B5C&page=1"
+    },
+    {
+      "printingId": 502,
+      "expectedName": "Feast of Lights",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Feast+of+Lights&g=B5C&page=1"
+    },
+    {
+      "printingId": 503,
+      "expectedName": "Feast of Strife",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Feast+of+Strife&g=B5C&page=1"
+    },
+    {
+      "printingId": 504,
+      "expectedName": "Feint",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Feint&g=B5C&page=1"
+    },
+    {
+      "printingId": 509,
+      "expectedName": "Finish the War",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Finish+the+War&g=B5C&page=1"
+    },
+    {
+      "printingId": 510,
+      "expectedName": "Fireball",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Fireball&g=B5C&page=1"
+    },
+    {
+      "printingId": 516,
+      "expectedName": "First One Intervention",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=First+One+Intervention&g=B5C&page=1"
+    },
+    {
+      "printingId": 517,
+      "expectedName": "First One Involvement",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=First+One+Involvement&g=B5C&page=1"
+    },
+    {
+      "printingId": 518,
+      "expectedName": "First One Protection",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=First+One+Protection&g=B5C&page=1"
+    },
+    {
+      "printingId": 523,
+      "expectedName": "Flashback",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Flashback&g=B5C&page=1"
+    },
+    {
+      "printingId": 528,
+      "expectedName": "Focus Your Efforts",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Focus+Your+Efforts&g=B5C&page=1"
+    },
+    {
+      "printingId": 529,
+      "expectedName": "Foiled Scheme",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Foiled+Scheme&g=B5C&page=1"
+    },
+    {
+      "printingId": 531,
+      "expectedName": "Foment Discord",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Foment+Discord&g=B5C&page=1"
+    },
+    {
+      "printingId": 532,
+      "expectedName": "For My People",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=For+My+People&g=B5C&page=1"
+    },
+    {
+      "printingId": 533,
+      "expectedName": "For the Common Good",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=For+the+Common+Good&g=B5C&page=1"
+    },
+    {
+      "printingId": 534,
+      "expectedName": "For the Future",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=For+the+Future&g=B5C&page=1"
+    },
+    {
+      "printingId": 535,
+      "expectedName": "For the Good of All",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=For+the+Good+of+All&g=B5C&page=1"
+    },
+    {
+      "printingId": 536,
+      "expectedName": "Force Majeure",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Force+Majeure&g=B5C&page=1"
+    },
+    {
+      "printingId": 542,
+      "expectedName": "Forced Evolution",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Forced+Evolution&g=B5C&page=1"
+    },
+    {
+      "printingId": 544,
+      "expectedName": "Forces Collide",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Forces+Collide&g=B5C&page=1"
+    },
+    {
+      "printingId": 547,
+      "expectedName": "Forging Alliances",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Forging+Alliances&g=B5C&page=1"
+    },
+    {
+      "printingId": 552,
+      "expectedName": "Freedom of Choice",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Freedom+of+Choice&g=B5C&page=1"
+    },
+    {
+      "printingId": 553,
+      "expectedName": "Friendless & Forgotten",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Friendless+%26+Forgotten&g=B5C&page=1"
+    },
+    {
+      "printingId": 555,
+      "expectedName": "Front Man",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Front+Man&g=B5C&page=1"
+    },
+    {
+      "printingId": 556,
+      "expectedName": "Front Page Exposure",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Front+Page+Exposure&g=B5C&page=1"
+    },
+    {
+      "printingId": 557,
+      "expectedName": "Fulcrum of Power",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Fulcrum+of+Power&g=B5C&page=1"
+    },
+    {
+      "printingId": 558,
+      "expectedName": "Full Mobilization",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Full+Mobilization&g=B5C&page=1"
+    },
+    {
+      "printingId": 559,
+      "expectedName": "Further Gains",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Further+Gains&g=B5C&page=1"
+    },
+    {
+      "printingId": 560,
+      "expectedName": "Futility",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Futility&g=B5C&page=1"
+    },
+    {
+      "printingId": 574,
+      "expectedName": "Galen's Magic Rock",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Galen%27s+Magic+Rock&g=B5C&page=1"
+    },
+    {
+      "printingId": 577,
+      "expectedName": "Garrison Duty",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Garrison+Duty&g=B5C&page=1"
+    },
+    {
+      "printingId": 579,
+      "expectedName": "Gather Rebels",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Gather+Rebels&g=B5C&page=1"
+    },
+    {
+      "printingId": 591,
+      "expectedName": "Glory",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Glory&g=B5C&page=1"
+    },
+    {
+      "printingId": 594,
+      "expectedName": "Goods and Services",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Goods+and+Services&g=B5C&page=1"
+    },
+    {
+      "printingId": 604,
+      "expectedName": "Grievance",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Grievance&g=B5C&page=1"
+    },
+    {
+      "printingId": 605,
+      "expectedName": "Ground Forces",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Ground+Forces&g=B5C&page=1"
+    },
+    {
+      "printingId": 608,
+      "expectedName": "Growth in Chaos",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Growth+in+Chaos&g=B5C&page=1"
+    },
+    {
+      "printingId": 609,
+      "expectedName": "Guarded Resource",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Guarded+Resource&g=B5C&page=1"
+    },
+    {
+      "printingId": 612,
+      "expectedName": "Guilt",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Guilt&g=B5C&page=1"
+    },
+    {
+      "printingId": 616,
+      "expectedName": "Hand of Valen",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hand+of+Valen&g=B5C&page=1"
+    },
+    {
+      "printingId": 618,
+      "expectedName": "Hard Lessons",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hard+Lessons&g=B5C&page=1"
+    },
+    {
+      "printingId": 621,
+      "expectedName": "Harvest Souls",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Harvest+Souls&g=B5C&page=1"
+    },
+    {
+      "printingId": 623,
+      "expectedName": "Head on a Pike",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Head+on+a+Pike&g=B5C&page=1"
+    },
+    {
+      "printingId": 626,
+      "expectedName": "Heavy Losses",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Heavy+Losses&g=B5C&page=1"
+    },
+    {
+      "printingId": 632,
+      "expectedName": "Heroic Aid",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Heroic+Aid&g=B5C&page=1"
+    },
+    {
+      "printingId": 633,
+      "expectedName": "Hidden Agent",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hidden+Agent&g=B5C&page=1"
+    },
+    {
+      "printingId": 636,
+      "expectedName": "Hidden Knowledge",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hidden+Knowledge&g=B5C&page=1"
+    },
+    {
+      "printingId": 639,
+      "expectedName": "Hidden Treasury",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hidden+Treasury&g=B5C&page=1"
+    },
+    {
+      "printingId": 642,
+      "expectedName": "Higher Calling",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Higher+Calling&g=B5C&page=1"
+    },
+    {
+      "printingId": 643,
+      "expectedName": "Hindsight",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hindsight&g=B5C&page=1"
+    },
+    {
+      "printingId": 644,
+      "expectedName": "Hire Raiders",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hire+Raiders&g=B5C&page=1"
+    },
+    {
+      "printingId": 646,
+      "expectedName": "Hollow Victory",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hollow+Victory&g=B5C&page=1"
+    },
+    {
+      "printingId": 653,
+      "expectedName": "Homunculus",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Homunculus&g=B5C&page=1"
+    },
+    {
+      "printingId": 657,
+      "expectedName": "How Dare You?",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=How+Dare+You%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 658,
+      "expectedName": "How to Succeed in Business",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=How+to+Succeed+in+Business&g=B5C&page=1"
+    },
+    {
+      "printingId": 664,
+      "expectedName": "Hunted",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hunted&g=B5C&page=1"
+    },
+    {
+      "printingId": 666,
+      "expectedName": "Hunting the Blips",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hunting+the+Blips&g=B5C&page=1"
+    },
+    {
+      "printingId": 669,
+      "expectedName": "Hyperspace Getaway",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Hyperspace+Getaway&g=B5C&page=1"
+    },
+    {
+      "printingId": 681,
+      "expectedName": "Imperialism",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Imperialism&g=B5C&page=1"
+    },
+    {
+      "printingId": 683,
+      "expectedName": "Improvised Weapon",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Improvised+Weapon&g=B5C&page=1"
+    },
+    {
+      "printingId": 685,
+      "expectedName": "In the Line of Duty",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=In+the+Line+of+Duty&g=B5C&page=1"
+    },
+    {
+      "printingId": 686,
+      "expectedName": "In the Spotlight",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=In+the+Spotlight&g=B5C&page=1"
+    },
+    {
+      "printingId": 691,
+      "expectedName": "Inevitable Destiny",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Inevitable+Destiny&g=B5C&page=1"
+    },
+    {
+      "printingId": 692,
+      "expectedName": "Infiltrate and Exploit",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Infiltrate+and+Exploit&g=B5C&page=1"
+    },
+    {
+      "printingId": 700,
+      "expectedName": "Intelligence Gathering",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Intelligence+Gathering&g=B5C&page=1"
+    },
+    {
+      "printingId": 701,
+      "expectedName": "Interference",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Interference&g=B5C&page=1"
+    },
+    {
+      "printingId": 706,
+      "expectedName": "Interstellar Alliance",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Interstellar+Alliance&g=B5C&page=1"
+    },
+    {
+      "printingId": 709,
+      "expectedName": "Into Their Own",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Into+Their+Own&g=B5C&page=1"
+    },
+    {
+      "printingId": 710,
+      "expectedName": "Intolerable Interference",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Intolerable+Interference&g=B5C&page=1"
+    },
+    {
+      "printingId": 712,
+      "expectedName": "Invent the Future",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Invent+the+Future&g=B5C&page=1"
+    },
+    {
+      "printingId": 718,
+      "expectedName": "Isabelle's Quest",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Isabelle%27s+Quest&g=B5C&page=1"
+    },
+    {
+      "printingId": 722,
+      "expectedName": "It Stops Here",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=It+Stops+Here&g=B5C&page=1"
+    },
+    {
+      "printingId": 723,
+      "expectedName": "It Will Be His Undoing",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=It+Will+Be+His+Undoing&g=B5C&page=1"
+    },
+    {
+      "printingId": 729,
+      "expectedName": "Jason's Gift",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Jason%27s+Gift&g=B5C&page=1"
+    },
+    {
+      "printingId": 738,
+      "expectedName": "Journalistic Integrity",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Journalistic+Integrity&g=B5C&page=1"
+    },
+    {
+      "printingId": 739,
+      "expectedName": "Judgement",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Judgement&g=B5C&page=1"
+    },
+    {
+      "printingId": 753,
+      "expectedName": "Kill Them All",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Kill+Them+All&g=B5C&page=1"
+    },
+    {
+      "printingId": 758,
+      "expectedName": "Knowledge is Power",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Knowledge+is+Power&g=B5C&page=1"
+    },
+    {
+      "printingId": 760,
+      "expectedName": "Knowledge of the Soul",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Knowledge+of+the+Soul&g=B5C&page=1"
+    },
+    {
+      "printingId": 767,
+      "expectedName": "Lack of Direction",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Lack+of+Direction&g=B5C&page=1"
+    },
+    {
+      "printingId": 775,
+      "expectedName": "Lamentations",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Lamentations&g=B5C&page=1"
+    },
+    {
+      "printingId": 777,
+      "expectedName": "Last Ditch Effort",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Last+Ditch+Effort&g=B5C&page=1"
+    },
+    {
+      "printingId": 782,
+      "expectedName": "Leading the Races",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Leading+the+Races&g=B5C&page=1"
+    },
+    {
+      "printingId": 785,
+      "expectedName": "Learning Experience",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Learning+Experience&g=B5C&page=1"
+    },
+    {
+      "printingId": 787,
+      "expectedName": "Led Astray No More",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Led+Astray+No+More&g=B5C&page=1"
+    },
+    {
+      "printingId": 788,
+      "expectedName": "Left Vulnerable",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Left+Vulnerable&g=B5C&page=1"
+    },
+    {
+      "printingId": 789,
+      "expectedName": "Legacy of Power",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Legacy+of+Power&g=B5C&page=1"
+    },
+    {
+      "printingId": 795,
+      "expectedName": "Let the Galaxy Burn",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Let+the+Galaxy+Burn&g=B5C&page=1"
+    },
+    {
+      "printingId": 800,
+      "expectedName": "Liberating Resources",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Liberating+Resources&g=B5C&page=1"
+    },
+    {
+      "printingId": 809,
+      "expectedName": "Liquidating Assets",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Liquidating+Assets&g=B5C&page=1"
+    },
+    {
+      "printingId": 816,
+      "expectedName": "Local Supremacy",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Local+Supremacy&g=B5C&page=1"
+    },
+    {
+      "printingId": 817,
+      "expectedName": "Lockdown",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Lockdown&g=B5C&page=1"
+    },
+    {
+      "printingId": 831,
+      "expectedName": "Loss of Face",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Loss+of+Face&g=B5C&page=1"
+    },
+    {
+      "printingId": 833,
+      "expectedName": "Lost Opportunities",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Lost+Opportunities&g=B5C&page=1"
+    },
+    {
+      "printingId": 855,
+      "expectedName": "Maintain the Peace",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Maintain+the+Peace&g=B5C&page=1"
+    },
+    {
+      "printingId": 861,
+      "expectedName": "Managed Growth",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Managed+Growth&g=B5C&page=1"
+    },
+    {
+      "printingId": 862,
+      "expectedName": "Manifest Destiny",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Manifest+Destiny&g=B5C&page=1"
+    },
+    {
+      "printingId": 863,
+      "expectedName": "Manipulate the Masters",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Manipulate+the+Masters&g=B5C&page=1"
+    },
+    {
+      "printingId": 872,
+      "expectedName": "Martyr",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Martyr&g=B5C&page=1"
+    },
+    {
+      "printingId": 874,
+      "expectedName": "Mass Carnage",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Mass+Carnage&g=B5C&page=1"
+    },
+    {
+      "printingId": 879,
+      "expectedName": "Master of All",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Master+of+All&g=B5C&page=1"
+    },
+    {
+      "printingId": 881,
+      "expectedName": "Master of Deception",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Master+of+Deception&g=B5C&page=1"
+    },
+    {
+      "printingId": 888,
+      "expectedName": "Meddling With the Unknown",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Meddling+With+the+Unknown&g=B5C&page=1"
+    },
+    {
+      "printingId": 889,
+      "expectedName": "Meddling with Others",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Meddling+with+Others&g=B5C&page=1"
+    },
+    {
+      "printingId": 891,
+      "expectedName": "Media Mogul",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Media+Mogul&g=B5C&page=1"
+    },
+    {
+      "printingId": 902,
+      "expectedName": "Military Buildup",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Military+Buildup&g=B5C&page=1"
+    },
+    {
+      "printingId": 925,
+      "expectedName": "Misdirection",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Misdirection&g=B5C&page=1"
+    },
+    {
+      "printingId": 927,
+      "expectedName": "Mistaken Identity",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Mistaken+Identity&g=B5C&page=1"
+    },
+    {
+      "printingId": 936,
+      "expectedName": "Monitored Deal",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Monitored+Deal&g=B5C&page=1"
+    },
+    {
+      "printingId": 951,
+      "expectedName": "Muster Support",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Muster+Support&g=B5C&page=1"
+    },
+    {
+      "printingId": 955,
+      "expectedName": "My Good Friend!",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=My+Good+Friend%21&g=B5C&page=1"
+    },
+    {
+      "printingId": 976,
+      "expectedName": "Natural Born Leader",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Natural+Born+Leader&g=B5C&page=1"
+    },
+    {
+      "printingId": 979,
+      "expectedName": "Negotiated Surrender",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Negotiated+Surrender&g=B5C&page=1"
+    },
+    {
+      "printingId": 987,
+      "expectedName": "Never Again",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Never+Again&g=B5C&page=1"
+    },
+    {
+      "printingId": 990,
+      "expectedName": "New Team",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=New+Team&g=B5C&page=1"
+    },
+    {
+      "printingId": 991,
+      "expectedName": "New Uniforms",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=New+Uniforms&g=B5C&page=1"
+    },
+    {
+      "printingId": 992,
+      "expectedName": "News of Defeat",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=News+of+Defeat&g=B5C&page=1"
+    },
+    {
+      "printingId": 994,
+      "expectedName": "Newton's Third Law",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Newton%27s+Third+Law&g=B5C&page=1"
+    },
+    {
+      "printingId": 997,
+      "expectedName": "Nightmares",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Nightmares&g=B5C&page=1"
+    },
+    {
+      "printingId": 1003,
+      "expectedName": "No Escape",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=No+Escape&g=B5C&page=1"
+    },
+    {
+      "printingId": 1004,
+      "expectedName": "No Mercy",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=No+Mercy&g=B5C&page=1"
+    },
+    {
+      "printingId": 1005,
+      "expectedName": "No One Returns",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=No+One+Returns&g=B5C&page=1"
+    },
+    {
+      "printingId": 1007,
+      "expectedName": "Nobody Can Stop Us",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Nobody+Can+Stop+Us&g=B5C&page=1"
+    },
+    {
+      "printingId": 1016,
+      "expectedName": "Not Meant to Be",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Not+Meant+to+Be&g=B5C&page=1"
+    },
+    {
+      "printingId": 1018,
+      "expectedName": "Not The One",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Not+The+One&g=B5C&page=1"
+    },
+    {
+      "printingId": 1019,
+      "expectedName": "Not Without a Fight",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Not+Without+a+Fight&g=B5C&page=1"
+    },
+    {
+      "printingId": 1022,
+      "expectedName": "Now He's Ready",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Now+He%27s+Ready&g=B5C&page=1"
+    },
+    {
+      "printingId": 1023,
+      "expectedName": "Nowhere But Down",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Nowhere+But+Down&g=B5C&page=1"
+    },
+    {
+      "printingId": 1033,
+      "expectedName": "Offer a Position",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Offer+a+Position&g=B5C&page=1"
+    },
+    {
+      "printingId": 1035,
+      "expectedName": "Older but Wiser",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Older+but+Wiser&g=B5C&page=1"
+    },
+    {
+      "printingId": 1037,
+      "expectedName": "Onslaught",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Onslaught&g=B5C&page=1"
+    },
+    {
+      "printingId": 1041,
+      "expectedName": "Opportunity Knocks",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Opportunity+Knocks&g=B5C&page=1"
+    },
+    {
+      "printingId": 1044,
+      "expectedName": "Order Above All",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Order+Above+All&g=B5C&page=1"
+    },
+    {
+      "printingId": 1048,
+      "expectedName": "Ostracized",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Ostracized&g=B5C&page=1"
+    },
+    {
+      "printingId": 1050,
+      "expectedName": "Our Own People First",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Our+Own+People+First&g=B5C&page=1"
+    },
+    {
+      "printingId": 1052,
+      "expectedName": "Out of the Loop",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Out+of+the+Loop&g=B5C&page=1"
+    },
+    {
+      "printingId": 1053,
+      "expectedName": "Outfoxed",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Outfoxed&g=B5C&page=1"
+    },
+    {
+      "printingId": 1054,
+      "expectedName": "Over the Brink",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Over+the+Brink&g=B5C&page=1"
+    },
+    {
+      "printingId": 1056,
+      "expectedName": "Overwhelmed",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Overwhelmed&g=B5C&page=1"
+    },
+    {
+      "printingId": 1057,
+      "expectedName": "Overwhelming Emotions",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Overwhelming+Emotions&g=B5C&page=1"
+    },
+    {
+      "printingId": 1060,
+      "expectedName": "Pain",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Pain&g=B5C&page=1"
+    },
+    {
+      "printingId": 1065,
+      "expectedName": "Paralyzing Injury",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Paralyzing+Injury&g=B5C&page=1"
+    },
+    {
+      "printingId": 1066,
+      "expectedName": "Pariah",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Pariah&g=B5C&page=1"
+    },
+    {
+      "printingId": 1067,
+      "expectedName": "Parlay Gains",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Parlay+Gains&g=B5C&page=1"
+    },
+    {
+      "printingId": 1072,
+      "expectedName": "Paying for Sins",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Paying+for+Sins&g=B5C&page=1"
+    },
+    {
+      "printingId": 1073,
+      "expectedName": "Peace Accord",
+      "expectedType": "Event",
+      "printedCost": 1,
+      "sourceUrl": "https://www.ccgtrader.net/card/58451/peace-accord"
+    },
+    {
+      "printingId": 1074,
+      "expectedName": "Peace Dividend",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Peace+Dividend&g=B5C&page=1"
+    },
+    {
+      "printingId": 1075,
+      "expectedName": "Peace In Our Time",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Peace+In+Our+Time&g=B5C&page=1"
+    },
+    {
+      "printingId": 1077,
+      "expectedName": "Peaceful Unification",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Peaceful+Unification&g=B5C&page=1"
+    },
+    {
+      "printingId": 1080,
+      "expectedName": "Permanent Losses",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Permanent+Losses&g=B5C&page=1"
+    },
+    {
+      "printingId": 1081,
+      "expectedName": "Permanent Wound",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Permanent+Wound&g=B5C&page=1"
+    },
+    {
+      "printingId": 1084,
+      "expectedName": "Personal Enemies",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Personal+Enemies&g=B5C&page=1"
+    },
+    {
+      "printingId": 1085,
+      "expectedName": "Personal Growth",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Personal+Growth&g=B5C&page=1"
+    },
+    {
+      "printingId": 1087,
+      "expectedName": "Personal Involvement",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Personal+Involvement&g=B5C&page=1"
+    },
+    {
+      "printingId": 1090,
+      "expectedName": "Personal Sacrifice",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Personal+Sacrifice&g=B5C&page=1"
+    },
+    {
+      "printingId": 1092,
+      "expectedName": "Picket Duty",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Picket+Duty&g=B5C&page=1"
+    },
+    {
+      "printingId": 1097,
+      "expectedName": "Pieces of the Puzzle",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Pieces+of+the+Puzzle&g=B5C&page=1"
+    },
+    {
+      "printingId": 1105,
+      "expectedName": "Playing Both Sides",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Playing+Both+Sides&g=B5C&page=1"
+    },
+    {
+      "printingId": 1108,
+      "expectedName": "Political Firestorm",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Political+Firestorm&g=B5C&page=1"
+    },
+    {
+      "printingId": 1109,
+      "expectedName": "Political Pull",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Political+Pull&g=B5C&page=1"
+    },
+    {
+      "printingId": 1117,
+      "expectedName": "Power Play",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Power+Play&g=B5C&page=1"
+    },
+    {
+      "printingId": 1118,
+      "expectedName": "Power Politics",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Power+Politics&g=B5C&page=1"
+    },
+    {
+      "printingId": 1120,
+      "expectedName": "Power Supreme",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Power+Supreme&g=B5C&page=1"
+    },
+    {
+      "printingId": 1121,
+      "expectedName": "Power in Consensus",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Power+in+Consensus&g=B5C&page=1"
+    },
+    {
+      "printingId": 1125,
+      "expectedName": "Predestination",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Predestination&g=B5C&page=1"
+    },
+    {
+      "printingId": 1142,
+      "expectedName": "Protected",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Protected&g=B5C&page=1"
+    },
+    {
+      "printingId": 1144,
+      "expectedName": "Protests",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Protests&g=B5C&page=1"
+    },
+    {
+      "printingId": 1161,
+      "expectedName": "Psychic Projection",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Psychic+Projection&g=B5C&page=1"
+    },
+    {
+      "printingId": 1162,
+      "expectedName": "Psychic Trauma",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Psychic+Trauma&g=B5C&page=1"
+    },
+    {
+      "printingId": 1164,
+      "expectedName": "Public Apology",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Public+Apology&g=B5C&page=1"
+    },
+    {
+      "printingId": 1165,
+      "expectedName": "Public Outcry",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Public+Outcry&g=B5C&page=1"
+    },
+    {
+      "printingId": 1166,
+      "expectedName": "Public Resentment",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Public+Resentment&g=B5C&page=1"
+    },
+    {
+      "printingId": 1169,
+      "expectedName": "Pundits",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Pundits&g=B5C&page=1"
+    },
+    {
+      "printingId": 1171,
+      "expectedName": "Puppeteer",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Puppeteer&g=B5C&page=1"
+    },
+    {
+      "printingId": 1173,
+      "expectedName": "Purple Files",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Purple+Files&g=B5C&page=1"
+    },
+    {
+      "printingId": 1175,
+      "expectedName": "Pushing Limits",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Pushing+Limits&g=B5C&page=1"
+    },
+    {
+      "printingId": 1187,
+      "expectedName": "Racial Hatred",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Racial+Hatred&g=B5C&page=1"
+    },
+    {
+      "printingId": 1194,
+      "expectedName": "Rally to the Cause",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rally+to+the+Cause&g=B5C&page=1"
+    },
+    {
+      "printingId": 1195,
+      "expectedName": "Ramming",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Ramming&g=B5C&page=1"
+    },
+    {
+      "printingId": 1203,
+      "expectedName": "Rapid Aging",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rapid+Aging&g=B5C&page=1"
+    },
+    {
+      "printingId": 1205,
+      "expectedName": "Rapid Recovery",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rapid+Recovery&g=B5C&page=1"
+    },
+    {
+      "printingId": 1210,
+      "expectedName": "Rebuilding Effort",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rebuilding+Effort&g=B5C&page=1"
+    },
+    {
+      "printingId": 1215,
+      "expectedName": "Red Tape",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Red+Tape&g=B5C&page=1"
+    },
+    {
+      "printingId": 1217,
+      "expectedName": "Reducing Risk",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Reducing+Risk&g=B5C&page=1"
+    },
+    {
+      "printingId": 1219,
+      "expectedName": "Refuge",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Refuge&g=B5C&page=1"
+    },
+    {
+      "printingId": 1220,
+      "expectedName": "Refugees",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Refugees&g=B5C&page=1"
+    },
+    {
+      "printingId": 1221,
+      "expectedName": "Refusal to Yield",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Refusal+to+Yield&g=B5C&page=1"
+    },
+    {
+      "printingId": 1223,
+      "expectedName": "Relaxation",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Relaxation&g=B5C&page=1"
+    },
+    {
+      "printingId": 1229,
+      "expectedName": "Renowned Victory",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Renowned+Victory&g=B5C&page=1"
+    },
+    {
+      "printingId": 1230,
+      "expectedName": "Repairing the Past",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Repairing+the+Past&g=B5C&page=1"
+    },
+    {
+      "printingId": 1231,
+      "expectedName": "Reparations",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Reparations&g=B5C&page=1"
+    },
+    {
+      "printingId": 1233,
+      "expectedName": "Reprisal",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Reprisal&g=B5C&page=1"
+    },
+    {
+      "printingId": 1236,
+      "expectedName": "Rescue",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rescue&g=B5C&page=1"
+    },
+    {
+      "printingId": 1244,
+      "expectedName": "Retribution",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Retribution&g=B5C&page=1"
+    },
+    {
+      "printingId": 1245,
+      "expectedName": "Retributive Strike",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Retributive+Strike&g=B5C&page=1"
+    },
+    {
+      "printingId": 1246,
+      "expectedName": "Return to Ideals",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Return+to+Ideals&g=B5C&page=1"
+    },
+    {
+      "printingId": 1248,
+      "expectedName": "Revenge",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Revenge&g=B5C&page=1"
+    },
+    {
+      "printingId": 1247,
+      "expectedName": "Revenge is Sweet",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Revenge+is+Sweet&g=B5C&page=1"
+    },
+    {
+      "printingId": 1249,
+      "expectedName": "Reverse Advances",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Reverse+Advances&g=B5C&page=1"
+    },
+    {
+      "printingId": 1253,
+      "expectedName": "Rise of the Republic",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rise+of+the+Republic&g=B5C&page=1"
+    },
+    {
+      "printingId": 1254,
+      "expectedName": "Rise to Power",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rise+to+Power&g=B5C&page=1"
+    },
+    {
+      "printingId": 1256,
+      "expectedName": "Rivalry",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rivalry&g=B5C&page=1"
+    },
+    {
+      "printingId": 1262,
+      "expectedName": "Round Table",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Round+Table&g=B5C&page=1"
+    },
+    {
+      "printingId": 1263,
+      "expectedName": "Rule By the Masses",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Rule+By+the+Masses&g=B5C&page=1"
+    },
+    {
+      "printingId": 1269,
+      "expectedName": "Safety in Numbers",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Safety+in+Numbers&g=B5C&page=1"
+    },
+    {
+      "printingId": 1274,
+      "expectedName": "Sanctuary",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Sanctuary&g=B5C&page=1"
+    },
+    {
+      "printingId": 1281,
+      "expectedName": "Screened",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Screened&g=B5C&page=1"
+    },
+    {
+      "printingId": 1282,
+      "expectedName": "Search for Direction",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Search+for+Direction&g=B5C&page=1"
+    },
+    {
+      "printingId": 1283,
+      "expectedName": "Search for a Home",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Search+for+a+Home&g=B5C&page=1"
+    },
+    {
+      "printingId": 1293,
+      "expectedName": "Secondary Experience",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Secondary+Experience&g=B5C&page=1"
+    },
+    {
+      "printingId": 1296,
+      "expectedName": "Secret Vorlon Aid",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Secret+Vorlon+Aid&g=B5C&page=1"
+    },
+    {
+      "printingId": 1298,
+      "expectedName": "Secrets of Success",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Secrets+of+Success&g=B5C&page=1"
+    },
+    {
+      "printingId": 1300,
+      "expectedName": "Secure the Home Front",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Secure+the+Home+Front&g=B5C&page=1"
+    },
+    {
+      "printingId": 1301,
+      "expectedName": "Security Crackdown",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Security+Crackdown&g=B5C&page=1"
+    },
+    {
+      "printingId": 1310,
+      "expectedName": "Seduction",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Seduction&g=B5C&page=1"
+    },
+    {
+      "printingId": 1311,
+      "expectedName": "Seductive Arguments",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Seductive+Arguments&g=B5C&page=1"
+    },
+    {
+      "printingId": 1313,
+      "expectedName": "Seeds of Destruction",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Seeds+of+Destruction&g=B5C&page=1"
+    },
+    {
+      "printingId": 1316,
+      "expectedName": "Seizing Advantage",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Seizing+Advantage&g=B5C&page=1"
+    },
+    {
+      "printingId": 1322,
+      "expectedName": "Servants of Order",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Servants+of+Order&g=B5C&page=1"
+    },
+    {
+      "printingId": 1332,
+      "expectedName": "Shadow Retribution",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Shadow+Retribution&g=B5C&page=1"
+    },
+    {
+      "printingId": 1336,
+      "expectedName": "Shadow Strike",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Shadow+Strike&g=B5C&page=1"
+    },
+    {
+      "printingId": 1343,
+      "expectedName": "Shady Dealings",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Shady+Dealings&g=B5C&page=1"
+    },
+    {
+      "printingId": 1356,
+      "expectedName": "Short Term Goals",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Short+Term+Goals&g=B5C&page=1"
+    },
+    {
+      "printingId": 1357,
+      "expectedName": "Short Term Investment",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Short+Term+Investment&g=B5C&page=1"
+    },
+    {
+      "printingId": 1361,
+      "expectedName": "Signs and Portents",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Signs+and+Portents&g=B5C&page=1"
+    },
+    {
+      "printingId": 1363,
+      "expectedName": "Silver Tongue",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Silver+Tongue&g=B5C&page=1"
+    },
+    {
+      "printingId": 1364,
+      "expectedName": "Skeletons in the Closet",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Skeletons+in+the+Closet&g=B5C&page=1"
+    },
+    {
+      "printingId": 1365,
+      "expectedName": "Skirmish",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Skirmish&g=B5C&page=1"
+    },
+    {
+      "printingId": 1369,
+      "expectedName": "Slow Recovery",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Slow+Recovery&g=B5C&page=1"
+    },
+    {
+      "printingId": 1370,
+      "expectedName": "Sneak Attack",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Sneak+Attack&g=B5C&page=1"
+    },
+    {
+      "printingId": 1375,
+      "expectedName": "Solo Flight",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Solo+Flight&g=B5C&page=1"
+    },
+    {
+      "printingId": 1376,
+      "expectedName": "Something Always Happens",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Something+Always+Happens&g=B5C&page=1"
+    },
+    {
+      "printingId": 1378,
+      "expectedName": "Sortie",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Sortie&g=B5C&page=1"
+    },
+    {
+      "printingId": 1385,
+      "expectedName": "Spirit of Cooperation",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Spirit+of+Cooperation&g=B5C&page=1"
+    },
+    {
+      "printingId": 1394,
+      "expectedName": "State Visit",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=State+Visit&g=B5C&page=1"
+    },
+    {
+      "printingId": 1397,
+      "expectedName": "Steal Babylon 4",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Steal+Babylon+4&g=B5C&page=1"
+    },
+    {
+      "printingId": 1398,
+      "expectedName": "Steal Skills",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Steal+Skills&g=B5C&page=1"
+    },
+    {
+      "printingId": 1402,
+      "expectedName": "Stim Addiction",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Stim+Addiction&g=B5C&page=1"
+    },
+    {
+      "printingId": 1404,
+      "expectedName": "Stolen Spoils",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Stolen+Spoils&g=B5C&page=1"
+    },
+    {
+      "printingId": 1409,
+      "expectedName": "Strange Happenings",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Strange+Happenings&g=B5C&page=1"
+    },
+    {
+      "printingId": 1411,
+      "expectedName": "Strength in Adversity",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Strength+in+Adversity&g=B5C&page=1"
+    },
+    {
+      "printingId": 1415,
+      "expectedName": "Stripped Bare",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Stripped+Bare&g=B5C&page=1"
+    },
+    {
+      "printingId": 1420,
+      "expectedName": "Subvert the Nexus",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Subvert+the+Nexus&g=B5C&page=1"
+    },
+    {
+      "printingId": 1421,
+      "expectedName": "Successful Manipulation",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Successful+Manipulation&g=B5C&page=1"
+    },
+    {
+      "printingId": 1422,
+      "expectedName": "Suicide Run",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Suicide+Run&g=B5C&page=1"
+    },
+    {
+      "printingId": 1425,
+      "expectedName": "Support Babylon 5",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Support+Babylon+5&g=B5C&page=1"
+    },
+    {
+      "printingId": 1430,
+      "expectedName": "Support of the Mighty",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Support+of+the+Mighty&g=B5C&page=1"
+    },
+    {
+      "printingId": 1436,
+      "expectedName": "Survivor's Guilt",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Survivor%27s+Guilt&g=B5C&page=1"
+    },
+    {
+      "printingId": 1442,
+      "expectedName": "Tactical Error",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Tactical+Error&g=B5C&page=1"
+    },
+    {
+      "printingId": 1446,
+      "expectedName": "Taking Sides",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Taking+Sides&g=B5C&page=1"
+    },
+    {
+      "printingId": 1451,
+      "expectedName": "Taunts and Games",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Taunts+and+Games&g=B5C&page=1"
+    },
+    {
+      "printingId": 1453,
+      "expectedName": "Techno-Virus",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Techno-Virus&g=B5C&page=1"
+    },
+    {
+      "printingId": 1458,
+      "expectedName": "Telepath Colony",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Telepath+Colony&g=B5C&page=1"
+    },
+    {
+      "printingId": 1463,
+      "expectedName": "Telepathic Revenge",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Telepathic+Revenge&g=B5C&page=1"
+    },
+    {
+      "printingId": 1465,
+      "expectedName": "Temporary Aid",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Temporary+Aid&g=B5C&page=1"
+    },
+    {
+      "printingId": 1467,
+      "expectedName": "Tense Situation",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Tense+Situation&g=B5C&page=1"
+    },
+    {
+      "printingId": 1469,
+      "expectedName": "Terra Firma",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Terra+Firma&g=B5C&page=1"
+    },
+    {
+      "printingId": 1470,
+      "expectedName": "Terror Tactics",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Terror+Tactics&g=B5C&page=1"
+    },
+    {
+      "printingId": 1479,
+      "expectedName": "The Conspiracy Deepens",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Conspiracy+Deepens&g=B5C&page=1"
+    },
+    {
+      "printingId": 1480,
+      "expectedName": "The Corps Is Mother",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Corps+Is+Mother&g=B5C&page=1"
+    },
+    {
+      "printingId": 1486,
+      "expectedName": "The First One",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+First+One&g=B5C&page=1"
+    },
+    {
+      "printingId": 1489,
+      "expectedName": "The Greater Good",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Greater+Good&g=B5C&page=1"
+    },
+    {
+      "printingId": 1492,
+      "expectedName": "The Hope of Peace",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Hope+of+Peace&g=B5C&page=1"
+    },
+    {
+      "printingId": 1495,
+      "expectedName": "The Long Night",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Long+Night&g=B5C&page=1"
+    },
+    {
+      "printingId": 1496,
+      "expectedName": "The Lure of Shadow",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Lure+of+Shadow&g=B5C&page=1"
+    },
+    {
+      "printingId": 1499,
+      "expectedName": "The One",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+One&g=B5C&page=1"
+    },
+    {
+      "printingId": 1501,
+      "expectedName": "The Path of Conquest",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Path+of+Conquest&g=B5C&page=1"
+    },
+    {
+      "printingId": 1502,
+      "expectedName": "The Path to Peace",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Path+to+Peace&g=B5C&page=1"
+    },
+    {
+      "printingId": 1503,
+      "expectedName": "The Price of Fame",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Price+of+Fame&g=B5C&page=1"
+    },
+    {
+      "printingId": 1508,
+      "expectedName": "The Secret Masters",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Secret+Masters&g=B5C&page=1"
+    },
+    {
+      "printingId": 1511,
+      "expectedName": "The Third Age",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Third+Age&g=B5C&page=1"
+    },
+    {
+      "printingId": 1512,
+      "expectedName": "The Trap Is Sprung",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Trap+Is+Sprung&g=B5C&page=1"
+    },
+    {
+      "printingId": 1515,
+      "expectedName": "The Vorlons Respond",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=The+Vorlons+Respond&g=B5C&page=1"
+    },
+    {
+      "printingId": 1520,
+      "expectedName": "There Is Danger, Remember",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=There+Is+Danger%2C+Remember&g=B5C&page=1"
+    },
+    {
+      "printingId": 1522,
+      "expectedName": "They're Just Mundanes",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=They%27re+Just+Mundanes&g=B5C&page=1"
+    },
+    {
+      "printingId": 1534,
+      "expectedName": "Thought Police",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Thought+Police&g=B5C&page=1"
+    },
+    {
+      "printingId": 1540,
+      "expectedName": "Tip-Top Shape",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Tip-Top+Shape&g=B5C&page=1"
+    },
+    {
+      "printingId": 1541,
+      "expectedName": "To Fight Legends",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=To+Fight+Legends&g=B5C&page=1"
+    },
+    {
+      "printingId": 1542,
+      "expectedName": "To Make a Stand",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=To+Make+a+Stand&g=B5C&page=1"
+    },
+    {
+      "printingId": 1544,
+      "expectedName": "To the Victor",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=To+the+Victor&g=B5C&page=1"
+    },
+    {
+      "printingId": 1545,
+      "expectedName": "Toast to Victory",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Toast+to+Victory&g=B5C&page=1"
+    },
+    {
+      "printingId": 1549,
+      "expectedName": "Too Predictable",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Too+Predictable&g=B5C&page=1"
+    },
+    {
+      "printingId": 1550,
+      "expectedName": "Total War",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Total+War&g=B5C&page=1"
+    },
+    {
+      "printingId": 1551,
+      "expectedName": "Touched By Vorlons",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Touched+By+Vorlons&g=B5C&page=1"
+    },
+    {
+      "printingId": 1554,
+      "expectedName": "Trade Sanctions",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Trade+Sanctions&g=B5C&page=1"
+    },
+    {
+      "printingId": 1558,
+      "expectedName": "Transcendence",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Transcendence&g=B5C&page=1"
+    },
+    {
+      "printingId": 1560,
+      "expectedName": "Treachery",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Treachery&g=B5C&page=1"
+    },
+    {
+      "printingId": 1563,
+      "expectedName": "Triple-cross",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Triple-cross&g=B5C&page=1"
+    },
+    {
+      "printingId": 1564,
+      "expectedName": "Trivial Gains",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Trivial+Gains&g=B5C&page=1"
+    },
+    {
+      "printingId": 1566,
+      "expectedName": "Truce",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Truce&g=B5C&page=1"
+    },
+    {
+      "printingId": 1570,
+      "expectedName": "Tunnel of Life & Death",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Tunnel+of+Life+%26+Death&g=B5C&page=1"
+    },
+    {
+      "printingId": 1571,
+      "expectedName": "Twisting the Knife",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Twisting+the+Knife&g=B5C&page=1"
+    },
+    {
+      "printingId": 1575,
+      "expectedName": "Unauthorized Scan",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Unauthorized+Scan&g=B5C&page=1"
+    },
+    {
+      "printingId": 1577,
+      "expectedName": "Uncertain Futures",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Uncertain+Futures&g=B5C&page=1"
+    },
+    {
+      "printingId": 1578,
+      "expectedName": "Uncertain Times",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Uncertain+Times&g=B5C&page=1"
+    },
+    {
+      "printingId": 1579,
+      "expectedName": "Under Our Protection",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Under+Our+Protection&g=B5C&page=1"
+    },
+    {
+      "printingId": 1580,
+      "expectedName": "Under Pressure",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Under+Pressure&g=B5C&page=1"
+    },
+    {
+      "printingId": 1591,
+      "expectedName": "Unfounded Rumors",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Unfounded+Rumors&g=B5C&page=1"
+    },
+    {
+      "printingId": 1593,
+      "expectedName": "United Front",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=United+Front&g=B5C&page=1"
+    },
+    {
+      "printingId": 1594,
+      "expectedName": "United We Stand",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=United+We+Stand&g=B5C&page=1"
+    },
+    {
+      "printingId": 1595,
+      "expectedName": "Unity",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Unity&g=B5C&page=1"
+    },
+    {
+      "printingId": 1596,
+      "expectedName": "Universal Enemy",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Universal+Enemy&g=B5C&page=1"
+    },
+    {
+      "printingId": 1604,
+      "expectedName": "Unstuck in Time",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Unstuck+in+Time&g=B5C&page=1"
+    },
+    {
+      "printingId": 1615,
+      "expectedName": "Valen",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Valen&g=B5C&page=1"
+    },
+    {
+      "printingId": 1616,
+      "expectedName": "Valen's War",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Valen%27s+War&g=B5C&page=1"
+    },
+    {
+      "printingId": 1617,
+      "expectedName": "Vendetta",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Vendetta&g=B5C&page=1"
+    },
+    {
+      "printingId": 1621,
+      "expectedName": "Vicious Blow",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Vicious+Blow&g=B5C&page=1"
+    },
+    {
+      "printingId": 1622,
+      "expectedName": "Vicious Rumors",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Vicious+Rumors&g=B5C&page=1"
+    },
+    {
+      "printingId": 1623,
+      "expectedName": "Victory in My Grasp",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Victory+in+My+Grasp&g=B5C&page=1"
+    },
+    {
+      "printingId": 1643,
+      "expectedName": "Vorlon Universe",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Vorlon+Universe&g=B5C&page=1"
+    },
+    {
+      "printingId": 1646,
+      "expectedName": "Vorlons Ascendent",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Vorlons+Ascendent&g=B5C&page=1"
+    },
+    {
+      "printingId": 1650,
+      "expectedName": "Walkabout",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Walkabout&g=B5C&page=1"
+    },
+    {
+      "printingId": 1654,
+      "expectedName": "War Footing",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=War+Footing&g=B5C&page=1"
+    },
+    {
+      "printingId": 1655,
+      "expectedName": "War Hero",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=War+Hero&g=B5C&page=1"
+    },
+    {
+      "printingId": 1658,
+      "expectedName": "War of Information",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=War+of+Information&g=B5C&page=1"
+    },
+    {
+      "printingId": 1665,
+      "expectedName": "Warriors Council",
+      "expectedType": "Agenda",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Warriors+Council&g=B5C&page=1"
+    },
+    {
+      "printingId": 1668,
+      "expectedName": "We Are Both Damned",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=We+Are+Both+Damned&g=B5C&page=1"
+    },
+    {
+      "printingId": 1672,
+      "expectedName": "We Die for The One",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=We+Die+for+The+One&g=B5C&page=1"
+    },
+    {
+      "printingId": 1676,
+      "expectedName": "Wear and Tear",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Wear+and+Tear&g=B5C&page=1"
+    },
+    {
+      "printingId": 1677,
+      "expectedName": "Well Publicized",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Well+Publicized&g=B5C&page=1"
+    },
+    {
+      "printingId": 1680,
+      "expectedName": "What Are You?",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=What+Are+You%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 1681,
+      "expectedName": "What Do You Want?",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=What+Do+You+Want%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 1682,
+      "expectedName": "What Were You Thinking?",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=What+Were+You+Thinking%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 1684,
+      "expectedName": "When Duty Calls",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=When+Duty+Calls&g=B5C&page=1"
+    },
+    {
+      "printingId": 1686,
+      "expectedName": "Who Are You?",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Who+Are+You%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 1690,
+      "expectedName": "Why Are You Hitting Me?",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Why+Are+You+Hitting+Me%3F&g=B5C&page=1"
+    },
+    {
+      "printingId": 1697,
+      "expectedName": "With A Sacrifice",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=With+A+Sacrifice&g=B5C&page=1"
+    },
+    {
+      "printingId": 1698,
+      "expectedName": "With Us or Against Us",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=With+Us+or+Against+Us&g=B5C&page=1"
+    },
+    {
+      "printingId": 1704,
+      "expectedName": "Working Together",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Working+Together&g=B5C&page=1"
+    },
+    {
+      "printingId": 1705,
+      "expectedName": "Wounded",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Wounded&g=B5C&page=1"
+    },
+    {
+      "printingId": 1707,
+      "expectedName": "Wrong Place and Time",
+      "expectedType": "Aftermath",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Wrong+Place+and+Time&g=B5C&page=1"
+    },
+    {
+      "printingId": 1712,
+      "expectedName": "You Are Expendable",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=You+Are+Expendable&g=B5C&page=1"
+    },
+    {
+      "printingId": 1715,
+      "expectedName": "You Do Not Understand",
+      "expectedType": "Event",
+      "printedCost": 1,
+      "sourceUrl": "https://www.ccgtrader.net/card/59093/you-do-not-understand"
+    },
+    {
+      "printingId": 1719,
+      "expectedName": "You Three Are One",
+      "expectedType": "Event",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=You+Three+Are+One&g=B5C&page=1"
+    },
+    {
+      "printingId": 1733,
+      "expectedName": "Zog!",
+      "expectedType": "Contingency",
+      "printedCost": null,
+      "sourceUrl": "https://www.ccgtrader.net/search?q=Zog%21&g=B5C&page=1"
+    }
+  ]
+}

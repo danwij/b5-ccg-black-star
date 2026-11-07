@@ -1,0 +1,212 @@
+{
+  "games": [
+    {
+      "seed": 43,
+      "order": "forward",
+      "status": "wall-timeout",
+      "turn": 33,
+      "commands": {
+        "human": {
+          "accepted": 153,
+          "rejected": 0,
+          "actions": {
+            "sponsor": 10,
+            "decline": 44,
+            "none": 28,
+            "buy": 3,
+            "build": 5,
+            "declare": 5,
+            "activate": 4,
+            "pass": 31,
+            "play": 1,
+            "card-selection": 7,
+            "support": 4,
+            "discard": 4,
+            "assist": 5,
+            "promote": 2
+          }
+        },
+        "narn": {
+          "accepted": 169,
+          "rejected": 0,
+          "actions": {
+            "decline": 64,
+            "sponsor": 7,
+            "pass": 47,
+            "none": 28,
+            "buy": 2,
+            "build": 7,
+            "discard": 4,
+            "promote": 2,
+            "card-selection": 6,
+            "declare": 1,
+            "support": 1
+          }
+        }
+      },
+      "winners": null,
+      "elapsedMs": 120038.7687
+    },
+    {
+      "seed": 43,
+      "order": "reverse",
+      "status": "wall-timeout",
+      "turn": 33,
+      "commands": {
+        "human": {
+          "accepted": 156,
+          "rejected": 0,
+          "actions": {
+            "sponsor": 11,
+            "decline": 44,
+            "none": 28,
+            "buy": 3,
+            "build": 5,
+            "declare": 5,
+            "activate": 4,
+            "pass": 31,
+            "play": 1,
+            "card-selection": 8,
+            "support": 4,
+            "discard": 4,
+            "assist": 6,
+            "promote": 2
+          }
+        },
+        "narn": {
+          "accepted": 173,
+          "rejected": 0,
+          "actions": {
+            "decline": 65,
+            "sponsor": 7,
+            "pass": 48,
+            "none": 28,
+            "buy": 2,
+            "build": 7,
+            "discard": 4,
+            "promote": 2,
+            "card-selection": 6,
+            "declare": 2,
+            "support": 2
+          }
+        }
+      },
+      "winners": null,
+      "elapsedMs": 120041.9132
+    },
+    {
+      "seed": 47,
+      "order": "forward",
+      "status": "finished",
+      "turn": 29,
+      "commands": {
+        "human": {
+          "accepted": 162,
+          "rejected": 0,
+          "actions": {
+            "sponsor": 11,
+            "decline": 48,
+            "none": 28,
+            "buy": 3,
+            "declare": 5,
+            "support": 4,
+            "pass": 30,
+            "build": 5,
+            "activate": 4,
+            "human": 1,
+            "yes": 1,
+            "assist": 7,
+            "promote": 2,
+            "card-selection": 9,
+            "discard": 1,
+            "play": 3
+          }
+        },
+        "narn": {
+          "accepted": 176,
+          "rejected": 0,
+          "actions": {
+            "decline": 70,
+            "sponsor": 8,
+            "pass": 48,
+            "none": 23,
+            "buy": 3,
+            "build": 6,
+            "discard": 6,
+            "abstain": 1,
+            "promote": 2,
+            "card-selection": 7,
+            "declare": 1,
+            "oppose": 1
+          }
+        }
+      },
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "elapsedMs": 88631.95019999999
+    },
+    {
+      "seed": 47,
+      "order": "reverse",
+      "status": "finished",
+      "turn": 29,
+      "commands": {
+        "human": {
+          "accepted": 162,
+          "rejected": 0,
+          "actions": {
+            "sponsor": 11,
+            "decline": 48,
+            "none": 28,
+            "buy": 3,
+            "declare": 5,
+            "support": 4,
+            "pass": 30,
+            "build": 5,
+            "activate": 4,
+            "human": 1,
+            "yes": 1,
+            "assist": 7,
+            "promote": 2,
+            "card-selection": 9,
+            "discard": 1,
+            "play": 3
+          }
+        },
+        "narn": {
+          "accepted": 176,
+          "rejected": 0,
+          "actions": {
+            "decline": 70,
+            "sponsor": 8,
+            "pass": 48,
+            "none": 23,
+            "buy": 3,
+            "build": 6,
+            "discard": 6,
+            "abstain": 1,
+            "promote": 2,
+            "card-selection": 7,
+            "declare": 1,
+            "oppose": 1
+          }
+        }
+      },
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "elapsedMs": 91569.8587
+    }
+  ],
+  "allRecordedSourceHashesMatch": false,
+  "accepted": 1327,
+  "rejected": 0,
+  "interpretation": "Counts include only completed authoritative apply results. A command interrupted during apply is not counted as accepted or rejected. Timed-out games are unresolved. Action prefixes are descriptive and do not prove tactical quality."
+}

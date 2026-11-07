@@ -1,0 +1,342 @@
+{
+  "reviewedOn": "2026-11-06",
+  "ruleset": "published-original-v1",
+  "purpose": "Implementation candidates for the curated deck strategies. No blocked card is admitted to a playable list. Fit and ordering are design judgments, not measured win-rate claims.",
+  "cards": [
+    {
+      "printingId": 1309,
+      "priority": 1,
+      "decks": [
+        "centauri-shadows",
+        "centauri-home-intrigue",
+        "human-home-politics",
+        "drakh-pawns"
+      ],
+      "fit": "Intrigue-specific bodyguard protection for the ambassador or a key operative. Unlike Personal Protection, it addresses the conflict type these decks actually use.",
+      "requirements": [
+        "A ready, non-neutralized protector must remain available; this does not protect against Psi attacks."
+      ],
+      "replacementCandidates": [
+        615,
+        1088
+      ],
+      "implementationWork": [
+        "Bind protector and protected character with generation-safe attack-damage redirection.",
+        "Respect Intrigue-only scope, readiness, blanking, neutralization and source/host departure."
+      ],
+      "name": "Security Training",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "printingId": 415,
+      "priority": 1,
+      "decks": [
+        "psi-corps-control",
+        "drakh-pawns"
+      ],
+      "fit": "Repeatable +4 Psi support/opposition for an already strong teep; especially useful for Thought Police opposition and the Drakh Pawn conflict.",
+      "requirements": [
+        "Target must have Psi at least seven.",
+        "The recipient takes two extra damage when attacked using Psi; sustained use has a real risk."
+      ],
+      "replacementCandidates": [
+        430
+      ],
+      "implementationWork": [
+        "Implement rotated-source sustained Psi contribution bonus and the paired incoming Psi-attack damage penalty.",
+        "Test actual versus prospective participation, sustained lifetime, source departure and damage classification."
+      ],
+      "name": "Drop Your Barriers",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "printingId": 311,
+      "name": "Dark Legacy",
+      "priority": 1,
+      "decks": [
+        "centauri-shadows"
+      ],
+      "fit": "Makes non-agenda Shadow plays use the faction's own mark total instead of depending on global Shadow influence. This directly addresses Shadow Strike's conditional usefulness after Morden adds marks without raising global Shadow influence.",
+      "requirements": [
+        "Optional substitute Shadow influence applies only when playing non-agenda cards.",
+        "It does not increase global Shadow influence or qualify an agenda."
+      ],
+      "replacementCandidates": [
+        443
+      ],
+      "implementationWork": [
+        "Scope the optional influence substitution to the qualifying play/quote and its resolution.",
+        "Use current faction marks without mutating global influence, triggering war or applying the substitution to agendas."
+      ],
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked"
+    },
+    {
+      "printingId": 1263,
+      "priority": 1,
+      "decks": [
+        "non-aligned-coalition"
+      ],
+      "fit": "Directly accelerates the many species-ambassador promotions needed by Safety in Numbers.",
+      "requirements": [
+        "Unique; only one use per game.",
+        "Must respect the current species-ambassador/Babylon 5 influence gate.",
+        "Plan Fulcrum -> Rule By the Masses -> Safety in Numbers; it cannot operate alongside another agenda."
+      ],
+      "replacementCandidates": [
+        203
+      ],
+      "implementationWork": [
+        "Implement conditional free species-ambassador promotion with native admission and rotation.",
+        "Implement self-removal and draw by current species count, with Unique history and correct agenda transitions."
+      ],
+      "name": "Rule By the Masses",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach"
+    },
+    {
+      "printingId": 783,
+      "priority": 1,
+      "decks": [
+        "non-aligned-coalition"
+      ],
+      "fit": "A free +2 Diplomacy/+2 Intrigue ambassador upgrade that preserves the former ambassador and the growing species roster.",
+      "requirements": [
+        "Another Species Ambassador must already be in the Inner Circle.",
+        "Must transfer ambassador-only attachments and preserve the former ambassador."
+      ],
+      "replacementCandidates": [
+        1111,
+        1088
+      ],
+      "implementationWork": [
+        "Implement ambassador reassignment rather than personality replacement.",
+        "Implement end-of-Ready transfer, Limited identity, attachment relocation and source teardown without replaying sponsorship."
+      ],
+      "name": "League Spokesbeing",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "printingId": 68,
+      "priority": 1,
+      "decks": [
+        "minbari-home-warriors"
+      ],
+      "fit": "Lets an additional Warrior Caste character contribute half Leadership to an already-led Minbari fleet, using the deck's existing caste/leader investment.",
+      "requirements": [
+        "Warrior Caste recipient; Minbari fleet already led by a Minbari.",
+        "The aiding character is neutralized if the aided fleet is neutralized."
+      ],
+      "replacementCandidates": [
+        1428
+      ],
+      "implementationWork": [
+        "Add the additional aiding action without creating a second normal fleet leader.",
+        "Handle derived Leadership, rotation/sustain boundary, fleet departure and linked neutralization."
+      ],
+      "name": "Alyt",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked"
+    },
+    {
+      "printingId": 594,
+      "priority": 1,
+      "decks": [
+        "human-diplomacy",
+        "minbari-fleets",
+        "narn-home-peace",
+        "non-aligned-coalition",
+        "narn-war",
+        "minbari-home-warriors"
+      ],
+      "fit": "Restores spending resources for promotions or fleet repairs, directly relieving the promotion/defense budgets instead of adding another Limited card.",
+      "requirements": [
+        "Restoration is capped by current Babylon 5 influence.",
+        "Restored influence is restricted to promotion and repair; it is not income, power or unrestricted sponsorship money."
+      ],
+      "replacementCandidates": [
+        443,
+        319
+      ],
+      "implementationWork": [
+        "Source the legal event/repair timing and represent earmarked restored influence through native payment.",
+        "Reject spending it on recruitment, events or conflict initiation; test expiry, partial use and reversal."
+      ],
+      "name": "Goods and Services",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked"
+    },
+    {
+      "printingId": 1022,
+      "priority": 2,
+      "decks": [
+        "non-aligned-coalition",
+        "minbari-fleets",
+        "human-diplomacy",
+        "narn-home-peace"
+      ],
+      "fit": "A broader free-promotion tool for participating supporting characters, including species ambassadors outside Approval of the Grey's target class.",
+      "requirements": [
+        "Recipient must be a participant supporting character.",
+        "Supporting a lost conflict or opposing a won conflict can discard the attachment and demote the character."
+      ],
+      "replacementCandidates": [
+        319
+      ],
+      "implementationWork": [
+        "Implement ongoing promotion/demotion and the optional payment that makes promotion permanent.",
+        "Track later conflict outcomes, current ordinary promotion cost, attachment cleanup and promotion reversals."
+      ],
+      "name": "Now He's Ready",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, aftermath-targeting] wave=replace-attach"
+    },
+    {
+      "printingId": 1594,
+      "priority": 2,
+      "decks": [
+        "non-aligned-coalition"
+      ],
+      "fit": "Turns the broad species roster supporting a won conflict into repeatable defensive opposition.",
+      "requirements": [
+        "Unity is based on the races/species that actually supported the qualifying conflict.",
+        "The opposition expressly makes its target conflict contested."
+      ],
+      "replacementCandidates": [
+        1302
+      ],
+      "implementationWork": [
+        "Snapshot eligible supported races and species without counting the same category twice.",
+        "Implement retained faction attachment, rotation and real contested opposition, including departure and blanking."
+      ],
+      "name": "United We Stand",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked"
+    },
+    {
+      "printingId": 1377,
+      "priority": 2,
+      "decks": [
+        "human-diplomacy",
+        "narn-home-peace",
+        "non-aligned-coalition"
+      ],
+      "fit": "A cooperative resource-restoration engine alongside low tensions, trade and frequent recruitment.",
+      "requirements": [
+        "Both directed tensions toward the chosen partner must stay at three or less.",
+        "The partner also benefits; restores spending, not permanent influence rating."
+      ],
+      "replacementCandidates": [
+        203,
+        1111
+      ],
+      "implementationWork": [
+        "Implement sponsor draw, partner binding and either-player recruitment triggers.",
+        "Discard on either directed tension exceeding the threshold; test current control, trigger order and resource caps."
+      ],
+      "name": "Something in the Air",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "printingId": 1116,
+      "priority": 2,
+      "decks": [
+        "human-diplomacy",
+        "narn-home-peace",
+        "centauri-home-intrigue"
+      ],
+      "fit": "Repeatable highest-ability participation can cover the off-ability defenses currently handled by Level the Playing Field.",
+      "requirements": [
+        "The owner loses one influence when using it.",
+        "Other players can use it by transferring one influence to the owner; it is not a private or free conversion engine."
+      ],
+      "replacementCandidates": [
+        797
+      ],
+      "implementationWork": [
+        "Implement any-player activation, actor/owner payments and chosen-character permission for exactly one conflict.",
+        "Use current highest ability, legal rechecks and ordinary rotation/participation rules."
+      ],
+      "name": "Power Brokers",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked"
+    },
+    {
+      "printingId": 1235,
+      "priority": 2,
+      "decks": [
+        "psi-corps-control"
+      ],
+      "fit": "Redistributes the deck's permanent aftermaths, including Be Seeing You and Exercises of the Mind, to the most useful characters rather than adding copies to one host.",
+      "requirements": [
+        "Psi Corps group admission still applies.",
+        "Costs eight to sponsor and eight per relocation; this is a late control option.",
+        "Only participation restrictions are waived; valid-target and duplicate-attachment restrictions remain."
+      ],
+      "replacementCandidates": [
+        140,
+        253
+      ],
+      "implementationWork": [
+        "Move an existing aftermath through native attachment and mark provenance instead of replaying its entry effect.",
+        "Implement controlled character destinations, costs, source/target generations and waived participation checks only."
+      ],
+      "name": "Reprogramming Team",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps, aftermath-targeting, activated-rotate] wave=politics"
+    },
+    {
+      "printingId": 1130,
+      "priority": 2,
+      "decks": [
+        "human-home-politics"
+      ],
+      "fit": "Activates Clark's Earth Alliance President bonus on The Conspiracy Deepens and supplies a real political development route.",
+      "requirements": [
+        "A package change, not a drop-in: three faction Shadow Marks and four Inner Circle characters are required for this Clark printing.",
+        "Clark starts with one Shadow Mark; add two Contact with Shadows, or one after Senator Young supplies the second.",
+        "Replacing an Intrigue support slot plus two flexible slots is a deliberate Shadow commitment; review the Shadow War risk."
+      ],
+      "replacementCandidates": [
+        929,
+        203,
+        288
+      ],
+      "implementationWork": [
+        "Implement presidency title change, Luis Santiago discard/future-entry ban, Human unrest increase and +5 Diplomacy.",
+        "Enforce Clark's four-Inner-Circle gate and the three-Shadow-Mark condition.",
+        "Preserve the enhancement's cannot-discard/cannot-blank restriction and global title/source behavior."
+      ],
+      "name": "Presidential Coup",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach"
+    },
+    {
+      "printingId": 1452,
+      "priority": 2,
+      "decks": [
+        "centauri-home-intrigue"
+      ],
+      "fit": "A possible cost-reduction engine for Knowledge is Power's seven-influence declaration, worth testing after implementation.",
+      "requirements": [
+        "Must target an agenda that initiates conflicts by applying influence.",
+        "Reduces all ambassador abilities by unrest and rotates the ambassador to obtain the discount, sacrificing his participation.",
+        "Not a drop-in net improvement: compare the saved influence with the lost Intrigue."
+      ],
+      "replacementCandidates": [
+        797
+      ],
+      "implementationWork": [
+        "Compose the unrest ability penalty and ambassador rotation with native agenda declaration quotes and payment.",
+        "Use the ambassador's current highest ability and handle agenda/host departure, blanking and cancellation."
+      ],
+      "name": "Team Player",
+      "statusAtReview": "blocked",
+      "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+import {expect,it} from "vitest";
+import {MatchSession} from "./match-session";
+import {setup,elderRefs,byRef,delennPair,drakh,HUMAN,must,injectCard} from "../../../packages/rules-fixtures/src/elder-sponsorship-five-fixtures";
+for(const id of Object.keys(elderRefs))it(`${id} native MatchSession source/recipient choices`,async()=>{const s=setup(id,id==="owner:940"||id==="owner:1331"?"support":"hand"),pair=id==="owner:455"?delennPair(s):undefined,helper=id==="owner:1271"?drakh(s):s.host;
+if(id==="owner:456"){s.host.marks.vorlon=3;s.engine.state.sheridanSucceededSinclair=true;}
+const eligible=id==="owner:1331"?injectCard(s.engine,HUMAN,byRef(s,"event.force-the-issue"),"deck"):undefined;if(eligible)injectCard(s.engine,HUMAN,byRef(s,"event.shadows-fall"),"deck");
+s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);s.engine["promptAction"](false);const client=new MatchSession();client.lobby={matchId:s.engine.state.matchId} as NonNullable<MatchSession["lobby"]>;client.observation=s.engine.project(HUMAN);client["send"]=m=>{if(m.type!=="submitCommand")throw new Error("Expected semantic command");must(s.engine.apply(HUMAN,m.command));client.observation=s.engine.project(HUMAN);};
+if(pair){await client.chooseLegalAction(`replace:${pair.old.id}:${s.subject.id}`);expect(s.engine.state.pending?.resume.flow).toBe("replacement-aftermaths");await client.chooseLegalAction(`local:selection:toggle:${pair.keep.id}`);await client.chooseLegalAction("local:selection:confirm");expect(s.engine.state.instances[pair.keep.id].attachedTo).toBe(s.subject.id);expect(s.engine.state.instances[pair.drop.id].zone).toBe("discard");}
+else if(id==="owner:940"||id==="owner:1331"){await client.chooseLegalAction(`activate:${s.subject.id}`);if(eligible){await client.chooseLegalAction(eligible.id);expect(s.engine.state.instances[eligible.id].zone).toBe("hand");}else expect(s.engine.state.globalShadowDiscounts?.[0].amount).toBe(3);}
+else{await client.chooseLegalAction(`sponsor:${s.subject.id}`);for(let n=0;n<5&&s.engine.state.instances[s.subject.id].zone==="hand";n++){const p=s.engine.state.pending!;await client.chooseLegalAction(p.options.find(o=>o.id===helper.id)?.id??p.options.find(o=>o.id===HUMAN)?.id??p.options[0].id);}expect(s.engine.state.instances[s.subject.id].zone).toBe("support");expect(s.engine.state.instances[helper.id].rotated).toBe(true);}
+});

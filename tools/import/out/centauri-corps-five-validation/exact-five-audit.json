@@ -1,0 +1,110 @@
+{
+  "definitionCount": 1729,
+  "exactEnabledPrintings": {
+    "owner:1386": "conflict.sponsor-rebels",
+    "owner:312": "character.dark-talia",
+    "owner:1007": "agenda.nobody-can-stop-us",
+    "owner:1480": "agenda.the-corps-is-mother",
+    "owner:1534": "agenda.thought-police"
+  },
+  "changedFields": {
+    "owner:312": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1007": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1386": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1480": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ],
+    "owner:1534": [
+      "behaviorRefsByRuleset",
+      "coverageByRuleset",
+      "coverageNote"
+    ]
+  },
+  "suppliedTextIdentityArtworkMarksCostsProvenanceUnchanged": true,
+  "deckListsUnchanged": true,
+  "memberships": {
+    "1386": [
+      "centauri-home-intrigue",
+      "centauri-shadows",
+      "drakh-pawns"
+    ],
+    "312": [
+      "psi-corps-control"
+    ],
+    "1007": [
+      "psi-corps-control"
+    ],
+    "1480": [
+      "psi-corps-control"
+    ],
+    "1534": [
+      "psi-corps-control"
+    ]
+  },
+  "remainingBlockers": {
+    "centauri-home-intrigue": [
+      1253
+    ],
+    "centauri-shadows": [
+      1253
+    ],
+    "drakh-pawns": [
+      406,
+      864,
+      1445,
+      1508,
+      1702
+    ],
+    "human-diplomacy": [],
+    "human-home-politics": [],
+    "minbari-fleets": [],
+    "minbari-home-warriors": [
+      745
+    ],
+    "narn-home-peace": [],
+    "narn-war": [
+      280
+    ],
+    "non-aligned-coalition": [],
+    "psi-corps-control": [
+      54,
+      125,
+      445,
+      587,
+      1149
+    ]
+  },
+  "shippedSeedMemberships": {
+    "1386": [
+      "centauri-shadows",
+      "drakh-pawns",
+      "centauri-home-intrigue"
+    ],
+    "312": [
+      "psi-corps-control"
+    ],
+    "1007": [
+      "psi-corps-control"
+    ],
+    "1480": [
+      "psi-corps-control"
+    ],
+    "1534": [
+      "psi-corps-control"
+    ]
+  }
+}

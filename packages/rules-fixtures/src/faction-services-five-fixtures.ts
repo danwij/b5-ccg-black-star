@@ -1,0 +1,35 @@
+import {expect} from "vitest";
+import type {CardDefinition} from "@b5/rules-api";
+import {getBehavior} from "@b5/card-behaviors";
+import {Engine,currentAbility} from "@b5/engine-kernel";
+import {powerSetup,HUMAN,NARN,must,play,chooseAction,injectCard} from "./power-basis-card-fixtures";
+export {HUMAN,NARN,must,play,chooseAction,injectCard};
+import {conflictFor} from "./passive-wave-fixtures";
+import {startLeagueAction,factionOf,LEAGUE} from "./helpers";
+export const factionServiceIds=["owner:389","owner:808","owner:812","owner:944","owner:945"];
+export function factionServiceSetup(id="owner:944",enter=true){
+ const s=id==="owner:945"?(()=>{const engine=startLeagueAction(),catalog=engine["deps"].catalog,seat=factionOf(engine,HUMAN),other=factionOf(engine,NARN),host=engine.state.instances[seat.ambassadorInstanceId!],definition=catalog.get(id)!,subject=injectCard(engine,HUMAN,definition,"hand");return {engine,catalog,seat,other,host,definition,subject};})():powerSetup(id,"hand");
+ s.seat.race="Human";s.seat.influenceRating=50;s.other.influenceRating=30;s.host.rotated=false;
+ if(enter){must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(play(s.engine,HUMAN,s.host.id));settleFactionService(s.engine);}
+ return s;
+}
+export function settleFactionService(engine:Engine){for(let n=0;n<30 && engine.state.pending?.kind==="response";n++)must(play(engine,engine.state.pending.chooserSeat,"decline"));}
+export function factionServicePeer(s:ReturnType<typeof factionServiceSetup>,type:"character"|"enhancement"="character",traits:string[]=[],seat=HUMAN){const base=s.catalog.get(type==="character"?"fixture.human.diplomat":"owner:94")!;const definition:CardDefinition={...base,id:`fixture.factionService-${s.engine.state.nextSerial++}`,identityKey:`fixture.factionService-${s.engine.state.nextSerial++}`,personalityKey:null,printedRace:"Human",printedCost:5,printedAbilities:type==="character"?{diplomacy:6,intrigue:5,psi:4,leadership:3}:base.printedAbilities,boldTraits:traits,behaviorRefsByRuleset:{}};s.catalog.set(definition.id,definition);return injectCard(s.engine,seat,definition,type==="character"?"support":"hand");}
+export function factionServiceSnapshot(s:ReturnType<typeof factionServiceSetup>){return new Engine(s.engine.state.matchId,s.engine.state.manifest,[],1,{catalog:s.catalog},s.engine.snapshot());}
+export function healWithDoctor(s:ReturnType<typeof factionServiceSetup>,targetId:string,actor=HUMAN){must(chooseAction(s.engine,actor,`activate:${s.subject.id}`));if(s.engine.state.pending?.options.some(o=>o.id===targetId))must(play(s.engine,actor,targetId));}
+export function factionServiceWar(s:ReturnType<typeof factionServiceSetup>,a=HUMAN,b=NARN){s.engine.state.relations.push({id:`war-${s.engine.state.nextSerial++}`,kind:"war",parties:[a,b],duringCivilWar:false});}
+export function serviceTransferConflict(s:ReturnType<typeof factionServiceSetup>,targetId:string){const c=conflictFor(s.engine,targetId);c.initiatorSeat=HUMAN;c.targetFactionSeat=NARN;c.war=true;c.type="military";return c;}
+export function adamsBoost(s:ReturnType<typeof factionServiceSetup>,targetId:string,mode="diplomacy"){must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.options.some(o=>o.id===mode))must(play(s.engine,HUMAN,mode));if(s.engine.state.pending?.options.some(o=>o.id===targetId))must(play(s.engine,HUMAN,targetId));}
+export function probeFactionService(definition:CardDefinition,peer?:CardDefinition){const s=factionServiceSetup(definition.id);expect(s.subject.zone).toBe("support");
+ if(definition.id==="owner:808"){
+  const target=injectCard(s.engine,HUMAN,peer??s.catalog.get("owner:1160")!,"deck");const before=s.engine["characterRetrievalMatches"](HUMAN,{from:"deck",filter:"psi-bonus-event",selection:"first"});const matches=Boolean(getBehavior(s.catalog.get(target.definitionId)!.behaviorRefsByRuleset["published-original-v1"])?.event?.psiSpecificModifier);expect(before.some(card=>card.id===target.id)).toBe(matches);must(chooseAction(s.engine,HUMAN,`retrieve-card:${s.subject.id}:${s.subject.entryGeneration}`));expect(s.engine.state.instances[s.subject.id].zone).toBe("discard");if(matches && before[0]?.id===target.id)expect(s.engine.state.instances[target.id].zone).toBe("hand");
+ }else if(definition.id==="owner:944"){
+  const target=peer?.primaryType==="character"?injectCard(s.engine,HUMAN,peer,"support"):factionServicePeer(s);const c=serviceTransferConflict(s,target.id);if(peer?.primaryType==="conflict"){const card=injectCard(s.engine,NARN,peer,"support");c.cardInstanceId=card.id;c.behaviorId=peer.behaviorRefsByRuleset["published-original-v1"];c.war=getBehavior(c.behaviorId)?.conflict?.war??false;}
+  const choice=s.engine["activationChoices"](s.subject)[0],allowed=s.engine["activatedTargetLegal"](HUMAN,s.subject,choice,target);if(allowed){const before=currentAbility(s.engine.state,target,s.engine["def"](target),"diplomacy",s.catalog);adamsBoost(s,target.id);expect(currentAbility(s.engine.state,target,s.engine["def"](target),"diplomacy",s.catalog)).toBe(before+2);}else expect(s.subject.rotated).toBe(false);
+ }else if(definition.id==="owner:389"){
+  const target=peer?injectCard(s.engine,NARN,peer,"support"):factionServicePeer(s,"character",[],NARN);target.normalDamage=1;if(peer?.name==="Stephen Franklin"){s.engine["pump"]();expect(s.subject.zone).toBe("discard");return;}
+  const ability=s.engine["activationChoices"](s.subject)[0];expect(s.engine["activatedTargetLegal"](HUMAN,s.subject,ability,target)).toBe(s.catalog.get(target.definitionId)!.primaryType==="character");if(s.catalog.get(target.definitionId)!.primaryType==="character"){healWithDoctor(s,target.id);expect(target.normalDamage).toBe(0);expect(target.rotated).toBe(false);}
+ }else if(definition.id==="owner:945"){
+  const target=peer?injectCard(s.engine,HUMAN,peer,"hand"):factionServicePeer(s,"enhancement",["Weapon","Armor"]),card=s.catalog.get(target.definitionId)!;s.subject.suppressed=true;const before=s.engine["sponsorCost"](s.seat,card,undefined,s.host.id);s.subject.suppressed=false;const after=s.engine["sponsorCost"](s.seat,card,undefined,s.host.id);const matches=card.primaryType==="enhancement" && card.boldTraits.some(t=>/weapon|armor/i.test(t));if(typeof before==="number")expect(after).toBe(Math.max(0,before-(matches?2:0)));else expect(after).toBe(before);
+ }else {const resolved=peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"]):undefined;const gate=peer?(resolved?.event?.requireFactionMarks??resolved?.conflict?.requireFactionMarks??resolved?.enhancement?.sponsorMarksRequired??resolved?.aftermath?.requireFactionMarks):{mark:"conspiracy" as const,amount:1};s.engine.state.instances[s.other.ambassadorInstanceId!].marks.conspiracy=1;expect(s.engine["targetedMarkRequirementMet"](NARN,gate,HUMAN)).toBe(gate?.mark==="conspiracy" && gate.amount>0?false:true);s.subject.suppressed=true;expect(s.engine["targetedMarkRequirementMet"](NARN,gate,HUMAN)).toBe(true);s.subject.suppressed=false;expect(s.engine["outsideAttackTargets"](s.subject)).toEqual([]);}
+}

@@ -1,0 +1,209 @@
+import { afterEach, expect, it, vi } from "vitest";
+import "pixi.js/events";
+import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Rectangle, Text } from "pixi.js";
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import { buildCardInspector } from "./card-inspector";
+import { composeCard } from "./card-view";
+
+// Keep real Pixi containers/events; text measurement and artwork require a browser.
+vi.mock("pixi.js", async (original) => {
+  const pixi = await original<typeof import("pixi.js")>();
+  return { ...pixi, CanvasTextMetrics: { measureText: vi.fn(() => ({ height: 32 })) }, Text: class extends pixi.Container {
+    text: string;
+    anchor = { set: vi.fn() };
+    constructor(options: { text: string }) {
+      super();
+      this.text = options.text;
+    }
+    get height() { return 1200; }
+  } };
+});
+vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) }));
+
+afterEach(() => vi.unstubAllGlobals());
+
+it.each([[568,320],[667,375],[844,390],[932,430]])("separates landscape artwork from actions and keeps paging reachable at %sx%s", async (width,height) => {
+  const handle=await buildCardInspector({name:"Ambassador",primaryType:"Character",rulesText:"Rules",boldText:"",flavorText:""} as OwnerCardFace,
+    width,height,vi.fn(),undefined,undefined,{actions:Array.from({length:5},(_,index)=>({label:`Action ${index}`,invoke:vi.fn()}))});
+  try {
+    const face=await vi.mocked(composeCard).mock.results.at(-1)!.value;
+    const cardWidth=vi.mocked(composeCard).mock.lastCall![1];
+    const layer=handle.root.children.at(-1) as Container;
+    expect(face.y+cardWidth*510/356).toBeLessThanOrEqual(height-12);
+    for(const button of layer.children){
+      expect(button.x).toBeGreaterThanOrEqual(face.x+cardWidth+16);
+      const bounds=button.children[0].getLocalBounds();
+      expect(button.x+bounds.width).toBeLessThanOrEqual(width-12);
+      expect(button.y+bounds.height).toBeLessThanOrEqual(height-12);
+    }
+  } finally {handle.dispose();}
+});
+
+it.each([[1280, 720], [390, 844], [360, 640]])("closes from the cross and button edges at %sx%s without clicking through", async (width, height) => {
+  const close = vi.fn(), underneath = vi.fn();
+  const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,
+    width, height, close);
+  const stage = new Container();
+  stage.position.set(12, 8);
+  stage.scale.set(0.75);
+  stage.eventMode = "static";
+  stage.on("pointertap", underneath);
+  stage.addChild(handle.root);
+  const cross = handle.root.children.flatMap(child => [child, ...child.children])
+    .find(child => child instanceof Text && child.text === "✕")!;
+  // Supply glyph bounds because this suite mocks browser-dependent text measurement.
+  cross.hitArea = new Rectangle(-8, -8, 16, 16);
+  // Refresh the transforms normally supplied by the renderer before hit testing.
+  const updateTransforms = (node: Container) => {
+    node.worldTransform.copyFrom(node.getGlobalTransform());
+    node.children.forEach(updateTransforms);
+  };
+  updateTransforms(stage);
+  const center = cross.getGlobalPosition();
+  const boundary = new EventBoundary(stage);
+  try {
+    for (const [dx, dy] of [[0, 0], [-15, -10], [15, 10], [-20, -20], [20, 20]]) {
+      const event = new FederatedPointerEvent(boundary);
+      event.global.set(center.x + dx * stage.scale.x, center.y + dy * stage.scale.y);
+      event.target = boundary.hitTest(event.global.x, event.global.y);
+      boundary.dispatchEvent(event, "pointertap");
+    }
+    expect(close).toHaveBeenCalledTimes(5);
+    expect(underneath).not.toHaveBeenCalled();
+  } finally {
+    handle.dispose();
+    stage.destroy();
+  }
+});
+
+it.each([[1280, 720], [390, 844], [360, 640]])("keeps deck previews the same size as in-game previews at %sx%s", async (width, height) => {
+  const card = { name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace;
+  const game = await buildCardInspector(card, width, height, vi.fn(), vi.fn());
+  const gameWidth = vi.mocked(composeCard).mock.lastCall![1];
+  const deck = await buildCardInspector(card, width, height, vi.fn(), vi.fn(), undefined,
+    { navigation: { label: "2 / 41", previous: vi.fn(), next: vi.fn() } });
+  expect(vi.mocked(composeCard).mock.lastCall![1]).toBe(gameWidth);
+  game.dispose(); deck.dispose();
+});
+
+it("offers previous/next controls and accepts horizontal swipes while ignoring taps, vertical drags and canceled gestures", async () => {
+  const previous = vi.fn(), next = vi.fn();
+  const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,
+    390, 844, vi.fn(), undefined, undefined, { navigation: { label: "2 / 41", previous, next } });
+  const button = (label: string) => handle.root.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
+  const event = (x: number, y: number) => {
+    const result = new FederatedPointerEvent(new EventBoundary());
+    result.global.set(x, y); result.pointerId = 1; result.button = 0; return result;
+  };
+  button("← Previous").emit("pointertap", event(0, 0));
+  button("Next →").emit("pointertap", event(0, 0));
+  expect(previous).toHaveBeenCalledOnce(); expect(next).toHaveBeenCalledOnce();
+  const face = handle.root.children.find(child => child.listenerCount("pointerdown"))!;
+  face.emit("pointerdown", event(200, 100)); face.emit("pointerup", event(100, 105));
+  expect(next).toHaveBeenCalledTimes(2);
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerupoutside", event(200, 105));
+  expect(previous).toHaveBeenCalledTimes(2);
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerup", event(110, 100));
+  face.emit("pointerdown", event(100, 100)); face.emit("pointerup", event(160, 200));
+  face.emit("pointerdown", event(100, 100)); face.emit("pointercancel", event(100, 100)); face.emit("pointerup", event(200, 100));
+  expect(next).toHaveBeenCalledTimes(2); expect(previous).toHaveBeenCalledTimes(2);
+  handle.dispose();
+});
+
+it("keeps wrapped conflict actions inside their buttons without overlapping navigation", async () => {
+  vi.mocked(CanvasTextMetrics.measureText).mockReturnValueOnce({ height: 96 } as ReturnType<typeof CanvasTextMetrics.measureText>);
+  const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", boldText: "", rulesText: "", flavorText: "" } as OwnerCardFace,
+    390, 844, vi.fn(), undefined, vi.fn(), { actions: [
+      "Support Trade Pact (diplomacy), started by Narn against Human with Ambassador — support is 0.",
+      "Oppose Trade Pact (diplomacy), started by Human against Narn with Ambassador — opposition is 0.",
+      "Build influence",
+    ].map(label => ({ label, invoke: vi.fn() })) });
+  try {
+    const layer = handle.root.children.at(-1) as Container;
+    const [first, second, previous] = layer.children as Container[];
+    const firstHeight = first.children[0].getLocalBounds().height;
+    const secondHeight = second.children[0].getLocalBounds().height;
+    expect(firstHeight).toBeGreaterThanOrEqual(96 + 16);
+    expect(first.y + firstHeight).toBeLessThan(second.y);
+    expect(second.y + secondHeight).toBeLessThan(previous.y);
+    expect(previous.y + 32).toBeLessThanOrEqual(844);
+  } finally {
+    handle.dispose();
+  }
+});
+
+it("keeps the card visible and pages through its legal action controls", async () => {
+  const invoke = vi.fn(), close = vi.fn();
+  const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", rulesText: "Rules", boldText: "Ambassador", flavorText: "" } as OwnerCardFace,
+    1024, 768, close, undefined, vi.fn(), { actions: ["Build influence", "Heal", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
+  const layer = handle.root.children.at(-1) as Container;
+  const tap = (label: string) => {
+    const control = layer.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
+    control.emit("pointertap", new FederatedPointerEvent(new EventBoundary()));
+  };
+  tap("Build influence");
+  expect(invoke).toHaveBeenLastCalledWith("Build influence");
+  tap("Next (1/2)"); tap("Activate");
+  expect(invoke).toHaveBeenLastCalledWith("Activate");
+  expect(close).not.toHaveBeenCalled();
+  handle.dispose();
+});
+
+it("redraws ruling navigation and scrolling with the app ticker stopped", async () => {
+  const listeners = new Map<string, (event: unknown) => void>();
+  const open = vi.fn();
+  vi.stubGlobal("window", {
+    addEventListener: (name: string, listener: (event: unknown) => void) => listeners.set(name, listener),
+    removeEventListener: (name: string) => listeners.delete(name),
+    location: { origin: "http://localhost:3000" }, open,
+  });
+  const render = vi.fn();
+  const close = vi.fn();
+  const handle = await buildCardInspector({
+    name: "Test card", primaryType: "Event", rulesText: "Printed text", boldText: "", flavorText: "",
+    rulings: ["First ruling", "Second ruling"].map((text, index) => ({
+      id: String(index), kind: "clarification", text, ruleset: "published-original-v1",
+      sourceTitle: "Rulings", sourceUrl: "https://example.com/rulings.pdf#page=2",
+      locator: "Page 2", rulingDate: "2000-01-01",
+    })),
+  } as OwnerCardFace, 1024, 768, close, undefined, render);
+  const overlay = handle.root.children.find((child) => child.zIndex === 10) as Container;
+  const tap = (parent: Container, label: string) => {
+    const control = parent.children.find((child) => child instanceof Container &&
+      child.children.some((caption) => caption instanceof Text && caption.text === label))!;
+    render.mockClear();
+    control.emit("pointertap", new FederatedPointerEvent(new EventBoundary()));
+    expect(render).toHaveBeenCalledOnce();
+  };
+  const content = () => (overlay.children.find((child) => child instanceof Container &&
+    child.children.some((text) => text instanceof Text)) as Container).children[0] as Text;
+  try {
+    expect(overlay.visible).toBe(false);
+    tap(handle.root, "Rulings (2) · open");
+    expect(overlay.visible).toBe(true);
+    expect(content().text).toContain("First ruling");
+    tap(overlay, "Next");
+    expect(content().text).toContain("Second ruling");
+    tap(overlay, "Previous");
+    expect(content().text).toContain("First ruling");
+    tap(overlay, "↓");
+    expect(content().y).toBe(-120);
+    tap(overlay, "↑");
+    expect(content().y).toBe(0);
+    tap(overlay, "Open citation");
+    expect(open).toHaveBeenCalledWith("https://example.com/rulings.pdf#page=2", "_blank", "noopener,noreferrer");
+    tap(overlay, "Back to card");
+    expect(overlay.visible).toBe(false);
+    for (const key of ["Tab", "Enter", "Escape"]) {
+      render.mockClear();
+      listeners.get("keydown")!({ key, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() });
+      expect(render).toHaveBeenCalledOnce();
+      if (key === "Enter") expect(overlay.visible).toBe(true);
+    }
+    expect(overlay.visible).toBe(false);
+    expect(close).not.toHaveBeenCalled();
+  } finally {
+    handle.dispose();
+  }
+  expect(listeners.has("keydown")).toBe(false);
+});

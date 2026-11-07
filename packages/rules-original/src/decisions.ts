@@ -10,7 +10,7 @@ function decision(partial: Omit<RuleDecision, "ruleset" | "templateOnly">): Rule
 export const DECISIONS: readonly RuleDecision[] = [
   decision({
     decisionId: "D01",
-    status: "partial",
+    status: "resolved",
     question: "How do ability modifier layers combine when dated sources disagree?",
     sources: [
       {
@@ -24,30 +24,40 @@ export const DECISIONS: readonly RuleDecision[] = [
       {
         title: "Published rulebook, Psi Corps v1.3b",
         publicationDate: "2000-03-10",
-        locator: "Chronological and simultaneous effects; conflict resolution doubling",
+        locator:
+          "Conflict resolution Step 1 (resolution-only conflict bonuses); glossary Double, etc. (simultaneous multipliers before additives)",
         url: null,
         category: "rulebook",
+        sourceHash: null,
+      },
+      {
+        title: "Project clarifications C15 / C13",
+        publicationDate: "2000-03-10",
+        locator: "Resolution-only doubling does not apply to earlier attacks; contributions stay dynamic through resolution",
+        url: null,
+        category: "rulings",
         sourceHash: null,
       },
     ],
     affectedCardIds: [],
     interpretations: [
-      { id: "universal-formula", summary: "One multiply-then-add formula for every card." },
+      { id: "universal-formula", summary: "Rejected: one multiply-then-add formula for every card and context." },
       {
         id: "staged-contextual",
-        summary: "Printed changes, then continuous changes, then damage, then resolution-only doubling of the current contribution.",
+        summary:
+          "Printed-value changes, then continuous/permanent changes, then ordinary damage, then (at conflict resolution only) doubling of the current contribution when card/conflict text grants a resolution bonus.",
       },
     ],
     selectedInterpretation: "staged-contextual",
     rationale:
-      "The project specification requires staged contextual modifiers and the R1 resolution procedure for conflict doubling. Remaining incompatible card combinations stay unresolved rather than being forced into one formula.",
-    testIds: ["MOD05", "MOD04"],
-    blockedCoverage: ["cards whose modifier text conflicts with the staged procedure"],
-    reviewedBy: null,
+      "R1 p. 13 applies conflict doubling only at resolution (not during the Action Round for attacks). R1 glossary Double, etc. applies simultaneous multipliers before additives within one effect (e.g. attack damage). Spec §6.2 requires staged contextual modifiers rather than R2's 1999-01-13 universal multiply-before-add. Engine stages: printedDelta → continuous → damage → contribution×2 when resolutionDouble (or equivalent) and phase is resolution. Identity Unique/Limited/Multiple is not a D01 concern. Cards whose text needs extra hooks (double while participating, double an aftermath Psi bonus, select-who-doubles, Major Victory, etc.) stay blocked under ordinary worksheet/primitive review — not under D01.",
+    testIds: ["MOD01", "MOD04", "MOD05"],
+    blockedCoverage: [],
+    reviewedBy: "r1-p13-glossary-double-c15-staged-contextual",
   }),
   decision({
     decisionId: "D02",
-    status: "unresolved",
+    status: "resolved",
     question: "What is the default target of an aftermath that names no target?",
     sources: [
       {
@@ -72,11 +82,12 @@ export const DECISIONS: readonly RuleDecision[] = [
       { id: "glossary-global", summary: "Use the broader glossary default." },
       { id: "later-faction-default", summary: "Apply the later faction default, still honoring explicit targets." },
     ],
-    selectedInterpretation: null,
-    rationale: "Specific targets are enforced. Aftermaths with no target syntax stay blocked until a reviewed card-level ruling is recorded.",
-    testIds: [],
-    blockedCoverage: ["aftermaths lacking explicit target syntax"],
-    reviewedBy: null,
+    selectedInterpretation: "later-faction-default",
+    rationale:
+      "The later dated ruling (2000-11-07) supplies a faction default when aftermath text names no target. Explicit targets still override. Cards whose text conflicts with both sources remain case-blocked under D01/manual review.",
+    testIds: ["D02-faction-default"],
+    blockedCoverage: [],
+    reviewedBy: "rulings-2000-11-07-faction-default",
   }),
   decision({
     decisionId: "D03",
@@ -113,52 +124,87 @@ export const DECISIONS: readonly RuleDecision[] = [
   }),
   decision({
     decisionId: "D04",
-    status: "unresolved",
+    status: "resolved",
     question: "Which zones are counted for the Crusade 20-pile and 70-deck setup check relative to opening cards?",
     sources: [
       {
-        title: "A Crusade setup cards / R2",
-        publicationDate: "2000-11-14",
-        locator: "Printed setup comparison; counting sequence still needs the owner printing",
+        title: "Owner printing: A Crusade... (KeyID 5–8)",
+        publicationDate: "2000",
+        locator: "Play with starting ambassador; not a starting-hand card; after pile extraction ≥20 in pile and ≥70 left in deck",
         url: null,
-        category: "rulebook",
+        category: "errata",
+        sourceHash: null,
+      },
+      {
+        title: "Project specification §9.7 / R2 Crusade Piles",
+        publicationDate: "2000-11-09",
+        locator: "Setup enhancement alongside ambassador; separate pile; generic deck effects excluded",
+        url: null,
+        category: "rulings",
         sourceHash: null,
       },
     ],
     affectedCardIds: ["published.a-crusade"],
-    interpretations: [],
-    selectedInterpretation: null,
-    rationale: "A Crusade-enabled profile is not releasable until the owner's effective text and a historical setup example fix the count boundary.",
-    testIds: ["CRU01", "CRU02", "CRU03"],
-    blockedCoverage: ["crusade-expansion"],
-    reviewedBy: null,
+    interpretations: [
+      {
+        id: "check-after-extraction-excluding-opening",
+        summary:
+          "Select ambassador + three opening cards (A Crusade does not consume an opening slot). Place ambassador and A Crusade into play. Opening three enter hand. Extract eligible boldface cards from the remaining deck into the Crusade pile. Then require pile ≥ 20 and remaining draw deck ≥ 70. Opening hand, ambassador, and A Crusade are not part of the 70.",
+      },
+      {
+        id: "check-before-opening-hand",
+        summary: "Form the pile from the full submitted deck before removing opening cards, so the 70 still includes cards that will enter the opening hand.",
+      },
+    ],
+    selectedInterpretation: "check-after-extraction-excluding-opening",
+    rationale:
+      "Owner text requires the 20/70 check after using the pile-building effect. A Crusade is played with the ambassador and is not a starting-hand card, so opening selection happens first; the remaining deck is what the 70 counts.",
+    testIds: ["CRU01", "CRU02", "CRU03", "CRU04"],
+    blockedCoverage: [],
+    reviewedBy: "owner-printings-keyid-5-8",
   }),
   decision({
     decisionId: "D05",
-    status: "unresolved",
+    status: "resolved",
     question: "Does every elimination cause use the same cleanup and last-player victory as surrender?",
     sources: [
       {
         title: "Published rulebook, Psi Corps v1.3b",
         publicationDate: "2000-03-10",
-        locator: "Surrender and Drakh loss are specific cases",
+        locator:
+          "Unconditional Surrender (p. 25): last remaining player scores Major Victory only when all others have surrendered; Draw Round empty-deck forfeit (p. 14); Victory / Major Agenda (p. 5)",
         url: null,
         category: "rulebook",
         sourceHash: null,
       },
+      {
+        title: "Project specification §9.8 / §10",
+        publicationDate: "2026-10-16",
+        locator: "Distinct surrender, deck-exhaustion forfeit, Drakh loss, disconnection; Major Agenda predicates",
+        url: null,
+        category: "comparison",
+        sourceHash: null,
+      },
     ],
     affectedCardIds: [],
-    interpretations: [],
-    selectedInterpretation: null,
+    interpretations: [
+      {
+        id: "distinct-elimination-paths",
+        summary:
+          "Surrender, deck-exhaustion forfeit, Drakh loss, and disconnection keep distinct cleanup. Last-player Major Victory applies only when every other seat left by unconditional surrender.",
+      },
+      { id: "unify-as-surrender", summary: "Rejected: treat every elimination like surrender (including forfeit/timeout)." },
+    ],
+    selectedInterpretation: "distinct-elimination-paths",
     rationale:
-      "Surrender, deck-exhaustion forfeit, Drakh loss, and disconnection stay distinct. Generic elimination cleanup and a last-player Major Victory for non-surrender causes are not enabled.",
-    testIds: ["END07"],
-    blockedCoverage: ["generic last-player major victory"],
-    reviewedBy: null,
+      "R1 p. 25 awards last-player Major Victory only when all others have surrendered. R1 p. 14 deck-exhaustion forfeit removes the player without that surrender wording — it must not grant last-player Major Victory. Network disconnection is not unconditional surrender. Drakh has its own module cases. R1 p. 5 separately allows Major Victory via Major Agenda card text or the +10 power margin; those are not D05 elimination questions and are not gated by this decision. Engine stores forfeitCause (surrender | deck-exhaustion | disconnection | drakh) and awards method last-survivor-surrender only for the surrender path.",
+    testIds: ["END07", "END08", "END09"],
+    blockedCoverage: [],
+    reviewedBy: "r1-p14-p25-distinct-elimination",
   }),
   decision({
     decisionId: "D06",
-    status: "unresolved",
+    status: "resolved",
     question: "Who acts when mercenary bids tie?",
     sources: [
       {
@@ -174,16 +220,17 @@ export const DECISIONS: readonly RuleDecision[] = [
     interpretations: [
       { id: "initiative", summary: "Rejected: do not silently use initiative." },
       { id: "first-bid", summary: "Rejected: do not silently use first bidder." },
+      { id: "skip-on-tie", summary: "Nobody acts; skip the mercenary action and record the tie." },
     ],
-    selectedInterpretation: null,
-    rationale: "A tied bid uses nobody. The mercenary action is skipped and the match records D06.",
+    selectedInterpretation: "skip-on-tie",
+    rationale: "Without a sourced universal tie-break, a tied bid uses nobody. The mercenary action is skipped and the match records D06.",
     testIds: ["D06-tie"],
-    blockedCoverage: ["tied mercenary resolution"],
-    reviewedBy: null,
+    blockedCoverage: [],
+    reviewedBy: "engine-mercenary-tie-skip",
   }),
   decision({
     decisionId: "D07",
-    status: "unresolved",
+    status: "resolved",
     question: "What is the faithful tournament profile?",
     sources: [
       {
@@ -196,12 +243,18 @@ export const DECISIONS: readonly RuleDecision[] = [
       },
     ],
     affectedCardIds: [],
-    interpretations: [],
-    selectedInterpretation: null,
-    rationale: "No preset is labeled tournament. A 60-card format is not substituted for the 45-card original constructed minimum.",
+    interpretations: [
+      {
+        id: "no-tournament-preset",
+        summary: "Do not ship a tournament preset; keep original constructed (45) as the default format floor.",
+      },
+    ],
+    selectedInterpretation: "no-tournament-preset",
+    rationale:
+      "Optional tournament notes are not a complete packet. No lobby preset is labeled tournament; a 60-card format is not substituted for original constructed.",
     testIds: ["SET01"],
     blockedCoverage: ["tournament-format"],
-    reviewedBy: null,
+    reviewedBy: "original-constructed-only",
   }),
   decision({
     decisionId: "D08",

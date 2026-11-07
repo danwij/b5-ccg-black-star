@@ -3,7 +3,7 @@
 Use as a review structure, not a requirement to create a redundant document for every trivial card. Store the fields in the project's chosen content/coverage system.
 
 1. Identify raw printings, normalized ID, card identity, personality and applicable rules profile.
-2. List effective text/errata and relevant decision IDs with source dates/locators.
+2. List effective text, published errata (R3), clarifications (C-series), and relevant decision IDs with source dates/locators. Do not enable from card text alone when a clarification or errata entry applies.
 3. Separate entry methods and entry triggers from ongoing/activated/triggered effects.
 4. List play requirements, mandatory costs, optional extra costs and effect-only operations.
 5. Define timing window, chooser, target/filter schema, legality recheck point and optional decline.

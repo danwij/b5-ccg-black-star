@@ -14,6 +14,12 @@ import {
 } from "@b5/card-catalog/face";
 import { abilityValueFontSize, abilityValuePosition } from "./ability-value";
 import { fitCardTextSizes } from "./card-text-fit";
+import { cardTextOutlineStroke, type CardTextOutline } from "./card-text-outline";
+import { readableFrameTexture, type CardTextTexture } from "./card-text-texture";
+import { displayedAbilities } from "./card-abilities";
+import type { MatchCardFace } from "./public-card-face";
+import { getCardTextOutline } from "./card-text-outline";
+import { getCardTextTexture } from "./card-text-texture";
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -46,22 +52,39 @@ function typeLine(card: OwnerCardFace): string {
   return card.subtype ? `${card.primaryType} ${card.subtype}` : card.primaryType;
 }
 
+export type ComposeCardOptions = {
+  /** Wait until artwork succeeds or fails before returning. Existing callers keep progressive loading. */
+  awaitArtwork?: boolean;
+  textOutline?: CardTextOutline;
+  textTexture?: CardTextTexture;
+};
+
 /**
  * Build a card face from in-memory card info + shared `/assets/graphics` chrome.
  * `card_images` artwork is fetched only when this face is composed, and attached
  * asynchronously so search/result scrolling never bulk-loads every portrait.
+ * Pass `options.awaitArtwork` when the caller needs the portrait in the returned tree.
  */
 export async function composeCard(
-  card: OwnerCardFace,
+  card: MatchCardFace,
   width: number,
   onArtLoaded?: () => void,
+  options?: ComposeCardOptions,
 ): Promise<Container> {
+  // Compose every face at the table preview's resolution before scaling it for its view.
+  if (width !== 768) {
+    const face = await composeCard(card, 768, onArtLoaded, options);
+    face.scale.set(width / 768);
+    return face;
+  }
   const scale = width / CARD_FRAME_WIDTH;
   const height = CARD_FRAME_HEIGHT * scale;
   const root = new Container();
+  const showCost = card.printedCost !== null && card.printedCost !== 0;
 
+  const abilities = displayedAbilities(card.primaryType, card.abilities, card.damageReadout);
   const abilityJobs = ABILITY_ICONS.filter(([ability]) => {
-    const value = card.abilities[ability as AbilityKind];
+    const value = abilities[ability as AbilityKind];
     return value !== undefined && value !== null;
   });
   const markJobs: Array<{ file: string }> = [];
@@ -75,12 +98,13 @@ export async function composeCard(
   const [frame, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
     loadSprite(`/assets/graphics/${card.frameFile}`),
     loadSprite("/assets/graphics/quote.png"),
-    card.printedCost !== null ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
+    showCost ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
     Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
     Promise.all(markJobs.map((job) => loadSprite(`/assets/graphics/${job.file}`))),
   ]);
 
   if (frame) {
+    frame.texture = readableFrameTexture(frame.texture, options?.textTexture ?? getCardTextTexture());
     frame.width = width;
     frame.height = height;
     root.addChild(frame);
@@ -88,7 +112,8 @@ export async function composeCard(
 
   if (card.imageFile) {
     const artUrl = `/assets/cards/${encodeURIComponent(card.imageFile)}`;
-    void loadSprite(artUrl).then((art) => {
+    const attachArt = async (): Promise<void> => {
+      const art = await loadSprite(artUrl);
       if (!art || root.destroyed) return;
       art.x = ART_WINDOW.x * scale;
       art.y = ART_WINDOW.y * scale;
@@ -102,7 +127,9 @@ export async function composeCard(
       root.addChildAt(mask, insertAt);
       root.addChildAt(art, insertAt + 1);
       onArtLoaded?.();
-    });
+    };
+    if (options?.awaitArtwork) await attachArt();
+    else void attachArt();
   }
 
   const name = new Text({
@@ -123,9 +150,11 @@ export async function composeCard(
   root.addChild(name);
 
   abilityJobs.forEach(([ability], index) => {
-    const value = card.abilities[ability as AbilityKind];
+    const value = abilities[ability as AbilityKind];
     const icon = abilityIcons[index];
     if (value === undefined || value === null || !icon) return;
+    const impaired = card.damageReadout?.abilities.find((entry) => entry.ability === ability);
+    const reduced = impaired !== undefined && impaired.current < impaired.beforeDamage;
     const y = abilitySlotY(ability as AbilityKind, card.primaryType) * scale;
     const iconW = ABILITY_STACK.width * scale;
     const iconH = ABILITY_STACK.height * scale;
@@ -138,7 +167,7 @@ export async function composeCard(
     const label = new Text({
       text: String(value),
       style: {
-        fill: "#ffffff",
+        fill: !reduced ? "#ffffff" : value === 0 ? "#ffb4a2" : "#ffe08a",
         fontFamily: "Arial Black, Arial, Helvetica, sans-serif",
         fontSize,
         fontWeight: "700",
@@ -295,6 +324,17 @@ export async function composeCard(
   if (rulesNode) textLayer.addChild(rulesNode);
   if (flavorNode) textLayer.addChild(flavorNode);
 
+  // Apply after fitting so the halo never changes font sizes or line spacing.
+  const outline = cardTextOutlineStroke(scale, options?.textOutline ?? getCardTextOutline());
+  if (outline) {
+    for (const node of [name, boldNode, rulesNode, flavorNode]) {
+      if (node) {
+        node.style.stroke = outline;
+        node.style.padding = Math.ceil(outline.width);
+      }
+    }
+  }
+
   let markX = MARK_ANCHOR.x * scale;
   for (const icon of markIcons) {
     if (!icon) continue;
@@ -306,7 +346,7 @@ export async function composeCard(
     markX += 30 * scale;
   }
 
-  if (card.printedCost !== null) {
+  if (showCost) {
     if (costIcon) {
       costIcon.width = 32 * scale;
       costIcon.height = 44 * scale;

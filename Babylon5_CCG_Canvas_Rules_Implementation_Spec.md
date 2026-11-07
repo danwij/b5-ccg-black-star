@@ -77,10 +77,11 @@ References in this document use these IDs. PDF page references mean printed page
 
 | ID | Source | Use and limitations |
 | --- | --- | --- |
-| R1 | [Published rulebook, Psi Corps v1.3b, 10 March 2000](https://obj.vassalengine.org/images/6/60/B5r13.pdf) | 39 pages; core rules, alternate factions, Psi Corps, Severed Dreams, Wheel of Fire, Drakh, ISA and glossary. It predates the Crusade expansion. |
+| R1 | Local [`rule_books/1. B5r13.md`](rule_books/1.%20B5r13.md) — Psi Corps v1.3b, 10 March 2000 ([PDF mirror](https://obj.vassalengine.org/images/6/60/B5r13.pdf)) | 39 pages; core rules, alternate factions, Psi Corps, Severed Dreams, Wheel of Fire, Drakh, ISA and glossary. Prefer the local Markdown when settling wording. Predates Crusade. |
+| RE | Local [`rule_books/2. Enginechanges.md`](rule_books/2.%20Enginechanges.md) — Engine Rules Summary, 10 November 2006 | Three parts: published-card errata (apply with R3); Anla’shok/Vorlons expansion rules (module-scoped); Engine Rules functional changes (excluded from `published-original-v1` unless an Engine profile is selected). See `rule_books/README.md`. |
 | R2 | [Babylon 5 Rulings Update, 17 July 2001](https://obj.vassalengine.org/images/b/b1/Rulings.pdf) | 141 pages of individually dated rulings. The packet says the later dated ruling wins when two rulings contradict. This is the latest dated packet located for this research, not proof that no later ruling exists. |
-| R3 | [Published Cards Errata, Babylon Quest mirror](https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata) | Mirror of Vorlon Space's published errata, including updates dated 9 June, 14 June and 14 November 2000, and 20 February 2001. Read successfully through direct retrieval; the search reader did not render this page. |
-| R4 | [Thematically organized official-rulings compilation](https://b5quest.pbworks.com/f/rulings.pdf) | 62 pages; useful index, but some entries are undated or conflict with dated material. Do not grant it blanket precedence over R1-R3. |
+| R3 | [Published Cards Errata, Babylon Quest mirror](https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata) | Mirror of Vorlon Space's published errata, including updates dated 9 June, 14 June and 14 November 2000, and 20 February 2001. Cross-check the published-card section of RE. |
+| R4 | [Thematically organized official-rulings compilation](https://b5quest.pbworks.com/f/rulings.pdf) | 62 pages; useful index, but some entries are undated or conflict with dated material. Do not grant it blanket precedence over R1-R3/RE. |
 | R5 | [Corrected card-image gallery](https://b5quest.pbworks.com/w/page/45089015/B5CCG%20errata) | Cross-check only. At least one transcription differs from R1/R3: Non-Aligned Agent's corrected ability. |
 | R6 | [Historical rulings archive](https://www.battle-axe.org/Babylon5/B5_ccg/Rulings.html) | Additional dated historical material and corroboration; incomplete as a final rules corpus. |
 | R7 | [Engine Rules v1.2](https://b5quest.pbworks.com/w/page/12224348/Engine%20Rules%20Full) | Explicitly an unofficial rewrite. Useful for detecting variants; excluded from the original-game baseline. |
@@ -95,12 +96,12 @@ Archive locations are mirrors, not active publisher support channels. Preserve s
 
 Use a profile named `published-original-v1`, consisting of:
 
-1. R1 as the core baseline.
-2. Verified published expansion rules and published errata, including R3.
+1. R1 (`rule_books/1. B5r13.md`) as the core baseline.
+2. Verified published expansion rules and published errata, including R3 and the **published-card errata** section of RE (`rule_books/2. Enginechanges.md`).
 3. Applicable dated official clarifications from R2, reconciled by scope and date.
 4. Reviewed card definitions using corrected effective text.
 
-Exclude Engine, Nexus, fan expansions, proposed-but-unpublished errata, house balancing, and unofficial two-player mulligans unless explicitly enabled in a separate profile.
+Exclude Engine Rules **functional** changes from RE (power-bonus caps, mercenary rewrite, dual-race rewrite, etc.), Nexus, fan expansions, proposed-but-unpublished errata, house balancing, and unofficial two-player mulligans unless explicitly enabled in a separate profile. Anla’shok/Vorlons rules in RE apply only when that expansion module is selected.
 
 The core rulebook permits 45-card decks. Some fan or tournament-oriented documents use 60 cards and different counting conventions. Do not silently substitute 60 for 45. A tournament profile needs its own verified tournament document, reserve rules, timing/scoring rules and restrictions. The optional alternate-faction power rule is also a separate switch, not a universal rule.
 
@@ -134,11 +135,14 @@ Each decision must contain `ruleId`, source references, publication dates, affec
 | Neutralized | A damage/status condition; does not automatically blank text or remove marks. |
 | Participant | A card participating through support, opposition, attack, or leadership of a participating fleet, with different permissions for each role. |
 | Conflict | A separately tracked struggle, which can be generated by a card, agenda or war rule. |
+| Conflict target | Optional selection made when a conflict is initiated (commonly a faction, location, race, or card named by the conflict text). Not every conflict has a target. Per R1 glossary **You/Your**, a conflict **targeting you** includes any conflict targeting you (the player), your race, your faction, or any card(s) in your faction, whether you or another player initiated it (C49). |
 | Influence Rating | Persistent influence contributing to power. |
 | Applied influence | Influence used this turn, restored in the Ready Round. |
 | Temporary influence | Spendable allowance that does not increase Influence Rating or power. |
 | Power | Derived victory total, often Influence Rating plus dynamic effects; may be less than influence or negative. |
 | Marks | Conspiracy, Destiny, Doom, Strife, Shadow and Vorlon marks on eligible entities. |
+| Tension | Directed numeric level (1–5) between two factions showing how each regards the other. Tracked per directed pair; distinct from unrest and from states such as war. |
+| Unrest | Per-faction numeric level (1–5) for internal stability; not interchangeable with tension. |
 | State | Political relationship, such as war or free trade; not interchangeable with tension. |
 | Removed from game | Separate from discard; important for Limited personalities and future entry restrictions. |
 | Telepath / Teep | A character whose Psi would be positive if fully healed; temporary damage reducing current Psi to zero does not alone make a mundane. |
@@ -190,7 +194,7 @@ Resolve ambassador clashes before locking opening choices. Keep normal hand iden
 | Other ordinary inter-race tensions | 2 |
 | Same-race inter-faction tension in alternate-faction play | 2 |
 
-Tension and unrest are bounded to 1-5. Track direction independently; a mutual change affects both directed values, while a unilateral change affects one. Separate an effect that increases unrest from a cost that requires an actual payment; reaching the cap does not automatically prohibit the former.
+**Tension** is how factions think of each other: a directed integer between each ordered pair of factions (for example Human→Centauri and Centauri→Human are separate). **Unrest** is each faction's own internal stability value. Both are bounded to 1–5. A mutual tension change affects both directed values; a unilateral change affects one. Reaching the cap does not automatically prohibit an effect that increases unrest, but a cost that requires paying unrest still needs an actual payment. Do not infer war from tension five alone — states require their own declaration or effect.
 
 The first turn starts at the Conflict Round after calculating initial initiative. Do not run ordinary start-of-turn triggers twice by performing a synthetic full Ready Round after setup.
 
@@ -223,7 +227,7 @@ Sustain eligibility requires that rotation was the only action cost, source/targ
 
 1. In initiative order, each faction has one declaration opportunity: declare its normal conflict or decline. Explicit extra-conflict permissions are handled separately.
 2. Ordinary conflict cards are placed face down. Agenda-generated or war-generated conflicts can be necessarily public.
-3. After all declarations, reveal and initiate in declaration order, selecting required targets/details and paying costs at the point required by the source effect.
+3. After all declarations, reveal and initiate in declaration order, selecting required targets/details and paying costs at the point required by the source effect. When the conflict text (or a war/agenda generator) requires a target, record it on the conflict — typically a faction, race, location, or another named card. Conflicts without such text have no target. Card text that refers to a conflict **targeting you** follows R1 glossary You/Your (C49): any conflict targeting the player, their race, their faction, or any card(s) in their faction; the initiator may be that player or another.
 
 Do not turn declaration into an unlimited pass cycle. Lock a declaration once accepted. A later declarer sees only information the physical rules disclose. For agenda declarations, preserve payments and required public information without leaking an ordinary face-down conflict.
 
@@ -353,9 +357,11 @@ Sources: R1 pp. 17-23 and glossary; R2/R4 participation, attack and neutralizati
 
 Diplomacy, Intrigue, Psi and Military conflicts normally use the matching ability. Leadership conflicts can exist where authorized; do not hard-code a four-value-only conflict type enum.
 
-Eligible cards normally rotate to support or oppose using a positive appropriate ability. Locations ordinarily only oppose conflicts targeting themselves. Characters normally do not contribute Military directly, but can lead fleets. Participation restrictions must be checked separately from whether an ability is permitted.
+Eligible cards normally rotate to support or oppose using a positive **appropriate** ability — by default the ability that matches the conflict type. Locations ordinarily only oppose conflicts targeting themselves. Characters normally do not contribute Military directly, but can lead fleets. Participation restrictions (for example “can only participate in conflicts targeting you”) must be checked separately from whether an ability is permitted.
 
-Store the chosen source ability, effective ability, side and role for each commitment. Its numeric strength is generally evaluated later from current state. An unrelated support effect may add strength without creating a participant; such strength does not itself make a war conflict contested. Readying a card does not automatically erase an earlier commitment.
+**Alternate ability permission (use-as):** Some effects (for example events that say all players may use Diplomacy to support or oppose a target Intrigue conflict) grant a temporary, conflict-scoped permission to commit a different printed ability *as* the conflict’s participation ability. Record both the source ability used and the ability it counts as. That permission does not permanently grant the destination ability (C17). Attacks against that participant use the committed ability, not merely the conflict type (C16).
+
+Store the chosen source ability, effective (as) ability, side and role for each commitment. Its numeric strength is generally evaluated later from current state. An unrelated support effect may add strength without creating a participant; such strength does not itself make a war conflict contested. Readying a card does not automatically erase an earlier commitment.
 
 Some conflicts allow support for any faction/side and do not permit opposition. Represent multiple sides, not a two-player score difference. A player may support someone else or divide contributions across sides. Determine who gets the card's result from its text; determine whether the initiator won for aftermaths separately.
 
@@ -409,7 +415,7 @@ Sources: R1 pp. 15-19, 23, 25-26 and glossary; effective card text and reviewed 
 
 ### 8.1 Limited, Multiple and Unique
 
-Characters, groups, fleets and locations are normally Limited unless otherwise stated. Other types are generally Multiple unless restricted. Unique implies Limited and a global once-per-game entry/play restriction. Cancellation or reversal does not generally erase the fact that a Unique card was used.
+Characters, groups, fleets and locations are normally Limited unless otherwise stated. Other types are generally Multiple unless restricted. Unique implies Limited and a global once-per-game entry/play restriction. Cancellation or reversal does not generally erase the fact that a Unique card was used. Apply this section together with clarification C02 and any dated R2/R3 errata for the card or identity class in question.
 
 Track Limited/Unique identity and personality restrictions globally, including removed identities. Replacing/removing a Limited personality can prevent later versions entering even when no instance remains on the table. Multiple instances can have a different future-entry outcome.
 
@@ -1087,14 +1093,14 @@ Do not require a Cartesian product of every card pair. Test reusable mechanisms 
 
 ## 16. Clarification and errata register
 
-These entries state implementation consequences. Source locators identify where to inspect the full historical ruling. Reconcile duplicates and dates before converting them into immutable release decisions.
+These entries state implementation consequences. Source locators identify where to inspect the full historical ruling. Reconcile duplicates and dates before converting them into immutable release decisions. Whenever implementing or adjudicating a rule from sections 4–10 or a card, check this register and the matching R2/R3 entries for that topic before inventing behavior or asking for a house ruling.
 
 ### 16.1 General clarification priorities
 
 | ID | Clarification and required behavior | Evidence locator |
 | --- | --- | --- |
 | C01 | A printed-cost absence is undefined, not zero; cost-based effects cannot compute it as zero. | R1 p. 32; R3 no-printed-cost clarification |
-| C02 | Up to three copies can be included even for Limited/Unique cards, subject to format rules; in-play/once-per-game restrictions are separate. | R1 construction/glossary; R4 Limited and Unique |
+| C02 | Deck construction allows up to three copies of an identity even for Limited/Unique cards (format permitting). That is separate from in-play identity class: Limited = one copy in play; Multiple = more than one copy may be in play at once (characters/fleets/locations/groups so marked, or other types by default); Unique = Limited plus once-per-game entry. Blanking does not erase Limited/Multiple/Unique. | R1 glossary Limited/Multiple/Unique; §8.1; R2 agendas-as-Multiple / remove-from-game; R4 index |
 | C03 | Build influence is a protected rating change, not an ordinary gain that Trivial Gains reverses. | R1 p. 8 and p. 20 |
 | C04 | Temporary influence neither contributes power nor raises rating for the build-below-ten prerequisite. | R1 p. 8; R4 building influence |
 | C05 | Faction influence has a floor of three; non-player forces can reach zero. | R1 p. 8; R2 Babylon 5 Influence, 5 January/16 July 1999 |
@@ -1109,7 +1115,7 @@ These entries state implementation consequences. Source locators identify where 
 | C14 | Resolve-first conflicts precede ordinary conflicts, using initiative for the relevant priority ties. | R2 must be resolved first, 8 May 2000 |
 | C15 | Conflict-only ability doubling does not apply during ordinary attacks earlier in the turn. | R1 p. 13; R4 Double, etc. |
 | C16 | An attack target's committed ability matters; conflict type alone is insufficient. | R1 p. 21 and Used As glossary; R3 20 February 2001 |
-| C17 | Ability-as-ability conversion is not actually granting the destination ability for every purpose. | R3 20 February 2001; R2 Taralenn II entries |
+| C17 | By default support/oppose uses the ability matching the conflict type. Non-standard ability within a conflict is recorded as source/as-ability; attacks use the committed ability (C16). Glossary **Used As** (ability used as another for attack) is a separate rest-of-turn case and is not the same as non-standard participation. | R1 glossary Used As (`rule_books/1. B5r13.md`); R3 20 February 2001; R2 Taralenn II; §7.1 |
 | C18 | Leaders participate but are not attackable merely for leading, and did not necessarily "support" for aftermath text. | R1 pp. 14, 21; R2 Aftermaths specifying characters, 26 September 2000 |
 | C19 | Automatic support/opposition does not necessarily create a participant or contest a war conflict. | R2 Captain Sinclair, 18 March 2000; Strength in Adversity, 23 November 1999 |
 | C20 | Neutralization keeps text, marks and existing participation, but makes abilities zero. | R1 p. 21; R4 healing/neutralized |
@@ -1141,6 +1147,8 @@ These entries state implementation consequences. Source locators identify where 
 | C46 | Legacy/Techno-mage association alone does not establish the required boldface pile trait. | R2 Techno-mages, 23 December 2000 |
 | C47 | Negative power can be real; do not convert every count-as-power rule into a nonnegative bonus. | R1 p. 31; R2 Agendas, 1 February 1999 |
 | C48 | Rounding fractions upward differs from counting completed groups; explicit card rounding overrides the default. | R2 rounding, 17 February 2000; grouping/Independent Support/Spread Unrest entries |
+| C49 | Some conflicts select a target when initiated. A conflict targeting you includes any conflict targeting you (the player), your race, your faction, or any card(s) in your faction (R1 You/Your), whether you or another player initiated it. Conflicts without target text have no target. | R1 glossary You or Your (`rule_books/1. B5r13.md`); §3 Conflict target; §5.2; §7.1 |
+| C50 | Tension is a directed 1–5 level between factions (how each regards the other). Unrest is a separate per-faction 1–5 value. States such as war are separate and are not implied by tension alone. | R1 politics; §3 Tension/Unrest; §4.3 |
 
 ### 16.2 Published card errata to seed the import audit
 
@@ -1171,11 +1179,11 @@ Use these as semantic patch requirements, not as the complete list of all errata
 
 | Decision | Evidence and current disposition | Release requirement |
 | --- | --- | --- |
-| D01: ability modifier layers | R2's 13 January 1999 generic multiply-before-add wording, R1's later chronological/simultaneous distinction, and R4's staged examples cannot safely be collapsed. Use staged, contextual modifiers; R1's conflict-resolution procedure supports doubling the current modified contribution at resolution. | Add fixtures for printed changes, continuous changes, damage, attack modifiers and resolution-only doubling. Record a reviewed decision for any remaining incompatible combination rather than claiming one formula settles all cards. |
+| D01: ability modifier layers | **Resolved** as staged-contextual (`decisions.ts`): printed → continuous → damage → resolution-only contribution doubling (R1 p. 13 / glossary Double; C15). Rejects R2 1999-01-13 universal multiply-before-add. Fixtures MOD01/MOD04/MOD05. Cards needing extra hooks stay worksheet-blocked, not D01-gated. | Keep MOD fixtures green; implement per-card doubling text against the staged engine path. |
 | D02: no-target aftermath scope | R1's glossary/global language and R2's 7 November 2000 default-faction ruling differ in breadth. Specific affected targets still matter. | Apply the later applicable ruling with card-specific targeting descriptors. Audit each enabled aftermath lacking explicit target syntax. |
 | D03: Non-Aligned Agent | R1/R3 agree on Intrigue; R5's corrected-image page says Diplomacy. | Choose Intrigue for original rules and retain the discrepancy record. |
 | D04: Crusade setup count boundary | Printed setup comparison establishes 20 in pile and 70 remaining deck; sequencing relative to selected opening cards must match the effective setup card and format. | Verify the owner's effective text/printing and a historical setup example; document precisely which zones count at the check. Until then, a Crusade-enabled profile is not ready for release. |
-| D05: last survivor and elimination cleanup | Published surrender and Drakh loss cases are specific; generic elimination and outstanding-conflict cleanup are not safely interchangeable. | Add cause-specific elimination policies and sourced fixtures before enabling affected cards/formats. |
+| D05: last survivor and elimination cleanup | **Resolved** as distinct-elimination-paths (`decisions.ts`): last-player Major Victory only when all others surrendered (R1 p. 25). Deck-exhaustion forfeit (R1 p. 14), disconnection, and Drakh stay separate (END07–END09). Major Agenda MV predicates are not a D05 gate. | Keep END fixtures green; implement per-card Major Victory agendas against §10. |
 | D06: tied mercenary bids | Highest bidder is specified; a universal tie procedure was not established by the inspected passages. | Find the applicable official/card ruling or expose a clearly named house-policy format. Do not silently choose initiative or first bidder. |
 | D07: tournament profile | R1 describes optional tournament precedence but is not a complete final tournament packet. | Obtain and version the actual tournament rules before labeling a preset faithful tournament rules. |
 | D08: proposed versus published errata | The archive separately links proposed errata and unofficial rewrites. | Exclude them from original rules; release only in a separately documented edition if requested. |

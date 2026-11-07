@@ -1,0 +1,146 @@
+-	122	Rotate a technomage. When this action round is supposed to end, you may take one final action. The action round then ends.
+-	78	All players may use Diplomacy to support or oppose a target Intrigue conflict.
+-	158	Rotate a character with Psi greater than zero. Add half that character's Psi to all non-zero abilities of another target character with Psi greater than zero.
+-	160	Target one of your characters or fleets that attacked this turn. The target is now supporting or opposing (your choice) the same conflict with the same ability.
+-	110	Rotate your ambassador to sponsor or promote a character at a cost reduced by half the ambassador's Diplomacy.
+-	136	Next turn, you may sponsor locations without rotating a character and at -2 cost, and all other players may sponsor locations at -1 cost
+-	121	Inflict 2 points of damage on each Ambassador's Assistant in play. If you have less than 10 influence, gain +1 influence.
+-	120	Rotate your ambassador. If the mutual tensions of two races at war are each below 4, the war ends during the draw round.
+-	80	Target a fleet. The target fleet takes only half damage when attacked this turn.
+-	137	Target 2 or more of your fleets supporting or opposing the same conflict. Each of those fleets gains +2 Military for the rest of the turn
+-	73	Tension levels toward your race cannot increase for the rest of the turn.
+-	118	No player may apply more influence during this turn than the current influence rating of the least influential player.
+-	118	All characters and fleets sponsored during the rest of the turn have their abilities halved for the rest of this turn.
+-	96	Target any card with a Strife Mark. It gains an additional Strife Mark for the rest of the turn.
+-	88	Card effects allowing the transfer of influence cannot be used for the rest of the turn.
+-	87	For the rest of the turn, any player who passes can only pass for the rest of the turn.
+-	120	Target a fleet that is supporting a conflict targeting a location. The fleet gains +5 Military for the rest of the turn.
+-	125	Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership.
+-	46	Draw 5 cards. Discard 2 of the cards you drew.
+-	100	Select an event in your discard pile. Show that card to your opponents. Put that event in your hand.
+-	49	Move one of your own tension levels up or down 1.
+-	156	Purge any number of Destiny Marks from a character you control. You may purge up to twice as many Doom Marks from any combination of characters you control.
+-	117	For the rest of the turn, every character who rotates suffers 1 damage for each Doom Mark attached to that character.
+-	120	You may initiate a second conflict during next turn's conflict round. This second conflict must be from a conflict card.
+-	122	Target character you control gains a Conspiracy Mark. You may look at one randomly-selected card in another player's hand.
+-	98	If only one player wins a conflict next turn, he gains +1 influence during that turn's draw round.
+-	103	Target a character. The target character takes only half damage when attacked with Diplomacy this turn.
+-	147	Requires 1 Vorlon Mark to play. Move an enhancement on a card you control to any other card you control that is a valid target for the enhancement.
+-	77	All players may use Intrigue to support or oppose a target Military conflict.
+-	132	Target character gains +2 Leadership for this turn. Target character gains an additional +1 Leadership for each Destiny Mark he has.
+-	114	Requires a tension of 5 towards the target race. Rotate your ambassador. Your race and the target race are at war.
+-	77	Convert up to 2 of your Ambassador's Destiny Marks to Shadow or Vorlon Marks.
+-	96	All of the target ambassador's abilities are halved. This effect expires at the end of the turn.
+-	111	Apply any amount of influence. Draw that many cards, then shuffle the same number of cards back into your deck.
+-	83	Target player's ambassador and ambassador's assistant cannot be attacked this turn.
+-	157	Rotate a character with 2 or more Vorlon Marks. Apply the Vorlon's influence as opposition to a target Intrigue conflict. The Vorlons then gain +1 influence.
+-	113	Target teep gains +2 Psi for the rest of the turn. He gains an additional +1 Psi for each Conspiracy Mark he has.
+-	155	Target one enhancement. Apply influence equal to twice the cost of the enhancement. The minimum cost for this card is 4 Influence. Discard the enhancement.
+-	110	For every 2 influence you apply when playing this card, apply 1 Military to support or oppose target conflict.
+-	119	Target one fleet you control. Repair as much damage as you wish, at a cost of 2 Influence per point of damage repaired.
+-	116	All ambassadors with Shadow or Vorlon marks gain an additional mark of the same type. The Shadows gain +1 Influence.
+-	154	Target a character you control. The character is no longer participating in any conflict in any fashion. Rotate the character if he is not already rotated
+-	84	All players may use their Military to support or oppose a target Diplomacy conflict.
+-	76	Rotate and neutralize your ambassador. Your ambassador gains a Destiny Mark.
+-	73	Rotate your ambassador and lose 1 influence. Babylon 5 gains 2 influence.
+-	122	Apply any even amount of influence. Place half that many cards from your hand on top of your deck, then shuffle your deck.
+-	117	Requires 1 Shadow Mark to play. Target any player. On the next turn, he must initiate a conflict or lose 1 influence.
+-	116	Requires 4 Shadow Marks to play. All players skip the Ready round next turn. (Cards which can sustain must sustain.)
+-	126	Neutralize a fleet you control with a military ability of at least twice your current unrest. Reduce your current unrest by 1.
+-	84	Target an enhancement. The enhancement's effect is negated for the rest of the turn.
+-	159	Requires 1 Shadow Mark to play. Target a player. The target player must discard a group from his hand. If he cannot discard a group, he must show you his hand.
+-	75	All characters may use half their Psi to oppose a target Intrigue conflict.
+-	102	Target a character. The target character takes only half damage when attacked with Intrigue this turn.
+-	151	Target a conflict initiated by an agenda. Apply influence equal to the cost of the conflict. No player may gain influence from that conflict this turn.
+-	122	Requires 2 Shadow Mark to play. Ignore Won and Lost requirements for all Aftermaths during the resolution round this turn.
+-	97	Target a character or fleet. The target inflicts and receives no damage during attacks this turn.
+-	116	Target a player with a Doom Mark. Look at the player's hand, and discard all but one copy of each event in his hand.
+-	142	Target a conflict. At resolution, if the conflict is supported by 3 or fewer participants, the initiator gains no influence from the conflict.
+-	156	Target a player. Discard one of his enhancements. Any player may prevent this card from taking effect by applying 3 times the target player's race's unrest.
+-	38	Target player's unrest increases by 1.
+-	78	All players may use Intrigue to support or oppose a target Diplomacy conflict.
+-	138	The target player must apply influence equal to twice his unrest (or all the influence he currently has available to apply) for no effect.
+-	114	Purge a Vorlon mark. Target any character. That character must purge a Shadow Mark. The Vorlons gain +1 influence.
+-	116	If every player has a Major Agenda in play, and the Shadow War has not yet begun, the Shadow War begins immediately.
+-	130	All Intrigue conflicts have +5 Intrigue added to their opposition total. You must apply 5 influence per Intrigue conflict in play.
+-	32	Lose 1 influence. Gain +1 power.
+-	159	Requires 1 Shadow Mark to play. Target a player. The target player must discard a fleet from his hand. If he cannot discard a fleet, he must show you his hand.
+-	84	Target a conflict. All participants in the target conflict gain 2 damage resistance.
+-	108	Target a neutralized supporting character. Treat him as an Inner Circle character until he is unneutralized.
+-	129	Babylon 5 cannot lose any more influence this turn. The next card you play is reduced in cost by 2 influence (to a minimum of 0).
+-	103	Target any character. If that character has 2 or more marks of the same type, purge one of those marks.
+-	116	Any character who attacks a character of his own race this turn does additional damage equal to the target's unrest.
+-	106	The faction with the single most Strife Marks may apply 4 extra influence next turn to sponsor characters.
+-	117	Rotate a technomage. Target a character. The target character takes no damage when attacked for the rest of the turn.
+-	129	Target a Diplomacy conflict. Beginning with your next action, Diplomacy may not be used to support or oppose the target conflict.
+-	89	No conflicts may be played next turn. News of Galactic Import cannot be played next turn.
+-	144	One of your characters attacks 2 legal targets simultaneously. He takes damage from both targets simultaneously as well. Discard your character.
+-	149	Rotate a teep with Psi of 5 or higher and target a character who is the target of a conflict. The target cannot participate further in that conflict.
+-	106	For the rest of the turn, any fleet whose race is at war with another race may attack fleets of that race.
+-	123	Target any number of cards that were sponsored this turn. Apply 4 influence per target. Rotate the targets (for no effect).
+-	157	Hold a Babylon 5 vote. If the vote passes, reduce all tensions of all players by 1 (to a minimum of 1). If the vote fails, reduce Babylon 5's influence by 2.
+-	63	Increase the tensions between your race and a target race by 1.
+-	89	Target a conflict. All characters gain a Strife Mark while participating in the conflict.
+-	131	Change the target of a conflict that targets a faction to another faction of the same race that is a valid target for the conflict.
+-	43	Increase or decrease one race's unrest by 1
+-	114	Target character gains +2 Diplomacy for the turn. In addition, he gains +1 Diplomacy for each Destiny Mark he has.
+-	88	For each seeress you rotate while playing this event, you may examine one player's hand.
+-	102	Target Drakh Character you control gains Chaos tokens equal to his Shadow Marks plus one. Draw a card.
+-	111	Any severe damage inflicted by your fleets this turn is also applied to the leader of the neutralized fleet(s).
+-	75	All characters may use half their Psi to oppose a target Military conflict.
+-	133	Target a mundane. For the rest of the turn you may, as an action, rotate a teep you control to put one point of damage on the target.
+-	97	Apply any amount of influence. Remove that amount of severe damage tokens from cards you control.
+-	127	Target one of your characters or fleets that attacked this turn. The target attacks any other participant in the same conflict.
+-	52	Gain +1 influence if your influence is less than 10.
+-	121	Target a non-neutralized character. Heal as much damage as you wish, at a cost of 1 Influence per point of damage healed.
+-	70	Discard any target non-ambassador character with 3 or more Doom Marks.
+-	107	Select a character in your discard pile. Show that card to your opponents. Put that character in your hand.
+-	115	Rotate a character you control who has a Destiny Mark to purge a Conspiracy Mark from any character of your choice.
+-	81	Target a (Non-Aligned) species. Rotate all members of that species for no effect.
+-	78	All players may use Diplomacy to support or oppose a target Military conflict.
+-	76	All characters may use half their Psi to oppose a target Diplomacy conflict.
+-	100	If you did not initiate a conflict this turn, rotate a character with Intrigue to do so immediately.
+-	100	Rotate a character with 2 Vorlon marks. Apply +5 Intrigue to support or oppose an Intrigue conflict.
+-	119	Target any number of weapon enhancements, and apply the influence cost of each enhancement. Discard those enhancements.
+-	146	Target an Intrigue conflict. All characters currently supporting or opposing (your choice) the conflict gain +1 Intrigue for the rest of the turn.
+-	126	Target a character. Character's Intrigue is reduced for the rest of the turn by 1 per influence you apply (to a minimum of 1).
+-	66	Target a supporting character. Rotate the character for no effect.
+-	114	Purge a Shadow Mark. Target any character. That character must purge a Vorlon mark. The Shadows gain +1 influence.
+-	40	Purge a Destiny Mark. Gain +1 influence.
+-	138	Target a fleet with a printed Military of 4 or less. Fleets with a printed Military of 5 or more cannot attack the target fleet this turn.
+-	77	All players may use Military to support or oppose a target Intrigue conflict.
+-	141	Target a player. For each 3 cards in his hand, he must immediately apply 1 influence for no effect, up to a limit of his available influence.
+-	103	Requires 1 Vorlon Mark to play. No aftermaths may be played which target you or your faction this turn.
+-	59	All of your fleets do +1 damage this turn when they attack.
+-	80	All players may use Leadership to support or oppose a target Diplomacy conflict.
+-	105	Target one of your characters leading a fleet. He is no longer leading the fleet, but he remains rotated.
+-	77	You may move each of your tension ratings and your unrest level up or down 1.
+-	131	Discard a target supporting character by discarding a number of your supporting characters equal to half the target's printed cost.
+-	154	Rotate your ambassador. Hold a Babylon 5 vote. Babylon 5 gains +1 influence for each yes vote. If the vote passes Babylon 5 gains +1 additional influence.
+-	132	Apply one influence for each ready Neutral character. Target a conflict. No more Neutral characters can participate in the conflict.
+-	82	Target character's non-zero abilities are increased by 2 for the rest of the turn.
+-	148	Irrevocable. Select 1 card of your choice from outside the game and place that card in your hand. Each player may play this card only once per game.
+-	105	Purge a Destiny Mark. Increase Babylon 5's influence by +1 and decrease Shadow and Vorlon Influence by 1.
+-	146	Target a character with neither Shadow nor Doom marks who is controlled by a player with Shadow or Doom marks. The target character takes 3 damage
+-	101	Rotate a character you control with a Psi of 4 or more to look at all cards in another player's hand.
+-	145	Target a player. The cost for that player to sponsor any card or play events increases by an amount equal to his unrest for the rest of the turn.
+-	116	Target a player. He must discard a character he controls or he does not gain any influence from conflicts this turn.
+-	147	Draw two cards. If both cards have copyright dates of 1999 or later, draw two more cards. If not, pace the cards you drew back on top of your deck.
+-	87	Rotate a Seeress. Look at the top 10 cards in your deck, but do not change their order.
+-	111	Target any character who has both Doom Marks and Destiny marks. Convert one of those marks into the other type.
+-	156	At the end of the Ready round next turn, all players in a state of Free Trade must apply 2 influence for no effect for each state of Free Trade they are in.
+-	72	Gain +1 influence if you are in a state of Free Trade with another race.
+-	132	Target a player who gained influence this turn. Apply 3 times the amount of influence gained. The target loses the gained influence.
+-	137	Target a character. The target loses 1 from each of his abilities for the rest of the turn for each Doom Mark in the character's faction.
+-	159	Target two players in a state of war. Neither may initiate a war conflict against the other for one turn for each 5 influence you apply when playing this event
+-	127	The cost for any player to sponsor Neutral characters is increased by 2 for the rest of this turn and for all of the next turn.
+-	122	Target character gains +2 Intrigue for the rest of the turn. He gains an additional +1 Intrigue for each Doom Mark he has.
+-	71	Increase or decrease one other race's tension toward any one race by 1.
+-	159	At the beginning of the Resolution round, increase by 1 the unrest of each player who participated in a war conflict not initiated by or targeting that player.
+-	77	Target a fleet. The target fleet cannot be attacked for the rest of the turn.
+-	135	Rotate your ambassador. Increase all fleets' Military ratings by +1 for each Destiny Mark your ambassador has for the rest of the turn.
+-	145	Any player who wishes rotates his ambassador. Each ambassador who rotates gains a Shadow Mark. The Shadows gain +1 influence for each mark taken.
+-	145	Any player who wishes rotates his ambassador. Each ambassador who rotates gains a Vorlon Mark. The Vorlons gain +1 influence for each mark taken.
+-	107	All characters you control who have a Destiny Mark may not attack or be attacked for the rest of this turn.
+-	145	No human faction may play this event. Target a character you control who is loyal to your race. The target permanently gains the text Nightwatch.
+-	111	Requires 3 Vorlon Marks to play. Discard 1 conflict in play. It does not resolve. The Vorlons gain 2 influence.

@@ -1,0 +1,96 @@
+{
+  "agent": "heuristic-0.6.0",
+  "sameRecordedSources": true,
+  "games": [
+    {
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "turn": 29,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 331,
+        "decisionKinds": {
+          "action": 127,
+          "response": 34,
+          "discard": 58,
+          "buy": 56,
+          "declare": 32,
+          "list": 3,
+          "vote": 2,
+          "sponsor-pick": 10,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "aftermath": 2
+        }
+      },
+      "commands": {
+        "human": {
+          "accepted": 158,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 173,
+          "rejected": 0
+        }
+      },
+      "fleetRecruitments": {
+        "human": 0,
+        "narn": 0
+      },
+      "chosenFleetScores": []
+    },
+    {
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "turn": 29,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 331,
+        "decisionKinds": {
+          "action": 127,
+          "response": 34,
+          "discard": 58,
+          "buy": 56,
+          "declare": 32,
+          "list": 3,
+          "vote": 2,
+          "sponsor-pick": 10,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "aftermath": 2
+        }
+      },
+      "commands": {
+        "human": {
+          "accepted": 158,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 173,
+          "rejected": 0
+        }
+      },
+      "fleetRecruitments": {
+        "human": 0,
+        "narn": 0
+      },
+      "chosenFleetScores": []
+    }
+  ]
+}

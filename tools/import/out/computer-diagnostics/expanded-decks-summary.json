@@ -1,0 +1,188 @@
+{
+  "policy": "heuristic-0.6.1",
+  "limits": "Two paired seeds across two matchups; descriptive completion evidence, not strength or difficulty calibration. Human-only fallback counts include intentional passes. No individual latency samples exported.",
+  "pairs": [
+    {
+      "opponentDeckId": "non-aligned-coalition",
+      "seed": 59,
+      "sameRecordedSources": true,
+      "games": [
+        {
+          "seatOrder": [
+            "human",
+            "narn"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 257,
+            "decisionKinds": {
+              "action": 108,
+              "response": 34,
+              "discard": 44,
+              "buy": 40,
+              "declare": 9,
+              "list": 1,
+              "sponsor-pick": 7,
+              "aftermath": 6,
+              "vote": 2,
+              "homeworld-bonus": 5,
+              "target": 1
+            }
+          },
+          "failure": null,
+          "turn": 22,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 132,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 125,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 83
+        },
+        {
+          "seatOrder": [
+            "narn",
+            "human"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 257,
+            "decisionKinds": {
+              "action": 108,
+              "response": 34,
+              "discard": 44,
+              "buy": 40,
+              "declare": 9,
+              "list": 1,
+              "sponsor-pick": 7,
+              "aftermath": 6,
+              "vote": 2,
+              "homeworld-bonus": 5,
+              "target": 1
+            }
+          },
+          "failure": null,
+          "turn": 22,
+          "winners": [
+            {
+              "seatId": "human",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 132,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 125,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 83
+        }
+      ]
+    },
+    {
+      "opponentDeckId": "narn-home-peace",
+      "seed": 61,
+      "sameRecordedSources": true,
+      "games": [
+        {
+          "seatOrder": [
+            "human",
+            "narn"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 227,
+            "decisionKinds": {
+              "action": 87,
+              "response": 32,
+              "discard": 38,
+              "buy": 38,
+              "declare": 9,
+              "vote": 3,
+              "target": 3,
+              "aftermath": 2,
+              "sponsor-pick": 9,
+              "homeworld-bonus": 5,
+              "list": 1
+            }
+          },
+          "failure": null,
+          "turn": 19,
+          "winners": [
+            {
+              "seatId": "narn",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 113,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 114,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 78
+        },
+        {
+          "seatOrder": [
+            "narn",
+            "human"
+          ],
+          "run": {
+            "reason": "finished",
+            "decisions": 227,
+            "decisionKinds": {
+              "action": 87,
+              "response": 32,
+              "discard": 38,
+              "buy": 38,
+              "declare": 9,
+              "vote": 3,
+              "target": 3,
+              "aftermath": 2,
+              "sponsor-pick": 9,
+              "homeworld-bonus": 5,
+              "list": 1
+            }
+          },
+          "failure": null,
+          "turn": 19,
+          "winners": [
+            {
+              "seatId": "narn",
+              "method": "standard"
+            }
+          ],
+          "commandCounts": {
+            "human": {
+              "accepted": 113,
+              "rejected": 0
+            },
+            "narn": {
+              "accepted": 114,
+              "rejected": 0
+            }
+          },
+          "humanFallbacks": 78
+        }
+      ]
+    }
+  ]
+}

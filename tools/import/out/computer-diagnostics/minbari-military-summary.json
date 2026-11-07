@@ -1,0 +1,224 @@
+{
+  "agent": "heuristic-0.5.0",
+  "games": [
+    {
+      "seed": 43,
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 464,
+        "decisionKinds": {
+          "action": 171,
+          "response": 56,
+          "discard": 86,
+          "buy": 80,
+          "declare": 37,
+          "aftermath": 5,
+          "target": 1,
+          "list": 2,
+          "sponsor-pick": 22,
+          "homeworld-bonus": 4
+        }
+      },
+      "turn": 43,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commands": {
+        "human": {
+          "accepted": 215,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 249,
+          "rejected": 0
+        }
+      },
+      "tactics": {
+        "human": {
+          "fleetRecruitments": 1,
+          "attackDecisionOpportunities": 9,
+          "selectedAttacks": 0
+        },
+        "narn": {
+          "fleetRecruitments": 3,
+          "attackDecisionOpportunities": 3,
+          "selectedAttacks": 0
+        }
+      },
+      "elapsedMs": 249643.1781,
+      "sameRecordedSourcesWithinPair": false
+    },
+    {
+      "seed": 43,
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 464,
+        "decisionKinds": {
+          "action": 171,
+          "response": 56,
+          "discard": 86,
+          "buy": 80,
+          "declare": 37,
+          "aftermath": 5,
+          "target": 1,
+          "list": 2,
+          "sponsor-pick": 22,
+          "homeworld-bonus": 4
+        }
+      },
+      "turn": 43,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commands": {
+        "human": {
+          "accepted": 215,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 249,
+          "rejected": 0
+        }
+      },
+      "tactics": {
+        "human": {
+          "fleetRecruitments": 1,
+          "attackDecisionOpportunities": 9,
+          "selectedAttacks": 0
+        },
+        "narn": {
+          "fleetRecruitments": 3,
+          "attackDecisionOpportunities": 3,
+          "selectedAttacks": 0
+        }
+      },
+      "elapsedMs": 42199.918000000005,
+      "sameRecordedSourcesWithinPair": false
+    },
+    {
+      "seed": 47,
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 344,
+        "decisionKinds": {
+          "action": 131,
+          "response": 42,
+          "discard": 58,
+          "buy": 53,
+          "declare": 32,
+          "list": 3,
+          "vote": 2,
+          "sponsor-pick": 14,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "aftermath": 2
+        }
+      },
+      "turn": 29,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "commands": {
+        "human": {
+          "accepted": 164,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 180,
+          "rejected": 0
+        }
+      },
+      "tactics": {
+        "human": {
+          "fleetRecruitments": 1,
+          "attackDecisionOpportunities": 3,
+          "selectedAttacks": 0
+        },
+        "narn": {
+          "fleetRecruitments": 3,
+          "attackDecisionOpportunities": 4,
+          "selectedAttacks": 0
+        }
+      },
+      "elapsedMs": 79240.64709999999,
+      "sameRecordedSourcesWithinPair": true
+    },
+    {
+      "seed": 47,
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 344,
+        "decisionKinds": {
+          "action": 131,
+          "response": 42,
+          "discard": 58,
+          "buy": 53,
+          "declare": 32,
+          "list": 3,
+          "vote": 2,
+          "sponsor-pick": 14,
+          "target": 3,
+          "homeworld-bonus": 4,
+          "aftermath": 2
+        }
+      },
+      "turn": 29,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "major-margin"
+        }
+      ],
+      "commands": {
+        "human": {
+          "accepted": 164,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 180,
+          "rejected": 0
+        }
+      },
+      "tactics": {
+        "human": {
+          "fleetRecruitments": 1,
+          "attackDecisionOpportunities": 3,
+          "selectedAttacks": 0
+        },
+        "narn": {
+          "fleetRecruitments": 3,
+          "attackDecisionOpportunities": 4,
+          "selectedAttacks": 0
+        }
+      },
+      "elapsedMs": 18968.317500000005,
+      "sameRecordedSourcesWithinPair": true
+    }
+  ],
+  "interpretation": "Each pair ran sequentially in one process using the same loaded modules. Disk hashes differ within seed 43 while files were edited; seed 47 hashes match. Broader engine changes and runtime budgets differ from the old baseline, so completion does not prove a policy strength improvement. Tactical choices are pre-submission; all commands in these completed matches were accepted."
+}

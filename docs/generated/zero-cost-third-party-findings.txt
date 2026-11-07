@@ -1,0 +1,496 @@
+Zero-cost card correlation — 6 November 2026
+
+Scope: 456 zero-recorded events, contingencies, agendas and aftermaths.
+Excluded: characters, fleets, conflicts, enhancements.
+Source: CCG Trader card scans, matched by name across printed sets, promos and Collector's Edition.
+Limit: one matching scan per catalog entry; not every reprint or later erratum.
+Owner approved all findings; corrections applied to imported faces, generated catalog and applicable gameplay payment paths.
+
+NUMERIC COST CORRECTIONS
+Peace Accord: 0 -> 1
+  https://www.ccgtrader.net/card/58451/peace-accord
+You Do Not Understand: 0 -> 1
+  https://www.ccgtrader.net/card/59093/you-do-not-understand
+
+NO PRINTED COST BUBBLE: 454 CARDS
+Applied data correction: printedCost 0 -> null (undefined/no printed cost).
+Do not display a zero-cost badge. Preserve payment instructions in the card text.
+This is a printed-cost data finding, not a claim that every card can be played without payment.
+Agenda sponsorship remains available with undefined printed cost; event text payments remain separate.
+
+Persistent approved source references:
+packages/card-catalog/data/printed-cost-corrections.json
+
+Local scan manifest and per-card search links:
+.test-results/zero-cost-correlation-2026-11-06/review.json
+
+Event (127)
+---------------------------------------------
+A Dying People [owner:9]: 0 -> no printed cost
+A Shot in the Dark [owner:17]: 0 -> no printed cost
+A Time for Heroes [owner:19]: 0 -> no printed cost
+A Warning [owner:21]: 0 -> no printed cost
+Above it All [owner:25]: 0 -> no printed cost
+Act of War [owner:31]: 0 -> no printed cost
+Affirm Alliance [owner:37]: 0 -> no printed cost
+Aiding the Shadows [owner:49]: 0 -> no printed cost
+Aiding the Vorlons [owner:50]: 0 -> no printed cost
+Anti-Psi Training [owner:80]: 0 -> no printed cost
+Armistice [owner:87]: 0 -> no printed cost
+Arms Race [owner:88]: 0 -> no printed cost
+Balance [owner:119]: 0 -> no printed cost
+Between You & The Abyss [owner:130]: 0 -> no printed cost
+Bloodied but Unbowed [owner:152]: 0 -> no printed cost
+Bureaucratic Infighting [owner:179]: 0 -> no printed cost
+Burnt From Both Ends [owner:180]: 0 -> no printed cost
+Change of Heart [owner:224]: 0 -> no printed cost
+Change of Plans [owner:225]: 0 -> no printed cost
+Cheat Fate [owner:230]: 0 -> no printed cost
+Chrysalis [owner:234]: 0 -> no printed cost
+Cloak and Dagger [owner:237]: 0 -> no printed cost
+Coincidence [owner:240]: 0 -> no printed cost
+Confusion in Chaos [owner:264]: 0 -> no printed cost
+Conscription [owner:267]: 0 -> no printed cost
+Coordinated Fire [owner:280]: 0 -> no printed cost
+Crawling Chaos [owner:294]: 0 -> no printed cost
+Declaration of War [owner:323]: 0 -> no printed cost
+Defector Revealed [owner:335]: 0 -> no printed cost
+Delegate Authority [owner:342]: 0 -> no printed cost
+Different Perspectives [owner:361]: 0 -> no printed cost
+Duel to the Death [owner:418]: 0 -> no printed cost
+Early Warning [owner:426]: 0 -> no printed cost
+Eliminate Threats [owner:436]: 0 -> no printed cost
+Emergency Military Aid [owner:442]: 0 -> no printed cost
+Emergency Repairs [owner:443]: 0 -> no printed cost
+Everything Has a Price [owner:464]: 0 -> no printed cost
+Exhaustion [owner:469]: 0 -> no printed cost
+Expanded Network [owner:471]: 0 -> no printed cost
+Exploration [owner:480]: 0 -> no printed cost
+Falsified Orders [owner:494]: 0 -> no printed cost
+Feint [owner:504]: 0 -> no printed cost
+Fireball [owner:510]: 0 -> no printed cost
+First One Involvement [owner:517]: 0 -> no printed cost
+For My People [owner:532]: 0 -> no printed cost
+For the Common Good [owner:533]: 0 -> no printed cost
+For the Future [owner:534]: 0 -> no printed cost
+For the Good of All [owner:535]: 0 -> no printed cost
+Forces Collide [owner:544]: 0 -> no printed cost
+Garrison Duty [owner:577]: 0 -> no printed cost
+Goods and Services [owner:594]: 0 -> no printed cost
+Heroic Aid [owner:632]: 0 -> no printed cost
+Hidden Knowledge [owner:636]: 0 -> no printed cost
+Hindsight [owner:643]: 0 -> no printed cost
+Hire Raiders [owner:644]: 0 -> no printed cost
+Hollow Victory [owner:646]: 0 -> no printed cost
+How to Succeed in Business [owner:658]: 0 -> no printed cost
+Interference [owner:701]: 0 -> no printed cost
+Interstellar Alliance [owner:706]: 0 -> no printed cost
+Invent the Future [owner:712]: 0 -> no printed cost
+Kill Them All [owner:753]: 0 -> no printed cost
+Knowledge of the Soul [owner:760]: 0 -> no printed cost
+Liberating Resources [owner:800]: 0 -> no printed cost
+Liquidating Assets [owner:809]: 0 -> no printed cost
+Lockdown [owner:817]: 0 -> no printed cost
+Monitored Deal [owner:936]: 0 -> no printed cost
+My Good Friend! [owner:955]: 0 -> no printed cost
+Not Meant to Be [owner:1016]: 0 -> no printed cost
+Not The One [owner:1018]: 0 -> no printed cost
+Offer a Position [owner:1033]: 0 -> no printed cost
+Out of the Loop [owner:1052]: 0 -> no printed cost
+Over the Brink [owner:1054]: 0 -> no printed cost
+Pain [owner:1060]: 0 -> no printed cost
+Power Play [owner:1117]: 0 -> no printed cost
+Predestination [owner:1125]: 0 -> no printed cost
+Psychic Projection [owner:1161]: 0 -> no printed cost
+Puppeteer [owner:1171]: 0 -> no printed cost
+Rally to the Cause [owner:1194]: 0 -> no printed cost
+Ramming [owner:1195]: 0 -> no printed cost
+Rapid Recovery [owner:1205]: 0 -> no printed cost
+Rebuilding Effort [owner:1210]: 0 -> no printed cost
+Reducing Risk [owner:1217]: 0 -> no printed cost
+Relaxation [owner:1223]: 0 -> no printed cost
+Retributive Strike [owner:1245]: 0 -> no printed cost
+Return to Ideals [owner:1246]: 0 -> no printed cost
+Round Table [owner:1262]: 0 -> no printed cost
+Search for Direction [owner:1282]: 0 -> no printed cost
+Secret Vorlon Aid [owner:1296]: 0 -> no printed cost
+Secrets of Success [owner:1298]: 0 -> no printed cost
+Security Crackdown [owner:1301]: 0 -> no printed cost
+Seduction [owner:1310]: 0 -> no printed cost
+Seductive Arguments [owner:1311]: 0 -> no printed cost
+Shadow Strike [owner:1336]: 0 -> no printed cost
+Short Term Goals [owner:1356]: 0 -> no printed cost
+Short Term Investment [owner:1357]: 0 -> no printed cost
+Silver Tongue [owner:1363]: 0 -> no printed cost
+Skirmish [owner:1365]: 0 -> no printed cost
+Sneak Attack [owner:1370]: 0 -> no printed cost
+Solo Flight [owner:1375]: 0 -> no printed cost
+Sortie [owner:1378]: 0 -> no printed cost
+Spirit of Cooperation [owner:1385]: 0 -> no printed cost
+State Visit [owner:1394]: 0 -> no printed cost
+Strange Happenings [owner:1409]: 0 -> no printed cost
+Stripped Bare [owner:1415]: 0 -> no printed cost
+Suicide Run [owner:1422]: 0 -> no printed cost
+Support Babylon 5 [owner:1425]: 0 -> no printed cost
+Taunts and Games [owner:1451]: 0 -> no printed cost
+Temporary Aid [owner:1465]: 0 -> no printed cost
+Tense Situation [owner:1467]: 0 -> no printed cost
+The Greater Good [owner:1489]: 0 -> no printed cost
+The Third Age [owner:1511]: 0 -> no printed cost
+To Fight Legends [owner:1541]: 0 -> no printed cost
+Too Predictable [owner:1549]: 0 -> no printed cost
+Trade Sanctions [owner:1554]: 0 -> no printed cost
+Triple-cross [owner:1563]: 0 -> no printed cost
+Trivial Gains [owner:1564]: 0 -> no printed cost
+Truce [owner:1566]: 0 -> no printed cost
+Uncertain Futures [owner:1577]: 0 -> no printed cost
+Uncertain Times [owner:1578]: 0 -> no printed cost
+Victory in My Grasp [owner:1623]: 0 -> no printed cost
+War of Information [owner:1658]: 0 -> no printed cost
+What Do You Want? [owner:1681]: 0 -> no printed cost
+Who Are You? [owner:1686]: 0 -> no printed cost
+With Us or Against Us [owner:1698]: 0 -> no printed cost
+Working Together [owner:1704]: 0 -> no printed cost
+You Are Expendable [owner:1712]: 0 -> no printed cost
+You Three Are One [owner:1719]: 0 -> no printed cost
+
+Contingency (60)
+---------------------------------------------
+Age of Conquest [owner:44]: 0 -> no printed cost
+And So It Begins [owner:75]: 0 -> no printed cost
+Bluff [owner:155]: 0 -> no printed cost
+Bolstered Defenses [owner:158]: 0 -> no printed cost
+Centauri Festival [owner:218]: 0 -> no printed cost
+Confrontation [owner:263]: 0 -> no printed cost
+Corporate Connections [owner:282]: 0 -> no printed cost
+Danger Sense [owner:309]: 0 -> no printed cost
+Diplomatic Payoff [owner:368]: 0 -> no printed cost
+Dire Consequences [owner:370]: 0 -> no printed cost
+Direct Link [owner:371]: 0 -> no printed cost
+Double-cross [owner:399]: 0 -> no printed cost
+Entrap [owner:457]: 0 -> no printed cost
+Fate Favors [owner:501]: 0 -> no printed cost
+First One Protection [owner:518]: 0 -> no printed cost
+Front Man [owner:555]: 0 -> no printed cost
+Further Gains [owner:559]: 0 -> no printed cost
+Ground Forces [owner:605]: 0 -> no printed cost
+Guarded Resource [owner:609]: 0 -> no printed cost
+Hard Lessons [owner:618]: 0 -> no printed cost
+Hidden Treasury [owner:639]: 0 -> no printed cost
+Homunculus [owner:653]: 0 -> no printed cost
+How Dare You? [owner:657]: 0 -> no printed cost
+Hyperspace Getaway [owner:669]: 0 -> no printed cost
+Improvised Weapon [owner:683]: 0 -> no printed cost
+Intelligence Gathering [owner:700]: 0 -> no printed cost
+Judgement [owner:739]: 0 -> no printed cost
+Last Ditch Effort [owner:777]: 0 -> no printed cost
+Lost Opportunities [owner:833]: 0 -> no printed cost
+Manipulate the Masters [owner:863]: 0 -> no printed cost
+Meddling With the Unknown [owner:888]: 0 -> no printed cost
+Mistaken Identity [owner:927]: 0 -> no printed cost
+Newton's Third Law [owner:994]: 0 -> no printed cost
+No One Returns [owner:1005]: 0 -> no printed cost
+Outfoxed [owner:1053]: 0 -> no printed cost
+Overwhelmed [owner:1056]: 0 -> no printed cost
+Parlay Gains [owner:1067]: 0 -> no printed cost
+Peace Dividend [owner:1074]: 0 -> no printed cost
+Picket Duty [owner:1092]: 0 -> no printed cost
+Power in Consensus [owner:1121]: 0 -> no printed cost
+Protected [owner:1142]: 0 -> no printed cost
+Psychic Trauma [owner:1162]: 0 -> no printed cost
+Purple Files [owner:1173]: 0 -> no printed cost
+Revenge is Sweet [owner:1247]: 0 -> no printed cost
+Screened [owner:1281]: 0 -> no printed cost
+Shady Dealings [owner:1343]: 0 -> no printed cost
+Signs and Portents [owner:1361]: 0 -> no printed cost
+Something Always Happens [owner:1376]: 0 -> no printed cost
+Steal Skills [owner:1398]: 0 -> no printed cost
+Tactical Error [owner:1442]: 0 -> no printed cost
+Telepathic Revenge [owner:1463]: 0 -> no printed cost
+Treachery [owner:1560]: 0 -> no printed cost
+Tunnel of Life & Death [owner:1570]: 0 -> no printed cost
+Under Our Protection [owner:1579]: 0 -> no printed cost
+Unfounded Rumors [owner:1591]: 0 -> no printed cost
+Unity [owner:1595]: 0 -> no printed cost
+Vicious Blow [owner:1621]: 0 -> no printed cost
+We Die for The One [owner:1672]: 0 -> no printed cost
+Why Are You Hitting Me? [owner:1690]: 0 -> no printed cost
+Zog! [owner:1733]: 0 -> no printed cost
+
+Agenda (84)
+---------------------------------------------
+A Rising Power [owner:16]: 0 -> no printed cost
+Against the First Ones [owner:42]: 0 -> no printed cost
+Alliance of Races [owner:63]: 0 -> no printed cost
+Altruism [owner:65]: 0 -> no printed cost
+As It Was Meant To Be [owner:91]: 0 -> no printed cost
+Build Infrastructure [owner:176]: 0 -> no printed cost
+Challenge Psi Corps [owner:222]: 0 -> no printed cost
+Chosen of God [owner:233]: 0 -> no printed cost
+Come Join Us [owner:249]: 0 -> no printed cost
+Courtly Intrigue [owner:291]: 0 -> no printed cost
+Defend the Races [owner:336]: 0 -> no printed cost
+Defense in Depth [owner:338]: 0 -> no printed cost
+Disciple of Light [owner:378]: 0 -> no printed cost
+Empire Builder [owner:452]: 0 -> no printed cost
+Eye of the Storm [owner:487]: 0 -> no printed cost
+Eyes and Ears [owner:488]: 0 -> no printed cost
+Feast of Strife [owner:503]: 0 -> no printed cost
+Finish the War [owner:509]: 0 -> no printed cost
+Foment Discord [owner:531]: 0 -> no printed cost
+Force Majeure [owner:536]: 0 -> no printed cost
+Forced Evolution [owner:542]: 0 -> no printed cost
+Forging Alliances [owner:547]: 0 -> no printed cost
+Fulcrum of Power [owner:557]: 0 -> no printed cost
+Full Mobilization [owner:558]: 0 -> no printed cost
+Gather Rebels [owner:579]: 0 -> no printed cost
+Growth in Chaos [owner:608]: 0 -> no printed cost
+Hand of Valen [owner:616]: 0 -> no printed cost
+Higher Calling [owner:642]: 0 -> no printed cost
+Hunting the Blips [owner:666]: 0 -> no printed cost
+Imperialism [owner:681]: 0 -> no printed cost
+Infiltrate and Exploit [owner:692]: 0 -> no printed cost
+Knowledge is Power [owner:758]: 0 -> no printed cost
+Leading the Races [owner:782]: 0 -> no printed cost
+Let the Galaxy Burn [owner:795]: 0 -> no printed cost
+Local Supremacy [owner:816]: 0 -> no printed cost
+Maintain the Peace [owner:855]: 0 -> no printed cost
+Managed Growth [owner:861]: 0 -> no printed cost
+Manifest Destiny [owner:862]: 0 -> no printed cost
+Master of All [owner:879]: 0 -> no printed cost
+Meddling with Others [owner:889]: 0 -> no printed cost
+Media Mogul [owner:891]: 0 -> no printed cost
+Military Buildup [owner:902]: 0 -> no printed cost
+Muster Support [owner:951]: 0 -> no printed cost
+Never Again [owner:987]: 0 -> no printed cost
+Nobody Can Stop Us [owner:1007]: 0 -> no printed cost
+Not Without a Fight [owner:1019]: 0 -> no printed cost
+Onslaught [owner:1037]: 0 -> no printed cost
+Order Above All [owner:1044]: 0 -> no printed cost
+Our Own People First [owner:1050]: 0 -> no printed cost
+Peace In Our Time [owner:1075]: 0 -> no printed cost
+Peaceful Unification [owner:1077]: 0 -> no printed cost
+Playing Both Sides [owner:1105]: 0 -> no printed cost
+Power Politics [owner:1118]: 0 -> no printed cost
+Power Supreme [owner:1120]: 0 -> no printed cost
+Revenge [owner:1248]: 0 -> no printed cost
+Rise of the Republic [owner:1253]: 0 -> no printed cost
+Rule By the Masses [owner:1263]: 0 -> no printed cost
+Safety in Numbers [owner:1269]: 0 -> no printed cost
+Search for a Home [owner:1283]: 0 -> no printed cost
+Secure the Home Front [owner:1300]: 0 -> no printed cost
+Seeds of Destruction [owner:1313]: 0 -> no printed cost
+Seizing Advantage [owner:1316]: 0 -> no printed cost
+Servants of Order [owner:1322]: 0 -> no printed cost
+Steal Babylon 4 [owner:1397]: 0 -> no printed cost
+Strength in Adversity [owner:1411]: 0 -> no printed cost
+Subvert the Nexus [owner:1420]: 0 -> no printed cost
+Support of the Mighty [owner:1430]: 0 -> no printed cost
+Telepath Colony [owner:1458]: 0 -> no printed cost
+Terra Firma [owner:1469]: 0 -> no printed cost
+Terror Tactics [owner:1470]: 0 -> no printed cost
+The Conspiracy Deepens [owner:1479]: 0 -> no printed cost
+The Corps Is Mother [owner:1480]: 0 -> no printed cost
+The Hope of Peace [owner:1492]: 0 -> no printed cost
+The Lure of Shadow [owner:1496]: 0 -> no printed cost
+The Path of Conquest [owner:1501]: 0 -> no printed cost
+The Path to Peace [owner:1502]: 0 -> no printed cost
+The Secret Masters [owner:1508]: 0 -> no printed cost
+Thought Police [owner:1534]: 0 -> no printed cost
+To Make a Stand [owner:1542]: 0 -> no printed cost
+Total War [owner:1550]: 0 -> no printed cost
+Transcendence [owner:1558]: 0 -> no printed cost
+Vorlon Universe [owner:1643]: 0 -> no printed cost
+War Footing [owner:1654]: 0 -> no printed cost
+Warriors Council [owner:1665]: 0 -> no printed cost
+
+Aftermath (183)
+---------------------------------------------
+A Better Place [owner:2]: 0 -> no printed cost
+A Good Lead [owner:12]: 0 -> no printed cost
+A Show of Guile [owner:18]: 0 -> no printed cost
+Abandoned [owner:23]: 0 -> no printed cost
+Acclaim [owner:27]: 0 -> no printed cost
+All Alone In the Night [owner:58]: 0 -> no printed cost
+Ancient Data Crystal [owner:72]: 0 -> no printed cost
+Ancient Rivals [owner:74]: 0 -> no printed cost
+Approval of the Grey [owner:83]: 0 -> no printed cost
+Assigning Blame [owner:96]: 0 -> no printed cost
+Associates Revealed [owner:97]: 0 -> no printed cost
+At a Standstill [owner:101]: 0 -> no printed cost
+Backlash [owner:117]: 0 -> no printed cost
+Battle Hardened [owner:122]: 0 -> no printed cost
+Battle Tested [owner:124]: 0 -> no printed cost
+Be Seeing You [owner:125]: 0 -> no printed cost
+Black Rose Killer [owner:142]: 0 -> no printed cost
+Blessings [owner:145]: 0 -> no printed cost
+Blood Oath [owner:150]: 0 -> no printed cost
+Bread and Circuses [owner:169]: 0 -> no printed cost
+Breaking News [owner:170]: 0 -> no printed cost
+Burnt Out [owner:181]: 0 -> no printed cost
+Captured Fleet [owner:201]: 0 -> no printed cost
+Casualties [owner:206]: 0 -> no printed cost
+Casualty Reports [owner:207]: 0 -> no printed cost
+Catastrophic Damage [owner:208]: 0 -> no printed cost
+Chain of Command [owner:221]: 0 -> no printed cost
+Collar Gun [owner:242]: 0 -> no printed cost
+Combat Experience [owner:247]: 0 -> no printed cost
+Consumed by Shadows [owner:271]: 0 -> no printed cost
+Contact First Ones [owner:272]: 0 -> no printed cost
+Crisis of Self [owner:296]: 0 -> no printed cost
+Cult of Personality [owner:299]: 0 -> no printed cost
+Cultural Connections [owner:300]: 0 -> no printed cost
+Death of Culture [owner:316]: 0 -> no printed cost
+Debt of Gratitude [owner:319]: 0 -> no printed cost
+Dedicated Assistant [owner:324]: 0 -> no printed cost
+Defeated [owner:334]: 0 -> no printed cost
+Despair [owner:351]: 0 -> no printed cost
+Destroy Them From Within [owner:356]: 0 -> no printed cost
+Develop Relationship [owner:359]: 0 -> no printed cost
+Diplomatic Advantage [owner:362]: 0 -> no printed cost
+Disarray [owner:377]: 0 -> no printed cost
+Disenchantment [owner:379]: 0 -> no printed cost
+Disgrace [owner:380]: 0 -> no printed cost
+EVA Salvaging [owner:425]: 0 -> no printed cost
+Electron Incantation [owner:435]: 0 -> no printed cost
+Enrage [owner:454]: 0 -> no printed cost
+Exercises of the Mind [owner:468]: 0 -> no printed cost
+Exploit Opportunities [owner:478]: 0 -> no printed cost
+Failed Goals [owner:493]: 0 -> no printed cost
+Feast of Lights [owner:502]: 0 -> no printed cost
+First One Intervention [owner:516]: 0 -> no printed cost
+Flashback [owner:523]: 0 -> no printed cost
+Focus Your Efforts [owner:528]: 0 -> no printed cost
+Foiled Scheme [owner:529]: 0 -> no printed cost
+Freedom of Choice [owner:552]: 0 -> no printed cost
+Friendless & Forgotten [owner:553]: 0 -> no printed cost
+Front Page Exposure [owner:556]: 0 -> no printed cost
+Futility [owner:560]: 0 -> no printed cost
+Galen's Magic Rock [owner:574]: 0 -> no printed cost
+Glory [owner:591]: 0 -> no printed cost
+Grievance [owner:604]: 0 -> no printed cost
+Guilt [owner:612]: 0 -> no printed cost
+Harvest Souls [owner:621]: 0 -> no printed cost
+Head on a Pike [owner:623]: 0 -> no printed cost
+Heavy Losses [owner:626]: 0 -> no printed cost
+Hidden Agent [owner:633]: 0 -> no printed cost
+Hunted [owner:664]: 0 -> no printed cost
+In the Line of Duty [owner:685]: 0 -> no printed cost
+In the Spotlight [owner:686]: 0 -> no printed cost
+Inevitable Destiny [owner:691]: 0 -> no printed cost
+Into Their Own [owner:709]: 0 -> no printed cost
+Intolerable Interference [owner:710]: 0 -> no printed cost
+Isabelle's Quest [owner:718]: 0 -> no printed cost
+It Stops Here [owner:722]: 0 -> no printed cost
+It Will Be His Undoing [owner:723]: 0 -> no printed cost
+Jason's Gift [owner:729]: 0 -> no printed cost
+Journalistic Integrity [owner:738]: 0 -> no printed cost
+Lack of Direction [owner:767]: 0 -> no printed cost
+Lamentations [owner:775]: 0 -> no printed cost
+Learning Experience [owner:785]: 0 -> no printed cost
+Led Astray No More [owner:787]: 0 -> no printed cost
+Left Vulnerable [owner:788]: 0 -> no printed cost
+Legacy of Power [owner:789]: 0 -> no printed cost
+Loss of Face [owner:831]: 0 -> no printed cost
+Martyr [owner:872]: 0 -> no printed cost
+Mass Carnage [owner:874]: 0 -> no printed cost
+Master of Deception [owner:881]: 0 -> no printed cost
+Misdirection [owner:925]: 0 -> no printed cost
+Natural Born Leader [owner:976]: 0 -> no printed cost
+Negotiated Surrender [owner:979]: 0 -> no printed cost
+New Team [owner:990]: 0 -> no printed cost
+New Uniforms [owner:991]: 0 -> no printed cost
+News of Defeat [owner:992]: 0 -> no printed cost
+Nightmares [owner:997]: 0 -> no printed cost
+No Escape [owner:1003]: 0 -> no printed cost
+No Mercy [owner:1004]: 0 -> no printed cost
+Now He's Ready [owner:1022]: 0 -> no printed cost
+Nowhere But Down [owner:1023]: 0 -> no printed cost
+Older but Wiser [owner:1035]: 0 -> no printed cost
+Opportunity Knocks [owner:1041]: 0 -> no printed cost
+Ostracized [owner:1048]: 0 -> no printed cost
+Overwhelming Emotions [owner:1057]: 0 -> no printed cost
+Paralyzing Injury [owner:1065]: 0 -> no printed cost
+Pariah [owner:1066]: 0 -> no printed cost
+Paying for Sins [owner:1072]: 0 -> no printed cost
+Permanent Losses [owner:1080]: 0 -> no printed cost
+Permanent Wound [owner:1081]: 0 -> no printed cost
+Personal Enemies [owner:1084]: 0 -> no printed cost
+Personal Growth [owner:1085]: 0 -> no printed cost
+Personal Involvement [owner:1087]: 0 -> no printed cost
+Personal Sacrifice [owner:1090]: 0 -> no printed cost
+Pieces of the Puzzle [owner:1097]: 0 -> no printed cost
+Political Firestorm [owner:1108]: 0 -> no printed cost
+Political Pull [owner:1109]: 0 -> no printed cost
+Protests [owner:1144]: 0 -> no printed cost
+Public Apology [owner:1164]: 0 -> no printed cost
+Public Outcry [owner:1165]: 0 -> no printed cost
+Public Resentment [owner:1166]: 0 -> no printed cost
+Pundits [owner:1169]: 0 -> no printed cost
+Pushing Limits [owner:1175]: 0 -> no printed cost
+Racial Hatred [owner:1187]: 0 -> no printed cost
+Rapid Aging [owner:1203]: 0 -> no printed cost
+Red Tape [owner:1215]: 0 -> no printed cost
+Refuge [owner:1219]: 0 -> no printed cost
+Refugees [owner:1220]: 0 -> no printed cost
+Refusal to Yield [owner:1221]: 0 -> no printed cost
+Renowned Victory [owner:1229]: 0 -> no printed cost
+Repairing the Past [owner:1230]: 0 -> no printed cost
+Reparations [owner:1231]: 0 -> no printed cost
+Reprisal [owner:1233]: 0 -> no printed cost
+Rescue [owner:1236]: 0 -> no printed cost
+Retribution [owner:1244]: 0 -> no printed cost
+Reverse Advances [owner:1249]: 0 -> no printed cost
+Rise to Power [owner:1254]: 0 -> no printed cost
+Rivalry [owner:1256]: 0 -> no printed cost
+Sanctuary [owner:1274]: 0 -> no printed cost
+Secondary Experience [owner:1293]: 0 -> no printed cost
+Shadow Retribution [owner:1332]: 0 -> no printed cost
+Skeletons in the Closet [owner:1364]: 0 -> no printed cost
+Slow Recovery [owner:1369]: 0 -> no printed cost
+Stim Addiction [owner:1402]: 0 -> no printed cost
+Stolen Spoils [owner:1404]: 0 -> no printed cost
+Successful Manipulation [owner:1421]: 0 -> no printed cost
+Survivor's Guilt [owner:1436]: 0 -> no printed cost
+Taking Sides [owner:1446]: 0 -> no printed cost
+Techno-Virus [owner:1453]: 0 -> no printed cost
+The First One [owner:1486]: 0 -> no printed cost
+The Long Night [owner:1495]: 0 -> no printed cost
+The One [owner:1499]: 0 -> no printed cost
+The Price of Fame [owner:1503]: 0 -> no printed cost
+The Trap Is Sprung [owner:1512]: 0 -> no printed cost
+The Vorlons Respond [owner:1515]: 0 -> no printed cost
+There Is Danger, Remember [owner:1520]: 0 -> no printed cost
+They're Just Mundanes [owner:1522]: 0 -> no printed cost
+Tip-Top Shape [owner:1540]: 0 -> no printed cost
+To the Victor [owner:1544]: 0 -> no printed cost
+Toast to Victory [owner:1545]: 0 -> no printed cost
+Touched By Vorlons [owner:1551]: 0 -> no printed cost
+Twisting the Knife [owner:1571]: 0 -> no printed cost
+Unauthorized Scan [owner:1575]: 0 -> no printed cost
+Under Pressure [owner:1580]: 0 -> no printed cost
+United Front [owner:1593]: 0 -> no printed cost
+United We Stand [owner:1594]: 0 -> no printed cost
+Universal Enemy [owner:1596]: 0 -> no printed cost
+Unstuck in Time [owner:1604]: 0 -> no printed cost
+Valen [owner:1615]: 0 -> no printed cost
+Valen's War [owner:1616]: 0 -> no printed cost
+Vendetta [owner:1617]: 0 -> no printed cost
+Vicious Rumors [owner:1622]: 0 -> no printed cost
+Vorlons Ascendent [owner:1646]: 0 -> no printed cost
+Walkabout [owner:1650]: 0 -> no printed cost
+War Hero [owner:1655]: 0 -> no printed cost
+We Are Both Damned [owner:1668]: 0 -> no printed cost
+Wear and Tear [owner:1676]: 0 -> no printed cost
+Well Publicized [owner:1677]: 0 -> no printed cost
+What Are You? [owner:1680]: 0 -> no printed cost
+What Were You Thinking? [owner:1682]: 0 -> no printed cost
+When Duty Calls [owner:1684]: 0 -> no printed cost
+With A Sacrifice [owner:1697]: 0 -> no printed cost
+Wounded [owner:1705]: 0 -> no printed cost
+Wrong Place and Time [owner:1707]: 0 -> no printed cost
+
+VALIDATION
+TypeScript, 5 Node deck-library tests and all 34,404 Vitest tests across 551 files passed.
+Default smoke replay archives used REPLAY_DB_PATH=:memory: to avoid shared-archive disk I/O contention.
+Explicit disk-backed persistence tests retained their own stores.

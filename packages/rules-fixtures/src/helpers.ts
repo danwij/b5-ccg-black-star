@@ -2,14 +2,20 @@ import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine, type MatchState } from "@b5/engine-kernel";
 import type { CardInstance } from "@b5/engine-kernel";
 import type { CommandResult, FactionSetup } from "@b5/rules-api";
-import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 
 export const HUMAN = "seat-human";
 export const NARN = "seat-narn";
+export const LEAGUE = "seat-league";
 
 const seats: FactionSetup[] = [
   { seatId: HUMAN, race: "Human", factionId: "human-faction", designations: [], displayName: "Human" },
   { seatId: NARN, race: "Narn", factionId: "narn-faction", designations: [], displayName: "Narn" },
+];
+
+const leagueSeats: FactionSetup[] = [
+  ...seats,
+  { seatId: LEAGUE, race: "Non-Aligned", factionId: "na-faction", designations: [], displayName: "League" },
 ];
 
 let serial = 1;
@@ -20,6 +26,15 @@ export function productManifest(selection: readonly string[] = DEFAULT_SELECTION
 
 export function newEngine(selection?: readonly string[], seed = 7): Engine {
   return new Engine("match-1", productManifest(selection), seats, seed, { catalog: catalogMap() });
+}
+
+export function newLeagueEngine(selection?: readonly string[], seed = 11): Engine {
+  return new Engine("match-league", productManifest(selection), leagueSeats, seed, { catalog: catalogMap() });
+}
+
+/** Phase-3 module selection for politics exit fixtures. */
+export function newPhase3Engine(setups: FactionSetup[], seed = 13): Engine {
+  return new Engine("match-phase3", productManifest(PHASE3_SELECTION), setups, seed, { catalog: catalogMap() });
 }
 
 export function command(engine: Engine, seat: string, kind: string, args: Record<string, unknown> = {}): CommandResult {
@@ -64,15 +79,77 @@ export function startAction(options?: { humanThird?: string; narnThird?: string;
 }
 
 function chooseOpening(engine: Engine, seat: string, thirdId: string, characterId?: string): void {
-  const ambassador = cards(engine.state, seat, seat === HUMAN ? "fixture.human.ambassador" : "fixture.narn.ambassador")[0];
-  const character = cards(engine.state, seat, characterId ?? (seat === HUMAN ? "fixture.human.diplomat" : "fixture.narn.diplomat"))[0];
-  const fleet = cards(engine.state, seat, seat === HUMAN ? "fixture.human.cruiser" : "fixture.narn.cruiser")[0];
+  const race = factionOf(engine, seat).race;
+  const ambassadorId =
+    race === "Human"
+      ? "fixture.human.ambassador"
+      : race === "Narn"
+        ? "fixture.narn.ambassador"
+        : race === "Non-Aligned"
+          ? "fixture.na.drazi"
+          : `fixture.${race.toLowerCase()}.ambassador`;
+  const characterIdResolved =
+    characterId ??
+    (race === "Non-Aligned"
+      ? "fixture.na.vree"
+      : race === "Human"
+        ? "fixture.human.diplomat"
+        : race === "Narn"
+          ? "fixture.narn.diplomat"
+          : race === "Minbari"
+            ? "fixture.minbari.diplomat"
+            : race === "Centauri"
+              ? "fixture.centauri.diplomat"
+              : race === "Vorlon"
+                ? "fixture.vorlon.diplomat"
+                : ambassadorId);
+  const fleetId =
+    race === "Non-Aligned"
+      ? "fixture.na.cruiser"
+      : race === "Narn"
+        ? "fixture.narn.cruiser"
+        : race === "Minbari"
+          ? "fixture.minbari.cruiser"
+          : race === "Centauri"
+            ? "fixture.centauri.cruiser"
+            : race === "Vorlon"
+              ? "fixture.vorlon.cruiser"
+              : "fixture.human.cruiser";
+  const ambassador = cards(engine.state, seat, ambassadorId)[0];
+  const character = cards(engine.state, seat, characterIdResolved)[0] ?? cards(engine.state, seat, ambassadorId).find((card) => card.id !== ambassador?.id);
+  const fleet = cards(engine.state, seat, fleetId)[0] ?? Object.values(engine.state.instances).find((card) => card.ownerSeat === seat && card.definitionId.includes("cruiser"));
   const third = cards(engine.state, seat, thirdId)[0];
   if (!ambassador || !character || !fleet || !third) throw new Error(`Opening cards missing for ${seat}: ${thirdId}`);
+  const secondary =
+    race === "Non-Aligned"
+      ? cards(engine.state, seat, "fixture.na.vree").find((card) => card.id !== ambassador.id)
+      : undefined;
   must(command(engine, seat, "selectOpening", {
     ambassadorId: ambassador.id,
     otherIds: [character.id, fleet.id, third.id],
+    ...(secondary ? { secondaryAmbassadorId: secondary.id } : {}),
   }));
+}
+
+/** Three-seat setup (Human / Narn / Non-Aligned League) for VOT02. */
+export function startLeagueAction(options?: { humanThird?: string }): Engine {
+  const engine = newLeagueEngine();
+  const races: Record<string, string> = { [HUMAN]: "Human", [NARN]: "Narn", [LEAGUE]: "Non-Aligned" };
+  for (const seat of [HUMAN, NARN, LEAGUE]) {
+    must(command(engine, seat, "acknowledge"));
+    must(command(engine, seat, "submitDeck", { deck: starterDeck(races[seat]) }));
+  }
+  chooseOpening(engine, HUMAN, options?.humanThird ?? "fixture.event.vote");
+  chooseOpening(engine, NARN, "fixture.event.gain-one");
+  chooseOpening(engine, LEAGUE, "fixture.event.gain-one");
+  for (const seat of [HUMAN, NARN, LEAGUE]) must(command(engine, seat, "setPreference", { autoDeclineOptional: true }));
+  while (engine.state.phase === "conflict" && engine.state.pending?.options.some((option) => option.id === "decline")) {
+    must(command(engine, engine.state.pending.chooserSeat, "submitChoice", {
+      decisionId: engine.state.pending.decisionId,
+      optionIds: ["decline"],
+    }));
+  }
+  return engine;
 }
 
 export function play(engine: Engine, seat: string, optionId: string): CommandResult {

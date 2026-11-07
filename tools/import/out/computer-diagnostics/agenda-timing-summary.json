@@ -1,0 +1,90 @@
+{
+  "policy": "heuristic-0.8.0",
+  "seed": 79,
+  "sameRecordedSources": false,
+  "limits": "Both games used the same loaded modules. The optional participant-type TypeScript fallback was fixed on disk during the first game, so per-game disk hashes differ. These decks do not contain the newly supported major agenda; this is a completion regression, not a major-agenda strength test. Final source passed scenario tests and typecheck.",
+  "games": [
+    {
+      "seatOrder": [
+        "human",
+        "narn"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 338,
+        "decisionKinds": {
+          "action": 127,
+          "discard": 70,
+          "buy": 70,
+          "declare": 9,
+          "vote": 3,
+          "response": 38,
+          "sponsor-pick": 8,
+          "homeworld-bonus": 5,
+          "target": 3,
+          "aftermath": 4,
+          "list": 1
+        }
+      },
+      "failure": null,
+      "turn": 35,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 174,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 164,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "seatOrder": [
+        "narn",
+        "human"
+      ],
+      "run": {
+        "reason": "finished",
+        "decisions": 338,
+        "decisionKinds": {
+          "action": 127,
+          "discard": 70,
+          "buy": 70,
+          "declare": 9,
+          "vote": 3,
+          "response": 38,
+          "sponsor-pick": 8,
+          "homeworld-bonus": 5,
+          "target": 3,
+          "aftermath": 4,
+          "list": 1
+        }
+      },
+      "failure": null,
+      "turn": 35,
+      "winners": [
+        {
+          "seatId": "human",
+          "method": "standard"
+        }
+      ],
+      "commandCounts": {
+        "human": {
+          "accepted": 174,
+          "rejected": 0
+        },
+        "narn": {
+          "accepted": 164,
+          "rejected": 0
+        }
+      }
+    }
+  ]
+}

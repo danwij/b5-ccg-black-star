@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "seed": 3101,
+      "decks": [
+        "human-diplomacy",
+        "minbari-fleets",
+        "narn-war",
+        "centauri-shadows"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3101,
+      "decks": [
+        "human-diplomacy",
+        "minbari-fleets",
+        "narn-war",
+        "centauri-shadows"
+      ],
+      "rotation": 2
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "human-diplomacy",
+        "minbari-fleets",
+        "narn-war",
+        "centauri-shadows"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "human-diplomacy",
+        "minbari-fleets",
+        "narn-war",
+        "centauri-shadows"
+      ],
+      "rotation": 2
+    },
+    {
+      "seed": 3101,
+      "decks": [
+        "human-home-politics",
+        "minbari-home-warriors",
+        "centauri-home-intrigue",
+        "narn-home-peace"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3101,
+      "decks": [
+        "human-home-politics",
+        "minbari-home-warriors",
+        "centauri-home-intrigue",
+        "narn-home-peace"
+      ],
+      "rotation": 2
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "human-home-politics",
+        "minbari-home-warriors",
+        "centauri-home-intrigue",
+        "narn-home-peace"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "human-home-politics",
+        "minbari-home-warriors",
+        "centauri-home-intrigue",
+        "narn-home-peace"
+      ],
+      "rotation": 2
+    },
+    {
+      "seed": 3101,
+      "decks": [
+        "non-aligned-coalition",
+        "psi-corps-control",
+        "drakh-pawns",
+        "human-diplomacy"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3101,
+      "decks": [
+        "non-aligned-coalition",
+        "psi-corps-control",
+        "drakh-pawns",
+        "human-diplomacy"
+      ],
+      "rotation": 2
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "non-aligned-coalition",
+        "psi-corps-control",
+        "drakh-pawns",
+        "human-diplomacy"
+      ],
+      "rotation": 0
+    },
+    {
+      "seed": 3109,
+      "decks": [
+        "non-aligned-coalition",
+        "psi-corps-control",
+        "drakh-pawns",
+        "human-diplomacy"
+      ],
+      "rotation": 2
+    }
+  ],
+  "limit": 2500,
+  "timeoutSeconds": 90,
+  "heldOutSeeds": [
+    3203,
+    3217
+  ],
+  "profiling": true
+}

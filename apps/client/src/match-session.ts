@@ -1,0 +1,437 @@
+import { phase2DuelDeck } from "@b5/card-catalog";
+import type {
+  ChatChannel,
+  ChatMessageView,
+  ClientMessage,
+  LobbyView,
+  ServerMessage,
+  VoiceSignalPayload,
+  TutorialView,
+} from "@b5/protocol";
+import type { SeatObservation } from "@b5/rules-api";
+import { VoiceSession } from "./voice-session";
+import { ChoiceSelection } from "./choice-selection";
+import { MovePlayback, type MoveCue } from "./move-playback";
+import { matchResult } from "./match-result";
+
+export type MatchSessionListener = {
+  onLobby?: (lobby: LobbyView) => void;
+  onObservation?: (observation: SeatObservation) => void;
+  onMoveCue?: (cue: MoveCue | null) => void;
+  onError?: (message: string) => void;
+  onStatus?: (status: string) => void;
+  onChatMessage?: (message: ChatMessageView) => void;
+  onChatHistory?: (messages: ChatMessageView[]) => void;
+  onChatError?: (message: string) => void;
+  onVoiceSpeaking?: (seatId: string, speaking: boolean) => void;
+  onVoiceMute?: (seatId: string, muted: boolean) => void;
+  onVoiceStatus?: (status: "idle" | "connecting" | "connected" | "denied" | "error", detail?: string) => void;
+};
+
+const STORAGE_TOKEN = "b5.session.token";
+const STORAGE_MATCH = "b5.session.matchId";
+const STORAGE_NAME = "b5.session.displayName";
+
+/**
+ * Browser seat adapter for the authoritative match gateway.
+ * Catalog search does not use this — deck builder / table play will.
+ */
+export class MatchSession {
+  readonly playback = new MovePlayback((observation, cue) => {
+    this.observation = observation;
+    this.listeners.onMoveCue?.(cue);
+    this.listeners.onObservation?.(observation);
+    if (observation.status === "finished" && !cue) {
+      this.teardownVoice();
+      this.listeners.onStatus?.(matchResult(observation)!.announcement);
+    } else this.listeners.onStatus?.(cue ? "Watching moves · Pause (P) or Next (N)" :
+      observation.pending?.youAreChooser ? observation.pending.publicPrompt : `${observation.phase} · turn ${observation.turn}`);
+  });
+  private readonly choiceSelection = new ChoiceSelection();
+  token = "";
+  lobby: LobbyView | null = null;
+  observation: SeatObservation | null = null;
+  tutorial: TutorialView | undefined;
+  tutorialBusy = false;
+  chatMessages: ChatMessageView[] = [];
+  speakingSeats = new Set<string>();
+  mutedSeats = new Map<string, boolean>();
+  voiceStatus: "idle" | "connecting" | "connected" | "denied" | "error" = "idle";
+  private socket: WebSocket | null = null;
+  private readonly listeners: MatchSessionListener;
+  private deckSubmitted = false;
+  private openingSubmitted = false;
+  private voice: VoiceSession | null = null;
+  private voiceStarted = false;
+
+  constructor(listeners: MatchSessionListener = {}) {
+    this.listeners = listeners;
+  }
+
+  async startPractice(playerDeckId: string, computerDeckId: string, displayName = "Player", computerPlayerId?: string): Promise<void> {
+    await this.beginSession(displayName);
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.send({ type: "createPractice", displayName, playerDeckId, computerDeckId, computerPlayerId });
+  }
+
+  async startTutorial(): Promise<void> {
+    await this.beginSession("Player");
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.send({ type: "createTutorial", displayName: "Player" });
+  }
+
+  advanceTutorial(): void {
+    if (!this.tutorial || this.tutorial.waitingForAction || this.tutorialBusy || !this.lobby?.matchId) return;
+    this.tutorialBusy = true;
+    this.send({ type: "advanceTutorial", matchId: this.lobby.matchId, revision: this.tutorial.revision });
+    this.listeners.onObservation?.(this.observation!);
+  }
+
+  async hostPrivate(displayName = "Player", race = "Human"): Promise<void> {
+    await this.beginSession(displayName);
+    this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true });
+  }
+
+  async startLab(request: Extract<ClientMessage, { type: "createLab" }>): Promise<void> {
+    await this.beginSession(request.displayName || "Mechanic lab");
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.send(request);
+  }
+
+  setLabSeat(seatId: string): void {
+    this.send({ type: "setLabSeat", seatId });
+  }
+
+  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn"): Promise<void> {
+    await this.beginSession(displayName);
+    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race });
+  }
+
+  /** Restore after reload using the last token + match id. */
+  async reconnect(): Promise<boolean> {
+    const token = sessionStorage.getItem(STORAGE_TOKEN);
+    const matchId = sessionStorage.getItem(STORAGE_MATCH);
+    const displayName = sessionStorage.getItem(STORAGE_NAME) || "Player";
+    if (!token || !matchId) return false;
+    this.deckSubmitted = true;
+    this.openingSubmitted = true;
+    this.listeners.onStatus?.("Reconnecting…");
+    const session = (await fetch("/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ displayName, token }),
+    }).then((response) => response.json())) as { token: string };
+    this.token = session.token;
+    this.ensureSession(displayName);
+    await this.connectSocket();
+    this.send({ type: "authenticate", token: this.token });
+    this.send({ type: "requestSnapshot", matchId });
+    return true;
+  }
+
+  async prepareSeat(): Promise<void> {
+    if (!this.lobby || !this.token) throw new Error("No lobby.");
+    if (this.deckSubmitted) return;
+    const race = this.lobby.seats.find((seat) => seat.seatId === this.lobby!.you)?.race ?? "Human";
+    this.deckSubmitted = true;
+    this.listeners.onStatus?.("Submitting Phase-2 duel deck…");
+    this.send({ type: "acknowledge", lobbyId: this.lobby.lobbyId });
+    this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId, deck: phase2DuelDeck(race) });
+  }
+
+  async selectOpeningFromHand(): Promise<boolean> {
+    if (!this.lobby || !this.observation || this.openingSubmitted) return false;
+    const hand = this.observation.hand;
+    const ambassador = hand.find((card) => card.name?.toLowerCase().includes("ambassador"));
+    const character = hand.find((card) => card.primaryType === "character" && card.viewRef !== ambassador?.viewRef);
+    const fleet = hand.find((card) => card.primaryType === "fleet");
+    const event = hand.find((card) => card.primaryType === "event");
+    if (!ambassador || !character || !fleet || !event) {
+      this.listeners.onError?.("Opening hand is missing ambassador / character / fleet / event.");
+      return false;
+    }
+    this.openingSubmitted = true;
+    this.listeners.onStatus?.("Selecting opening cards…");
+    this.send({
+      type: "selectOpening",
+      lobbyId: this.lobby.lobbyId,
+      ambassadorId: ambassador.viewRef,
+      otherIds: [character.viewRef, fleet.viewRef, event.viewRef],
+    });
+    return true;
+  }
+
+  isAtTable(): boolean {
+    return Boolean(this.observation && this.observation.status !== "setup");
+  }
+
+  /** True when All/DM chat and table voice are available (≥2 humans, match playing). */
+  socialEnabled(): boolean {
+    if (this.lobby?.lab) return false;
+    if (!this.lobby?.matchId || this.observation?.status !== "playing") return false;
+    return this.lobby.seats.filter((seat) => seat.controller === "human").length >= 2;
+  }
+
+  sendChat(channel: ChatChannel, text: string): void {
+    if (!this.lobby?.matchId || !this.socialEnabled()) return;
+    this.send({
+      type: "sendChat",
+      matchId: this.lobby.matchId,
+      channel,
+      text,
+      clientMsgId: crypto.randomUUID(),
+    });
+  }
+
+  toggleMicMute(): boolean {
+    if (!this.voice) return true;
+    const muted = this.voice.toggleMute();
+    if (this.lobby?.matchId) this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted });
+    const you = this.lobby?.you;
+    if (you) {
+      this.mutedSeats.set(you, muted);
+      this.listeners.onVoiceMute?.(you, muted);
+    }
+    return muted;
+  }
+
+  isMicMuted(): boolean {
+    return this.voice?.isMuted ?? true;
+  }
+
+  async ensureVoice(): Promise<void> {
+    if (!this.socialEnabled() || this.voiceStarted || !this.lobby?.matchId) return;
+    this.voiceStarted = true;
+    this.send({ type: "voiceReady", matchId: this.lobby.matchId });
+  }
+
+  async chooseLegalAction(optionId: string): Promise<void> {
+    if (this.playback.active) return;
+    if (!this.observation || !this.lobby?.matchId) return;
+    if(optionId.startsWith("anytime-free:") && this.observation.legalActions.some(action=>action.id===optionId)){
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"freeCharacterEntry",args:{actionId:optionId}}});return;
+    }
+    if(optionId.startsWith("anytime-discard:") && this.observation.legalActions.some(action=>action.id===optionId)){
+      const [,sourceId,generation]=optionId.split(":");
+      this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;
+    }
+    const decision = this.observation.pending?.decision;
+    if (!decision) return;
+    const optionIds = this.choiceSelection.choose(this.observation, optionId);
+    if (!optionIds) { this.listeners.onObservation?.(this.observation); return; }
+    this.send({
+      type: "submitCommand",
+      command: {
+        matchId: this.lobby.matchId,
+        commandId: crypto.randomUUID(),
+        expectedVersion: this.observation.version,
+        kind: "submitChoice",
+        args: { decisionId: decision.decisionId, optionIds },
+      },
+    });
+    if (decision.min !== 1 || decision.max !== 1) this.listeners.onObservation?.(this.observation);
+  }
+
+  choiceObservation(): SeatObservation | null {
+    if (!this.observation) return null;
+    if (this.playback.active) return { ...this.observation, legalActions: [],
+      pending: this.observation.pending ? { ...this.observation.pending, youAreChooser: false, decision: null,
+        publicPrompt: "Watching moves · Pause (P) or Next (N)" } : null };
+    return this.choiceSelection.view(this.observation);
+  }
+
+  async advancePracticeSetup(): Promise<void> {
+    if (!this.lobby || this.lobby.lab) return;
+    // Private rooms wait for the second seat before submitting decks.
+    if (!this.lobby.practice && this.lobby.seats.filter((seat) => seat.controller === "human").length < 2) return;
+    if (!this.deckSubmitted) {
+      await this.prepareSeat();
+      return;
+    }
+    if (this.observation?.status === "setup" && this.observation.hand.length > 0 && !this.openingSubmitted) {
+      await this.selectOpeningFromHand();
+    }
+  }
+
+  dispose(): void {
+    this.playback.reset();
+    this.listeners.onMoveCue?.(null);
+    this.teardownVoice();
+    this.socket?.close();
+    this.socket = null;
+  }
+
+  clearSavedSession(): void {
+    sessionStorage.removeItem(STORAGE_TOKEN);
+    sessionStorage.removeItem(STORAGE_MATCH);
+    sessionStorage.removeItem(STORAGE_NAME);
+  }
+
+  private teardownVoice(): void {
+    this.voice?.dispose();
+    this.voice = null;
+    this.voiceStarted = false;
+    this.speakingSeats.clear();
+    document.querySelectorAll("audio[data-voice-peer]").forEach((node) => node.remove());
+  }
+
+  private async beginSession(displayName: string): Promise<void> {
+    this.playback.reset();
+    this.deckSubmitted = false;
+    this.openingSubmitted = false;
+    this.observation = null;
+    this.lobby = null;
+    this.chatMessages = [];
+    this.teardownVoice();
+    this.clearSavedSession();
+    this.listeners.onStatus?.("Opening session…");
+    const session = (await fetch("/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ displayName }),
+    }).then((response) => response.json())) as { token: string };
+    this.token = session.token;
+    this.ensureSession(displayName);
+    await this.connectSocket();
+    this.send({ type: "authenticate", token: this.token });
+  }
+
+  private ensureSession(displayName: string): void {
+    sessionStorage.setItem(STORAGE_TOKEN, this.token);
+    sessionStorage.setItem(STORAGE_NAME, displayName);
+  }
+
+  private connectSocket(): Promise<void> {
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const url = `${protocol}://${window.location.host}/ws`;
+    return new Promise((resolve, reject) => {
+      const socket = new WebSocket(url);
+      this.socket = socket;
+      socket.addEventListener("open", () => resolve());
+      socket.addEventListener("error", () => reject(new Error("WebSocket failed.")));
+      socket.addEventListener("message", (event) => {
+        try {
+          this.onMessage(JSON.parse(String(event.data)) as ServerMessage);
+        } catch (error) {
+          this.listeners.onError?.(error instanceof Error ? error.message : "Bad server message.");
+        }
+      });
+    });
+  }
+
+  private send(message: ClientMessage): void {
+    this.socket?.send(JSON.stringify(message));
+  }
+
+  private onMessage(message: ServerMessage): void {
+    if (message.type === "error") {
+      this.tutorialBusy = false;
+      this.choiceSelection.retry();
+      this.listeners.onError?.(message.message);
+      return;
+    }
+    if (message.type === "chatError") {
+      this.listeners.onChatError?.(message.message);
+      return;
+    }
+    if (message.type === "chatHistory") {
+      this.chatMessages = message.messages;
+      this.listeners.onChatHistory?.(message.messages);
+      return;
+    }
+    if (message.type === "chatMessage") {
+      this.chatMessages = [...this.chatMessages, message.message].slice(-100);
+      this.listeners.onChatMessage?.(message.message);
+      return;
+    }
+    if (message.type === "voiceSpeaking") {
+      if (message.speaking) this.speakingSeats.add(message.seatId);
+      else this.speakingSeats.delete(message.seatId);
+      this.listeners.onVoiceSpeaking?.(message.seatId, message.speaking);
+      return;
+    }
+    if (message.type === "voiceMute") {
+      this.mutedSeats.set(message.seatId, message.muted);
+      this.listeners.onVoiceMute?.(message.seatId, message.muted);
+      return;
+    }
+    if (message.type === "voicePeer") {
+      void this.onVoicePeer(message);
+      return;
+    }
+    if (message.type === "voiceSignal") {
+      void this.voice?.handleSignal(message.fromSeatId, message.signal);
+      return;
+    }
+    if (message.type === "lobby") {
+      this.lobby = message.lobby;
+      if (message.lobby.matchId) sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
+      this.listeners.onLobby?.(message.lobby);
+      if (message.lobby.lab) {
+        if (!this.observation) {
+          this.listeners.onStatus?.(message.lobby.labNote ? `Mechanic lab · ${message.lobby.labNote}` : "Mechanic lab");
+        }
+      } else {
+        const code = message.lobby.privateCode ? ` · code ${message.lobby.privateCode}` : "";
+        this.listeners.onStatus?.(
+          message.lobby.status === "playing"
+            ? "Match in progress"
+            : message.lobby.status === "finished"
+              ? "Match finished"
+              : `Lobby ${message.lobby.status}${code}`,
+        );
+      }
+      if (message.lobby.matchId && !this.observation) {
+        this.send({ type: "requestSnapshot", matchId: message.lobby.matchId });
+      }
+      return;
+    }
+    if (message.type === "projection") {
+      if (message.tutorial && this.tutorial && this.observation &&
+        (message.observation.version < this.observation.version || message.tutorial.revision < this.tutorial.revision ||
+          (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
+      this.tutorial = message.tutorial;
+      this.tutorialBusy = false;
+      this.choiceSelection.retry();
+      if (this.lobby?.matchId) sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
+      // Lessons have their own revision and may change without a rules command.
+      if (message.tutorial) this.playback.reset();
+      this.playback.receive(message.observation);
+      if (this.socialEnabled()) void this.ensureVoice();
+    }
+  }
+
+  private async onVoicePeer(message: Extract<ServerMessage, { type: "voicePeer" }>): Promise<void> {
+    if (!this.socialEnabled()) return;
+    for (const peer of message.peers) this.mutedSeats.set(peer.seatId, peer.muted);
+    if (!this.voice) {
+      this.voice = new VoiceSession({
+        onSignal: (toSeatId, signal) => this.forwardSignal(toSeatId, signal),
+        onSpeaking: (speaking) => {
+          if (!this.lobby?.matchId || !this.lobby.you) return;
+          this.send({ type: "voiceSpeaking", matchId: this.lobby.matchId, speaking });
+        },
+        onStatus: (status, detail) => {
+          this.voiceStatus = status;
+          this.listeners.onVoiceStatus?.(status, detail);
+        },
+      });
+    }
+    await this.voice.start(
+      message.you,
+      message.peers.map((peer) => peer.seatId),
+      message.iceServers,
+    );
+    if (this.lobby?.matchId) {
+      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: this.voice.isMuted });
+    }
+  }
+
+  private forwardSignal(toSeatId: string, signal: VoiceSignalPayload): void {
+    if (!this.lobby?.matchId) return;
+    this.send({ type: "voiceSignal", matchId: this.lobby.matchId, toSeatId, signal });
+  }
+}

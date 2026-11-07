@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Engine Engineer"
+  short_description: "Build deterministic commands and effect timing"
+  default_prompt: "Use $b5-engine-engineer to implement or review the relevant Babylon 5 CCG work."

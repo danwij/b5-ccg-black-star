@@ -1,0 +1,127 @@
+{
+  "status": "complete",
+  "selectedOwnerPrintings": [
+    280
+  ],
+  "affectedDecks": [
+    "narn-war"
+  ],
+  "ownerRulingDate": "2026-11-01",
+  "unfinished": [],
+  "commitAuthorized": true,
+  "validation": {
+    "focused": {
+      "passed": 402,
+      "failed": 0,
+      "files": {
+        "coordinated-fire-opening.test.ts": 3,
+        "phase4-coordinated-fire.test.ts": 29,
+        "phase4-damage-protection.test.ts": 82,
+        "phase4-drakh-completion-five.test.ts": 67,
+        "phase4-negation-windows-five.test.ts": 58,
+        "phase4-ordered-combat.test.ts": 45,
+        "phase4-rotation-reactions-five.test.ts": 43,
+        "phase4-war-deck-completion-five.test.ts": 55,
+        "public-state-reconstruction.test.ts": 19,
+        "coordinated-fire-choice.test.ts": 1
+      }
+    },
+    "selectedMatrix": {
+      "passed": 32,
+      "failed": 0,
+      "rules": "Actual sampled conflict types; pure joint-capacity validation including linked leaders."
+    },
+    "typecheck": "passed (tsc -p tsconfig.json --noEmit, exit0)",
+    "deckLibrary": {
+      "passed": 2,
+      "failed": 0
+    },
+    "fullSuite": {
+      "status": "passed",
+      "total": 31827,
+      "passed": 31827,
+      "failed": 0,
+      "files": 422,
+      "matrixCases": 21236,
+      "command": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 --minWorkers=2 --reporter=json --outputFile=tools/import/out/coordinated-fire-validation/full-suite.json"
+    },
+    "exactAudit": "passed: only280 behavior/coverage/note and566 startingAmbassador metadata",
+    "interruptedRun": "Stopped during review to prevent duplicate neutralization credits and preserve each Conquest Fleet source reward; focused regressions pass afterward.",
+    "interruptedRuns": "Stopped before completion for shared-neutralization credit review and for joint participation-capacity checks. Final focused checks include Border Raid and Internal Disruptions with linked leaders.",
+    "initialFullSuite": {
+      "total": 31826,
+      "passed": 31823,
+      "failed": 3,
+      "cause": "Three stale incomplete-Narn-deck assumptions. All card and matrix cases passed. Negative setup tests now explicitly remove owner280 from isolated catalog fixtures; real Narn and 11-player setup are required to pass."
+    },
+    "readinessRegressions": {
+      "passed": 48,
+      "failed": 0
+    }
+  },
+  "metadataCorrection": {
+    "printing": 566,
+    "field": "startingAmbassador",
+    "source": "Exact printed Starting Narn Ambassador bold role; no raw text change"
+  },
+  "coverageCompleteDecks": 11,
+  "deckReadiness": [
+    {
+      "deckId": "human-diplomacy",
+      "status": "ready"
+    },
+    {
+      "deckId": "minbari-fleets",
+      "status": "ready"
+    },
+    {
+      "deckId": "narn-war",
+      "status": "ready"
+    },
+    {
+      "deckId": "centauri-shadows",
+      "status": "ready"
+    },
+    {
+      "deckId": "non-aligned-coalition",
+      "status": "ready"
+    },
+    {
+      "deckId": "psi-corps-control",
+      "status": "ready"
+    },
+    {
+      "deckId": "drakh-pawns",
+      "status": "ready"
+    },
+    {
+      "deckId": "human-home-politics",
+      "status": "ready"
+    },
+    {
+      "deckId": "minbari-home-warriors",
+      "status": "ready"
+    },
+    {
+      "deckId": "centauri-home-intrigue",
+      "status": "ready"
+    },
+    {
+      "deckId": "narn-home-peace",
+      "status": "ready"
+    }
+  ],
+  "coverage": {
+    "enabled": 1211,
+    "blocked": 505,
+    "normalized": 13,
+    "definitions": 1729
+  },
+  "newBatchStarted": false,
+  "preservedConcurrentComputerWork": true,
+  "retainedEvidence": [
+    "summary.json",
+    "exact-printing-audit.json"
+  ],
+  "commitScope": "Completed Coordinated Fire implementation, GKar566 starting metadata, tests, readiness integration, generated coverage and documentation."
+}

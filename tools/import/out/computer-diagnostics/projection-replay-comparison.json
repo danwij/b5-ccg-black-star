@@ -1,0 +1,42 @@
+{
+  "previousAcceptedCommands": 455,
+  "recordedCommandPrefix": 456,
+  "identicalPrefix": true,
+  "run": {
+    "reason": "finished",
+    "decisions": 479,
+    "decisionKinds": {
+      "action": 167,
+      "response": 50,
+      "discard": 96,
+      "buy": 88,
+      "declare": 47,
+      "aftermath": 5,
+      "sponsor-pick": 16,
+      "vote": 3,
+      "homeworld-bonus": 4,
+      "target": 3
+    }
+  },
+  "turn": 48,
+  "winners": [
+    {
+      "seatId": "human",
+      "method": "standard"
+    }
+  ],
+  "commandCounts": {
+    "human": {
+      "accepted": 223,
+      "rejected": 0
+    },
+    "narn": {
+      "accepted": 256,
+      "rejected": 0
+    }
+  },
+  "checkpoint450": {
+    "before": 350886.1836,
+    "after": 126514.1609
+  }
+}

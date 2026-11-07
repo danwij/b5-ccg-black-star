@@ -1,0 +1,13 @@
+{
+  "schema": "b5.player-training.v1",
+  "trainSeeds": [91001, 91003, 91009, 91019, 91033, 91079, 91081, 91097],
+  "validationSeeds": [92003, 92009],
+  "heldOutSeeds": [93001, 93047, 93053, 93059],
+  "lineups": [["human-diplomacy", "minbari-fleets"]],
+  "rotations": [0, 1],
+  "limit": 2500,
+  "timeoutSeconds": 240,
+  "exploration": 0.2,
+  "minimumCompletion": 0.9,
+  "budget": { "maxSteps": 1, "deadlineMs": 1000 }
+}

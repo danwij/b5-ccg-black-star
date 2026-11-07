@@ -1,22 +1,13 @@
 import type { CardDefinition, CoverageState } from "@b5/rules-api";
 import { defineCard } from "./factory";
+import { OWNER_POOL } from "./owner-pool-catalog";
+import { PUBLISHED_SEED } from "./published-seed";
 
 const enabled = "Synthetic card with a reviewed behavior and fixture coverage. Not a published printing.";
-const blocked = "Owner printing is not in this repository. Errata consequence is recorded and the card is not enabled.";
-
-function published(id: string, name: string, type: CardDefinition["primaryType"], text: string, extra?: { clarificationIds?: string[] }): CardDefinition {
-  return defineCard({
-    id,
-    name,
-    primaryType: type,
-    text,
-    coverage: "blocked",
-    note: blocked,
-    clarificationIds: extra?.clarificationIds,
-  });
-}
 
 export const FIXTURE_CARDS: readonly CardDefinition[] = [
+  defineCard({ id: "fixture.enhancement.alexander-combat", name: "Fixture Alexander Combat Clause", primaryType: "enhancement", printedCost: 0,
+    text: "Fixture for Alexander's conditional first-strike combat clause only.", behaviorId: "fixture.enhancement.alexander-combat", coverage: "enabled", note: enabled }),
   defineCard({
     id: "fixture.human.ambassador",
     name: "Fixture Human Ambassador",
@@ -223,6 +214,42 @@ export const FIXTURE_CARDS: readonly CardDefinition[] = [
     note: enabled,
   }),
   defineCard({
+    id: "fixture.minbari.diplomat",
+    name: "Fixture Minbari Diplomat",
+    primaryType: "character",
+    race: "Minbari",
+    personalityKey: "fixture-minbari-diplomat",
+    printedCost: 2,
+    abilities: { diplomacy: 2, intrigue: 1, psi: 1 },
+    text: "Supporting character.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.centauri.diplomat",
+    name: "Fixture Centauri Diplomat",
+    primaryType: "character",
+    race: "Centauri",
+    personalityKey: "fixture-centauri-diplomat",
+    printedCost: 2,
+    abilities: { diplomacy: 1, intrigue: 3 },
+    text: "Supporting character.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.vorlon.diplomat",
+    name: "Fixture Vorlon Aide",
+    primaryType: "character",
+    race: "Vorlon",
+    personalityKey: "fixture-vorlon-diplomat",
+    printedCost: 2,
+    abilities: { diplomacy: 3, psi: 1 },
+    text: "Supporting character.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
     id: "fixture.neutral.mercenary",
     name: "Fixture Mercenary",
     primaryType: "character",
@@ -303,6 +330,58 @@ export const FIXTURE_CARDS: readonly CardDefinition[] = [
     clarificationIds: ["ID05"],
   }),
   defineCard({
+    id: "fixture.minbari.cruiser",
+    name: "Battle Fleet",
+    primaryType: "fleet",
+    race: "Minbari",
+    identityKey: "battle-fleet:minbari",
+    printedCost: 3,
+    abilities: { military: 3 },
+    text: "Race-restricted fleet.",
+    coverage: "enabled",
+    note: enabled,
+    raceRestricted: true,
+  }),
+  defineCard({
+    id: "fixture.centauri.cruiser",
+    name: "Battle Fleet",
+    primaryType: "fleet",
+    race: "Centauri",
+    identityKey: "battle-fleet:centauri",
+    printedCost: 3,
+    abilities: { military: 3 },
+    text: "Race-restricted fleet.",
+    coverage: "enabled",
+    note: enabled,
+    raceRestricted: true,
+  }),
+  defineCard({
+    id: "fixture.vorlon.cruiser",
+    name: "Battle Fleet",
+    primaryType: "fleet",
+    race: "Vorlon",
+    identityKey: "battle-fleet:vorlon",
+    printedCost: 3,
+    abilities: { military: 4 },
+    text: "Race-restricted fleet.",
+    coverage: "enabled",
+    note: enabled,
+    raceRestricted: true,
+  }),
+  defineCard({
+    id: "fixture.na.cruiser",
+    name: "League Fleet",
+    primaryType: "fleet",
+    race: "Non-Aligned",
+    identityKey: "battle-fleet:non-aligned",
+    printedCost: 3,
+    abilities: { military: 2 },
+    text: "League fleet.",
+    coverage: "enabled",
+    note: enabled,
+    raceRestricted: true,
+  }),
+  defineCard({
     id: "fixture.human.outpost",
     name: "Fixture Outpost",
     primaryType: "location",
@@ -313,6 +392,31 @@ export const FIXTURE_CARDS: readonly CardDefinition[] = [
     coverage: "enabled",
     note: enabled,
     raceRestricted: true,
+  }),
+  defineCard({
+    id: "fixture.crusade.asset",
+    name: "Fixture Crusade Asset",
+    primaryType: "enhancement",
+    identityClass: "multiple",
+    printedCost: 0,
+    boldTraits: ["Crusade"],
+    text: "Eligible for a Crusade (boldface) pile.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.techno.mage",
+    name: "Fixture Techno-mage",
+    primaryType: "character",
+    race: "Neutral",
+    personalityKey: "fixture-techno-mage",
+    printedCost: 2,
+    abilities: { intrigue: 1 },
+    boldTraits: ["Techno-mage"],
+    text: "Theme alone does not grant Legacy pile eligibility (C46).",
+    coverage: "enabled",
+    note: enabled,
+    clarificationIds: ["C46"],
   }),
   defineCard({
     id: "fixture.human.ministry",
@@ -334,6 +438,46 @@ export const FIXTURE_CARDS: readonly CardDefinition[] = [
     printedCost: 1,
     identityClass: "multiple",
     text: "Enhancement for a Human character.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.squadron.enhancement",
+    name: "Fixture Squadron",
+    primaryType: "enhancement",
+    race: "Human",
+    printedCost: 1,
+    identityClass: "multiple",
+    subtypes: ["Squadron"],
+    behaviorId: "enhancement.squadron",
+    text: "Squadron enhancement. Attaches to a fleet. Carrier Group may host any number of each squadron.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.john.sheridan",
+    name: "Fixture John Sheridan",
+    primaryType: "character",
+    race: "Human",
+    species: ["Human"],
+    personalityKey: "john-sheridan",
+    printedCost: 5,
+    abilities: { diplomacy: 4, intrigue: 2, leadership: 3 },
+    boldTraits: ["Ambassador"],
+    text: "John Sheridan personality. May serve as ambassador for Sheridan Reborn replacement.",
+    coverage: "enabled",
+    note: enabled,
+  }),
+  defineCard({
+    id: "fixture.lorien",
+    name: "Fixture Lorien",
+    primaryType: "character",
+    race: "Neutral",
+    personalityKey: "fixture-lorien",
+    printedCost: 8,
+    abilities: { diplomacy: 2, intrigue: 2, leadership: 2 },
+    behaviorId: "character.lorien-sheridan-replace",
+    text: "Rotate to replace John Sheridan ambassador with Sheridan Reborn from hand, transferring enhancements and marks.",
     coverage: "enabled",
     note: enabled,
   }),
@@ -465,6 +609,7 @@ const EVENT_SPECS: Array<[string, string, string, string]> = [
   ["fixture.event.power", "Fixture Surge", "event.power-bonus", "Power +3 until after the victory check."],
   ["fixture.event.search", "Fixture Search", "event.search", "Search the top three cards of your deck, then reshuffle."],
   ["fixture.event.isa", "Fixture Found ISA", "event.found-isa", "Found the Interstellar Alliance."],
+  ["fixture.event.join-isa", "Fixture Join ISA", "event.join-isa", "Join the Interstellar Alliance."],
   ["fixture.event.civil-war", "Fixture Civil War", "event.civil-war", "Begin civil war for your race."],
   ["fixture.event.end-civil-war", "Fixture Reunification", "event.end-civil-war", "End civil war and merge tensions upward."],
   ["fixture.event.war", "Fixture War Declaration", "event.declare-war", "Enter war and cancel incompatible states."],
@@ -498,6 +643,7 @@ const events: CardDefinition[] = EVENT_SPECS.map(([id, name, behaviorId, text]) 
 
 const conflicts: CardDefinition[] = [
   ["fixture.conflict.diplomacy", "Fixture Diplomacy Conflict", "conflict.diplomacy", "Diplomacy conflict."],
+  ["fixture.conflict.psi", "Fixture Psi Conflict", "conflict.psi", "Psi conflict."],
   ["fixture.conflict.military", "Fixture Military Conflict", "conflict.military", "Military conflict. Reward margin five."],
   ["fixture.conflict.first", "Fixture Priority Conflict", "conflict.resolve-first", "Resolve this conflict first."],
   ["fixture.conflict.multi", "Fixture Council Conflict", "conflict.multi", "Each faction is its own side."],
@@ -555,14 +701,8 @@ const contingencies: CardDefinition[] = [
   }),
 );
 
-export const ERRATA_SEED: readonly CardDefinition[] = [
-  published("published.consultants", "Consultants", "group", "Stored characters are Limited and non-Unique. Timing ends at the Resolution Round. Not ordinary sponsorship.", { clarificationIds: ["R3"] }),
-  published("published.day-of-the-dead", "Day of the Dead", "event", "Return the eligible character to play without bypassing entry rules."),
-  published("published.dust", "Dust", "event", "Target must be a controlled character."),
-  published("published.non-aligned-agent", "Non-Aligned Agent", "character", "Payment changes printed Intrigue. The R5 Diplomacy transcription is rejected (D03)."),
-  published("published.destined-to-be", "Destined to Be", "event", "Choose conflict type and won/lost. Not enabled until the owner printing is imported."),
-  published("published.a-crusade", "A Crusade", "enhancement", "Blocked by D04 until setup counting is confirmed."),
-];
+/** @deprecated Use PUBLISHED_SEED — kept as alias for coverage tooling. */
+export const ERRATA_SEED = PUBLISHED_SEED;
 
 export const CATALOG: readonly CardDefinition[] = [
   ...FIXTURE_CARDS,
@@ -570,7 +710,8 @@ export const CATALOG: readonly CardDefinition[] = [
   ...conflicts,
   ...aftermaths,
   ...contingencies,
-  ...ERRATA_SEED,
+  ...PUBLISHED_SEED,
+  ...OWNER_POOL,
 ];
 
 const byId = new Map(CATALOG.map((card) => [card.id, card]));

@@ -1,0 +1,149 @@
+{
+  "definitions": 1729,
+  "newlyEnabledPrintings": [
+    "owner:1269",
+    "owner:1481",
+    "owner:613",
+    "owner:758",
+    "owner:807"
+  ],
+  "metadataOnlyRolePrintings": [
+    "owner:1026",
+    "owner:103",
+    "owner:1350",
+    "owner:1416",
+    "owner:1437",
+    "owner:1625",
+    "owner:1628",
+    "owner:1629",
+    "owner:1708",
+    "owner:1710",
+    "owner:251",
+    "owner:496",
+    "owner:668",
+    "owner:743",
+    "owner:746",
+    "owner:748",
+    "owner:761",
+    "owner:765",
+    "owner:773",
+    "owner:790",
+    "owner:792",
+    "owner:796",
+    "owner:901",
+    "owner:930",
+    "owner:964",
+    "owner:965"
+  ],
+  "unchangedRecords": 1698,
+  "rawPrintingFieldsUnchanged": true,
+  "priorEnabledPreserved": true,
+  "changedFields": {
+    "owner:103": [
+      "normalizedTraits"
+    ],
+    "owner:251": [
+      "normalizedTraits"
+    ],
+    "owner:496": [
+      "normalizedTraits"
+    ],
+    "owner:613": [
+      "coverageNote",
+      "behaviorRefsByRuleset",
+      "coverageByRuleset"
+    ],
+    "owner:668": [
+      "normalizedTraits"
+    ],
+    "owner:743": [
+      "normalizedTraits"
+    ],
+    "owner:746": [
+      "normalizedTraits"
+    ],
+    "owner:748": [
+      "normalizedTraits"
+    ],
+    "owner:758": [
+      "coverageNote",
+      "behaviorRefsByRuleset",
+      "coverageByRuleset"
+    ],
+    "owner:761": [
+      "normalizedTraits"
+    ],
+    "owner:765": [
+      "normalizedTraits"
+    ],
+    "owner:773": [
+      "normalizedTraits"
+    ],
+    "owner:790": [
+      "normalizedTraits"
+    ],
+    "owner:792": [
+      "normalizedTraits"
+    ],
+    "owner:796": [
+      "normalizedTraits"
+    ],
+    "owner:807": [
+      "coverageNote",
+      "behaviorRefsByRuleset",
+      "coverageByRuleset"
+    ],
+    "owner:901": [
+      "normalizedTraits"
+    ],
+    "owner:930": [
+      "normalizedTraits"
+    ],
+    "owner:964": [
+      "normalizedTraits"
+    ],
+    "owner:965": [
+      "normalizedTraits"
+    ],
+    "owner:1026": [
+      "normalizedTraits"
+    ],
+    "owner:1269": [
+      "effectiveTextByRuleset",
+      "provenance",
+      "coverageNote",
+      "behaviorRefsByRuleset",
+      "coverageByRuleset"
+    ],
+    "owner:1350": [
+      "normalizedTraits"
+    ],
+    "owner:1416": [
+      "normalizedTraits"
+    ],
+    "owner:1437": [
+      "normalizedTraits"
+    ],
+    "owner:1481": [
+      "coverageNote",
+      "behaviorRefsByRuleset",
+      "coverageByRuleset"
+    ],
+    "owner:1625": [
+      "normalizedTraits"
+    ],
+    "owner:1628": [
+      "normalizedTraits"
+    ],
+    "owner:1629": [
+      "normalizedTraits"
+    ],
+    "owner:1708": [
+      "normalizedTraits"
+    ],
+    "owner:1710": [
+      "normalizedTraits"
+    ]
+  },
+  "newlyEnabledExactlySelected": true
+}

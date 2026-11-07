@@ -1,0 +1,33 @@
+{
+  "report": ".test-results\\2026-11-02T19-55-47-432Z-full-37656\\summary.json",
+  "status": "passed",
+  "tests": {
+    "total": 32431,
+    "passed": 32431,
+    "failed": 0,
+    "pending": 0
+  },
+  "vitestFiles": 464,
+  "matrixChecks": 21553,
+  "durationMs": 394464,
+  "stages": [
+    {
+      "name": "typecheck",
+      "durationMs": 25474,
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "deck-library",
+      "durationMs": 646,
+      "exitCode": 0,
+      "signal": null
+    },
+    {
+      "name": "vitest",
+      "durationMs": 368285,
+      "exitCode": 0,
+      "signal": null
+    }
+  ]
+}
