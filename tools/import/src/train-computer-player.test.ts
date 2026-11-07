@@ -25,3 +25,9 @@ it("accepts an explicit preserved planner baseline without changing paired seeds
   expect(trainingJobs(c,"evaluate")).toEqual(trainingJobs(config(),"evaluate"));
   expect(()=>validateTrainingConfig({...c,baselinePlayerId:"missing-policy"})).toThrow("baseline player");
 });
+
+it("labels controlled-work clocks separately from production wall-clock runs",()=>{
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"node-budget"})).not.toThrow();
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"wall"})).not.toThrow();
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"invalid" as any})).toThrow("decision clock");
+});

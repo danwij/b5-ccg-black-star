@@ -153,4 +153,11 @@ export function reconstructPublicState(packet:PublicStateReconstruction,expected
   }},boundary:"public-state-only",unknown:structuredClone(packet.unknown)};
 }
 
+/** Internal simulation boundary: data is rebuilt/detached by the same reviewed
+ * redaction schema. The caller owns the read-only catalog; no second definition
+ * or complete-state copy is needed just to transfer the reconstructed world. */
+export function reconstructPlanningState(packet:PublicStateReconstruction,expected:PublicStateReconstruction["binding"],catalog:Map<string,CardDefinition>):MatchState {
+  return nativePublicState(packet,expected,catalog).state;
+}
+
 export const publicStateFieldClassification=shapes.classification;

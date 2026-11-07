@@ -9,6 +9,7 @@ import { BASELINE_PLAYER_ID, BUILTIN_COMPUTER_PLAYERS, createComputerPlayer, Lea
 import type { DecisionAgent } from "@b5/rules-api";
 import { createMultiplayerMatch, type MultiplayerCase } from "./computer-player-multiplayer";
 import { CardMatchProfiler } from "./card-match-profile";
+import { withNodeBudgetClock } from "./node-budget-clock";
 // @ts-expect-error Standalone launcher deliberately has no TypeScript runtime dependency.
 import { freezeComputerRun } from "./freeze-computer-run.mjs";
 
@@ -21,6 +22,8 @@ export interface TrainingConfig {
   minimumCompletion?: number;
   /** Explicit built-in comparison/opponent policy; defaults to the preserved original. */
   baselinePlayerId?: string;
+  /** Offline controlled-work equivalence only; production comparisons use wall time. */
+  decisionClock?: "wall" | "node-budget";
 }
 interface Job { key: string; spec: MultiplayerCase; subject: string; split: "train" | "validation" | "held-out"; variant: "exploration" | "baseline" | "candidate" }
 interface Run { schema: "b5.player-training-run.v1"; mode: "collect" | "evaluate"; config: TrainingConfig; player?: ComputerPlayerDefinition; sourceHash: string; frozenManifestHash: string; createdAt: string; jobs: Job[] }
@@ -28,6 +31,7 @@ const hash = (value: string | Buffer) => createHash("sha256").update(value).dige
 function atomic(path: string, value: unknown) { const temp = path + ".tmp"; writeFileSync(temp, JSON.stringify(value, null, 2) + "\n"); renameSync(temp, path); }
 export function validateTrainingConfig(c: TrainingConfig) {
   if (c.baselinePlayerId !== undefined && !BUILTIN_COMPUTER_PLAYERS.some(p=>p.id === c.baselinePlayerId)) throw new Error("Choose an installed built-in baseline player.");
+  if (c.decisionClock !== undefined && !["wall","node-budget"].includes(c.decisionClock)) throw new Error("Invalid decision clock.");
   const seeds = [...c.trainSeeds ?? [], ...c.validationSeeds ?? [], ...c.heldOutSeeds ?? []];
   if (c.schema !== "b5.player-training.v1" || !c.trainSeeds?.length || !c.validationSeeds?.length || !c.heldOutSeeds?.length || seeds.some(s => !Number.isSafeInteger(s) || s < 1 || s > 0xffffffff) || new Set(seeds).size !== seeds.length) throw new Error("Use nonempty, unique, disjoint train/validation/held-out seeds.");
   if (!c.lineups?.length || c.lineups.some(l => l.length !== 2 || l.some(d => typeof d !== "string" || !d)) || !c.rotations?.length || new Set(c.rotations).size !== c.rotations.length || c.rotations.some(r => !Number.isInteger(r) || r < 0 || r > 1)) throw new Error("The first training experiment supports two-player lineups and rotations 0/1 only.");
@@ -54,7 +58,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
   const samples: ActionTrainingSample[] = [], trace = createHash("sha256");
   let accepted = 0, rejected = 0, changed = 0, eligible = 0;
   const checkpoint = () => process.send?.({ kind: "checkpoint", value: { accepted, rejected, memory: process.memoryUsage(), profile: profiler.checkpoint() } });
-  const latencies: number[] = [];
+  const latencies: number[] = [], subjectLatencies:number[] = [], opponentLatencies:number[] = [];
   let status = "failed", error: string | undefined;
   try {
     const start = performance.now(); engine = createMultiplayerMatch(job.spec); profiler.record("setup", start);
@@ -79,7 +83,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
         : createComputerPlayer(run.player!, definitions);
       else agent = createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id === (config.baselinePlayerId ?? BASELINE_PLAYER_ID))!, definitions);
       agents[seat] = { agentType: agent.agentType, agentVersion: agent.agentVersion, async decide(input) {
-        const t = performance.now(); try { return await agent.decide(input); } finally { const elapsed = performance.now() - t; latencies.push(elapsed); profiler.record("decide", t); }
+        const t = performance.now(); try { return await (config.decisionClock === "node-budget" ? withNodeBudgetClock(()=>agent.decide(input)) : agent.decide(input)); } finally { const elapsed = performance.now() - t; latencies.push(elapsed); (seat===job.subject?subjectLatencies:opponentLatencies).push(elapsed); profiler.record("decide", t); profiler.record(seat===job.subject?"decide-subject":"decide-opponent",t); }
       } };
     }
     status = (await runSeatAgents(engine, agents, config.budget, config.limit)).reason;
@@ -91,10 +95,14 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
     features: sample.candidates[sample.selected].features, selected: sample.selected, propensity: sample.propensity, label }));
   const data = rows.map(row => JSON.stringify(row)).join("\n") + (rows.length ? "\n" : "");
   writeFileSync(join(directory, job.key + ".jsonl"), data, { flag: "wx" });
+  const verifyStart=performance.now();
+  const stateHash=engine?hash(JSON.stringify(engine.snapshot())):undefined;
+  const observationHashes=engine?Object.fromEntries(engine.state.factions.map(f=>[f.seatId,hash(JSON.stringify(engine!.project(f.seatId)))])):undefined;
+  profiler.record("verify",verifyStart);
   const profile = await profiler.finish(join(directory, job.key + ".cpuprofile"));
   latencies.sort((a, b) => a - b);
   return { job, status, error, finished, winners, label, accepted, rejected, rows: rows.length, excludedSamples: label === null ? samples.length : 0,
-    changed, eligible, commandHash: trace.digest("hex"), dataHash: hash(data), profile,
+    changed, eligible, stateHash, observationHashes, decisionTimings:{subjectMs:subjectLatencies,opponentMs:opponentLatencies}, commandHash: trace.digest("hex"), dataHash: hash(data), profile,
     latency: { calls: latencies.length, p50Ms: latencies[Math.max(0, Math.ceil(latencies.length * .5) - 1)] ?? 0, p95Ms: latencies[Math.max(0, Math.ceil(latencies.length * .95) - 1)] ?? 0, maxMs: latencies.at(-1) ?? 0 },
     provenance: { sourceHash: run.sourceHash, frozenManifestHash: run.frozenManifestHash, manifest: engine?.state.manifest, baseline: config.baselinePlayerId ?? BASELINE_PLAYER_ID } };
 }

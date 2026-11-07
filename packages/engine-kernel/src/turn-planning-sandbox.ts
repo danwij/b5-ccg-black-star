@@ -2,9 +2,10 @@ import { getBehavior } from "@b5/card-behaviors";
 import { canonicalString, type CardDefinition, type DecisionAgent, type SeatObservation, type PublicStateReconstruction } from "@b5/rules-api";
 import { Engine } from "./engine";
 import { conflictResolutionOrder } from "./conflict-order";
+import { withProjectionStatCache } from "./stats";
 import { HeuristicAgent } from "./heuristic-agent";
 import { decisionCommand } from "./agents";
-import { capturePublicState, reconstructPublicState } from "./public-state-reconstruction";
+import { capturePublicState, reconstructPlanningState } from "./public-state-reconstruction";
 
 type Input = Parameters<DecisionAgent["decide"]>[0];
 export interface TurnPlanStep {
@@ -59,7 +60,7 @@ export function turnRuleKey(packet: PublicStateReconstruction): string {
 }
 
 /** No private hands/deck order enter this runtime. Effects and costs run in the native rules. */
-export async function planTurn(input: Input, definitions: readonly CardDefinition[], policy: HeuristicAgent, failures: string[] = []): Promise<TurnPlan | undefined> {
+export async function planTurn(input: Input, definitions: readonly CardDefinition[], policy: HeuristicAgent, failures: string[] = [], initialRanking?: ReturnType<HeuristicAgent["rank"]>): Promise<TurnPlan | undefined> {
   const packet = input.planningState, view = input.observation, decision = input.decision;
   if (!packet || !decision || !["declare", "action"].includes(decision.kind) || input.budget.maxSteps < 1) return;
   const started = performance.now();
@@ -69,8 +70,8 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
   const catalog = new Map(definitions.map(d => [d.id,d]));
   let initial: Engine;
   try {
-    const rebuilt = reconstructPublicState(packet, expected, definitions).engine.state;
-    initial = new Engine("turn-planning", packet.manifest, [], 1, { catalog }, rebuilt);
+    const rebuilt = reconstructPlanningState(packet,expected,catalog);
+    initial = new Engine("turn-planning",packet.manifest,[],1,{catalog},rebuilt);
   } catch { return; }
   initial["replacementPlanningActor"] = view.recipient;
   initial.state.turn = view.turn; initial.state.phase = view.phase; initial.state.substep = view.substep;
@@ -81,6 +82,18 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
   const deadline = Math.min(750, input.budget.deadlineMs * .65);
   let expansions = 0;
   const remaining = () => expansions < limit && performance.now() - started < deadline;
+  // One entry per isolated simulated world. Never retain stat scopes across
+  // mutations; only detached read results can survive until the next command.
+  type Reads = {state:Engine["state"];version:number;pending:Engine["state"]["pending"];view?:SeatObservation;ranking?:ReturnType<HeuristicAgent["rank"]>;board?:string;rules?:string};
+  const readViews = new WeakMap<Engine,Reads>();
+  const reads = (world:Engine):Reads => {
+    let entry=readViews.get(world);
+    if(!entry || entry.state!==world.state || entry.version!==world.state.version || entry.pending!==world.state.pending){
+      entry={state:world.state,version:world.state.version,pending:world.state.pending};readViews.set(world,entry);
+    }
+    return entry;
+  };
+  const invalidate = (world:Engine) => readViews.delete(world);
   const fork = (world: Engine, sponsorships: TurnPlan["sponsorships"]) => {
     const copy = new Engine("turn-planning", packet.manifest, [], 1, { catalog }, world.snapshot());
     copy["replacementPlanningActor"] = view.recipient;
@@ -104,13 +117,14 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     return copy;
   };
   const project = (world: Engine) => {
+    const cached=reads(world);if(cached.view)return cached.view;
     // The normal projection reads deck/hand counts. Use its read-only public
     // view with decision enrichment disabled, then attach already-native menu
     // offers. The reconstructed world contains no private piles to inspect.
     const planningActor = world["replacementPlanningActor"];
     world["replacementPlanningActor"] = undefined;
     let projected: SeatObservation;
-    try { projected = world["projectView"](view.recipient,false,false,false); }
+    try { projected = withProjectionStatCache(world.state,catalog,()=>world["projectView"](view.recipient,false,false,false)); }
     finally { world["replacementPlanningActor"] = planningActor; }
     const pending = world.state.pending;
     if (pending) projected.pending = { decisionId:pending.decisionId,chooserSeat:pending.chooserSeat,youAreChooser:pending.chooserSeat === view.recipient,publicPrompt:pending.publicPrompt,
@@ -121,17 +135,19 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     // counts/composition as observations, never infer an empty real draw pile.
     projected.deckCounts = view.deckCounts; projected.opponentHandCounts = {...view.opponentHandCounts,[view.recipient]:projected.hand.length};
     projected.ownDeckList = view.ownDeckList; projected.deckKnowledge = view.deckKnowledge;
-    return projected;
+    return cached.view=projected;
   };
   const ranking = (world: Engine) => {
+    const cached=reads(world);if(cached.ranking)return cached.ranking;
     const observation = project(world);
-    return policy.rank({ ...input, observation, decision: observation.pending?.decision ?? null });
+    return cached.ranking=policy.rank({ ...input, observation, decision: observation.pending?.decision ?? null });
   };
-  const boardKey = (world: Engine) => turnBoardKey(project(world), Object.values(world.state.instances).map(c => [c.id,c.entryGeneration]));
+  const boardKey = (world: Engine) => reads(world).board ??= turnBoardKey(project(world), Object.values(world.state.instances).map(c => [c.id,c.entryGeneration]));
   const ruleKey = (world: Engine) => {
+    const cached=reads(world);if(cached.rules!==undefined)return cached.rules;
     const pending = world.state.pending, planningActor = world["replacementPlanningActor"];
     world.state.pending = null; world["replacementPlanningActor"] = undefined;
-    try { return turnRuleKey(capturePublicState(world,view.recipient,catalog)); }
+    try { return cached.rules=withProjectionStatCache(world.state,catalog,()=>turnRuleKey(capturePublicState(world,view.recipient,catalog))); }
     finally { world.state.pending = pending; world["replacementPlanningActor"] = planningActor; }
   };
   const recordStep = (world: Engine, ids: string[], steps: TurnPlanStep[]) => {
@@ -146,6 +162,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     const before = project(world);
     recordStep(world,ids,steps);
     expansions++;
+    invalidate(world);
     const result = world.apply(pending.chooserSeat, { ...decisionCommand(before, ids).command, matchId: world.state.matchId,
       expectedVersion: world.state.version, commandId: `turn-plan-${world.state.version}-${expansions}` });
     if (!result.ok) throw new Error(result.error?.message ?? "Native plan rejected.");
@@ -155,6 +172,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
   const actionMenu = (world: Engine) => {
     if (world.state.pending) return;
     if (world.state.phase !== "action" || world.state.turn !== view.turn || world.state.resumeStack.length) throw new Error("Unsettled action boundary.");
+    invalidate(world);
     world.state.cursor = world["turnOrder"]().indexOf(view.recipient);
     world.state.activeSeat = view.recipient;
     world["promptAction"](false);
@@ -274,7 +292,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
       assets(after).reduce((n,c)=>n+assetValue(c),0)-beforeAssets+rewardValue(world)-(declared ? 12 : 0);
   };
   let best: TurnPlan | undefined;
-  const initialRanks = policy.rank(input);
+  const initialRanks = initialRanking ?? policy.rank(input);
   const declarations = decision.kind === "declare" ? ["decline",...initialRanks.filter(o=>o.id !== "decline" && (o.score > 0 || o.factors?.declarationValue !== undefined && (o.factors.earlyIncomeConservation ?? 0) >= 0) && o.coverage !== "unmodeled" && o.id.startsWith("declare")).slice(0,4).map(o=>o.id)] : [undefined];
   // Each declaration is compared with a development-only turn. Two schedules
   // expose readiness conflicts rather than evaluating every move in isolation.
@@ -288,6 +306,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     let complete = false, valid = true, securedWin = false, continuationBoundary: string | undefined;
     try {
       if (declaration !== undefined) {
+        invalidate(world);
         world.state.pending = null; world["promptConflict"]();
         if (!(world.state.pending as import("./model").PendingChoice | null)?.options.some(o=>o.id === declaration)) continue;
         execute(world,[declaration],steps); settle(world,steps);

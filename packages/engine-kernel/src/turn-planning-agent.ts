@@ -8,7 +8,7 @@ type Input = Parameters<DecisionAgent["decide"]>[0];
 /** A revisable visible-resource turn plan, with a cheap priority check at every decision. */
 export class TurnPlanningAgent implements DecisionAgent {
   agentType = "turn-planning";
-  agentVersion = "0.67.1";
+  agentVersion = "0.67.2";
   private readonly definitions: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   private plan?: TurnPlan;
@@ -72,7 +72,7 @@ export class TurnPlanningAgent implements DecisionAgent {
       if (["declare","action"].includes(decision.kind)) {
         this.revisions++;
         this.failures = [];
-        this.plan = await planTurn(input,this.definitions,this.fallback,this.failures);
+        this.plan = await planTurn(input,this.definitions,this.fallback,this.failures,ranked);
       }
       step = this.plan?.steps[0]; ids = step && this.resolve(step,input);
     }
