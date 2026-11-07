@@ -257,7 +257,20 @@ alternative. SQLite retains the template and contextual policy in `deck_context`
 `loadDefaultDeck` exposes that policy as `contextualCards`. Seed validation checks
 all condition combinations against the ordinary construction guards.
 
+The 2026-11-07 Growth in Chaos revision replaces one Dark Legacy with one
+Underworld Connections. With Shadow Influence starting at four, the deck's
+mark sources and Morden do not normally put faction marks ahead of global
+Shadow Influence. The replacement supplies a cheap Intrigue boost, including
++3 on Lord Mollari with his printed Doom Mark. The list remains 60 cards.
+
 The 2026-11-07 Drakh — The Secret Masters revision replaces one Drop Your
 Barriers with one Underworld Connections. The one-influence event supplies
 +2 Intrigue for the turn, plus one per Doom Mark, without requiring a Psi-seven
 target or adding incoming Psi-attack damage. The list remains 60 cards.
+
+The next Growth in Chaos revision replaces Centauri Aide with Shadow Contact,
+Utility Fleet with Learning Experience, and one Centauri Agent with Wade. Two
+Centauri Agents and three defensive fleets remain. The opening and 60-card
+total are preserved; the new slots add a marked Intrigue character, a permanent
+participant Intrigue boost, and a five-Intrigue character with a conditional
+recruitment/promotion discount.

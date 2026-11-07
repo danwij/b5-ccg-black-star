@@ -716,7 +716,7 @@
       "faction": "Centauri",
       "race": "Centauri",
       "title": "Centauri Republic — Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit Centauri Agents; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Hacker adds defensive Intrigue and Strife during Intrigue participation. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space, Homeworld and Utility Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits and Emergency Repairs for urgent fleet healing. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Dark Legacy replaces Emergency Repairs and lets non-agenda plays such as Shadow Strike use faction Shadow Marks instead of global Shadow influence. It neither raises global Shadow influence nor qualifies Growth in Chaos. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets.",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -733,7 +733,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Four defensive fleets cost at most seven each. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
+      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Three defensive fleets cost at most seven each. The 7 November 2026 revision replaces Centauri Aide with Shadow Contact, Utility Fleet with Learning Experience, and one of three Centauri Agents with Wade. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
       "cards": [
         {
           "printingId": 33,
@@ -757,13 +757,8 @@
         },
         {
           "printingId": 212,
-          "count": 3,
+          "count": 2,
           "name": "Centauri Agent"
-        },
-        {
-          "printingId": 213,
-          "count": 1,
-          "name": "Centauri Aide"
         },
         {
           "printingId": 216,
@@ -801,11 +796,6 @@
           "name": "Covert Allies"
         },
         {
-          "printingId": 311,
-          "count": 1,
-          "name": "Dark Legacy"
-        },
-        {
           "printingId": 328,
           "count": 1,
           "name": "Deep Space Fleet"
@@ -839,6 +829,11 @@
           "printingId": 711,
           "count": 2,
           "name": "Intrigues Mature"
+        },
+        {
+          "printingId": 785,
+          "count": 1,
+          "name": "Learning Experience"
         },
         {
           "printingId": 797,
@@ -906,6 +901,11 @@
           "name": "Seeds of Anarchy"
         },
         {
+          "printingId": 1329,
+          "count": 1,
+          "name": "Shadow Contact"
+        },
+        {
           "printingId": 1336,
           "count": 2,
           "name": "Shadow Strike"
@@ -921,14 +921,19 @@
           "name": "The Long Night"
         },
         {
-          "printingId": 1609,
+          "printingId": 1588,
           "count": 1,
-          "name": "Utility Fleet"
+          "name": "Underworld Connections"
         },
         {
           "printingId": 1625,
           "count": 1,
           "name": "Vir Cotto"
+        },
+        {
+          "printingId": 1649,
+          "count": 1,
+          "name": "Wade"
         },
         {
           "printingId": 1681,
