@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 466,
+  "blockedCount": 462,
   "assessedBlockedCount": 24,
-  "unreviewedCount": 442,
+  "unreviewedCount": 438,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6314,6 +6314,45 @@
       "blockedCount": 0
     },
     {
+      "id": "elder-mark-pressure-four",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:256",
+          "name": "Competing Interests",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate all of your characters with Vorlon marks.  You cannot play any other cards requiring Vorlon marks this turn.  All players must purge a number of Vorlon marks equal to half the number of Vorlon marks you have (round up)."
+        },
+        {
+          "id": "owner:261",
+          "name": "Conflicting Desires",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate all your characters with Shadow Marks.  You cannot play any other cards requiring Shadow Marks this turn.  All players must purge a number of Shadow Marks equal to half the number of Shadow Marks you have (rounded up)."
+        },
+        {
+          "id": "owner:108",
+          "name": "Attack the Shadows",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "You may not initiate this conflict if you have any Shadow Marks. target a player with Shadow Marks. Any ability may be used in this conflict. If successful, the target must transfer 1 influence to you and purge 2 Shadow Marks (or 1 Shadow Mark if that is all he has), and this conflict returns to your hand. If unsuccessful, you lose 1 power and 1 influence, and the Shadows gain 1 influence."
+        },
+        {
+          "id": "owner:1242",
+          "name": "Resist the Vorlons",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "You may not initiate this conflict if you have any Vorlon Marks.  Target a player with Vorlon Marks. Any ability may be used in this conflict. If successful, the target must transfer 1 influence to you and purge 2 Vorlon Marks (or 1 Vorlon Mark if that is all he has), and this conflict returns to your hand. If unsuccessful, you lose 1 power and 1 influence, and the Vorlons gain 1 influence."
+        }
+      ],
+      "capability": "Rotate every ready marked character, ban that seat's mark-requiring plays, purge half the actor's marks from every faction, and resolve the any-ability Shadow and Vorlon conflicts",
+      "evidence": "docs/elder-mark-pressure-four.md; R1 marks; R2:p20:e7,p108:e1,p64:e9",
+      "gap": "COMPLETE: owner:256 Competing Interests, owner:261 Conflicting Desires, owner:108 Attack the Shadows, and owner:1242 Resist the Vorlons enabled. Ready marked characters rotate; neutralized marks still count and those characters do not rotate. The acting seat cannot play another card that requires that mark this turn. Every faction purges half the actor's marks, rounded up, or fewer if that is all it has. The conflicts stay closed while the actor has the mark, accept any of the five abilities, transfer one influence and purge up to two marks on a win, and cost one power, one influence, and one Shadow or Vorlon influence on a loss. Focused batch: 94 tests passed in 14.0s. Full validation: typecheck passed, 5 deck-library tests passed, 34887 Vitest tests passed and 3 failed outside this batch (coordinated-fire scores and a Non-Aligned sponsor choice). Pool 1254 enabled / 462 blocked / 13 overlay-linked.",
+      "acceptance": "Ready marked characters rotate and neutralized marks still count; the actor cannot play another card that requires the mark this turn; every faction purges half the actor's marks rounded up, or fewer if that is all it has; the conflicts cannot be opened with the actor's own marks, accept any of the five abilities, transfer influence and purge up to two marks on a win, and cost power, influence, and Shadow or Vorlon influence on a loss.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -6700,12 +6739,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:108",
-      "name": "Attack the Shadows",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:118",
       "name": "Backroom Dealing",
       "type": "enhancement",
@@ -6910,12 +6943,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:256",
-      "name": "Competing Interests",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:257",
       "name": "Complete Support",
       "type": "conflict",
@@ -6925,12 +6952,6 @@
       "id": "owner:260",
       "name": "Condemn Deportations",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:261",
-      "name": "Conflicting Desires",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8527,12 +8548,6 @@
       "id": "owner:1240",
       "name": "Resigned to His Fate",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1242",
-      "name": "Resist the Vorlons",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

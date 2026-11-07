@@ -5615,7 +5615,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not initiate this conflict if you have any Shadow Marks. target a player with Shadow Marks. Any ability may be used in this conflict. If successful, the target must transfer 1 influence to you and purge 2 Shadow Marks (or 1 Shadow Mark if that is all he has), and this conflict returns to your hand. If unsuccessful, you lose 1 power and 1 influence, and the Shadows gain 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.attack-the-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attack_the_shadows.webp"
@@ -5632,9 +5634,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=blocked",
+    "coverageNote": "Owner printing 108 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13285,7 +13287,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate all of your characters with Vorlon marks.  You cannot play any other cards requiring Vorlon marks this turn.  All players must purge a number of Vorlon marks equal to half the number of Vorlon marks you have (round up)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.competing-interests"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "competing_interests.webp"
@@ -13302,9 +13306,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 256 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13539,7 +13543,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate all your characters with Shadow Marks.  You cannot play any other cards requiring Shadow Marks this turn.  All players must purge a number of Shadow Marks equal to half the number of Shadow Marks you have (rounded up)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.conflicting-desires"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conflicting_desires.webp"
@@ -13556,9 +13562,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 261 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64386,7 +64392,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not initiate this conflict if you have any Vorlon Marks.  Target a player with Vorlon Marks. Any ability may be used in this conflict. If successful, the target must transfer 1 influence to you and purge 2 Vorlon Marks (or 1 Vorlon Mark if that is all he has), and this conflict returns to your hand. If unsuccessful, you lose 1 power and 1 influence, and the Vorlons gain 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.resist-the-vorlons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "resist_the_vorlons.webp"
@@ -64403,9 +64411,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=blocked",
+    "coverageNote": "Owner printing 1242 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

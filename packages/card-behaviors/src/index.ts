@@ -10,7 +10,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -191,7 +191,7 @@ export type EffectOp =
   /** R1 contingencies: modify only the pending attack, before its simultaneous damage exchange. */
   | { op: "modifyPendingAttack"; effect: "preventDamage" | "improvisedWeapon" | "entrap" | "telepathicRevenge" }
   | { op: "gainInfluence"; amount: number }
-  | { op: "loseInfluence"; amount: number }
+  | { op: "loseInfluence"; amount: number; who?: "actor" | "target" }
   | { op: "transferInfluence"; amount: number }
   /** Attack the Underlings / Resist Control: target transfers influence to the actor. */
   | { op: "transferInfluenceFromTarget"; amount: number }
@@ -321,8 +321,12 @@ export type EffectOp =
   | { op: "damageParticipantCharactersPerDoomMarks" }
   /** Wounded: severe damage on targets[0] equal to its current Doom marks. */
   | { op: "dealSevereDamagePerTargetDoomMarks" }
-  /** Jason's Gift / Permanent Losses: purge marks from the actor or targeted seat's cards. */
-  | { op: "purgeFactionMark"; mark: MarkName; amount: number; who?: "actor" | "target" }
+  /** Jason's Gift / Permanent Losses: purge marks from the actor or targeted seat's cards. `upTo` purges fewer when the seat has fewer. */
+  | { op: "purgeFactionMark"; mark: MarkName; amount: number; who?: "actor" | "target"; upTo?: boolean }
+  /** Competing Interests / Conflicting Desires: rotate every ready character the actor controls who has this mark. */
+  | { op: "rotateOwnMarkedCharacters"; mark: MarkName }
+  /** Competing Interests / Conflicting Desires: every faction purges up to half the actor's marks of this type, rounded up. */
+  | { op: "purgeEachFactionMarkHalfActor"; mark: MarkName }
   /** It Will Be His Undoing: purge every mark of this type from the targeted seat's cards. */
   | { op: "purgeAllFactionMarks"; mark: MarkName; who?: "actor" | "target" }
   /** It Will Be His Undoing: targeted seat loses 1 influence per Doom mark they possess. */
@@ -3603,6 +3607,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.recalled-to-service", event: { influenceCost: 5, target: "discard-character", ops: [{ op: "retrieveDiscardToHand" }] } }),
   behavior({ id: "event.light-shines", event: { influenceCost: 3, target: "character", purgeMarkCost: "vorlon", ops: [{ op: "purgeMark", mark: "shadow", amount: 1 }, { op: "gainVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.shadows-fall", event: { influenceCost: 3, target: "character", purgeMarkCost: "shadow", ops: [{ op: "purgeMark", mark: "vorlon", amount: 1 }, { op: "gainShadowInfluence", amount: 1 }] } }),
+  behavior({ id: "event.competing-interests", event: { influenceCost: 5, target: "none", recordEffects: true, ops: [{ op: "rotateOwnMarkedCharacters", mark: "vorlon" }, { op: "turnRule", kind: "ban-own-vorlon-plays" }, { op: "purgeEachFactionMarkHalfActor", mark: "vorlon" }] } }),
+  behavior({ id: "event.conflicting-desires", event: { influenceCost: 5, target: "none", recordEffects: true, ops: [{ op: "rotateOwnMarkedCharacters", mark: "shadow" }, { op: "turnRule", kind: "ban-own-shadow-plays" }, { op: "purgeEachFactionMarkHalfActor", mark: "shadow" }] } }),
+  behavior({ id: "conflict.attack-the-shadows", conflict: { conflictType: "untyped", resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue", "psi", "leadership", "military"], forbidOwnFactionMarks: { mark: "shadow" }, validateTargetEntries: true, targetFaction: { otherFaction: true, requireFactionMarks: { mark: "shadow", amount: 1 } }, onWin: [{ op: "transferInfluenceFromTarget", amount: 1 }, { op: "purgeFactionMark", mark: "shadow", amount: 2, who: "target", upTo: true }, { op: "returnConflictToHand" }], onLose: [{ op: "powerBonus", amount: -1 }, { op: "loseInfluence", amount: 1, who: "actor" }, { op: "gainShadowInfluence", amount: 1 }] } }),
+  behavior({ id: "conflict.resist-the-vorlons", conflict: { conflictType: "untyped", resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue", "psi", "leadership", "military"], forbidOwnFactionMarks: { mark: "vorlon" }, validateTargetEntries: true, targetFaction: { otherFaction: true, requireFactionMarks: { mark: "vorlon", amount: 1 } }, onWin: [{ op: "transferInfluenceFromTarget", amount: 1 }, { op: "purgeFactionMark", mark: "vorlon", amount: 2, who: "target", upTo: true }, { op: "returnConflictToHand" }], onLose: [{ op: "powerBonus", amount: -1 }, { op: "loseInfluence", amount: 1, who: "actor" }, { op: "gainVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.the-greater-good", event: { influenceCost: 0, target: "none", purgeMarkCost: "destiny", ops: [{ op: "gainBabylonInfluence", amount: 1 }, { op: "loseShadowInfluence", amount: 1 }, { op: "loseVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.purge-strife", event: { influenceCost: 0, target: "character", ops: [{ op: "purgeMark", mark: "strife", amount: 1 }] } }),
   behavior({ id: "event.boost-diplomacy", event: { influenceCost: 0, target: "character", ops: [{ op: "continuousAbility", ability: "diplomacy", amount: 2, until: "endOfTurn" }] } }),
