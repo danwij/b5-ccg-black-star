@@ -19805,7 +19805,7 @@ export class Engine {
         .filter((commitment) => commitment.seatId === actor && commitment.role !== "leader")
         .filter((commitment) => {
           const card = this.state.instances[commitment.instanceId];
-          if (!card || this.def(card).primaryType !== "character") return false;
+          if (!card || !this.inPlay(card) || this.def(card).primaryType !== "character" || (commitment.entryGeneration !== undefined && card.entryGeneration !== commitment.entryGeneration)) return false;
           if (requireBoldTrait) {
             const traits = this.effectiveBoldTraits(card).join(" ");
             if (!traits.toLowerCase().includes(requireBoldTrait.toLowerCase())) return false;

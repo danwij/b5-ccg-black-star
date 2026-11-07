@@ -8,10 +8,11 @@ export function decisionFocus(observation: SeatObservation): { prompt: string; r
   if (!decision || decision.chooserSeat !== observation.recipient) return undefined;
   if (decision.conflictId) {
     const plaque = conflictPlaques(observation).find(entry => entry.id === decision.conflictId);
-    const refs = new Set<string>();
-    if (plaque?.cardViewRef) refs.add(plaque.cardViewRef);
+    const refs = new Set(observation.factions.flatMap(faction => faction.ambassadorViewRef && cardTargetOption(observation, faction.ambassadorViewRef) ? [faction.ambassadorViewRef] : []));
+    const ambassadorChoice = refs.size > 0;
+    if (!ambassadorChoice && plaque?.cardViewRef) refs.add(plaque.cardViewRef);
     return {
-      prompt: [decision.prompt, plaque?.text, "Choose one of the sides listed with this decision."].filter(Boolean).join("\n"),
+      prompt: [decision.prompt, plaque?.text, ambassadorChoice ? "Click a highlighted faction ambassador to choose that side." : "Choose one of the sides listed with this decision."].filter(Boolean).join("\n"),
       refs,
     };
   }

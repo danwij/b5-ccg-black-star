@@ -4181,7 +4181,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       needsWon: true,
       needsParticipant: true,
       needsSupported: false,
-      conflictTypes: [],
+      conflictTypes: ["military"],
       immediate: false,
       useSelectedFilter: false,
       target: "participant",

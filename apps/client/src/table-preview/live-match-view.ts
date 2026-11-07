@@ -29,9 +29,12 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
   add("leave", "Leave table");
   const cards = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
+  // Discards can be awaiting an order and therefore have no selectable table mesh.
+  // Keep their rule choices in the action menu even when they reference a card.
+  const tableCards = [...cards.values()].filter(card => card.zone !== "discard");
   // Card commands and target choices live on the cards, not in the table menu.
   for (const action of observation.legalActions) {
-    const onCard = [...cards.keys()].some(ref => actionReferencesCard(action.id, ref) || cardTargetOption(observation, ref) === action.id);
+    const onCard = tableCards.some(card => actionReferencesCard(action.id, card.viewRef) || cardTargetOption(observation, card.viewRef) === action.id);
     if (!onCard) add(`legal:${action.id}`, action.label);
   }
   if (observation.factions.length > 2) for (const seat of observation.factions.filter(seat => seat.seatId !== observation.recipient))
