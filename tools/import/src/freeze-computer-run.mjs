@@ -1,7 +1,9 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import {createHash} from "node:crypto";
-import {existsSync,readdirSync,readFileSync,mkdirSync,copyFileSync,writeFileSync,statfsSync} from "node:fs";
+import {existsSync,readdirSync,readFileSync,mkdirSync,copyFileSync,writeFileSync} from "node:fs";
 import {resolve,join,dirname,relative} from "node:path";
 import {fileURLToPath} from "node:url";
+import {publishTree,verifyFrozenRun,linkDirectory} from "./experiment-storage.mjs";
 
 const sha=path=>createHash("sha256").update(readFileSync(path)).digest("hex");
 /** Copies installed dependencies too: workspace edits and npm installs cannot affect a run. */
@@ -11,15 +13,18 @@ export function freezeComputerRun(root,destination,maxBytes=1024*1024*1024,entri
  const manifestPath=join(destination,"frozen-run.json");
  if(existsSync(destination)){
   if(!existsSync(manifestPath))throw new Error("Incomplete snapshot: choose a new destination.");
-  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
-  if(manifest.schema!=="b5.frozen-run.v1"||manifest.node!==process.version)throw new Error("Snapshot schema or Node version changed.");
-  for(const file of manifest.files)if(sha(join(destination,file.path))!==file.hash)throw new Error("Frozen snapshot was modified: "+file.path);
+  verifyFrozenRun(destination);
+  if(existsSync(destination+".storage.json")){
+   const reference=JSON.parse(readFileSync(destination+".storage.json","utf8"));
+   if(reference.schema!=="b5.runtime-reference.v1"||reference.manifestSha256!==sha(manifestPath))throw new Error("Frozen runtime reference changed.");
+   if(existsSync(destination+".manifest.json")&&sha(destination+".manifest.json")!==reference.manifestSha256)throw new Error("Per-run frozen manifest changed.");
+  }
   return destination;
  }
  const files=[];
  const visit=path=>{
   for(const e of readdirSync(join(root,path),{withFileTypes:true})){
-   if([".bin",".vite",".cache"].includes(e.name)||(e.name==="dist"&&!path.startsWith("node_modules"))||e.name.endsWith(".test.ts")||path==="node_modules"&&e.name==="@b5")continue;
+   if([".bin",".vite",".vite-temp",".cache","__pycache__"].includes(e.name)||e.name.endsWith(".pyc")||(e.name==="dist"&&!path.startsWith("node_modules"))||e.name.endsWith(".test.ts")||path==="node_modules"&&e.name==="@b5")continue;
    const name=join(path,e.name);
    if(e.isSymbolicLink())throw new Error("Unexpected link in snapshot input: "+name);
    if(e.isDirectory())visit(name);else files.push({path:name,hash:sha(join(root,name)),bytes:readFileSync(join(root,name)).length});
@@ -58,13 +63,20 @@ export function freezeComputerRun(root,destination,maxBytes=1024*1024*1024,entri
   }
  }
  files.push(...aliases);
- const bytes=files.reduce((sum,f)=>sum+f.bytes,0),disk=statfsSync(root);
- if(bytes>maxBytes||disk.bavail*disk.bsize<bytes+4*1024*1024*1024)throw new Error("Snapshot disk budget exceeded or less than 4 GiB would remain.");
- mkdirSync(destination,{recursive:true});
- for(const file of files){const target=join(destination,file.path);mkdirSync(dirname(target),{recursive:true});copyFileSync(join(root,file.source??file.path),target);}
- // Verify both sides after copying so simultaneous development cannot produce a mixed snapshot.
- for(const file of files)if(sha(join(root,file.source??file.path))!==file.hash||sha(join(destination,file.path))!==file.hash)throw new Error("Source changed during freezing; choose a new snapshot destination.");
- writeFileSync(manifestPath,JSON.stringify({schema:"b5.frozen-run.v1",sourceRoot:root,node:process.version,bytes:files.reduce((sum,f)=>sum+f.bytes,0),createdAt:new Date().toISOString(),files},null,2));
+ const storage=publishTree(root,files,"runtimes",maxBytes);
+ linkDirectory(storage.target,destination);
+ writeFileSync(destination+".manifest.json",readFileSync(manifestPath));
+ writeFileSync(destination+".storage.json",JSON.stringify({schema:"b5.runtime-reference.v1",key:storage.key,target:storage.target,manifestSha256:sha(manifestPath),logicalBytes:storage.bytes,reused:storage.reused},null,2)+"\n");
  return destination;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(freezeComputerRun(process.cwd(),process.argv[2]));
+/** Portable private copy: preserve exact manifest bytes and source hashes. */
+export function exportFrozenRun(source,destination){
+ source=resolve(source);destination=resolve(destination);
+ const manifest=verifyFrozenRun(source);
+ if(existsSync(destination))throw new Error("Export requires a fresh directory.");
+ mkdirSync(destination,{recursive:true});
+ for(const file of manifest.files){const path=join(destination,file.path);mkdirSync(dirname(path),{recursive:true});copyFileSync(join(source,file.path),path);}
+ copyFileSync(join(source,"frozen-run.json"),join(destination,"frozen-run.json"));
+ verifyFrozenRun(destination);return destination;
+}
+if(process.argv[1]&&cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url)))console.log(process.argv[2]==="--export"?exportFrozenRun(process.argv[3],process.argv[4]):freezeComputerRun(process.cwd(),process.argv[2]));

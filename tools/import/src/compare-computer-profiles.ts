@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {dirname,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -75,7 +76,7 @@ export async function compareDecisionCases(cases:Array<{key:string;input:Input}>
  for(const item of cases){const before=await a.decide(structuredClone(item.input)),after=await b.decide(structuredClone(item.input));rows.push({key:item.key,before:before.command.args.optionIds,after:after.command.args.optionIds,changed:JSON.stringify(before.command.args.optionIds)!==JSON.stringify(after.command.args.optionIds)});}
  return rows;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))){
  const config=JSON.parse(readFileSync(process.argv[2],"utf8")) as ProfileExperiment;
  if(process.argv[4]){
   const prior=JSON.parse(readFileSync(process.argv[4],"utf8"));

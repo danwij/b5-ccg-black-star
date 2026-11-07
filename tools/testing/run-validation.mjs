@@ -1,9 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { verifyValidationDependencies } from "../import/src/create-validation-workspace.mjs";
 import { resolve, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+if (existsSync(resolve(root, "validation-workspace.json"))) verifyValidationDependencies(root);
 const [mode, ...args] = process.argv.slice(2);
 const usage = "Usage: npm run test:batch -- --cards owner:280,owner:566 --files path/to/regression.test.ts [more files] [--workers 4]\n       npm run test:validate -- [--workers 4]";
 function fail(message) { console.error(`${message}\n${usage}`); process.exit(1); }
@@ -39,6 +41,10 @@ if (!(Number(env.B5_MATRIX_TYPE_SAMPLE) >= 5)) delete env.B5_MATRIX_TYPE_SAMPLE;
 const runId = new Date().toISOString().replace(/[:.]/g, "-");
 const output = resolve(root, ".test-results", `${runId}-${mode}-${process.pid}`);
 mkdirSync(output, { recursive: true });
+if (existsSync(resolve(root, "validation-workspace.json"))) {
+  const temporary = resolve(output, "temp"); mkdirSync(temporary);
+  env.TEMP = temporary; env.TMP = temporary; env.TMPDIR = temporary;
+}
 const stages = [];
 function run(name, commandArgs) {
   const start = performance.now();

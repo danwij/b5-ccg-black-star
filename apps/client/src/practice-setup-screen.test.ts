@@ -9,8 +9,8 @@ vi.mock("./card-view", () => ({ composeCard: vi.fn() }));
 
 describe("practice deck selection", () => {
   it.each([[568,320],[667,375],[844,390],[932,430],[768,1024],[1024,768]])("keeps deck panels and the footer in view at %sx%s", (width,height) => {
-    {
-      const layout=practiceSetupLayout(width,height);
+    for(const players of [false,true]){
+      const layout=practiceSetupLayout(width,height,players);
       expect(layout.footerY+44).toBeLessThanOrEqual(height);
       for(const panel of layout.panels){
         expect(panel.x).toBeGreaterThanOrEqual(0); expect(panel.y).toBeGreaterThanOrEqual(0);
@@ -20,7 +20,20 @@ describe("practice deck selection", () => {
       }
     }
   });
-
+  it("cycles opponent versions with keyboard actions and passes the selected stable ID", () => {
+    const onStart = vi.fn(), screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
+    screen.setDecks([{ id: "human", title: "Human", cards: [], opening: [], unavailableReason: null } as unknown as PracticeDeckSummary]);
+    screen.setPlayers([{ id: "original", title: "Original", description: "Saved", calibration: "baseline", hash: "a" }, { id: "relaxed", title: "Relaxed", description: "Experimental", calibration: "experimental", hash: "b" }]);
+    Reflect.set(screen, "actions", ["version:next", "start"].map(id => ({ id, disabled: false })));
+    screen.perform("version:next");
+    expect(screen.selectionDescription()).toContain("Relaxed"); screen.perform("start");
+    expect(onStart).toHaveBeenCalledWith("human", "human", "relaxed");
+    screen.setPlayers([...screen.players]); expect(screen.selectionDescription()).toContain("Relaxed");
+    for (const [w, h] of [[1100, 800], [390, 844]]) {
+      const layout = practiceSetupLayout(w, h, true);
+      expect(layout.panels[0].y).toBeGreaterThan(126); expect(layout.footerY + 40).toBeLessThanOrEqual(h);
+    }
+  });
   const geometry = { x: 100, y: 200, w: 80, h: 120, rotation: Math.PI / 10, clip: { x: 0, y: 0, w: 400, h: 400 } };
   it("hit tests rotated cards in local coordinates and respects the panel clip", () => {
     const transform = (x: number, y: number) => ({

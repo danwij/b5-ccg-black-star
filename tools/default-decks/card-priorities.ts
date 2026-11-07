@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +49,6 @@ export function auditDeckCardPriorities() {
     cards, limits: "Priority is a design judgment. Enabled coverage does not automatically add a card or establish match performance." };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   console.log(JSON.stringify(auditDeckCardPriorities(), null, 2));
 }

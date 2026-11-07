@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -81,7 +82,7 @@ export async function runSuite(seeds: number[], limit: number, seconds: number, 
   return persist();
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   const seeds = (process.argv[2] ?? "37,41").split(",").map(Number);
   const result = await runSuite(seeds, Number(process.argv[3] ?? 800), Number(process.argv[4] ?? 180), resolve(process.argv[5] ?? "tools/import/out/computer-diagnostics/suite-37-41"), process.argv[6]);
   console.log(JSON.stringify({ completedEvaluations: result.completedEvaluations, statuses: result.statuses, sameRecordedSources: result.sameRecordedSources }));

@@ -1493,7 +1493,8 @@
         "deckDeclaration",
         "attackInterruptions",
         "pawnAction",
-        "freeCharacterEntries"
+        "freeCharacterEntries",
+        "tutorial"
       ]
     },
     "Record1": {
@@ -7777,7 +7778,8 @@
       "submittedDeckLists": "boundary",
       "deckObservations": "boundary",
       "presidentialCoupPlayed": "public",
-      "airRestorationOffers": "public"
+      "airRestorationOffers": "public",
+      "tutorial": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",

@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/card-catalog/face";
-import type { PracticeDeckSummary } from "@b5/protocol";
+import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
 import { composeCard } from "./card-view";
 import { FACE_TEXTURE_WIDTH } from "./table-preview/card-textures";
@@ -31,11 +31,11 @@ async function deckCard(face: OwnerCardFace, width: number): Promise<Container> 
   return card;
 }
 
-export function practiceSetupLayout(width: number, height: number) {
+export function practiceSetupLayout(width: number, height: number, playerSelector = false) {
   const short = width < 1000 && width > height && height < 500;
   const gap = 16, margin = 20, stacked = width < 800 && !short;
-  const top = 82;
-  const availableHeight = Math.max(short ? 1 : 320, height - top - (short ? 68 : 94));
+  const top = playerSelector ? short ? 118 : 142 : 82;
+  const availableHeight = Math.max(short ? 1 : 200, height - top - (short ? 68 : 94));
   const panelWidth = stacked ? width - margin * 2 : (width - margin * 2 - gap) / 2;
   const panelHeight = stacked ? (availableHeight - gap) / 2 : availableHeight;
   return { panels: [
@@ -73,6 +73,8 @@ export class PracticeSetupScreen {
   decks: PracticeDeckSummary[] = [];
   busy = false;
   loaded = false;
+  players: ComputerPlayerSummary[] = [];
+  private playerIndex = 0;
   private selected = [0, 0];
   private actions: SetupAction[] = [];
   private focused = "";
@@ -83,7 +85,12 @@ export class PracticeSetupScreen {
   private deckBrowser: { side: number; page: number } | undefined;
   private catalog: readonly OwnerCardFace[] = [];
   private deckPageSize = 1;
-  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
+  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string, computerPlayerId?: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
+
+  setPlayers(players: ComputerPlayerSummary[]): void {
+    const selected = this.players[this.playerIndex]?.id;
+    this.players = players; this.playerIndex = Math.max(0, players.findIndex(player => player.id === selected));
+  }
 
   clearHover(): void {
     this.hovered = undefined;
@@ -139,7 +146,8 @@ export class PracticeSetupScreen {
       const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
       return `${deck.title}. Full deck: ${deck.cardCount} cards. Select a card to inspect its text and artwork.`;
     }
-    return this.selected.map((index, side) => { const deck = this.decks[index]; return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${deck.unavailableReason ?? deck.description}` : "Loading decks."; }).join("\n");
+    return [this.players[this.playerIndex] ? `Computer version: ${this.players[this.playerIndex]!.title}. ${this.players[this.playerIndex]!.description}` : "",
+      ...this.selected.map((index, side) => { const deck = this.decks[index]; return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${deck.unavailableReason ?? deck.description}` : "Loading decks."; })].filter(Boolean).join("\n");
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
   focusedAction(): string { return this.focused; }
@@ -202,7 +210,16 @@ export class PracticeSetupScreen {
       return;
     }
     if (id === "back") { this.handlers.onBack(); return; }
-    if (id === "start") { this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id); return; }
+    if (id === "start") {
+      const player = this.players[this.playerIndex];
+      if (player) this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id, player.id);
+      else this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id);
+      return;
+    }
+    if (id === "version:previous" || id === "version:next") {
+      this.playerIndex = (this.playerIndex + (id === "version:next" ? 1 : -1) + this.players.length) % this.players.length;
+      this.handlers.onChange(); return;
+    }
     const [side, direction] = id.split(":");
     const index = side === "player" ? 0 : 1;
     if (direction === "deck") {
@@ -227,7 +244,7 @@ export class PracticeSetupScreen {
       const label = new Text({ text: value, style: { fontFamily: "Georgia, serif", fontSize: size, fill: color, wordWrap: true, wordWrapWidth: Math.max(1, w) } });
       label.position.set(x, y); parent.addChild(label); return label;
     };
-    const { panels, footerY } = practiceSetupLayout(width, height);
+    const { panels, footerY } = practiceSetupLayout(width, height, this.players.length > 0);
     const button = (id: string, label: string, x: number, y: number, w: number, disabled: boolean) => {
       const h = short ? 44 : 40;
       this.actions.push({ id, label, x, y, w, h, kind: "menu", disabled });
@@ -283,6 +300,15 @@ export class PracticeSetupScreen {
     }
     text(this.root, "Practice against the computer", 20, short ? 12 : 16, width - 40, short || width < 600 ? 22 : 28);
     text(this.root, "Choose both decks. Each uses its saved opening cards.", 20, short ? 40 : 52, width - 40, 14);
+    if (this.players.length) {
+      button("version:previous", "‹", 20, short ? 62 : 86, 44, this.busy || this.players.length < 2);
+      button("version:next", "›", width - 64, short ? 62 : 86, 44, this.busy || this.players.length < 2);
+      this.actions.find(action => action.id === "version:previous")!.label = "Previous computer version";
+      this.actions.find(action => action.id === "version:next")!.label = "Next computer version";
+      const player = this.players[this.playerIndex]!;
+      const label = text(this.root, `Opponent: ${player.title}${player.calibration === "experimental" ? " · Experimental" : ""}`, 76, short ? 63 : 87, width - 152, 15);
+      if (label.height > 36) label.scale.set(36 / label.height);
+    }
     panels.forEach((panel, index) => {
       this.root.addChild(new Graphics().roundRect(panel.x, panel.y, panel.w, panel.h, 8).fill(0x162635));
       const content = new Container(); this.root.addChild(content);

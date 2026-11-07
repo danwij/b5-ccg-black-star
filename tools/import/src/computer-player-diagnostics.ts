@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -153,7 +154,7 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
   };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   const seed = Number(process.argv[2] ?? 7), limit = Number(process.argv[3] ?? 200);
   const opponentPolicy = (process.argv[5] ?? "pass") as "pass" | "heuristic";
   const output = resolve(process.argv[4] ?? `tools/import/out/computer-diagnostics/seed-${seed}${opponentPolicy === "pass" ? "" : "-active"}.json`);

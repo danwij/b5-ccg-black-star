@@ -5,7 +5,7 @@ export interface ReplaySummary {
   /** Stable recording UUID, preserved across match recovery and replay. */
   id: string; matchId: string; source: "match" | "evaluation" | "lab";
   startedAt: string; updatedAt: string; status: SeatObservation["status"]; lastSequence: number; hasHuman: boolean;
-  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deck?: DeckList }>;
+  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deck?: DeckList; computerPlayerId?: string; computerPlayerHash?: string }>;
   manifest: SeatObservation["manifest"]; seed?: number;
   provenance: { cwd: string; argv: string[]; node?: string; frozenSource?: string; frozenHash?: string };
 }
@@ -31,6 +31,12 @@ export interface PracticeDeckSummary {
   cards: Array<{ printingId: number; count: number }>;
   opening: string[];
   unavailableReason: string | null;
+}
+
+export interface ComputerPlayerSummary {
+  id: string; title: string; description: string;
+  calibration: "baseline" | "experimental" | "evaluated";
+  hash: string;
 }
 
 export interface TutorialView {
@@ -60,7 +66,7 @@ export type ClientMessage =
   | { type: "createTutorial"; displayName: string }
   | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string }
-  | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string }
+  | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }
   | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
   | {
       type: "createLab";
@@ -133,6 +139,8 @@ export interface LobbySeatView {
   deckReady: boolean;
   acknowledged: boolean;
   controller: "human" | "computer";
+  computerPlayerId?: string;
+  computerPlayerTitle?: string;
 }
 
 export interface LobbyView {

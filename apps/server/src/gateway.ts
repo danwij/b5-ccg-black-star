@@ -7,7 +7,9 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
-import { Engine, HeuristicAgent, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
+import { Engine, BASELINE_PLAYER_ID, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
+import type { DecisionAgent } from "@b5/rules-api";
+import { ComputerPlayerRegistry } from "./computer-players";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
@@ -25,6 +27,8 @@ interface SeatRecord {
   designations: string[];
   controller: "human" | "computer";
   computerPolicy?: "heuristic";
+  computerPlayerId?: string;
+  computerPlayerHash?: string;
   deckName?: string;
   acknowledged: boolean;
   deck: DeckList | null;
@@ -57,7 +61,7 @@ function shortCode(): string {
 
 export class GameGateway {
   private readonly computerRuns = new WeakMap<LobbyRecord, Promise<void>>();
-  private readonly heuristic = new HeuristicAgent(catalogMap().values());
+  private readonly computerAgents = new WeakMap<SeatRecord, DecisionAgent>();
   private sessions = new Map<string, { token: string; displayName: string }>();
   private lobbies = new Map<string, LobbyRecord>();
   private tokenLobby = new Map<string, string>();
@@ -66,7 +70,8 @@ export class GameGateway {
 
   constructor(private readonly store: MatchStore,
     private readonly record?: (engine: Engine, seats: SeatRecord[]) => void,
-    private readonly publish?: (projections: GatewayResult["projections"]) => void) {}
+    private readonly publish?: (projections: GatewayResult["projections"]) => void,
+    private readonly computerPlayers = new ComputerPlayerRegistry()) {}
 
   openSession(displayName: string, resumeToken?: string): { token: string } {
     const token = resumeToken && resumeToken.length > 0 ? resumeToken : randomUUID();
@@ -138,14 +143,20 @@ export class GameGateway {
       }
     } else if (message.type === "createPractice") {
       try {
+        const player = this.computerPlayers.get(message.computerPlayerId ?? BASELINE_PLAYER_ID);
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
           (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
             ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
             deck: decks[index].deck, deckName: decks[index].saved.title,
+            computerPlayerId: index === 1 ? player.definition.id : undefined,
+            computerPlayerHash: index === 1 ? player.hash : undefined,
           }))));
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
           token: index === 0 ? session.token : `computer-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
-          computerPolicy: index === 1 ? "heuristic" : undefined, acknowledged: true, deck: prepared.decks[index]!.deck }));
+          computerPolicy: index === 1 ? "heuristic" : undefined,
+          computerPlayerId: index === 1 ? player.definition.id : undefined,
+          computerPlayerHash: index === 1 ? player.hash : undefined,
+          acknowledged: true, deck: prepared.decks[index]!.deck }));
         const lobby: LobbyRecord = { id: randomUUID(), seats, engine: prepared.engine, matchId: prepared.engine.state.matchId,
           privateCode: null, practice: true, lab: false, chat: new ChatRoom(), voiceMuted: new Map() };
         this.lobbies.set(lobby.id, lobby);
@@ -659,7 +670,11 @@ export class GameGateway {
       const seat = lobby.seats.find((entry) => entry.seatId === pending.chooserSeat);
       if (!seat || seat.controller !== "computer") return;
       const observation = engine.project(seat.seatId);
-      const agent = seat.computerPolicy === "heuristic" ? this.heuristic : new LegalPassAgent();
+      let agent = this.computerAgents.get(seat);
+      if (!agent) {
+        agent = seat.computerPolicy === "heuristic" ? this.computerPlayers.create(seat.computerPlayerId ?? BASELINE_PLAYER_ID, catalogMap().values(), seat.computerPlayerHash) : new LegalPassAgent();
+        this.computerAgents.set(seat, agent);
+      }
       const decision = await agent.decide(structuredClone({
         observation,
         decision: observation.pending?.decision ?? null,
@@ -692,6 +707,8 @@ export class GameGateway {
       designations: seat.designations,
       controller: seat.controller,
       computerPolicy: seat.computerPolicy,
+      computerPlayerId: seat.computerPlayerId,
+      computerPlayerHash: seat.computerPlayerHash,
     }));
     await this.store.save({
       matchId: lobby.matchId,
@@ -745,6 +762,7 @@ export class GameGateway {
 
   private async hydrateLobby(saved: NonNullable<Awaited<ReturnType<MatchStore["load"]>>>): Promise<boolean> {
     if (!saved.lobbyId || !saved.seats?.length) return false;
+    for (const seat of saved.seats) if (seat.computerPolicy === "heuristic") this.computerPlayers.get(seat.computerPlayerId ?? BASELINE_PLAYER_ID, seat.computerPlayerHash);
     const seats: SeatRecord[] = saved.seats.map((seat) => ({
       token: seat.token,
       seatId: seat.seatId,
@@ -753,6 +771,8 @@ export class GameGateway {
       designations: seat.designations ?? [],
       controller: seat.controller,
       computerPolicy: seat.computerPolicy,
+      computerPlayerId: seat.computerPlayerId,
+      computerPlayerHash: seat.computerPlayerHash,
       acknowledged: true,
       deck: null,
     }));
@@ -848,6 +868,8 @@ export class GameGateway {
         deckReady: Boolean(lobby.engine?.state.decksSubmitted[seat.seatId]),
         acknowledged: Boolean(lobby.engine?.state.acknowledged[seat.seatId]),
         controller: seat.controller,
+        computerPlayerId: seat.computerPlayerId,
+        computerPlayerTitle: seat.computerPlayerId ? this.computerPlayers.get(seat.computerPlayerId, seat.computerPlayerHash).definition.title : undefined,
       })),
       you:
         lobby.lab && lobby.engine?.state.labViewSeat

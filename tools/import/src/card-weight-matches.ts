@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -231,7 +232,7 @@ async function supervise(spec: MultiplayerCase, limit: number, seconds: number, 
   return { spec, status: timedOut ? "wall-timeout" : "failed", error, ...progress, winners: [], cards: [], elapsedMs: performance.now() - started, traceHash: "" };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   if (process.argv[2] === "--worker") {
     const value = await collectCardMatch(JSON.parse(process.argv[3]), Number(process.argv[4]), {
       profiling: process.argv[5] !== "--no-profile", rawProfilePath: process.argv[5] === "--no-profile" ? undefined : process.argv[5],

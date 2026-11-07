@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import {ComputerGameCache,directoryBytes} from "./computer-game-cache";
 import {setPriority,constants as osConstants} from "node:os";
 import {readFileSync,writeFileSync,renameSync,mkdirSync,existsSync,readdirSync,unlinkSync,openSync,closeSync,statSync,statfsSync} from "node:fs";
@@ -169,7 +170,7 @@ export async function runTuning(config:TuneConfig,output:string){
   return state;
  }finally{process.off("SIGINT",stop);process.off("SIGTERM",stop);await Promise.all([...active].map(child=>new Promise<void>(done=>{child.once("close",()=>done());child.kill();})));unlinkSync(lock);}
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))){
  if(process.argv[2]==="--evaluate"){
   const startedAt=Date.now();const config=JSON.parse(readFileSync(process.argv[3],"utf8"));const cache=process.argv[5]?new ComputerGameCache(dirname(process.argv[4]),process.argv[5]+process.version,Number(process.argv[6])*1024*1024,Number(process.argv[7])*1024*1024,(Number(process.argv[8]??1)+2)*8*1024*1024):undefined;const result=await compareProfiles(config,progress=>{const data={...progress,evaluation:process.argv[4],updatedAt:new Date().toISOString()};atomic(process.argv[4]+".progress.json",data);if(process.send)process.send({kind:"progress",data});else atomic(join(dirname(process.argv[4]),"progress.json"),data);},cache);const report={...result,worker:{pid:process.pid,startedAt,completedAt:Date.now()}};const encoded=JSON.stringify(report);if(Buffer.byteLength(encoded)>8*1024*1024)throw new Error("Evaluation report exceeds 8 MiB; refusing unbounded output.");atomic(process.argv[4],report);if(process.connected)process.disconnect();
  }else{

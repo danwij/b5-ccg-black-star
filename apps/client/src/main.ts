@@ -25,7 +25,7 @@ import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
 import { ReplayScreen } from "./replay-screen";
-import type { PracticeDeckSummary } from "@b5/protocol";
+import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
 type AppMode = "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
 
@@ -76,7 +76,7 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
-const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer) => void startSelectedPractice(player, computer), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
+const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;
 let table: TableScreen | null = null;
@@ -864,11 +864,11 @@ async function startLab(request: LabStartRequest): Promise<void> {
 async function startPractice(): Promise<void> {
   statusMessage = "";
   await setMode("practice");
-  if (practiceSetup.loaded) return;
   try {
-    const response = await fetch("/practice/decks");
-    if (!response.ok) throw new Error("Could not load practice decks. Go back and try again.");
-    practiceSetup.setDecks(await response.json() as PracticeDeckSummary[]);
+    const [response, players] = await Promise.all([practiceSetup.loaded ? Promise.resolve(null) : fetch("/practice/decks"), fetch("/practice/players")]);
+    if (response && !response.ok || !players.ok) throw new Error("Could not load practice decks and opponents. Go back and try again.");
+    practiceSetup.setPlayers(await players.json() as ComputerPlayerSummary[]);
+    if (response) practiceSetup.setDecks(await response.json() as PracticeDeckSummary[]);
   } catch (error) { statusMessage = error instanceof Error ? error.message : "Could not load decks."; }
   if (mode === "practice") await refresh();
 }
@@ -884,7 +884,7 @@ async function startTutorial(): Promise<void> {
   }
 }
 
-async function startSelectedPractice(playerDeckId: string, computerDeckId: string): Promise<void> {
+async function startSelectedPractice(playerDeckId: string, computerDeckId: string, computerPlayerId?: string): Promise<void> {
   if (practiceSetup.busy) return;
   disposeSession();
   practiceSetup.busy = true;
@@ -892,7 +892,7 @@ async function startSelectedPractice(playerDeckId: string, computerDeckId: strin
   await refresh();
   session = bindSessionListeners();
   try {
-    await session.startPractice(playerDeckId, computerDeckId);
+    await session.startPractice(playerDeckId, computerDeckId, "Player", computerPlayerId);
   } catch (error) {
     practiceSetup.busy = false;
     statusMessage = error instanceof Error ? error.message : "Could not start practice.";

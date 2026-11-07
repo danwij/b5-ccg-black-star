@@ -54,7 +54,7 @@ let defaultStore: ReplayStore | undefined;
 const attached = new WeakSet<Engine>();
 export function recordGame(engine: Engine, options: {
   source: "match" | "evaluation" | "lab";
-  seats?: Array<{ seatId: string; controller: "human" | "computer"; deckName?: string }>;
+  seats?: Array<{ seatId: string; controller: "human" | "computer"; deckName?: string; computerPlayerId?: string; computerPlayerHash?: string }>;
   store?: ReplayStore; seed?: number; id?: string;
 }): string {
   if (attached.has(engine)) throw new Error("Engine already has a game recorder.");
@@ -90,6 +90,8 @@ export function recordGame(engine: Engine, options: {
     observation.legalActions = []; observation.pending = null;
     const recordedAt = new Date().toISOString();
     const players = engine.state.factions.map(seat => ({ seatId: seat.seatId, name: seat.displayName, race: seat.race,
+      computerPlayerId: options.seats?.find(entry => entry.seatId === seat.seatId)?.computerPlayerId ?? prior?.players.find(entry => entry.seatId === seat.seatId)?.computerPlayerId,
+      computerPlayerHash: options.seats?.find(entry => entry.seatId === seat.seatId)?.computerPlayerHash ?? prior?.players.find(entry => entry.seatId === seat.seatId)?.computerPlayerHash,
       controller: options.seats?.find(entry => entry.seatId === seat.seatId)?.controller ?? "computer" as const,
       deckName: options.seats?.find(entry => entry.seatId === seat.seatId)?.deckName
         ?? prior?.players.find(entry => entry.seatId === seat.seatId)?.deckName ?? `${seat.race} deck`,

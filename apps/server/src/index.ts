@@ -10,6 +10,7 @@ import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
 import { visualPlacement } from "./visual-placement";
 import { practiceDeckSummaries } from "./practice-decks";
+import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { replayResponse } from "./replay-api";
 
@@ -91,15 +92,20 @@ function assetFile(url: string): { file: string; type: string } | null {
 }
 
 const port = Number(process.env.PORT ?? 8787);
+const computerPlayers = new ComputerPlayerRegistry();
 const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
   store: replays, id: engine.state.matchId, source: engine.state.lab ? "lab" : "match", seats,
 }), projections => {
   for (const projection of projections)
     for (const socket of sockets.get(projection.token) ?? []) socket.send(JSON.stringify(projection.message));
-});
+}, computerPlayers);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 
 const server = createServer((request, response) => {
+  if (request.method === "GET" && request.url === "/practice/players") {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(computerPlayers.list())); return;
+  }
   if (request.method === "GET" && request.url?.startsWith("/replays")) {
     const url = new URL(request.url, "http://localhost");
     const result = replayResponse(replays, url);

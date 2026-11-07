@@ -8,6 +8,8 @@ export interface PersistedLobbySeat {
   designations?: string[];
   controller: "human" | "computer";
   computerPolicy?: "heuristic";
+  computerPlayerId?: string;
+  computerPlayerHash?: string;
 }
 
 export interface PersistedMatch {

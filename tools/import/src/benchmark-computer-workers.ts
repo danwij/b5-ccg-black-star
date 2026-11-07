@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import {spawn} from "node:child_process";
 import {createHash} from "node:crypto";
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
@@ -108,7 +109,7 @@ export async function benchmarkWorkers(config:Config,output:string){
  }
  return rounds;
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(process.argv[1]&&cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))){
  if(["--worker","--queue-worker"].includes(process.argv[2])){
   await worker(JSON.parse(readFileSync(process.argv[3],"utf8")),resolve(process.argv[4]),process.argv[5]==="--profile",process.argv[2]==="--queue-worker");
   if(process.connected)process.disconnect();

@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -83,7 +84,7 @@ export async function runComputerSmoke(seed = 7, limit = 300, policy = "pass", o
   return { ...report, seed, policy, opponentPolicy, turn: engine.state.turn, status: engine.state.status, winners: view.winners, factions: view.factions.map(faction => ({ seat: faction.seatId, influence: faction.influenceRating, power: faction.power })), decks: ["human-diplomacy", options.opponentDeckId ?? "synthetic-narn-starter"], seatOrder: engine.state.factions.map(faction => faction.seatId) };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   const seed = Number(process.argv[2] ?? 7);
   const limit = Number(process.argv[3] ?? 300);
   if (!Number.isInteger(seed)) throw new Error("Seed must be an integer.");

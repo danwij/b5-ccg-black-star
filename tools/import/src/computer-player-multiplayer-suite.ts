@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import {spawn} from "node:child_process";
 import {mkdirSync, writeFileSync, renameSync, readFileSync} from "node:fs";
 import {resolve} from "node:path";
@@ -80,7 +81,7 @@ export async function runMultiplayerSuite(config: MultiplayerSuiteConfig, direct
   }
   return persist();
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   if (!process.argv[2] || !process.argv[3]) throw new Error("Usage: config.json fresh-output-directory");
   const result = await runMultiplayerSuite(JSON.parse(readFileSync(process.argv[2], "utf8")), resolve(process.argv[3]));
   console.log(JSON.stringify(result.statuses));

@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -33,4 +34,4 @@ export function auditComputerDecks() {
     limits: "Candidates identify coverage gaps, not permission to assume unresolved rules. Setup checks use the original saved lists and normal engine commands. Candidate decks still need setup validation after implementation." };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(JSON.stringify(auditComputerDecks(), null, 2));
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) console.log(JSON.stringify(auditComputerDecks(), null, 2));

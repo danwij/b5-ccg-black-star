@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -153,7 +154,7 @@ export function loadDefaultDeck(id, databasePath = defaultDatabasePath) {
   } finally { db.close(); }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   const path = buildLibrary(process.argv[2] ? resolve(process.argv[2]) : defaultDatabasePath);
   console.log(`Saved ${readSeed().decks.length} researched default decks to ${path}`);
 }

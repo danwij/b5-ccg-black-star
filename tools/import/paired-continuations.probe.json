@@ -1,0 +1,15 @@
+{
+  "schema": "b5.paired-continuations.v1",
+  "trainSeeds": [900001, 900007],
+  "validationSeeds": [910003, 910013],
+  "heldOutSeeds": [920003],
+  "lineups": [["human-diplomacy", "minbari-fleets"], ["minbari-fleets", "narn-war"]],
+  "trainPositions": 2,
+  "validationPositions": 2,
+  "positionsPerGame": 4,
+  "samples": 1,
+  "rolloutLimit": 2500,
+  "timeoutSeconds": 180,
+  "minutes": 30,
+  "id": "paired-probe-v1"
+}

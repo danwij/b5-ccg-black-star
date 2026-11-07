@@ -1,3 +1,4 @@
+import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { recordGame } from "./game-recording";
 import { catalogMap } from "@b5/card-catalog";
@@ -102,7 +103,7 @@ export async function runMultiplayerCase(spec: MultiplayerCase, limit = 100, onP
       factions: engine.state.factions.map(f => ({seat: f.seatId, race: f.race, drakh: f.drakh, designations: f.designations}))};
   } catch (error) { return {spec, status: "failed", rejected, error: String(error)}; }
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && cliRealpath(resolve(process.argv[1])) === cliRealpath(fileURLToPath(import.meta.url))) {
   if (process.argv[2] === "--worker") {
     const result = await runMultiplayerCase(JSON.parse(process.argv[3]), Number(process.argv[4]), value => process.send?.({kind: "progress", value}));
     if (!process.send) throw new Error("Multiplayer worker needs an IPC parent.");
