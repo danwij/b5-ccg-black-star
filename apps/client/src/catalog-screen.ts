@@ -5,6 +5,8 @@ import {
   cardMatchesFilters,
   collectFilterOptions,
   emptyFilterState,
+  FILTER_PANEL_LABELS,
+  type FilterPanelId,
   type CatalogFilterState,
   type RangeKey,
 } from "./catalog-filters";
@@ -56,6 +58,9 @@ export class CatalogScreen {
   private selected: OwnerCardFace | null = null;
   private gridScroll = 0;
   private filterScroll = 0;
+  private filtersOpen = false;
+  private filterFocusPanel: FilterPanelId | null = null;
+  private filterBounds: { x: number; y: number; w: number; h: number } | null = null;
   private renderGeneration = 0;
   private scrollSyncToken = 0;
   private inspector: CardInspectorHandle | null = null;
@@ -186,7 +191,7 @@ export class CatalogScreen {
     const direct = hit?.id.startsWith("range:") || hit?.id.startsWith("scroll:");
     const grid = this.gridView;
     this.touchStart = { event, canvas, hitId: hit?.id,
-      scroll: direct ? null : grid && point.x >= grid.resultsX && point.x <= grid.resultsX + grid.resultsW && point.y >= grid.gridTop && point.y <= grid.gridTop + grid.gridH
+      scroll: direct ? null : this.overFilters(point) ? "filters" : grid && point.x >= grid.resultsX && point.x <= grid.resultsX + grid.resultsW && point.y >= grid.gridTop && point.y <= grid.gridTop + grid.gridH
         ? "grid" : this.app.screen.width >= 900 && point.x < 270 && point.y >= 96 ? "filters" : null };
     // Sliders and scrollbars are continuous controls, rather than tap actions.
     if (direct) { this.touchStart.hitId = undefined; this.activatePointerDown(point, event, canvas); }
@@ -208,10 +213,14 @@ export class CatalogScreen {
     }
     if (filterHit) {
       this.filters = applyFilterHit(this.filters, filterHit.id, this.filterOptions.abilityRanges);
+      if (this.filtersOpen && filterHit.id.startsWith("open:")) this.filterFocusPanel = filterHit.id.slice(5) as FilterPanelId;
+      if (filterHit.id === "clear") this.filterScroll = 0;
       void this.render();
       return true;
     }
     const gridHit = hitFilter(this.gridHits, point.x, point.y);
+    if (gridHit?.id === "action:filters") { this.toggleFilters(); return true; }
+    if (gridHit?.id === "action:apply-filters") { this.runSearch(); return true; }
     if (gridHit?.id === "menu:home") {
       this.handlers.onLeave();
       return true;
@@ -306,7 +315,7 @@ export class CatalogScreen {
   handleWheel(point: { x: number; y: number }, event: WheelEvent): boolean {
     if (!this.active || this.inspector) return this.active;
     const delta = normalizeWheelDelta(event);
-    if (point.x < 270 && this.app.screen.width >= 900) {
+    if (this.overFilters(point) || point.x < 270 && this.app.screen.width >= 900) {
       event.preventDefault();
       this.filterScroll = Math.max(0, this.filterScroll + delta);
       void this.render();
@@ -333,6 +342,7 @@ export class CatalogScreen {
       this.closeInspector();
       return true;
     }
+    if (event.key === "Escape" && this.filtersOpen) { event.preventDefault(); this.toggleFilters(); return true; }
     if (this.inspector || !this.gridView || !this.results) return Boolean(this.inspector);
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return false;
     if (event.key === "ArrowDown") {
@@ -438,6 +448,8 @@ export class CatalogScreen {
   }
 
   private runSearch(): void {
+    this.filtersOpen = false;
+    if (this.app.screen.width < 900) this.search.blur();
     this.results = this.catalog.filter((card) => cardMatchesFilters(card, this.filters));
     this.gridScroll = 0;
     this.selected = this.results[0] ?? null;
@@ -456,7 +468,7 @@ export class CatalogScreen {
 
     const searchBox = new Graphics();
     searchBox
-      .roundRect(resultsX, 52, searchW, 36, 4)
+      .roundRect(resultsX, this.app.screen.width < 900 ? 64 : 52, searchW, this.app.screen.width < 900 ? 44 : 36, 4)
       .fill(this.searchFocused ? 0x24352c : 0x1b2a22)
       .stroke({ width: this.searchFocused ? 2 : 1, color: this.searchFocused ? 0xf4e7c5 : 0x3d5c49 });
     this.searchChrome.addChild(searchBox);
@@ -475,10 +487,10 @@ export class CatalogScreen {
       this.search.value = this.filters.query;
     }
     this.search.style.left = `${bounds.left + resultsX * scaleX}px`;
-    this.search.style.top = `${bounds.top + 52 * scaleY}px`;
+    this.search.style.top = `${bounds.top + (this.app.screen.width < 900 ? 64 : 52) * scaleY}px`;
     this.search.style.width = `${searchW * scaleX}px`;
-    this.search.style.height = `${36 * scaleY}px`;
-    this.search.style.fontSize = `${14 * Math.min(scaleX, scaleY)}px`;
+    this.search.style.height = `${(this.app.screen.width < 900 ? 44 : 36) * scaleY}px`;
+    this.search.style.fontSize = `${(this.app.screen.width < 900 ? 16 : 14) * Math.min(scaleX, scaleY)}px`;
     this.search.style.padding = `0 ${12 * scaleX}px`;
   }
 
@@ -666,6 +678,7 @@ export class CatalogScreen {
       input.style.top = `${field.y}px`;
       input.style.width = `${field.w}px`;
       input.style.height = `${field.h}px`;
+      input.style.fontSize = this.app.screen.width < 900 ? "16px" : "";
     }
   }
 
@@ -701,6 +714,59 @@ export class CatalogScreen {
     this.filters = { ...this.filters, [minKey]: String(low), [maxKey]: String(high) };
   }
 
+  private overFilters(point: { x: number; y: number }): boolean {
+    const box = this.filterBounds;
+    return Boolean(box && point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h);
+  }
+
+  private toggleFilters(): void {
+    this.cancelPointer(); this.search.blur(); this.filtersOpen = !this.filtersOpen;
+    if (this.filtersOpen) this.filterScroll = 0;
+    void this.render();
+  }
+
+  private renderPhoneFilters(width: number, height: number): void {
+    const title = new Text({ text: "Catalog filters", style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 22 } });
+    title.position.set(16, 16); this.root.addChild(title);
+    this.drawButton(width - 116, 12, 100, 44, "Close", "action:filters", () => this.toggleFilters());
+    this.drawButton(16, height - 60, width - 32, 44, "Apply filters", "action:apply-filters", () => this.runSearch());
+    const x = (width - 248) / 2, y = 72, h = Math.max(44, height - 144);
+    this.filterBounds = { x: 0, y, w: width, h };
+    let ui = buildFilterUi(this.filters, this.filterOptions, x, y, h, this.filterScroll, true);
+    const desiredOffset = this.filterFocusPanel ? ui.panelOffsets[this.filterFocusPanel] ?? this.filterScroll : this.filterScroll;
+    this.filterFocusPanel = null;
+    const offset = Math.max(0, Math.min(desiredOffset, ui.height - h));
+    if (offset !== this.filterScroll) {
+      ui.root.destroy({ children: true }); this.filterScroll = offset;
+      ui = buildFilterUi(this.filters, this.filterOptions, x, y, h, offset, true);
+    }
+    this.root.addChild(ui.root); this.filterHits = ui.hits; this.syncNumberInputs(ui.numberFields);
+    this.a11y.replaceChildren();
+    const button = (label: string, invoke: () => void) => {
+      const node = document.createElement("button"); node.textContent = label; node.addEventListener("click", invoke); this.a11y.append(node); return node;
+    };
+    button("Close filters", () => this.toggleFilters());
+    button("Apply filters", () => this.runSearch());
+    for (const hit of ui.hits) {
+      if (hit.id.startsWith("range:")) continue;
+      const [kind, panel, ...value] = hit.id.split(":");
+      const label = kind === "set" ? `${FILTER_PANEL_LABELS[panel as FilterPanelId] ?? panel}: ${value.join(":")}`
+        : kind === "open" ? `Add ${FILTER_PANEL_LABELS[panel as FilterPanelId]} filter`
+        : kind === "close" ? `Close ${FILTER_PANEL_LABELS[panel as FilterPanelId]} filter` : "Clear filters";
+      const control = button(label, () => {
+        this.filters = applyFilterHit(this.filters, hit.id, this.filterOptions.abilityRanges);
+        if (kind === "open") this.filterFocusPanel = panel as FilterPanelId;
+        if (kind === "clear") this.filterScroll = 0;
+        void this.render();
+      });
+      if (kind === "set") {
+        const selected = this.filters[panel as "types" | "subtypes" | "marks" | "races" | "editions" | "rarity"];
+        control.setAttribute("aria-pressed", String(selected.has(value.join(":"))));
+      }
+    }
+    this.handlers.onRender();
+  }
+
   private async render(): Promise<void> {
     if (!this.active) return;
     if (this.inspector) {
@@ -716,17 +782,24 @@ export class CatalogScreen {
     const width = this.app.screen.width;
     const height = this.app.screen.height;
     const phone = width < 900;
+    if (!phone && this.filtersOpen) { this.filtersOpen = false; this.filterScroll = 0; }
+    this.filterBounds = null;
+    this.search.style.visibility = this.filtersOpen ? "hidden" : "visible";
+    if (phone && this.filtersOpen) {
+      this.renderPhoneFilters(width, height);
+      return;
+    }
     const filterX = 16;
     const filterY = 96;
     const filterH = height - filterY - 16;
     const resultsX = phone ? 16 : 280;
     const resultsW = width - resultsX - 16;
 
-    this.drawButton(width - 150, 12, 130, 36, "Home", "menu:home", () => this.handlers.onLeave());
+    this.drawButton(phone ? width - 116 : width - 150, 12, phone ? 100 : 130, phone ? 44 : 36, "Home", "menu:home", () => this.handlers.onLeave());
 
     const title = new Text({
-      text: "Card catalog",
-      style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 28 },
+      text: phone && width < 400 ? "Catalog" : "Card catalog",
+      style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 22 : 28 },
     });
     title.x = resultsX;
     title.y = 12;
@@ -735,9 +808,10 @@ export class CatalogScreen {
     const searchW = Math.min(320, resultsW - 120);
     this.searchLayout = { resultsX, searchW };
     this.rebuildSearchChrome();
-    this.gridHits.push({ id: "action:focus-search", x: resultsX, y: 52, w: searchW, h: 36 });
+    this.gridHits.push({ id: "action:focus-search", x: resultsX, y: phone ? 64 : 52, w: searchW, h: phone ? 44 : 36 });
 
-    this.drawButton(resultsX + searchW + 10, 52, 100, 36, "Search", "action:search", () => this.runSearch());
+    this.drawButton(resultsX + searchW + 10, phone ? 64 : 52, 100, phone ? 44 : 36, "Search", "action:search", () => this.runSearch());
+    if (phone) this.drawButton(width - 212, 12, 88, 44, "Filters", "action:filters", () => this.toggleFilters());
 
     if (!phone) {
       const filterUi = buildFilterUi(this.filters, this.filterOptions, filterX, filterY, filterH, this.filterScroll);
@@ -749,7 +823,7 @@ export class CatalogScreen {
       this.syncNumberInputs([]);
     }
 
-    const gridTop = 100;
+    const gridTop = phone ? 120 : 100;
     const gridH = height - gridTop - 16;
 
     if (this.results === null) {
@@ -833,6 +907,10 @@ export class CatalogScreen {
     searchBtn.textContent = "Search";
     searchBtn.addEventListener("click", () => this.runSearch());
     this.a11y.append(searchBtn);
+    if (phone) {
+      const filters = document.createElement("button"); filters.textContent = "Filters";
+      filters.addEventListener("click", () => this.toggleFilters()); this.a11y.append(filters);
+    }
     if (this.results) {
       for (const card of this.results.slice(0, 40)) {
         const button = document.createElement("button");

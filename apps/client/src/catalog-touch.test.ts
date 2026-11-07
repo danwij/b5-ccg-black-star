@@ -20,6 +20,14 @@ function fixture(canvasHeight = 800) {
 }
 
 describe("catalog touch routing", () => {
+  it("scrolls an open phone filter sheet without selecting a checkbox or opening a card", () => {
+    const f=fixture(); const render=vi.fn();
+    Object.assign(f.screen,{filtersOpen:true,filterScroll:0,filterBounds:{x:0,y:72,w:390,h:650},render,
+      filterHits:[{id:"set:types:Character",x:20,y:110,w:100,h:150}]});
+    f.down(); f.move(40,130); f.up(40,130);
+    expect(Reflect.get(f.screen,"filterScroll")).toBe(50); expect(render).toHaveBeenCalled();
+    expect(f.scroll).not.toHaveBeenCalled(); expect(f.inspect).not.toHaveBeenCalled();
+  });
   it("opens a touched card only on release, allowing small finger jitter", () => {
     const f = fixture(); f.down(); expect(f.inspect).not.toHaveBeenCalled();
     f.move(42, 183); f.up(42, 183); expect(f.inspect).toHaveBeenCalledExactlyOnceWith({ id: "a" });

@@ -11,6 +11,7 @@ export class TutorialPanel {
   private controls: Control[] = [];
   private busy = false;
   private collapsed = false;
+  private reading = false;
   private dismissed = false;
   private focus = "";
   private scroll = 0;
@@ -51,7 +52,7 @@ export class TutorialPanel {
   show(view: TutorialView | undefined, busy = false, visible = true): void {
     if (!view) { this.dismissed = false; this.previousRevision = -1; }
     else if (view.revision < this.previousRevision) { this.dismissed = false; this.collapsed = false; }
-    if (view?.revision !== this.previousRevision) this.scroll = 0;
+    if (view?.revision !== this.previousRevision) { this.scroll = 0; this.reading = false; this.placementKey = ""; }
     if (view?.revision !== this.previousRevision || !visible) this.touch.cancel();
     this.previousRevision = view?.revision ?? -1;
     this.view = view; this.busy = busy;
@@ -71,11 +72,13 @@ export class TutorialPanel {
   private draw(): void {
     if (!this.view) return;
     const waiting = Boolean(this.view.waitingForAction);
+    const touchLayout = window.innerWidth < 900;
     let width = Math.min(490, window.innerWidth - 24);
     const dpr = window.devicePixelRatio || 1;
     const ctx = this.canvas.getContext("2d")!;
     ctx.font = "15px Georgia";
     this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
+    if (touchLayout) ctx.font = "bold 17px Georgia";
     let titles = this.wrap(ctx, this.view.title, width - 90);
     let titleHeight = Math.max(24, titles.length * 20);
     let bodyTop = 38 + titleHeight;
@@ -97,6 +100,7 @@ export class TutorialPanel {
     // to its actual width so the required action remains visible.
     ctx.font = "15px Georgia";
     this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
+    if (touchLayout) ctx.font = "bold 17px Georgia";
     titles = this.wrap(ctx, this.view.title, width - 90);
     titleHeight = Math.max(24, titles.length * 20);
     bodyTop = 38 + titleHeight;
@@ -106,6 +110,11 @@ export class TutorialPanel {
       : this.view.instruction ?? "";
     instructionLines = this.wrap(ctx, visibleInstruction, width - 32);
     instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
+    if (touchLayout) {
+      ctx.font = "15px Georgia";
+      this.bodyLines = this.wrap(ctx, [this.view.body, this.view.instruction ? `Next: ${this.view.instruction}` : ""].filter(Boolean).join(" "), width - 32);
+      instructionLines = []; instructionHeight = 0;
+    }
     const height = placement.h, compact = this.collapsed || placement.compact;
     this.canvas.style.display = this.visible && !this.dismissed ? "block" : "none";
     this.canvas.style.left = `${placement.x}px`;
@@ -116,12 +125,12 @@ export class TutorialPanel {
     ctx.fillStyle = "#102b32"; ctx.fillRect(0, 0, width, height);
     ctx.strokeStyle = "#cfb673"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, width - 2, height - 2);
     ctx.fillStyle = "#d4c391"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(compact ? (placement.compact && !this.collapsed ? "TUTORIAL" : "TUTORIAL · SHOW GUIDE") : `LEARN TO PLAY · CARD TYPES ${this.view.explainedTypes.length}/10`, 16, 24);
-    this.controls = [{ id: "collapse", label: this.collapsed ? "Show tutorial guide" : "Minimize tutorial guide", x: width - 62, y: 6, w: 54, h: 34 }];
+    ctx.fillText(compact ? (placement.compact && !this.collapsed ? (touchLayout ? "READ GUIDE" : "TUTORIAL") : "TUTORIAL · SHOW GUIDE") : touchLayout ? `LEARN · TYPES ${this.view.explainedTypes.length}/10` : `LEARN TO PLAY · CARD TYPES ${this.view.explainedTypes.length}/10`, 16, 24);
+    this.controls = [{ id: "collapse", label: this.collapsed ? "Show tutorial guide" : "Minimize tutorial guide", x: width - 62, y: touchLayout ? 4 : 6, w: 54, h: touchLayout ? 44 : 34 }];
     if (!compact) {
       ctx.font = "bold 17px Georgia"; ctx.fillStyle = "#fff1c9";
       titles.forEach((line, i) => ctx.fillText(line, 16, 48 + i * 20));
-      const bodyBottom = height - 104 - instructionHeight;
+      const bodyBottom = height - (touchLayout ? 120 : 104) - instructionHeight;
       this.maxScroll = Math.max(0, this.bodyLines.length * 21 - (bodyBottom - bodyTop));
       this.scroll = Math.min(this.scroll, this.maxScroll);
       ctx.save(); ctx.beginPath(); ctx.rect(16, bodyTop, width - 32, bodyBottom - bodyTop); ctx.clip();
@@ -132,8 +141,8 @@ export class TutorialPanel {
         ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#ffe3a1";
         instructionLines.forEach((line, i) => ctx.fillText(line, 16, bodyBottom + 20 + i * 18));
       }
-      if (this.maxScroll) this.controls.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓", x: width - 138, y: height - 96, w: 122, h: 28 });
-      if (this.view.cardRef) this.controls.push({ id: "inspect", label: waiting ? "Open highlighted card" : "Inspect card", x: 16, y: height - 96, w: waiting ? 180 : 120, h: 32 });
+      if (this.maxScroll) this.controls.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓", x: touchLayout ? width / 2 + 4 : width - 138, y: height - (touchLayout ? 108 : 96), w: touchLayout ? width / 2 - 20 : 122, h: touchLayout ? 44 : 28 });
+      if (this.view.cardRef) this.controls.push({ id: "inspect", label: waiting ? "Open highlighted card" : "Inspect card", x: 16, y: height - (touchLayout ? 108 : 96), w: touchLayout ? width / 2 - 20 : waiting ? 180 : 120, h: touchLayout ? 44 : 32 });
       this.controls.push({ id: "advance", label: this.busy ? "Working…" : this.view.complete ? "Close guide · explore" : this.view.action, x: 16, y: height - 56, w: width - 112, h: 44, disabled: this.busy || waiting });
       this.controls.push({ id: "exit", label: "Exit", x: width - 86, y: height - 56, w: 70, h: 44 });
     } else {
@@ -142,7 +151,7 @@ export class TutorialPanel {
         this.controls[0].w = width - 108;
         this.controls.push({ id: waiting ? (this.view.cardRef ? "inspect" : "collapse") : "advance",
           label: waiting ? (this.view.cardRef ? "Open card" : "Show guide") : "Continue",
-          x: width - 104, y: 4, w: 96, h: 40, disabled: this.busy });
+          x: width - 104, y: touchLayout ? 2 : 4, w: 96, h: touchLayout ? 44 : 40, disabled: this.busy });
       }
     }
     for (const control of this.controls) {
@@ -162,9 +171,13 @@ export class TutorialPanel {
 
   private findPlacement(): TutorialPlacement | null {
     if (!this.preferred) return null;
+    if (this.reading && window.innerWidth < 900) {
+      const w = Math.min(this.preferred.w, window.innerWidth - 24), h = Math.min(Math.max(260, this.preferred.h), window.innerHeight - 24);
+      return this.placement = { x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h, compact: false };
+    }
     const obstacles = this.handlers.obstacles?.() ?? { cards: [] };
     const key = JSON.stringify([window.innerWidth, window.innerHeight, this.preferred,
-      obstacles.cards.map(r => [r.x, r.y, r.w, r.h].map(Math.round)), obstacles.controls]);
+      obstacles.cards.map(r => [r.x, r.y, r.w, r.h].map(Math.round)), obstacles.controls, obstacles.reserved]);
     if (key !== this.placementKey) {
       this.placementKey = key;
       this.placement = placeTutorialPanel({ w: window.innerWidth, h: window.innerHeight }, this.preferred, obstacles);
@@ -178,6 +191,7 @@ export class TutorialPanel {
     const before = this.placement, next = this.findPlacement();
     if (!next) { this.canvas.style.display = "none"; return; }
     if (!before || next.w !== before.w || next.h !== before.h || next.compact !== before.compact || this.canvas.style.display === "none") {
+      this.touch.cancel();
       this.draw(); if (this.accessibilityRoot) this.syncAccessibility(this.accessibilityRoot); return;
     }
     this.canvas.style.left = `${next.x}px`; this.canvas.style.top = `${next.y}px`;
@@ -190,7 +204,11 @@ export class TutorialPanel {
       else this.handlers.advance();
     } else if (id === "inspect" && this.view?.cardRef) this.handlers.inspect(this.view.cardRef);
     else if (id === "exit") this.handlers.exit();
-    else if (id === "collapse") { this.collapsed = !this.collapsed; this.draw(); }
+    else if (id === "collapse") {
+      if (window.innerWidth < 900 && (this.collapsed || this.placement?.compact) && !this.reading) { this.reading = true; this.collapsed = false; }
+      else { this.reading = false; this.collapsed = !this.collapsed; }
+      this.placementKey = ""; this.draw();
+    }
     else if (id === "scroll") { this.scroll = this.scroll >= this.maxScroll ? 0 : Math.min(this.maxScroll, this.scroll + 100); this.draw(); }
   }
   syncAccessibility(root: HTMLElement): void {
