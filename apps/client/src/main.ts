@@ -126,7 +126,7 @@ function useLightweightTable(): void {
 
 function showLiveLoading(): void {
   clearPreviewGate();
-  const gate = renderPreviewGate(app.screen.width, app.screen.height, "Loading the 3D match table…", false, "Match table", "Use lightweight 2D");
+  const gate = renderPreviewGate(app.screen.width, app.screen.height, "Loading...", false, "Match table", "Use lightweight 2D");
   previewGateRoot = gate.root; previewGateHits = gate.hits; stage.addChild(gate.root);
   a11y.replaceChildren();
   const fallback = document.createElement("button"); fallback.textContent = "Use lightweight 2D";
@@ -483,7 +483,7 @@ async function openPreview(): Promise<void> {
   preview = null;
   mode = "preview";
   setPreviewVisible(false);
-  showPreviewGate("Loading 3D table preview…", false);
+  showPreviewGate("Loading...", false);
   try {
     const { createTablePreview } = await import("./table-preview/table-preview-screen");
     if (token !== previewToken) return;
@@ -526,7 +526,7 @@ async function refresh(): Promise<void> {
     return;
   }
   if (mode === "preview") {
-    showPreviewGate(previewGateMessage || "Loading 3D table preview…", previewGateRetry);
+    showPreviewGate(previewGateMessage || "Loading...", previewGateRetry);
     return;
   }
   stage.removeChildren();
