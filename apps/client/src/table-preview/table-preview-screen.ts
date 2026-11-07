@@ -1,3 +1,6 @@
+import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
+import { bindTouchTaps } from "../touch-tap";
+import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
 import { conflictRowCenter, placementPose, visualCardPose } from "./placement-geometry";
@@ -12,6 +15,7 @@ import {
   DirectionalLight,
   DynamicTexture,
   Engine,
+  FreeCamera,
   HemisphericLight,
   MeshBuilder,
   RenderTargetTexture,
@@ -170,6 +174,29 @@ export class TablePreviewScreen {
   private discardBrowserSeat: string | null = null;
   private discardBrowserKey = "";
   private controlPanel: Rectangle | null = null;
+  private controlScroll: ScrollViewer | null = null;
+  private controlStack: StackPanel | null = null;
+  private drawerButton: Button | null = null;
+  private compactActions: StackPanel | null = null;
+  private discardScroll: ScrollViewer | null = null;
+  private discardList: StackPanel | null = null;
+  private readonly discardButtons = new Map<string, Button>();
+  private drawerExpanded = false;
+  private phoneSheet: PhoneSheet = "actions";
+  private handButton: Button | null = null;
+  private moreButton: Button | null = null;
+  private phoneHud: Rectangle | null = null;
+  private phoneHudText: TextBlock | null = null;
+  private handScroll: ScrollViewer | null = null;
+  private handStack: StackPanel | null = null;
+  private handKey = "";
+  private readonly handButtons = new Map<string, Button>();
+  private readonly phoneButtons = new Map<string, Button>();
+  private touchInput: ReturnType<typeof bindTouchTaps> | null = null;
+  private touchEpoch = 0;
+  private powerScroll: ScrollViewer | null = null;
+  private powerBody: TextBlock | null = null;
+  private powerClose: Button | null = null;
   private transportBar: Rectangle | null = null;
   private transportCaptionBack: Rectangle | null = null;
   private transportCaption: TextBlock | null = null;
@@ -198,6 +225,7 @@ export class TablePreviewScreen {
 
   async updateLive(live: LiveTableView): Promise<void> {
     if (this.closing || !this.scene || !this.state) return;
+    this.touchInput?.cancel(); this.touchEpoch++;
     this.cancelDrag();
     this.clearDestinations();
     this.live = live;
@@ -246,6 +274,7 @@ export class TablePreviewScreen {
         else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
       }
     }
+    this.handKey = "";
     this.syncView();
   }
 
@@ -257,7 +286,7 @@ export class TablePreviewScreen {
       const prompt = this.live.decisionFocus?.prompt;
       const text = [prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
       this.liveScores.text = text;
-      this.liveScorePanel.isVisible = Boolean(text);
+      this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
       this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
       const width = Math.max(100, (this.canvas.clientWidth || 1280) - 312);
       const charsPerLine = Math.max(8, Math.floor((width - 24) / 9));
@@ -267,7 +296,16 @@ export class TablePreviewScreen {
     }
     for (const child of [...this.liveActions.children]) child.dispose();
     this.buttons.clear();
-    for (const action of this.getActions().filter(action => !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close")) {
+    const compact = this.chromeLayout().compact;
+    this.liveStatus.isVisible = !compact;
+    if (compact) {
+      const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
+      prompt.width = `${(this.canvas.clientWidth || 390) - 32}px`;
+      prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
+      this.liveActions.addControl(prompt);
+    }
+    const actions = compact ? this.visiblePhoneActions() : this.getActions().filter(action => action.id !== "drawer" && !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close");
+    for (const action of actions) {
       const button = this.makeButton(action.id, action.label);
       button.isEnabled = !action.disabled;
       button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
@@ -275,11 +313,12 @@ export class TablePreviewScreen {
       this.buttons.set(action.id, button); this.liveActions.addControl(button);
     }
     const details = bodyText("match-details", 14, 100);
-    details.text = this.live.status.split("\n\n").slice(2).join("\n\n");
+    details.text = !compact || this.phoneSheet === "more" ? this.live.status.split("\n\n").slice(2).join("\n\n") : "Tap Hand to inspect a card and choose an enabled action.";
     details.resizeToFit = true;
     this.liveActions.addControl(details);
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.syncTransport();
+    this.fitControlPanel();
     this.syncDiscardBrowser();
     this.paintFocus();
   }
@@ -303,14 +342,16 @@ export class TablePreviewScreen {
       this.discardBrowser = null;
       return;
     }
-    const key = `${pile.seatId}:${pile.ordered}:${pile.cards.map(card => card.viewRef).join("|")}`;
+    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${pile.seatId}:${pile.ordered}:${pile.cards.map(card => card.viewRef).join("|")}`;
     if (key === this.discardBrowserKey && this.discardBrowser) return;
     this.discardBrowserKey = key;
     this.discardBrowser?.dispose();
+    this.discardButtons.clear();
     this.discardBrowser = null;
     const panel = new Rectangle("discard-browser");
-    const panelHeight = Math.max(320, Math.min(680, (this.canvas.clientHeight || 720) - 24));
-    panel.width = "380px";
+    const panelHeight = Math.max(120, Math.min(680, (this.canvas.clientHeight || 720) - 24));
+    const panelWidth = Math.min(380, (this.canvas.clientWidth || 1280) - 24);
+    panel.width = `${panelWidth}px`;
     panel.height = `${panelHeight}px`;
     panel.thickness = 1;
     panel.color = "#8aa0b4";
@@ -323,26 +364,26 @@ export class TablePreviewScreen {
     this.ui.addControl(panel);
     this.discardBrowser = panel;
     const title = bodyText("discard-title", 18, 56);
-    title.width = "360px";
+    title.width = `${panelWidth - 20}px`;
     title.text = pile.title;
     title.top = "8px";
     title.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(title);
     const note = bodyText("discard-note", 14, 88);
-    note.width = "360px";
+    note.width = `${panelWidth - 20}px`;
     note.text = discardPileNote(pile);
     note.top = "64px";
     note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
     const reader = new ScrollViewer("discard-scroll");
-    reader.width = "360px";
-    reader.height = `${Math.max(120, panelHeight - 228)}px`;
+    reader.width = `${panelWidth - 20}px`;
+    reader.height = `${Math.max(this.chromeLayout().compact ? 40 : 120, panelHeight - 228)}px`;
     reader.top = "156px";
     reader.thickness = 0;
     reader.barSize = 12;
     reader.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     const list = new StackPanel("discard-list");
-    list.width = "340px";
+    list.width = `${panelWidth - 40}px`;
     list.adaptHeightToChildren = true;
     if (!pile.cards.length) {
       const empty = bodyText("discard-empty", 15, 48);
@@ -351,15 +392,18 @@ export class TablePreviewScreen {
     }
     pile.cards.forEach((card, index) => {
       const button = this.makeButton(`inspect:${card.viewRef}`, discardCardLabel(pile, index));
-      button.width = "320px";
+      button.width = `${panelWidth - 60}px`;
+      this.discardButtons.set(`inspect:${card.viewRef}`, button);
       list.addControl(button);
     });
+    this.discardScroll = reader; this.discardList = list;
     reader.addControl(list);
     panel.addControl(reader);
     const close = this.makeButton("discard:close", "Close discard pile");
-    close.width = "340px";
+    close.width = `${panelWidth - 40}px`;
     close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
     close.top = "-12px";
+    this.discardButtons.set("discard:close", close);
     panel.addControl(close);
   }
 
@@ -560,6 +604,7 @@ export class TablePreviewScreen {
   private scene: Scene | null = null;
   private shadowMap: RenderTargetTexture | null = null;
   private camera: ArcRotateCamera | null = null;
+  private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
   private powerDetails: Rectangle | null = null;
   private powerDetailsSeat: string | null = null;
@@ -577,6 +622,7 @@ export class TablePreviewScreen {
 
   private closePowerDetails(): void {
     this.powerDetails?.dispose(); this.powerDetails = null;
+    this.powerScroll = null; this.powerBody = null; this.powerClose = null;
     this.powerDetailsSeat = null; this.powerDetailsPinned = false; this.powerDetailsKey = "";
   }
 
@@ -614,8 +660,10 @@ export class TablePreviewScreen {
     body.width = `${width-48}px`; body.text = text;
     body.resizeToFit = true; body.textWrapping = true;
     scroll.addControl(body); panel.addControl(scroll);
+    this.powerScroll = scroll; this.powerBody = body;
     const close = Button.CreateSimpleButton("power-calculation-close", "Close (Esc)");
-    close.width = `${width-24}px`; close.height = "36px";
+    close.width = `${width-24}px`; close.height = this.chromeLayout().compact ? "44px" : "36px";
+    this.powerClose = close;
     close.color = "#f7f3ea"; close.background = "#253646";
     close.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; close.top = "-10px";
     close.onPointerClickObservable.add(() => { this.closePowerDetails(); this.handlers.onAccessibility(); });
@@ -672,7 +720,8 @@ export class TablePreviewScreen {
   private readonly onCanvasDown = (event: PointerEvent) => {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
-    if (this.pointerInTransport(p.y, p.height) || p.x < 292 || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
+    if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) { this.setPhoneSheet("actions"); return; }
+    if (this.pointerInTransport(p.y, p.height) || this.overControls(p.x, p.y) || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     if (this.overPowerDetails(p.x, p.y)) return;
     const power = this.influenceCrystals?.powerAt(p.x, p.y);
     if (power) { this.clearHover(); this.showPowerDetails(power, true, p.x, p.y); this.handlers.onAccessibility(); return; }
@@ -682,6 +731,7 @@ export class TablePreviewScreen {
     const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
     const card = this.state.cards.find((entry) => entry.instanceId === id);
     if (!card || (this.hidesFace(card) && !this.live?.targetCardRefs?.has(card.instanceId))) return;
+    if (this.chromeLayout().compact && card.zone === "hand" && card.seat === "player" && !this.live?.targetCardRefs?.has(card.instanceId)) { this.setPhoneSheet("hand"); return; }
     if (card.zone === "discard") {
       const targeted = this.live?.targetCardRefs?.has(card.instanceId) || this.live?.legalCardRefs?.has(card.instanceId);
       if (targeted) { this.live?.onCard(card.instanceId); return; }
@@ -714,7 +764,7 @@ export class TablePreviewScreen {
       this.hoverFromPointer(this.nodes.get(drag.id)?.front ?? null);
       return;
     }
-    const destination = p.x > 292 && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height) ? this.pickDestination(p.x, p.y) : null;
+    const destination = !this.overControls(p.x, p.y) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height) ? this.pickDestination(p.x, p.y) : null;
     if (destination && this.canPlace()) {
       this.playDestination(destination);
     } else this.restoreDrag(drag);
@@ -759,13 +809,14 @@ export class TablePreviewScreen {
     this.handleLost();
   };
   private readonly onCanvasMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
     if (this.closing || !this.scene || !this.state) return;
     if (this.discardBrowserSeat) { this.clearHover(); return; }
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
     if (this.overPowerDetails(x, y)) { this.clearHover(); return; }
-    if (!this.drag && !this.state.inspectingId && !this.state.motion && x >= 292 && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
+    if (!this.drag && !this.state.inspectingId && !this.state.motion && !this.overControls(x, y) && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
       const power = this.influenceCrystals?.powerAt(x, y);
       if (power) { this.clearHover(); if (!this.powerDetailsPinned) this.showPowerDetails(power, false, x, y); return; }
     }
@@ -777,14 +828,14 @@ export class TablePreviewScreen {
       if (this.drag.active) {
         this.dismissHover();
         this.hoverTweens.delete(this.drag.id);
-        this.hoveredDestination = x > 292 && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height) ? this.pickDestination(x, y) : null;
+        this.hoveredDestination = !this.overControls(x, y) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height) ? this.pickDestination(x, y) : null;
         this.canvas.style.cursor = this.hoveredDestination ? "copy" : "no-drop";
         this.paintDestinations();
         this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame));
       }
       return;
     }
-    if (this.state.placement?.preview.targets.length && x > 292 && !this.state.inspectingId && !this.state.motion) {
+    if (this.state.placement?.preview.targets.length && !this.overControls(x, y) && !this.state.inspectingId && !this.state.motion) {
       this.hoveredDestination = this.pickDestination(x, y);
       this.paintDestinations();
       // Keep targets in their table poses while the player is choosing a destination.
@@ -792,7 +843,7 @@ export class TablePreviewScreen {
       const card = this.state.cards.find(entry => entry.instanceId === cardIdOf(mesh));
       if (card?.zone === "table" || this.hoveredDestination) { this.clearHover(); return; }
     }
-    if (x < 292 || this.pointerOverSidePreview(x, y, bounds.width, bounds.height) || this.state.inspectingId || this.state.motion) {
+    if (this.overControls(x, y) || this.pointerOverSidePreview(x, y, bounds.width, bounds.height) || this.state.inspectingId || this.state.motion) {
       if (!this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.clearHover();
       return;
     }
@@ -830,6 +881,7 @@ export class TablePreviewScreen {
   resize(width: number, height: number): void {
     if (this.closing || !this.engine || !this.state) return;
     this.cancelDrag();
+    this.touchInput?.cancel(); this.touchEpoch++;
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
     this.fitControlPanel();
@@ -841,6 +893,7 @@ export class TablePreviewScreen {
     this.applyCamera();
     this.snapAll();
     this.syncView();
+    this.handlers.onAccessibility();
   }
 
   activate(): void {
@@ -862,6 +915,7 @@ export class TablePreviewScreen {
     this.stats.running = false;
     if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
     this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
+    this.touchInput?.dispose(); this.touchInput = null;
     this.canvas.removeEventListener("pointermove", this.onCanvasMove);
     this.canvas.removeEventListener("pointerleave", this.onCanvasLeave);
     this.canvas.removeEventListener("pointerdown", this.onCanvasDown);
@@ -950,9 +1004,18 @@ export class TablePreviewScreen {
       const piles = this.live.discardPiles ?? [];
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
+        ...(this.chromeLayout().compact ? [
+          { id: "drawer", label: "Actions", disabled: false },
+          { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
+          { id: "more", label: "More table controls", disabled: false },
+          { id: "cancel-selection", label: "Cancel selection", disabled: !this.state?.selectedId },
+          ...this.state!.cards.filter(card => !this.hidesFace(card) && card.zone !== "deck" && !card.instanceId.startsWith("discard-pile:")).map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: false })),
+        ] : []),
         { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
         ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
         ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
+        ...(this.chromeLayout().compact ? this.state!.cards.filter(card => this.live!.targetCardRefs?.has(card.instanceId))
+          .map(card => ({ id: `choose-card:${card.instanceId}`, label: `Choose ${card.name}`, disabled: false })) : []),
         ...this.live.actions,
         ...this.live.presentation.crystalInfluence.map(value => ({ id: `power:${value.seatId}`, label: `${value.name}: Power ${value.power ?? value.rating}; show calculation`, disabled: false })),
         ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
@@ -966,6 +1029,14 @@ export class TablePreviewScreen {
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
+      ...(this.chromeLayout().compact ? [
+        { id: "drawer", label: "Actions", disabled: false },
+          { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
+          { id: "more", label: "More table controls", disabled: false },
+        { id: "cancel-selection", label: "Cancel selection", disabled: !state.selectedId },
+        ...this.phoneHand().map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: Boolean(state.motion || state.inspectingId) })),
+        ...state.cards.filter(card => card.seat === "player" && card.zone === "hand").map(card => ({ id: `select:${card.instanceId}`, label: `Select ${card.name}`, disabled: Boolean(state.motion || state.inspectingId) })),
+      ] : []),
       ...this.crystalValues().map(value => ({id:`power:${value.seatId}`,label:`${value.name}: Power ${value.power ?? value.rating}; show calculation`,disabled:false})),
       ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
       { id: "draw", label: "Draw", disabled: !gate.draw },
@@ -974,7 +1045,11 @@ export class TablePreviewScreen {
     ];
     if (!state.motion && !state.inspectingId && state.placement?.sourceId === state.selectedId)
       actions.push(...state.placement.preview.targets.map(target => ({ id: `target:${target.id}`, label: `Play on ${target.label}`, disabled: !gate.play })));
-    if (state.inspectingId) actions.push({ id: "close", label: "Close inspection", disabled: false });
+    if (state.inspectingId) {
+      actions.push({ id: "close", label: "Close inspection", disabled: false });
+      if (this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === state.inspectingId))
+        actions.push({ id: "inspect-play", label: "Choose a destination", disabled: Boolean(state.motion) });
+    }
     actions.push(
       { id: "reset", label: "Reset", disabled: false },
       { id: "camera", label: `Camera: ${CAMERA_LABEL[state.camera]}`, disabled: !gate.camera },
@@ -1015,6 +1090,30 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "drawer" || id === "hand" || id === "more") {
+      const sheet = id === "drawer" ? "actions" : id;
+      this.setPhoneSheet(sheet, !(this.drawerExpanded && this.phoneSheet === sheet)); return;
+    }
+    if (this.chromeLayout().compact && id.startsWith("inspect:") && !this.discardBrowserSeat) {
+      const ref = id.slice(8), card = this.state?.cards.find(card => card.instanceId === ref);
+      if (!card || this.hidesFace(card) || card.zone === "deck" || this.state?.motion) return;
+      if (this.live) this.live.onAction(id);
+      else if (this.state) { this.commit(selectCard(this.state, ref)); this.commit(inspectSelected(this.state)); }
+      return;
+    }
+    if (id.startsWith("choose-card:") && this.live?.targetCardRefs?.has(id.slice(12))) {
+      this.live.onCard(id.slice(12)); return;
+    }
+    if (id === "inspect-play" && this.state?.inspectingId && !this.state.motion && this.phoneHand().some(card => card.instanceId === this.state!.inspectingId)) {
+      this.commit(closeInspect(this.state)); this.setDrawer(false); return;
+    }
+    if (id === "cancel-selection" && this.state) {
+      this.cancelDrag(); this.state = { ...this.state, selectedId: null, placement: undefined };
+      this.clearDestinations(); this.snapAll(); this.syncView(); this.handlers.onAccessibility(); return;
+    }
+    if (!this.live && id.startsWith("select:") && this.state) {
+      this.commit(selectCard(this.state, id.slice(7))); this.setDrawer(false); return;
+    }
     if (id === "power:close") { this.closePowerDetails(); this.handlers.onAccessibility(); return; }
     if (id.startsWith("power:")) {
       const value = this.crystalValues().find(value => value.seatId === id.slice(6));
@@ -1034,7 +1133,7 @@ export class TablePreviewScreen {
     }
     if (this.live && id !== "camera") {
       if (id.startsWith("select:") && this.live.placements?.has(id.slice(7))) {
-        this.commit(selectCard(this.state, id.slice(7))); return;
+        this.commit(selectCard(this.state, id.slice(7))); this.setDrawer(false); return;
       }
       if (id.startsWith("target:")) { this.playDestination(id.slice(7)); return; }
       if (this.getActions().some(action => action.id === id && !action.disabled)) this.live.onAction(id);
@@ -1196,6 +1295,9 @@ export class TablePreviewScreen {
     this.snapAll();
     this.syncView();
 
+    this.installTouchInput();
+    this.fitControlPanel();
+    this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll();
     this.canvas.addEventListener("pointermove", this.onCanvasMove);
     this.canvas.addEventListener("pointerleave", this.onCanvasLeave);
     this.canvas.addEventListener("pointerdown", this.onCanvasDown);
@@ -1234,7 +1336,7 @@ export class TablePreviewScreen {
 
   private pointerOverChrome(): boolean {
     if (!this.scene) return false;
-    return this.scene.pointerX < 292 || this.scene.pointerX > this.canvas.clientWidth - 24;
+    return this.overControls(this.scene.pointerX, this.scene.pointerY) || this.scene.pointerX > this.canvas.clientWidth - 24;
   }
 
   private hoverFromPointer(mesh: AbstractMesh | null): void {
@@ -1461,8 +1563,39 @@ export class TablePreviewScreen {
     panel.clipChildren = true;
     panel.clipContent = true;
     ui.addControl(panel);
+    const drawer = Button.CreateSimpleButton("phone-actions", "Show actions");
+    drawer.height = "52px"; drawer.width = "100%"; drawer.thickness = 0;
+    drawer.color = "#f7f3ea"; drawer.background = "#1a3348"; drawer.fontSize = 16;
+    drawer.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    drawer.onPointerClickObservable.add(() => this.perform("drawer"));
+    panel.addControl(drawer); this.drawerButton = drawer;
+    const hand = Button.CreateSimpleButton("phone-hand", "Hand");
+    const more = Button.CreateSimpleButton("phone-more", "More");
+    for (const [button, action] of [[hand, "hand"], [more, "more"]] as const) {
+      button.height = "52px"; button.thickness = 0; button.color = "#f7f3ea";
+      button.background = "#1a3348"; button.fontSize = 16;
+      button.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+      button.onPointerClickObservable.add(() => this.perform(action)); panel.addControl(button);
+    }
+    this.handButton = hand; this.moreButton = more;
+    const hud = new Rectangle("phone-status"); hud.height = "88px"; hud.width = "100%";
+    hud.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; hud.thickness = 0;
+    hud.background = "#102018"; hud.isPointerBlocker = true; hud.zIndex = 31;
+    hud.onPointerClickObservable.add(() => this.setPhoneSheet("actions"));
+    const hudText = bodyText("phone-status-text", 14, 80); hudText.width = "100%";
+    hudText.paddingLeft = "12px"; hudText.paddingRight = "12px"; hudText.textWrapping = true;
+    hudText.isHitTestVisible = false; hud.addControl(hudText); ui.addControl(hud);
+    this.phoneHud = hud; this.phoneHudText = hudText;
+    const handScroll = new ScrollViewer("phone-hand-scroll"); handScroll.thickness = 0;
+    handScroll.barSize = 12; handScroll.barColor = "#8aa0b4";
+    handScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; panel.addControl(handScroll);
+    const handStack = new StackPanel("phone-hand-cards"); handStack.isVertical = false;
+    handStack.adaptWidthToChildren = true; handStack.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    handScroll.addControl(handStack); this.handScroll = handScroll; this.handStack = handStack;
+
 
     const scroller = new ScrollViewer("control-scroll");
+    this.controlScroll = scroller;
     scroller.width = "280px";
     scroller.height = "100%";
     scroller.thickness = 0;
@@ -1471,6 +1604,7 @@ export class TablePreviewScreen {
     panel.addControl(scroller);
 
     const stack = new StackPanel("control-stack");
+    this.controlStack = stack;
     stack.width = "260px";
     stack.paddingTop = "12px";
     stack.paddingBottom = "16px";
@@ -1547,6 +1681,7 @@ export class TablePreviewScreen {
       this.buttons.set(id, button);
       stack.addControl(button);
     }
+    this.compactActions = new StackPanel("compact-actions"); stack.addControl(this.compactActions);
     this.reasonText = bodyText("reason", 15, 72);
     this.reasonText.color = "#e7c27a";
     stack.addControl(this.reasonText);
@@ -1572,6 +1707,9 @@ export class TablePreviewScreen {
     close.top = "12px";
     this.buttons.set("close", close);
     inspect.addControl(close);
+    const choose = this.makeButton("inspect-play", "Choose a destination");
+    choose.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; choose.top = "-8px";
+    choose.isVisible = false; inspect.addControl(choose); this.buttons.set("inspect-play", choose);
 
     const reader = new ScrollViewer("inspect-scroll");
     reader.width = "316px";
@@ -1739,6 +1877,7 @@ export class TablePreviewScreen {
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
+    if (this.chromeLayout().compact) this.paintDestinations();
     this.layoutDamageBadges();
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
@@ -1864,7 +2003,9 @@ export class TablePreviewScreen {
 
   private framedCamera(preset: DemoState["camera"]): CameraFrame {
     const width = Math.max(this.canvas.clientWidth || 1, 1);
-    return frameCamera(preset, this.aspect, Math.min(0.36, 292 / width));
+    const layout = this.chromeLayout();
+    return layout.compact ? frameCamera(preset, width / layout.board.h, 0)
+      : frameCamera(preset, this.aspect, Math.min(0.36, 292 / width));
   }
 
   private applyCamera(): void {
@@ -1888,17 +2029,256 @@ export class TablePreviewScreen {
     const camera = this.camera;
     if (!camera) return;
     const height = Math.max(this.canvas.clientHeight || 1, 1);
-    if (this.live?.transport) {
+    const layout = this.chromeLayout();
+    // Fullscreen GUI needs a full viewport; shrinking the board camera otherwise
+    // also shrinks every GUI control and makes native GUI picking disagree.
+    if (this.scene && this.ui?.layer) {
+      if (layout.compact) {
+        this.guiCamera ??= new FreeCamera("phone-gui-camera", Vector3.Zero(), this.scene);
+        this.guiCamera.layerMask = 0x10000000;
+        this.ui.layer.layerMask = this.guiCamera.layerMask;
+        this.scene.activeCameras = [camera, this.guiCamera];
+        this.scene.cameraToUseForPointers = this.guiCamera;
+      } else {
+        this.scene.activeCameras = null;
+        this.scene.activeCamera = camera;
+        this.scene.cameraToUseForPointers = null;
+        this.ui.layer.layerMask = 0x0fffffff;
+      }
+    }
+    if (layout.compact) {
+      const bottom = (height - layout.board.y - layout.board.h) / height;
+      camera.viewport = new Viewport(0, bottom, 1, layout.board.h / height);
+    } else if (this.live?.transport) {
       const fraction = Math.min(0.45, REPLAY_TRANSPORT_HEIGHT / height);
       camera.viewport = new Viewport(0, fraction, 1, 1 - fraction);
     } else camera.viewport = new Viewport(0, 0, 1, 1);
   }
 
+  private chromeLayout() {
+    return tableChromeLayout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800,
+      this.drawerExpanded, this.live?.transport ? REPLAY_TRANSPORT_HEIGHT : 0, 88, this.phoneSheet === "hand");
+  }
+
+  private overControls(x: number, y: number): boolean {
+    const layout = this.chromeLayout();
+    return layout.compact ? insideChrome(layout.panel, x, y) : x < 292;
+  }
+
+  private setDrawer(expanded: boolean): void {
+    if (this.drawerExpanded === expanded) return;
+    this.drawerExpanded = expanded; this.touchInput?.cancel(); this.touchEpoch++;
+    this.fitControlPanel();
+    if (this.state && this.camera) {
+      this.dismissHover(); this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll();
+    }
+    this.handlers.onAccessibility();
+  }
+
+  private phoneHand() {
+    return (this.state?.cards ?? []).filter(card => card.seat === "player" && card.zone === "hand" && !this.hidesFace(card));
+  }
+
+  private currentDecision(): string {
+    if (this.live) return this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
+    return this.state?.placement?.preview.reason || (this.state ? standingReason(this.state) : "") || "Tap Hand to inspect a card and choose an action.";
+  }
+
+  private visiblePhoneActions(): PreviewAction[] {
+    return phoneActions(this.getActions(), this.phoneSheet, new Set(this.phoneHand().map(card => card.instanceId)));
+  }
+
+  private setPhoneSheet(sheet: PhoneSheet, expanded = true): void {
+    const changed = this.phoneSheet !== sheet;
+    this.phoneSheet = sheet;
+    if (changed && this.controlScroll) this.controlScroll.verticalBar.value = 0;
+    if (this.drawerExpanded !== expanded) this.setDrawer(expanded);
+    else if (changed) {
+      this.touchInput?.cancel(); this.touchEpoch++;
+      this.fitControlPanel();
+      if (this.state && this.camera) { this.cameraFrame = this.framedCamera(this.state.camera); this.applyCamera(); this.snapAll(); }
+    }
+    this.syncView(); this.handlers.onAccessibility();
+  }
+
+  getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
+    const layout = this.chromeLayout();
+    return layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:88}] : [layout.panel];
+  }
+
+  private syncHandTray(): void {
+    if (!this.handStack || !this.handScroll || !this.chromeLayout().compact) return;
+    const cards = this.phoneHand(), layout = this.chromeLayout();
+    const size = phoneHandSize(layout.panel.h - layout.headerHeight - 12);
+    const key = JSON.stringify([size, cards.map(card => [card.instanceId,card.definitionId,card.name])]);
+    if (key === this.handKey) return;
+    this.handKey = key;
+    for (const child of [...this.handStack.children]) child.dispose();
+    this.handButtons.clear(); this.handStack.height = `${size.height}px`;
+    this.handStack.horizontalAlignment = cards.length * size.width < layout.panel.w ? Control.HORIZONTAL_ALIGNMENT_CENTER : Control.HORIZONTAL_ALIGNMENT_LEFT;
+    for (const card of cards) {
+      const id = `inspect:${card.instanceId}`;
+      const tile = new Button(id); tile.width = `${size.width}px`; tile.height = `${size.height}px`;
+      tile.color = "#8aa0b4"; tile.background = "#1a2420"; tile.thickness = 1; tile.paddingRight = "8px";
+      const face = this.faceCanvases.get(card.definitionId);
+      if (face) {
+        let url = this.faceUrls.get(card.definitionId);
+        if (!url) { url = face.toDataURL("image/png"); this.faceUrls.set(card.definitionId,url); }
+        const image = new GuiImage(`hand-face:${card.instanceId}`,url);
+        image.width = `${size.width - 12}px`; image.height = `${size.artHeight}px`;
+        image.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; image.stretch = GuiImage.STRETCH_UNIFORM;
+        image.isHitTestVisible = false; tile.addControl(image);
+      }
+      const caption = bodyText(`hand-name:${card.instanceId}`,12,44);
+      caption.width = "100%"; caption.text = card.name; caption.textWrapping = true;
+      caption.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM; caption.isHitTestVisible = false;
+      tile.addControl(caption);
+      tile.onPointerClickObservable.add(() => this.perform(id));
+      this.handStack.addControl(tile); this.handButtons.set(id,tile);
+    }
+  }
+
   private fitControlPanel(): void {
     if (!this.controlPanel) return;
-    if (!this.live?.transport) { this.controlPanel.height = "100%"; return; }
-    const height = this.canvas.clientHeight || 800;
-    this.controlPanel.height = `${Math.max(120, height - REPLAY_TRANSPORT_HEIGHT)}px`;
+    const layout = this.chromeLayout(), { panel, compact, headerHeight } = layout;
+    this.controlPanel.width = `${panel.w}px`; this.controlPanel.height = `${panel.h}px`;
+    this.controlPanel.top = `${panel.y}px`;
+    const handCount = this.phoneHand().length;
+    for (const [index, button, label] of [[0,this.handButton,`Hand (${handCount})`],[1,this.drawerButton,"Actions"],[2,this.moreButton,"More"]] as const) {
+      if (!button) continue;
+      button.isVisible = compact; button.width = "33.333%";
+      button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      button.left = `${index * panel.w / 3}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+      button.background = this.drawerExpanded && this.phoneSheet === (["hand","actions","more"] as const)[index] ? "#3d5c49" : "#1a3348";
+      if (button.textBlock) button.textBlock.text = label;
+    }
+    if (this.phoneHud) this.phoneHud.isVisible = compact;
+    if (this.phoneHudText && this.state) {
+      const own = this.crystalValues().find(value => value.seat === "player");
+      const resource = own ? `Influence ${own.available}/${own.rating} · Power ${own.power ?? own.rating}` : "";
+      const decision = this.currentDecision();
+      const brief = decision.length > 96 ? `${decision.slice(0,93)}…` : decision;
+      this.phoneHudText.text = `${resource}\nB5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}\n${brief}`;
+    }
+    if (this.handScroll) {
+      this.handScroll.width = `${panel.w}px`; this.handScroll.top = "0px";
+      this.handScroll.height = `${Math.max(0,panel.h-headerHeight)}px`;
+      this.handScroll.isVisible = compact && this.drawerExpanded && this.phoneSheet === "hand";
+    }
+    this.syncHandTray();
+    if (this.controlScroll) {
+      this.controlScroll.width = `${panel.w}px`;
+      this.controlScroll.height = `${Math.max(0, panel.h - headerHeight)}px`;
+      this.controlScroll.top = "0px";
+      this.controlScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      this.controlScroll.isVisible = !compact || this.drawerExpanded && this.phoneSheet !== "hand";
+    }
+    if (this.controlStack) this.controlStack.width = `${panel.w - 20}px`;
+    for (const button of [...this.buttons.values(), ...this.phoneButtons.values()]) if (button.parent === this.controlStack || button.parent === this.liveActions || button.parent === this.compactActions)
+      button.width = `${panel.w - 32}px`;
+    if (this.liveChat) this.liveChat.isVisible = !compact || this.phoneSheet === "more";
+    if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
+    if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
+    if (this.conflictBoard) this.conflictBoard.isVisible = !compact;
+    if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
+  }
+
+  private guiContains(control: Control | null, event: PointerEvent): boolean {
+    if (!control || !control.isVisible || !control.isEnabled || !this.ui) return false;
+    const p = this.pointerPoint(event), size = this.ui.getSize();
+    return control.contains(p.x * size.width / p.width, p.y * size.height / p.height);
+  }
+
+  private touchTarget(event: PointerEvent): string | null {
+    if (!this.state || !this.scene || this.closing) return null;
+    const p = this.pointerPoint(event);
+    if (this.overPowerDetails(p.x, p.y)) return this.guiContains(this.powerClose, event) ? "power:close" : null;
+    if (this.discardBrowserSeat) {
+      for (const [id, button] of this.discardButtons) if (this.guiContains(button, event)
+        && (id === "discard:close" || this.guiContains(this.discardScroll, event))) return `action:${id}`;
+      return null;
+    }
+    if (this.state.inspectingId) {
+      if (this.guiContains(this.buttons.get("close") ?? null, event)) return "action:close";
+      return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
+    }
+    if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
+    if (this.overControls(p.x, p.y)) {
+      if (this.chromeLayout().compact) {
+        if (this.guiContains(this.drawerButton, event)) return "drawer";
+        if (this.guiContains(this.handButton, event)) return "hand";
+        if (this.guiContains(this.moreButton, event)) return "more";
+        if (this.phoneSheet === "hand") {
+          for (const [id, button] of this.handButtons) if (this.guiContains(button, event) && this.guiContains(this.handScroll, event)) return `action:${id}`;
+          return null;
+        }
+      }
+      if (this.chromeLayout().compact && !this.drawerExpanded) return null;
+      for (const [id, button] of [...this.buttons, ...this.phoneButtons]) if (this.guiContains(button, event) && this.guiContains(this.controlScroll, event)) return `action:${id}`;
+      return null;
+    }
+    if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) return null;
+    if (this.state.motion || this.state.inspectingId) return null;
+    const power = this.influenceCrystals?.powerAt(p.x, p.y);
+    if (power) return `power:${power.seatId}`;
+    const destination = this.pickDestination(p.x, p.y);
+    if (destination) return `destination:${destination}`;
+    const id = cardIdOf(pickCardMesh(this.scene, p.x, p.y));
+    const card = this.state.cards.find(card => card.instanceId === id);
+    if (card?.zone === "hand" && card.seat === "player" && this.chromeLayout().compact && !this.live?.targetCardRefs?.has(card.instanceId)) return "hand";
+    return card && (!this.hidesFace(card) || this.live?.targetCardRefs?.has(card.instanceId)) ? `card:${id}` : null;
+  }
+
+  private activateTouch(event: PointerEvent): void {
+    const target = this.touchTarget(event);
+    if (!target || !this.state) return;
+    if (target === "drawer" || target === "hand" || target === "more") { this.perform(target); return; }
+    if (target.startsWith("action:")) { this.perform(target.slice(7)); return; }
+    if (target.startsWith("power:")) { this.perform(target); return; }
+    if (target.startsWith("destination:")) { this.playDestination(target.slice(12)); return; }
+    const id = target.slice(5), card = this.state.cards.find(card => card.instanceId === id);
+    if (!card) return;
+    if (card.zone === "discard" && this.live) {
+      if (this.live.targetCardRefs?.has(id) || this.live.legalCardRefs?.has(id)) { this.live.onCard(id); return; }
+      const seatId = id.startsWith("discard-pile:") ? id.slice("discard-pile:".length) : this.live.presentation.publicCards.get(id)?.ownerSeat;
+      if (seatId) this.openDiscardPile(seatId);
+      return;
+    }
+    if (this.live && !this.live.placements?.get(id)?.length) { this.live.onCard(id); return; }
+    this.commit(selectCard(this.state, id));
+    this.handlers.onAccessibility();
+  }
+
+  private installTouchInput(): void {
+    let scrollOwner: "controls" | "discard" | "inspect" | "power" | "hand" | null = null;
+    this.touchInput = bindTouchTaps(this.canvas, {
+      enabled: event => {
+        const p = this.pointerPoint(event);
+        return !this.closing
+          && !this.pointerInTransport(p.y, p.height) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height)
+          && !this.guiContains(this.liveChat, event);
+      },
+      target: event => {
+        const p = this.pointerPoint(event);
+        scrollOwner = this.guiContains(this.powerScroll, event) ? "power" : this.discardBrowserSeat ? (this.guiContains(this.discardScroll, event) ? "discard" : null)
+          : this.state?.inspectingId ? (this.guiContains(this.inspectScroll, event) ? "inspect" : null)
+          : this.overControls(p.x, p.y) ? this.phoneSheet === "hand" && this.handScroll?.isVisible ? "hand" : "controls" : null;
+        const target = this.touchTarget(event); return target ? `${this.touchEpoch}:${target}` : null;
+      },
+      activate: event => this.activateTouch(event),
+      pan: dx => {
+        if (scrollOwner !== "hand" || !this.handScroll || !this.handStack) return;
+        const overflow = this.handStack.widthInPixels - this.handScroll.widthInPixels;
+        if (overflow > 0) this.handScroll.horizontalBar.value = Math.max(0,Math.min(1,this.handScroll.horizontalBar.value + dx / overflow));
+      },
+      scroll: delta => {
+        const reader = scrollOwner === "power" ? this.powerScroll : scrollOwner === "discard" ? this.discardScroll : scrollOwner === "inspect" ? this.inspectScroll : scrollOwner === "controls" ? this.controlScroll : null;
+        const content = scrollOwner === "power" ? this.powerBody : scrollOwner === "discard" ? this.discardList : scrollOwner === "inspect" ? this.inspectText : this.controlStack;
+        if (!reader || !content || !reader.isVisible) return;
+        const overflow = content.heightInPixels - reader.heightInPixels;
+        if (overflow > 0) reader.verticalBar.value = Math.max(0, Math.min(1, reader.verticalBar.value + delta / overflow));
+      },
+    });
   }
 
   private layoutInfluenceColumn(): void {
@@ -1968,6 +2348,10 @@ export class TablePreviewScreen {
     this.nameText.text = selected ? selected.name : "No card selected";
     this.updateInfluenceCounters();
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
+    if (this.chromeLayout().compact) {
+      this.countText.text += `\nBabylon 5 ${state.babylon5Influence} · Vorlon ${state.vorlonInfluence} · Shadow ${state.shadowInfluence}`;
+      this.countText.height = "76px";
+    } else this.countText.height = "52px";
     this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
       const button = this.buttons.get(action.id);
@@ -1976,17 +2360,53 @@ export class TablePreviewScreen {
       button.isEnabled = !action.disabled;
       button.alpha = action.disabled ? 0.45 : 1;
     }
+    if (this.compactActions) {
+      for (const child of [...this.compactActions.children]) child.dispose();
+      this.phoneButtons.clear();
+      const compact = this.chromeLayout().compact;
+      for (const child of this.controlStack?.children ?? []) child.isVisible = !compact || child === this.compactActions;
+      this.compactActions.isVisible = compact;
+      if (compact) {
+        const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
+        prompt.width = `${this.canvas.clientWidth - 32}px`;
+        prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : this.getStatusText();
+        this.compactActions.addControl(prompt);
+        for (const action of this.visiblePhoneActions()) {
+          const button = this.makeButton(action.id, action.label); button.isEnabled = !action.disabled;
+          button.height = `${Math.max(48, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
+          if (button.textBlock) button.textBlock.textWrapping = true;
+          this.phoneButtons.set(action.id, button); this.compactActions.addControl(button);
+        }
+      }
+    }
+    this.fitControlPanel();
     const face = selected ? this.faces.get(selected.definitionId) : undefined;
     this.inspectPanel.isVisible = Boolean(state.inspectingId);
     if (state.inspectingId && face) this.inspectText.text = printedText(face);
     const panelHeight = Math.max(280, Math.min(640, (this.canvas.clientHeight || 640) - 24));
     this.inspectPanel.height = `${panelHeight}px`;
-    if (this.inspectScroll) this.inspectScroll.height = `${Math.max(180, panelHeight - 80)}px`;
+    if (this.chromeLayout().compact) {
+      const width = Math.min(340, (this.canvas.clientWidth || 390) - 24);
+      this.inspectPanel.width = `${width}px`;
+      if (this.inspectScroll) { this.inspectScroll.width = `${width - 24}px`; this.inspectScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; }
+      this.inspectText.width = `${width - 50}px`;
+      const close = this.buttons.get("close"); if (close) close.width = `${width - 40}px`;
+      const choose = this.buttons.get("inspect-play"); if (choose) choose.width = `${width - 40}px`;
+    } else {
+      this.inspectPanel.width = "340px"; if (this.inspectScroll) { this.inspectScroll.width = "316px"; this.inspectScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER; }
+      this.inspectText.width = "290px"; const close = this.buttons.get("close"); if (close) close.width = "300px";
+    }
+    const choose = this.buttons.get("inspect-play");
+    if (choose) {
+      choose.isVisible = this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === state.inspectingId);
+      choose.isEnabled = !state.motion;
+    }
+    if (this.inspectScroll) this.inspectScroll.height = `${Math.max(80, panelHeight - (choose?.isVisible ? 128 : 80))}px`;
     this.paintFocus();
   }
 
   private paintFocus(): void {
-    for (const [id, button] of this.buttons) {
+    for (const [id, button] of [...this.buttons, ...this.phoneButtons, ...this.handButtons, ...([["hand",this.handButton],["drawer",this.drawerButton],["more",this.moreButton]] as const).filter((entry): entry is readonly ["hand" | "drawer" | "more", Button] => entry[1] !== null)]) {
       const focused = id === this.focused && button.isEnabled;
       button.thickness = focused ? 3 : 1;
       button.color = focused ? "#f4e7c5" : "#8aa0b4";
@@ -2092,13 +2512,24 @@ export class TablePreviewScreen {
     if (!this.scene || !this.state || !this.canPlace()) return null;
     const sourceId = this.state.selectedId;
     const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
-      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false);
+      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false, this.camera);
     const id = pick?.pickedMesh?.metadata?.destinationId ?? pick?.pickedMesh?.metadata?.cardId;
     return id && this.destinations.has(id) ? id : null;
   }
 
   private paintDestinations(): void {
     for (const [id, { mesh, label }] of this.destinations) {
+      if (this.camera && this.ui) {
+        if (this.chromeLayout().compact) {
+          label.linkWithMesh(null);
+          const point = projectToCanvas(mesh.getAbsolutePosition(), this.camera, this.canvas.clientWidth, this.canvas.clientHeight);
+          label.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+          label.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+          label.notRenderable = point.z < 0 || point.z > 1;
+          label.leftInPixels = point.x - 90;
+          label.topInPixels = point.y - 84;
+        } else label.linkWithMesh(mesh);
+      }
       const active = id === this.hoveredDestination || this.focused === `target:${id}`;
       label.color = active ? "#ffffff" : "#57ebbc";
       label.thickness = active ? 4 : 2;
@@ -2110,11 +2541,12 @@ export class TablePreviewScreen {
     if (!this.state || !this.camera || !this.engine) return;
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
     for (const [key, counter] of this.influenceCounters) {
+      const compact = this.chromeLayout().compact;
       const plaques = this.influenceStyle === "plaques";
-      this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques);
-      counter.mesh.setEnabled(!plaques);
+      this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques && !compact);
+      counter.mesh.setEnabled(!plaques && !compact);
       const plaque = this.influencePlaques.get(key);
-      plaque?.mesh.setEnabled(plaques);
+      plaque?.mesh.setEnabled(plaques && !compact);
       if (plaques) plaque?.update(this.state[key]);
       else counter.update(this.state[key], this.camera, height);
     }

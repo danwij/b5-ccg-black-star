@@ -143,6 +143,8 @@ export class InfluenceCrystals {
 
   layout(camera: CameraFrame, width: number, height: number): void {
     for (const [seatId, group] of this.roots) {
+      group.root.setEnabled(width >= 900);
+      this.labels.get(seatId)?.mesh.setEnabled(width >= 900);
       const slot = crystalColumnSlot(group.seat, camera, width, height);
       group.root.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
       group.root.scaling.setAll(slot.scale);
@@ -196,7 +198,7 @@ export class InfluenceCrystals {
 
   /** Pick the actual billboard transform, including viewport/camera changes. */
   powerAt(x: number, y: number): CrystalInfluence | undefined {
-    const pick = this.scene.pick(x, y, mesh => Boolean(mesh.metadata?.powerSeatId));
+    const pick = this.scene.pick(x, y, mesh => Boolean(mesh.metadata?.powerSeatId), false, this.scene.getCameraByName("preview-camera") ?? this.scene.activeCamera);
     const id = pick?.pickedMesh?.metadata?.powerSeatId;
     return this.values.find(value => value.seatId === id);
   }

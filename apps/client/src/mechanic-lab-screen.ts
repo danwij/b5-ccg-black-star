@@ -119,6 +119,8 @@ export class MechanicLabScreen {
     this.draw(width, height);
   }
 
+  touchTarget(x: number, y: number): string | null { return hitTest(this.hits, x, y)?.id ?? null; }
+
   handlePointer(x: number, y: number): void {
     const hit = hitTest(this.hits, x, y);
     if (!hit) return;

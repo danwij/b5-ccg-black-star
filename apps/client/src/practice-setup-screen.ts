@@ -164,6 +164,11 @@ export class PracticeSetupScreen {
     this.deckBrowser = undefined;
     this.handlers.onChange();
   }
+  touchTarget(x: number, y: number): string | null {
+    const card = this.cardAt(x, y);
+    if (card) return card.actionId ?? `inspect:${card.face.id}`;
+    return hitTest(this.actions, x, y)?.id ?? null;
+  }
   hit(x: number, y: number): void {
     const card = this.cardAt(x, y);
     if (card) {

@@ -456,6 +456,12 @@ export class TableScreen {
     this.chrome.addChild(note);
   }
 
+  touchTarget(x: number, y: number): string | null {
+    const settings = this.hits.find(hit => hit.id === "menu:graphics");
+    if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) return settings.id;
+    return hitTable(this.hits, x, y)?.id ?? null;
+  }
+
   handlePointer(x: number, y: number): void {
     const settings = this.hits.find(hit => hit.id === "menu:graphics");
     if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) {

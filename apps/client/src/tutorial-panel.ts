@@ -1,3 +1,4 @@
+import { bindTouchTaps } from "./touch-tap";
 import type { TutorialView } from "@b5/protocol";
 import { placeTutorialPanel, type TutorialObstacles, type TutorialPlacement } from "./tutorial-panel-layout";
 
@@ -22,10 +23,22 @@ export class TutorialPanel {
   private placement: TutorialPlacement | null = null;
   private placementKey = "";
   private accessibilityRoot?: HTMLElement;
+  private readonly touch: ReturnType<typeof bindTouchTaps>;
   constructor(private readonly handlers: { advance: () => void; inspect: (ref: string) => void; exit: () => void; obstacles?: () => TutorialObstacles }) {
     Object.assign(this.canvas.style, { position: "absolute", left: "12px", top: "58px", zIndex: "4", display: "none", touchAction: "none" });
     this.canvas.setAttribute("aria-hidden", "true");
     document.body.append(this.canvas);
+    const controlAt = (event: PointerEvent) => {
+      const bounds = this.canvas.getBoundingClientRect();
+      const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+      return this.controls.find(c => !c.disabled && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h);
+    };
+    this.touch = bindTouchTaps(this.canvas, {
+      enabled: () => Boolean(this.view && this.visible && !this.dismissed),
+      target: event => { const hit = controlAt(event); return hit ? `${this.view?.revision}:${hit.id}` : null; },
+      activate: event => { const hit = controlAt(event); if (hit) { this.perform(hit.id); if (this.accessibilityRoot) this.syncAccessibility(this.accessibilityRoot); } },
+      scroll: delta => { this.scroll = Math.min(this.maxScroll, Math.max(0, this.scroll + delta)); this.draw(); },
+    });
     this.canvas.addEventListener("pointerdown", event => {
       event.preventDefault(); event.stopPropagation();
       const bounds = this.canvas.getBoundingClientRect();
@@ -39,6 +52,7 @@ export class TutorialPanel {
     if (!view) { this.dismissed = false; this.previousRevision = -1; }
     else if (view.revision < this.previousRevision) { this.dismissed = false; this.collapsed = false; }
     if (view?.revision !== this.previousRevision) this.scroll = 0;
+    if (view?.revision !== this.previousRevision || !visible) this.touch.cancel();
     this.previousRevision = view?.revision ?? -1;
     this.view = view; this.busy = busy;
     this.visible = visible;

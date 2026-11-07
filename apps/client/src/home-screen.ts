@@ -15,7 +15,9 @@ export class HomeScreen {
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
     const x = phone ? 24 : 48;
-    let y = phone ? 48 : 64;
+    const landscapePhone = phone && width >= 600 && height < 550;
+    const shortPhone = phone && height < 700;
+    let y = shortPhone ? 16 : phone ? 48 : 64;
 
     const title = new Text({
       text: "Babylon 5 CCG",
@@ -24,16 +26,16 @@ export class HomeScreen {
     title.x = x;
     title.y = y;
     this.root.addChild(title);
-    y += 48;
+    y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
-      style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: panelW },
+      text: shortPhone && !landscapePhone ? "Play a tutorial, practice with both decks, or explore cards and the table." : "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
+      style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
     blurb.y = y;
     this.root.addChild(blurb);
-    y += blurb.height + 20;
+    y += blurb.height + (shortPhone ? 12 : 20);
 
     const entries = [
       { id: "menu:tutorial", label: "Learn to play · guided tutorial" },
@@ -47,12 +49,15 @@ export class HomeScreen {
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
     ];
     if (canReconnect) entries.push({ id: "menu:reconnect", label: "Reconnect to match" });
+    const columns = landscapePhone ? 2 : 1;
+    const rows = Math.ceil(entries.length / columns);
+    const phonePitch = Math.max(44, Math.min(56, (height - y - 16) / rows));
     this.hits = entries.map((entry, index) => ({
       id: entry.id,
-      x,
-      y: y + index * Math.min(56, Math.max(34, (height - y - 30) / entries.length)),
-      w: panelW,
-      h: Math.min(48, Math.max(30, (height - y - 30) / entries.length - 6)),
+      x: x + index % columns * ((panelW + 12) / columns),
+      y: phone ? y + Math.floor(index / columns) * phonePitch : y + index * Math.min(56, Math.max(34, (height - y - 30) / entries.length)),
+      w: (panelW - (columns - 1) * 12) / columns,
+      h: phone ? Math.max(44, Math.min(48, phonePitch - 4)) : Math.min(48, Math.max(30, (height - y - 30) / entries.length - 6)),
       label: entry.label,
       kind: "menu" as const,
     }));
@@ -65,7 +70,7 @@ export class HomeScreen {
         style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16 },
       });
       label.x = hit.x + 18;
-      label.y = hit.y + 14;
+      label.y = phone ? hit.y + (hit.h - label.height) / 2 : hit.y + 14;
       this.root.addChild(label);
     }
 

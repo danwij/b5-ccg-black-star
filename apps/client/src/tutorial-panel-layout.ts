@@ -1,5 +1,5 @@
 export interface PanelRect { x: number; y: number; w: number; h: number }
-export interface TutorialObstacles { cards: readonly PanelRect[]; controls?: readonly PanelRect[] }
+export interface TutorialObstacles { cards: readonly PanelRect[]; controls?: readonly PanelRect[]; reserved?: readonly PanelRect[] }
 export interface TutorialPlacement extends PanelRect { compact: boolean }
 
 export function rectanglesOverlap(a: PanelRect, b: PanelRect, gap = 0): boolean {
@@ -9,7 +9,7 @@ export function rectanglesOverlap(a: PanelRect, b: PanelRect, gap = 0): boolean 
 /** Prefer the middle of the viewport, with every card treated as a hard exclusion. */
 export function placeTutorialPanel(viewport: { w: number; h: number }, preferred: { w: number; h: number; minimumHeight: number }, obstacles: TutorialObstacles): TutorialPlacement | null {
   const margin = 12, gap = 12;
-  const cards = obstacles.cards.filter(r => r.w > 0 && r.h > 0 && r.x < viewport.w && r.y < viewport.h && r.x + r.w > 0 && r.y + r.h > 0);
+  const cards = [...obstacles.cards, ...(obstacles.reserved ?? [])].filter(r => r.w > 0 && r.h > 0 && r.x < viewport.w && r.y < viewport.h && r.x + r.w > 0 && r.y + r.h > 0);
   const variants = [
     { w: preferred.w, h: preferred.h, compact: false },
     { w: preferred.w, h: Math.min(preferred.h, preferred.minimumHeight), compact: false },

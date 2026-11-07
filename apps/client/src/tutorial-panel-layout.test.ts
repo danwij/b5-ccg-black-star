@@ -62,3 +62,10 @@ describe("tutorial window placement", () => {
     expect(placeTutorialPanel(viewport, preferred, { cards: [{ x: 0, y: 0, w: 1280, h: 720 }] })).toBeNull();
   });
 });
+
+it("keeps phone status and navigation reserved while placing the tutorial", () => {
+  const reserved=[{x:0,y:0,w:390,h:88},{x:0,y:792,w:390,h:52}];
+  const placement=placeTutorialPanel({w:390,h:844},{w:366,h:340,minimumHeight:260},{cards:[{x:90,y:440,w:220,h:100}],reserved});
+  expect(placement).not.toBeNull();
+  for (const region of reserved) expect(rectanglesOverlap(placement!,region)).toBe(false);
+});

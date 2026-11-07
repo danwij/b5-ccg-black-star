@@ -16,6 +16,7 @@ import {
   scrollbarMetrics,
   virtualWindow,
 } from "./catalog-scroll";
+import { TouchGesture } from "./touch-gesture";
 import { composeCard } from "./card-view";
 import { applyFilterHit, buildFilterUi, hitFilter, rangeValueAt, type FilterHit } from "./filter-ui";
 
@@ -67,6 +68,8 @@ export class CatalogScreen {
   private searchLayout: { resultsX: number; searchW: number } | null = null;
   private rangeDrag: { key: RangeKey; which: "min" | "max" } | null = null;
   private scrollDrag: { mode: "thumb" | "grab"; lastY: number } | null = null;
+  private readonly touchGesture = new TouchGesture();
+  private touchStart: { event: PointerEvent; canvas: HTMLCanvasElement; hitId?: string; scroll: "grid" | "filters" | null } | null = null;
   private gridView: GridView | null = null;
   private readonly numberInputs = new Map<string, HTMLInputElement>();
   private readonly faceCache = new Map<string, Container>();
@@ -139,6 +142,7 @@ export class CatalogScreen {
 
   deactivate(): void {
     this.active = false;
+    this.cancelPointer();
     this.closeInspector();
     this.search.blur();
     this.search.remove();
@@ -169,6 +173,27 @@ export class CatalogScreen {
   }
 
   handlePointerDown(point: { x: number; y: number }, event: PointerEvent, canvas: HTMLCanvasElement): boolean {
+    if (event.pointerType !== "touch") return this.activatePointerDown(point, event, canvas);
+    if (!this.active || this.inspector) return this.active;
+    canvas.setPointerCapture(event.pointerId);
+    if (!this.touchGesture.down(event.pointerId, event.clientX, event.clientY)) {
+      this.touchStart = null;
+      this.rangeDrag = null;
+      this.scrollDrag = null;
+      return true;
+    }
+    const hit = hitFilter(this.filterHits, point.x, point.y) ?? hitFilter(this.gridHits, point.x, point.y);
+    const direct = hit?.id.startsWith("range:") || hit?.id.startsWith("scroll:");
+    const grid = this.gridView;
+    this.touchStart = { event, canvas, hitId: hit?.id,
+      scroll: direct ? null : grid && point.x >= grid.resultsX && point.x <= grid.resultsX + grid.resultsW && point.y >= grid.gridTop && point.y <= grid.gridTop + grid.gridH
+        ? "grid" : this.app.screen.width >= 900 && point.x < 270 && point.y >= 96 ? "filters" : null };
+    // Sliders and scrollbars are continuous controls, rather than tap actions.
+    if (direct) { this.touchStart.hitId = undefined; this.activatePointerDown(point, event, canvas); }
+    return true;
+  }
+
+  private activatePointerDown(point: { x: number; y: number }, event: PointerEvent, canvas: HTMLCanvasElement): boolean {
     if (!this.active) return false;
     if (this.inspector) return true;
     const filterHit = hitFilter(this.filterHits, point.x, point.y);
@@ -224,7 +249,18 @@ export class CatalogScreen {
     return false;
   }
 
-  handlePointerMove(point: { x: number; y: number }): boolean {
+  handlePointerMove(point: { x: number; y: number }, event?: PointerEvent): boolean {
+    if (event?.pointerType === "touch") {
+      const delta = this.touchGesture.move(event.pointerId, event.clientX, event.clientY);
+      const start = this.touchStart;
+      if (!start || start.event.pointerId !== event.pointerId) return true;
+      if (start.scroll) {
+        const dy = delta * this.app.screen.height / Math.max(1, start.canvas.getBoundingClientRect().height);
+        if (dy && start.scroll === "grid") this.applyGridScroll(this.gridScroll + dy);
+        else if (dy) { this.filterScroll = Math.max(0, this.filterScroll + dy); void this.render(); }
+        return true;
+      }
+    }
     if (!this.active || this.inspector) return this.active;
     if (this.rangeDrag) {
       this.applyRangePointer(point.x, this.rangeDrag.key, this.rangeDrag.which);
@@ -244,7 +280,25 @@ export class CatalogScreen {
     return false;
   }
 
-  handlePointerUp(): void {
+  handlePointerUp(point?: { x: number; y: number }, event?: PointerEvent): void {
+    if (event?.pointerType === "touch") {
+      const tap = this.touchGesture.up(event.pointerId, event.clientX, event.clientY);
+      const start = this.touchStart;
+      if (start?.event.pointerId !== event.pointerId) return;
+      this.touchStart = null;
+      if (tap && point && start.hitId) {
+        const hit = hitFilter(this.filterHits, point.x, point.y) ?? hitFilter(this.gridHits, point.x, point.y);
+        if (hit?.id === start.hitId) this.activatePointerDown(point, start.event, start.canvas);
+      }
+    }
+    this.rangeDrag = null;
+    this.scrollDrag = null;
+  }
+
+  cancelPointer(pointerId?: number): void {
+    if (pointerId === undefined) this.touchGesture.reset();
+    else this.touchGesture.cancel(pointerId);
+    this.touchStart = null;
     this.rangeDrag = null;
     this.scrollDrag = null;
   }
@@ -791,6 +845,7 @@ export class CatalogScreen {
   }
 
   async onViewportChanged(): Promise<void> {
+    this.cancelPointer();
     if (!this.active) return;
     if (this.inspector && this.selected) {
       await this.openInspector(this.selected);

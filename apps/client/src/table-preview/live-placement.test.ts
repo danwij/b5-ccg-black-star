@@ -18,7 +18,7 @@ function setup() {
   state.cards = [{ instanceId: "hand", definitionId: "face", name: "Character", primaryType: "Character", ambassador: false, seat: "player", zone: "hand", order: 0 }];
   const onAction = vi.fn();
   Reflect.set(view, "state", state);
-  Reflect.set(view, "live", { presentation: { publicCards: new Map() }, placements: livePlacements(observation()), actions: [], onAction });
+  Reflect.set(view, "live", { presentation: { publicCards: new Map(), crystalInfluence: [] }, placements: livePlacements(observation()), actions: [], onAction });
   return { view, onAction };
 }
 

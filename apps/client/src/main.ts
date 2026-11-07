@@ -1,3 +1,4 @@
+import { bindTouchTaps } from "./touch-tap";
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -177,6 +178,7 @@ function interactMatchCard(viewRef: string): void {
 function performLiveAction(id: string): void {
   if (id === "graphics") changeGraphics();
   else if (id === "leave") leaveMatch();
+  else if (id === "cancel-target") { boardTargetChoice = null; void refresh(); }
   else if (id.startsWith("legal:")) { boardTargetChoice = null; void session?.chooseLegalAction(id.slice(6)); }
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
@@ -236,7 +238,8 @@ function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacle
   if (liveTable) {
     const bounds = previewCanvas.getBoundingClientRect();
     return { cards: liveTable.getCardScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
-      controls: [{ x: bounds.left, y: bounds.top, w: Math.min(280, bounds.width), h: bounds.height }] };
+      controls: liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
+      reserved: bounds.width < 900 ? liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })) : [] };
   }
   if (table) {
     const bounds = canvas.getBoundingClientRect();
@@ -640,6 +643,7 @@ async function refresh(): Promise<void> {
         humans: session.lobby?.seats.filter(seat => seat.controller === "human").map(seat => ({ seatId: seat.seatId, displayName: seat.displayName })) ?? [], catalog,
       }, session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
       opponentSeat, performLiveAction, inspectMatchCard, text => { chatDraft = text.slice(0, 280); });
+      if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
       const generation = liveGeneration;
       const update = ++liveRefresh;
       try {
@@ -946,7 +950,7 @@ function pointerToLocal(event: PointerEvent): { x: number; y: number } {
   };
 }
 
-canvas.addEventListener("pointerdown", (event) => {
+function activateCanvasPointer(event: PointerEvent): void {
   if (inspectFace) return;
   const point = pointerToLocal(event);
   if (mode === "replay") { replayScreen.pointer(point.x, point.y); return; }
@@ -992,7 +996,21 @@ canvas.addEventListener("pointerdown", (event) => {
     return;
   }
   if (mode === "table") table?.handlePointer(point.x, point.y);
+}
+
+const canvasTouch = bindTouchTaps(canvas, {
+  enabled: () => !inspectFace && mode !== "catalog" && mode !== "replay" && !(mode === "preview" && preview !== null) && !(mode === "table" && liveTable !== null),
+  target: event => {
+    const { x, y } = pointerToLocal(event);
+    const id = mode === "home" ? home.hit(x, y) : mode === "lobby" ? lobby.hit(x, y)
+      : mode === "practice" ? practiceSetup.touchTarget(x, y) : mode === "lab" ? labScreen.touchTarget(x, y)
+      : mode === "preview" || mode === "table" && liveLoading ? hitPreviewGate(previewGateHits, x, y)
+      : mode === "table" ? table?.touchTarget(x, y) : null;
+    return id ? `${mode}:${session?.choiceObservation()?.version ?? ""}:${id}` : null;
+  },
+  activate: activateCanvasPointer,
 });
+canvas.addEventListener("pointerdown", activateCanvasPointer);
 
 canvas.addEventListener("pointermove", (event) => {
   if (inspectFace) return;
@@ -1000,12 +1018,12 @@ canvas.addEventListener("pointermove", (event) => {
   if (mode === "practice" && event.pointerType !== "touch") {
     const point = pointerToLocal(event); practiceSetup.hover(point.x, point.y);
   }
-  if (mode === "catalog") catalogScreen.handlePointerMove(pointerToLocal(event));
+  if (mode === "catalog") catalogScreen.handlePointerMove(pointerToLocal(event), event);
 });
 
 canvas.addEventListener("pointerup", (event) => {
   if (mode === "replay") replayScreen.pointerUp();
-  if (mode === "catalog") catalogScreen.handlePointerUp();
+  if (mode === "catalog") catalogScreen.handlePointerUp(pointerToLocal(event), event);
   try {
     canvas.releasePointerCapture(event.pointerId);
   } catch {
@@ -1014,10 +1032,14 @@ canvas.addEventListener("pointerup", (event) => {
 });
 
 canvas.addEventListener("pointerleave", () => practiceSetup.clearHover());
-canvas.addEventListener("pointercancel", () => {
+canvas.addEventListener("pointercancel", (event) => {
   if (mode === "replay") replayScreen.pointerUp();
   practiceSetup.clearHover();
-  if (mode === "catalog") catalogScreen.handlePointerUp();
+  if (mode === "catalog") catalogScreen.cancelPointer(event.pointerId);
+});
+
+canvas.addEventListener("lostpointercapture", (event) => {
+  if (mode === "catalog") catalogScreen.cancelPointer(event.pointerId);
 });
 
 canvas.addEventListener(
@@ -1073,6 +1095,7 @@ let viewportSyncGeneration = 0;
 let pendingViewportForce = false;
 
 async function applyViewportSync(force = false): Promise<void> {
+  canvasTouch.cancel();
   const { width, height } = readViewportSize();
   const sizeChanged = force || width !== lastViewportW || height !== lastViewportH;
   const screenChanged = Math.round(app.screen.width) !== width || Math.round(app.screen.height) !== height;
