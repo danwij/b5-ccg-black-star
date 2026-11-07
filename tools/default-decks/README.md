@@ -256,3 +256,8 @@ The deck preview shows the chosen cards and explains the condition and active
 alternative. SQLite retains the template and contextual policy in `deck_context`;
 `loadDefaultDeck` exposes that policy as `contextualCards`. Seed validation checks
 all condition combinations against the ordinary construction guards.
+
+The 2026-11-07 Drakh — The Secret Masters revision replaces one Drop Your
+Barriers with one Underworld Connections. The one-influence event supplies
++2 Intrigue for the turn, plus one per Doom Mark, without requiring a Psi-seven
+target or adding incoming Psi-attack damage. The list remains 60 cards.
