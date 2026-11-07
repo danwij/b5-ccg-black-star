@@ -693,6 +693,10 @@ async function refresh(): Promise<void> {
       draft: chatDraft,
       speakingSeats: session.speakingSeats,
       micMuted: session.isMicMuted(),
+    if (screen.isTurnPromptVisible()) {
+      const hide = document.createElement("button"); hide.textContent = "Hide Continue / Pass prompt";
+      hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
+    }
       voiceStatus: session.voiceStatus,
       humans: session.lobby?.seats.filter((seat) => seat.controller === "human").map((seat) => ({
         seatId: seat.seatId,
