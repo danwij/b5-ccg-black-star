@@ -34,6 +34,8 @@ export function createPracticeEngine(playerDeckId: string, computerDeckId: strin
   onCreate?: (engine: Engine, decks: ReturnType<typeof loadDeck>[]) => void) {
   const race = (id: string) => library.decks.find(deck => deck.id === id)?.race ?? "";
   const decks = [loadDeck(playerDeckId, [race(computerDeckId)]), loadDeck(computerDeckId, [race(playerDeckId)])];
+  if (decks[0]!.saved.race === decks[1]!.saved.race)
+    throw new Error("Players must use different factions. Choose a deck from another faction.");
   const manifest = resolvePackages([...new Set([...DEFAULT_SELECTION, ...decks.flatMap(deck => deck.saved.requiredPackages)])], PRODUCT_REGISTRY,
     { cardSemanticsHash: "curated-practice-v1" });
   const setups = decks.map((deck, index) => ({ seatId: `seat-${index + 1}`, factionId: `practice-${index + 1}`, race: deck.saved.race,

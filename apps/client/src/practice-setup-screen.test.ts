@@ -2,12 +2,36 @@ import { describe, expect, it, vi } from "vitest";
 import { PracticeSetupScreen, practiceSetupLayout, practiceDeckLayout, practiceCardContains } from "./practice-setup-screen";
 import type { PracticeDeckSummary } from "@b5/protocol";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
-import { Container } from "pixi.js";
+import { Container, Text } from "pixi.js";
 import { composeCard } from "./card-view";
 
 vi.mock("./card-view", () => ({ composeCard: vi.fn() }));
 
 describe("practice deck selection", () => {
+  it("disables starting for identical decks and different decks of the same faction, then recovers", () => {
+    const textHeight = vi.spyOn(Text.prototype, "height", "get").mockReturnValue(20);
+    const onStart = vi.fn(), screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
+    screen.setDecks([
+      { id: "human-diplomacy", race: "Human" },
+      { id: "human-other", race: "Human" },
+      { id: "narn-war", race: "Narn" },
+    ].map(deck => ({ ...deck, title: deck.id, cardCount: 60, ambassadorPrintingId: 731,
+      openingPrintingIds: [], cards: [], description: "", opening: [], unavailableReason: null })));
+    for (const opponent of [0, 1]) {
+      Reflect.set(screen, "selected", [0, opponent]);
+      screen.show(1280, 720, "");
+      expect(screen.getActions().find(action => action.id === "start")?.disabled).toBe(true);
+      expect(screen.selectionDescription()).toContain("different factions");
+      screen.perform("start");
+      expect(onStart).not.toHaveBeenCalled();
+    }
+    screen.perform("computer:next");
+    screen.show(1280, 720, "");
+    expect(screen.getActions().find(action => action.id === "start")?.disabled).toBe(false);
+    screen.perform("start");
+    expect(onStart).toHaveBeenCalledWith("human-diplomacy", "narn-war");
+    textHeight.mockRestore();
+  });
   it.each([[568,320],[667,375],[844,390],[932,430],[768,1024],[1024,768]])("keeps deck panels and the footer in view at %sx%s", (width,height) => {
     for(const players of [false,true]){
       const layout=practiceSetupLayout(width,height,players);
@@ -22,12 +46,14 @@ describe("practice deck selection", () => {
   });
   it("cycles opponent versions with keyboard actions and passes the selected stable ID", () => {
     const onStart = vi.fn(), screen = new PracticeSetupScreen({ onStart, onBack() {}, onChange() {} });
-    screen.setDecks([{ id: "human", title: "Human", cards: [], opening: [], unavailableReason: null } as unknown as PracticeDeckSummary]);
+    screen.setDecks([{ id: "human-diplomacy", title: "Human", race: "Human" },
+      { id: "narn-war", title: "Narn", race: "Narn" }].map(deck => ({ ...deck, cards: [], opening: [], unavailableReason: null,
+        description: "", cardCount: 60, ambassadorPrintingId: 731, openingPrintingIds: [] })));
     screen.setPlayers([{ id: "original", title: "Original", description: "Saved", calibration: "baseline", hash: "a" }, { id: "relaxed", title: "Relaxed", description: "Experimental", calibration: "experimental", hash: "b" }]);
     Reflect.set(screen, "actions", ["version:next", "start"].map(id => ({ id, disabled: false })));
     screen.perform("version:next");
     expect(screen.selectionDescription()).toContain("Relaxed"); screen.perform("start");
-    expect(onStart).toHaveBeenCalledWith("human", "human", "relaxed");
+    expect(onStart).toHaveBeenCalledWith("human-diplomacy", "narn-war", "relaxed");
     screen.setPlayers([...screen.players]); expect(screen.selectionDescription()).toContain("Relaxed");
     for (const [w, h] of [[1100, 800], [390, 844]]) {
       const layout = practiceSetupLayout(w, h, true);

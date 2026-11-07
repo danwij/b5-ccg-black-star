@@ -229,6 +229,8 @@ export class GameGateway {
       }
       try {
         const race = assertPlayableRace(message.race);
+        if (lobby.seats.some(seat => seat.race === race))
+          throw new Error("That faction is already taken. Choose a different faction.");
         const designations = normalizeDesignations(message.designations, PHASE3_SELECTION);
         lobby.seats.push({
           token: session.token,

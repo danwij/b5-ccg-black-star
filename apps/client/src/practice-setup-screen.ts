@@ -154,12 +154,18 @@ export class PracticeSetupScreen {
     const deck = this.decks[this.selected[side]!];
     return deck ? contextualDeckNotes(deck, this.opponentRaces(side)) : "";
   }
+  private factionConflict(): string {
+    const [player, computer] = this.selected.map(index => this.decks[index]);
+    return player && computer && player.race === computer.race
+      ? "Players must use different factions. Choose a deck from another faction." : "";
+  }
   selectionDescription(): string {
     if (this.deckBrowser) {
       const deck = this.contextualDeck(this.deckBrowser.side)!;
       return `${deck.title}. Full deck: ${deck.cardCount} cards. ${this.contextNote(this.deckBrowser.side)} Select a card to inspect its text and artwork.`;
     }
     return [this.players[this.playerIndex] ? `Computer version: ${this.players[this.playerIndex]!.title}. ${this.players[this.playerIndex]!.description}` : "",
+      this.factionConflict(),
       ...this.selected.map((index, side) => { const deck = this.contextualDeck(side); return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${this.contextNote(side)} ${deck.unavailableReason ?? deck.description}` : "Loading decks."; })].filter(Boolean).join("\n");
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
@@ -224,6 +230,7 @@ export class PracticeSetupScreen {
     }
     if (id === "back") { this.handlers.onBack(); return; }
     if (id === "start") {
+      if (this.busy || this.factionConflict()) return;
       const player = this.players[this.playerIndex];
       if (player) this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id, player.id);
       else this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id);
@@ -404,7 +411,8 @@ export class PracticeSetupScreen {
     });
     const selected = this.selected.map(index => this.decks[index]);
     button("back", "Back", 20, footerY, 100, this.busy);
-    button("start", this.busy ? "Starting…" : "Start match", 132, footerY, Math.min(220, width - 152), this.busy || selected.some(deck => !deck || Boolean(deck.unavailableReason)));
-    if (message) text(this.root, message, 20, footerY + 44, width - 40, 13, "#f4c98c");
+    button("start", this.busy ? "Starting…" : "Start match", 132, footerY, Math.min(220, width - 152), this.busy || Boolean(this.factionConflict()) || selected.some(deck => !deck || Boolean(deck.unavailableReason)));
+    const notice = this.factionConflict() || message;
+    if (notice) text(this.root, notice, 20, footerY + 44, width - 40, 13, "#f4c98c");
   }
 }

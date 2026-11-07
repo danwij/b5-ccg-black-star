@@ -33,6 +33,11 @@ describe("synthetic contextual curated deck slots", () => {
     const race = library.decks.find(deck => deck.id === opponent)!.race;
     const expected = race === "Centauri" ? 1303 : 1071;
     const excluded = race === "Centauri" ? 1071 : 1303;
+    if (race === refa.race) {
+      expect(() => createPracticeEngine(refa.id, opponent)).toThrow("different factions");
+      expect(resolveContextualDeck(refa, [race]).cards.some(card => card.printingId === expected)).toBe(true);
+      return;
+    }
     for (const ids of [[refa.id, opponent], [opponent, refa.id]]) {
       const seat = `seat-${ids.indexOf(refa.id) + 1}`;
       const { engine } = createPracticeEngine(ids[0]!, ids[1]!);
