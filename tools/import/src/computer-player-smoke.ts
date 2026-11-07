@@ -1,3 +1,4 @@
+import { resolveContextualDeck } from "@b5/protocol";
 import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -25,13 +26,15 @@ export interface ComputerMatchOptions { opponentDeckId?: string; reverseSeats?: 
 
 export function createComputerSmokeMatch(seed = 7, options: ComputerMatchOptions = {}): Engine {
   const library = JSON.parse(readFileSync(new URL("../../default-decks/seed.json", import.meta.url), "utf8"));
-  const load = (id: string) => {
-    const saved = library.decks.find((deck: { id: string }) => deck.id === id);
+  const load = (id: string, opponentRaces: string[]) => {
+    const original = library.decks.find((deck: { id: string }) => deck.id === id);
+    const saved = original ? resolveContextualDeck(original, opponentRaces) : undefined;
     if (!saved) throw new Error(`Unknown curated deck: ${id}`);
     const deck: DeckList = { factionRace: saved.race, cards: saved.cards.map((entry: { printingId: number; count: number }) => ({ definitionId: playablePrinting(`owner:${entry.printingId}`), count: entry.count })) };
     return { saved, deck, secondaryAmbassador: saved.secondaryAmbassador ? playablePrinting(`owner:${saved.secondaryAmbassador}`) : undefined, ambassador: playablePrinting(`owner:${saved.ambassador}`), opening: saved.opening.map((id: number) => playablePrinting(`owner:${id}`)) as string[] };
   };
-  const human = load("human-diplomacy"), opponent = options.opponentDeckId ? load(options.opponentDeckId) : undefined;
+  const opponentRace = library.decks.find((deck: { id: string }) => deck.id === options.opponentDeckId)?.race ?? "Narn";
+  const human = load("human-diplomacy", [opponentRace]), opponent = options.opponentDeckId ? load(options.opponentDeckId, [human.saved.race]) : undefined;
   // Conversion decks use their ordinary opening; the agent must convert through legal play.
   const packages = [...new Set<string>([...DEFAULT_SELECTION, ...human.saved.requiredPackages, ...(opponent?.saved.requiredPackages ?? [])])];
   const manifest = resolvePackages(packages, PRODUCT_REGISTRY, { cardSemanticsHash: "computer-smoke-local-catalog" });

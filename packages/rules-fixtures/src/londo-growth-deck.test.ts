@@ -56,7 +56,7 @@ it("Londo's curated deck has an Intrigue conflict core, affordable defense and s
   }
   expect(conflicts).toBeGreaterThanOrEqual(10);
   expect(conflicts).toBeLessThanOrEqual(18);
-  expect(fleets).toBe(4);
+  expect(fleets).toBe(3);
   for (const id of [219, 258, 478, 608, 825, 940, 1421]) expect(count(id)).toBe(1);
   expect(count(103)).toBe(1); // Vir's replacement has its guaranteed predecessor.
   expect(count(1625)).toBe(1);

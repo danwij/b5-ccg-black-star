@@ -4,7 +4,7 @@ import { layoutTurnActionPrompt, type TurnActionPrompt, type PromptRect } from "
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
-import { conflictRowCenter, placementPose, visualCardPose } from "./placement-geometry";
+import { placementPose, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
 import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
@@ -41,7 +41,6 @@ import {
   StackPanel,
   TextBlock,
 } from "@babylonjs/gui";
-import type { ConflictPlaque } from "../conflict-briefing";
 import type { DiscardPileView } from "../discard-pile";
 import { discardCardLabel, discardPileNote } from "../discard-pile";
 import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
@@ -103,12 +102,11 @@ export interface TablePreviewHandlers {
   onFrame?: () => void;
 }
 
-  turnPrompt?: TurnActionPrompt | null;
 export interface LiveTableView {
+  turnPrompt?: TurnActionPrompt | null;
   presentation: MatchPresentation;
   status: string;
   summary?: string;
-  conflictPlaques?: readonly ConflictPlaque[];
   decisionFocus?: { prompt: string; refs: ReadonlySet<string> };
   actions: PreviewAction[];
   discardPiles?: DiscardPileView[];
@@ -169,16 +167,15 @@ export class TablePreviewScreen {
   private live: LiveTableView | null = null;
   private quality: TableGraphics = "full";
   private liveStatus: TextBlock | null = null;
-  private conflictBoard: StackPanel | null = null;
   private influenceCrystals: InfluenceCrystals | null = null;
+  private liveScores: TextBlock | null = null;
+  private liveScorePanel: Rectangle | null = null;
+  private liveActions: StackPanel | null = null;
   private turnPromptPanel: Rectangle | null = null;
   private turnPromptRect: PromptRect | null = null;
   private turnPromptKey = "";
   private dismissedTurnPrompt = "";
   private readonly turnPromptButtons = new Map<string, Button>();
-  private liveScores: TextBlock | null = null;
-  private liveScorePanel: Rectangle | null = null;
-  private liveActions: StackPanel | null = null;
   private discardBrowser: Rectangle | null = null;
   private discardBrowserSeat: string | null = null;
   private discardBrowserKey = "";
@@ -291,7 +288,6 @@ export class TablePreviewScreen {
   private syncLiveControls(): void {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
-    this.syncConflictPlaques();
     if (this.liveScores && this.liveScorePanel) {
       const prompt = this.live.decisionFocus?.prompt;
       const resources = this.allPlayerValues();
@@ -327,10 +323,14 @@ export class TablePreviewScreen {
     details.text = !compact || this.phoneSheet === "more" ? this.live.status.split("\n\n").slice(2).join("\n\n") : "Tap Hand to inspect a card and choose an enabled action.";
     details.resizeToFit = true;
     this.liveActions.addControl(details);
-    this.syncTurnPrompt();
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.syncTransport();
     this.fitControlPanel();
+    this.syncDiscardBrowser();
+    this.syncTurnPrompt();
+    this.paintFocus();
+  }
+
   private syncTurnPrompt(): void {
     const prompt = this.live?.turnPrompt;
     const visible = prompt && prompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId;
@@ -378,18 +378,14 @@ export class TablePreviewScreen {
     });
   }
 
-    this.syncDiscardBrowser();
-    this.paintFocus();
-  }
-
   refreshChrome(): void { this.syncLiveControls(); }
 
   private openDiscardPile(seatId: string | null): void {
-    this.syncTurnPrompt();
     this.closePowerDetails();
     this.discardBrowserSeat = seatId;
     if (seatId) this.live?.onPreview?.();
     this.syncDiscardBrowser();
+    this.syncTurnPrompt();
     this.handlers.onAccessibility();
   }
 
@@ -608,46 +604,6 @@ export class TablePreviewScreen {
     this.transportSlider.value = transport.sequence;
     this.transportSlider.isEnabled = transport.lastSequence > 0;
     this.transportSync = false;
-  }
-
-  private syncConflictPlaques(): void {
-    const board = this.conflictBoard;
-    if (!board || !this.live) return;
-    for (const child of [...board.children]) child.dispose();
-    const plaques = this.live.conflictPlaques ?? [];
-    board.isVisible = plaques.length > 0;
-    for (const plaque of plaques) {
-      const panel = new Rectangle(`conflict-${plaque.id}`);
-      panel.width = "300px";
-      panel.thickness = plaque.highlighted ? 3 : 1;
-      panel.background = plaque.highlighted ? "#3d3420" : "#102018";
-      panel.color = plaque.highlighted ? "#f5cf72" : "#8aa0b4";
-      panel.cornerRadius = 6;
-      panel.isHitTestVisible = false;
-      const lineCount = plaque.text.split("\n").length;
-      panel.height = `${Math.max(96, 20 + lineCount * 22)}px`;
-      const text = new TextBlock(`conflict-text-${plaque.id}`, plaque.text);
-      text.color = "#f7f3ea";
-      text.fontSize = 15;
-      text.fontFamily = "Georgia, serif";
-      text.textWrapping = true;
-      text.paddingLeft = "10px";
-      text.paddingRight = "10px";
-      text.paddingTop = "8px";
-      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
-      text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-      panel.addControl(text);
-      board.addControl(panel);
-    }
-    const tallest = plaques.reduce((height, plaque) => Math.max(height, 20 + plaque.text.split("\n").length * 22), 96);
-    board.height = `${tallest}px`;
-    const width = this.canvas.clientWidth || 1280;
-    const height = this.canvas.clientHeight || 720;
-    const center = conflictRowCenter();
-    const anchor = projectNdc(center, this.cameraFrame);
-    const nearEdge = projectNdc({ ...center, z: center.z + CARD_HEIGHT / 2 }, this.cameraFrame);
-    board.left = `${anchor.x * width / 2}px`;
-    board.top = `${-nearEdge.y * height / 2 + 12 + tallest / 2}px`;
   }
 
   private placementContext = "";
@@ -1026,8 +982,6 @@ export class TablePreviewScreen {
     if (event.key === "Escape" && this.powerDetails) {
       event.preventDefault(); this.closePowerDetails(); this.handlers.onAccessibility(); return;
     }
-        ...(this.live.turnPrompt && this.live.turnPrompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId
-          ? [{ id: "turn-prompt:hide", label: "Hide Continue / Pass prompt", disabled: false }] : []),
     if (this.live) {
       if (event.key === "Escape") {
         if (this.discardBrowserSeat) {
@@ -1072,6 +1026,8 @@ export class TablePreviewScreen {
       const piles = this.live.discardPiles ?? [];
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
+        ...(this.live.turnPrompt && this.live.turnPrompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId
+          ? [{ id: "turn-prompt:hide", label: "Hide Continue / Pass prompt", disabled: false }] : []),
         ...(this.chromeLayout().compact ? [
           { id: "drawer", label: "Actions", disabled: false },
           { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
@@ -1114,10 +1070,6 @@ export class TablePreviewScreen {
     if (!state.motion && !state.inspectingId && state.placement?.sourceId === state.selectedId)
       actions.push(...state.placement.preview.targets.map(target => ({ id: `target:${target.id}`, label: `Play on ${target.label}`, disabled: !gate.play })));
     if (state.inspectingId) {
-    if (id === "turn-prompt:hide") {
-      this.dismissedTurnPrompt = this.live?.turnPrompt?.key ?? "";
-      this.syncLiveControls(); this.handlers.onAccessibility(); return;
-    }
       actions.push({ id: "close", label: "Close inspection", disabled: false });
       if (this.chromeLayout().compact && this.phoneHand().some(card => card.instanceId === state.inspectingId))
         actions.push({ id: "inspect-play", label: "Choose a destination", disabled: Boolean(state.motion) });
@@ -1162,6 +1114,10 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "turn-prompt:hide") {
+      this.dismissedTurnPrompt = this.live?.turnPrompt?.key ?? "";
+      this.syncLiveControls(); this.handlers.onAccessibility(); return;
+    }
     if (id === "drawer" || id === "hand" || id === "more") {
       const sheet = id === "drawer" ? "actions" : id;
       this.setPhoneSheet(sheet, !(this.drawerExpanded && this.phoneSheet === sheet)); return;
@@ -1720,16 +1676,6 @@ export class TablePreviewScreen {
         input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
         stack.addControl(input); this.liveChat = input;
       }
-      const conflicts = new StackPanel("conflict-plaques");
-      conflicts.isVertical = false;
-      conflicts.adaptWidthToChildren = true;
-      conflicts.height = "180px";
-      conflicts.top = "24px";
-      conflicts.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
-      conflicts.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-      conflicts.isHitTestVisible = false;
-      ui.addControl(conflicts);
-      this.conflictBoard = conflicts;
       this.buildReplayTransport(ui);
       this.syncLiveControls();
       this.buildSidePreview(ui);
@@ -2086,7 +2032,6 @@ export class TablePreviewScreen {
     if (!camera) return;
     this.shadowMap?.resetRefreshCounter();
     const frame = this.cameraFrame;
-    if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
     camera.target.copyFromFloats(frame.target.x, frame.target.y, frame.target.z);
     camera.alpha = frame.alpha;
     camera.beta = frame.beta;
@@ -2141,6 +2086,7 @@ export class TablePreviewScreen {
   }
 
   private overControls(x: number, y: number): boolean {
+    if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
     const layout = this.chromeLayout();
     return layout.compact ? insideChrome(layout.panel, x, y) : x < 292;
   }
@@ -2227,7 +2173,6 @@ export class TablePreviewScreen {
     for (const [index, button, label] of [[0,this.handButton,`Hand (${handCount})`],[1,this.drawerButton,"Actions"],[2,this.moreButton,"More"]] as const) {
       if (!button) continue;
       button.isVisible = compact; button.width = "33.333%";
-    this.syncTurnPrompt();
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.left = `${index * panel.w / 3}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
       button.background = this.drawerExpanded && this.phoneSheet === (["hand","actions","more"] as const)[index] ? "#3d5c49" : "#1a3348";
@@ -2249,7 +2194,6 @@ export class TablePreviewScreen {
         }
         label.leftInPixels=cell.x;label.topInPixels=cell.y;label.widthInPixels=cell.w;label.heightInPixels=cell.h;
         label.text=`${cell.name}\n${cell.metrics}`;
-    for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
       }
       if (this.phoneHudText) {
         this.phoneHudText.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
@@ -2282,8 +2226,8 @@ export class TablePreviewScreen {
     if (this.liveChat) this.liveChat.isVisible = !compact || this.phoneSheet === "more";
     if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
     if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
-    if (this.conflictBoard) this.conflictBoard.isVisible = !compact;
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
+    this.syncTurnPrompt();
   }
 
   private guiContains(control: Control | null, event: PointerEvent): boolean {
@@ -2305,6 +2249,7 @@ export class TablePreviewScreen {
       if (this.guiContains(this.buttons.get("close") ?? null, event)) return "action:close";
       return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
     }
+    for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
     if (this.overControls(p.x, p.y)) {
       if (this.chromeLayout().compact) {

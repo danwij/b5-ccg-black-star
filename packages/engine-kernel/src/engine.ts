@@ -2472,6 +2472,8 @@ export class Engine {
       // Match the declaration validator before offering a mark-gated card.
       const requiredMarks = behavior?.conflict?.requireFactionMarks;
       if (requiredMarks && this.factionMarkTotal(faction(this.state, seatId), requiredMarks.mark) < this.requiredPlayMarks(requiredMarks)) return false;
+      const forbiddenMarks = behavior?.conflict?.forbidOwnFactionMarks;
+      if (forbiddenMarks && this.factionMarkTotal(faction(this.state, seatId), forbiddenMarks.mark) > 0) return false;
       if (behavior?.conflict?.validateTargetEntries && (behavior.conflict.targetCharacter || behavior.conflict.targetFleet || behavior.conflict.targetFaction)) {
         const targets=behavior.conflict.targetFaction ? activeFactions(this.state).map(seat=>seat.seatId) : Object.keys(this.state.instances);
         if (!targets.some(id=>this.reviewedConflictTargetLegal(seatId,behavior.conflict!,id))) return false;
@@ -2480,7 +2482,7 @@ export class Engine {
       if (behavior?.conflict?.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())return false;
       if(behavior?.conflict && !this.isaDeclarationAllowed(seatId,behavior.conflict.conflictType,behavior.id))return false;
       if(behavior?.conflict && ((behavior.conflict.targetFaction && !activeFactions(this.state).some(f=>this.factionConflictTargetLegal(seatId,f,behavior.conflict!.targetFaction!,{type:behavior.conflict!.conflictType,behaviorId:behavior.id}))) || (behavior.conflict.targetAssetTypes && !Object.values(this.state.instances).some(c=>this.conflictAssetLegal(seatId,c,behavior.conflict)))))return false;
-      return !!behavior?.conflict && this.identityAllows(this.def(card)) && !this.activeTurnRules("no-conflicts").length;
+      return !!behavior?.conflict && this.identityAllows(this.def(card), seatId) && !this.activeTurnRules("no-conflicts").length;
   }
   private promptConflict(): void {
     if(this.planningReadyBoundary)return;
@@ -2607,7 +2609,7 @@ export class Engine {
       const behavior = this.behavior(card);
       if (!behavior?.conflict) throw new Error("That card does not declare a conflict.");
       if(!this.firstActionConflictAllowed(actor,behavior.conflict))throw new Error(behavior.conflict.oncePerPlayerGame?"You have already played this conflict this game.":"That conflict must be initiated as the first action.");
-      if(!this.identityAllows(this.def(card)))throw new Error("That conflict identity is already in play or its Unique use is spent.");
+      if(!this.identityAllows(this.def(card), actor))throw new Error("That conflict identity is already in play or its Unique use is spent.");
       if(behavior.conflict.requireFreeTradeBetweenIsaMembers && !this.isaTradeAdmission())throw new Error("Requires an active Free Trade state between ISA members.");
       this.payShadowCardSurcharge(actor, card);
       this.moveZone(card, "support");
@@ -7613,7 +7615,7 @@ export class Engine {
   }
   private eventPlayLegal(actor: string, card: CardInstance): boolean {
     const behavior = this.behavior(card)?.event;
-    if (!behavior || !this.identityAllows(this.def(card))) return false;
+    if (!behavior || !this.identityAllows(this.def(card), actor)) return false;
     if(behavior.purgeMarkCost==="vorlon"&&this.factionMarkTotal(faction(this.state,actor),"vorlon")<this.requiredPlayMarks({mark:"vorlon",amount:1}))return false;
     if((behavior.politicalIntervention==="truce" || behavior.politicalIntervention==="popular-war") && !this.politicalEventPairs(behavior.politicalIntervention).length)return false;
     if(behavior.forbidActorMarks?.some(mark=>this.factionMarkTotal(faction(this.state,actor),mark)>0))return false;
@@ -11245,7 +11247,7 @@ export class Engine {
       }
       if (op.op === "turnRule") {
         const id = "turn-rule-" + this.state.nextSerial++, turn = this.state.turn + (op.nextTurn ? 1 : 0);
-        (this.state.turnRules ??= []).push({ id, kind: op.kind, ...(op.kind==="next-card-saving"?{observedPlays:this.zathrasPlayCount(actor)+1}:{}), sourceId: source.id, cardActionId: op.kind==="ignore-player-power" ? undefined : this.ongoingActionId(source), actorSeat:["next-card-saving","ignore-player-power","fleet-severe-to-leader","relaxation"].includes(op.kind)?actor:undefined,targetSeat:["ignore-character-strife","ignore-player-power","unrest-play-surcharge","relaxation","no-free-draws","no-conflict-income","automatic-conflict-support"].includes(op.kind)?this.targetSeat(targets,actor):undefined, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
+        (this.state.turnRules ??= []).push({ id, kind: op.kind, ...(op.kind==="next-card-saving"?{observedPlays:this.zathrasPlayCount(actor)+1}:{}), sourceId: source.id, cardActionId: op.kind==="ignore-player-power" ? undefined : this.ongoingActionId(source), actorSeat:["next-card-saving","ignore-player-power","fleet-severe-to-leader","relaxation","ban-own-shadow-plays","ban-own-vorlon-plays"].includes(op.kind)?actor:undefined,targetSeat:["ignore-character-strife","ignore-player-power","unrest-play-surcharge","relaxation","no-free-draws","no-conflict-income","automatic-conflict-support"].includes(op.kind)?this.targetSeat(targets,actor):undefined, startTurn: turn, endTurn: turn, race: op.kind === "avert-tension" ? op.race ?? seat.race : undefined, fromRace: op.fromRace, passedSeats: [] });
         this.recordBenefit({ kind: "turnRule", ruleEffectId: id, seatId: actor, amount: 1 }); continue;
       }
 
@@ -11292,7 +11294,7 @@ export class Engine {
       } else if (op.op === "gainInfluence") {
         this.gainFromSource(source,seat,op.amount);
       } else if (op.op === "loseInfluence") {
-        const victim = targets[0] ? this.targetSeat(targets, actor) : actor;
+        const victim = op.who === "actor" || !targets[0] ? actor : this.targetSeat(targets, actor);
         const recipient=faction(this.state,victim), appliedBefore=recipient.appliedInfluence;
         const actual = this.loseRating(recipient, op.amount, 3);
         if (actual > 0) {
@@ -12509,7 +12511,17 @@ export class Engine {
           this.applyOps(actor, source, [{ op: "purgeMark", mark: op.mark, amount: take }], [card.id]);
           remaining -= take;
         }
-        if (remaining > 0) throw new Error(`Not enough ${op.mark} marks to purge.`);
+        if (remaining > 0 && !op.upTo) throw new Error(`Not enough ${op.mark} marks to purge.`);
+      } else if (op.op === "rotateOwnMarkedCharacters") {
+        for (const card of controlled(this.state, actor)) {
+          if (!this.inPlay(card) || this.def(card).primaryType !== "character" || this.markTotal(card, op.mark) < 1) continue;
+          if (card.rotated || card.neutralized || card.neutralizedAtTurn === this.state.turn) continue;
+          this.rotateCard(card, actor, "effect");
+          this.recordBenefit({ kind: "forcedRotation", seatId: card.controllerSeat, amount: 1, targetInstanceId: card.id, targetEntryGeneration: card.entryGeneration, effectSequence: card.rotationSequence, effectTurn: this.state.turn });
+        }
+      } else if (op.op === "purgeEachFactionMarkHalfActor") {
+        const amount = Math.ceil(this.factionMarkTotal(faction(this.state, actor), op.mark) / 2);
+        if (amount > 0) for (const entry of activeFactions(this.state)) this.applyOps(actor, source, [{ op: "purgeFactionMark", mark: op.mark, amount, who: "target", upTo: true }], [`seat:${entry.seatId}`]);
       } else if (op.op === "purgeAllFactionMarks") {
         const who = op.who ?? "target";
         const seatId = who === "target" ? this.targetSeat(targets, actor) : actor;
@@ -20044,7 +20056,7 @@ export class Engine {
     if(this.isLostAftermath(card) && this.activeConflictPolicies("forbid-lost-aftermaths").some(p=>p.conflictId===conflict.id))return false;
     const behavior = this.behavior(card)?.aftermath;
     if(behavior?.requireActorRace && faction(this.state,seatId).race!==behavior.requireActorRace)return false;
-    if (!behavior || behavior.conflictConversionOnly || conflict.status === "canceled" || conflict.won === null || !this.playDefinitionAllowed(this.def(card))) return false;
+    if (!behavior || behavior.conflictConversionOnly || conflict.status === "canceled" || conflict.won === null || !this.playDefinitionAllowed(this.def(card), seatId)) return false;
     if(behavior.resolutionChange==="better-place" && !this.resolutionAftermathPayers(seatId,conflict,"better-place").length)return false;
     if(behavior.resolutionChange==="pundits" && !this.resolutionAftermathPayers(seatId,conflict,"pundits").some(c=>this.hostRotateInfluenceCost(c)<=spendable(faction(this.state,seatId))-Math.max(0,this.shadowCardSurcharge(faction(this.state,seatId),this.def(card))-this.markRequiredPlayDiscount(faction(this.state,seatId),this.def(card)))))return false;
     if(behavior.resolutionChange==="alone" && this.aloneVictims(conflict).some(c=>this.aftermathProtected(c.controllerSeat) || this.aftermathNameBanned(this.def(card).name,c.controllerSeat)))return false;
@@ -20334,9 +20346,11 @@ export class Engine {
   private nonShadowEventNameAllowed(definition:CardDefinition):boolean {
     return definition.primaryType==="event" && !this.definitionPlayedMark(definition.id,"shadow") && !["owner:49","owner:223","owner:228","owner:264","owner:494","owner:539","owner:544","owner:548","owner:634","owner:684","owner:759","owner:834","owner:1042","owner:1171","owner:1336","owner:1341","owner:1388","owner:1592"].includes(definition.id);
   }
-  private playDefinitionAllowed(definition:CardDefinition):boolean {
+  private playDefinitionAllowed(definition:CardDefinition, seatId?:string):boolean {
     if(this.activeTurnRules("ban-shadow-plays").length && (this.definitionPlayedMark(definition.id,"shadow") || definition.id==="owner:1732"))return false;
     if(this.activeTurnRules("ban-vorlon-plays").length && (this.definitionPlayedMark(definition.id,"vorlon") || (definition.printedVorlonRequirement??0)>0))return false;
+    if(seatId && this.activeTurnRules("ban-own-shadow-plays").some(rule=>rule.actorSeat===seatId) && (this.definitionPlayedMark(definition.id,"shadow") || definition.id==="owner:1732"))return false;
+    if(seatId && this.activeTurnRules("ban-own-vorlon-plays").some(rule=>rule.actorSeat===seatId) && (this.definitionPlayedMark(definition.id,"vorlon") || (definition.printedVorlonRequirement??0)>0))return false;
     return definition.primaryType!=="event" || !Object.values(this.state.instances).some(source=>this.inPlay(source) && source.namedEvent===definition.name && this.behavior(source)?.enhancement?.nameNonShadowEventOnSponsor && !this.hostTextBlanked(source));
   }
   private foreignEnhancementTarget(actor:string,target:CardInstance):boolean {
@@ -20350,7 +20364,7 @@ export class Engine {
   private presidentialCoupInPlay():boolean{return Boolean(this.state.presidentialCoupPlayed);}
   private identityAllows(definition: CardDefinition, controllerSeat?:string): boolean {
     if(definition.name==="Luis Santiago" && this.presidentialCoupInPlay())return false;
-    if(!this.playDefinitionAllowed(definition))return false;
+    if(!this.playDefinitionAllowed(definition, controllerSeat))return false;
     if(!this.rangerOneAvailable(definition))return false;
     const group=getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.personalityGroup;if(group)definition={...definition,personalityKey:group};
     const aliases=getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.personalityNames??[];

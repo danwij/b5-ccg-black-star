@@ -716,7 +716,7 @@
       "faction": "Centauri",
       "race": "Centauri",
       "title": "Centauri Republic — Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit Centauri Agents; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Hacker adds defensive Intrigue and Strife during Intrigue participation. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space, Homeworld and Utility Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits and Emergency Repairs for urgent fleet healing. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Dark Legacy replaces Emergency Repairs and lets non-agenda plays such as Shadow Strike use faction Shadow Marks instead of global Shadow influence. It neither raises global Shadow influence nor qualifies Growth in Chaos. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets.",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -733,7 +733,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Four defensive fleets cost at most seven each. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
+      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Three defensive fleets cost at most seven each. The 7 November 2026 revision replaces Centauri Aide with Shadow Contact, Utility Fleet with Learning Experience, and one of three Centauri Agents with Wade. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
       "cards": [
         {
           "printingId": 33,
@@ -757,13 +757,8 @@
         },
         {
           "printingId": 212,
-          "count": 3,
+          "count": 2,
           "name": "Centauri Agent"
-        },
-        {
-          "printingId": 213,
-          "count": 1,
-          "name": "Centauri Aide"
         },
         {
           "printingId": 216,
@@ -801,11 +796,6 @@
           "name": "Covert Allies"
         },
         {
-          "printingId": 311,
-          "count": 1,
-          "name": "Dark Legacy"
-        },
-        {
           "printingId": 328,
           "count": 1,
           "name": "Deep Space Fleet"
@@ -839,6 +829,11 @@
           "printingId": 711,
           "count": 2,
           "name": "Intrigues Mature"
+        },
+        {
+          "printingId": 785,
+          "count": 1,
+          "name": "Learning Experience"
         },
         {
           "printingId": 797,
@@ -906,6 +901,11 @@
           "name": "Seeds of Anarchy"
         },
         {
+          "printingId": 1329,
+          "count": 1,
+          "name": "Shadow Contact"
+        },
+        {
           "printingId": 1336,
           "count": 2,
           "name": "Shadow Strike"
@@ -921,14 +921,19 @@
           "name": "The Long Night"
         },
         {
-          "printingId": 1609,
+          "printingId": 1588,
           "count": 1,
-          "name": "Utility Fleet"
+          "name": "Underworld Connections"
         },
         {
           "printingId": 1625,
           "count": 1,
           "name": "Vir Cotto"
+        },
+        {
+          "printingId": 1649,
+          "count": 1,
+          "name": "Wade"
         },
         {
           "printingId": 1681,
@@ -1413,7 +1418,7 @@
       "faction": "Drakh",
       "race": "Centauri",
       "title": "Drakh — The Secret Masters",
-      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Commercial Telepaths also lets the strong teeps help win Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds and Drop Your Barriers strengthen the teep board; the former rotates its contributing teep, while the latter requires a teep with current Psi at least seven. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. Sustain Drop Your Barriers only for a useful strong-teep role: its contribution bonus does not increase Psi rating, and comes with two extra incoming Psi-attack damage. This complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement.",
+      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Commercial Telepaths also lets the strong teeps help win Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds strengthens the teep board by rotating its contributing teep. Underworld Connections gives a character +2 Intrigue for one influence for the rest of the turn, plus one more per Doom Mark; use it to strengthen Pawn support without needing a Psi-seven target. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. The cheap Intrigue boost complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -1429,7 +1434,7 @@
         "rulings",
         "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Ego Boost and Level the Playing Field support Pawn strength and flexible defense. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Underworld Connections and Level the Playing Field support Pawn strength and flexible defense. The 2026-11-07 revision replaces Drop Your Barriers with Underworld Connections for an immediate low-cost Intrigue boost. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged. This is a source/strategy review, not a measured match-performance claim.",
       "cards": [
         {
           "printingId": 13,
@@ -1485,11 +1490,6 @@
           "printingId": 408,
           "count": 3,
           "name": "Drakh Raiders"
-        },
-        {
-          "printingId": 415,
-          "count": 1,
-          "name": "Drop Your Barriers"
         },
         {
           "printingId": 443,
@@ -1615,6 +1615,11 @@
           "printingId": 1508,
           "count": 1,
           "name": "The Secret Masters"
+        },
+        {
+          "printingId": 1588,
+          "count": 1,
+          "name": "Underworld Connections"
         },
         {
           "printingId": 1607,

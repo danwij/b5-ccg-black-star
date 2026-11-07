@@ -13,6 +13,22 @@ function projection(messages: ServerMessage[], seatId: string) {
 }
 
 describe("websocket authority", () => {
+  it("rejects an occupied faction without taking the seat, allowing a different faction on retry", async () => {
+    const store = new MemoryMatchStore(), gateway = new GameGateway(store);
+    const host = gateway.openSession("Host"), guest = gateway.openSession("Guest");
+    const created = await gateway.handle(host.token, { type: "createLobby", displayName: "Host", race: "Human" });
+    const lobby = created.direct.find(message => message.type === "lobby");
+    if (lobby?.type !== "lobby") throw new Error("no lobby");
+    const rejected = await gateway.handle(guest.token, { type: "joinLobby", lobbyId: lobby.lobby.lobbyId, displayName: "Guest", race: "Human" });
+    expect(rejected.direct).toContainEqual(expect.objectContaining({ type: "error", code: "lobby", message: expect.stringContaining("already taken") }));
+    expect(rejected.projections).toEqual([]);
+    expect(gateway.engineForSeat(host.token)).toBeNull();
+    expect(gateway.engineForSeat(guest.token)).toBeNull();
+    expect(store.matches.size).toBe(0);
+    const joined = await gateway.handle(guest.token, { type: "joinLobby", lobbyId: lobby.lobby.lobbyId, displayName: "Guest", race: "Narn" });
+    expect(joined.direct.some(message => message.type === "error")).toBe(false);
+    expect(gateway.engineForSeat(guest.token)!.state.factions.map(faction => faction.race)).toEqual(["Human", "Narn"]);
+  });
   it("keeps opponent hands out of the other seat projection", async () => {
     const gateway = new GameGateway(new MemoryMatchStore());
     const human = gateway.openSession("Londo");

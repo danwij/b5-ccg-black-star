@@ -22,8 +22,10 @@ const DISCARD_STACK = 3;
 export function matchPresentation(observation: SeatObservation, catalog: readonly OwnerCardFace[], opponentSeat?: string): MatchPresentation {
   const other = observation.factions.find(seat => seat.seatId === opponentSeat && seat.seatId !== observation.recipient)?.seatId
     ?? observation.factions.find(seat => seat.seatId !== observation.recipient)?.seatId;
+  // Keep conflict cards in shared space through declaration, participation and aftermath.
+  // Their authoritative zone moves them to the discard pile when cleanup completes.
   const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
-    conflict.status === "initiated" && conflict.cardViewRef ? [conflict.cardViewRef] : []));
+    conflict.cardViewRef ? [conflict.cardViewRef] : []));
   const visible = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
   const faces: OwnerCardFace[] = [];
   const cards: DemoCard[] = [];

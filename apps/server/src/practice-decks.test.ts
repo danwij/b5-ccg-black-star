@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { resolveContextualDeck } from "@b5/protocol";
 import library from "../../../tools/default-decks/seed.json";
 import { createPracticeEngine, practiceDeckSummaries, practicePrinting } from "./practice-decks";
 import { GameGateway } from "./gateway";
@@ -13,6 +14,19 @@ vi.mock("node:crypto", async importOriginal => ({
 }));
 
 describe("real-deck practice", () => {
+  it("rejects the same faction even with different saved decks before recording a match", async () => {
+    const first = library.decks.find(deck => library.decks.some(other => other.id !== deck.id && other.race === deck.race))!;
+    const second = library.decks.find(deck => deck.id !== first.id && deck.race === first.race)!;
+    for (const computerDeckId of [first.id, second.id]) {
+      const store = new MemoryMatchStore(), record = vi.fn(), gateway = new GameGateway(store, record);
+      const { token } = gateway.openSession("Player");
+      const result = await gateway.handle(token, { type: "createPractice", displayName: "Player", playerDeckId: first.id, computerDeckId });
+      expect(result.direct).toContainEqual(expect.objectContaining({ type: "error", code: "practice", message: expect.stringContaining("different factions") }));
+      expect(gateway.engineForSeat(token)).toBeNull();
+      expect(store.matches.size).toBe(0);
+      expect(record).not.toHaveBeenCalled();
+    }
+  });
   it("offers all saved decks and uses their exact lists and openings", () => {
     const summaries = practiceDeckSummaries();
     expect(summaries).toHaveLength(library.decks.length);
@@ -28,7 +42,7 @@ describe("real-deck practice", () => {
       const cards = Object.values(engine.state.instances).filter(card => card.ownerSeat === "seat-1");
       expect(engine.state.status).toBe("playing");
       expect(cards).toHaveLength(saved.cards.reduce((sum, card) => sum + card.count, 0));
-      for (const entry of saved.cards) expect(cards.filter(card => card.definitionId === practicePrinting(entry.printingId))).toHaveLength(entry.count);
+      for (const entry of resolveContextualDeck(saved, [saved.race === "Human" ? "Narn" : "Human"]).cards) expect(cards.filter(card => card.definitionId === practicePrinting(entry.printingId))).toHaveLength(entry.count);
       expect(cards.some(card => card.definitionId.startsWith("fixture."))).toBe(false);
       const own = engine.project("seat-1");
       // R1 v1.3b p. 8, Set Influence Tokens: players and all non-player forces start at four.

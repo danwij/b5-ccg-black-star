@@ -16,7 +16,7 @@ export interface CardInspectorOptions {
   actions?: Array<{ label: string; invoke: () => void }>;
   /** Outer-panel header. Defaults to the card name. Catalog passes the printing edition. */
   headerText?: string;
-  /** Copy control and Esc hint under the card. Catalog large view omits both. */
+  /** Esc hint under the card. Catalog large view omits it. */
   showUtilityRow?: boolean;
 }
 
@@ -51,11 +51,10 @@ export async function buildCardInspector(
   width: number,
   height: number,
   onClose: () => void,
-  onCopy?: () => void,
   onRender?: () => void,
   options: CardInspectorOptions = {},
 ): Promise<CardInspectorHandle> {
-  const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
+  const showUtilityRow = options.showUtilityRow !== false;
   const phone = width < 800;
   const landscape = width < 1000 && width > height && height < 500;
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
@@ -186,7 +185,7 @@ export async function buildCardInspector(
     button(buttonWidth === 44 ? "←" : "← Previous", panelX + 16, navigation.previous);
     button(buttonWidth === 44 ? "→" : "Next →", panelX + panelW - buttonWidth - 16, navigation.next);
     const position = new Text({ text: navigation.label, style: { fill: "#c8d2c4", fontFamily: "Arial", fontSize: 14 } });
-    position.anchor.set(0.5); position.position.set(width / 2, y + (showUtilityRow ? 6 : 22)); root.addChild(position);
+    position.anchor.set(0.5); position.position.set(width / 2, y + 22); root.addChild(position);
     let start: { x: number; y: number; pointerId: number } | undefined;
     face.on("pointerdown", (event: FederatedPointerEvent) => {
       if (event.button !== 0) return;
@@ -295,34 +294,14 @@ export async function buildCardInspector(
     removeRulingKeyboard = () => window.removeEventListener("keydown", keyboard, true);
   }
 
-  if (showUtilityRow && onCopy) {
-    const copyBtn = new Graphics();
-    const copyY = face.y + cardH + (options.navigation ? 24 : 12);
-    const copyX = options.navigation ? width / 2 - 60 : panelX + 16;
-    copyBtn.roundRect(copyX, copyY, 120, 32, 4).fill(0x3d5c49);
-    copyBtn.eventMode = "static";
-    copyBtn.cursor = "pointer";
-    copyBtn.on("pointertap", (event) => {
-      event.stopPropagation();
-      onCopy();
-    });
-    root.addChild(copyBtn);
-    const copyLabel = new Text({
-      text: "Copy text",
-      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 14 },
-    });
-    copyLabel.x = copyX + 18;
-    copyLabel.y = copyY + 7;
-    root.addChild(copyLabel);
-
+  if (showUtilityRow && !options.navigation) {
     const hint = new Text({
       text: "Esc closes",
       style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 12 },
     });
     hint.anchor.set(1, 0.5);
     hint.x = panelX + panelW - 16;
-    hint.y = copyY + 16;
-    hint.visible = !options.navigation;
+    hint.y = face.y + cardH + 28;
     root.addChild(hint);
   }
 

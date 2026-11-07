@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { CARD_FRAME_WIDTH, CARD_FRAME_HEIGHT, type OwnerCardFace } from "@b5/card-catalog/face";
+import { resolveContextualDeck, contextualDeckNotes } from "@b5/protocol";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 import { hitTest, type HitBox } from "./layout";
 import { composeCard } from "./card-view";
@@ -141,19 +142,37 @@ export class PracticeSetupScreen {
   getActions(): SetupAction[] { return [...this.actions, ...this.cards.flatMap((card, index): SetupAction[] => card.actionId ? [] : [{
     id: `inspect:${index}`, label: `Inspect ${card.face.name}`, x: card.x, y: card.y, w: 0, h: 0, kind: "menu", disabled: false,
   }])]; }
+  contextualDeck(side: number): PracticeDeckSummary | undefined {
+    const deck = this.decks[this.selected[side]!];
+    return deck ? resolveContextualDeck(deck, this.opponentRaces(side)) : undefined;
+  }
+  private opponentRaces(side: number): string[] {
+    const other = this.decks[this.selected[side === 0 ? 1 : 0]!];
+    return other ? [other.race] : [];
+  }
+  private contextNote(side: number): string {
+    const deck = this.decks[this.selected[side]!];
+    return deck ? contextualDeckNotes(deck, this.opponentRaces(side)) : "";
+  }
+  private factionConflict(): string {
+    const [player, computer] = this.selected.map(index => this.decks[index]);
+    return player && computer && player.race === computer.race
+      ? "Players must use different factions. Choose a deck from another faction." : "";
+  }
   selectionDescription(): string {
     if (this.deckBrowser) {
-      const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
-      return `${deck.title}. Full deck: ${deck.cardCount} cards. Select a card to inspect its text and artwork.`;
+      const deck = this.contextualDeck(this.deckBrowser.side)!;
+      return `${deck.title}. Full deck: ${deck.cardCount} cards. ${this.contextNote(this.deckBrowser.side)} Select a card to inspect its text and artwork.`;
     }
     return [this.players[this.playerIndex] ? `Computer version: ${this.players[this.playerIndex]!.title}. ${this.players[this.playerIndex]!.description}` : "",
-      ...this.selected.map((index, side) => { const deck = this.decks[index]; return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${deck.unavailableReason ?? deck.description}` : "Loading decks."; })].filter(Boolean).join("\n");
+      this.factionConflict(),
+      ...this.selected.map((index, side) => { const deck = this.contextualDeck(side); return deck ? `${side === 0 ? "Your deck" : "Computer deck"}: ${deck.title}. ${deck.race}, ${deck.cardCount} cards. Opening: ${deck.opening.join(", ")}. ${this.contextNote(side)} ${deck.unavailableReason ?? deck.description}` : "Loading decks."; })].filter(Boolean).join("\n");
   }
   focus(id: string): void { this.focused = id; this.handlers.onChange(); }
   focusedAction(): string { return this.focused; }
   inspectorNavigation(face: OwnerCardFace) {
     if (!this.deckBrowser) return undefined;
-    const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+    const deck = this.contextualDeck(this.deckBrowser.side)!;
     const entries = deck.cards.filter(entry => this.catalog.some(card => card.printingId === entry.printingId));
     const index = entries.findIndex(entry => entry.printingId === face.printingId);
     if (index < 0 || entries.length < 2) return undefined;
@@ -202,7 +221,7 @@ export class PracticeSetupScreen {
         this.handlers.onChange(); return;
       }
       if (id.startsWith("deck:card:")) {
-        const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+        const deck = this.contextualDeck(this.deckBrowser.side)!;
         const entry = deck.cards[Number(id.split(":")[2])];
         const face = this.catalog.find(card => card.printingId === entry?.printingId);
         if (face) { this.clearHover(); this.handlers.onInspect?.(face); }
@@ -211,6 +230,7 @@ export class PracticeSetupScreen {
     }
     if (id === "back") { this.handlers.onBack(); return; }
     if (id === "start") {
+      if (this.busy || this.factionConflict()) return;
       const player = this.players[this.playerIndex];
       if (player) this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id, player.id);
       else this.handlers.onStart(this.decks[this.selected[0]!]!.id, this.decks[this.selected[1]!]!.id);
@@ -256,10 +276,12 @@ export class PracticeSetupScreen {
       caption.y = y + (h - caption.height) / 2;
     };
     if (this.deckBrowser) {
-      const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
+      const deck = this.contextualDeck(this.deckBrowser.side)!;
       const title = text(this.root, deck.title, 20, 16, width - 40, width < 600 ? 22 : 28);
       const subtitle = text(this.root, `Full deck · ${deck.cardCount} cards · Hover to preview · Click or tap to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
-      const contentTop = subtitle.y + subtitle.height + 16;
+      const note = this.contextNote(this.deckBrowser.side);
+      const context = note ? text(this.root, note, 20, subtitle.y + subtitle.height + 8, width - 40, 14, "#f4c98c") : subtitle;
+      const contentTop = context.y + context.height + 16;
       const entries = deck.cards ?? [];
       const { columns, cardW, cardH, gap, pageSize, footerY } = practiceDeckLayout(width, height, contentTop, entries.length);
       this.deckPageSize = pageSize;
@@ -314,7 +336,7 @@ export class PracticeSetupScreen {
       const content = new Container(); this.root.addChild(content);
       const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - (short ? 62 : 110)).fill(0xffffff);
       this.root.addChild(mask); content.mask = mask;
-      const deck = this.decks[this.selected[index]!];
+      const deck = this.contextualDeck(index);
       const x = panel.x + 16, w = panel.w - 32;
       text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
       if (deck) {
@@ -369,7 +391,7 @@ export class PracticeSetupScreen {
           y += meta.height + 8;
           const openingText = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
           y += openingText.height + 12;
-          text(content, deck.description, detailX, y, detailW, 15);
+          text(content, `${this.contextNote(index)} ${deck.description}`.trim(), detailX, y, detailW, 15);
         }
       } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";
@@ -389,7 +411,8 @@ export class PracticeSetupScreen {
     });
     const selected = this.selected.map(index => this.decks[index]);
     button("back", "Back", 20, footerY, 100, this.busy);
-    button("start", this.busy ? "Starting…" : "Start match", 132, footerY, Math.min(220, width - 152), this.busy || selected.some(deck => !deck || Boolean(deck.unavailableReason)));
-    if (message) text(this.root, message, 20, footerY + 44, width - 40, 13, "#f4c98c");
+    button("start", this.busy ? "Starting…" : "Start match", 132, footerY, Math.min(220, width - 152), this.busy || Boolean(this.factionConflict()) || selected.some(deck => !deck || Boolean(deck.unavailableReason)));
+    const notice = this.factionConflict() || message;
+    if (notice) text(this.root, notice, 20, footerY + 44, width - 40, 13, "#f4c98c");
   }
 }

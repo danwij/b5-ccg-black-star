@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 import library from "../../../tools/default-decks/seed.json";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
-import type { PracticeDeckSummary } from "@b5/protocol";
+import { resolveContextualDeck } from "@b5/protocol";
+import type { ContextualCard, PracticeDeckSummary } from "@b5/protocol";
 import type { DeckList, MatchCommand } from "@b5/rules-api";
 import { DEFAULT_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 
 const catalog = catalogMap();
-type SavedDeck = (typeof library.decks)[number];
+type SavedDeck = (typeof library.decks)[number] & { contextualCards?: ContextualCard[] };
 
 /** Resolve only exact printing aliases. Unsupported cards are never replaced. */
 export function practicePrinting(printingId: number): string {
@@ -20,8 +21,9 @@ export function practicePrinting(printingId: number): string {
   return card.id;
 }
 
-function loadDeck(id: string) {
-  const saved = library.decks.find(deck => deck.id === id);
+function loadDeck(id: string, opponentRaces: string[]) {
+  const original = library.decks.find(deck => deck.id === id);
+  const saved = original ? resolveContextualDeck(original, opponentRaces) : undefined;
   if (!saved) throw new Error("Choose a deck from the practice library.");
   const deck: DeckList = { factionRace: saved.race, cards: saved.cards.map(card => ({ definitionId: practicePrinting(card.printingId), count: card.count })) };
   return { saved, deck, ambassador: practicePrinting(saved.ambassador), opening: saved.opening.map(practicePrinting),
@@ -30,11 +32,14 @@ function loadDeck(id: string) {
 
 export function createPracticeEngine(playerDeckId: string, computerDeckId: string, playerName = "Player", seed = 11,
   onCreate?: (engine: Engine, decks: ReturnType<typeof loadDeck>[]) => void) {
-  const decks = [loadDeck(playerDeckId), loadDeck(computerDeckId)];
+  const race = (id: string) => library.decks.find(deck => deck.id === id)?.race ?? "";
+  const decks = [loadDeck(playerDeckId, [race(computerDeckId)]), loadDeck(computerDeckId, [race(playerDeckId)])];
+  if (decks[0]!.saved.race === decks[1]!.saved.race)
+    throw new Error("Players must use different factions. Choose a deck from another faction.");
   const manifest = resolvePackages([...new Set([...DEFAULT_SELECTION, ...decks.flatMap(deck => deck.saved.requiredPackages)])], PRODUCT_REGISTRY,
     { cardSemanticsHash: "curated-practice-v1" });
   const setups = decks.map((deck, index) => ({ seatId: `seat-${index + 1}`, factionId: `practice-${index + 1}`, race: deck.saved.race,
-    designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer · ${deck.saved.title}` }));
+    designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer Â· ${deck.saved.title}` }));
   const engine = new Engine(randomUUID(), manifest, setups, seed, { catalog });
   onCreate?.(engine, decks);
   let serial = 0;
@@ -75,6 +80,7 @@ export function practiceDeckSummaries(): PracticeDeckSummary[] {
       ambassadorPrintingId: deck.ambassador,
       secondaryAmbassadorPrintingId: deck.secondaryAmbassador,
       openingPrintingIds: [...deck.opening],
+      contextualCards: deck.contextualCards,
       cards: deck.cards.map(card => ({ printingId: card.printingId, count: card.count })),
       cardCount: deck.cards.reduce((sum, card) => sum + card.count, 0),
       opening: [deck.ambassador, ...(deck.secondaryAmbassador ? [deck.secondaryAmbassador] : []), ...deck.opening]

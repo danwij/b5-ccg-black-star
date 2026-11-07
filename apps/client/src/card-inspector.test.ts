@@ -24,7 +24,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it.each([[568,320],[667,375],[844,390],[932,430]])("separates landscape artwork from actions and keeps paging reachable at %sx%s", async (width,height) => {
   const handle=await buildCardInspector({name:"Ambassador",primaryType:"Character",rulesText:"Rules",boldText:"",flavorText:""} as OwnerCardFace,
-    width,height,vi.fn(),undefined,undefined,{actions:Array.from({length:5},(_,index)=>({label:`Action ${index}`,invoke:vi.fn()}))});
+    width,height,vi.fn(),undefined,{actions:Array.from({length:5},(_,index)=>({label:`Action ${index}`,invoke:vi.fn()}))});
   try {
     const face=await vi.mocked(composeCard).mock.results.at(-1)!.value;
     const cardWidth=vi.mocked(composeCard).mock.lastCall![1];
@@ -80,7 +80,7 @@ it.each([[1280, 720], [390, 844], [360, 640]])("keeps deck previews the same siz
   const card = { name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace;
   const game = await buildCardInspector(card, width, height, vi.fn(), vi.fn());
   const gameWidth = vi.mocked(composeCard).mock.lastCall![1];
-  const deck = await buildCardInspector(card, width, height, vi.fn(), vi.fn(), undefined,
+  const deck = await buildCardInspector(card, width, height, vi.fn(), vi.fn(),
     { navigation: { label: "2 / 41", previous: vi.fn(), next: vi.fn() } });
   expect(vi.mocked(composeCard).mock.lastCall![1]).toBe(gameWidth);
   game.dispose(); deck.dispose();
@@ -89,7 +89,7 @@ it.each([[1280, 720], [390, 844], [360, 640]])("keeps deck previews the same siz
 it("offers previous/next controls and accepts horizontal swipes while ignoring taps, vertical drags and canceled gestures", async () => {
   const previous = vi.fn(), next = vi.fn();
   const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,
-    390, 844, vi.fn(), undefined, undefined, { navigation: { label: "2 / 41", previous, next } });
+    390, 844, vi.fn(), undefined, { navigation: { label: "2 / 41", previous, next } });
   const button = (label: string) => handle.root.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
   const event = (x: number, y: number) => {
     const result = new FederatedPointerEvent(new EventBoundary());
@@ -113,7 +113,7 @@ it("offers previous/next controls and accepts horizontal swipes while ignoring t
 it("keeps wrapped conflict actions inside their buttons without overlapping navigation", async () => {
   vi.mocked(CanvasTextMetrics.measureText).mockReturnValueOnce({ height: 96 } as ReturnType<typeof CanvasTextMetrics.measureText>);
   const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", boldText: "", rulesText: "", flavorText: "" } as OwnerCardFace,
-    390, 844, vi.fn(), undefined, vi.fn(), { actions: [
+    390, 844, vi.fn(), vi.fn(), { actions: [
       "Support Trade Pact (diplomacy), started by Narn against Human with Ambassador — support is 0.",
       "Oppose Trade Pact (diplomacy), started by Human against Narn with Ambassador — opposition is 0.",
       "Build influence",
@@ -135,7 +135,7 @@ it("keeps wrapped conflict actions inside their buttons without overlapping navi
 it("keeps the card visible and pages through its legal action controls", async () => {
   const invoke = vi.fn(), close = vi.fn();
   const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", rulesText: "Rules", boldText: "Ambassador", flavorText: "" } as OwnerCardFace,
-    1024, 768, close, undefined, vi.fn(), { actions: ["Build influence", "Heal", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
+    1024, 768, close, vi.fn(), { actions: ["Build influence", "Heal", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
   const layer = handle.root.children.at(-1) as Container;
   const tap = (label: string) => {
     const control = layer.children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
@@ -166,7 +166,7 @@ it("redraws ruling navigation and scrolling with the app ticker stopped", async 
       sourceTitle: "Rulings", sourceUrl: "https://example.com/rulings.pdf#page=2",
       locator: "Page 2", rulingDate: "2000-01-01",
     })),
-  } as OwnerCardFace, 1024, 768, close, undefined, render);
+  } as OwnerCardFace, 1024, 768, close, render);
   const overlay = handle.root.children.find((child) => child.zIndex === 10) as Container;
   const tap = (parent: Container, label: string) => {
     const control = parent.children.find((child) => child instanceof Container &&

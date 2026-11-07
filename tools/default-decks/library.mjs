@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
+import { resolveContextualDeck } from "../../packages/protocol/src/contextual-decks.mjs";
+
 export const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 export const defaultDatabasePath = resolve(projectRoot, 'default-decks.sqlite');
 export const seedPath = fileURLToPath(new URL('./seed.json', import.meta.url));
@@ -25,6 +27,23 @@ export function validateSeed(seed, cards) {
     if (!deck.description?.trim()) fail('missing strategy description');
     if (!deck.sourceIds.length || deck.sourceIds.some(id => !sources.has(id))) fail('missing research source');
     if (!['Human', 'Minbari', 'Centauri', 'Narn', 'Non-Aligned'].includes(deck.race)) fail('invalid starting race');
+    const contextualIds = new Set();
+    for (const rule of deck.contextualCards ?? []) {
+      if (contextualIds.has(rule.printingId)) fail('duplicate contextual slot');
+      contextualIds.add(rule.printingId);
+      if (!deck.cards.some(card => card.printingId === rule.printingId && card.name === rule.name)) fail('contextual card missing');
+      if (deck.opening.includes(rule.printingId) || deck.ambassador === rule.printingId || deck.secondaryAmbassador === rule.printingId) fail('contextual setup cards are unsupported');
+      if (!['Human', 'Minbari', 'Centauri', 'Narn', 'Non-Aligned'].includes(rule.opponentRace)) fail('invalid contextual race');
+      if (rule.fallbackPrintingId === rule.printingId || cards.get(rule.fallbackPrintingId)?.Name !== rule.fallbackName) fail('invalid contextual fallback');
+    }
+    // Validate every combination of starting-race conditions, including merged copies.
+    if (deck.contextualCards?.length) {
+      const races = [...new Set(deck.contextualCards.map(rule => rule.opponentRace))];
+      for (let mask = 0; mask < 2 ** races.length; mask++) {
+        const variant = resolveContextualDeck(deck, races.filter((_, i) => mask & (1 << i)));
+        validateSeed({ ...seed, decks: [{ ...variant, contextualCards: [] }] }, cards);
+      }
+    }
     const counts = new Map();
     const identities = new Map();
     const warFooting = deck.cards.some(entry => cards.get(entry.printingId)?.Name === 'War Footing');
@@ -112,6 +131,7 @@ export function buildLibrary(databasePath = defaultDatabasePath, seed = readSeed
       db.prepare('INSERT INTO deck VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(deck.id, deck.faction, deck.race, deck.title, deck.description, deck.ruleset, deck.format,
           deck.construction, deck.conversion ?? null, seed.retrievedOn);
+      db.prepare('INSERT INTO deck_context VALUES (?, ?)').run(deck.id, JSON.stringify(deck.contextualCards ?? []));
       for (const entry of deck.cards) {
         const card = cards.get(entry.printingId);
         db.prepare(`INSERT INTO card_reference VALUES (?, ?, ?, ?, ?) ON CONFLICT(printing_id) DO UPDATE SET
@@ -143,6 +163,8 @@ export function loadDefaultDeck(id, databasePath = defaultDatabasePath) {
     if (!row) throw new Error(`Unknown default deck: ${id}`);
     return {
       ...row,
+      contextualCards: db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='deck_context'").get()
+        ? JSON.parse(db.prepare('SELECT rules FROM deck_context WHERE deck_id=?').get(id)?.rules ?? '[]') : [],
       deck: { factionRace: row.faction_race, cards: db.prepare(`SELECT r.definition_id AS definitionId, c.count
         FROM deck_card c JOIN card_reference r USING(printing_id) WHERE c.deck_id=? ORDER BY c.printing_id`).all(id) },
       opening: db.prepare(`SELECT r.definition_id AS definitionId, o.role FROM deck_opening o
