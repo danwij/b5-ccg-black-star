@@ -1,6 +1,7 @@
 import { getBehavior } from "@b5/card-behaviors";
 import { canonicalString, type CardDefinition, type DecisionAgent, type SeatObservation, type PublicStateReconstruction } from "@b5/rules-api";
 import { Engine } from "./engine";
+import { conflictResolutionOrder } from "./conflict-order";
 import { HeuristicAgent } from "./heuristic-agent";
 import { decisionCommand } from "./agents";
 import { capturePublicState, reconstructPublicState } from "./public-state-reconstruction";
@@ -24,6 +25,8 @@ export interface TurnPlan {
   supporters: Array<{ cardRef: string; conflictSourceRef?: string; strength: number }>;
   sponsorships: Array<{ cardRef: string; sponsorRef: string; influenceCost: number }>;
   score: number;
+  /** Native victory eligibility after supported public conflict outcomes; opponents still assumed to pass. */
+  winning?: boolean;
   complete: boolean;
   continuationBoundary?: string;
   expansions: number;
@@ -164,6 +167,9 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
   };
   const supported = (world: Engine, id: string) => {
     if (id === "pass" || id === "build") return true;
+    // Participating does not activate a character's separate printed ability.
+    // Actual unknown draws/random effects still stop native execution below.
+    if (/^(support|oppose):/.test(id)) return true;
     if (!/^(sponsor|support|oppose|heal|repair|promote|lead|assist|play|activate):/.test(id)) return false;
     const ref = id.slice(id.indexOf(":")+1).split(":")[0], card = world.state.instances[ref];
     const rule = card && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[view.manifest.rulesetId]);
@@ -230,6 +236,34 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     }
     return value;
   };
+  const victoryForecast = (world: Engine): boolean | undefined => {
+    if (!remaining()) return;
+    const future = fork(world,[]);
+    future.state.pending = null;
+    future.state.phase = "resolution";
+    const random = future.state.randomState, randomCount = future.state.randomLog.length;
+    try {
+      future["applyInterventionPolicies"]();
+      future["reconcileResolutionPsiDeparture"]();
+      const conflicts = conflictResolutionOrder(future.state.conflicts,future["turnOrder"](),future.state.turn,future.state.conflictOrderEffects);
+      for (const conflict of conflicts) {
+        if (!remaining()) return;
+        expansions++;
+        future.state.resolvingConflictId = conflict.id;
+        // Native optional/hidden resolution choices are not presumed accepted.
+        if (future["offerFleetResolutionSupport"](conflict) || future["promptResolutionCharacterOpposition"](conflict) || future["promptIncomeVeto"](conflict)) return;
+        future["scoreConflict"](conflict);
+        if (future.state.pending || future.state.randomState !== random || future.state.randomLog.length !== randomCount) return;
+        conflict.status = "resolved";
+        future["applyScheduledConflictMarks"](conflict);
+        future["cleanupConflict"](conflict);
+        if (future.state.pending) return;
+      }
+      future["checkShadowWarThreshold"]();
+      if (future.state.pending || future.state.randomState !== random || future.state.randomLog.length !== randomCount) return;
+      return future["currentVictoryCandidates"]().some(w=>w.seatId === view.recipient);
+    } catch { return; } // A genuine unknown transition cannot certify a win.
+  };
   const ownBefore = view.factions.find(f=>f.seatId === view.recipient)!;
   const assets = (observation: SeatObservation) => observation.cards.filter(c=>c.controllerSeat === view.recipient && ["support","innerCircle","agenda"].includes(c.zone));
   const assetValue = (card: SeatObservation["cards"][number]) => card.primaryType === "conflict" ? 0 : (card.primaryType === "character" || card.primaryType === "fleet" ? 55 : 20)+Object.values(card.abilities??{}).reduce((n,v)=>n+(v??0),0)*2+(card.zone === "innerCircle" ? 20 : 0)-(card.normalDamage??0)*5-(card.severeDamage??0)*7-(card.neutralized ? 40 : 0);
@@ -251,7 +285,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     await new Promise<void>(resolve=>setTimeout(resolve,0));
     if (!remaining()) break;
     const steps: TurnPlanStep[] = [], sponsorships: TurnPlan["sponsorships"] = [], world = fork(initial,sponsorships);
-    let complete = false, valid = true, continuationBoundary: string | undefined;
+    let complete = false, valid = true, securedWin = false, continuationBoundary: string | undefined;
     try {
       if (declaration !== undefined) {
         world.state.pending = null; world["promptConflict"]();
@@ -263,6 +297,17 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
         if (!remaining()) break;
         actionMenu(world);
         if (world.state.phase !== "action" || world.state.pending?.chooserSeat !== view.recipient) break;
+        // Secure a native winning outcome before spending readiness on further
+        // development or opening an unnecessary unknown-information endpoint.
+        if (world.state.pending?.options.some(o=>o.id === "pass") && victoryForecast(world)) {
+          const beforeBoard = boardKey(world), beforeRules = ruleKey(world);
+          execute(world,["pass"],steps); settle(world,steps);
+          complete = !world.state.pending || world.state.pending.kind === "action";
+          // Reuse a verified outcome when passing changed only bookkeeping,
+          // even if that last command exhausts the remaining search budget.
+          securedWin = complete && boardKey(world) === beforeBoard && ruleKey(world) === beforeRules;
+          break;
+        }
         const offers = ranking(world).filter(o=>o.score > 0 && o.coverage !== "unmodeled");
         const ranked = offers.filter(o=>supported(world,o.id));
         const weight = (id:string) => mode === "support-first" && id.startsWith("support:") ? 150 : mode === "development-first" && id.startsWith("sponsor:") ? 100 : 0;
@@ -289,9 +334,10 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     } catch (error) { failures.push(`${declaration ?? "action"}/${mode}: ${String(error)}`); valid = false; }
     if (!valid || !complete && !continuationBoundary) continue;
     const value = score(world,!!declaration && declaration !== "decline")+(continuationBoundary ? Math.max(0,ranking(world).find(r=>r.id===continuationBoundary)?.score??0)*.25 : 0);
-    if (!best || value > best.score) {
+    const winning = complete && (securedWin || victoryForecast(world) === true);
+    if (!best || winning && !best.winning || winning === !!best.winning && value > best.score) {
       const supporters = world.state.conflicts.filter(c=>c.initiatorSeat === view.recipient).flatMap(c=>c.commitments.filter(p=>p.role === "support" && p.seatId === view.recipient).map(p=>({cardRef:p.instanceId,conflictSourceRef:c.cardInstanceId??undefined,strength:world["eligiblePublicParticipationStrength"](world.state.instances[p.instanceId],c,"support")})));
-      best = {turn:view.turn,recipient:view.recipient,manifestHash:view.manifest.manifestHash,createdVersion:view.version,declaration,steps,supporters,sponsorships,score:value,complete,continuationBoundary,expansions,
+      best = {turn:view.turn,recipient:view.recipient,manifestHash:view.manifest.manifestHash,createdVersion:view.version,declaration,steps,supporters,sponsorships,score:value,winning,complete,continuationBoundary,expansions,
         assumptions:["Other players pass and decline optional responses; recheck every live opportunity.","No unknown draws, hidden choices, or random outcomes are predicted."]};
     }
   }

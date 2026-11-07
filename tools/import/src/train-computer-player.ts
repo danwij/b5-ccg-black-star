@@ -1,7 +1,7 @@
 import { realpathSync as cliRealpath } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, renameSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { catalogMap } from "@b5/card-catalog";
@@ -19,12 +19,15 @@ export interface TrainingConfig {
   limit: number; timeoutSeconds: number; exploration: number;
   budget: { maxSteps: number; deadlineMs: number };
   minimumCompletion?: number;
+  /** Explicit built-in comparison/opponent policy; defaults to the preserved original. */
+  baselinePlayerId?: string;
 }
 interface Job { key: string; spec: MultiplayerCase; subject: string; split: "train" | "validation" | "held-out"; variant: "exploration" | "baseline" | "candidate" }
 interface Run { schema: "b5.player-training-run.v1"; mode: "collect" | "evaluate"; config: TrainingConfig; player?: ComputerPlayerDefinition; sourceHash: string; frozenManifestHash: string; createdAt: string; jobs: Job[] }
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 function atomic(path: string, value: unknown) { const temp = path + ".tmp"; writeFileSync(temp, JSON.stringify(value, null, 2) + "\n"); renameSync(temp, path); }
 export function validateTrainingConfig(c: TrainingConfig) {
+  if (c.baselinePlayerId !== undefined && !BUILTIN_COMPUTER_PLAYERS.some(p=>p.id === c.baselinePlayerId)) throw new Error("Choose an installed built-in baseline player.");
   const seeds = [...c.trainSeeds ?? [], ...c.validationSeeds ?? [], ...c.heldOutSeeds ?? []];
   if (c.schema !== "b5.player-training.v1" || !c.trainSeeds?.length || !c.validationSeeds?.length || !c.heldOutSeeds?.length || seeds.some(s => !Number.isSafeInteger(s) || s < 1 || s > 0xffffffff) || new Set(seeds).size !== seeds.length) throw new Error("Use nonempty, unique, disjoint train/validation/held-out seeds.");
   if (!c.lineups?.length || c.lineups.some(l => l.length !== 2 || l.some(d => typeof d !== "string" || !d)) || !c.rotations?.length || new Set(c.rotations).size !== c.rotations.length || c.rotations.some(r => !Number.isInteger(r) || r < 0 || r > 1)) throw new Error("The first training experiment supports two-player lineups and rotations 0/1 only.");
@@ -50,7 +53,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
   let engine: ReturnType<typeof createMultiplayerMatch> | undefined;
   const samples: ActionTrainingSample[] = [], trace = createHash("sha256");
   let accepted = 0, rejected = 0, changed = 0, eligible = 0;
-  const checkpoint = () => process.send?.({ kind: "checkpoint", value: { accepted, rejected, profile: profiler.checkpoint() } });
+  const checkpoint = () => process.send?.({ kind: "checkpoint", value: { accepted, rejected, memory: process.memoryUsage(), profile: profiler.checkpoint() } });
   const latencies: number[] = [];
   let status = "failed", error: string | undefined;
   try {
@@ -74,7 +77,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
       else if (seat === job.subject && job.variant === "candidate") agent = run.player!.policy === "learned-action-v1"
         ? new LearnedActionAgent(definitions, { model: run.player!.model, onSample: sample => { eligible++; if (sample.selected !== 0) changed++; } })
         : createComputerPlayer(run.player!, definitions);
-      else agent = createComputerPlayer(BUILTIN_COMPUTER_PLAYERS[0], definitions);
+      else agent = createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id === (config.baselinePlayerId ?? BASELINE_PLAYER_ID))!, definitions);
       agents[seat] = { agentType: agent.agentType, agentVersion: agent.agentVersion, async decide(input) {
         const t = performance.now(); try { return await agent.decide(input); } finally { const elapsed = performance.now() - t; latencies.push(elapsed); profiler.record("decide", t); }
       } };
@@ -93,7 +96,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
   return { job, status, error, finished, winners, label, accepted, rejected, rows: rows.length, excludedSamples: label === null ? samples.length : 0,
     changed, eligible, commandHash: trace.digest("hex"), dataHash: hash(data), profile,
     latency: { calls: latencies.length, p50Ms: latencies[Math.max(0, Math.ceil(latencies.length * .5) - 1)] ?? 0, p95Ms: latencies[Math.max(0, Math.ceil(latencies.length * .95) - 1)] ?? 0, maxMs: latencies.at(-1) ?? 0 },
-    provenance: { sourceHash: run.sourceHash, frozenManifestHash: run.frozenManifestHash, manifest: engine?.state.manifest, baseline: BASELINE_PLAYER_ID } };
+    provenance: { sourceHash: run.sourceHash, frozenManifestHash: run.frozenManifestHash, manifest: engine?.state.manifest, baseline: config.baselinePlayerId ?? BASELINE_PLAYER_ID } };
 }
 export function summarizeTrainingGames(games: any[]) {
   const pairs: number[] = [];
@@ -151,7 +154,7 @@ async function supervise(directory: string, run: Run, source: string) {
     let interrupted = false;
     const stop = () => { interrupted = true; child.kill(); }; process.once("SIGINT", stop); process.once("SIGTERM", stop);
     child.stderr?.on("data", chunk => { stderr = (stderr + chunk.toString()).slice(-8192); });
-    child.on("message", (message: any) => { if (message.kind === "checkpoint") { checkpoint = message.value; atomic(join(attempt, "checkpoint.json"), checkpoint); } else if (message.kind === "result") result = message.value; });
+    child.on("message", (message: any) => { if (message.kind === "checkpoint") { checkpoint = message.value; appendFileSync(join(attempt,"resources.jsonl"), JSON.stringify(checkpoint)+"\n"); atomic(join(attempt, "checkpoint.json"), checkpoint); } else if (message.kind === "result") result = message.value; });
     const remaining = deadline - Date.now(), cappedByBudget = remaining <= run.config.timeoutSeconds * 1000;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, Math.max(1, Math.min(run.config.timeoutSeconds * 1000, remaining)));
     const code = await new Promise<number | null>(done => { child.once("error", cause => { stderr += String(cause); done(null); }); child.once("close", done); });

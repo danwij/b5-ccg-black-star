@@ -4,6 +4,9 @@ import { HUMAN, NARN, startAction, factionOf, must, play } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
 import { getBehavior } from "@b5/card-behaviors";
 import { conflictFor } from "./passive-wave-fixtures";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import previousPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.0/provenance.json";
 
 function setup() {
   const e = startAction(), catalog = e["deps"].catalog;
@@ -36,6 +39,62 @@ function setup() {
 }
 
 describe("whole-turn computer planning", () => {
+  it("preserves the original 0.67.0 source and saved player descriptor",()=>{
+    for(const [file,hash] of Object.entries(previousPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.0/${file}`)).digest("hex")).toBe(hash);
+    expect(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.67.0",title:"Turn planner · 0.67.0",description:"Plans conflict support and development together, then checks priorities at every opportunity and revises after board changes. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.67.0",calibration:"experimental"});
+    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.67.1");
+  });
+  it("supports normally when the character has a separate unused draw ability", async () => {
+    const s=setup();s.e["moveZone"](s.recruit,"discard");
+    s.catalog.set(s.supporter.definitionId,{...s.catalog.get(s.supporter.definitionId)!,behaviorRefsByRuleset:{[s.e.state.manifest.rulesetId]:"character.rotate-draw-1"}});
+    const input=s.input(), before=s.e.snapshot();
+    const previous=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")!,s.catalog.values());
+    expect((await previous.decide(input)).command.args.optionIds).toEqual(["decline"]);
+    const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(input);
+    expect(answer.command.args.optionIds).toEqual([`declare:${s.source.id}`]);
+    expect(agent.inspectPlan().plan?.complete).toBe(true);
+    expect(agent.inspectPlan().plan?.supporters.some(p=>p.cardRef===s.supporter.id)).toBe(true);
+    expect(s.e.snapshot()).toEqual(before);
+    must(s.e.apply(HUMAN,{...answer.command,matchId:s.e.state.matchId,commandId:"draw-support-declare"}));
+    while(s.e.state.pending && s.e.state.pending.chooserSeat!==HUMAN)must(play(s.e,s.e.state.pending.chooserSeat,"decline"));
+    const conflict=s.e.state.conflicts.find(c=>c.cardInstanceId===s.source.id)!,draws=s.e.state.drawHistory?.length??0;
+    const support=await agent.decide(s.input());
+    expect(support.command.args.optionIds).toEqual([`support:${s.supporter.id}:${conflict.id}`]);
+    must(s.e.apply(HUMAN,{...support.command,matchId:s.e.state.matchId,commandId:"draw-support-commit"}));
+    expect(s.e.state.drawHistory?.length??0).toBe(draws);
+    expect(conflict.commitments.some(p=>p.instanceId===s.supporter.id)).toBe(true);
+  });
+  it("prefers a native winning conflict over high-value recruitment and executes the win",async()=>{
+    const s=setup();s.sponsor.rotated=true;factionOf(s.e,HUMAN).influenceRating=19;
+    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
+    const input=s.input(),before=s.e.snapshot();
+    const previous=createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")!,s.catalog.values());
+    expect((await previous.decide(input)).command.args.optionIds).toEqual(["decline"]);
+    const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(input);
+    expect(answer.command.args.optionIds).toEqual([`declare:${s.source.id}`]);
+    expect(agent.inspectPlan().plan?.winning).toBe(true);
+    expect(s.e.snapshot()).toEqual(before);
+    must(s.e.apply(HUMAN,{...answer.command,matchId:s.e.state.matchId,commandId:"winning-plan-declare"}));
+    for(let n=0;n<40 && s.e.state.status!=="finished";n++){
+      const p=s.e.state.pending;if(!p)break;
+      const observation=s.e.project(p.chooserSeat);
+      const result=p.chooserSeat===HUMAN ? await agent.decide(s.input()) : await new LegalPassAgent().decide({observation,decision:observation.pending!.decision!,rememberedEvents:[],budget:{maxSteps:1,deadlineMs:1000}});
+      must(s.e.apply(p.chooserSeat,{...result.command,matchId:s.e.state.matchId,commandId:`winning-plan-${s.e.state.version}`}));
+    }
+    expect(s.e.state.status).toBe("finished");
+    expect(s.e.state.winners.some(w=>w.seatId===HUMAN)).toBe(true);
+    expect(s.recruit.zone).toBe("hand");
+  });
+  it.each(["tie","ineligible","shadow-war"])("does not label reaching 20 a win when native victory rules reject it (%s)",async restriction=>{
+    const s=setup();s.sponsor.rotated=true;factionOf(s.e,HUMAN).influenceRating=19;
+    s.catalog.set(s.recruit.definitionId,{...s.catalog.get(s.recruit.definitionId)!,printedAbilities:{diplomacy:0,intrigue:40}});
+    if(restriction==="tie")factionOf(s.e,NARN).influenceRating=20;
+    if(restriction==="ineligible")factionOf(s.e,HUMAN).standardVictoryEligible=false;
+    if(restriction==="shadow-war")s.e.state.shadowWar=true;
+    const agent=new TurnPlanningAgent(s.catalog.values()), answer=await agent.decide(s.input());
+    expect(answer.command.args.optionIds).toEqual(["decline"]);
+    expect(agent.inspectPlan().plan?.winning).toBe(false);
+  });
   it("assigns disjoint support and sponsorship before declaring, then executes through native choices", async () => {
     const s = setup(), before = s.e.snapshot();
     const answer = await s.agent.decide(s.input());

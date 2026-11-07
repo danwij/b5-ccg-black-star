@@ -8,7 +8,7 @@ type Input = Parameters<DecisionAgent["decide"]>[0];
 /** A revisable visible-resource turn plan, with a cheap priority check at every decision. */
 export class TurnPlanningAgent implements DecisionAgent {
   agentType = "turn-planning";
-  agentVersion = "0.67.0";
+  agentVersion = "0.67.1";
   private readonly definitions: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   private plan?: TurnPlan;
