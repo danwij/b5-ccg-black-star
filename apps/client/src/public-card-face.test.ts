@@ -3,6 +3,12 @@ import type { PublicCard } from "@b5/rules-api";
 import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 
 describe("ownerFaceFromPublic", () => {
+  it("renders current Shadow marks rather than restoring purged marks from the catalog", () => {
+    const card = { viewRef: "drakh", definitionId: "owner:286", name: "Councilor La'shan", primaryType: "character", marks: {shadow: 1}, hidden: false } as PublicCard;
+    const source = { ...ownerFaceFromPublic(card), marks: {shadow: 2} };
+    expect(matchCardFace(card, [source]).marks.shadow).toBe(1);
+    expect(matchCardFace({...card, marks: {}}, [source]).marks.shadow).toBeUndefined();
+  });
   it("resolves exact printing aliases without replacing effective card text or exposing hidden art", () => {
     const card = { viewRef: "visible", definitionId: "published.sinclair", name: "Sinclair", primaryType: "character", marks: {}, text: "Effective rules", abilities: { diplomacy: 7 }, hidden: false } as PublicCard;
     const source = { ...ownerFaceFromPublic(card), id: "owner:731", definitionIds: ["published.sinclair"], printingId: 731, imageFile: "sinclair.webp", rulesText: "Old text", boldText: "Starting Ambassador.", flavorText: "A printed quotation.", subtype: "Ambassador", race: "Human", edition: "Premier" };

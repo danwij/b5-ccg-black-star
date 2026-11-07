@@ -1418,7 +1418,7 @@
       "faction": "Drakh",
       "race": "Centauri",
       "title": "Drakh — The Secret Masters",
-      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Commercial Telepaths also lets the strong teeps help win Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds strengthens the teep board by rotating its contributing teep. Underworld Connections gives a character +2 Intrigue for one influence for the rest of the turn, plus one more per Doom Mark; use it to strengthen Pawn support without needing a Psi-seven target. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. The cheap Intrigue boost complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement.",
+      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Aggressive Action provides repeatable influence income using Intrigue or Diplomacy; return it to hand after a successful conflict and normally choose the influence gain. Commercial Telepaths lets the strong teeps help win the remaining Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds strengthens the teep board by rotating its contributing teep. Underworld Connections gives a character +2 Intrigue for one influence for the rest of the turn, plus one more per Doom Mark; use it to strengthen Pawn support without needing a Psi-seven target. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. The cheap Intrigue boost complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement. Covert Allies is a late investment at eight influence: La'shan's eight Diplomacy supplies a lasting +4 Intrigue bonus, recalculated each determine initiative step, for Pawn conflicts and Intrigue income.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -1434,7 +1434,7 @@
         "rulings",
         "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Underworld Connections and Level the Playing Field support Pawn strength and flexible defense. The 2026-11-07 revision replaces Drop Your Barriers with Underworld Connections for an immediate low-cost Intrigue boost. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Underworld Connections and Level the Playing Field support Pawn strength and flexible defense. The 2026-11-07 revision replaces Drop Your Barriers with Underworld Connections for an immediate low-cost Intrigue boost. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged. This is a source/strategy review, not a measured match-performance claim. Two Aggressive Action replace two Affirmation of Power for repeatable Intrigue/Diplomacy income; retain one Affirmation for its higher-margin payoff. One Covert Allies replaces Block Progress for lasting Intrigue development.",
       "cards": [
         {
           "printingId": 13,
@@ -1443,18 +1443,18 @@
         },
         {
           "printingId": 39,
-          "count": 3,
+          "count": 1,
           "name": "Affirmation of Power"
+        },
+        {
+          "printingId": 47,
+          "count": 2,
+          "name": "Aggressive Action"
         },
         {
           "printingId": 110,
           "count": 2,
           "name": "Attacking Pawns"
-        },
-        {
-          "printingId": 147,
-          "count": 1,
-          "name": "Block Progress"
         },
         {
           "printingId": 176,
@@ -1475,6 +1475,11 @@
           "printingId": 288,
           "count": 2,
           "name": "Counterintelligence"
+        },
+        {
+          "printingId": 293,
+          "count": 1,
+          "name": "Covert Allies"
         },
         {
           "printingId": 319,

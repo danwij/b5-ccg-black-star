@@ -17,8 +17,9 @@ export function conflictPlaques(observation: SeatObservation): ConflictPlaque[] 
   const focus = observation.pending?.decision?.conflictId;
   return (observation.conflicts ?? []).filter(conflict => conflict.status === "initiated").map(conflict => {
     const briefing = conflict.briefing;
-    const named = conflict.name ?? conflict.type;
-    const title = conflict.faceDown ? "Face-down conflict" : named.toLowerCase() === conflict.type.toLowerCase() ? named : `${named} · ${conflict.type}`;
+    const named = conflict.tokenCard?.name ?? conflict.name ?? conflict.type;
+    const type = conflict.tokenCard?.conflictToken?.type ?? (conflict.tokenCard?.conflictToken?.participationAbilities.join(" / ") || conflict.type);
+    const title = conflict.faceDown ? "Face-down conflict" : named.toLowerCase() === type.toLowerCase() ? named : `${named} · ${type}`;
     const lines = [title, `Started by ${factionName(observation, conflict.initiatorSeat)}${briefing?.targetLabel ? ` against ${briefing.targetLabel}` : ""}`];
     const standing = briefing?.standing;
     if (!standing || standing.concealed) lines.push("Strength concealed");
@@ -33,6 +34,6 @@ export function conflictPlaques(observation: SeatObservation): ConflictPlaque[] 
       const amount = participant.amount !== undefined ? ` (${participant.amount})` : "";
       lines.push(`${participant.name ?? "A hidden card"} ${verb} ${factionName(observation, participant.sideSeat)}${amount}`);
     }
-    return { id: conflict.id, text: lines.join("\n"), highlighted: focus === conflict.id, cardViewRef: conflict.cardViewRef };
+    return { id: conflict.id, text: lines.join("\n"), highlighted: focus === conflict.id, cardViewRef: conflict.tokenCard?.viewRef ?? conflict.cardViewRef };
   });
 }

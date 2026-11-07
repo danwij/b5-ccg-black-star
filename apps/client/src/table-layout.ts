@@ -89,7 +89,7 @@ export interface TableLayoutModel {
   ownDiscard: { x: number; y: number; w: number; h: number; label: string };
   prompt: { x: number; y: number; w: number; h: number; text: string };
   /** One readable panel per initiated conflict, above the decision prompt. */
-  conflicts: Array<{ id: string; x: number; y: number; w: number; h: number; text: string; highlighted: boolean; cardViewRef?: string }>;
+  conflicts: Array<{ id: string; x: number; y: number; w: number; h: number; text: string; highlighted: boolean; cardViewRef?: string; tokenCard?: PublicCard }>;
   /** Card viewRefs that are legal targets for the current decision. */
   legalViewRefs: Set<string>;
   /** optionId keyed by viewRef for tap-to-choose. */
@@ -344,7 +344,7 @@ export function layoutMatchTable(
     text: promptText,
   };
   const plaques = conflictPlaques(observation);
-  const conflictRowH = 96;
+  const conflictRowH = plaques.some(plaque => observation.conflicts.find(conflict => conflict.id === plaque.id)?.tokenCard) ? 116 : 96;
   const conflicts = plaques.map((plaque, index) => ({
     id: plaque.id,
     x: prompt.x,
@@ -354,6 +354,7 @@ export function layoutMatchTable(
     text: plaque.text,
     highlighted: plaque.highlighted,
     cardViewRef: plaque.cardViewRef,
+    tokenCard: observation.conflicts.find(conflict => conflict.id === plaque.id)?.tokenCard,
   }));
 
   const hits: TableHitBox[] = [];

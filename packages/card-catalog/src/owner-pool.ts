@@ -207,6 +207,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     id: face.id,
     printingIds: [`owner:${face.printingId}`],
     name: face.name,
+    ...(face.conflictTokenName ? {conflictTokenName: face.conflictTokenName} : {}),
     primaryType,
     subtypes: face.subtype ? [face.subtype] : [],
     printedRace: face.race,

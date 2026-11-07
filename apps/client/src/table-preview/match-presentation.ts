@@ -2,6 +2,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { publicDiscardPile } from "../discard-pile";
 import { matchCardFace } from "../public-card-face";
+import { conflictTokenCards } from "../conflict-tokens";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
@@ -24,14 +25,15 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
     ?? observation.factions.find(seat => seat.seatId !== observation.recipient)?.seatId;
   // Keep conflict cards in shared space through declaration, participation and aftermath.
   // Their authoritative zone moves them to the discard pile when cleanup completes.
+  const tokens = conflictTokenCards(observation);
   const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
-    conflict.cardViewRef ? [conflict.cardViewRef] : []));
-  const visible = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
+    conflict.cardViewRef ? [conflict.cardViewRef] : []).concat(tokens.map(card => card.viewRef)));
+  const visible = new Map([...observation.cards, ...observation.hand, ...tokens].map(card => [card.viewRef, card]));
   const faces: OwnerCardFace[] = [];
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
-    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal) continue;
+    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken) continue;
     if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
     const effective = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);

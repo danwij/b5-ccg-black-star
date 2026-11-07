@@ -20,6 +20,24 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("centers and inspects generated conflict tokens for every seat, then removes them without a discard", () => {
+    const input = observation();
+    const token = card("conflict-token:pawn", "third", "support", {name: "The Secret Masters", primaryType: "conflict",
+      text: "Support: Intrigue or Psi. Place a Pawn token on the target if successful.",
+      conflictToken: {conflictId: "pawn", type: "Intrigue and Psi", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["psi"]}});
+    input.conflicts = [{id: "pawn", initiatorSeat: "third", type: "untyped", faceDown: false, status: "initiated", tokenCard: token}] as SeatObservation["conflicts"];
+    const presentation = matchPresentation(input, []);
+    expect(presentation.state.cards.find(c => c.instanceId === token.viewRef)).toMatchObject({placementArea: "conflict", zone: "table"});
+    expect(presentation.faces.find(c => c.id === token.viewRef)).toMatchObject({name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi", boldText: "Temporary conflict token.", rulesText: token.text});
+    expect(presentation.publicCards.get(token.viewRef)).toEqual(token);
+    input.conflicts[0]!.status = "resolved";
+    const resolved = matchPresentation(input, []);
+    expect(resolved.state.cards.some(c => c.instanceId === token.viewRef)).toBe(false);
+    expect(resolved.faces.some(c => c.id === token.viewRef)).toBe(false);
+    expect(resolved.publicCards.has(token.viewRef)).toBe(false);
+    input.conflicts[0]!.status = "canceled";
+    expect(matchPresentation(input, []).state.cards.some(c => c.instanceId === token.viewRef)).toBe(false);
+  });
   it("passes authoritative power reasons to the board and exposes a read-only keyboard action", () => {
     const input = observation();
     Object.assign(input.factions[0]!, {displayName:"You",influenceRating:10,availableInfluence:7,appliedInfluence:3,temporaryInfluence:0,power:9,

@@ -161,6 +161,7 @@ function toFace(
     id: `owner:${Number(row.KeyID)}`,
     printingId: Number(row.KeyID),
     name,
+    ...(typeof row.ConflictTokenName === "string" && row.ConflictTokenName.trim() ? {conflictTokenName: row.ConflictTokenName.trim()} : {}),
     primaryType,
     subtype: tables.subtypes.get(Number(row.SubType)) ?? "",
     race,

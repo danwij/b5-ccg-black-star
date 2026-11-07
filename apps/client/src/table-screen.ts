@@ -256,14 +256,15 @@ export class TableScreen {
         .stroke({ width: conflict.highlighted ? 3 : 1, color: conflict.highlighted ? 0xf5cf72 : 0x8aa0b4 });
       this.chrome.addChild(panel);
       const style = new TextStyle({ fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 13, lineHeight: 16 });
-      const pages = conflictTextPages(conflict.text, Math.max(1, conflict.w - 72), text => CanvasTextMetrics.measureText(text, style).width);
+      const textInset = conflict.tokenCard ? 80 : 8;
+      const pages = conflictTextPages(conflict.text, Math.max(1, conflict.w - textInset - 64), text => CanvasTextMetrics.measureText(text, style).width);
       const page = Math.max(0, Math.min(pages.length - 1, this.conflictPages.get(conflict.id) ?? 0));
       this.conflictPages.set(conflict.id, page);
       const body = new Text({ text: pages[page], style });
-      body.x = conflict.x + 8;
+      body.x = conflict.x + textInset;
       body.y = conflict.y + 6;
       this.chrome.addChild(body);
-      const mask = new Graphics().rect(conflict.x + 8, conflict.y + 6, conflict.w - 72, conflict.h - 12).fill(0xffffff);
+      const mask = new Graphics().rect(conflict.x + textInset, conflict.y + 6, conflict.w - textInset - 64, conflict.h - 12).fill(0xffffff);
       this.chrome.addChild(mask); body.mask = mask;
       if (pages.length > 1) {
         const count = new Text({ text: `${page + 1}/${pages.length}`, style: { fill: "#a8b8b0", fontSize: 10 } });
@@ -340,7 +341,8 @@ export class TableScreen {
     if (token !== this.renderToken) return;
 
     const raceBySeat = new Map(observation.factions.map((faction) => [faction.seatId, faction.race]));
-    const placed = [...layout.ownHand, ...layout.ownBoard, ...layout.opponents.flatMap((lane) => lane.board)];
+    const placed = [...layout.ownHand, ...layout.ownBoard, ...layout.opponents.flatMap((lane) => lane.board),
+      ...layout.conflicts.flatMap(conflict => conflict.tokenCard ? [{card: conflict.tokenCard, x: conflict.x + 8, y: conflict.y + 6, w: 64, h: 64 * 510 / 356}] : [])];
     for (const entry of placed) {
       if (layout.legalViewRefs.has(entry.card.viewRef)) {
         const glow = new Graphics();

@@ -12,6 +12,7 @@ import { conflictPlaques } from "../conflict-briefing";
 import { discardPileViews } from "../discard-pile";
 import { matchResult } from "../match-result";
 import { turnActionPrompt } from "../turn-action-prompt";
+import { conflictTokenCards } from "../conflict-tokens";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
@@ -29,7 +30,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const add = (id: string, label: string) => actions.push({ id, label, disabled: false });
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
   add("leave", "Leave table");
-  const cards = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
+  const cards = new Map([...observation.cards, ...observation.hand, ...conflictTokenCards(observation)].map(card => [card.viewRef, card]));
   // Discards can be awaiting an order and therefore have no selectable table mesh.
   // Keep their rule choices in the action menu even when they reference a card.
   const tableCards = [...cards.values()].filter(card => card.zone !== "discard");

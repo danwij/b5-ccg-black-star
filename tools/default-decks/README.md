@@ -274,3 +274,13 @@ Centauri Agents and three defensive fleets remain. The opening and 60-card
 total are preserved; the new slots add a marked Intrigue character, a permanent
 participant Intrigue boost, and a five-Intrigue character with a conditional
 recruitment/promotion discount.
+
+The Drakh list also replaces two Affirmation of Power with two Aggressive
+Action for repeatable Intrigue/Diplomacy influence income. One Affirmation
+remains for its higher-margin payoff; the opening and 60-card total are unchanged.
+
+The Drakh list replaces its singleton Block Progress with Covert Allies.
+The eight-influence character enhancement converts half the recipient's
+Diplomacy, rounded up, into Intrigue, recalculated each determine initiative
+step. La'shan supplies a +4 bonus from his printed eight Diplomacy. The list
+remains 60 cards with the same opening.

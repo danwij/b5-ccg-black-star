@@ -9,6 +9,17 @@ function observation(): SeatObservation {
     pending: { decision: { chooserSeat: "you", kind: "action", options } } } as unknown as SeatObservation;
 }
 describe("contextual card actions", () => {
+  it("maps a generated token only to an offered conflict choice", () => {
+    const input = observation();
+    input.conflicts = [{id: "pawn", status: "initiated", tokenCard: {viewRef: "conflict-token:pawn"}}] as SeatObservation["conflicts"];
+    input.pending!.decision!.options = [{id: "pawn", label: "Pawn conflict"}];
+    expect(cardTargetOption(input, "conflict-token:pawn")).toBe("pawn");
+    input.pending!.decision!.options = [{id: "enemy", label: "Character target"}];
+    expect(cardTargetOption(input, "conflict-token:pawn")).toBeUndefined();
+    input.pending!.decision!.options = [{id: "pawn", label: "Pawn conflict"}];
+    input.conflicts[0]!.status = "resolved";
+    expect(cardTargetOption(input, "conflict-token:pawn")).toBeUndefined();
+  });
   it("shows all offered actions for the exact card without invoking one on click", () => {
     const input = observation();
     expect(legalCardActions(input, "c1").map(action => action.id)).toEqual(["build:c1", "activate:c1", "attack:c1:enemy:conflict", "lead:c1:fleet"]);

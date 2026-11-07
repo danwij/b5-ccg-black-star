@@ -110,6 +110,7 @@ export interface OwnerCardFace {
   id: string;
   printingId: number;
   name: string;
+  conflictTokenName?: string;
   primaryType: string;
   subtype: string;
   race: string | null;

@@ -385,6 +385,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  /** Frozen provenance for display-only generated conflict cards, including after source departure. */
+  generatedSource?: { definitionId: string; public: boolean; enhancedLocation?: { definitionId: string; public: boolean } };
   /** Pundits affects aftermath eligibility only, never the actual reward. */
   aftermathOutcome?: { id: string; margin?: number };
   irreversibleEffectReason?: string;

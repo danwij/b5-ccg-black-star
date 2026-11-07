@@ -1,4 +1,5 @@
 import { bindTouchTaps } from "./touch-tap";
+import { conflictTokenCards } from "./conflict-tokens";
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -146,7 +147,7 @@ function tableObservation() {
 
 function inspectMatchCard(viewRef: string): void {
   const observation = tableObservation();
-  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? [])].find(card => card.viewRef === viewRef);
+  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? []), ...(observation ? conflictTokenCards(observation) : [])].find(card => card.viewRef === viewRef);
   if (!observation || !card || card.hidden) return;
   const actions = legalCardActions(observation, viewRef).map(action => ({ label: action.label, invoke: () => {
     const current = session?.choiceObservation();

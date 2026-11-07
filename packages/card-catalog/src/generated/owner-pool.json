@@ -2143,6 +2143,7 @@
       "owner:42"
     ],
     "name": "Against the First Ones",
+    "conflictTokenName": "Against the First Ones",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -4461,6 +4462,7 @@
       "owner:86"
     ],
     "name": "Armed Resistance",
+    "conflictTokenName": "Armed Resistance",
     "primaryType": "enhancement",
     "subtypes": [
       "Location"
@@ -5966,6 +5968,7 @@
       "owner:115"
     ],
     "name": "Babylon 5 Unrest",
+    "conflictTokenName": "Settle Babylon 5 Unrest",
     "primaryType": "enhancement",
     "subtypes": [
       "Babylon 5"
@@ -12910,6 +12913,7 @@
       "owner:249"
     ],
     "name": "Come Join Us",
+    "conflictTokenName": "Come Join Us",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -13070,6 +13074,7 @@
       "owner:252"
     ],
     "name": "Commerce Raiding",
+    "conflictTokenName": "Stop Commerce Raiding",
     "primaryType": "enhancement",
     "subtypes": [
       "Global"
@@ -25255,6 +25260,7 @@
       "owner:488"
     ],
     "name": "Eyes and Ears",
+    "conflictTokenName": "Eyes and Ears",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -34446,6 +34452,7 @@
       "owner:666"
     ],
     "name": "Hunting the Blips",
+    "conflictTokenName": "Hunting the Blips",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -35631,6 +35638,7 @@
       "owner:689"
     ],
     "name": "Independence",
+    "conflictTokenName": "Subjugate {location name}",
     "primaryType": "enhancement",
     "subtypes": [
       "Location"
@@ -35783,6 +35791,7 @@
       "owner:692"
     ],
     "name": "Infiltrate and Exploit",
+    "conflictTokenName": "Infiltrate and Exploit",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -39031,6 +39040,7 @@
       "owner:754"
     ],
     "name": "King Arthur",
+    "conflictTokenName": "Quest for a Card",
     "primaryType": "character",
     "subtypes": [],
     "printedRace": "Neutral",
@@ -39193,6 +39203,7 @@
       "owner:758"
     ],
     "name": "Knowledge is Power",
+    "conflictTokenName": "Knowledge is Power",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -44313,6 +44324,7 @@
       "owner:855"
     ],
     "name": "Maintain the Peace",
+    "conflictTokenName": "Maintain the Peace",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -46136,6 +46148,7 @@
       "owner:890"
     ],
     "name": "Media Circus",
+    "conflictTokenName": "Media Circus",
     "primaryType": "group",
     "subtypes": [],
     "printedRace": null,
@@ -53787,6 +53800,7 @@
       "owner:1037"
     ],
     "name": "Onslaught",
+    "conflictTokenName": "Onslaught",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -54449,6 +54463,7 @@
       "owner:1050"
     ],
     "name": "Our Own People First",
+    "conflictTokenName": "Our Own People First",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -57967,6 +57982,7 @@
       "owner:1118"
     ],
     "name": "Power Politics",
+    "conflictTokenName": "Power Politics",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -59392,6 +59408,7 @@
       "owner:1145"
     ],
     "name": "Prove Your Worth",
+    "conflictTokenName": "Prove Your Worth",
     "primaryType": "enhancement",
     "subtypes": [
       "Global"
@@ -59696,6 +59713,7 @@
       "owner:1151"
     ],
     "name": "Psi Corps Intelligence",
+    "conflictTokenName": "Psi Corps Intelligence",
     "primaryType": "group",
     "subtypes": [],
     "printedRace": "Human",
@@ -59746,6 +59764,7 @@
       "owner:1152"
     ],
     "name": "Psi Corps Intelligence",
+    "conflictTokenName": "Psi Corps Intelligence",
     "primaryType": "group",
     "subtypes": [],
     "printedRace": "Human",
@@ -66617,6 +66636,7 @@
       "owner:1285"
     ],
     "name": "Sebastian",
+    "conflictTokenName": "Sebastian",
     "primaryType": "character",
     "subtypes": [],
     "printedRace": "Neutral",
@@ -68175,6 +68195,7 @@
       "owner:1315"
     ],
     "name": "Seeking Knowledge",
+    "conflictTokenName": "Seeking Knowledge",
     "primaryType": "enhancement",
     "subtypes": [
       "Faction"
@@ -73645,6 +73666,7 @@
       "owner:1420"
     ],
     "name": "Subvert the Nexus",
+    "conflictTokenName": "Subvert the Nexus",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": "Drakh",
@@ -75626,6 +75648,7 @@
       "owner:1458"
     ],
     "name": "Telepath Colony",
+    "conflictTokenName": "Telepath Colony",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": null,
@@ -78190,6 +78213,7 @@
       "owner:1508"
     ],
     "name": "The Secret Masters",
+    "conflictTokenName": "The Secret Masters",
     "primaryType": "agenda",
     "subtypes": [],
     "printedRace": "Drakh",
@@ -82261,6 +82285,7 @@
       "owner:1587"
     ],
     "name": "Underutilized Resources",
+    "conflictTokenName": "Underutilized Resources",
     "primaryType": "enhancement",
     "subtypes": [
       "Faction"
@@ -86553,6 +86578,7 @@
       "owner:1669"
     ],
     "name": "We Are Not Impressed",
+    "conflictTokenName": "We Are Not Impressed",
     "primaryType": "enhancement",
     "subtypes": [
       "Global"

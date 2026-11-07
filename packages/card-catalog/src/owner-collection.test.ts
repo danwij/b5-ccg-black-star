@@ -18,6 +18,16 @@ describe("owner card collection", () => {
     expect(cards.every((card) => card.enabled === false && card.coverage === "normalized")).toBe(true);
   });
 
+  it("carries database token names and location templates into faces and generated definitions", () => {
+    const named = cards.filter(card => card.conflictTokenName);
+    expect(named).toHaveLength(26);
+    const custom: Record<string, string> = {"Babylon 5 Unrest": "Settle Babylon 5 Unrest", "Commerce Raiding": "Stop Commerce Raiding", "King Arthur": "Quest for a Card", "Independence": "Subjugate {location name}"};
+    for (const card of named) {
+      expect(card.conflictTokenName).toBe(custom[card.name] ?? card.name);
+      expect(OWNER_POOL.find(definition => definition.id === card.id)?.conflictTokenName).toBe(card.conflictTokenName);
+    }
+  });
+
   it("keeps every approved scan cost in both imported faces and generated definitions", () => {
     expect(printedCostReview.corrections).toHaveLength(456);
     expect(printedCostReview.corrections.filter(entry => entry.printedCost === null)).toHaveLength(454);

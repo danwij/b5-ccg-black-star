@@ -5,8 +5,32 @@ import type { CardInstance } from "@b5/engine-kernel";
 import { conditionalAttachedMarkTotal } from "../../engine-kernel/src/stats";
 import { contextualMarkTotal } from "../../engine-kernel/src/contextual-marks";
 import { HUMAN, NARN, startAction } from "./helpers";
+import { chooseAction, drakhSearchSetup, must, play, settleSearches } from "./drakh-search-five-fixtures";
 
 describe("displayed mark aggregation", () => {
+  it("projects a recruited Drakh's printed Shadow marks and preserves purges without changing gameplay totals", () => {
+    const {engine, subject: injected, host} = drakhSearchSetup("owner:286", false);
+    // Use the production constructor: the general matrix injector preloads printed marks.
+    delete engine.state.instances[injected.id];
+    const subject = engine["makeInstance"](HUMAN, "owner:286", "hand");
+    must(chooseAction(engine, HUMAN, `drakh:${subject.id}`));
+    if (engine.state.pending?.resume.flow === "sponsor-pick") must(play(engine, HUMAN, host.id));
+    settleSearches(engine);
+    expect(subject.marks.shadow ?? 0).toBe(0);
+    const visible = (seat = HUMAN) => engine.project(seat).cards.find(card => card.viewRef === subject.id)!;
+    expect(engine["markTotal"](subject, "shadow")).toBe(2);
+    expect(visible().marks.shadow).toBe(2);
+    expect(visible(NARN).marks.shadow).toBe(2);
+    engine["applyOps"](HUMAN, subject, [{op: "removeMark", mark: "shadow", amount: 1}], [subject.id]);
+    expect(subject.purgedPrintedMarks?.shadow).toBe(1);
+    expect(engine["markTotal"](subject, "shadow")).toBe(1);
+    expect(visible().marks.shadow).toBe(1);
+    subject.marks.shadow = 1;
+    expect(visible().marks.shadow).toBe(2);
+    subject.faceDown = true;
+    const hidden = engine.project(NARN).cards.find(card => card.hidden && card.ownerSeat === HUMAN && card.zone === subject.zone)!;
+    expect(hidden.marks).toEqual({});
+  });
   it("matches per-mark discovery across attachment, group, expiry and purge changes", () => {
     const engine = startAction(), state = engine.state, catalog = catalogMap();
     const host = state.instances[state.factions.find(f => f.seatId === HUMAN)!.ambassadorInstanceId!];
@@ -21,6 +45,9 @@ describe("displayed mark aggregation", () => {
     const legacy = (card: CardInstance) => {
       const marks = {...card.marks};
       for (const mark of ["strife", "shadow", "vorlon", "destiny", "doom", "conspiracy"] as const) {
+        const definition = engine["def"](card), behavior = engine["behavior"](card);
+        const printed = behavior?.symbolicMarks || behavior?.group?.entryCharacterMarks || behavior?.group?.ambassadorGrantsPrintedMarks || behavior?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark ? 0 : Math.max(0, (definition.printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0));
+        if (printed) marks[mark] = (marks[mark] ?? 0) + printed;
         const amount = Object.values(state.instances).filter(source => source.attachedTo === card.id && engine["inPlay"](source) && !source.neutralized && !engine["hostTextBlanked"](source)).reduce((sum, source) => sum + (engine["behavior"](source)?.enhancement?.hostMarks?.[mark] ?? 0), 0)
           + conditionalAttachedMarkTotal(state, card, mark, catalog) + engine["groupAmbassadorMarks"](card, mark)
           + (card.temporaryMarkGrants ?? []).filter(grant => grant.mark === mark && grant.turn >= state.turn).reduce((sum, grant) => sum + grant.amount, 0);

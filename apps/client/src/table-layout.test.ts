@@ -101,6 +101,22 @@ function baseObservation(extraFactions: SeatObservation["factions"] = []): SeatO
 }
 
 describe("match table layout", () => {
+  it.each([390, 1280])("keeps generated conflict cards inspectable in the canvas fallback at width %s", width => {
+    const input = baseObservation();
+    const token = {...input.hand[0]!, viewRef: "conflict-token:pawn", zone: "support" as const, primaryType: "conflict", name: "The Secret Masters",
+      conflictToken: {conflictId: "pawn", type: "Intrigue and Psi", participationAbilities: ["intrigue", "psi"] as const, oppositionAbilities: ["psi"] as const}};
+    input.conflicts = [{id: "pawn", initiatorSeat: input.recipient, type: "untyped", name: "Pawn", faceDown: false, status: "initiated", tokenCard: token}] as unknown as SeatObservation["conflicts"];
+    const layout = layoutMatchTable(width, 900, input);
+    expect(layout.conflicts[0]?.tokenCard?.viewRef).toBe(token.viewRef);
+    expect(layout.conflicts[0]?.text).toContain("Intrigue and Psi");
+    const hit = layout.hits.find(entry => entry.kind === "conflict")!;
+    expect(hit.viewRef).toBe(token.viewRef);
+    expect(hit.x).toBeGreaterThanOrEqual(0);
+    expect(hit.x + hit.w).toBeLessThanOrEqual(width);
+    expect(hit.h).toBeGreaterThan(64 * 510 / 356);
+    input.conflicts[0]!.status = "resolved";
+    expect(layoutMatchTable(width, 900, input).conflicts).toHaveLength(0);
+  });
   it.each([390, 1280])("keeps tutorial card actions on cards at width %s while leaving table choices visible", width => {
     const observation = baseObservation();
     observation.legalActions.unshift({ id: "build:b1", label: "Build influence", explanation: "Build" });
