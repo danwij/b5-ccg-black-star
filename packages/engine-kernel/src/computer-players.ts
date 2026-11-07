@@ -1,12 +1,15 @@
+import { TurnPlanningAgent } from "./turn-planning-agent";
+import { HeuristicAgent } from "./heuristic-agent";
 import type { CardDefinition, DecisionAgent } from "@b5/rules-api";
 import { HeuristicAgent as Baseline } from "./player-versions/heuristic-0.65.0/heuristic-agent";
 import { LearnedActionAgent, validateActionModel, type ActionModel } from "./learned-player";
 import baselineProvenance from "./player-versions/heuristic-0.65.0/provenance.json";
 
+export const DEFAULT_PLAYER_ID = "turn-planning-0.67.0";
 export const BASELINE_PLAYER_ID = "heuristic-0.65.0";
 export interface ComputerPlayerDefinition {
   schema: "b5.computer-player.v1"; id: string; title: string; description: string;
-  policy: "heuristic-0.65.0" | "relaxed-0.65.0" | "learned-action-v1";
+  policy: "turn-planning-0.67.0" | "heuristic-0.66.0" | "heuristic-0.65.0" | "relaxed-0.65.0" | "learned-action-v1";
   /** Experimental styles are never automatically presented as calibrated difficulty levels. */
   calibration: "baseline" | "experimental" | "evaluated";
   model?: ActionModel;
@@ -20,15 +23,21 @@ export const BUILTIN_COMPUTER_PLAYERS: readonly ComputerPlayerDefinition[] = [{
   schema: "b5.computer-player.v1", id: "relaxed-0.65.0", title: "Relaxed · 0.65.0",
   description: "Chooses the second positive action on some turns. An experimental gentler opponent; difficulty is not yet calibrated.", policy: "relaxed-0.65.0", calibration: "experimental",
   provenance: baselineProvenance,
+}, {
+  schema: "b5.computer-player.v1", id: "heuristic-0.66.0", title: "Planned conflicts · 0.66.0",
+  description: "Requires a reachable conflict reward and prices recruitment against live conflict support. Experimental; difficulty is not yet calibrated.", policy: "heuristic-0.66.0", calibration: "experimental",
+}, {
+  schema: "b5.computer-player.v1", id: DEFAULT_PLAYER_ID, title: "Turn planner · 0.67.0",
+  description: "Plans conflict support and development together, then checks priorities at every opportunity and revises after board changes. Experimental; difficulty is not calibrated.", policy: DEFAULT_PLAYER_ID, calibration: "experimental",
 }];
 export function validateComputerPlayer(value: ComputerPlayerDefinition): ComputerPlayerDefinition {
   if (value.schema !== "b5.computer-player.v1" || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(value.id) || !value.title?.trim() || !value.description?.trim() || !["baseline", "experimental", "evaluated"].includes(value.calibration)) throw new Error("Invalid computer player definition.");
-  if (value.policy === BASELINE_PLAYER_ID || value.policy === "relaxed-0.65.0") { if (value.model) throw new Error("Built-in heuristic policies cannot contain a model."); }
+  if (value.policy === DEFAULT_PLAYER_ID || value.policy === "heuristic-0.66.0" || value.policy === BASELINE_PLAYER_ID || value.policy === "relaxed-0.65.0") { if (value.model) throw new Error("Built-in heuristic policies cannot contain a model."); }
   else if (value.policy === "learned-action-v1" && value.model) validateActionModel(value.model);
   else throw new Error("Unsupported computer player policy.");
   return structuredClone(value);
 }
 export function createComputerPlayer(value: ComputerPlayerDefinition, definitions: Iterable<CardDefinition>): DecisionAgent {
   const checked = validateComputerPlayer(value);
-  return checked.policy === BASELINE_PLAYER_ID ? new Baseline(definitions) : new LearnedActionAgent(definitions, { model: checked.model, exploration: checked.policy === "relaxed-0.65.0" ? 0.25 : 0 });
+  return checked.policy === DEFAULT_PLAYER_ID ? new TurnPlanningAgent(definitions) : checked.policy === "heuristic-0.66.0" ? new HeuristicAgent(definitions) : checked.policy === BASELINE_PLAYER_ID ? new Baseline(definitions) : new LearnedActionAgent(definitions, { model: checked.model, exploration: checked.policy === "relaxed-0.65.0" ? 0.25 : 0 });
 }

@@ -729,6 +729,8 @@ export interface DecisionAgent {
     observation: SeatObservation;
     decision: LegalDecisionDescription | null;
     simulation?: PublicHealingExport;
+    /** Seat-authorized public world for bounded turn planning; never an authority snapshot. */
+    planningState?: PublicStateReconstruction;
     rememberedEvents: readonly PublicEvent[];
     budget: DecisionBudget;
   }): Promise<AgentDecision>;

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { BUILTIN_COMPUTER_PLAYERS, createComputerPlayer, validateComputerPlayer, type ComputerPlayerDefinition } from "@b5/engine-kernel";
+import { DEFAULT_PLAYER_ID, BUILTIN_COMPUTER_PLAYERS, createComputerPlayer, validateComputerPlayer, type ComputerPlayerDefinition } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import type { ComputerPlayerSummary } from "@b5/protocol";
 
@@ -24,7 +24,7 @@ export class ComputerPlayerRegistry {
     return structuredClone(player);
   }
   list(): ComputerPlayerSummary[] {
-    return [...this.players.values()].map(({ definition: p, hash }) => ({ id: p.id, title: p.title, description: p.description, calibration: p.calibration, hash }));
+    return [...this.players.values()].sort((a,b) => Number(b.definition.id === DEFAULT_PLAYER_ID) - Number(a.definition.id === DEFAULT_PLAYER_ID)).map(({ definition: p, hash }) => ({ id: p.id, title: p.title, description: p.description, calibration: p.calibration, hash }));
   }
   create(id: string, definitions: Iterable<CardDefinition>, expectedHash?: string) { return createComputerPlayer(this.get(id, expectedHash).definition, definitions); }
 }

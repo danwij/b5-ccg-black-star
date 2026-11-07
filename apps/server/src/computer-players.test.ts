@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { BASELINE_PLAYER_ID, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
+import { DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, BUILTIN_COMPUTER_PLAYERS } from "@b5/engine-kernel";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
@@ -35,4 +35,12 @@ it("rejects an unknown opponent before allocating a practice match", async () =>
   const store = new MemoryMatchStore(), gateway = new GameGateway(store), { token } = gateway.openSession("Player");
   const result = await gateway.handle(token, { type: "createPractice", displayName: "Player", playerDeckId: "human-diplomacy", computerDeckId: "narn-war", computerPlayerId: "missing" });
   expect(result.direct).toContainEqual(expect.objectContaining({ type: "error", code: "practice" })); expect(store.matches.size).toBe(0);
+});
+
+it("defaults new games to planned conflicts and persists that explicit version", async () => {
+  const store = new MemoryMatchStore(), gateway = new GameGateway(store), { token } = gateway.openSession("Player");
+  const result = await gateway.handle(token, { type: "createPractice", displayName: "Player", playerDeckId: "human-diplomacy", computerDeckId: "narn-war" });
+  expect(result.direct.filter(m => m.type === "error")).toEqual([]);
+  expect([...store.matches.values()][0].seats!.find(s => s.controller === "computer")!.computerPlayerId).toBe(DEFAULT_PLAYER_ID);
+  expect(new ComputerPlayerRegistry().list()[0].id).toBe(DEFAULT_PLAYER_ID);
 });
