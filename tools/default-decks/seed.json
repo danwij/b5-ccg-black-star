@@ -506,13 +506,13 @@
       "faction": "Narn",
       "race": "Narn",
       "title": "Narn Regime — Total War",
-      "description": "Open with G'Kar, Ko'Dath, Total War and Narn Homeworld. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Keep Total War as the single agenda plan and win by standard victory. Its enemy-fleet bonus makes premature aggression costly. Mary Ann Cramer gives repeatable tension control. Limited Strike adds pressure at tension three, while Gunboat Diplomacy rewards military superiority and punishes failed attempts. Level the Playing Field helps oppose Intrigue and other off-ability conflicts. First and Second Battle Fleet are singletons; three Heavy Fleets and three Strike Fleets provide the repeatable fleet core alongside Expeditionary, Vengeance and Homeworld Fleet. Homeworld Fleet is unrestricted once at war. Combat Experience develops different leaders; keep only one homeworld and the opening Total War. Goods and Services replaces one Emergency Repairs, reserving restored influence for promotions or fleet repairs up to current Babylon 5 influence. Keep the remaining Emergency Repairs for urgent fleet damage; Goods and Services itself does not heal or supply unrestricted spending.",
+      "description": "Open with G'Kar, Na'Toth, Total War and Narn Homeworld. Lady Na'Toth replaces Na'Toth later, transferring her attached cards and marks. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Keep Total War as the single agenda plan and win by standard victory. Its enemy-fleet bonus makes premature aggression costly. Mary Ann Cramer gives repeatable tension control. Limited Strike adds pressure at tension three, while Gunboat Diplomacy rewards military superiority and punishes failed attempts. Level the Playing Field helps oppose Intrigue and other off-ability conflicts. First and Second Battle Fleet are singletons; three Heavy Fleets and three Strike Fleets provide the repeatable fleet core alongside Expeditionary, Vengeance and Homeworld Fleet. Homeworld Fleet is unrestricted once at war. Combat Experience develops different leaders; keep only one homeworld and the opening Total War. Goods and Services replaces one Emergency Repairs, reserving restored influence for promotions or fleet repairs up to current Babylon 5 influence. Keep the remaining Emergency Repairs for urgent fleet damage; Goods and Services itself does not heal or supply unrestricted spending.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
       "ambassador": 566,
       "opening": [
-        761,
+        964,
         1550,
         973
       ],
@@ -616,9 +616,9 @@
           "name": "Ja'Doc"
         },
         {
-          "printingId": 761,
+          "printingId": 773,
           "count": 1,
-          "name": "Ko'Dath"
+          "name": "Lady Na'Toth"
         },
         {
           "printingId": 797,

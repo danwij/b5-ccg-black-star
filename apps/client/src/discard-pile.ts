@@ -3,14 +3,15 @@ import type { PublicCard, SeatObservation } from "@b5/rules-api";
 /**
  * R1 p.14 (Psi Corps v1.3b): discards are face-up beside the draw deck, and
  * players may examine each other's discard piles at any time.
- * An incomplete ledger is not a known top or bottom (spec: public ordered piles).
+ * A confirmed top prefix may sit above an unordered legacy tail.
  * Cards the projection marks hidden stay out of the list.
  */
 export interface PublicDiscardPile {
   seatId: string;
   count: number;
   ordered: boolean;
-  /** Top first when `ordered`. Name order when the pile order is not fully known. */
+  knownTopCount?: number;
+  /** Known top cards first, then any unordered remainder by name. */
   cards: PublicCard[];
 }
 
@@ -19,6 +20,7 @@ export interface DiscardPileView {
   title: string;
   examineLabel: string;
   ordered: boolean;
+  knownTopCount?: number;
   count: number;
   cards: Array<{ viewRef: string; name: string }>;
 }
@@ -35,11 +37,20 @@ export function publicDiscardPile(observation: SeatObservation, seatId: string):
     && concealed === 0
     && count === visible.length
     && ledger.topToBottom.length === visible.length
+    && new Set(ledger.topToBottom).size === visible.length
     && ledger.topToBottom.every((id) => byRef.has(id)),
   );
   if (ordered && ledger) return { seatId, count, ordered: true, cards: ledger.topToBottom.map((id) => byRef.get(id)!) };
-  const cards = [...visible].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "") || a.viewRef.localeCompare(b.viewRef));
-  return { seatId, count, ordered: false, cards };
+  const knownTop: PublicCard[] = [];
+  for (const id of ledger?.knownTopToBottom ?? []) {
+    const card = byRef.get(id);
+    if (!card || knownTop.some(entry => entry.viewRef === id)) break;
+    knownTop.push(card);
+  }
+  const knownRefs = new Set(knownTop.map(card => card.viewRef));
+  const cards = visible.filter(card => !knownRefs.has(card.viewRef))
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "") || a.viewRef.localeCompare(b.viewRef));
+  return { seatId, count, ordered: false, knownTopCount: knownTop.length, cards: [...knownTop, ...cards] };
 }
 
 export function discardPileViews(observation: SeatObservation): DiscardPileView[] {
@@ -51,23 +62,25 @@ export function discardPileViews(observation: SeatObservation): DiscardPileView[
       title: yours ? "Your discard pile" : `${seat.displayName}'s discard pile`,
       examineLabel: yours ? `Examine your discard (${pile.count})` : `Examine ${seat.displayName}'s discard (${pile.count})`,
       ordered: pile.ordered,
+      knownTopCount: pile.knownTopCount,
       count: pile.count,
       cards: pile.cards.map((card) => ({ viewRef: card.viewRef, name: card.name ?? "Card" })),
     };
   });
 }
 
-export function discardCardLabel(pile: { ordered: boolean; cards: Array<{ name?: string }> }, index: number): string {
+export function discardCardLabel(pile: { ordered: boolean; knownTopCount?: number; cards: Array<{ name?: string }> }, index: number): string {
   const name = pile.cards[index]?.name ?? "Card";
-  if (!pile.ordered) return name;
+  if (!pile.ordered && !(index === 0 && pile.knownTopCount)) return name;
   if (index === 0) return `Top: ${name}`;
   if (pile.cards.length > 1 && index === pile.cards.length - 1) return `Bottom: ${name}`;
   return name;
 }
 
-export function discardPileNote(pile: { ordered: boolean; count: number; cards: readonly unknown[] }): string {
+export function discardPileNote(pile: { ordered: boolean; knownTopCount?: number; count: number; cards: readonly unknown[] }): string {
   if (pile.count === 0) return "This discard pile is empty.";
   if (!pile.ordered) {
+    if (pile.knownTopCount) return "Known top cards first. The remaining cards are listed by name; their order is unknown.";
     return pile.count > pile.cards.length
       ? "Some cards in this pile are not visible. Listed cards are names only, not pile order."
       : "These cards are in the discard pile. Their order is not fully known, so this list is not top to bottom.";

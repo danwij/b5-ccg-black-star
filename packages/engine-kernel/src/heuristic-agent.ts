@@ -11,7 +11,7 @@ export interface ScoredAgentOption { id: string; score: number; reason: string; 
 /** First deterministic baseline. Scores are preferences, not forecasts or simulated rules. */
 export class HeuristicAgent implements DecisionAgent {
   agentType = "heuristic";
-  agentVersion = "0.65.0";
+  agentVersion = "0.66.0";
   private readonly definitions: Map<string, Pick<CardDefinition, "behaviorRefsByRuleset" | "printedAbilities" | "printedCost" | "printedRace" | "primaryType" | "boldTraits" | "printedMarks">>;
   private readonly fallback = new LegalPassAgent();
 
@@ -443,11 +443,20 @@ export class HeuristicAgent implements DecisionAgent {
       for (const conflict of view.conflicts) {
         const current = conflict.currentStrength;
         if (!current || conflict.faceDown || conflict.status !== "initiated") continue;
-        const ability = this.ability(card, conflict.type);
+        const ability = participationStrength(card, conflict);
         if (ability <= 0) continue;
         const margin = current.support - current.opposition;
-        if (conflict.initiatorSeat === view.recipient && margin < (desiredMargin(conflict) ?? current.requiredMargin))
-          conflictValue = Math.max(conflictValue, 40 + Math.min(40, ability * 3));
+        if (conflict.initiatorSeat === view.recipient && margin < (desiredMargin(conflict) ?? current.requiredMargin)) {
+          const offered = decision.options.filter(o => o.id.startsWith("support:") && o.id.endsWith(`:${conflict.id}`));
+          const contribution = offered.find(o => o.id === `support:${ref}:${conflict.id}`);
+          // The ordinary action menu supplies native legal strength. At payment
+          // prompts retain the public live-conflict readiness cost as well.
+          const needed = (desiredMargin(conflict) ?? current.requiredMargin) - margin;
+          const total = availableSupport(conflict);
+          const amount = contribution?.participationStrength ?? ability;
+          const breaksPlan = !!contribution && total >= needed && total - amount < needed;
+          conflictValue = Math.max(conflictValue, breaksPlan ? 170 : 40 + Math.min(40, ability * 3));
+        }
         const rival = view.factions.find(faction => faction.seatId === conflict.initiatorSeat);
         if (rival && rival.seatId !== view.recipient && rival.power >= view.manifest.victoryPower - 2 && margin >= current.requiredMargin)
           conflictValue = Math.max(conflictValue, 45 + Math.min(40, ability * 3));
@@ -1359,7 +1368,11 @@ export class HeuristicAgent implements DecisionAgent {
             }
           }
           if (card.primaryType === "character") {
-            const factors = recruitmentFactors(card, option.sponsorshipQuotes?.length ? Math.min(...option.sponsorshipQuotes.map(quote => quote.cost)) : cost(card));
+            // Price each complete sponsor route; the cheapest payment can rotate
+            // the only character needed for the conflict we just declared.
+            const route = option.sponsorshipQuotes?.map(q => ({ cost: q.cost, readiness: q.sponsorRef === "faction" ? 0 : rotationOpportunity(q.sponsorRef) }))
+              .sort((a,b) => spendingCost(a.cost) + a.readiness - spendingCost(b.cost) - b.readiness)[0];
+            const factors = { ...recruitmentFactors(card, route?.cost ?? cost(card)), sponsorReadiness: -(route?.readiness ?? 0) };
             return result(Object.values(factors).reduce((sum, value) => sum + value, 0), "Weigh useful abilities and agenda preparation against offered sponsorship costs", factors);
           }
           if (card.primaryType === "agenda") {
@@ -1551,7 +1564,9 @@ export class HeuristicAgent implements DecisionAgent {
           const mark = this.behavior(entry)?.agenda?.initiatedWinAmbassadorMark;
           return this.markedMajorPlan(entry) && !!mark && !(ambassador.marks[mark] ?? 0);
         });
-        const base = capacity > conflict.automaticOpposition && benefit > 0 ? 30 + benefit + capacity : -10;
+        // Ten influence is an economy preference, not a plan to earn the reward.
+        const required = conflict.automaticOpposition + Math.max(1, conflict.rewardMargin ?? 1);
+        const base = capacity >= required && benefit > 0 ? 30 + benefit + capacity : -10;
         const earlyIncome = own.influenceRating < 10 && incomeConflict && !plausibleFinish && !agendaProgress;
         if(earlyIncome&&this.influenceInvestment(behavior))return result(-100,"Build to influence rating ten before spending an ordinary income-development conflict",{earlyIncomeConservation:-100});
         // Hand reserves complement the submitted deck's long-term income plan.
@@ -1589,7 +1604,7 @@ export class HeuristicAgent implements DecisionAgent {
       if (decision.kind === "vote" && option.id === "yes" && view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.won)) return result(15, "Support a vote following our successful conflict");
       if (decision.kind === "sponsor-pick" && option.influenceCost !== undefined) {
         const sponsor = cardByRef.get(option.id);
-        return result(1000 - option.influenceCost * 4 - (sponsor ? 0.1 + this.value(sponsor) / 100 : 0), "Use the cheapest offered sponsor, preserving readiness on ties");
+        return result(1000 - spendingCost(option.influenceCost) - (sponsor ? rotationOpportunity(sponsor.viewRef) : 0), "Compare offered sponsor payments with live conflict readiness");
       }
       if (decision.kind === "sponsor-pick" && option.id === "faction") return result(100, "Preserve character readiness with faction sponsorship");
       const selected = cardByRef.get(option.id);

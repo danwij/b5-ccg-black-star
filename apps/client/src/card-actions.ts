@@ -13,7 +13,9 @@ export function legalCardActions(observation: SeatObservation, ref: string) {
 export function cardTargetOption(observation: SeatObservation, ref: string): string | undefined {
   const decision = observation.pending?.decision;
   if (!decision || decision.chooserSeat !== observation.recipient) return undefined;
+  const sideSeat = decision.conflictId ? observation.factions.find(faction => faction.ambassadorViewRef === ref)?.seatId : undefined;
   const options = decision.options.filter(option => option.id === ref || (decision.kind === "target" && option.targetRefs?.includes(ref)) ||
+    (sideSeat && option.id === sideSeat && option.conflictId === decision.conflictId) ||
     ["target:", "char-target:", "fleet-target:", "location-target:"].some(prefix => option.id === prefix + ref));
   // A target shared by multiple actions still needs an explicit action choice.
   return options.length === 1 ? options[0]!.id : undefined;

@@ -192,7 +192,7 @@ export function layoutMatchTable(
   const decision = observation.pending?.youAreChooser ? observation.pending.decision : null;
   const allChromeActions = decision && observation.pending?.youAreChooser ? nonCardOptions(decision) : observation.legalActions.map(action => ({ id: action.id, label: action.label }));
   const chromeActions = cardActionsOnCards ? allChromeActions.filter(action =>
-    ![...observation.hand, ...observation.cards].some(card => actionReferencesCard(action.id, card.viewRef))) : allChromeActions;
+    ![...observation.hand, ...observation.cards].some(card => card.zone !== "discard" && actionReferencesCard(action.id, card.viewRef))) : allChromeActions;
   const pagedActions = pageTableActions(chromeActions, phone, actionPage);
   const discardPage = decision?.kind === "hand-discard" ? new Set(pagedActions.choices.map(option => option.id)) : null;
   const ownHandCards = observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef)));

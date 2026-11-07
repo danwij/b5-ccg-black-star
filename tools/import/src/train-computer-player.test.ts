@@ -19,3 +19,15 @@ it("never labels aborted, rejected or timed-out matches as ordinary losses", () 
   const summary = summarizeTrainingGames([{ job: { key: "x-baseline", variant: "baseline" }, label: 0, status: "finished", profile: { status: "complete" } }, { job: { key: "x-candidate", variant: "candidate" }, label: null, status: "wall-timeout", profile: { status: "partial" } }]);
   expect(summary).toMatchObject({ completePairs: 0, meanPairedOutcomeGain: null, timeouts: 1, profiles: { complete: 1, partial: 1, missing: 0 } });
 });
+it("accepts an explicit preserved planner baseline without changing paired seeds or seats",()=>{
+  const c={...config(),baselinePlayerId:"turn-planning-0.67.0"};
+  expect(()=>validateTrainingConfig(c)).not.toThrow();
+  expect(trainingJobs(c,"evaluate")).toEqual(trainingJobs(config(),"evaluate"));
+  expect(()=>validateTrainingConfig({...c,baselinePlayerId:"missing-policy"})).toThrow("baseline player");
+});
+
+it("labels controlled-work clocks separately from production wall-clock runs",()=>{
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"node-budget"})).not.toThrow();
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"wall"})).not.toThrow();
+ expect(()=>validateTrainingConfig({...config(),decisionClock:"invalid" as any})).toThrow("decision clock");
+});

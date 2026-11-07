@@ -214,6 +214,21 @@ describe("live match presentation", () => {
     expect(marker?.instanceId).toBe("discard-pile:you");
     expect(matchPresentation(unordered, []).faces.some(face => face.id === "loose")).toBe(false);
   });
+  it("renders only the confirmed top of a restored pile with an unordered tail", () => {
+    const input = observation();
+    input.cards.push(card("old", "you", "discard"), card("latest", "you", "discard"), card("their-top", "other", "discard"));
+    input.discardCounts = { you: 2, other: 1 };
+    input.discardPiles = {
+      you: { topToBottom: ["latest"], complete: false, knownTopToBottom: ["latest"] },
+      other: { topToBottom: ["their-top"], complete: true },
+    };
+    const presentation = matchPresentation(JSON.parse(JSON.stringify(input)), []);
+    const discards = presentation.state.cards.filter(card => card.zone === "discard");
+    expect(discards.filter(card => card.seat === "player").map(card => card.instanceId)).toEqual(["latest"]);
+    expect(discards.filter(card => card.seat === "opponent").map(card => card.instanceId)).toEqual(["their-top"]);
+    expect(presentation.faces.some(face => face.id === "old")).toBe(false);
+  });
+
   it("opens a public discard pile and inspects a listed card", () => {
     const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
     const presentation = matchPresentation(observation(), []);

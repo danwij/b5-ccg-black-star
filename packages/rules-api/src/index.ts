@@ -647,8 +647,13 @@ export interface SeatObservation {
   opponentHandCounts: Record<string, number>;
   deckCounts: Record<string, number>;
   discardCounts: Record<string, number>;
-  /** Public order; incomplete legacy/pending piles must not be treated as a known top or bottom. */
-  discardPiles?: Record<string, {topToBottom: string[]; complete: boolean}>;
+  /** Public order. An incomplete ledger alone does not establish a top or bottom. */
+  discardPiles?: Record<string, {
+    topToBottom: string[];
+    complete: boolean;
+    /** Confirmed top prefix above an unordered legacy tail; empty while discards are unsettled. */
+    knownTopToBottom?: string[];
+  }>;
   politicalEffects?:Array<{id:string;kind:"armistice"|"skip-ready"|"council-vote";actorSeat:string;targetSeat?:string;turn?:number;voteId?:string}>;
   diplomaticRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startsOnTurn:number;untilTurn?:number;warIds?:string[]}>;
   conflicts: Array<{
@@ -724,6 +729,8 @@ export interface DecisionAgent {
     observation: SeatObservation;
     decision: LegalDecisionDescription | null;
     simulation?: PublicHealingExport;
+    /** Seat-authorized public world for bounded turn planning; never an authority snapshot. */
+    planningState?: PublicStateReconstruction;
     rememberedEvents: readonly PublicEvent[];
     budget: DecisionBudget;
   }): Promise<AgentDecision>;

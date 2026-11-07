@@ -7,7 +7,7 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
-import { Engine, BASELINE_PLAYER_ID, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
+import { Engine, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
 import type { DecisionAgent } from "@b5/rules-api";
 import { ComputerPlayerRegistry } from "./computer-players";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
@@ -143,7 +143,7 @@ export class GameGateway {
       }
     } else if (message.type === "createPractice") {
       try {
-        const player = this.computerPlayers.get(message.computerPlayerId ?? BASELINE_PLAYER_ID);
+        const player = this.computerPlayers.get(message.computerPlayerId ?? DEFAULT_PLAYER_ID);
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
           (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
             ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
@@ -677,9 +677,10 @@ export class GameGateway {
       }
       const decision = await agent.decide(structuredClone({
         observation,
+        planningState: agent.agentType === "turn-planning" ? engine.exportPublicReconstruction(seat.seatId) : undefined,
         decision: observation.pending?.decision ?? null,
         rememberedEvents: observation.log,
-        budget: { maxSteps: 10, deadlineMs: 1000 },
+        budget: { maxSteps: agent.agentType === "turn-planning" ? 192 : 10, deadlineMs: 1000 },
       }));
       const current = engine.project(seat.seatId);
       if (current.version !== observation.version || current.pending?.decisionId !== observation.pending?.decisionId) continue;

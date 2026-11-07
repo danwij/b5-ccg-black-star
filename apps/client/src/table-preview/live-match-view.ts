@@ -11,6 +11,7 @@ import { decisionFocus } from "./decision-focus";
 import { conflictPlaques } from "../conflict-briefing";
 import { discardPileViews } from "../discard-pile";
 import { matchResult } from "../match-result";
+import { turnActionPrompt } from "../turn-action-prompt";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
   quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
@@ -29,9 +30,12 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
   add("leave", "Leave table");
   const cards = new Map([...observation.cards, ...observation.hand].map(card => [card.viewRef, card]));
+  // Discards can be awaiting an order and therefore have no selectable table mesh.
+  // Keep their rule choices in the action menu even when they reference a card.
+  const tableCards = [...cards.values()].filter(card => card.zone !== "discard");
   // Card commands and target choices live on the cards, not in the table menu.
   for (const action of observation.legalActions) {
-    const onCard = [...cards.keys()].some(ref => actionReferencesCard(action.id, ref) || cardTargetOption(observation, ref) === action.id);
+    const onCard = tableCards.some(card => actionReferencesCard(action.id, card.viewRef) || cardTargetOption(observation, card.viewRef) === action.id);
     if (!onCard) add(`legal:${action.id}`, action.label);
   }
   if (observation.factions.length > 2) for (const seat of observation.factions.filter(seat => seat.seatId !== observation.recipient))
@@ -52,6 +56,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const own = observation.factions.find(seat => seat.seatId === observation.recipient);
   const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), conflictPlaques: conflictPlaques(observation), actions,
+    turnPrompt: turnActionPrompt(observation),
     discardPiles: discardPileViews(observation),
     decisionFocus: decisionFocus(observation),
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),

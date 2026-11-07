@@ -1876,6 +1876,7 @@ export class Engine {
     if (kind === "fleet-conflict-target") return this.finishFleetConflictTarget(actor, option, pending);
     if (kind === "location-conflict-target") return this.finishLocationConflictTarget(actor, option, pending);
     if(pending.resume.flow==="faction-pair-conflict-target"){const partial=pending.resume.partial as Parameters<Engine["addConflict"]>[0],effect=getBehavior(partial.behaviorId)?.conflict,source=partial.cardInstanceId?this.state.instances[partial.cardInstanceId]:undefined,pair=(pending.resume.pairs as Record<string,[string,string]>)[optionIds[0]];if(!source || source.zone!=="support" || source.controllerSeat!==actor || source.entryGeneration!==pending.resume.generation || !effect || !pair || !this.factionPairChoices(actor,effect).some(p=>p[0]===pair[0] && p[1]===pair[1]))throw new Error("That faction pair is no longer legal.");this.addConflict({...partial,pairTargets:pair});this.log("public",`${this.name(actor)} targets ${pair.map(id=>this.name(id)).join(" and ")}.`);this.state.cursor++;this.promptConflict();return;}
+    if(pending.resume.flow==="officer-exchange-lead")return this.finishOfficerExchangeLead(actor,option,pending);
     if (kind === "character-conflict-target") return this.finishCharacterConflictTarget(actor, option, pending);
     if (kind === "faction-conflict-target") return this.finishFactionConflictTarget(actor, option, pending);
     if(kind==="requested-agenda-target")return this.finishRequestedAgenda(actor,pending,option);
@@ -2127,7 +2128,7 @@ export class Engine {
     if(choice.resume.flow==="card-play-negation")return this.state.preferences[choice.chooserSeat]?.autoDeclineOptional?"decline":null;
     // An otherwise forced pass/draw must leave a real opportunity to use an anytime payment.
     if(this.powerRestrictionActions(choice.chooserSeat).length || this.freeCharacterEntryActions(choice.chooserSeat).length)return null;
-    if (["hand-inspection","discard-response","venlesh-prevention","strength-participation"].includes(String(choice.resume.flow))) return null;
+    if (["hand-inspection","discard-response","venlesh-prevention","strength-participation","officer-exchange-lead"].includes(String(choice.resume.flow))) return null;
     if (!choice.optional && choice.min === 1 && choice.options.length === 1) return choice.options[0].id;
     const prefs = this.state.preferences[choice.chooserSeat];
     if (prefs?.autoDeclineOptional && choice.resume.flow === "tualakh-ability") return choice.options[0]?.id ?? null;
@@ -3140,13 +3141,17 @@ export class Engine {
     if(gate.priorWonWarRace && !activeFactions(this.state).some(s=>s.race===entry.race && s.lastTargetOfWonWarTurn===this.state.turn-1))return false;
     const actorRace=faction(this.state,actor).race;
     const treaty=getBehavior(partial.behaviorId)?.conflict?.racialTreaty;
-    if(treaty){
-      const from=this.politicalRace(faction(this.state,actor)),to=this.politicalRace(entry),a=this.state.tensions[tensionKey(from,to)]??2,b=this.state.tensions[tensionKey(to,from)]??2;
-      if(treaty==="alliance"?(a!==1 || b!==1):(a>3 || b>3))return false;
-      if(this.state.relations.some(r=>r.kind===treaty && r.parties.some(id=>faction(this.state,id).race===actorRace) && r.parties.some(id=>faction(this.state,id).race===entry.race)))return false;
-    }
+    if(treaty && !this.racialTreatyTargetLegal(actor,entry,treaty,actorRace))return false;
     if(gate.requireContingency && !Object.values(this.state.instances).some(card=>this.inPlay(card) && card.controllerSeat===entry.seatId && this.def(card).primaryType==="contingency"))return false;
     return !entry.eliminated && (!gate.otherFaction || entry.seatId!==actor) && (!gate.sameRace || entry.race===actorRace) && (!gate.otherRace || entry.race!==actorRace || !!getBehavior(partial.behaviorId)?.conflict?.gunboatDiplomacy && this.state.civilWarRaces.includes(actorRace) && entry.seatId!==actor) && (gate.minTension===undefined || this.tensionTowardSeat(actor,entry.seatId)>=gate.minTension) && (gate.minUnrest===undefined || entry.unrest>=gate.minUnrest) && (!gate.requireMajorAgenda || controlled(this.state,entry.seatId,"agenda").some(card=>!card.faceDown && this.behavior(card)?.agenda?.major)) && (!gate.requireFactionMarks || this.factionMarkTotal(entry,gate.requireFactionMarks.mark)>=this.requiredPlayMarks(gate.requireFactionMarks)) && this.isaDeclarationAllowed(actor,partial.type,partial.behaviorId,entry.seatId) && (partial.type!=="military" || !this.blockedMilitary(actor,entry.seatId));
+  }
+
+  private racialTreatyTargetLegal(actor:string,entry:FactionState,treaty:"alliance"|"free-trade"|"neutrality"|"officer-exchange",actorRace:string):boolean {
+    if(treaty==="officer-exchange")return this.tensionTowardSeat(actor,entry.seatId)<=2 && this.tensionTowardSeat(entry.seatId,actor)<=2;
+    const from=this.politicalRace(faction(this.state,actor)),to=this.politicalRace(entry),a=this.state.tensions[tensionKey(from,to)]??2,b=this.state.tensions[tensionKey(to,from)]??2;
+    if(treaty==="alliance" && (a!==1 || b!==1))return false;
+    if(treaty==="free-trade" && (a>3 || b>3))return false;
+    return !this.state.relations.some(relation=>relation.kind===treaty && relation.parties.some(id=>faction(this.state,id).race===actorRace) && relation.parties.some(id=>faction(this.state,id).race===entry.race));
   }
   private conflictRetargetCandidates(conflict:ConflictState):string[]{
     const target=conflict.targetFactionSeat?this.state.factions.find(s=>s.seatId===conflict.targetFactionSeat):undefined;
@@ -3389,7 +3394,7 @@ export class Engine {
 
   private setTension(key: string, proposed: number): number {
     const after = this.previewTension(key, proposed);
-    this.state.tensions[key] = after; this.reconcileAirTensions();return after;
+    this.state.tensions[key] = after; this.reconcileAirTensions(); this.expireDiplomaticStates(); return after;
   }
 
   private promptAction(mercenary: boolean): void {
@@ -3495,7 +3500,7 @@ export class Engine {
         !this.chainOfCommandBlocksLead(card)
       ) {
         for(const fleet of Object.values(this.state.instances))if(this.alytLegal(card,fleet))options.push({id:`alyt:${card.id}:${fleet.id}`,label:`Alyt: aid ${this.def(fleet).name} with ${this.def(card).name}.`});
-        for (const fleet of controlled(this.state, seatId, "support").filter((entry) => this.def(entry).primaryType === "fleet" && !entry.neutralized)) {
+        for (const fleet of [...controlled(this.state, seatId, "support"), ...Object.values(this.state.instances).filter(entry => entry.controllerSeat !== seatId && (entry.zone === "support" || entry.zone === "innerCircle") && this.officerExchangeBetween(seatId, entry.controllerSeat))].filter((entry) => this.def(entry).primaryType === "fleet" && !entry.neutralized)) {
           if (this.fleetLeaderAllowed(card,fleet) && this.fleetLeaderAdmissionAllowed(card,fleet) && this.fleetHasLeaderSpace(fleet,card)) {
             if (this.state.conflicts.some(conflict => conflict.status === "initiated" && conflict.commitments.some(entry => entry.instanceId === fleet.id) &&
                 (this.activeParticipationEffects().some(effect => effect.kind === "global-entry-ban") || !this.participationTextAllows(card, conflict, true)))) continue;
@@ -4607,6 +4612,7 @@ export class Engine {
         }
       }
       if(behavior.racialTreaty && conflict.won && conflict.targetFactionSeat)this.createRacialTreaty(conflict,card,behavior.racialTreaty);
+      if(behavior.pairTarget==="non-aggression" && conflict.won && conflict.pairTargets)this.createNonAggression(conflict,card);
       if(behavior.exchangeOutcomeInfluence && conflict.targetFactionSeat){
         const beneficiary=conflict.won?actor:conflict.targetFactionSeat,loser=conflict.won?conflict.targetFactionSeat:actor;
         this.applyOps(beneficiary,card,[{op:"gainInfluence",amount:1}],[]);
@@ -5536,6 +5542,7 @@ export class Engine {
       { id: "none", label: "Done discarding" },
       ...this.hand(seatId).map((card) => ({ id: `discard:${card.id}`, label: `Discard ${this.def(card).name}` })),
       ...this.surrenderOptions(seatId),
+      ...this.neutralityCancelOptions(seatId),
       ...this.drawServiceOptions(seatId),
     ];
     this.prompt(this.choice({
@@ -5567,9 +5574,32 @@ export class Engine {
       .map((other) => ({ id: `surrender:${other}`, label: `Surrender to ${this.name(other)}` }));
   }
 
+  private neutralityCancelOptions(seatId: string): Array<{ id: string; label: string }> {
+    const race = faction(this.state, seatId).race;
+    const seen = new Set<string>();
+    const options: Array<{ id: string; label: string }> = [];
+    for (const relation of this.state.relations) {
+      if (relation.kind !== "neutrality" || !relation.treaty || seen.has(relation.treaty.id)) continue;
+      if (!relation.parties.some(id => faction(this.state, id).race === race)) continue;
+      seen.add(relation.treaty.id);
+      const other = relation.treaty.races.find(entry => entry !== race) ?? relation.treaty.races[0];
+      options.push({ id: `cancel-neutrality:${relation.treaty.id}`, label: `Cancel Neutrality with ${other}` });
+    }
+    return options;
+  }
+
   private finishDiscard(actor: string, optionIds: string[], pending: PendingChoice): void {
     const option = optionIds[0] ?? "none";
     if(this.resolveDrawService(actor,option,"discard"))return;
+    if (option.startsWith("cancel-neutrality:")) {
+      const treatyId = option.slice("cancel-neutrality:".length);
+      const race = faction(this.state, actor).race;
+      if (!this.state.relations.some(relation => relation.kind === "neutrality" && relation.treaty?.id === treatyId && relation.parties.some(id => faction(this.state, id).race === race))) throw new Error("That Neutrality state cannot be cancelled.");
+      this.state.relations = this.state.relations.filter(relation => relation.treaty?.id !== treatyId);
+      this.log("public", `${this.name(actor)} cancels the state of Neutrality.`);
+      this.promptDiscard();
+      return;
+    }
     if (option.startsWith("surrender:")) {
       this.applyUnconditionalSurrender(actor, option.slice("surrender:".length));
       return;
@@ -8847,7 +8877,7 @@ export class Engine {
   private relationMatchesPair(relation:MatchState["relations"][number],pair:[string,string]):boolean{const [a,b]=pair.map(id=>this.politicalRace(faction(this.state,id)));return relation.parties.some(left=>this.politicalRace(faction(this.state,left))===a && relation.parties.some(right=>right!==left && this.politicalRace(faction(this.state,right))===b));}
   private nonWarPairStates(pair:[string,string]){const seen=new Set<string>();return this.state.relations.filter(r=>r.kind!=="war" && diplomaticStateActive(this.state,r) && this.relationMatchesPair(r,pair) && !this.state.stateNegations?.some(n=>n.relationId===r.id && n.turn===this.state.turn) && (r.kind!=="free-trade" || activeFreeTrade(this.state,r,this.deps.catalog)) && !seen.has(r.kind) && Boolean(seen.add(r.kind)));}
   private warEndTargetAllowed(actor:string,pair:[string,string]):boolean{const race=faction(this.state,pair[0]).race;if(race!==faction(this.state,pair[1]).race || !this.state.civilWarRaces.includes(race))return true;const members=activeFactions(this.state).filter(f=>f.race===race).map(f=>f.seatId);if(members.length<=2)return true;if(members.includes(actor)){if(!pair.includes(actor))return false;const other=pair.find(id=>id!==actor)!;return this.tensionTowardSeat(other,actor)===Math.max(...members.filter(id=>id!==actor).map(id=>this.tensionTowardSeat(id,actor)));}const total=(a:string,b:string)=>this.tensionTowardSeat(a,b)+this.tensionTowardSeat(b,a);return total(...pair)===Math.max(...members.flatMap((a,i)=>members.slice(i+1).map(b=>total(a,b))));}
-  private factionPairChoices(actor:string,effect:NonNullable<Behavior["conflict"]>):Array<[string,string]>{const seats=activeFactions(this.state).map(f=>f.seatId);return seats.flatMap((a,i)=>seats.slice(i+1).map(b=>[a,b] as [string,string])).filter(pair=>(effect.pairTarget==="any" || this.state.relations.some(r=>r.kind==="war" && this.relationMatchesPair(r,pair))) && (effect.pairTarget!=="end-war" || this.warEndTargetAllowed(actor,pair)) && (effect.conflictType!=="military" || !pair.some(id=>this.blockedMilitary(actor,id))) && pair.every(id=>this.isaDeclarationAllowed(actor,effect.conflictType,"",id) && this.targetedMarkRequirementMet(actor,effect.requireFactionMarks,id)));}
+  private factionPairChoices(actor:string,effect:NonNullable<Behavior["conflict"]>):Array<[string,string]>{const seats=activeFactions(this.state).map(f=>f.seatId);return seats.flatMap((a,i)=>seats.slice(i+1).map(b=>[a,b] as [string,string])).filter(pair=>effect.pairTarget==="non-aggression"?this.nonAggressionPairLegal(actor,pair):(effect.pairTarget==="any" || this.state.relations.some(r=>r.kind==="war" && this.relationMatchesPair(r,pair))) && (effect.pairTarget!=="end-war" || this.warEndTargetAllowed(actor,pair)) && (effect.conflictType!=="military" || !pair.some(id=>this.blockedMilitary(actor,id))) && pair.every(id=>this.isaDeclarationAllowed(actor,effect.conflictType,"",id) && this.targetedMarkRequirementMet(actor,effect.requireFactionMarks,id)));}
   private promptFactionPair(actor:string,partial:Parameters<Engine["addConflict"]>[0],effect:NonNullable<Behavior["conflict"]>):void{const pairs=this.factionPairChoices(actor,effect);if(!pairs.length)throw new Error("No legal faction pair.");const entries=Object.fromEntries(pairs.map(pair=>[`pair:${pair.join("|")}`,pair]));this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the two target factions.",publicPrompt:`${this.name(actor)} is choosing a faction pair.`,options:Object.entries(entries).map(([id,pair])=>({id,label:pair.map(id=>this.name(id)).join(" and ")})),min:1,max:1,resume:{flow:"faction-pair-conflict-target",partial,pairs:entries,generation:partial.cardInstanceId?this.state.instances[partial.cardInstanceId]?.entryGeneration:undefined}}));}
   private removeDiplomaticRelations(relations:MatchState["relations"]):void{for(const relation of relations){if(!this.state.relations.some(r=>r.id===relation.id))continue;this.state.relations=this.state.relations.filter(r=>r.id!==relation.id);this.recordBenefit({kind:"relationRemoval",seatId:relation.parties[0],amount:1,removedRelation:structuredClone(relation)});}}
   private endDiplomaticWar(actor:string,pair:[string,string]):void{const race=faction(this.state,pair[0]).race;if(race===faction(this.state,pair[1]).race && this.state.civilWarRaces.includes(race)){const relations=structuredClone(this.state.relations),unrest=new Map(this.state.factions.map(f=>[f.seatId,f.unrest])),tensions={...this.state.tensions};this.endCivilWar(race);for(const relation of relations.filter(r=>!this.state.relations.some(current=>current.id===r.id)))this.recordBenefit({kind:"relationRemoval",seatId:relation.parties[0],amount:1,removedRelation:relation});for(const seat of this.state.factions){const delta=seat.unrest-unrest.get(seat.seatId)!;if(delta){const start=this.state.changeLog.length;this.recordUnrestChange(seat.seatId,delta);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:seat.seatId,amount:change.amount,ruleEffectId:change.id});}}for(const [key,value] of Object.entries(this.state.tensions)){const delta=value-(tensions[key]??2);if(delta){const start=this.state.changeLog.length;this.recordTensionChange(key,delta);for(const change of this.state.changeLog.slice(start))this.recordBenefit({kind:"directedChange",seatId:actor,amount:change.amount,ruleEffectId:change.id});}}this.recordBenefit({kind:"civilWarEnd",seatId:actor,amount:1,ruleEffectId:race});}else this.removeDiplomaticRelations(this.state.relations.filter(r=>r.kind==="war" && this.relationMatchesPair(r,pair)));}
@@ -14684,7 +14714,8 @@ export class Engine {
   }
 
   private assertLeadershipLegal(actor: string, character: CardInstance, fleet: CardInstance): void {
-    if (!character || !fleet || character.controllerSeat !== actor || fleet.controllerSeat !== actor) throw new Error("Leadership needs your character and fleet.");
+    const exchange = Boolean(character && fleet && fleet.controllerSeat !== actor && this.officerExchangeBetween(actor, fleet.controllerSeat));
+    if (!character || !fleet || character.controllerSeat !== actor || (fleet.controllerSeat !== actor && !exchange)) throw new Error("Leadership needs your character and fleet.");
     if (!this.inPlay(character) || this.def(character).primaryType !== "character" || !this.inPlay(fleet) || this.def(fleet).primaryType !== "fleet" || fleet.neutralized ||
         !this.fleetLeaderAdmissionAllowed(character,fleet)) throw new Error("A character with Leadership must lead an unneutralized fleet in play.");
     if (character.rotated || character.neutralized || character.neutralizedAtTurn === this.state.turn) throw new Error("That character cannot lead.");
@@ -14706,6 +14737,28 @@ export class Engine {
     const character = this.state.instances[characterId];
     const fleet = this.state.instances[fleetId];
     if(alyt){if(!character || !fleet || character.controllerSeat!==actor || !this.alytLegal(character,fleet))throw new Error("Alyt needs a Warrior Caste character and an already Minbari-led Minbari fleet.");}else this.assertLeadershipLegal(actor, character, fleet);
+    if(!alyt && fleet && character && fleet.controllerSeat!==actor){
+      this.prompt(this.choice({chooserSeat:fleet.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:`${this.name(actor)} asks to lead ${this.def(fleet).name} with ${this.def(character).name}.`,publicPrompt:`${this.name(fleet.controllerSeat)} is deciding an Officer Exchange leadership request.`,options:[{id:"permit",label:`Permit ${this.def(character).name} to lead ${this.def(fleet).name}`},{id:"decline",label:"Refuse"}],min:1,max:1,resume:{flow:"officer-exchange-lead",characterId:character.id,fleetId:fleet.id,characterGeneration:character.entryGeneration,fleetGeneration:fleet.entryGeneration}}));
+      return;
+    }
+    this.finishLead(actor, character, fleet, alyt);
+  }
+
+  private finishOfficerExchangeLead(actor: string, option: string, pending: PendingChoice): void {
+    const character = this.state.instances[String(pending.resume.characterId)];
+    const fleet = this.state.instances[String(pending.resume.fleetId)];
+    if (!character || !fleet || fleet.controllerSeat !== actor || character.entryGeneration !== pending.resume.characterGeneration || fleet.entryGeneration !== pending.resume.fleetGeneration) throw new Error("That leadership request changed.");
+    if (option === "decline") {
+      this.log("public", `${this.name(actor)} refuses to let ${this.def(character).name} lead ${this.def(fleet).name}.`);
+      this.promptAction(false);
+      return;
+    }
+    if (option !== "permit") throw new Error("Choose whether to permit that leader.");
+    this.assertLeadershipLegal(character.controllerSeat, character, fleet);
+    this.finishLead(character.controllerSeat, character, fleet, false);
+  }
+
+  private finishLead(actor: string, character: CardInstance, fleet: CardInstance, alyt: boolean): void {
     this.markRotated(character);
     if (!character.leaderOf) character.leaderOf = fleet.id;
     else (character.additionalLeaderOf ??= []).push(fleet.id);
@@ -18957,6 +19010,7 @@ export class Engine {
     if ((!overrideAbility && this.actionBanned(card,role)) || !this.participationTextAllows(card, conflict) || (!overrideAbility && !this.canRotateCard(card,rotationPayer,role,conflict))) return false;
     if (card.zone !== "support" && card.zone !== "innerCircle") return false;
     if (this.def(card).primaryType === "fleet" && (this.race(card) === "Shadow" || this.race(card) === "Vorlon") && this.unitedFleetBlocksElder(conflict)) return false;
+    if (this.def(card).primaryType === "fleet" && leadersForFleet(this.state, card.id).some(leader => leader.controllerSeat !== card.controllerSeat && this.officerExchangeBetween(leader.controllerSeat, card.controllerSeat) && !this.participationTextAllows(leader, conflict, true))) return false;
     if (!this.hostTextBlanked(card)) {
       if(this.behavior(card)?.character?.participationAvoidPsiCorps){
         const target=conflict.targetCardId?this.state.instances[conflict.targetCardId]:undefined;
@@ -19363,6 +19417,7 @@ export class Engine {
   }
 
   private outsideAttackAbility(attacker:CardInstance,target:CardInstance,special=false,granted=false,rotationPayer=attacker.controllerSeat):AbilityName|undefined {
+    if(this.diplomaticAttackBanned(attacker,target))return;
     const type=this.def(attacker).primaryType,targetType=this.def(target).primaryType;
     if(type==="character" && targetType==="character"){
       if(special){
@@ -19435,6 +19490,7 @@ export class Engine {
       .filter((target) => target && (target.zone === "support" || target.zone === "innerCircle") && !target.neutralized && target.controllerSeat !== attacker.controllerSeat)
       .filter(target=>conflict.declarationBlankedAtReveal || !getBehavior(conflict.behaviorId)?.conflict?.attacksOnlyByWarFleets || this.def(attacker).primaryType==="fleet" && this.warEnemySeats(attacker.controllerSeat).includes(target.controllerSeat))
       .filter((target) => !this.cannotBeAttacked(target, attacker))
+      .filter((target) => !this.diplomaticAttackBanned(attacker, target))
       .filter(target=>!this.highestTraitParticipant(target,conflict))
       .filter(target=>!(conflict.printedSource?.kind==="media-circus" && this.def(target).primaryType==="character" && this.effectiveBoldTraits(target).some(trait=>/\bMedia\b/i.test(trait)) && Math.max(...ABILITIES.map(ability=>this.restingAbility(target,ability)))<3))
       .filter(target => !(this.activeHostEnhancements(attacker).some(effect => effect.hostCannotAttackOwnRaceInConflict) && this.def(target).primaryType === "character" && this.race(target) && this.race(target) !== "Neutral" && this.race(target) === this.race(attacker)))
@@ -19805,7 +19861,7 @@ export class Engine {
         .filter((commitment) => commitment.seatId === actor && commitment.role !== "leader")
         .filter((commitment) => {
           const card = this.state.instances[commitment.instanceId];
-          if (!card || this.def(card).primaryType !== "character") return false;
+          if (!card || !this.inPlay(card) || this.def(card).primaryType !== "character" || (commitment.entryGeneration !== undefined && card.entryGeneration !== commitment.entryGeneration)) return false;
           if (requireBoldTrait) {
             const traits = this.effectiveBoldTraits(card).join(" ");
             if (!traits.toLowerCase().includes(requireBoldTrait.toLowerCase())) return false;
@@ -22923,20 +22979,107 @@ export class Engine {
     }
   }
 
-  private createRacialTreaty(conflict:ConflictState,source:CardInstance,kind:"alliance"|"free-trade"):void {
+  private racePair(left: string, right: string, races: string[]): boolean {
+    return races.length === 2 && races.includes(left) && races.includes(right) && left !== right;
+  }
+
+  private nonAggressionBetweenRaces(left: string, right: string): boolean {
+    if (left === right) return false;
+    if ((this.state.tensions[tensionKey(left, right)] ?? 2) >= 4 || (this.state.tensions[tensionKey(right, left)] ?? 2) >= 4) return false;
+    return this.state.relations.some(relation => relation.kind === "non-aggression" && relation.treaty && this.racePair(left, right, relation.treaty.races) && diplomaticStateActive(this.state, relation));
+  }
+
+  private neutralityBetweenRaces(left: string, right: string): boolean {
+    return this.state.relations.some(relation => relation.kind === "neutrality" && relation.treaty && this.racePair(left, right, relation.treaty.races) && diplomaticStateActive(this.state, relation));
+  }
+
+  private officerExchangeBetween(left: string, right: string): boolean {
+    return left !== right && this.state.relations.some(relation => relation.kind === "officer-exchange" && relation.parties.includes(left) && relation.parties.includes(right) && diplomaticStateActive(this.state, relation)) && this.tensionTowardSeat(left, right) < 5 && this.tensionTowardSeat(right, left) < 5;
+  }
+
+  private nonAggressionBlocks(actor: string, targetSeat: string): boolean {
+    return this.nonAggressionBetweenRaces(faction(this.state, actor).race, faction(this.state, targetSeat).race);
+  }
+
+  private nonAggressionPairLegal(actor: string, pair: [string, string]): boolean {
+    const [left, right] = pair.map(id => faction(this.state, id));
+    if (left.race === right.race) return false;
+    const from = this.politicalRace(left), to = this.politicalRace(right);
+    if ((this.state.tensions[tensionKey(from, to)] ?? 2) > 2 || (this.state.tensions[tensionKey(to, from)] ?? 2) > 2) return false;
+    return !this.nonAggressionBetweenRaces(left.race, right.race) && pair.every(id => this.isaDeclarationAllowed(actor, "diplomacy", "", id));
+  }
+
+  private diplomaticAttackBanned(attacker: CardInstance, target: CardInstance): boolean {
+    const left = this.race(attacker), right = this.race(target);
+    if (!left || !right) return false;
+    const types = [this.def(attacker).primaryType, this.def(target).primaryType];
+    if (this.neutralityBetweenRaces(left, right) && types.every(type => type === "character" || type === "fleet")) return true;
+    return types.every(type => type === "fleet") && this.nonAggressionBetweenRaces(left, right);
+  }
+
+  private createNonAggression(conflict: ConflictState, source: CardInstance): void {
+    const pair = conflict.pairTargets;
+    if (!pair) return;
+    const races = pair.map(id => faction(this.state, id).race);
+    if (races[0] === races[1] || this.nonAggressionBetweenRaces(races[0], races[1])) return;
+    const treaty = { id: `treaty-${this.state.nextSerial++}`, races, partners: [...pair] as [string, string], sourceId: source.id };
+    for (const left of activeFactions(this.state).filter(seat => seat.race === races[0])) for (const right of activeFactions(this.state).filter(seat => seat.race === races[1])) {
+      this.addRelation("non-aggression", [left.seatId, right.seatId]);
+      this.state.relations[this.state.relations.length - 1].treaty = treaty;
+    }
+  }
+
+  private expireDiplomaticStates(): void {
+    const removed = this.state.relations.filter(relation => {
+      if (relation.kind === "non-aggression" && relation.treaty) {
+        const [left, right] = relation.treaty.races;
+        return (this.state.tensions[tensionKey(left, right)] ?? 2) >= 4 || (this.state.tensions[tensionKey(right, left)] ?? 2) >= 4;
+      }
+      return relation.kind === "officer-exchange" && relation.parties.length === 2 && (this.tensionTowardSeat(relation.parties[0], relation.parties[1]) >= 5 || this.tensionTowardSeat(relation.parties[1], relation.parties[0]) >= 5);
+    });
+    if (!removed.length) return;
+    for (const relation of removed) if (relation.kind === "officer-exchange") this.releaseExchangeLeaders(relation.parties);
+    const ids = new Set(removed.map(relation => relation.id));
+    this.state.relations = this.state.relations.filter(relation => !ids.has(relation.id));
+  }
+
+  private releaseExchangeLeaders(parties: string[]): void {
+    for (const card of Object.values(this.state.instances)) {
+      if (!parties.includes(card.controllerSeat)) continue;
+      const ids = [card.leaderOf, ...(card.additionalLeaderOf ?? [])].filter((id): id is string => Boolean(id));
+      const kept = ids.filter(id => {
+        const fleet = this.state.instances[id];
+        return !fleet || fleet.controllerSeat === card.controllerSeat || !parties.includes(fleet.controllerSeat);
+      });
+      if (kept.length === ids.length) continue;
+      if (!kept.length) { card.leaderOf = null; delete card.additionalLeaderOf; continue; }
+      card.leaderOf = kept[0];
+      if (kept.length > 1) card.additionalLeaderOf = kept.slice(1);
+      else delete card.additionalLeaderOf;
+    }
+  }
+
+  private createRacialTreaty(conflict:ConflictState,source:CardInstance,kind:"alliance"|"free-trade"|"neutrality"|"officer-exchange"):void {
+    if(kind==="officer-exchange"){
+      const actorSeat=conflict.initiatorSeat,targetSeat=conflict.targetFactionSeat!;
+      if(!this.state.relations.some(relation=>relation.kind==="officer-exchange" && relation.parties.includes(actorSeat) && relation.parties.includes(targetSeat)))this.addRelation("officer-exchange",[actorSeat,targetSeat]);
+      this.applyOps(actorSeat,source,[{op:"gainInfluence",amount:1}],[]);
+      return;
+    }
     const actor=faction(this.state,conflict.initiatorSeat),target=faction(this.state,conflict.targetFactionSeat!),races=[actor.race,target.race],partners=[actor.seatId,target.seatId];
     // R2:p7:e4: the two partners use ratings immediately before either gain.
     const gains=[Math.floor(effectiveInfluenceRating(this.state,target,this.deps.catalog)/5),Math.floor(effectiveInfluenceRating(this.state,actor,this.deps.catalog)/5)];
     if(kind==="alliance")partners.forEach((id,i)=>this.applyOps(id,source,[{op:"gainInfluence",amount:gains[i]}],[]));
     const treaty={id:`treaty-${this.state.nextSerial++}`,races,partners,sourceId:source.id};
     for(const a of activeFactions(this.state).filter(f=>f.race===races[0]))for(const b of activeFactions(this.state).filter(f=>f.race===races[1])){
+      if(this.state.relations.some(relation=>relation.kind===kind && relation.parties.includes(a.seatId) && relation.parties.includes(b.seatId)))continue;
       this.addRelation(kind,[a.seatId,b.seatId]);const relation=this.state.relations[this.state.relations.length-1];relation.treaty=treaty;if(kind==="free-trade")relation.ratingBonus=1;
     }
     this.reconcileDiplomaticRatings();
   }
   private endTreatiesForWar(parties:string[]):void {
     const races=parties.map(id=>faction(this.state,id).race),groups=new Map<string,NonNullable<MatchState["relations"][number]["treaty"]>>();
-    for(const relation of this.state.relations)if(relation.treaty && relation.treaty.races.every(r=>races.includes(r)))groups.set(relation.treaty.id,relation.treaty);
+    for(const relation of this.state.relations)if((relation.kind==="alliance" || relation.kind==="free-trade") && relation.treaty && relation.treaty.races.every(r=>races.includes(r)))groups.set(relation.treaty.id,relation.treaty);
     for(const treaty of groups.values()){
       const alliance=this.state.relations.some(r=>r.kind==="alliance" && r.treaty?.id===treaty.id);
       this.state.relations=this.state.relations.filter(r=>r.treaty?.id!==treaty.id);
@@ -22961,6 +23104,7 @@ export class Engine {
    * mutual tension is still ≤ 3. Civil war suspends the restriction.
    */
   private blockedMilitary(seatId: string, againstSeatId?: string | null,ignoreCeaseFire=false): boolean {
+    if(againstSeatId && this.nonAggressionBlocks(seatId, againstSeatId))return true;
     const seat = faction(this.state, seatId);
     if(!ignoreCeaseFire && againstSeatId && this.ceaseFireBlocks(seatId,againstSeatId))return true;
     if (this.state.civilWarRaces.includes(seat.race)) return false;
@@ -24004,7 +24148,13 @@ export class Engine {
       deckCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, this.deck(seat.seatId).length])),
       discardPiles:Object.fromEntries(this.state.factions.map(seat=>{
         const pile=this.state.discardOrder?.[seat.seatId]??[],actual=Object.values(this.state.instances).filter(card=>card.zone==="discard" && card.ownerSeat===seat.seatId);
-        return [seat.seatId,{topToBottom:[...pile],complete:actual.length===pile.length && actual.every(card=>pile.includes(card.id)) && !(this.state.discardUnknown?.[seat.seatId]?.length)}];
+        const unknown=this.state.discardUnknown?.[seat.seatId]??[];
+        const complete=actual.length===pile.length && actual.every(card=>pile.includes(card.id)) && !unknown.length;
+        // Unsettled simultaneous discards may sit above the ledger. Only expose a
+        // known top when every remaining card belongs to the older unordered tail.
+        const knownTop=new Set([...pile,...unknown]).size===pile.length+unknown.length
+          && actual.length===pile.length+unknown.length && actual.every(card=>pile.includes(card.id)||unknown.includes(card.id));
+        return [seat.seatId,{topToBottom:[...pile],complete,...(!complete?{knownTopToBottom:knownTop?[...pile]:[]}: {})}];
       })),
       discardCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, instancesCount(this.state, seat.seatId)])),
       politicalEffects:[...(this.state.deferredPoliticalRules??[]).filter(r=>!r.settled).map(r=>({id:r.id,kind:r.kind,actorSeat:r.actor,turn:r.turn})),...(this.state.councilVoteControls??[]).filter(r=>!r.roundId || r.roundId===this.state.voteRound?.id).map(r=>({id:r.id,kind:"council-vote" as const,actorSeat:r.actor,targetSeat:r.target,voteId:r.roundId}))],

@@ -11,6 +11,19 @@ import { factionOf, command } from "./helpers";
 import { discardCleanupSetup, reachDiscardCleanup, finishDiscardChoices, discardEventSetup, HUMAN, NARN, must, play } from "./discard-integration-fixtures";
 
 describe("Production discard ordering / R1 p26", () => {
+  it("does not expose the previous top while newer simultaneous discards await ordering", () => {
+    const s = discardCleanupSetup();
+    const older = injectCard(s.engine, HUMAN, catalogMap().get("fixture.human.diplomat")!, "discard");
+    reachDiscardCleanup(s);
+    const saved = JSON.parse(JSON.stringify(s.engine.snapshot()));
+    const restored = new Engine(saved.matchId, saved.manifest, [], 1, s.engine["deps"], saved);
+    expect(restored.project(HUMAN).discardPiles![HUMAN]).toEqual({
+      topToBottom: [older.id], complete: false, knownTopToBottom: [],
+    });
+    finishDiscardChoices(restored);
+    expect(restored.project(HUMAN).discardPiles![HUMAN].complete).toBe(true);
+  });
+
   it("pauses Draw cleanup for an authenticated owner order before any draw", () => {
     const s = discardCleanupSetup(), before = s.engine.state.deckOrder[HUMAN].length;
     reachDiscardCleanup(s);
@@ -19,6 +32,7 @@ describe("Production discard ordering / R1 p26", () => {
     expect(s.engine.state.deckOrder[HUMAN]).toHaveLength(before);
     expect(s.engine.project(NARN).pending!.decision!.options).toEqual([]);
     expect(s.engine.project(HUMAN).discardPiles![HUMAN].complete).toBe(false);
+    expect(s.engine.project(HUMAN).discardPiles![HUMAN].knownTopToBottom).toEqual([]);
     must(play(s.engine, HUMAN, s.human[1].id));
     expect(orderedDiscard(s.engine.state, HUMAN)).toEqual([s.human[1].id, s.human[0].id]);
     expect(s.engine.state.pending!.resume.flow).not.toBe("discard-command-order");
@@ -108,6 +122,12 @@ describe("Production discard ordering / R1 p26", () => {
     const fresh = injectCard(clone, HUMAN, catalogMap().get("fixture.event.gain-one")!, "hand");
     must(chooseAction(clone, HUMAN, `play:${fresh.id}`));
     expect(clone.state.discardOrder![HUMAN]).toEqual([fresh.id]);
+    const reconnected = new Engine(saved.matchId, saved.manifest, [], 1, s.engine["deps"], JSON.parse(JSON.stringify(clone.snapshot())));
+    for (const recipient of [HUMAN, NARN]) {
+      expect(reconnected.project(recipient).discardPiles![HUMAN]).toEqual({
+        topToBottom: [fresh.id], complete: false, knownTopToBottom: [fresh.id],
+      });
+    }
     expect(() => orderedDiscard(clone.state, HUMAN)).toThrow(/history is unavailable/);
     for (const id of [...clone.state.discardUnknown![HUMAN]]) clone["moveZone"](clone.state.instances[id], "hand");
     expect(orderedDiscard(clone.state, HUMAN)).toEqual([fresh.id]);
