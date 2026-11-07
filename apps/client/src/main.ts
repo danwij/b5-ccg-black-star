@@ -6,6 +6,7 @@ import { hitPreviewGate, renderPreviewGate } from "./table-preview/preview-gate"
 import { CatalogScreen } from "./catalog-screen";
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
+import { playerResources, resourceDescription } from "./player-resources";
 import { requestRoomCode } from "./room-code-dialog";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
@@ -249,7 +250,7 @@ function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacle
       x: bounds.left + rect.x * bounds.width / app.screen.width, y: bounds.top + rect.y * bounds.height / app.screen.height,
       w: rect.w * bounds.width / app.screen.width, h: rect.h * bounds.height / app.screen.height,
     });
-    return { cards: table.getCardRects().map(transform), controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform) };
+    return { cards: table.getCardRects().map(transform), controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform), reserved: table.getResourceRects().map(transform) };
   }
   return { cards: [] };
 }
@@ -705,6 +706,7 @@ async function refresh(): Promise<void> {
     } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef));
     if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
+    const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     const leave = document.createElement("button");
     leave.textContent = "Leave table";
     leave.addEventListener("click", () => leaveMatch());
@@ -958,7 +960,11 @@ function pointerToLocal(event: PointerEvent): { x: number; y: number } {
 function activateCanvasPointer(event: PointerEvent): void {
   if (inspectFace) return;
   const point = pointerToLocal(event);
-  if (mode === "replay") { replayScreen.pointer(point.x, point.y); return; }
+  if (mode === "replay") {
+    replayScreen.pointer(point.x, point.y);
+    if (replayScreen.sliderDragging()) canvas.setPointerCapture(event.pointerId);
+    return;
+  }
   if (mode === "practice") { practiceSetup.hit(point.x, point.y); return; }
   if (mode === "catalog") {
     catalogScreen.handlePointerDown(point, event, canvas);
@@ -1004,11 +1010,16 @@ function activateCanvasPointer(event: PointerEvent): void {
 }
 
 const canvasTouch = bindTouchTaps(canvas, {
-  enabled: () => !inspectFace && mode !== "catalog" && mode !== "replay" && !(mode === "preview" && preview !== null) && !(mode === "table" && liveTable !== null),
+  enabled: event => {
+    if (inspectFace || mode === "catalog" || mode === "preview" && preview !== null || mode === "table" && liveTable !== null) return false;
+    const point = pointerToLocal(event);
+    return mode !== "replay" || replayScreen.touchEnabled(point.x,point.y);
+  },
   target: event => {
     const { x, y } = pointerToLocal(event);
     const id = mode === "home" ? home.hit(x, y) : mode === "lobby" ? lobby.hit(x, y)
       : mode === "practice" ? practiceSetup.touchTarget(x, y) : mode === "lab" ? labScreen.touchTarget(x, y)
+      : mode === "replay" ? replayScreen.touchTarget(x,y)
       : mode === "preview" || mode === "table" && liveLoading ? hitPreviewGate(previewGateHits, x, y)
       : mode === "table" ? table?.touchTarget(x, y) : null;
     return id ? `${mode}:${session?.choiceObservation()?.version ?? ""}:${id}` : null;
@@ -1016,6 +1027,7 @@ const canvasTouch = bindTouchTaps(canvas, {
   activate: activateCanvasPointer,
   scroll: (delta, event) => {
     if (mode === "lobby") { const point = pointerToLocal(event); if (lobby.scrollAt(point.x, point.y, delta)) paint(); }
+    if (mode === "replay") { const point = pointerToLocal(event); replayScreen.scrollAt(point.x,point.y,delta); }
   },
 });
 canvas.addEventListener("pointerdown", activateCanvasPointer);
@@ -1047,6 +1059,7 @@ canvas.addEventListener("pointercancel", (event) => {
 });
 
 canvas.addEventListener("lostpointercapture", (event) => {
+  if (mode === "replay") replayScreen.pointerUp();
   if (mode === "catalog") catalogScreen.cancelPointer(event.pointerId);
 });
 
@@ -1055,6 +1068,10 @@ canvas.addEventListener(
   (event) => {
     if (inspector) return;
     if (mode === "catalog") catalogScreen.handleWheel(pointerToLocal(event as unknown as PointerEvent), event);
+    if (mode === "replay") {
+      const point = pointerToLocal(event as unknown as PointerEvent);
+      if (replayScreen.scrollAt(point.x,point.y,event.deltaY)) event.preventDefault();
+    }
     if (mode === "lobby") {
       const point = pointerToLocal(event as unknown as PointerEvent);
       if (lobby.scrollAt(point.x, point.y, event.deltaY)) { event.preventDefault(); paint(); }

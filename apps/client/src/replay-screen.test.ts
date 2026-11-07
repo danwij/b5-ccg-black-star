@@ -1,0 +1,78 @@
+import { expect, it, vi } from "vitest";
+import { Container } from "pixi.js";
+import type { ReplaySummary } from "@b5/protocol";
+import { ReplayScreen } from "./replay-screen";
+import { replayArchiveLayout } from "./replay-archive-layout";
+import { layoutReplayTransport } from "./replay-transport";
+import { bindTouchTaps } from "./touch-tap";
+
+vi.mock("pixi.js",async original=>{
+  const pixi=await original<typeof import("pixi.js")>();
+  return {...pixi,Text:class extends pixi.Container {
+    constructor(private options:{text:string;style:{wordWrapWidth?:number}}){super();}
+    get height(){return this.options.text.split("\n").reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.length/Math.max(1,(this.options.style.wordWrapWidth??10000)/7)))*18,0);}
+  }};
+});
+vi.mock("./table-screen",()=>({TableScreen:class {root=new Container();touchTarget=()=>"card:example";handlePointer=vi.fn();}}));
+
+function fixture(width=320,height=568) {
+  const elements:unknown[]=[];
+  vi.stubGlobal("document",{createElement:()=>({textContent:"",addEventListener:vi.fn()})});
+  const a11y={replaceChildren(){elements.length=0;},append(...items:unknown[]){elements.push(...items);}} as unknown as HTMLElement;
+  const screen=new ReplayScreen([],{} as HTMLCanvasElement,a11y,()=>"2d",vi.fn(),vi.fn(),vi.fn(),vi.fn());
+  const games=Array.from({length:8},(_,i)=>({id:`game-${i}`,startedAt:"2026-11-07T10:00:00Z",status:"finished",hasHuman:true,lastSequence:237,
+    players:[{seatId:"player",name:"A long commander name",deckName:"A very long deck title ".repeat(100),controller:"human"}]})) as ReplaySummary[];
+  Object.assign(screen,{width,height,games,message:"",active:true});
+  Reflect.get(screen,"showList").call(screen);
+  return {screen,elements,hit:(id:string)=>Reflect.get(screen,"hits").find((hit:{id:string})=>hit.id===id),rows:()=>Reflect.get(screen,"rowHits")};
+}
+
+it.each([[320,568],[390,844],[568,320],[844,390],[768,1024]])("keeps archive navigation fixed and long recording details scrollable at %sx%s",(width,height)=>{
+  const f=fixture(width,height),layout=replayArchiveLayout(width,height,false);
+  for(const hit of Reflect.get(f.screen,"hits")){expect(hit.w).toBeGreaterThanOrEqual(44);expect(hit.h).toBeGreaterThanOrEqual(44);expect(hit.x+hit.w).toBeLessThanOrEqual(width);expect(hit.y+hit.h).toBeLessThanOrEqual(layout.body.y);}
+  expect(f.rows()[0].h).toBeGreaterThan(102);
+  const body=Reflect.get(f.screen,"listBody"),before=body.y;
+  expect(f.screen.scrollAt(30,layout.body.y+20,10000)).toBe(true);expect(body.y).toBeLessThan(before);
+  const home=f.hit("home");expect(f.screen.touchTarget(home.x+10,home.y+10)).toBe("home");
+  expect(f.screen.scrollAt(30,home.y+10,100)).toBe(false);
+  expect(f.screen.touchTarget(30,height-5)).toBeNull();
+});
+it("preserves desktop archive geometry",()=>{
+  const f=fixture(1280,800);expect(f.hit("home")).toMatchObject({x:24,y:55,w:180,h:48});
+  expect(f.hit("reload")).toMatchObject({x:588,y:55,w:180,h:48});
+  expect(f.hit("game:game-0")).toMatchObject({x:24,y:116,w:1232,h:102});
+  expect(Reflect.get(f.screen,"listBody")).toBeNull();
+});
+class Canvas extends EventTarget {
+  capture=new Set<number>();setPointerCapture(id:number){this.capture.add(id);}hasPointerCapture(id:number){return this.capture.has(id);}releasePointerCapture(id:number){this.capture.delete(id);}
+}
+it("opens a recording only on release and scrolls swipes without opening it",()=>{
+  const f=fixture(),canvas=new Canvas(),perform=vi.spyOn(f.screen,"perform").mockImplementation(()=>{});
+  const touch=bindTouchTaps(canvas as unknown as HTMLCanvasElement,{enabled:e=>f.screen.touchEnabled(e.clientX,e.clientY),target:e=>f.screen.touchTarget(e.clientX,e.clientY),
+    activate:e=>f.screen.pointer(e.clientX,e.clientY),scroll:(delta,e)=>f.screen.scrollAt(e.clientX,e.clientY,delta)});
+  const send=(type:string,x=40,y=220,id=1)=>canvas.dispatchEvent(Object.assign(new Event(type),{clientX:x,clientY:y,pointerId:id,pointerType:"touch"}));
+  send("pointerdown");expect(perform).not.toHaveBeenCalled();send("pointerup");expect(perform).toHaveBeenCalledExactlyOnceWith("game:game-0");perform.mockClear();
+  send("pointerdown");send("pointermove",40,180);send("pointerup",40,180);expect(perform).not.toHaveBeenCalled();expect(Reflect.get(f.screen,"listScroll")).toBe(40);
+  send("pointerdown");send("pointercancel");send("pointerup");expect(perform).not.toHaveBeenCalled();
+  send("pointerdown");send("pointerdown",50,220,2);send("pointerup");send("pointerup",50,220,2);expect(perform).not.toHaveBeenCalled();touch.dispose();
+});
+it("keeps the card list touchable when its 3D replay remains suspended behind it",()=>{
+  const f=fixture();Object.assign(f.screen,{live:{},playback:{frame:{sequence:6}},browsingCards:true});
+  expect(f.screen.touchEnabled(40,220)).toBe(true);expect(f.screen.touchTarget(40,220)).toBe("game:game-0");
+});
+it("keeps 2D slider drags continuous and stops seeking on cancellation",()=>{
+  const f=fixture(),layout=layoutReplayTransport(320,568),perform=vi.spyOn(f.screen,"perform").mockImplementation(()=>{});
+  Object.assign(f.screen,{playback:{lastSequence:100,frame:{sequence:5}},transportLayout:layout});
+  const x=layout.slider.x,y=layout.slider.y+20;
+  expect(f.screen.touchEnabled(x,y)).toBe(false);
+  f.screen.pointer(x,y);expect(f.screen.sliderDragging()).toBe(true);expect(perform).toHaveBeenLastCalledWith("seek:0");
+  expect(f.screen.touchEnabled(layout.play.x,layout.play.y)).toBe(false);
+  f.screen.pointerMove(x+layout.slider.w,y);expect(perform).toHaveBeenLastCalledWith("seek:100");
+  f.screen.pointerUp();perform.mockClear();f.screen.pointerMove(x,y);expect(perform).not.toHaveBeenCalled();
+  expect(f.screen.touchEnabled(layout.play.x,layout.play.y)).toBe(true);
+  f.screen.pointer(4,layout.bar.y+4);expect(perform).not.toHaveBeenCalled();
+});
+it("paginates by every rendered recording, including rows reached by scrolling",()=>{
+  const f=fixture(),list=vi.fn();Reflect.set(f.screen,"list",list);f.screen.perform("next");
+  expect(Reflect.get(f.screen,"offset")).toBe(3);expect(Reflect.get(f.screen,"listScroll")).toBe(0);expect(list).toHaveBeenCalledOnce();
+});

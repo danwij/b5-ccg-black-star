@@ -1,6 +1,10 @@
 /** Bottom film bar. Visible controls stay on the canvas; this is only their geometry. */
 export const REPLAY_TRANSPORT_HEIGHT = 100;
 
+export function replayTransportHeight(width: number): number {
+  return width < 480 ? 156 : REPLAY_TRANSPORT_HEIGHT;
+}
+
 export interface TransportRect { x: number; y: number; w: number; h: number }
 
 export interface ReplayTransportLayout {
@@ -24,20 +28,24 @@ export interface ReplayTransportState {
 
 export function layoutReplayTransport(width: number, height: number): ReplayTransportLayout {
   const narrow = width < 640;
+  const stacked = width < 480;
   const pad = 12;
   const gap = 8;
   const playW = narrow ? 76 : 104;
   const stepW = narrow ? 72 : 92;
   const controlH = 48;
-  const barY = Math.max(0, height - REPLAY_TRANSPORT_HEIGHT);
+  const barHeight = replayTransportHeight(width);
+  const barY = Math.max(0, height - barHeight);
   const rowY = barY + 40;
-  const play = { x: pad, y: rowY, w: playW, h: controlH };
-  const previous = { x: play.x + play.w + gap, y: rowY, w: stepW, h: controlH };
-  const next = { x: Math.max(previous.x + previous.w + gap, width - pad - stepW), y: rowY, w: stepW, h: controlH };
+  const buttonW = (width - pad * 2 - gap * 2) / 3;
+  const play = { x: pad, y: rowY, w: stacked ? buttonW : playW, h: controlH };
+  const previous = { x: play.x + play.w + gap, y: rowY, w: stacked ? buttonW : stepW, h: controlH };
+  const next = { x: width - pad - (stacked ? buttonW : stepW), y: rowY, w: stacked ? buttonW : stepW, h: controlH };
   const sliderX = previous.x + previous.w + gap;
-  const slider = { x: sliderX, y: rowY, w: Math.max(44, next.x - gap - sliderX), h: controlH };
+  const slider = stacked ? { x: pad, y: rowY + 56, w: width - pad * 2, h: controlH }
+    : { x: sliderX, y: rowY, w: Math.max(44, next.x - gap - sliderX), h: controlH };
   return {
-    bar: { x: 0, y: barY, w: Math.max(0, width), h: REPLAY_TRANSPORT_HEIGHT },
+    bar: { x: 0, y: barY, w: Math.max(0, width), h: barHeight },
     caption: { x: pad, y: barY + 6, w: Math.max(0, width - pad * 2), h: 28 },
     play, previous, next, slider,
   };

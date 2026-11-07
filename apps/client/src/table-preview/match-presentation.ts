@@ -4,6 +4,7 @@ import { publicDiscardPile } from "../discard-pile";
 import { matchCardFace } from "../public-card-face";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
+import { playerResources, type PlayerResources } from "../player-resources";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -12,6 +13,7 @@ export interface MatchPresentation {
   influenceScores: string;
   diplomaticStates: string;
   crystalInfluence: CrystalInfluence[];
+  resourcePlayers?: PlayerResources[];
 }
 
 const DISCARD_STACK = 3;
@@ -92,6 +94,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       const seat = observation.factions.find(faction => faction.seatId === id);
       return seat ? [`${id === observation.recipient ? "You" : "Opponent"} · ${seat.displayName}: Influence ${seat.influenceRating} · Available ${seat.availableInfluence}${seat.temporaryInfluence ? ` (+${seat.temporaryInfluence} temporary)` : ""} · Power ${seat.power}`] : [];
     }).join("\n"),
+    resourcePlayers: playerResources(observation),
     crystalInfluence: [observation.recipient, other].flatMap(id => {
       const seat = observation.factions.find(faction => faction.seatId === id);
       return seat ? [{ seatId: seat.seatId, name: seat.displayName, seat: id === observation.recipient ? "player" as const : "opponent" as const,

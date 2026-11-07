@@ -9,7 +9,9 @@ import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import type { TableGraphics } from "./table-graphics";
 import { openingSequence, ReplayFrameCache, ReplayPlayback } from "./replay-playback";
-import { layoutReplayTransport, REPLAY_TRANSPORT_HEIGHT, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
+import { layoutReplayTransport, replayTransportHeight, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
+import { replayArchiveLayout } from "./replay-archive-layout";
+import { playerResources, resourceDescription } from "./player-resources";
 
 async function get<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -47,6 +49,11 @@ export class ReplayScreen {
   private seekGeneration = 0;
   private draggingSlider = false;
   private transportLayout: ReplayTransportLayout | null = null;
+  private listBody: Container | null = null;
+  private listBounds: { x: number; y: number; w: number; h: number } | null = null;
+  private listScroll = 0;
+  private listMaxScroll = 0;
+  private rowHits: HitBox[] = [];
   constructor(private readonly catalog: OwnerCardFace[], private readonly canvas: HTMLCanvasElement,
     private readonly a11y: HTMLElement, private readonly graphics: () => TableGraphics,
     private readonly visible3d: (visible: boolean) => void, private readonly paint: () => void,
@@ -57,6 +64,7 @@ export class ReplayScreen {
   async activate(): Promise<void> { this.active = true; await this.list(); }
   private async list(): Promise<void> {
     this.stopTable(); this.summary = null; this.playback = null; this.browsingCards = false;
+    this.listScroll = 0;
     const generation = this.generation;
     try { this.games = await get(`/replays?offset=${this.offset}`); this.message = this.games.length ? "" : "No recorded games yet."; }
     catch (error) { this.message = String(error); }
@@ -100,7 +108,7 @@ export class ReplayScreen {
     this.drawFinished = new Promise(resolve => { finish = resolve; });
     try {
       for (const child of this.root.removeChildren()) if (child !== this.table.root) child.destroy({ children: true });
-      this.hits = []; this.a11y.replaceChildren();
+      this.hits = []; this.rowHits = []; this.listBody = null; this.listBounds = null; this.a11y.replaceChildren();
       if (!this.playback || this.browsingCards) { this.showList(); return; }
       const p = this.playback, observation = p.frame.observation;
       // Never expose stored choices as interactive game commands.
@@ -139,7 +147,7 @@ export class ReplayScreen {
       } else {
         this.visible3d(false); this.transportLayout = null; this.root.addChild(this.table.root);
         // The film bar owns the bottom strip, so the near hand stays above it.
-        await this.table.show(width, Math.max(1, height - REPLAY_TRANSPORT_HEIGHT), { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
+        await this.table.show(width, Math.max(1, height - replayTransportHeight(width)), { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
           .map(action => ({ id: action.id, label: action.label, explanation: "Replay viewer control" })) }, this.status());
         this.drawTransport();
         this.syncA11y();
@@ -150,7 +158,7 @@ export class ReplayScreen {
   private syncA11y(): void {
     if (!this.playback || this.browsingCards) return;
     this.a11y.replaceChildren();
-    const note = document.createElement("div"); note.textContent = this.status(); this.a11y.append(note);
+    const note = document.createElement("div"); note.textContent = `${this.status()}\n${playerResources(this.playback.frame.observation).map(resourceDescription).join("\n")}`; this.a11y.append(note);
     for (const action of this.live?.getActions() ?? this.controls()) {
       const button = document.createElement("button"); button.textContent = action.label; button.disabled = action.disabled;
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
@@ -206,7 +214,7 @@ export class ReplayScreen {
     const layout = layoutReplayTransport(this.width, this.height);
     this.transportLayout = layout;
     this.root.addChild(new Graphics().rect(layout.bar.x, layout.bar.y, layout.bar.w, layout.bar.h).fill(0x102018));
-    const caption = new Text({ text: transport.caption, style: { fill: "#f4e7c5", fontSize: 14, wordWrap: true, wordWrapWidth: Math.max(40, layout.caption.w) } });
+    const caption = new Text({ text: this.width < 640 ? `${transport.paused ? "Paused" : "Playing"} · Action ${transport.sequence}/${transport.lastSequence}` : transport.caption, style: { fill: "#f4e7c5", fontSize: 14, wordWrap: true, wordWrapWidth: Math.max(40, layout.caption.w) } });
     caption.position.set(layout.caption.x, layout.caption.y); this.root.addChild(caption);
     const button = (rect: ReplayTransportLayout["play"], label: string, enabled: boolean) => {
       this.root.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(enabled ? 0x3d5c49 : 0x2a3330));
@@ -232,23 +240,36 @@ export class ReplayScreen {
     const capacity = this.rowsPerPage();
     if (this.browsingCards) this.cardPage = Math.min(this.cardPage, Math.max(0, Math.ceil(cards.length / capacity) - 1));
     const page = this.browsingCards ? this.cardPage : 0;
-    const title = new Text({ text: this.browsingCards ? `${this.handSeat ? "Hand" : "All cards"} · playback paused` : "Recorded games", style: { fill: "#f4e7c5", fontSize: 26 } });
+    const layout = replayArchiveLayout(this.width,this.height,this.browsingCards);
+    const title = new Text({ text: this.browsingCards ? `${this.handSeat ? "Hand" : "All cards"} · ${layout.compact ? "paused" : "playback paused"}` : "Recorded games", style: { fill: "#f4e7c5", fontSize: 26 } });
     title.position.set(24, 16); this.root.addChild(title);
-    const add = (id: string, label: string, x: number, y: number, w: number, h: number) => {
-      this.hits.push({ id, label, x, y, w, h, kind: "menu" });
-      const bg = new Graphics().roundRect(x, y, w, h, 6).fill(0x3d5c49); this.root.addChild(bg);
+    const add = (id: string, label: string, x: number, y: number, w: number, h: number, parent = this.root, row = false) => {
       const text = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, wordWrap: true, wordWrapWidth: w - 20, breakWords: true } });
-      text.position.set(x + 10, y + 8); this.root.addChild(text);
-      const mask = new Graphics().rect(x, y, w, h).fill(0xffffff); this.root.addChild(mask); text.mask = mask;
+      if (layout.compact && row) h = Math.max(h,text.height + 20);
+      const hit = { id, label, x, y, w, h, kind: "menu" as const };
+      (row && layout.compact ? this.rowHits : this.hits).push(hit);
+      const bg = new Graphics().roundRect(x, y, w, h, 6).fill(0x3d5c49); parent.addChild(bg);
+      text.position.set(x + 10, y + 8); parent.addChild(text);
+      const mask = new Graphics().rect(x, y, w, h).fill(0xffffff); parent.addChild(mask); text.mask = mask;
       const button = document.createElement("button"); button.textContent = label;
       button.addEventListener("click", () => this.perform(id)); this.a11y.append(button);
+      return h;
     };
-    const buttonW = Math.min(180, (this.width - 72) / 4);
-    add(this.browsingCards ? "board" : "home", this.browsingCards ? "Board" : "Home", 24, 55, buttonW, 48);
-    add("previous", "Previous", 32 + buttonW, 55, buttonW, 48); add("next", "Next", 40 + buttonW * 2, 55, buttonW, 48);
-    if (!this.browsingCards) add("reload", "Refresh", 48 + buttonW * 3, 55, buttonW, 48);
-    rows.slice(page * capacity, (page + 1) * capacity).forEach((row, i) => add(row.id, row.label, 24, 116 + i * rowStep, this.width - 48, rowStep - 8));
-    const note = new Text({ text: this.message, style: { fill: "#d1d9c8", fontSize: 14 } }); note.position.set(24, this.height - 45); this.root.addChild(note);
+    const navigation = [[this.browsingCards ? "board" : "home",this.browsingCards ? "Board" : "Home"],["previous","Previous"],["next","Next"],["reload","Refresh"]];
+    layout.buttons.forEach((rect,index) => add(navigation[index][0],navigation[index][1],rect.x,rect.y,rect.w,rect.h));
+    let parent = this.root, y = layout.body.y;
+    if (layout.compact) {
+      parent = this.listBody = new Container(); this.root.addChild(parent); this.listBounds = layout.body;
+      const mask = new Graphics().rect(layout.body.x,layout.body.y,layout.body.w,layout.body.h).fill(0xffffff);
+      this.root.addChild(mask); parent.mask = mask;
+    }
+    rows.slice(page * capacity, (page + 1) * capacity).forEach(row => { y += add(row.id,row.label,24,y,this.width-48,rowStep-8,parent,true)+8; });
+    const note = new Text({ text: this.message, style: { fill: "#d1d9c8", fontSize: 14, wordWrap: layout.compact, wordWrapWidth: this.width-48, breakWords: true } });
+    note.position.set(24,layout.compact ? y + 8 : this.height-45); parent.addChild(note);
+    if (layout.compact) {
+      this.listMaxScroll = Math.max(0,y + (this.message ? note.height+16 : 0)-layout.body.y-layout.body.h);
+      this.listScroll = Math.min(this.listScroll,this.listMaxScroll); parent.y = -this.listScroll;
+    }
     // API pagination follows the visible page size, so short windows never lose rows.
     if (!this.browsingCards) this.visibleCount = Math.min(capacity, rows.length);
     this.paint();
@@ -268,6 +289,7 @@ export class ReplayScreen {
       })(); return;
     }
     if (id === "next" || id === "previous") {
+      this.listScroll = 0;
       if (this.browsingCards) this.cardPage = Math.max(0, this.cardPage + (id === "next" ? 1 : -1));
       else { this.offset = Math.max(0, this.offset + (id === "next" ? this.visibleCount || 1 : -this.rowsPerPage())); void this.list(); return; }
     } else if (id.startsWith("game:")) { void this.open(id.slice(5)); return; }
@@ -277,7 +299,7 @@ export class ReplayScreen {
     else if (id === "step-previous") { this.cancelQueuedSeek(); void this.seekTo((this.playback?.frame.sequence ?? 1) - 1); return; }
     else if (id.startsWith("seek:")) { this.queueSeek(Number(id.slice(5))); return; }
     else if (id === "cards" || id.startsWith("hand:")) {
-      this.pause(); this.browsingCards = true; this.cardPage = 0; this.handSeat = id === "cards" ? null : id.slice(5);
+      this.pause(); this.browsingCards = true; this.cardPage = 0; this.listScroll = 0; this.handSeat = id === "cards" ? null : id.slice(5);
     }
     else if (id === "board") this.browsingCards = false;
     else if (id.startsWith("opponent:")) this.opponent = id.slice(9);
@@ -325,7 +347,7 @@ export class ReplayScreen {
       if (action === "step-previous" && this.playback.frame.sequence <= 0) return;
       if (action) { this.perform(action); return; }
     }
-    if (!this.playback || this.browsingCards) { const hit = hitTest(this.hits, x, y); if (hit) this.perform(hit.id); }
+    if (!this.playback || this.browsingCards) { const hit = this.listHit(x,y); if (hit) this.perform(hit.id); }
     else if (!this.live) this.table.handlePointer(x, y);
   }
   pointerMove(x: number, y: number): void {
@@ -333,6 +355,30 @@ export class ReplayScreen {
     this.perform(`seek:${sequenceFromSlider(x, this.transportLayout.slider, this.playback.lastSequence)}`);
   }
   pointerUp(): void { this.draggingSlider = false; }
+  sliderDragging(): boolean { return this.draggingSlider; }
+  private listHit(x: number, y: number): HitBox | null {
+    const navigation = hitTest(this.hits,x,y); if (navigation) return navigation;
+    const bounds = this.listBounds;
+    if (!bounds || x < bounds.x || x >= bounds.x+bounds.w || y < bounds.y || y >= bounds.y+bounds.h) return null;
+    return hitTest(this.rowHits,x,y+this.listScroll);
+  }
+  touchEnabled(x: number, y: number): boolean {
+    // A slider owns its complete gesture, even when the finger leaves its track.
+    if (this.draggingSlider) return false;
+    if (!this.playback || this.browsingCards) return true;
+    return !this.live && (!this.transportLayout || transportControl(this.transportLayout,x,y) !== "slider");
+  }
+  touchTarget(x: number, y: number): string | null {
+    if (!this.playback || this.browsingCards) return this.listHit(x,y)?.id ?? null;
+    const control = this.transportLayout && transportControl(this.transportLayout,x,y);
+    return control ? `transport:${this.playback.frame.sequence}:${control}` : this.table.touchTarget(x,y);
+  }
+  scrollAt(x: number, y: number, delta: number): boolean {
+    const bounds = this.listBounds;
+    if (!bounds || !this.listBody || x < bounds.x || x >= bounds.x+bounds.w || y < bounds.y || y >= bounds.y+bounds.h) return false;
+    this.listScroll = Math.max(0,Math.min(this.listMaxScroll,this.listScroll+delta));
+    this.listBody.y = -this.listScroll; this.paint(); return true;
+  }
   key(event: KeyboardEvent): void {
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "BUTTON")) {

@@ -43,7 +43,9 @@ import {
 import type { ConflictPlaque } from "../conflict-briefing";
 import type { DiscardPileView } from "../discard-pile";
 import { discardCardLabel, discardPileNote } from "../discard-pile";
-import { layoutReplayTransport, REPLAY_TRANSPORT_HEIGHT, type ReplayTransportState } from "../replay-transport";
+import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
+import { resourceHudLayout, resourceMetrics } from "../player-resources";
+import { fitGuiResolution } from "./gui-resolution";
 import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
@@ -187,6 +189,7 @@ export class TablePreviewScreen {
   private moreButton: Button | null = null;
   private phoneHud: Rectangle | null = null;
   private phoneHudText: TextBlock | null = null;
+  private readonly phoneResourceLabels = new Map<string, TextBlock>();
   private handScroll: ScrollViewer | null = null;
   private handStack: StackPanel | null = null;
   private handKey = "";
@@ -284,7 +287,8 @@ export class TablePreviewScreen {
     this.syncConflictPlaques();
     if (this.liveScores && this.liveScorePanel) {
       const prompt = this.live.decisionFocus?.prompt;
-      const text = [prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
+      const resources = this.allPlayerValues();
+      const text = [resources.length>2 ? resources.map(value=>`${value.name}: ${resourceMetrics(value)}`).join("\n") : "",prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
       this.liveScores.text = text;
       this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
       this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
@@ -536,7 +540,8 @@ export class TablePreviewScreen {
     this.fitControlPanel();
     this.layoutTransport();
     this.applyViewport();
-    this.transportCaption.text = transport.caption;
+    this.transportCaption.text = (this.canvas.clientWidth || 1280) < 640
+      ? `${transport.paused ? "Paused" : "Playing"} · Action ${transport.sequence}/${transport.lastSequence}` : transport.caption;
     const playLabel = transport.ended ? "Ended" : transport.paused ? "Play" : "Pause";
     if (this.transportPlay.textBlock) this.transportPlay.textBlock.text = playLabel;
     this.transportPlay.isEnabled = !transport.ended;
@@ -613,11 +618,15 @@ export class TablePreviewScreen {
   private powerDetailsBounds = {x:0,y:0,width:0,height:0};
 
   private crystalValues(): readonly CrystalInfluence[] {
-    return this.live?.presentation.crystalInfluence ?? (["player", "opponent"] as const).map(seat => ({
+    return this.live?.presentation?.crystalInfluence ?? (["player", "opponent"] as const).map(seat => ({
       seatId: `preview-${seat}`, name: seat === "player" ? "You" : "Opponent", seat,
       rating: 4, available: 4, applied: 0, temporary: 0, power: 4,
       powerBreakdown: [{label:"Influence rating (spent influence still counts)",amount:4}],
     }));
+  }
+
+  private allPlayerValues(): readonly CrystalInfluence[] {
+    return this.live?.presentation?.resourcePlayers ?? this.crystalValues();
   }
 
   private closePowerDetails(): void {
@@ -884,6 +893,7 @@ export class TablePreviewScreen {
     this.touchInput?.cancel(); this.touchEpoch++;
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
+    if(this.ui)fitGuiResolution(this.ui,width,height,this.engine.getRenderWidth());
     this.fitControlPanel();
     this.layoutTransport();
     this.state = snapMotion(this.state);
@@ -1017,7 +1027,7 @@ export class TablePreviewScreen {
         ...(this.chromeLayout().compact ? this.state!.cards.filter(card => this.live!.targetCardRefs?.has(card.instanceId))
           .map(card => ({ id: `choose-card:${card.instanceId}`, label: `Choose ${card.name}`, disabled: false })) : []),
         ...this.live.actions,
-        ...this.live.presentation.crystalInfluence.map(value => ({ id: `power:${value.seatId}`, label: `${value.name}: Power ${value.power ?? value.rating}; show calculation`, disabled: false })),
+        ...this.allPlayerValues().map(value => ({ id: `power:${value.seatId}`, label: `${value.name}: Power ${value.power ?? value.rating}; show calculation`, disabled: false })),
         ...(this.powerDetails ? [{id:"power:close",label:"Close power calculation",disabled:false}] : []),
         ...piles.map(pile => ({ id: `discard:${pile.seatId}`, label: pile.examineLabel, disabled: false })),
         ...(open ? [
@@ -1066,7 +1076,7 @@ export class TablePreviewScreen {
 
   getStatusText(): string {
     if (this.live) {
-      const power = this.live.presentation.crystalInfluence.find(value => value.seatId === this.powerDetailsSeat);
+      const power = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
       return this.live.status + (power ? `\n${powerCalculationText(power)}` : "");
     }
     const state = this.requireState();
@@ -1116,7 +1126,7 @@ export class TablePreviewScreen {
     }
     if (id === "power:close") { this.closePowerDetails(); this.handlers.onAccessibility(); return; }
     if (id.startsWith("power:")) {
-      const value = this.crystalValues().find(value => value.seatId === id.slice(6));
+      const value = this.allPlayerValues().find(value => value.seatId === id.slice(6));
       if (value) { this.showPowerDetails(value, true); this.handlers.onAccessibility(); }
       return;
     }
@@ -1539,6 +1549,7 @@ export class TablePreviewScreen {
   private buildGui(scene: Scene): void {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
     this.ui = ui;
+    fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
 
     for (const [key, anchor] of this.influenceAnchors) {
       const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
@@ -1585,7 +1596,7 @@ export class TablePreviewScreen {
     const hudText = bodyText("phone-status-text", 14, 80); hudText.width = "100%";
     hudText.paddingLeft = "12px"; hudText.paddingRight = "12px"; hudText.textWrapping = true;
     hudText.isHitTestVisible = false; hud.addControl(hudText); ui.addControl(hud);
-    this.phoneHud = hud; this.phoneHudText = hudText;
+    this.phoneHud = hud; this.phoneHudText = hudText; this.phoneResourceLabels.clear();
     const handScroll = new ScrollViewer("phone-hand-scroll"); handScroll.thickness = 0;
     handScroll.barSize = 12; handScroll.barColor = "#8aa0b4";
     handScroll.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; panel.addControl(handScroll);
@@ -2022,7 +2033,7 @@ export class TablePreviewScreen {
   }
 
   private pointerInTransport(y: number, height: number): boolean {
-    return Boolean(this.live?.transport) && y >= height - REPLAY_TRANSPORT_HEIGHT;
+    return Boolean(this.live?.transport) && y >= height - replayTransportHeight(this.canvas.clientWidth || 1280);
   }
 
   private applyViewport(): void {
@@ -2033,7 +2044,7 @@ export class TablePreviewScreen {
     // Fullscreen GUI needs a full viewport; shrinking the board camera otherwise
     // also shrinks every GUI control and makes native GUI picking disagree.
     if (this.scene && this.ui?.layer) {
-      if (layout.compact) {
+      if (layout.compact || this.live?.transport) {
         this.guiCamera ??= new FreeCamera("phone-gui-camera", Vector3.Zero(), this.scene);
         this.guiCamera.layerMask = 0x10000000;
         this.ui.layer.layerMask = this.guiCamera.layerMask;
@@ -2050,14 +2061,20 @@ export class TablePreviewScreen {
       const bottom = (height - layout.board.y - layout.board.h) / height;
       camera.viewport = new Viewport(0, bottom, 1, layout.board.h / height);
     } else if (this.live?.transport) {
-      const fraction = Math.min(0.45, REPLAY_TRANSPORT_HEIGHT / height);
+      const fraction = Math.min(0.45, replayTransportHeight(this.canvas.clientWidth || 1280) / height);
       camera.viewport = new Viewport(0, fraction, 1, 1 - fraction);
     } else camera.viewport = new Viewport(0, 0, 1, 1);
   }
 
   private chromeLayout() {
     return tableChromeLayout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800,
-      this.drawerExpanded, this.live?.transport ? REPLAY_TRANSPORT_HEIGHT : 0, 88, this.phoneSheet === "hand");
+      this.drawerExpanded, this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,
+      this.resourceHud().height, this.phoneSheet === "hand");
+  }
+
+  private resourceHud() {
+    return resourceHudLayout(this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,
+      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues());
   }
 
   private overControls(x: number, y: number): boolean {
@@ -2103,7 +2120,7 @@ export class TablePreviewScreen {
 
   getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
     const layout = this.chromeLayout();
-    return layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:88}] : [layout.panel];
+    return layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [layout.panel];
   }
 
   private syncHandTray(): void {
@@ -2152,13 +2169,34 @@ export class TablePreviewScreen {
       button.background = this.drawerExpanded && this.phoneSheet === (["hand","actions","more"] as const)[index] ? "#3d5c49" : "#1a3348";
       if (button.textBlock) button.textBlock.text = label;
     }
-    if (this.phoneHud) this.phoneHud.isVisible = compact;
+    if (this.phoneHud) {
+      this.phoneHud.isVisible = compact;
+      const resources = this.resourceHud();
+      this.phoneHud.height = `${resources.height}px`;
+      for (const [id,label] of this.phoneResourceLabels) if (!resources.cells.some(cell=>cell.seatId===id)) {
+        label.dispose();this.phoneResourceLabels.delete(id);
+      }
+      for (const cell of resources.cells) {
+        let label = this.phoneResourceLabels.get(cell.seatId);
+        if (!label) {
+          label = bodyText(`resources:${cell.seatId}`,13,44);label.isHitTestVisible=false;label.textWrapping=false;
+          label.horizontalAlignment=Control.HORIZONTAL_ALIGNMENT_LEFT;label.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+          label.textHorizontalAlignment=Control.HORIZONTAL_ALIGNMENT_LEFT;this.phoneHud.addControl(label);this.phoneResourceLabels.set(cell.seatId,label);
+        }
+        label.leftInPixels=cell.x;label.topInPixels=cell.y;label.widthInPixels=cell.w;label.heightInPixels=cell.h;
+        label.text=`${cell.name}\n${cell.metrics}`;
+      }
+      if (this.phoneHudText) {
+        this.phoneHudText.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+        this.phoneHudText.topInPixels=resources.height-resources.footer;this.phoneHudText.heightInPixels=resources.footer;this.phoneHudText.fontSize=13;
+        this.phoneHudText.isVisible=resources.footer>=18;
+      }
+    }
     if (this.phoneHudText && this.state) {
-      const own = this.crystalValues().find(value => value.seat === "player");
-      const resource = own ? `Influence ${own.available}/${own.rating} · Power ${own.power ?? own.rating}` : "";
       const decision = this.currentDecision();
-      const brief = decision.length > 96 ? `${decision.slice(0,93)}…` : decision;
-      this.phoneHudText.text = `${resource}\nB5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}\n${brief}`;
+      const limit = Math.max(16,Math.floor(((this.canvas.clientWidth || 390)-24)/7));
+      const brief = decision.length > limit ? `${decision.slice(0,limit-1)}…` : decision;
+      this.phoneHudText.text = `B5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}${this.resourceHud().footer>=36?`\n${brief}`:""}`;
     }
     if (this.handScroll) {
       this.handScroll.width = `${panel.w}px`; this.handScroll.top = "0px";
@@ -2334,7 +2372,7 @@ export class TablePreviewScreen {
   private syncView(): void {
     if (this.state?.inspectingId || this.discardBrowserSeat) this.closePowerDetails();
     if (this.powerDetailsSeat) {
-      const value = this.crystalValues().find(value => value.seatId === this.powerDetailsSeat);
+      const value = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
       if (value) this.showPowerDetails(value, this.powerDetailsPinned, this.powerDetailsBounds.x-18, this.powerDetailsBounds.y-12);
       else this.closePowerDetails();
     }

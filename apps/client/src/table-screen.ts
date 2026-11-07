@@ -8,6 +8,7 @@ import { ambassadorFaceForSeat, loadAmbassadorPortrait } from "./ambassador-port
 import { composeCard } from "./card-view";
 import { layoutDiscardBrowser, publicDiscardPile } from "./discard-pile";
 import { matchCardFace } from "./public-card-face";
+import { playerResources, playerResourceLayout } from "./player-resources";
 import {
   hitTable,
   layoutMatchTable,
@@ -62,6 +63,10 @@ export class TableScreen {
   private readonly faces = new Container();
   private readonly chrome = new Container();
   private readonly overlay = new Container();
+  private readonly resources = new Container();
+  private resourcesBottom = 0;
+  private resourcesTop = 0;
+  private resourceRects: Array<{x:number;y:number;w:number;h:number}> = [];
   private renderToken = 0;
   private chatInput: HTMLInputElement | null = null;
   private draft = "";
@@ -72,6 +77,7 @@ export class TableScreen {
   private conflictControls: Array<{ id: string; label: string }> = [];
 
   getConflictControls(): Array<{ id: string; label: string }> { return this.conflictControls; }
+  getResourceRects(): Array<{x:number;y:number;w:number;h:number}> { return this.resourceRects; }
 
   /** Logical canvas rectangles, including card backs and deck/discard stacks. */
   getCardRects(): Array<{ x: number; y: number; w: number; h: number }> {
@@ -93,6 +99,7 @@ export class TableScreen {
   constructor(private readonly handlers: TableScreenHandlers) {
     this.root.addChild(this.chrome);
     this.root.addChild(this.faces);
+    this.root.addChild(this.resources);
     this.root.addChild(this.overlay);
   }
 
@@ -155,6 +162,7 @@ export class TableScreen {
     this.chrome.removeChildren();
     this.faces.removeChildren();
     this.overlay.removeChildren();
+    for (const child of this.resources.removeChildren()) child.destroy({children:true});
     const socialOpts: TableSocialLayoutOpts | null =
       social?.enabled
         ? {
@@ -165,7 +173,12 @@ export class TableScreen {
           }
         : null;
     const labInset = lab ? (width < 800 ? 72 : 44) : 0;
-    const layout = layoutMatchTable(width, height, observation, socialOpts, labInset, this.actionPage, cardActionsOnCards);
+    const resources = playerResourceLayout(width,playerResources(observation));
+    this.resourcesTop=labInset;
+    this.resourceRects=[{x:0,y:labInset,w:width,h:resources.height}];
+    this.resourcesBottom=labInset+resources.height;
+    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards);
+    const leaveControl = layout.hits.find(hit=>hit.id==="menu:home");if(leaveControl)leaveControl.y+=this.resourcesBottom;
     this.layout = layout;
     this.actionPage = layout.actionPage;
     this.hits = [...layout.hits];
@@ -182,6 +195,11 @@ export class TableScreen {
     graphics.zIndex = 10;
     this.hits.push({ id: "menu:graphics", x: width - 168, y: height - 36, w: 168, h: 36, label: "Graphics settings", kind: "menu", band: "chrome" });
     if (lab) this.drawLabBar(width, labInset, lab);
+    this.resources.addChild(new Graphics().rect(0,labInset,width,resources.height).fill(0x102018));
+    for (const cell of resources.cells) {
+      const text = new Text({text:`${cell.name}\n${cell.metrics}`,style:{fill:"#f7f3ea",fontSize:13,fontFamily:"Arial, sans-serif"}});
+      text.position.set(cell.x,labInset+cell.y+4);this.resources.addChild(text);
+    }
 
     const catalog = social?.catalog ?? [];
     const speaking = social?.speakingSeats ?? new Set<string>();
@@ -457,12 +475,14 @@ export class TableScreen {
   }
 
   touchTarget(x: number, y: number): string | null {
+    if(!this.browsingDiscardSeat && y>=this.resourcesTop && y<this.resourcesBottom)return "resources";
     const settings = this.hits.find(hit => hit.id === "menu:graphics");
     if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) return settings.id;
     return hitTable(this.hits, x, y)?.id ?? null;
   }
 
   handlePointer(x: number, y: number): void {
+    if(!this.browsingDiscardSeat && y>=this.resourcesTop && y<this.resourcesBottom)return;
     const settings = this.hits.find(hit => hit.id === "menu:graphics");
     if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) {
       this.handlers.onGraphics?.(); return;
