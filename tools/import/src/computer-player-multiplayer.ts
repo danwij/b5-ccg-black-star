@@ -1,3 +1,4 @@
+import { resolveContextualDeck } from "@b5/protocol";
 import { realpathSync as cliRealpath } from "node:fs";
 import { readFileSync } from "node:fs";
 import { recordGame } from "./game-recording";
@@ -31,14 +32,15 @@ export function createMultiplayerMatch(spec: MultiplayerCase): Engine {
       !Number.isInteger(spec.rotation) || spec.rotation < 0 || spec.rotation >= spec.decks.length)
     throw new Error("Invalid multiplayer seed, lineup or rotation.");
   const library = JSON.parse(readFileSync(new URL("../../default-decks/seed.json", import.meta.url), "utf8"));
-  const load = (id: string) => {
-    const saved = library.decks.find((deck: { id: string }) => deck.id === id);
+  const load = (id: string, opponentRaces: string[]) => {
+    const original = library.decks.find((deck: { id: string }) => deck.id === id);
+    const saved = original ? resolveContextualDeck(original, opponentRaces) : undefined;
     if (!saved) throw new Error(`Unknown curated deck: ${id}`);
     const deck: DeckList = { factionRace: saved.race, cards: saved.cards.map((entry: { printingId: number; count: number }) => ({ definitionId: playablePrinting(`owner:${entry.printingId}`), count: entry.count })) };
     return { saved, deck, secondaryAmbassador: saved.secondaryAmbassador ? playablePrinting(`owner:${saved.secondaryAmbassador}`) : undefined, ambassador: playablePrinting(`owner:${saved.ambassador}`), opening: saved.opening.map((id: number) => playablePrinting(`owner:${id}`)) as string[] };
   };
 
-  const setups = spec.decks.map((id, index) => ({seat: `seat-${index + 1}`, ...load(id)}));
+  const setups = spec.decks.map((id, index) => ({seat: `seat-${index + 1}`, ...load(id, spec.decks.filter((_, other) => other !== index).map(other => library.decks.find((d: { id: string }) => d.id === other)?.race ?? ""))}));
   const packages = [...new Set<string>([...DEFAULT_SELECTION, ...setups.flatMap(setup => setup.saved.requiredPackages)])];
   const manifest = resolvePackages(packages, PRODUCT_REGISTRY, {cardSemanticsHash: "computer-multiplayer-local-catalog"});
   const ordered = [...setups.slice(spec.rotation), ...setups.slice(0, spec.rotation)];

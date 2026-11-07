@@ -233,3 +233,26 @@ SELECT r.definition_id, r.name, c.count
 FROM deck_card c JOIN card_reference r USING(printing_id)
 WHERE c.deck_id = 'human-diplomacy' ORDER BY r.primary_type, r.name;
 ```
+
+## Contextual card slots
+
+Curated templates may define optional `contextualCards`. Resolve these before
+deck submission from the other starting factions' races, excluding this seat.
+The choice stays fixed throughout play, even after conversion or an agenda
+change. Repeated deck IDs at different seats still count as other factions.
+Practice setup, its full-deck preview and computer match setup share
+`resolveContextualDeck` from `@b5/protocol`.
+
+No current deck activates this feature. In particular, Refa's Court retains
+Security Fleet in every matchup: Courtly Intrigue supplies its sponsorship
+permission without needing another Centauri player.
+
+Each slot specifies `printingId`, `name`, `opponentRace`, `fallbackPrintingId`
+and `fallbackName`. The original card remains when another starting faction has
+that race; otherwise its copies become the fallback. Setup cards cannot be
+conditional. This is a curated deck-selection policy, separate from card rules.
+
+The deck preview shows the chosen cards and explains the condition and active
+alternative. SQLite retains the template and contextual policy in `deck_context`;
+`loadDefaultDeck` exposes that policy as `contextualCards`. Seed validation checks
+all condition combinations against the ordinary construction guards.

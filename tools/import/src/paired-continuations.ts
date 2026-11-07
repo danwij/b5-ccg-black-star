@@ -1,3 +1,4 @@
+import { resolveContextualDeck } from "@b5/protocol";
 import { realpathSync as cliRealpath } from "node:fs";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync, unlinkSync } from "node:fs";
@@ -41,7 +42,8 @@ export function validatePairedConfig(c: PairedConfig) {
 function publicDecks(decks: string[]): Record<string, DeckList> {
   const library = json(fileURLToPath(new URL("../../default-decks/seed.json", import.meta.url)));
   return Object.fromEntries(decks.map((id, index) => {
-    const saved = library.decks.find((d: { id: string }) => d.id === id); if (!saved) throw new Error("Unknown disclosed preset.");
+    const original = library.decks.find((d: { id: string }) => d.id === id);
+    const saved = original ? resolveContextualDeck(original, decks.filter((_, other) => other !== index).map(other => library.decks.find((d: { id: string }) => d.id === other)?.race ?? "")) : undefined; if (!saved) throw new Error("Unknown disclosed preset.");
     return [`seat-${index + 1}`, { factionRace: saved.race, cards: saved.cards.map((c: { printingId: number; count: number }) => ({ definitionId: playablePrinting(`owner:${c.printingId}`), count: c.count })) }];
   }));
 }

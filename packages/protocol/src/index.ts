@@ -1,4 +1,7 @@
 import type { DeckList, MatchCommand, SeatObservation } from "@b5/rules-api";
+import type { ContextualCard } from "./contextual-decks.mjs";
+export type { ContextualCard } from "./contextual-decks.mjs";
+export { resolveContextualDeck, contextualDeckNotes } from "./contextual-decks.mjs";
 
 export interface ReplaySummary {
   schemaVersion: 1;
@@ -29,6 +32,7 @@ export interface PracticeDeckSummary {
   secondaryAmbassadorPrintingId?: number;
   openingPrintingIds: number[];
   cards: Array<{ printingId: number; count: number }>;
+  contextualCards?: ContextualCard[];
   opening: string[];
   unavailableReason: string | null;
 }

@@ -72,6 +72,12 @@ CREATE TABLE IF NOT EXISTS deck_source (
   PRIMARY KEY(deck_id, source_id)
 ) STRICT;
 
+-- Optional curated deck-selection policy; game card rules remain unchanged.
+CREATE TABLE IF NOT EXISTS deck_context (
+  deck_id TEXT PRIMARY KEY REFERENCES deck(id) ON DELETE CASCADE,
+  rules TEXT NOT NULL
+) STRICT;
+
 CREATE VIEW IF NOT EXISTS deck_summary AS
 SELECT d.*, (SELECT sum(c.count) FROM deck_card c WHERE c.deck_id = d.id) AS card_count
 FROM deck d;

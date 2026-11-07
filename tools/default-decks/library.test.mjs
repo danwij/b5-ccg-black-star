@@ -7,6 +7,25 @@ import { join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { buildLibrary, loadDefaultDeck, projectRoot, readSeed, validateSeed } from './library.mjs';
 
+test('contextual alternatives are validated even when the template is legal', () => {
+  const catalog = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
+  try {
+    const cards = new Map(catalog.prepare(`SELECT c.*, t.CardTypeText typeName, r.RaceName raceName
+      FROM CardInformation c JOIN CardType t ON t.KeyID=c.Type JOIN Races r ON r.KeyID=c.Race`)
+      .all().map(c => [c.KeyID, c]));
+    const seed = readSeed(), deck = seed.decks.find(deck => deck.id === 'centauri-home-intrigue');
+    const rule = { printingId: 1303, name: 'Security Fleet', opponentRace: 'Centauri', fallbackPrintingId: 1071, fallbackName: 'Patrol Fleet' };
+    deck.contextualCards = [rule];
+    validateSeed(seed, cards);
+    // A fallback that duplicates a non-Multiple character must fail construction.
+    rule.fallbackPrintingId = 826; rule.fallbackName = 'Lord Refa';
+    assert.throws(() => validateSeed(seed, cards), /singleton/);
+    rule.fallbackPrintingId = 1071; rule.fallbackName = 'Patrol Fleet';
+    rule.printingId = deck.opening[0]; rule.name = deck.cards.find(card => card.printingId === rule.printingId).name;
+    assert.throws(() => validateSeed(seed, cards), /setup cards/);
+  } finally { catalog.close(); }
+});
+
 test('curated decks share at most 60 percent of their card slots by gameplay identity', () => {
   const db = new DatabaseSync(resolve(projectRoot, 'data.sqlite'), { readOnly: true });
   try {
@@ -115,6 +134,7 @@ test('all faction lists persist with strategies, exact card IDs, legal openings 
     for (const expected of seed.decks) {
       const actual = loadDefaultDeck(expected.id, path);
       assert.equal(actual.description, expected.description);
+      assert.deepEqual(actual.contextualCards, expected.contextualCards ?? []);
       assert.equal(actual.card_count, 60);
       assert.equal(actual.deck.factionRace, expected.race);
       assert.deepEqual(actual.deck.cards.map(c => ({ ...c })), expected.cards.map(c => ({ definitionId: `owner:${c.printingId}`, count: c.count })));
