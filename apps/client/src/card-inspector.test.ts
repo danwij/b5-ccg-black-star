@@ -22,6 +22,23 @@ vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) 
 
 afterEach(() => vi.unstubAllGlobals());
 
+it.each([[568,320],[667,375],[844,390],[932,430]])("separates landscape artwork from actions and keeps paging reachable at %sx%s", async (width,height) => {
+  const handle=await buildCardInspector({name:"Ambassador",primaryType:"Character",rulesText:"Rules",boldText:"",flavorText:""} as OwnerCardFace,
+    width,height,vi.fn(),undefined,undefined,{actions:Array.from({length:5},(_,index)=>({label:`Action ${index}`,invoke:vi.fn()}))});
+  try {
+    const face=await vi.mocked(composeCard).mock.results.at(-1)!.value;
+    const cardWidth=vi.mocked(composeCard).mock.lastCall![1];
+    const layer=handle.root.children.at(-1) as Container;
+    expect(face.y+cardWidth*510/356).toBeLessThanOrEqual(height-12);
+    for(const button of layer.children){
+      expect(button.x).toBeGreaterThanOrEqual(face.x+cardWidth+16);
+      const bounds=button.children[0].getLocalBounds();
+      expect(button.x+bounds.width).toBeLessThanOrEqual(width-12);
+      expect(button.y+bounds.height).toBeLessThanOrEqual(height-12);
+    }
+  } finally {handle.dispose();}
+});
+
 it.each([[1280, 720], [390, 844], [360, 640]])("closes from the cross and button edges at %sx%s without clicking through", async (width, height) => {
   const close = vi.fn(), underneath = vi.fn();
   const handle = await buildCardInspector({ name: "Card", primaryType: "Event", rulesText: "", boldText: "", flavorText: "" } as OwnerCardFace,

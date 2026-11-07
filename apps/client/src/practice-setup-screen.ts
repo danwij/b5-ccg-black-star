@@ -32,14 +32,16 @@ async function deckCard(face: OwnerCardFace, width: number): Promise<Container> 
 }
 
 export function practiceSetupLayout(width: number, height: number) {
-  const gap = 16, margin = 20, stacked = width < 800;
-  const availableHeight = Math.max(320, height - 176);
+  const short = width < 1000 && width > height && height < 500;
+  const gap = 16, margin = 20, stacked = width < 800 && !short;
+  const top = 82;
+  const availableHeight = Math.max(short ? 1 : 320, height - top - (short ? 68 : 94));
   const panelWidth = stacked ? width - margin * 2 : (width - margin * 2 - gap) / 2;
   const panelHeight = stacked ? (availableHeight - gap) / 2 : availableHeight;
   return { panels: [
-    { x: margin, y: 82, w: panelWidth, h: panelHeight },
-    { x: stacked ? margin : margin + panelWidth + gap, y: stacked ? 82 + panelHeight + gap : 82, w: panelWidth, h: panelHeight },
-  ], footerY: 82 + availableHeight + 12 };
+    { x: margin, y: top, w: panelWidth, h: panelHeight },
+    { x: stacked ? margin : margin + panelWidth + gap, y: stacked ? top + panelHeight + gap : top, w: panelWidth, h: panelHeight },
+  ], footerY: top + availableHeight + 12 };
 }
 
 export function practiceDeckLayout(width: number, height: number, contentTop = 82, cardCount = 60) {
@@ -214,6 +216,7 @@ export class PracticeSetupScreen {
   }
 
   show(width: number, height: number, message: string, catalog: readonly OwnerCardFace[] = []): void {
+    const short = width < 1000 && width > height && height < 500;
     this.clearHover();
     this.cards = [];
     this.viewport = { w: width, h: height };
@@ -226,13 +229,14 @@ export class PracticeSetupScreen {
     };
     const { panels, footerY } = practiceSetupLayout(width, height);
     const button = (id: string, label: string, x: number, y: number, w: number, disabled: boolean) => {
-      this.actions.push({ id, label, x, y, w, h: 40, kind: "menu", disabled });
-      const box = new Graphics().roundRect(x, y, w, 40, 6).fill(disabled ? 0x24313b : 0x26475d);
+      const h = short ? 44 : 40;
+      this.actions.push({ id, label, x, y, w, h, kind: "menu", disabled });
+      const box = new Graphics().roundRect(x, y, w, h, 6).fill(disabled ? 0x24313b : 0x26475d);
       if (this.focused === id) box.stroke({ color: 0xf4e7c5, width: 3 });
       this.root.addChild(box);
       const caption = text(this.root, label, x + 10, y + 4, w - 20, 14, disabled ? "#7d8c98" : "#f4e7c5");
       if (caption.height > 32) caption.scale.set(32 / caption.height);
-      caption.y = y + (40 - caption.height) / 2;
+      caption.y = y + (h - caption.height) / 2;
     };
     if (this.deckBrowser) {
       const deck = this.decks[this.selected[this.deckBrowser.side]!]!;
@@ -277,21 +281,22 @@ export class PracticeSetupScreen {
       text(this.root, `Page ${this.deckBrowser.page + 1} of ${pages}`, 20, y - 24, width - 40, 14);
       return;
     }
-    text(this.root, "Practice against the computer", 20, 16, width - 40, width < 600 ? 22 : 28);
-    text(this.root, "Choose both decks. Each uses its saved opening cards.", 20, 52, width - 40, 14);
+    text(this.root, "Practice against the computer", 20, short ? 12 : 16, width - 40, short || width < 600 ? 22 : 28);
+    text(this.root, "Choose both decks. Each uses its saved opening cards.", 20, short ? 40 : 52, width - 40, 14);
     panels.forEach((panel, index) => {
       this.root.addChild(new Graphics().roundRect(panel.x, panel.y, panel.w, panel.h, 8).fill(0x162635));
       const content = new Container(); this.root.addChild(content);
-      const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - 110).fill(0xffffff);
+      const mask = new Graphics().rect(panel.x + 12, panel.y + 8, panel.w - 24, panel.h - (short ? 62 : 110)).fill(0xffffff);
       this.root.addChild(mask); content.mask = mask;
       const deck = this.decks[this.selected[index]!];
       const x = panel.x + 16, w = panel.w - 32;
       text(content, index === 0 ? "YOUR DECK" : "COMPUTER DECK", x, panel.y + 12, w, 14, "#92b6ce");
       if (deck) {
-        const galleryW = Math.min(300, w * 0.52), galleryH = panel.h - 152;
+        const galleryW = short ? 0 : Math.min(300, w * 0.52), galleryH = panel.h - 152;
         const galleryY = panel.y + 36;
         const ratio = CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH;
         const addCard = (printingId: number, cardW: number, centerX: number, bottomY: number, rotation = 0) => {
+          if (cardW <= 0) return;
           const cardH = cardW * ratio;
           // Reserve ordered containers before loading so artwork latency cannot reorder the fan.
           const slot = new Container();
@@ -330,20 +335,31 @@ export class PracticeSetupScreen {
           addCard(id, handW, x + galleryW / 2 + offset * handW * 0.52,
             galleryY + galleryH - 4 - Math.abs(fan) * handW * 0.08, fan * Math.PI / 18);
         });
-        const detailX = x + galleryW + 16, detailW = w - galleryW - 16;
-        const title = text(content, deck.title, detailX, panel.y + 36, detailW, width < 800 ? 17 : 20);
-        let y = title.y + title.height + 8;
-        const meta = text(content, `${deck.race} · ${deck.cardCount} cards · ${this.selected[index]! + 1}/${this.decks.length}`, detailX, y, detailW, 14);
-        y += meta.height + 8;
-        const openingText = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
-        y += openingText.height + 12;
-        text(content, deck.description, detailX, y, detailW, 15);
+        const detailX = short ? x : x + galleryW + 16, detailW = short ? w : w - galleryW - 16;
+        const title = text(content, deck.title, detailX, panel.y + (short ? 30 : 36), detailW, short || width < 800 ? 17 : 20);
+        if (!short) {
+          let y = title.y + title.height + 8;
+          const meta = text(content, `${deck.race} · ${deck.cardCount} cards · ${this.selected[index]! + 1}/${this.decks.length}`, detailX, y, detailW, 14);
+          y += meta.height + 8;
+          const openingText = text(content, deck.unavailableReason ? `Unavailable: ${deck.unavailableReason}` : `Opening: ${deck.opening.join(", ")}`, detailX, y, detailW, 14, deck.unavailableReason ? "#f4b0a0" : "#e2e9ef");
+          y += openingText.height + 12;
+          text(content, deck.description, detailX, y, detailW, 15);
+        }
       } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";
       const bw = (panel.w - 40) / 2;
-      button(`${side}:deck`, "Inspect full deck", x, panel.y + panel.h - 96, w, !deck?.cards?.length);
-      button(`${side}:previous`, "Previous deck", x, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
-      button(`${side}:next`, "Next deck", x + bw + 8, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
+      if (short) {
+        const y = panel.y + panel.h - 48;
+        button(`${side}:deck`, "Inspect full deck", x, y, w - 104, !deck?.cards?.length);
+        button(`${side}:previous`, "‹", x + w - 96, y, 44, this.busy || !this.decks.length);
+        button(`${side}:next`, "›", x + w - 44, y, 44, this.busy || !this.decks.length);
+        this.actions.find(action => action.id === `${side}:previous`)!.label = "Previous deck";
+        this.actions.find(action => action.id === `${side}:next`)!.label = "Next deck";
+      } else {
+        button(`${side}:deck`, "Inspect full deck", x, panel.y + panel.h - 96, w, !deck?.cards?.length);
+        button(`${side}:previous`, "Previous deck", x, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
+        button(`${side}:next`, "Next deck", x + bw + 8, panel.y + panel.h - 48, bw, this.busy || !this.decks.length);
+      }
     });
     const selected = this.selected.map(index => this.decks[index]);
     button("back", "Back", 20, footerY, 100, this.busy);

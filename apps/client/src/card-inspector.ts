@@ -36,7 +36,8 @@ export function enlargedCardSize(
   const topChrome = 96 + (options.extraTop ?? 0);
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
-  const maxCardH = Math.max(200, height - margin * 2 - topChrome - bottomChrome);
+  const short = width < 1000 && width > height && height < 500;
+  const maxCardH = Math.max(short ? 40 : 200, height - margin * 2 - topChrome - bottomChrome);
   const maxCardW = Math.max(160, width - margin * 2 - 24);
   const byHeight = maxCardH * (CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
   const cardW = Math.min(phone ? maxCardW : 440, maxCardW, byHeight);
@@ -56,6 +57,7 @@ export async function buildCardInspector(
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false && Boolean(onCopy);
   const phone = width < 800;
+  const landscape = width < 1000 && width > height && height < 500;
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
   const lessonBody = lesson ? damageLessonText(lesson) : "";
   const lessonWrap = Math.max(160, Math.min(width - (phone ? 24 : 48) * 2, phone ? width - 48 : 488) - 32);
@@ -71,18 +73,22 @@ export async function buildCardInspector(
   const extraTop = lessonHeight + (lessonHeight && card.rulings?.length ? 44 : 0);
   const topChrome = 96 + extraTop;
   const bottomChrome = showUtilityRow || options.navigation ? 60 : 20;
-  const margin = phone ? 12 : 24;
+  const margin = landscape || phone ? 12 : 24;
   const actions = options.actions ?? [];
   // Keep the decision readable even when the card shrinks to fit a short viewport.
-  const actionPanelW = Math.min(width - margin * 2, phone ? width - margin * 2 : 488);
+  const actionPanelW = landscape ? width - margin * 2 : Math.min(width - margin * 2, phone ? width - margin * 2 : 488);
+  const landscapeCardH = Math.max(40, height - margin * 2 - topChrome - bottomChrome);
+  const landscapeCardW = Math.min(actionPanelW * 0.4, landscapeCardH * CARD_FRAME_WIDTH / CARD_FRAME_HEIGHT);
+  const actionWidth = landscape ? actionPanelW - landscapeCardW - 64 : actionPanelW - 32;
   const actionStyle = new TextStyle({ fill: "#f7f3ea", fontFamily: "Arial", fontSize: 13,
-    wordWrap: true, wordWrapWidth: actionPanelW - 52 });
+    wordWrap: true, wordWrapWidth: actionWidth - 20 });
   const actionRowH = Math.max(64, ...actions.map(action => Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
-  const actionHeight = actions.length ? actionRowH * 2 + 58 : 0;
-  const { cardW, cardH } = enlargedCardSize(width, height - actionHeight, { showUtilityRow: showUtilityRow || Boolean(options.navigation), extraTop });
+  const actionHeight = actions.length && !landscape ? actionRowH * 2 + 58 : 0;
+  const { cardW, cardH } = landscape ? { cardW: landscapeCardW, cardH: landscapeCardW * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH }
+    : enlargedCardSize(width, height - actionHeight, { showUtilityRow: showUtilityRow || Boolean(options.navigation), extraTop });
 
-  const panelW = actions.length ? actionPanelW : Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
-  const panelH = Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
+  const panelW = landscape ? actionPanelW : actions.length ? actionPanelW : Math.min(width - margin * 2, Math.max(cardW + 40, phone ? width - margin * 2 : cardW + 48));
+  const panelH = landscape ? height - margin * 2 : Math.min(height - margin * 2, cardH + topChrome + bottomChrome + actionHeight);
   const panelX = (width - panelW) / 2;
   const panelY = Math.max(margin, (height - panelH) / 2);
 
@@ -158,7 +164,7 @@ export async function buildCardInspector(
   }
 
   const face = await composeCard(card, cardW, onRender);
-  face.x = panelX + (panelW - cardW) / 2;
+  face.x = landscape && actions.length ? panelX + 16 : panelX + (panelW - cardW) / 2;
   face.y = panelY + topChrome;
   face.eventMode = "static";
   face.on("pointertap", (event) => event.stopPropagation());
@@ -336,14 +342,16 @@ export async function buildCardInspector(
         control.on("pointertap", event => { event.stopPropagation(); invoke(); });
         actionLayer.addChild(control);
       };
-      const y = panelY + panelH - actionHeight;
-      actions.slice(page * 2, page * 2 + 2).forEach((action, index) =>
-        button(action.label, panelX + 16, y + index * (actionRowH + 6), panelW - 32, actionRowH, action.invoke));
-      if (actions.length > 2) {
-        const pages = Math.ceil(actions.length / 2);
-        const navigationY = y + 2 * (actionRowH + 6) + 2;
-        button("Previous", panelX + 16, navigationY, 100, 32, () => { page = (page + pages - 1) % pages; renderActions(); });
-        button(`Next (${page + 1}/${pages})`, panelX + panelW - 136, navigationY, 120, 32, () => { page = (page + 1) % pages; renderActions(); });
+      const y = landscape ? panelY + topChrome : panelY + panelH - actionHeight;
+      const x = landscape ? face.x + cardW + 32 : panelX + 16;
+      const pageSize = landscape && actionRowH * 2 + 6 + 52 > panelH - topChrome - 16 ? 1 : 2;
+      actions.slice(page * pageSize, page * pageSize + pageSize).forEach((action, index) =>
+        button(action.label, x, y + index * (actionRowH + 6), actionWidth, actionRowH, action.invoke));
+      if (actions.length > pageSize) {
+        const pages = Math.ceil(actions.length / pageSize);
+        const navigationY = y + pageSize * (actionRowH + 6) + 2;
+        button("Previous", x, navigationY, 100, landscape ? 44 : 32, () => { page = (page + pages - 1) % pages; renderActions(); });
+        button(`Next (${page + 1}/${pages})`, x + actionWidth - 120, navigationY, 120, landscape ? 44 : 32, () => { page = (page + 1) % pages; renderActions(); });
       }
       onRender?.();
     };

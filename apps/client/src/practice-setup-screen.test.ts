@@ -8,6 +8,19 @@ import { composeCard } from "./card-view";
 vi.mock("./card-view", () => ({ composeCard: vi.fn() }));
 
 describe("practice deck selection", () => {
+  it.each([[568,320],[667,375],[844,390],[932,430],[768,1024],[1024,768]])("keeps deck panels and the footer in view at %sx%s", (width,height) => {
+    {
+      const layout=practiceSetupLayout(width,height);
+      expect(layout.footerY+44).toBeLessThanOrEqual(height);
+      for(const panel of layout.panels){
+        expect(panel.x).toBeGreaterThanOrEqual(0); expect(panel.y).toBeGreaterThanOrEqual(0);
+        expect(panel.x+panel.w).toBeLessThanOrEqual(width);
+        expect(panel.y+panel.h).toBeLessThan(layout.footerY);
+        expect(panel.h).toBeGreaterThanOrEqual(130);
+      }
+    }
+  });
+
   const geometry = { x: 100, y: 200, w: 80, h: 120, rotation: Math.PI / 10, clip: { x: 0, y: 0, w: 400, h: 400 } };
   it("hit tests rotated cards in local coordinates and respects the panel clip", () => {
     const transform = (x: number, y: number) => ({
