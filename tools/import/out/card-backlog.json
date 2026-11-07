@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 469,
+  "blockedCount": 466,
   "assessedBlockedCount": 24,
-  "unreviewedCount": 445,
+  "unreviewedCount": 442,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -15,7 +15,7 @@
           "name": "The Corps is Father",
           "type": "enhancement",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Enhancement. You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
+          "effectiveText": "You may sponsor this enhancement for free and without rotating an Inner Circle Character. Target The Corps is Mother. As an action, you may discard this enhancement and The Corps is Mother (from play) to search your deck, place one Agenda from it that you could sponsor into play, take one Psi Cop and one Psi Corps Group into your hand, and no player may target you with an event as his next action. (Shuffle your deck afterwards.)"
         },
         {
           "id": "owner:807",
@@ -249,14 +249,14 @@
           "name": "Nobody Can Stop Us",
           "type": "agenda",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Agenda. All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
+          "effectiveText": "All your Psi Corps characters and Psi Corps fleets gain a Strife Mark. Each time you win a Psi Conflict, place a token on this agenda. As an action, you may remove 3 tokens from this agenda to gain +1 influence."
         },
         {
           "id": "owner:1480",
           "name": "The Corps Is Mother",
           "type": "agenda",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Agenda. You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
+          "effectiveText": "You may sponsor this agenda without rotating an Inner Circle character. If you have less than 10 influence, you may rotate this agenda to gain +1 influence when you sponsor a Psi Corps card."
         },
         {
           "id": "owner:1534",
@@ -2313,7 +2313,7 @@
           "name": "Techno-mage",
           "type": "character",
           "coverage": "enabled",
-          "effectiveText": "Techno-mage.  Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
+          "effectiveText": "Discard Techno-mage if you have any Shadow Marks or Vorlon Marks.  Techno-mage suffers 1 point of damage each time a card is played or sponsored that requires Shadow or Vorlon Marks."
         }
       ],
       "capability": "Beginning-turn mark-based unrest, end-Ready spending, live Vorlon play requirements, actual marked-card-play reactions and optional free Corporate promotion",
@@ -4600,7 +4600,7 @@
           "name": "Psi Corps Intelligence",
           "type": "group",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Group. This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
+          "effectiveText": "This group may be sponsored as if it were not a Psi Corps card. If your ambassador is a Psi Cop, you may sponsor this group for half cost. Rotate this group to look at the top two cards of your deck. Or, rotate this group (during the Conflict Round) to initiate an additional Psi Conflict with another target player. If successful, look at the top four cards of his deck. In either case, you may place one card you have seen at the bottom of that deck."
         },
         {
           "id": "owner:1199",
@@ -5297,7 +5297,7 @@
           "name": "Black Omega Squadron",
           "type": "enhancement",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Enhancement. While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
+          "effectiveText": "While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)"
         },
         {
           "id": "owner:519",
@@ -5414,7 +5414,7 @@
           "name": "Elite Black Omega",
           "type": "fleet",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Fleet. May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
+          "effectiveText": "May only be led by a teep. Elite Black Omega may participate in Psi conflicts and Intrigue conflicts (using Military). Elite Black Omega has damage resistance equal to its leader's Conspiracy Marks."
         },
         {
           "id": "owner:584",
@@ -5478,7 +5478,7 @@
           "name": "Telepath Recruiters",
           "type": "group",
           "coverage": "enabled",
-          "effectiveText": "Psi Corps Group. You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
+          "effectiveText": "You may rotate this group to sponsor or promote a card (as if this group were an Inner Circle character)."
         }
       ],
       "capability": "Cumulative sponsorship-only mark substitution and a group acting as an Inner Circle sponsor",
@@ -6279,6 +6279,38 @@
       "evidence": "docs/inspection-conflicts-five.md; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1",
       "gap": "COMPLETE: owner:327 Deep Scan, owner:482 Exposed, owner:1006 No Surprises, owner:1103 Plans Revealed, and owner:1395 Statement of Position enabled. Deep Scan moves one inspected hand card to the bottom of the draw pile per 10 of margin. No Surprises reviews contingencies and may discard one per 10. Plans Revealed reveals a hidden agenda and discards it only on a correct title. Statement of Position lets the owner discard or lock replacement to a Major Agenda. Exposed discards agendas, including a Major Agenda, after two turns without a conflict win. Focused batch: 95 tests passed. Full validation: typecheck passed, 4 deck-library tests passed, 33820 Vitest tests in 526 files passed, including 21821 matrix cases. Pool 1233 enabled / 483 blocked / 13 overlay-linked.",
       "acceptance": "Deep Scan moves one hand card to the bottom of the draw pile per 10; No Surprises reviews contingencies and may discard one per 10; Plans Revealed reveals a hidden agenda and discards it only on a correct title; Statement of Position lets the owner discard or lock replacement to a Major Agenda; Exposed discards agendas, including a Major Agenda, after two turns without a conflict win; snapshots restore the reviewed cards.",
+      "blockedCount": 0
+    },
+    {
+      "id": "diplomatic-states-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:986",
+          "name": "Neutrality Treaty",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another race with whom you have no state of Neutrality.  Characters of your two races gain double Diplomacy during resolution.  If successful, there is a state of Neutrality between your two races.  Characters and fleets of your races cannot attack each other.  Either of you may cancel the state of Neutrality during the draw round."
+        },
+        {
+          "id": "owner:1008",
+          "name": "Non-Aggression Pact",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target 2 races with mutual tensions of 2 or less not in a state of Non-Aggression.  If successful, Babylon 5 gains +1 influence.  Factions of the two races cannot target each other with military conflicts, and fleets of the two races cannot attack each other.  The Non-Aggression state ends if either race's tension toward the other is at 4 or more."
+        },
+        {
+          "id": "owner:1034",
+          "name": "Officer Exchange",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another faction with whom you have mutual tensions of 2 or less.  If successful, you gain +1 influence, and your two factions enter a state of Officer Exchange.  This state allows characters of your two factions, with permission, to lead the other faction's fleets.  This state ends if either faction's tension toward the other reaches 5."
+        }
+      ],
+      "capability": "Neutrality, Non-Aggression, and Officer Exchange states",
+      "evidence": "docs/diplomatic-states-three.md; R1 diplomatic states, attacks and leadership; R2:p84:e10,p84:e11",
+      "gap": "COMPLETE: owner:986 Neutrality Treaty, owner:1008 Non-Aggression Pact, and owner:1034 Officer Exchange enabled. Neutrality is race-wide, doubles Diplomacy, blocks attacks by those races, and can be cancelled in the draw round. Non-Aggression gives Babylon 5 one influence, blocks specifically targeted military conflicts and fleet attacks, and ends at tension 4. Officer Exchange grants one influence, allows a permitted foreign leader, and ends at tension 5. Focused batch: 65 tests passed in 13.5s. Full validation: typecheck passed, 5 deck-library tests passed, 34743 Vitest tests passed and 7 failed outside this batch (discard-pile projection, coordinated-fire scores, a Non-Aligned sponsor choice, and one isolated-worker timeout). Pool 1250 enabled / 466 blocked / 13 overlay-linked.",
+      "acceptance": "Neutrality has no tension gate and blocks character and fleet attacks between the two races; either race can cancel it in the draw round. Non-Aggression requires mutual tension of 2 or less, gives Babylon 5 one influence, blocks targeted military conflicts and fleet attacks, and ends at tension 4. Officer Exchange accepts the same race and an existing state, requires permission to lead, rejects a foreign leader in a limited-participation conflict, and ends at tension 5.",
       "blockedCount": 0
     },
     {
@@ -8072,12 +8104,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:986",
-      "name": "Neutrality Treaty",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:989",
       "name": "New Priorities",
       "type": "event",
@@ -8087,12 +8113,6 @@
       "id": "owner:1005",
       "name": "No One Returns",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1008",
-      "name": "Non-Aggression Pact",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8153,12 +8173,6 @@
       "id": "owner:1033",
       "name": "Offer a Position",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1034",
-      "name": "Officer Exchange",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

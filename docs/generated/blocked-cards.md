@@ -1,19 +1,19 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-06T18:07:12.748Z
+Generated: 2026-11-07T18:46:00.555Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1247 |
-| Blocked | 469 |
+| Enabled | 1250 |
+| Blocked | 466 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 116
+- **conflict**: 113
 - **event**: 98
 - **enhancement**: 74
 - **character**: 60
@@ -26,12 +26,12 @@ Generated: 2026-11-06T18:07:12.748Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 157
+- **influence-economy**: 156
 - **activated-rotate**: 133
 - **marks**: 120
-- **conflict-declare**: 116
+- **conflict-declare**: 113
 - **sponsorship-replace**: 104
-- **damage-attack**: 81
+- **damage-attack**: 79
 - **aftermath-targeting**: 67
 - **enhancement-attach**: 66
 - **agenda**: 55
@@ -43,7 +43,7 @@ Generated: 2026-11-06T18:07:12.748Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 469
+- **needs-manual-worksheet**: 466
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-06T18:07:12.748Z
 | character | Brother Theo | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Byron | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps] wave=politics |
 
-_Full blocked set: 469 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 466 definitions in owner-pool.json with coverage blocked._

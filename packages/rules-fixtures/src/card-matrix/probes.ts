@@ -3,6 +3,7 @@ import {resolutionAftermathRefs,probeResolutionAftermath} from "../resolution-af
 import {crusadeRefs,probeCrusade} from "../crusade-variants-fixtures";
 import {unitedFleetRefs,probeUnitedFleet} from "../united-fleets-fixtures";
 import {inspectionRefs,probeInspectionConflict} from "../inspection-conflicts-fixtures";
+import {diplomaticRefs,probeDiplomaticState} from "../diplomatic-states-fixtures";
 import {requestedRefs,probeRequested} from "../requested-five-fixtures";
 import {serviceRefs,probeService} from "../replacement-services-fixtures";
 import {emperorIds,probeEmperor} from "../emperor-mollari-fixtures";
@@ -404,6 +405,7 @@ export function probeCore(plan: CardTestPlan): void {
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}
   if(inspectionRefs[plan.card.id]){probeInspectionConflict(plan.card);return;}
+  if(diplomaticRefs[plan.card.id]){probeDiplomaticState(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
@@ -561,6 +563,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}
   if(inspectionRefs[plan.card.id]){probeInspectionConflict(plan.card);return;}
+  if(diplomaticRefs[plan.card.id]){probeDiplomaticState(plan.card);return;}
   if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
@@ -2699,6 +2702,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card,counterpart,interactType);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card,counterpart,interactType);return;}
   if(inspectionRefs[plan.card.id]){probeInspectionConflict(plan.card,counterpart,interactType);return;}
+  if(diplomaticRefs[plan.card.id]){probeDiplomaticState(plan.card,counterpart,interactType);return;}
   if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card,counterpart);return;}
   if(plan.card.id==="owner:280"){probeCoordinated(counterpart);return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card,counterpart);return;}
@@ -3138,6 +3142,7 @@ export function probeProperty(plan: CardTestPlan): void {
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}
   if(inspectionRefs[plan.card.id]){probeInspectionConflict(plan.card);return;}
+  if(diplomaticRefs[plan.card.id]){probeDiplomaticState(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}

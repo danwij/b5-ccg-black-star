@@ -51127,7 +51127,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race with whom you have no state of Neutrality.  Characters of your two races gain double Diplomacy during resolution.  If successful, there is a state of Neutrality between your two races.  Characters and fleets of your races cannot attack each other.  Either of you may cancel the state of Neutrality during the draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.neutrality-treaty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "neutrality_treaty.webp"
@@ -51144,9 +51146,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 986 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52268,7 +52270,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target 2 races with mutual tensions of 2 or less not in a state of Non-Aggression.  If successful, Babylon 5 gains +1 influence.  Factions of the two races cannot target each other with military conflicts, and fleets of the two races cannot attack each other.  The Non-Aggression state ends if either race's tension toward the other is at 4 or more."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.non-aggression-pact"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "non-aggression_pact.webp"
@@ -52285,9 +52289,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1008 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53638,7 +53642,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction with whom you have mutual tensions of 2 or less.  If successful, you gain +1 influence, and your two factions enter a state of Officer Exchange.  This state allows characters of your two factions, with permission, to lead the other faction's fleets.  This state ends if either faction's tension toward the other reaches 5."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.officer-exchange"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "officer_exchange.webp"
@@ -53655,9 +53661,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1034 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 469 blocked printings; 24 assessed; 445 unreviewed. 171 work packages cover the assessed sample. These are not 171 missing engine primitives.
+Current generated pool: 466 blocked printings; 24 assessed; 442 unreviewed. 172 work packages cover the assessed sample. These are not 172 missing engine primitives.
 
 ## How to use
 
@@ -3058,6 +3058,24 @@ Existing code to inspect: docs/inspection-conflicts-five.md; R1 conflict resolut
 Remaining assessment/work: COMPLETE: owner:327 Deep Scan, owner:482 Exposed, owner:1006 No Surprises, owner:1103 Plans Revealed, and owner:1395 Statement of Position enabled. Deep Scan moves one inspected hand card to the bottom of the draw pile per 10 of margin. No Surprises reviews contingencies and may discard one per 10. Plans Revealed reveals a hidden agenda and discards it only on a correct title. Statement of Position lets the owner discard or lock replacement to a Major Agenda. Exposed discards agendas, including a Major Agenda, after two turns without a conflict win. Focused batch: 95 tests passed. Full validation: typecheck passed, 4 deck-library tests passed, 33820 Vitest tests in 526 files passed, including 21821 matrix cases. Pool 1233 enabled / 483 blocked / 13 overlay-linked.
 
 Acceptance focus: Deep Scan moves one hand card to the bottom of the draw pile per 10; No Surprises reviews contingencies and may discard one per 10; Plans Revealed reveals a hidden agenda and discards it only on a correct title; Statement of Position lets the owner discard or lock replacement to a Major Agenda; Exposed discards agendas, including a Major Agenda, after two turns without a conflict win; snapshots restore the reviewed cards.
+
+### diplomatic-states-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Neutrality, Non-Aggression, and Officer Exchange states.
+
+Cards:
+
+- Neutrality Treaty (owner:986; conflict; enabled)
+- Non-Aggression Pact (owner:1008; conflict; enabled)
+- Officer Exchange (owner:1034; conflict; enabled)
+
+Existing code to inspect: docs/diplomatic-states-three.md; R1 diplomatic states, attacks and leadership; R2:p84:e10,p84:e11.
+
+Remaining assessment/work: COMPLETE: owner:986 Neutrality Treaty, owner:1008 Non-Aggression Pact, and owner:1034 Officer Exchange enabled. Neutrality is race-wide, doubles Diplomacy, blocks attacks by those races, and can be cancelled in the draw round. Non-Aggression gives Babylon 5 one influence, blocks specifically targeted military conflicts and fleet attacks, and ends at tension 4. Officer Exchange grants one influence, allows a permitted foreign leader, and ends at tension 5. Focused batch: 65 tests passed in 13.5s. Full validation: typecheck passed, 5 deck-library tests passed, 34743 Vitest tests passed and 7 failed outside this batch (discard-pile projection, coordinated-fire scores, a Non-Aligned sponsor choice, and one isolated-worker timeout). Pool 1250 enabled / 466 blocked / 13 overlay-linked.
+
+Acceptance focus: Neutrality has no tension gate and blocks character and fleet attacks between the two races; either race can cancel it in the draw round. Non-Aggression requires mutual tension of 2 or less, gives Babylon 5 one influence, blocks targeted military conflicts and fleet attacks, and ends at tension 4. Officer Exchange accepts the same race and an existing state, requires permission to lead, rejects a foreign leader in a limited-participation conflict, and ends at tension 5.
 
 ### crusade-aftermath-draw
 

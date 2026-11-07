@@ -1838,8 +1838,8 @@ export interface ConflictBehavior {
   targetChoosesMilitary?:boolean;
   doubleRacialDiplomacyAtResolution?:boolean;
   exchangeOutcomeInfluence?:boolean;
-  racialTreaty?:"alliance"|"free-trade";
-  pairTarget?:"any"|"war"|"end-war";
+  racialTreaty?:"alliance"|"free-trade"|"neutrality"|"officer-exchange";
+  pairTarget?:"any"|"war"|"end-war"|"non-aggression";
   supportBabylonHalf?:boolean;
   targetlessMilitary?:boolean;
   participantTensionOffer?:boolean;
@@ -3954,6 +3954,18 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "conflict.trade-pact",
     conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},racialTreaty:"free-trade",doubleRacialDiplomacyAtResolution:true},
+  }),
+  behavior({
+    id: "conflict.neutrality-treaty",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},racialTreaty:"neutrality",doubleRacialDiplomacyAtResolution:true},
+  }),
+  behavior({
+    id: "conflict.non-aggression-pact",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,pairTarget:"non-aggression",onWin:[{op:"gainBabylonInfluence",amount:1}]},
+  }),
+  behavior({
+    id: "conflict.officer-exchange",
+    conflict:{discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},racialTreaty:"officer-exchange"},
   }),
   behavior({
     id: "enhancement.squadron",
