@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Control, Rectangle, ScrollViewer, StackPanel, Button } from "@babylonjs/gui";
+import { Control, Rectangle, ScrollViewer, StackPanel, Button, TextBlock } from "@babylonjs/gui";
 import { TablePreviewScreen } from "./table-preview-screen";
 import { createDemoState } from "./demo-state";
 import { pickCardMesh } from "./card-picking";
@@ -40,6 +40,49 @@ describe("3D touch and responsive chrome", () => {
       expect(insideChrome(layout.panel, 10, layout.panel.y+1)).toBe(true);
       expect(insideChrome(layout.panel, 10, layout.panel.y-1)).toBe(false);
     }
+  });
+  it.each([[320,568], [390,844], [844,390], [768,1024], [1280,800]])("reads conflict details by touch without covering board cards at %sx%s", (width,height) => {
+    const f = setup(width,height);
+    const compact = width < 900;
+    const panel = new Rectangle(), reader = new ScrollViewer(), stack = new StackPanel();
+    const actions = new StackPanel(), status = new TextBlock(), more = Button.CreateSimpleButton("more", "More");
+    stack.addControl(actions);
+    const briefing = "Gunboat Diplomacy · military\nStarted by Player against Computer\nSupport 4 · Opposition 0 · needs 1\nNa'Toth supports Player (4)";
+    Object.assign(Reflect.get(f.view,"live"), {status: `Turn 2\n\nChoose an action\n\n${briefing}`,summary:"Turn 2"});
+    Object.assign(f.view, {controlPanel:panel,controlScroll:reader,controlStack:stack,liveActions:actions,liveStatus:status,moreButton:more});
+    // Geometry is supplied as a GUI hit, while the real touch release handler opens the sheet.
+    let hitMore = true;
+    Reflect.set(f.view,"guiContains",(control:unknown)=>hitMore && control === more);
+    try {
+      f.state().cards[0].zone = "table";
+      Reflect.get(f.view,"live").placements.clear();
+      if (compact) {
+        f.send("pointerdown",100,height-25);
+        expect(Reflect.get(f.view,"drawerExpanded")).toBe(false);
+        f.send("pointerup",100,height-25);
+        expect(Reflect.get(f.view,"phoneSheet")).toBe("more");
+        expect(Reflect.get(f.view,"drawerExpanded")).toBe(true);
+      } else f.view.refreshChrome();
+      expect(reader.isVisible).toBe(true);
+      const details = actions.children.find(child=>child.name === "match-details") as TextBlock;
+      expect(details.text).toContain(briefing);
+      const layout = Reflect.get(f.view,"chromeLayout").call(f.view);
+      expect(layout.board.y+layout.board.h).toBeLessThanOrEqual(compact ? layout.panel.y : height);
+      if (compact) expect(layout.board.h).toBeGreaterThan(0);
+      // A swipe in the details reader must scroll without selecting the card behind it.
+      hitMore = false;
+      // This headless reader has no GUI host; only observe its scroll value here.
+      reader.verticalBar.onValueChangedObservable.clear();
+      stack.heightInPixels = reader.heightInPixels + 500;
+      const x = 100, y = compact ? height-65 : 200;
+      f.send("pointerdown",x,y); f.send("pointermove",x,y-40); f.send("pointerup",x,y-40);
+      expect(reader.verticalBar.value).toBeGreaterThan(0);
+      expect(f.onAction).not.toHaveBeenCalled(); expect(f.onCard).not.toHaveBeenCalled();
+      // Tapping an inner-circle character still reaches its card action without hover.
+      f.send("pointerdown",compact ? 120 : 420,150);
+      f.send("pointerup",compact ? 120 : 420,150);
+      expect(f.onCard).toHaveBeenCalledExactlyOnceWith("hand");
+    } finally { panel.dispose(); reader.dispose(); stack.dispose(); status.dispose(); more.dispose(); }
   });
   it("opens the hand on release, inspects without committing, then sends a chosen destination once", () => {
     const f=setup(); f.send("pointerdown"); expect(f.state().selectedId).toBeNull(); f.send("pointerup");

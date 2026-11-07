@@ -291,13 +291,6 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
     app.screen.width,
     app.screen.height,
     () => closeInspector(),
-    () => {
-      void navigator.clipboard?.writeText(handle.plainText);
-      if (bridgeField) {
-        bridgeField.focus();
-        bridgeField.select();
-      }
-    },
     () => paint(),
     { actions, navigation },
   );
@@ -321,14 +314,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   const closeBtn = document.createElement("button");
   closeBtn.textContent = `Close inspector for ${card.name}`;
   closeBtn.addEventListener("click", () => closeInspector());
-  const copyBtn = document.createElement("button");
-  copyBtn.textContent = "Copy card text";
-  copyBtn.addEventListener("click", () => {
-    void navigator.clipboard?.writeText(handle.plainText);
-    bridgeField?.focus();
-    bridgeField?.select();
-  });
-  a11y.append(closeBtn, copyBtn, bridgeField);
+  a11y.append(closeBtn, bridgeField);
   if (navigation) {
     for (const [label, invoke] of [["Previous card", navigation.previous], ["Next card", navigation.next]] as const) {
       const button = document.createElement("button"); button.textContent = label;
@@ -693,10 +679,6 @@ async function refresh(): Promise<void> {
       draft: chatDraft,
       speakingSeats: session.speakingSeats,
       micMuted: session.isMicMuted(),
-    if (screen.isTurnPromptVisible()) {
-      const hide = document.createElement("button"); hide.textContent = "Hide Continue / Pass prompt";
-      hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
-    }
       voiceStatus: session.voiceStatus,
       humans: session.lobby?.seats.filter((seat) => seat.controller === "human").map((seat) => ({
         seatId: seat.seatId,
@@ -711,6 +693,10 @@ async function refresh(): Promise<void> {
     if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
+    if (screen.isTurnPromptVisible()) {
+      const hide = document.createElement("button"); hide.textContent = "Hide Continue / Pass prompt";
+      hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
+    }
     const leave = document.createElement("button");
     leave.textContent = "Leave table";
     leave.addEventListener("click", () => leaveMatch());

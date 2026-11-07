@@ -414,7 +414,6 @@ export class CatalogScreen {
         this.app.screen.width,
         this.app.screen.height,
         () => this.closeInspector(),
-        undefined,
         () => this.handlers.onRender(),
         { headerText: card.edition, showUtilityRow: false },
       );

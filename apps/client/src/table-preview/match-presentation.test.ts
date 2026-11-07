@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { matchPresentation } from "./match-presentation";
+import { visualCardPose } from "./placement-geometry";
+import { frameCamera } from "./poses";
 import { TablePreviewScreen } from "./table-preview-screen";
 import * as cardTextures from "./card-textures";
 
@@ -168,6 +170,31 @@ describe("live match presentation", () => {
     expect(view.state.cards.find(card => card.instanceId === "ambassador")?.ambassador).toBe(true);
     expect(view.state.cards.find(card => card.instanceId === "support")?.placementArea).toBe("support");
     expect(view.state.babylon5Influence).toBe(7);
+  });
+  it.each(["you", "other"])("keeps %s's conflict centered through support and resolution until discarded", controller => {
+    const input = observation();
+    input.cards.push(card("war", controller, "support", { name: "Diplomacy", primaryType: "conflict" }));
+    const conflict = { id: "c1", initiatorSeat: controller, type: "diplomacy", faceDown: false,
+      name: "Diplomacy", status: "declared", cardViewRef: "war" } as SeatObservation["conflicts"][number];
+    input.conflicts = [conflict];
+    const camera = frameCamera("medium", 16 / 9);
+    const initial = matchPresentation(input, []);
+    const center = visualCardPose(initial.state, "war", camera);
+    expect(initial.state.cards.find(entry => entry.instanceId === "war")?.placementArea).toBe("conflict");
+    for (const status of ["initiated", "resolved"] as const) {
+      conflict.status = status;
+      input.cards[0]!.rotated = true;
+      conflict.briefing = { standing: { concealed: false, support: 4, opposition: 0 },
+        participants: [{ viewRef: "ambassador", name: "Ambassador", role: "support", sideSeat: controller, amount: 4, kind: "commitment" }] };
+      const next = matchPresentation(input, []);
+      expect(visualCardPose(next.state, "war", camera)).toEqual(center);
+    }
+    input.cards.find(entry => entry.viewRef === "war")!.zone = "discard";
+    input.discardCounts = { [controller]: 1 };
+    input.discardPiles = { [controller]: { topToBottom: ["war"], complete: true } };
+    const finished = matchPresentation(input, []);
+    expect(finished.state.cards.find(entry => entry.instanceId === "war")).toMatchObject({ zone: "discard" });
+    expect(finished.state.cards.some(entry => entry.instanceId === "war" && entry.zone === "table")).toBe(false);
   });
   it("puts an initiated conflict card in the center instead of the supporting row", () => {
     const input = observation();
