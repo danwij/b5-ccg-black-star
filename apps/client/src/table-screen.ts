@@ -348,7 +348,8 @@ export class TableScreen {
       this.faces.addChild(face);
     }
     const paintDiscardTop = async (seatId: string, box: { x: number; y: number; w: number; h: number }) => {
-      const top = publicDiscardPile(observation, seatId).ordered ? publicDiscardPile(observation, seatId).cards[0] : undefined;
+      const pile = publicDiscardPile(observation, seatId);
+      const top = pile.ordered || pile.knownTopCount ? pile.cards[0] : undefined;
       if (!top || box.w <= 0) return;
       const face = await composeCard(
         matchCardFace(top, catalog, raceBySeat.get(top.controllerSeat) ?? null),

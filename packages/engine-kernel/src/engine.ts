@@ -24004,7 +24004,13 @@ export class Engine {
       deckCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, this.deck(seat.seatId).length])),
       discardPiles:Object.fromEntries(this.state.factions.map(seat=>{
         const pile=this.state.discardOrder?.[seat.seatId]??[],actual=Object.values(this.state.instances).filter(card=>card.zone==="discard" && card.ownerSeat===seat.seatId);
-        return [seat.seatId,{topToBottom:[...pile],complete:actual.length===pile.length && actual.every(card=>pile.includes(card.id)) && !(this.state.discardUnknown?.[seat.seatId]?.length)}];
+        const unknown=this.state.discardUnknown?.[seat.seatId]??[];
+        const complete=actual.length===pile.length && actual.every(card=>pile.includes(card.id)) && !unknown.length;
+        // Unsettled simultaneous discards may sit above the ledger. Only expose a
+        // known top when every remaining card belongs to the older unordered tail.
+        const knownTop=new Set([...pile,...unknown]).size===pile.length+unknown.length
+          && actual.length===pile.length+unknown.length && actual.every(card=>pile.includes(card.id)||unknown.includes(card.id));
+        return [seat.seatId,{topToBottom:[...pile],complete,...(!complete?{knownTopToBottom:knownTop?[...pile]:[]}: {})}];
       })),
       discardCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, instancesCount(this.state, seat.seatId)])),
       politicalEffects:[...(this.state.deferredPoliticalRules??[]).filter(r=>!r.settled).map(r=>({id:r.id,kind:r.kind,actorSeat:r.actor,turn:r.turn})),...(this.state.councilVoteControls??[]).filter(r=>!r.roundId || r.roundId===this.state.voteRound?.id).map(r=>({id:r.id,kind:"council-vote" as const,actorSeat:r.actor,targetSeat:r.target,voteId:r.roundId}))],

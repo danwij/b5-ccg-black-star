@@ -61,6 +61,35 @@ describe("public discard piles", () => {
     expect(pile.count).toBe(2);
   });
 
+  it("shows a confirmed top above an unordered tail after a reconnect snapshot", () => {
+    const saved = observation(
+      [card("old", "seat-1", "Alpha"), card("new", "seat-1", "Zulu")],
+      { "seat-1": { topToBottom: ["new"], complete: false, knownTopToBottom: ["new"] } },
+      { "seat-1": 2 },
+    );
+    const pile = publicDiscardPile(JSON.parse(JSON.stringify(saved)), "seat-1");
+    expect(pile.ordered).toBe(false);
+    expect(pile.knownTopCount).toBe(1);
+    expect(pile.cards.map(card => card.viewRef)).toEqual(["new", "old"]);
+    const browser = layoutDiscardBrowser(1200, 800, pile, "Your discard pile");
+    expect(browser.rows.map(row => row.label)).toEqual(["Top: Zulu", "Alpha"]);
+    expect(browser.note).toContain("remaining cards");
+    expect(browser.rows.every(row => !row.label.startsWith("Bottom:"))).toBe(true);
+  });
+
+  it("does not promote a card below a hidden or missing top to the top", () => {
+    for (const first of ["hidden", "missing"]) {
+      const pile = publicDiscardPile(observation(
+        [card("hidden", "seat-1", "Secret", { hidden: true }), card("open", "seat-1", "Open")],
+        { "seat-1": { topToBottom: [first, "open"], complete: false, knownTopToBottom: [first, "open"] } },
+        { "seat-1": 2 },
+      ), "seat-1");
+      expect(pile.knownTopCount).toBe(0);
+      expect(pile.cards.map(card => card.viewRef)).toEqual(["open"]);
+      expect(discardCardLabel(pile, 0)).toBe("Open");
+    }
+  });
+
   it("pages a long pile without dropping cards", () => {
     const cards = Array.from({ length: 30 }, (_, index) => card(`c${index}`, "seat-1", `Card ${index}`));
     const pile = publicDiscardPile(observation(cards, {

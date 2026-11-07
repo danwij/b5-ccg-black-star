@@ -47,7 +47,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;
     const pile = publicDiscardPile(observation, seatId);
-    const shown = pile.ordered ? pile.cards.slice(0, DISCARD_STACK) : [];
+    const shown = pile.cards.slice(0, Math.min(DISCARD_STACK, pile.ordered ? pile.cards.length : pile.knownTopCount ?? 0));
     if (!shown.length) {
       cards.push({
         instanceId: `discard-pile:${seatId}`,

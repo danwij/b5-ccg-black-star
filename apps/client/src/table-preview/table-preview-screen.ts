@@ -346,7 +346,7 @@ export class TablePreviewScreen {
       this.discardBrowser = null;
       return;
     }
-    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${pile.seatId}:${pile.ordered}:${pile.cards.map(card => card.viewRef).join("|")}`;
+    const key = `${this.canvas.clientWidth}:${this.canvas.clientHeight}:${pile.seatId}:${pile.ordered}:${pile.knownTopCount ?? 0}:${pile.cards.map(card => card.viewRef).join("|")}`;
     if (key === this.discardBrowserKey && this.discardBrowser) return;
     this.discardBrowserKey = key;
     this.discardBrowser?.dispose();
