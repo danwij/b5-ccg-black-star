@@ -1,9 +1,26 @@
 import type { ReplayStore } from "../../../tools/import/src/game-recording";
-import type { ReplaySummary } from "@b5/protocol";
+import type { ReplayExport, ReplaySummary } from "@b5/protocol";
+import type { ServerResponse } from "node:http";
+import { Readable } from "node:stream";
 
 const locked = (game: ReplaySummary) => game.source === "match" && game.hasHuman && game.status !== "finished";
+
+export function serveReplay(store: ReplayStore, url: URL, response: ServerResponse): void {
+  const result = replayResponse(store, url);
+  if (result.download) {
+    response.writeHead(result.status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
+      "content-disposition": `attachment; filename="${result.filename}"` });
+    const stream = Readable.from(result.download);
+    stream.on("error", () => response.destroy());
+    response.on("close", () => stream.destroy());
+    stream.pipe(response); return;
+  }
+  response.writeHead(result.status, { "content-type": "application/json", "cache-control": "no-store" });
+  response.end(JSON.stringify(result.body));
+}
+
 /** This API never returns session tokens, authority snapshots, or live human hands. */
-export function replayResponse(store: ReplayStore, url: URL): { status: number; body: unknown } {
+export function replayResponse(store: ReplayStore, url: URL): { status: number; body?: unknown; download?: Iterable<string>; filename?: string } {
   const parts = url.pathname.split("/").filter(Boolean);
   const integer = (name: string, fallback: number, min: number) => {
     const value = Number(url.searchParams.get(name) ?? fallback);
@@ -16,9 +33,33 @@ export function replayResponse(store: ReplayStore, url: URL): { status: number; 
   if (!summary) return { status: 404, body: { error: "Recording not found." } };
   if (locked(summary)) return { status: 409, body: { error: "This human match is still in progress." } };
   if (parts.length === 2) return { status: 200, body: summary };
+  if (parts.length === 3 && parts[2] === "export") {
+    const header: Omit<ReplayExport, "frames"> = {
+      format: "b5-game-recording", version: 1, exportedAt: new Date().toISOString(),
+      partial: summary.status !== "finished", frameCount: summary.lastSequence + 1, summary,
+    };
+    return { status: 200, filename: `b5-game-${summary.id.replace(/[^a-zA-Z0-9-]/g, "_")}.json`,
+      download: exportFrames(store, header) };
+  }
   if (parts.length === 3 && parts[2] === "frames") {
     // One action is the default. A short prefix is enough to find the dealt opening.
     return { status: 200, body: store.frames(summary.id, integer("after", -1, -1), Math.min(16, integer("limit", 1, 1))) };
   }
   return { status: 404, body: { error: "Unknown replay resource." } };
+}
+
+/** Bound decompression memory and hold a fixed archive boundary for partial evaluations. */
+function* exportFrames(store: ReplayStore, header: Omit<ReplayExport, "frames">): Generator<string> {
+  yield JSON.stringify(header).slice(0, -1) + ',"frames":[\n';
+  let next = 0;
+  while (next < header.frameCount) {
+    const batch = store.frames(header.summary.id, next - 1, Math.min(16, header.frameCount - next));
+    if (!batch.length) throw new Error("Recording is missing exported frames.");
+    for (const frame of batch) {
+      if (frame.sequence !== next) throw new Error("Recording has a gap in exported frames.");
+      yield (next ? ",\n" : "") + JSON.stringify(frame);
+      next++;
+    }
+  }
+  yield "\n]}\n";
 }

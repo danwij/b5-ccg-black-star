@@ -85,6 +85,7 @@ export class ReplayScreen {
     return [
       { id: "archive", label: "Recorded games", disabled: false },
       { id: "copy-id", label: "Copy game UUID", disabled: false },
+      { id: "export", label: "Export game (JSON)", disabled: false },
       { id: "cards", label: "Inspect all players’ cards / hands", disabled: false },
       ...p.frame.observation.factions.map(seat => ({ id: `hand:${seat.seatId}`,
         label: `Inspect hand: ${seat.displayName}`, disabled: false })),
@@ -280,6 +281,14 @@ export class ReplayScreen {
     if (id === "home") { this.deactivate(); this.leave(); return; }
     if (id === "archive") { void this.list(); return; }
     if (id === "reload") { void this.list(); return; }
+    if (id === "export" && this.summary) {
+      this.pause();
+      const link = document.createElement("a");
+      link.href = `/replays/${encodeURIComponent(this.summary.id)}/export`;
+      link.download = `b5-game-${this.summary.id}.json`;
+      link.hidden = true; document.body.append(link); link.click(); link.remove();
+      void this.show(this.width, this.height); return;
+    }
     if (id === "copy-id" && this.summary) {
       const uuid = this.summary.id;
       void (async () => {

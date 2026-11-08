@@ -20,8 +20,16 @@ Summaries preserve exact submitted deck lists, human/computer controllers, rules
 
 Every frame commits during play, so an interrupted evaluation remains viewable as a partial recording. Its last action is the archive's boundary; the viewer does not invent an outcome. A partial replay does not imply a finalized CPU profile exists. If recording fails, further commands on that engine are blocked rather than continuing without a recording.
 
+## Export for analysis
+
+Open a recording and choose **Export game (JSON)** in the replay controls. The browser downloads `b5-game-<UUID>.json` containing a versioned `b5-game-recording` archive: export time, partial-recording flag, frame count, complete summary (players, deck lists, seed when available, rules/content manifest and provenance), and every recorded frame in sequence, including commands, action labels, timestamps and full archived board views. The download includes setup frames even though the viewer opens at the dealt board. Artwork files and executable recovery snapshots are not included.
+
+The export uses a fixed last recorded sequence, so a running evaluation cannot extend the download indefinitely. Partial evaluation/lab archives remain marked partial; unfinished human matches cannot be exported. Exporting an orphaned human match does not bypass that restriction. The server streams frames in bounded batches. The file is for offline analysis; importing it as a playable saved match is not supported.
+
 ## Read boundary
 
 `GET /replays?offset=N` lists summaries. `GET /replays/:id` returns metadata and `GET /replays/:id/frames?after=N` reads the next frame. `limit` can request up to 16 frames so the viewer can find the dealt opening without downloading the match. There are no replay mutation endpoints or playback command senders. Full archive projection is separate from live seat projection. Human matches remain listed but their frames, seed and deck contents are unavailable through this API until the game finishes, preventing replay from revealing live hands. Bot evaluation checkpoints and mechanic lab recordings can be inspected immediately.
+
+`GET /replays/:id/export` downloads the version 1 JSON analysis archive with the same access restriction as frame playback.
 
 Frames contain projected visual state, so viewing old games does not execute today's rules against old commands. Original artwork is loaded from the normal card catalog/assets. The viewer currently supports archive schema version 1.

@@ -27,6 +27,27 @@ function fixture(width=320,height=568) {
   return {screen,elements,hit:(id:string)=>Reflect.get(screen,"hits").find((hit:{id:string})=>hit.id===id),rows:()=>Reflect.get(screen,"rowHits")};
 }
 
+it("offers export in replay controls and downloads the selected game without sending a game command", () => {
+  const { screen } = fixture();
+  const link = { href: "", download: "", hidden: false, click: vi.fn(), remove: vi.fn() };
+  const append = vi.fn(), pause = vi.fn();
+  vi.stubGlobal("document", { createElement: vi.fn(() => link), body: { append } });
+  try {
+    Object.assign(screen, { summary: { id: "selected-game" },
+      playback: { pause, frame: { observation: { factions: [] } } } });
+    vi.spyOn(screen, "show").mockResolvedValue();
+    expect(Reflect.get(screen, "controls").call(screen)).toContainEqual({ id: "export", label: "Export game (JSON)", disabled: false });
+    screen.perform("export");
+    expect(pause).toHaveBeenCalledOnce();
+    expect(link.href).toBe("/replays/selected-game/export");
+    expect(link.download).toBe("b5-game-selected-game.json");
+    expect(link.hidden).toBe(true);
+    expect(append).toHaveBeenCalledWith(link);
+    expect(link.click).toHaveBeenCalledOnce();
+    expect(link.remove).toHaveBeenCalledOnce();
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it.each([[320,568],[390,844],[568,320],[844,390],[768,1024]])("keeps archive navigation fixed and long recording details scrollable at %sx%s",(width,height)=>{
   const f=fixture(width,height),layout=replayArchiveLayout(width,height,false);
   for(const hit of Reflect.get(f.screen,"hits")){expect(hit.w).toBeGreaterThanOrEqual(44);expect(hit.h).toBeGreaterThanOrEqual(44);expect(hit.x+hit.w).toBeLessThanOrEqual(width);expect(hit.y+hit.h).toBeLessThanOrEqual(layout.body.y);}

@@ -16,6 +16,17 @@ export interface ReplayFrame {
   sequence: number; recordedAt: string; actor?: string; command?: MatchCommand; actionLabel?: string; observation: SeatObservation;
 }
 
+/** Portable analysis archive. Frames describe recorded views, not an executable save. */
+export interface ReplayExport {
+  format: "b5-game-recording";
+  version: 1;
+  exportedAt: string;
+  partial: boolean;
+  frameCount: number;
+  summary: ReplaySummary;
+  frames: ReplayFrame[];
+}
+
 export interface SessionToken {
   token: string;
   seatId: string;

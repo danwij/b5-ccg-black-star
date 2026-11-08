@@ -6,11 +6,67 @@ import { Engine } from "@b5/engine-kernel";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
-import { replayResponse } from "./replay-api";
+import { replayResponse, serveReplay } from "./replay-api";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
+import type { ReplayExport } from "@b5/protocol";
+import { createTutorialEngine } from "./tutorial";
 
 describe("game archive", () => {
+  it("downloads JSON over HTTP and refuses unfinished human exports", async () => {
+    const store = new ReplayStore(":memory:");
+    const server = createServer((request, response) => serveReplay(store, new URL(request.url!, "http://local"), response));
+    try {
+      const { engine } = createTutorialEngine();
+      const id = recordGame(engine, { source: "evaluation", store });
+      await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/replays/${id}/export`;
+      const response = await fetch(url);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-disposition")).toBe(`attachment; filename="b5-game-${id}.json"`);
+      expect(response.headers.get("content-type")).toContain("application/json");
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      expect(await response.json()).toMatchObject({ format: "b5-game-recording", frameCount: 1, frames: [{ sequence: 0 }] });
+      const summary = store.summary(id)!;
+      vi.spyOn(store, "summary").mockReturnValue({ ...summary, source: "match", hasHuman: true });
+      const blocked = await fetch(url);
+      expect(blocked.status).toBe(409);
+      expect(blocked.headers.get("content-disposition")).toBeNull();
+      expect(await blocked.json()).toEqual({ error: "This human match is still in progress." });
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      store.close();
+    }
+  });
+  it("streams a complete fixed-boundary partial archive in bounded batches", () => {
+    const store = new ReplayStore(":memory:");
+    try {
+      const { engine } = createTutorialEngine();
+      const id = recordGame(engine, { source: "evaluation", store });
+      const first = store.frames(id)[0], initial = store.summary(id)!;
+      for (let sequence = 1; sequence <= 36; sequence++) {
+        store.write({ ...initial, lastSequence: sequence }, { ...first, sequence });
+      }
+      const result = replayResponse(store, new URL(`http://local/replays/${id}/export`));
+      expect(result.status).toBe(200);
+      expect(result.filename).toBe(`b5-game-${id}.json`);
+      // A worker may keep recording while the download is in progress.
+      store.write({ ...initial, lastSequence: 37 }, { ...first, sequence: 37 });
+      const read = vi.spyOn(store, "frames");
+      const exported = JSON.parse([...result.download!].join("")) as ReplayExport;
+      expect(exported).toMatchObject({ format: "b5-game-recording", version: 1, partial: true,
+        frameCount: 37, summary: { id, lastSequence: 36, manifest: initial.manifest } });
+      expect(Number.isNaN(Date.parse(exported.exportedAt))).toBe(false);
+      expect(exported.frames.map(frame => frame.sequence)).toEqual(Array.from({ length: 37 }, (_, i) => i));
+      expect(exported.frames[0]).toEqual(first);
+      expect(read.mock.calls.map(call => call[2])).toEqual([16, 16, 5]);
+      read.mockRestore();
+      expect(replayResponse(store, new URL("http://local/replays/missing/export"))).toMatchObject({ status: 404 });
+    } finally { store.close(); }
+  });
   it("recovers an archived action across the gateway's two-store crash window", async () => {
     const dir = mkdtempSync(join(tmpdir(), "b5-replay-gateway-"));
     const archive = new ReplayStore(join(dir, "replays.sqlite"));
@@ -81,6 +137,10 @@ describe("game archive", () => {
       expect(engine.project("first")).toEqual(live);
       expect(store.summary(id)?.players[1].deck?.cards.length).toBeGreaterThan(0);
       expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).status).toBe(409);
+      const blockedExport = replayResponse(store, new URL(`http://local/replays/${id}/export`));
+      expect(blockedExport).toMatchObject({ status: 409 });
+      expect(blockedExport.download).toBeUndefined();
+      expect(JSON.stringify(blockedExport)).not.toContain("definitionId");
       const listed = JSON.stringify(replayResponse(store, new URL("http://local/replays")).body);
       expect(listed).not.toContain("definitionId"); expect(listed).not.toContain('"seed"');
       const checkpoint = engine.snapshot(); store.close(); store = new ReplayStore(path);
@@ -105,6 +165,12 @@ describe("game archive", () => {
       expect(replayResponse(store, new URL(`http://local/replays/${id}/frames`)).body).toHaveLength(1);
       expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=3`)).body).toHaveLength(3);
       expect(replayResponse(store, new URL(`http://local/replays/${id}/frames?limit=100`)).body).toHaveLength(9);
+      const download = replayResponse(store, new URL(`http://local/replays/${id}/export`));
+      const exported = JSON.parse([...download.download!].join("")) as ReplayExport;
+      expect(exported.partial).toBe(false);
+      expect(exported.frameCount).toBe(9);
+      expect(exported.summary).toEqual(store.summary(id));
+      expect(exported.frames).toEqual(store.frames(id, -1, 100));
       const write = vi.spyOn(store, "write").mockImplementationOnce(() => { throw new Error("disk unavailable"); });
       const preference = { matchId: restored.state.matchId, expectedVersion: restored.state.version,
         commandId: "recording-failure", kind: "setPreference", args: { autoDeclineOptional: true } };

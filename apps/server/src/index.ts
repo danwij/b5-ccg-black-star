@@ -12,7 +12,7 @@ import { visualPlacement } from "./visual-placement";
 import { practiceDeckSummaries } from "./practice-decks";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
-import { replayResponse } from "./replay-api";
+import { serveReplay } from "./replay-api";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -108,9 +108,7 @@ const server = createServer((request, response) => {
   }
   if (request.method === "GET" && request.url?.startsWith("/replays")) {
     const url = new URL(request.url, "http://localhost");
-    const result = replayResponse(replays, url);
-    response.writeHead(result.status, { "content-type": "application/json", "cache-control": "no-store" });
-    response.end(JSON.stringify(result.body)); return;
+    serveReplay(replays, url, response); return;
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
