@@ -2,6 +2,45 @@ import {describe,it,expect} from "vitest";
 import {OWNER_POOL} from "@b5/card-catalog";
 import {persistentFleetIds,probePersistentFleet,fleetResultSetup as setup,scoreFleetResult as score,resultPeer as peer,resultSnapshot as snapshot,resultAbility as ability,resultPower as power,ensureResultAgenda,startAidWar,activateAid,payAid,playCover,shieldForMove,HUMAN,NARN,must,play,chooseAction,injectCard,conflictFor,command} from "./persistent-fleet-five-fixtures";
 describe("Persistent fleet five",()=>{
+ it.each(["support", "oppose"] as const)("47 printed Intrigue conflict allows %s with Intrigue or Diplomacy, never ordinary Military (R1 p18, p20; C17)", role => {
+  for (const source of ["intrigue", "diplomacy"] as const) {
+   const s = setup("owner:47"), actor = role === "support" ? HUMAN : NARN;
+   const character = peer(s, "character", actor), fleet = peer(s, "fleet", actor);
+   s.engine.state.phase = "conflict";
+   s.engine.state.cursor = s.engine["turnOrder"]().indexOf(HUMAN);
+   s.seat.conflictDeclared = false;
+   s.engine["promptConflict"]();
+   must(play(s.engine, HUMAN, `declare:${s.subject.id}`));
+   if (s.engine.state.pending?.resume.flow === "faction-conflict-target") must(play(s.engine, HUMAN, NARN));
+   let c = s.engine.state.conflicts.find(c => c.cardInstanceId === s.subject.id)!;
+   expect(s.definition.subtypes).toContain("Intrigue");
+   expect(c.type).toBe("intrigue");
+   expect(c.alternateParticipationAbilities).toEqual(["diplomacy"]);
+   s.engine.state.phase = "action";
+   s.engine.state.substep = "action";
+   const action = `${role}:${character.id}:${c.id}`;
+   expect(s.engine["participationOptions"](actor, c).find(o => o.id === action)?.label).toContain("Aggressive Action (intrigue)");
+   expect(s.engine["canParticipate"](fleet, c, role, actor)).toBe(false);
+   const version = s.engine.state.version;
+   expect(chooseAction(s.engine, actor, `${role}:${fleet.id}:${c.id}`).ok).toBe(false);
+   expect(s.engine.state.version).toBe(version);
+   expect(s.engine.state.instances[fleet.id].rotated).toBe(false);
+   c = s.engine.state.conflicts.find(current => current.id === c.id)!;
+   expect(c.commitments).toHaveLength(0);
+   must(chooseAction(s.engine, actor, action));
+   expect(s.engine.state.pending?.resume.flow).toBe("participation-ability");
+   expect(s.engine.state.pending?.options.map(o => o.label).sort()).toEqual(["diplomacy", "intrigue"]);
+   const option = s.engine.state.pending!.options.find(o => o.label === source)!.id;
+   const restored = snapshot(s), pending = restored.state.pending!;
+   must(play(s.engine, actor, option));
+   must(command(restored, actor, "submitChoice", { decisionId: pending.decisionId, optionIds: [option] }));
+   expect(restored.project(actor)).toEqual(s.engine.project(actor));
+   expect(c.commitments).toContainEqual(expect.objectContaining({ instanceId: character.id, role, sourceAbility: source, asAbility: source }));
+   expect(c.type).toBe("intrigue");
+   const totals = s.engine["publicConflictStrength"](c)!;
+   expect(role === "support" ? totals.support : totals.opposition).toBe(source === "intrigue" ? 3 : 4);
+  }
+ });
  it.each(persistentFleetIds)("%s full printing pathway",id=>{probePersistentFleet(OWNER_POOL.find(c=>c.id===id)!);});
  it.each(["owner:47","owner:358","owner:641","owner:1325"])("%s loss grants no successful reward",id=>{const s=setup(id);ensureResultAgenda(s);const fleet=peer(s);score(s,-5,fleet.id);expect(s.subject.convertedCardType).toBeUndefined();expect(s.engine.state.pending?.resume.flow).not.toBe("conflict-influence-choice");});
  it("47 offers a real target-loss choice and scopes its receipt to the resolved conflict",()=>{const s=setup("owner:47"),before=s.other.influenceRating,c=score(s);must(play(s.engine,HUMAN,"lose"));expect(s.other.influenceRating).toBe(before-1);expect(s.seat.influenceRating).toBe(30);expect(s.engine.state.operations.some(o=>o.kind==="loseInfluence"&&o.conflictId===c.id)).toBe(true);});
@@ -31,7 +70,7 @@ describe("Persistent fleet five",()=>{
  it.each(["owner:358","owner:641"])("%s reversible discard restores its converted enhancement identity",id=>{const s=setup(id),fleet=peer(s);ensureResultAgenda(s);score(s,10,fleet.id);s.engine["recordingEventEffects"]=true;s.engine["applyOps"](NARN,s.host,[{op:"discardEnhancementReversibly"}],[s.subject.id]);s.engine["recordingEventEffects"]=false;const receipt=s.engine.state.operations.at(-1)!;expect(s.subject.convertedCardType).toBeUndefined();s.engine["reverseBenefit"](receipt);expect(s.subject.convertedCardType).toBe("enhancement");if(id==="owner:641")expect(ability(s,fleet.id)).toBe(15);snapshot(s);});
  it("47 cannot target its own faction and 641 cannot declare against a foreign fleet",()=>{const s=setup("owner:47");expect(s.engine["reviewedConflictTargetLegal"](HUMAN,s.engine["behavior"](s.subject)!.conflict!,HUMAN)).toBe(false);const t=setup("owner:641"),foreign=peer(t,"fleet",NARN);expect(t.engine["reviewedConflictTargetLegal"](HUMAN,t.engine["behavior"](t.subject)!.conflict!,foreign.id)).toBe(false);});
  it("292 no attached movable enhancement means no payable event action",()=>{const s=setup("owner:292");expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);expect(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`).ok).toBe(false);expect(s.subject.zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(0);});
- it("47 real resolution resumes aftermath processing after its reward choice",()=>{const s=setup("owner:47"),c=conflictFor(s.engine,s.other.ambassadorInstanceId!,"military");c.cardInstanceId=s.subject.id;c.behaviorId="conflict.aggressive-action";c.targetFactionSeat=NARN;c.commitments=[];c.strengthAdjustments=[{id:"full-win",sourceInstanceId:s.host.id,role:"support",sideSeat:HUMAN,amount:20}];s.subject.zone="support";s.engine.state.pending=null;s.engine.state.phase="resolution";s.engine.state.cursor=0;s.engine.state.resolutionQueue=[c.id];s.engine["resolveNextConflict"]();expect(s.engine.snapshot().pending?.resume.flow).toBe("conflict-influence-choice");expect(c.status).toBe("resolved");snapshot(s);must(play(s.engine,HUMAN,"gain"));expect(s.seat.influenceRating).toBe(31);expect(s.engine.snapshot().pending?.resume.flow).not.toBe("conflict-influence-choice");expect(s.engine.state.pending!==null||s.engine.state.phase!=="resolution").toBe(true);});
+ it("47 real resolution resumes aftermath processing after its reward choice",()=>{const s=setup("owner:47"),c=conflictFor(s.engine,s.other.ambassadorInstanceId!,"intrigue");c.cardInstanceId=s.subject.id;c.behaviorId="conflict.aggressive-action";c.targetFactionSeat=NARN;c.commitments=[];c.strengthAdjustments=[{id:"full-win",sourceInstanceId:s.host.id,role:"support",sideSeat:HUMAN,amount:20}];s.subject.zone="support";s.engine.state.pending=null;s.engine.state.phase="resolution";s.engine.state.cursor=0;s.engine.state.resolutionQueue=[c.id];s.engine["resolveNextConflict"]();expect(s.engine.snapshot().pending?.resume.flow).toBe("conflict-influence-choice");expect(c.status).toBe("resolved");snapshot(s);must(play(s.engine,HUMAN,"gain"));expect(s.seat.influenceRating).toBe(31);expect(s.engine.snapshot().pending?.resume.flow).not.toBe("conflict-influence-choice");expect(s.engine.state.pending!==null||s.engine.state.phase!=="resolution").toBe(true);});
  it("358 R2:p50:e1 cannot attach to a hidden agenda",()=>{const s=setup("owner:358"),agenda=ensureResultAgenda(s),before=power(s);agenda.faceDown=true;score(s);expect(s.subject.convertedCardType).toBeUndefined();expect(power(s)).toBe(before);});
  it("292 R2:p50:e1 rejects a hidden agenda as the relocation destination",()=>{const s=setup("owner:292"),agenda=ensureResultAgenda(s),old=peer(s),d=[...s.catalog.values()].find(c=>c.name==="Forced Impairment")!,moved=shieldForMove(s,old.id,d);agenda.faceDown=true;expect(s.engine["enhancementMoveHosts"](HUMAN,moved).some(c=>c.id===agenda.id)).toBe(false);});
 });
