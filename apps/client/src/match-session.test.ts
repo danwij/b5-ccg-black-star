@@ -176,7 +176,7 @@ describe("practice table handoff", () => {
       // card menus or replace the player's current inspection on that duplicate.
       receive();
       expect(onObservation).toHaveBeenCalledTimes(3);
-      for (let i = 1; i < 6; i++) advanceTutorial(engine, engine.state.tutorial!.revision);
+      while (engine.state.tutorial!.stage === "intro") advanceTutorial(engine, engine.state.tutorial!.revision);
       receive();
       expect(session.tutorial?.waitingForAction).toBe(true);
       session.advanceTutorial();

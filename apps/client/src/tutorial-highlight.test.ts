@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { tutorialAreaLabels, visibleTutorialTargets } from "./tutorial-highlight";
+import { tutorialAreas2d } from "./tutorial-areas-2d";
+import { layoutMatchTable } from "./table-layout";
+import { createTutorialEngine, tutorialObservation } from "../../server/src/tutorial";
+
+describe("tutorial area highlights", () => {
+  it("clips partially visible targets and drops offscreen or invalid geometry", () => {
+    expect(visibleTutorialTargets([
+      {x:-20,y:30,w:90,h:60,label:"Hand"},
+      {x:500,y:0,w:10,h:10,label:"Offscreen"},
+      {x:NaN,y:0,w:10,h:10,label:"Invalid"},
+      {x:10,y:10,w:0,h:10,label:"Empty"},
+    ],390,844)).toEqual([{x:4,y:24,w:72,h:72,label:"Hand"}]);
+  });
+
+  it.each([390,1280])("locates real cards, empty piles and future areas in the %s-pixel 2D layout", width => {
+    const {engine} = createTutorialEngine();
+    const layout = layoutMatchTable(width,844,tutorialObservation(engine,"seat-1"));
+    const resources = [{x:0,y:0,w:width,h:52}];
+    // Graphics is added by TableScreen after layout.
+    layout.hits.push({id:"menu:graphics",x:width-168,y:808,w:168,h:36,label:"Graphics settings",kind:"menu",band:"chrome"});
+    for (const area of Object.keys(tutorialAreaLabels) as Array<keyof typeof tutorialAreaLabels>) {
+      const targets = tutorialAreas2d(area,layout,resources,width);
+      expect(visibleTutorialTargets(targets,width,844).length,area).toBeGreaterThan(0);
+    }
+    expect(tutorialAreas2d("hand",layout,resources,width).map(({label,...rect})=>rect)).toEqual(layout.ownHand);
+    expect(tutorialAreas2d("deck",layout,resources,width)[0]).toMatchObject({x:layout.ownDeck.x,y:layout.ownDeck.y});
+    expect(tutorialAreas2d("discard",layout,resources,width)[0]).toMatchObject({x:layout.ownDiscard.x,y:layout.ownDiscard.y});
+    expect(tutorialAreas2d("tensions",layout,resources,width)[0].label).toContain("switch to 3D");
+  });
+});

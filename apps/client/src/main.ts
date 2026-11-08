@@ -27,6 +27,7 @@ import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
+import { TutorialHighlight } from "./tutorial-highlight";
 import { ReplayScreen } from "./replay-screen";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
@@ -86,6 +87,7 @@ let joinCodePending = false;
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
 const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
+const tutorialHighlight = new TutorialHighlight();
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
   () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
 const resultOverlay = new MatchResultOverlay(() => {
@@ -237,15 +239,27 @@ const labScreen = new MechanicLabScreen(app, a11y, catalog, {
 });
 
 function paint(): void {
+  syncTutorialHighlight();
   tutorialPanel.show(mode === "table" ? session?.tutorial : undefined, session?.tutorialBusy, !inspectFace);
   tutorialPanel.syncAccessibility(a11y);
   app.render();
 }
 
+function syncTutorialHighlight(): void {
+  const area = mode === "table" && !inspectFace ? session?.tutorial?.area : undefined;
+  liveTable?.prepareTutorialArea(area);
+  if (!area) { tutorialHighlight.show([]); return; }
+  const bounds = (liveTable ? previewCanvas : canvas).getBoundingClientRect();
+  const scaleX = liveTable ? 1 : bounds.width / app.screen.width;
+  const scaleY = liveTable ? 1 : bounds.height / app.screen.height;
+  const targets = liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [];
+  tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY})));
+}
+
 function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacles {
   if (liveTable) {
     const bounds = previewCanvas.getBoundingClientRect();
-    return { cards: liveTable.getCardScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
+    return { cards: [...liveTable.getCardScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })), ...tutorialHighlight.getRects()],
       controls: liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })),
       reserved: bounds.width < 900 ? liveTable.getControlScreenRects().map(rect => ({ ...rect, x: rect.x + bounds.left, y: rect.y + bounds.top })) : [] };
   }
@@ -255,7 +269,7 @@ function tutorialObstacles(): import("./tutorial-panel-layout").TutorialObstacle
       x: bounds.left + rect.x * bounds.width / app.screen.width, y: bounds.top + rect.y * bounds.height / app.screen.height,
       w: rect.w * bounds.width / app.screen.width, h: rect.h * bounds.height / app.screen.height,
     });
-    return { cards: table.getCardRects().map(transform), controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform), reserved: table.getResourceRects().map(transform) };
+    return { cards: [...table.getCardRects().map(transform), ...tutorialHighlight.getRects()], controls: table.hits.filter(hit => hit.kind === "action" || hit.kind === "menu").map(transform), reserved: table.getResourceRects().map(transform) };
   }
   return { cards: [] };
 }
@@ -627,7 +641,7 @@ async function refresh(): Promise<void> {
           if (generation !== liveGeneration) return;
           const screen = await TablePreviewScreen.createLive(previewCanvas, {
             onExit: leaveMatch, onAccessibility: syncLiveA11y,
-            onFrame: () => { if (mode === "table" && session?.tutorial && !inspectFace) tutorialPanel.reposition(); },
+            onFrame: () => { if (mode === "table" && session?.tutorial && !inspectFace) { syncTutorialHighlight(); tutorialPanel.reposition(); } },
             onContextLost: () => { disposeLiveTable(); graphicsFallback = true; statusMessage = "3D graphics unavailable. Using lightweight 2D for this session."; void refresh(); },
           }, view, graphics, signal);
           if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }

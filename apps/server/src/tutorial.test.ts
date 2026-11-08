@@ -17,6 +17,26 @@ function nextMessage(engine: Engine) {
 }
 
 describe("guided original-rules tutorial", () => {
+  it("tours one public board area at a time without taking actions or revealing the opponent", () => {
+    const { engine } = createTutorialEngine();
+    const version = engine.state.version, opening = engine.project("seat-1").hand;
+    const areas: string[] = [];
+    for (let guard = 0; guard < 30 && engine.state.tutorial!.stage === "intro"; guard++) {
+      const view = tutorialView(engine)!;
+      if (view.area) areas.push(view.area);
+      expect(view.waitingForAction).toBeFalsy();
+      expect(tutorialObservation(engine, "seat-1").factions.map(f => f.seatId)).toEqual(["seat-1"]);
+      expect(tutorialObservation(engine, "seat-1").legalActions).toEqual([]);
+      advanceTutorial(engine, view.revision);
+      expect(engine.state.version).toBe(version);
+      expect(engine.project("seat-1").hand).toEqual(opening);
+    }
+    expect(areas).toEqual(["hand", "innerCircle", "support", "agenda", "aftermath", "deck", "discard", "conflicts", "sharedInfluence", "tensions", "opponent", "resources", "controls"]);
+    expect(engine.state.tutorial!.stage).toBe("sponsor-agenda");
+    expect(tutorialView(engine)!.area).toBeUndefined();
+    expect(tutorialView(engine)!.waitingForAction).toBe(true);
+  });
+
   it("preserves the normal opening, uses sixty real cards and projects an initially solo table", () => {
     const { engine } = createTutorialEngine();
     const raw = engine.project("seat-1"), visible = tutorialObservation(engine, "seat-1");
@@ -37,7 +57,7 @@ describe("guided original-rules tutorial", () => {
     await gateway.handle(token, { type: "createTutorial", displayName: "Learner" });
     const engine = gateway.engineForSeat(token)!;
     const version = engine.state.version;
-    for (let i = 0; i < 6; i++) await gateway.handle(token, nextMessage(engine));
+    while (engine.state.tutorial!.stage === "intro") await gateway.handle(token, nextMessage(engine));
     // Reading the introduction neither plays cards nor spends/rotates anything.
     expect(engine.state.version).toBe(version);
     const projected = tutorialObservation(engine, "seat-1"), view = tutorialView(engine)!;
@@ -180,7 +200,7 @@ describe("guided original-rules tutorial", () => {
     expect(created.direct.filter(m => m.type === "error")).toEqual([]);
     let engine = gateway.engineForSeat(token)!;
     const matchId = engine.state.matchId;
-    for (let i = 0; i < 8; i++) {
+    for (let guard = 0; guard < 30 && engine.state.tutorial!.stage !== "sponsor-fleet"; guard++) {
       const result = await gateway.handle(token, nextMessage(engine));
       expect(result.direct.filter(m => m.type === "error")).toEqual([]);
     }

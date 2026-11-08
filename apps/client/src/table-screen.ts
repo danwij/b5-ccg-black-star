@@ -10,6 +10,8 @@ import { composeCard } from "./card-view";
 import { layoutDiscardBrowser, publicDiscardPile } from "./discard-pile";
 import { matchCardFace } from "./public-card-face";
 import { playerResources, playerResourceLayout } from "./player-resources";
+import { tutorialAreas2d } from "./tutorial-areas-2d";
+import type { TutorialArea } from "@b5/protocol";
 import {
   hitTable,
   layoutMatchTable,
@@ -86,6 +88,9 @@ export class TableScreen {
 
   getConflictControls(): Array<{ id: string; label: string }> { return this.conflictControls; }
   getResourceRects(): Array<{x:number;y:number;w:number;h:number}> { return this.resourceRects; }
+  getTutorialAreaRects(area: TutorialArea, width: number) {
+    return this.layout ? tutorialAreas2d(area, this.layout, this.resourceRects, width) : [];
+  }
 
   isTurnPromptVisible(): boolean { return this.turnPromptVisible; }
   inspectPromptSource(): void {

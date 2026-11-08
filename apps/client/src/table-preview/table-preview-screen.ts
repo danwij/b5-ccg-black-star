@@ -1,4 +1,6 @@
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
+import type { TutorialArea } from "@b5/protocol";
+import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
 import { layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
@@ -77,11 +79,13 @@ import {
   zoneCounts,
   type CommandResult,
   type DemoState,
+  type DemoCard,
 } from "./demo-state";
 import {
   CARD_HEIGHT,
   CARD_THICKNESS,
   CARD_WIDTH,
+  fieldRegion,
   frameCamera,
   hoverPose,
   handFocusPose,
@@ -669,6 +673,9 @@ export class TablePreviewScreen {
   private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
   private statusWidget: TableStatusWidget | null = null;
+  private phoneStatusWidget: TableStatusWidget | null = null;
+  private tutorialArea?: TutorialArea;
+  private tutorialAreaCompact?: boolean;
   private powerDetails: Rectangle | null = null;
   private powerDetailsSeat: string | null = null;
   private powerDetailsPinned = false;
@@ -2228,6 +2235,76 @@ export class TablePreviewScreen {
       ...(status ? [status] : []), ...(this.turnPromptRect ? [this.turnPromptRect] : [])];
   }
 
+  /** Reveal the relevant phone sheet once on entry, leaving later user input alone. */
+  prepareTutorialArea(area?: TutorialArea): void {
+    const compact = this.chromeLayout().compact;
+    if (this.tutorialArea === area && this.tutorialAreaCompact === compact) return;
+    this.tutorialArea = area;
+    this.tutorialAreaCompact = compact;
+    if (!area) return;
+    if (compact) {
+      if (area === "hand") this.setPhoneSheet("hand", true);
+      else if (area === "tensions") this.setPhoneSheet("more", true);
+      else if (area === "controls") this.setPhoneSheet("actions", true);
+      else this.setDrawer(false);
+    } else if (area === "controls") this.setDrawer(true);
+  }
+
+  getTutorialAreaRects(area: TutorialArea): TutorialTarget[] {
+    if (!this.state || !this.camera || !this.engine) return [];
+    const label = tutorialAreaLabels[area], chrome = this.chromeLayout();
+    const mark = (rects: Array<{x:number;y:number;w:number;h:number} | null>) => rects.filter((r): r is NonNullable<typeof r> => r !== null).map(rect => ({ ...rect, label }));
+    const guiRect = (control: Control | null | undefined) => {
+      if (!control?.isVisible || !this.ui) return null;
+      const rect = control._currentMeasure, size = this.ui.getSize();
+      return { x: rect.left * this.canvas.clientWidth / size.width, y: rect.top * this.canvas.clientHeight / size.height,
+        w: rect.width * this.canvas.clientWidth / size.width, h: rect.height * this.canvas.clientHeight / size.height };
+    };
+    if (area === "controls") return mark([chrome.panel, this.turnPromptRect]);
+    if (area === "resources") return chrome.compact ? mark([{x:0,y:0,w:chrome.panel.w,h:this.resourceHud().height - this.resourceHud().footer}])
+      : mark((this.influenceCrystals?.getDisplayNodes("player") ?? []).map(node => this.screenRectOf(node, 1)));
+    if (area === "tensions" || area === "sharedInfluence") {
+      if (chrome.compact) {
+        if (area === "sharedInfluence") return mark([{x:0,y:this.resourceHud().height - this.resourceHud().footer,w:chrome.panel.w,h:this.resourceHud().footer}]);
+        return mark([guiRect(this.phoneStatusWidget?.tension.panel)]);
+      }
+      const status = this.statusWidgetRect();
+      if (!status) return [];
+      const scale = this.statusWidget!.panel.scaleY;
+      const chartHeight = (this.statusWidget!.tension.panel.heightInPixels + 24) * scale;
+      if (area === "tensions") return mark([{ ...status, h: chartHeight }]);
+      if (this.influenceStyle === "plaques") return mark([{...status, y:status.y+chartHeight, h:status.h-chartHeight}]);
+      return mark([...this.influenceAnchors.values()].map(anchor => anchor.parent instanceof TransformNode ? this.screenRectOf(anchor.parent,1) : null));
+    }
+    if (area === "hand" && chrome.compact) return mark([this.drawerExpanded && this.phoneSheet === "hand" ? chrome.panel : guiRect(this.handButton)]);
+    const matches = this.state.cards.filter(card => {
+      if (area === "opponent") return card.seat === "opponent" && card.zone !== "deck" && card.zone !== "discard";
+      if (area === "conflicts") return card.zone === "table" && card.placementArea === "conflict";
+      if (card.seat !== "player") return false;
+      if (area === "hand" || area === "deck" || area === "discard") return card.zone === area;
+      if (card.zone !== "table" || card.attachedTo || card.placementArea === "conflict") return false;
+      const region = fieldRegion(card);
+      return area === "innerCircle" ? region === "ambassador" || region === "inner-circle"
+        : area === "support" ? region === "supporting" : region === area;
+    });
+    const rects = matches.flatMap(card => {
+      const node = this.nodes.get(card.instanceId)?.root;
+      return node?.isEnabled() ? [this.screenRectOf(node,1)] : [];
+    }).filter((r): r is NonNullable<typeof r> => r !== null);
+    if (rects.length) return mark(rects);
+    // Empty spaces use the very same placement geometry as real cards.
+    const card: DemoCard = { instanceId:"tutorial-area",definitionId:"",name:"",order:0,
+      zone: area === "deck" || area === "discard" || area === "hand" ? area : "table",
+      seat:area === "opponent" ? "opponent" : "player", ambassador:area === "innerCircle" || area === "opponent",
+      primaryType:area === "agenda" ? "Agenda" : area === "aftermath" ? "Aftermath" : "Character",
+      placementArea:area === "support" ? "support" : area === "conflicts" ? "conflict" : undefined };
+    const pose = visualCardPose({...this.state,cards:[...this.state.cards,card]},card.instanceId,this.cameraFrame);
+    const points = [-1,1].flatMap(x => [-1,1].map(z => projectToCanvas(new Vector3(
+      pose.position.x+x*CARD_WIDTH/2,pose.position.y,pose.position.z+z*CARD_HEIGHT/2),this.camera!,this.canvas.clientWidth,this.canvas.clientHeight)));
+    const x = Math.min(...points.map(p=>p.x)), y = Math.min(...points.map(p=>p.y));
+    return mark([{x,y,w:Math.max(...points.map(p=>p.x))-x,h:Math.max(...points.map(p=>p.y))-y}]);
+  }
+
   private statusWidgetRect() {
     const panel = this.statusWidget?.panel;
     if (!panel?.isVisible || this.chromeLayout().compact) return null;
@@ -2358,6 +2435,7 @@ export class TablePreviewScreen {
   private addPhoneTensionTable(stack: StackPanel): void {
     if (!this.state) return;
     const table = new TableStatusWidget();
+    this.phoneStatusWidget = table;
     table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     table.panel.zIndex = 0;
     table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state);

@@ -1,7 +1,7 @@
 import { catalogMap } from "@b5/card-catalog";
 import type { Engine } from "@b5/engine-kernel";
 import type { CardType, MatchCommand, SeatObservation } from "@b5/rules-api";
-import type { TutorialView } from "@b5/protocol";
+import type { TutorialArea, TutorialView } from "@b5/protocol";
 import { createPracticeEngine, practicePrinting } from "./practice-decks";
 
 const catalog = catalogMap();
@@ -28,8 +28,23 @@ const intros = [
   ["Characters and rotation", explanations.character + " Rotating a card uses it for the turn. Ready restores cards at the start of the next turn; a rotated card cannot simply be used again.", "Inspect your agenda"],
   ["An agenda gives you a plan", explanations.agenda + " A Rising Power is your opening agenda. Leave it in your hand while we learn the table.", "Meet your event"],
   ["Events have timing", explanations.event + " Keep Not Meant to Be for an eligible opposing event; there is no need to play every card immediately.", "Learn influence"],
-  ["Influence: rating versus budget", "You start at influence rating 4. Available influence is your spending budget; applying influence moves it to applied influence without reducing your rating. Ready restores that budget. Each point of rating also contributes one base power. Temporary influence helps pay costs but adds no rating or power.", "Continue to your first action"],
+  ["Influence: rating versus budget", "You start at influence rating 4. Available influence is your spending budget; applying influence moves it to applied influence without reducing your rating. Ready restores that budget. Each point of rating also contributes one base power. Temporary influence helps pay costs but adds no rating or power.", "Tour your board"],
 ] as const;
+const boardTour: Array<{ area: TutorialArea; title: string; body: string }> = [
+  { area: "hand", title: "Your hand", body: "These are cards only you can see. Select one to inspect its text and available actions. Holding a card does not mean you must play it now." },
+  { area: "innerCircle", title: "Ambassador and Inner Circle", body: "Sinclair starts here as your ambassador. Promoted characters join this area; ready Inner Circle characters can sponsor cards and build influence." },
+  { area: "support", title: "Your support area", body: "Recruited characters, fleets, groups and locations develop your faction here. It is empty for now. Enhancements and face-down contingencies stay with their hosts." },
+  { area: "agenda", title: "Your agenda area", body: "Your agenda sits beside your ambassador and sets your strategy. It is empty until you sponsor A Rising Power from your hand." },
+  { area: "aftermath", title: "Lasting aftermaths", body: "This space holds aftermath cards that remain in play. Some instead attach to another card; follow their text. You will learn aftermath timing after a conflict." },
+  { area: "deck", title: "Your draw deck", body: "This face-down pile holds your remaining cards. Its count shows how many are left. Tutorial draws are arranged; ordinary matches shuffle." },
+  { area: "discard", title: "Your discard pile", body: "Used or discarded cards go here. It starts empty. Select the pile to browse its public contents when it contains cards." },
+  { area: "conflicts", title: "The shared conflict area", body: "The center holds active conflicts and their supporting and opposing participants. It is empty until someone declares a conflict. Select a conflict to inspect its details." },
+  { area: "sharedInfluence", title: "Shared influence tracks", body: "Babylon 5, Vorlon and Shadow influence are shared table values, separate from your faction's spending budget and rating. The 3D view shows their tracks; on phones the shared values also appear in the top status display." },
+  { area: "tensions", title: "Tension and unrest", body: "The tension table reads rows toward columns: a row shows that faction's tension toward the column. The diagonal shows unrest. In the 3D phone layout, open More to see this table." },
+  { area: "opponent", title: "Your opponent's side", body: "Your opponent will appear across the table later, with their own Inner Circle, support, agenda, deck and discard. Their hand stays hidden; you see card backs and counts." },
+  { area: "resources", title: "Faction resources", body: "This display shows each faction's influence and power. Available influence is your spending budget; rating contributes base power. These belong to each faction, unlike the shared influence tracks." },
+  { area: "controls", title: "Turn, prompts and table controls", body: "The turn and round display tells you where you are in play. Prompts and highlighted choices tell you who must act and what they can do. Table controls include graphics, leaving, and chat when available. Minimize this guide to look around; Continue now begins your first action." },
+];
 
 export function createTutorialEngine(displayName = "Player") {
   const prepared = createPracticeEngine("human-diplomacy", "narn-war", displayName, 11, (_engine, decks) => {
@@ -109,6 +124,8 @@ function tutorialLesson(engine: Engine): TutorialView | undefined {
     return { ...base, title: `New type ${base.explainedTypes.length + 1}/10: ${definition.primaryType}`, body: `You drew ${definition.name}, shown first in your hand. ${explanations[definition.primaryType]} Select “Inspect card” to read its actual text. Further draws wait until you continue.`, action: "Understood · continue", cardRef: cardRef(engine, card.definitionId) };
   }
   if (state.stage === "intro") {
+    const tour = boardTour[state.intro - intros.length];
+    if (tour) return { ...base, ...tour, action: state.intro === intros.length + boardTour.length - 1 ? "Continue to your first action" : "Next board area" };
     const [title, body, action] = intros[state.intro]!;
     const ids = [undefined, undefined, 731, 16, 1016, undefined];
     return { ...base, title, body, action, cardRef: ids[state.intro] ? cardRef(engine, practicePrinting(ids[state.intro]!)) : undefined };
@@ -245,7 +262,7 @@ export function advanceTutorial(engine: Engine, revision: number): void {
   if (!state || revision !== state.revision) throw new Error("This tutorial step has already changed.");
   if (drawnCard(engine, state.explainedDraws)) state.explainedDraws++;
   else if (state.stage === "intro") {
-    if (++state.intro === intros.length) state.stage = "sponsor-agenda";
+    if (++state.intro === intros.length + boardTour.length) state.stage = "sponsor-agenda";
   } else if (state.stage === "victory") state.stage = "complete";
   else throw new Error("Perform the indicated card or table action to progress.");
   state.revision++;

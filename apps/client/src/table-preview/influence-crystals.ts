@@ -59,6 +59,11 @@ export function powerCalculationText(value: CrystalInfluence): string {
 
 /** Persistent, depth-tested memory crystals; updates retarget existing meshes rather than replaying history. */
 export class InfluenceCrystals {
+  /** Public scene objects only; used to outline the visible resource display. */
+  getDisplayNodes(seat: "player" | "opponent"): TransformNode[] {
+    return [...this.roots].filter(([, group]) => group.seat === seat)
+      .flatMap(([id, group]) => [group.root, ...(this.labels.has(id) ? [this.labels.get(id)!.mesh] : [])]);
+  }
   private readonly roots = new Map<string, { root: TransformNode; seat: "player" | "opponent" }>();
   private readonly tokens = new Map<string, { mesh: Mesh; from: Vector3; target: Vector3; elapsed: number }>();
   private readonly labels = new Map<string, { mesh: Mesh; texture: DynamicTexture; value: string; pixelWidth: number }>();

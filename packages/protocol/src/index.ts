@@ -54,12 +54,16 @@ export interface ComputerPlayerSummary {
   hash: string;
 }
 
+export type TutorialArea = "hand" | "innerCircle" | "support" | "agenda" | "aftermath" | "deck" | "discard" | "conflicts" | "sharedInfluence" | "tensions" | "opponent" | "resources" | "controls";
+
 export interface TutorialView {
   revision: number;
   title: string;
   body: string;
   action: string;
   cardRef?: string;
+  /** Public board region to outline during this reading lesson. */
+  area?: TutorialArea;
   drawnTypes: string[];
   explainedTypes: string[];
   hideOpponent: boolean;
