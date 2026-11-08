@@ -86,6 +86,7 @@ const home = new HomeScreen();
 const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;
+let lobbyDeckPickerPending = false;
 let table: TableScreen | null = null;
 let session: MatchSession | null = null;
 const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
@@ -195,14 +196,12 @@ function interactMatchCard(viewRef: string): void {
 function handleLobbyConfiguration(id:string):boolean {
  if(id==='human-deck'){
   const l=session?.lobby,own=l?.seats.find(s=>s.seatId===l.you);if(!l||!own)return true;
-  const choices=(l.computerDecks??[]).filter(d=>d.race===own.race),next=choices[(choices.findIndex(d=>d.id===own.humanDeckId)+1)%choices.length];
-  if(next)session?.configureLobby({humanDeckId:next.id});return true;
+  void changeLobbyDeck(own.seatId);return true;
  }
- if(id==="lobby-next"){lobby.nextConfigurationPage();void refresh();return true;}
  if(id.startsWith("profile:")||id.startsWith("deck:")){
   const l=session?.lobby,seat=l?.seats.find(s=>s.seatId===id.split(":")[1]);if(!l||!seat)return true;
   if(id.startsWith("profile:")){const choices=l.computerPlayers??[],next=choices[(choices.findIndex(p=>p.id===seat.computerPlayerId)+1)%choices.length];if(next)session?.configureLobby({updateComputerSeat:seat.seatId,computerPlayerId:next.id});}
-  else {const choices=(l.computerDecks??[]).filter(d=>d.race===seat.race),next=choices[(choices.findIndex(d=>d.id===seat.computerDeckId)+1)%choices.length];if(next)session?.configureLobby({updateComputerSeat:seat.seatId,computerDeckId:next.id});}
+  else void changeLobbyDeck(seat.seatId);
   return true;
  }
  if(id==="start"){session?.startLobby();return true;}
@@ -636,7 +635,9 @@ async function refresh(): Promise<void> {
     a11y.replaceChildren();
     const description = document.createElement("p"); description.textContent = lobby.getStatusText(); a11y.append(description);
     for (const action of lobby.getActions()) {
-      const button = document.createElement("button"); button.textContent = action.label;
+      const button = document.createElement("button"); button.textContent = action.label; button.disabled=action.disabled;
+      if(action.id.startsWith("capacity:"))button.setAttribute("aria-pressed",String(action.selected));
+      button.addEventListener("focus",()=>{if(lobby.revealAction(action.id))paint();});
       button.addEventListener("click", () => {
         if (handleLobbyConfiguration(action.id)) return;
         if (action.id === "ready") void session?.prepareSeat();
@@ -967,12 +968,34 @@ async function startSelectedPractice(playerDeckId: string, computerDeckId: strin
   }
 }
 
-async function chooseLobbyFaction() {
+async function changeLobbyDeck(seatId: string): Promise<void> {
+  if (lobbyDeckPickerPending) return;
+  const owner = session, original = owner?.lobby, seat = original?.seats.find(entry => entry.seatId === seatId);
+  if (!owner || !original || !seat || original.matchId || original.status !== "open") return;
+  const isCurrent = () => session === owner && mode === "lobby" && owner.lobby?.lobbyId === original.lobbyId &&
+    owner.lobby.status === "open" && !owner.lobby.matchId && owner.lobby.seats.some(entry =>
+      entry.seatId === seatId && entry.controller === seat.controller && entry.race === seat.race);
+  const choices = new Set((original.computerDecks ?? []).filter(deck => deck.race === seat.race).map(deck => deck.id));
+  if (!choices.size) return;
+  lobbyDeckPickerPending = true;
+  try {
+    const deck = await chooseLobbyFaction(choices, isCurrent);
+    if (!deck || !isCurrent() || !owner.lobby?.computerDecks?.some(entry => entry.id === deck.id && entry.race === seat.race)) return;
+    owner.configureLobby(seat.controller === "computer"
+      ? {updateComputerSeat: seatId, computerDeckId: deck.id}
+      : {humanDeckId: deck.id});
+  } finally { lobbyDeckPickerPending = false; }
+}
+
+async function chooseLobbyFaction(allowedDeckIds?: ReadonlySet<string>, isCurrent = () => true) {
   try {
     const response = await fetch("/practice/decks");
     if (!response.ok) throw new Error("Could not load factions. Please try again.");
-    return await requestLobbyFaction(a11y, await response.json() as PracticeDeckSummary[], catalog);
+    const decks = await response.json() as PracticeDeckSummary[];
+    if (!isCurrent()) return null;
+    return await requestLobbyFaction(a11y, decks.filter(deck => !allowedDeckIds || allowedDeckIds.has(deck.id)), catalog);
   } catch (error) {
+    if (!isCurrent()) return null;
     statusMessage = error instanceof Error ? error.message : "Could not load factions.";
     await refresh();
     return null;

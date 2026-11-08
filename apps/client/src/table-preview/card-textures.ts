@@ -67,7 +67,8 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
       }
     }
   } finally {
-    app?.destroy(true, { children: true });
+    // Boolean true also releases Pixi global pools, which the live renderer still owns.
+    app?.destroy({ removeView: true, releaseGlobalResources: false }, { children: true });
   }
   return painted;
 }

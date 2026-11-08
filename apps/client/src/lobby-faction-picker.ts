@@ -82,7 +82,7 @@ export function requestLobbyFaction(background: HTMLElement, decks: PracticeDeck
       const c = canvas.getContext("2d")!; c.scale(dpr, dpr); c.fillStyle = "#000c"; c.fillRect(0,0,width,height);
       c.fillStyle = "#102b32"; c.fillRect(x,y,w,h); c.fillStyle = "#f4e7c5"; c.font = "bold 20px Georgia";
       c.fillText("Choose your faction",x+16,y+30); c.font = "14px Arial";
-      c.fillText("Choose a deck and ambassador. Race follows your faction.",x+16,y+54,w-32);
+      c.fillText("Choose a deck and ambassador.",x+16,y+54,w-32);
       rects = [];
       function row(index: number, rx: number, ry: number, rw: number, rh: number, title: string) {
         rects.push({x:rx,y:ry,w:rw,h:rh,index}); c.fillStyle = "#3d5c49"; c.fillRect(rx,ry,rw,rh);
