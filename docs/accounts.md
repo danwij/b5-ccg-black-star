@@ -4,7 +4,7 @@ All site features require login. Choose **Create an account**, enter a username,
 
 Run `npm run auth:bootstrap` to provision the account database and print the initial single-use code before starting the server. Server startup also provisions it automatically if needed, saving the code in `initial-signup-code.txt` alongside the account database. The first successful signup becomes admin; all later signups become regular users. Keep this code private until creating your account.
 
-Admins have all main-menu features plus **Manage users and signup codes**. They can issue single-use codes, promote or demote users, and enable or disable accounts. At least one active admin must remain. Disabling an account revokes its login sessions. Account deletion and password recovery are not included.
+Admins have all main-menu features plus **Manage users and signup codes**. They can issue single-use codes, promote or demote users, and enable or disable accounts. At least one active admin must remain. Disabling an account revokes its login sessions. Use **Manage unclaimed codes** to review creation dates and revoke unused invitations, including codes issued before this feature. Claimed and revoked codes disappear from that list. Full code values cannot be recovered later because only their hashes are stored. Account deletion and password recovery are not included. Generated codes are shown in a selectable, read-only field; use **Copy code**, the field's Copy menu, or Ctrl+C / Command+C.
 
 Regular users have tutorial, computer training matches, host/join private tables and card search. Reconnect and logout are also available. Admin-only endpoints and WebSocket operations are enforced on the server. Existing anonymous game sessions cannot be claimed by new accounts.
 
@@ -16,3 +16,13 @@ Regular users have tutorial, computer training matches, host/join private tables
 - `.b5-auth/` is ignored by git and contains secrets. Do not publish it or serve it as static content. The bootstrap text file may be removed after the first account is created; the database stores only hashed invitation/session tokens.
 
 Login sessions expire after seven days. Passwords use salted scrypt (N=32768, r=8, p=3); cookies use HttpOnly and SameSite=Strict. Authentication requests have bounded password work, a small body limit and per-IP throttling. Configuration follows the [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+The login and signup screens use native browser form fields with username/current-password/new-password autofill hints and separate stable form identities. Password managers can fill or generate passwords, and failed requests preserve the same inputs for retrying. Successful authentication removes the form after the server accepts it.
+
+## Request authorization
+
+Only the login/signup application shell, static assets and a minimal health response are public. Login, signup and current-login status are intentionally available before authentication; all other data endpoints require an active account. Lab, replay and account/code administration endpoints require an admin. Unknown future application endpoints require login by default. Authenticated responses are not cached, and requests with another origin are rejected.
+
+WebSocket upgrades require a valid login cookie and origin. Each message rechecks the current account, validates its message shape and permissions, and binds the game token to that account. Snapshots and setup commands require actual table membership; private session tokens never appear in membership errors. Chat/voice and preferences must reference the account's current match. A regular account cannot restore an admin-only lab. Logout, account disabling, session expiry and role changes apply to existing connections, including outgoing game updates.
+
+Login allows at most five failed attempts per username in a rolling five-minute window, shared across IP addresses and persisted in SQLite. Usernames are trimmed and matched without case differences; unknown usernames use the same limit. HTTP 429 includes a `Retry-After` header and remaining seconds. Successful login clears earlier failed attempts. The existing per-IP limit remains in effect as well.

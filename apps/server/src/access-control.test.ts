@@ -1,0 +1,120 @@
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { spawn, type ChildProcess } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, join, relative } from "node:path";
+import WebSocket from "ws";
+import { AuthStore, type Account } from "./auth";
+const root = process.cwd(), sockets: WebSocket[] = [];
+let directory: string, store: AuthStore, child: ChildProcess, base: string;
+let admin: Account, player: Account, outsider: Account;
+const cookie = (account: Account) => `b5_auth=${store.session(account)}`;
+async function request(path: string, options: { cookie?: string; method?: string; body?: unknown; origin?: string } = {}) {
+  return fetch(base + path, { method: options.method ?? (options.body === undefined ? "GET" : "POST"), headers: { cookie: options.cookie ?? "", "content-type": "application/json", ...(options.origin ? { origin: options.origin } : {}) }, ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }) });
+}
+async function peer(account: Account, login = cookie(account)) {
+  const socket = new WebSocket(base.replace("http:", "ws:") + "/ws", { headers: { Cookie: login, Origin: base } }); sockets.push(socket);
+  const received: any[] = []; socket.on("message", raw => received.push(JSON.parse(String(raw))));
+  await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+  const send = (message: unknown, matches: (message: any) => boolean = message => message.type === "error") => {
+    const start = received.length;
+    return new Promise<any>((resolve, reject) => {
+      const check = () => { const result = received.slice(start).find(matches); if (result) { cleanup(); resolve(result); } };
+      const cleanup = () => { clearTimeout(timer); socket.off("message", check); };
+      const timer = setTimeout(() => { cleanup(); reject(new Error("No matching WebSocket response")); }, 5000);
+      socket.on("message", check); socket.send(JSON.stringify(message));
+    });
+  };
+  await send({ type: "authenticate", token: account.gameToken }, message => message.type === "session");
+  return { socket, send, received, login };
+}
+async function deniedUpgrade(login = "", origin = base) {
+  return new Promise<number>((resolve, reject) => {
+    const socket = new WebSocket(base.replace("http:", "ws:") + "/ws", { headers: { Cookie: login, Origin: origin } }); sockets.push(socket);
+    socket.on("unexpected-response", (_request, response) => { response.resume(); resolve(response.statusCode!); });
+    socket.on("open", () => reject(new Error("Unauthorized WebSocket upgrade succeeded"))); socket.on("error", () => {});
+  });
+}
+async function closesAfter(socket: WebSocket, message: unknown) {
+  return new Promise<number>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Revoked WebSocket remained open")), 5000);
+    socket.once("close", code => { clearTimeout(timer); resolve(code); }); socket.send(JSON.stringify(message));
+  });
+}
+beforeAll(async () => {
+  directory = mkdtempSync(join(tmpdir(), "b5-access-"));
+  store = new AuthStore(join(directory, "accounts.sqlite"));
+  admin = await store.signup("owner", "long-password-123", store.bootstrap()!);
+  player = await store.signup("player", "long-password-123", store.invite());
+  outsider = await store.signup("outsider", "long-password-123", store.invite());
+  const client = join(directory, "client"), sibling = join(directory, "client-private"); mkdirSync(join(client, "assets"), { recursive: true }); mkdirSync(sibling);
+  writeFileSync(join(client, "index.html"), "<title>Public login shell</title>"); writeFileSync(join(client, "assets", "app.js"), "/* public application module */"); writeFileSync(join(sibling, "secret.js"), "PRIVATE-SIBLING-FILE");
+  child = spawn(process.execPath, ["--import", "tsx", "apps/server/src/index.ts"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: {
+    ...process.env, PORT: "0", AUTH_DB_PATH: join(directory, "accounts.sqlite"), MATCH_DB_PATH: join(directory, "matches.sqlite"), REPLAY_DB_PATH: join(directory, "replays.sqlite"), CLIENT_DIST: client,
+  } });
+  let output = "";
+  base = await new Promise<string>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Authorization test server did not start")), 20000);
+    const read = (data: Buffer) => { output += String(data); const match = output.match(/B5 match server listening on (\d+)/); if (match) { clearTimeout(timer); resolve(`http://127.0.0.1:${match[1]}`); } };
+    child.stdout!.on("data", read); child.stderr!.on("data", read);
+    child.once("error", reject); child.once("exit", code => { clearTimeout(timer); reject(new Error(`Authorization test server exited (${code})`)); });
+  });
+}, 30000);
+afterAll(async () => {
+  sockets.forEach(socket => socket.terminate());
+  if (child && child.exitCode === null) await new Promise<void>(resolve => { child.once("exit", () => resolve()); child.kill(); });
+  store?.close();
+  if (directory) { const path = resolve(directory); if (relative(tmpdir(), path).startsWith("..")) throw new Error("Unexpected test directory"); rmSync(path, { recursive: true, force: true }); }
+});
+it("requires authentication on every data endpoint and denies regular users all admin namespaces", async () => {
+  const authenticated = cookie(player);
+  for (const [path, method] of [["/session", "POST"], ["/catalog", "GET"], ["/catalog/ranges", "HEAD"], ["/practice/decks", "GET"], ["/practice/players", "GET"], ["/sources/published-card-errata.pdf", "GET"], ["/lab/mechanic?id=x", "GET"], ["/lab/placement", "POST"], ["/replays", "GET"], ["/replays/anything/export", "GET"], ["/auth/users", "GET"], ["/auth/users", "POST"], ["/auth/codes", "GET"], ["/auth/codes", "POST"], ["/auth/codes/revoke", "POST"], ["/auth/logout", "POST"], ["/new-api", "POST"]]) {
+    const result = await request(path, { method }); expect(result.status, path).toBe(401); await result.arrayBuffer();
+  }
+  for (const path of ["/lab/mechanic?id=x", "/lab/placement", "/replays", "/replays/id/frames", "/replays/id/export", "/auth/users", "/auth/codes", "/auth/codes/revoke"]) {
+    const result = await request(path, { cookie: authenticated }); expect(result.status, path).toBe(403); await result.arrayBuffer();
+  }
+  for (const path of ["/replays-other", "/replays%2fprivate"]) {
+    const result = await request(path, { cookie: authenticated });
+    expect(result.headers.get("content-type"), path).not.toContain("application/json"); await result.arrayBuffer();
+  }
+  const session = await request("/session", { cookie: authenticated, body: { token: admin.gameToken } });
+  expect((await session.json() as any).token).toBe(player.gameToken); expect(session.headers.get("cache-control")).toBe("no-store");
+  const codes = await request("/auth/codes", { cookie: cookie(admin) }); expect(codes.status).toBe(200); await codes.arrayBuffer();
+});
+it("keeps only the application shell, static assets and minimal health public, and prevents static path traversal", async () => {
+  expect(await (await request("/health")).json()).toEqual({ ok: true });
+  for (const path of ["/", "/login", "/signup", "/assets/app.js"]) { const result = await request(path); expect(result.status, path).toBe(200); await result.arrayBuffer(); }
+  const traversal = await request("/assets/%2e%2e%2f%2e%2e%2fclient-private/secret.js");
+  expect(traversal.status).toBe(404); expect(await traversal.text()).not.toContain("PRIVATE-SIBLING-FILE");
+  const csrf = await request("/session", { cookie: cookie(player), body: {}, origin: "https://other.example" }); expect(csrf.status).toBe(403); await csrf.arrayBuffer();
+  expect(await deniedUpgrade()).toBe(401); expect(await deniedUpgrade(cookie(player), "https://other.example")).toBe(401);
+});
+it("rejects malformed messages, cross-account tokens, outsider snapshots and lobby token leaks", async () => {
+  const owner = await peer(player), stranger = await peer(outsider);
+  const created = await owner.send({ type: "createTutorial", displayName: "Player" }, message => message.type === "lobby");
+  const { matchId, lobbyId } = created.lobby;
+  const denied = await stranger.send({ type: "requestSnapshot", matchId }); expect(denied.code).toBe("auth");
+  const membership = await stranger.send({ type: "submitDeck", lobbyId, deck: {} });
+  expect(membership.message).toBe("You are not seated at this table.");
+  expect(JSON.stringify(stranger.received)).not.toContain(player.gameToken);
+  expect(stranger.received.some(message => message.type === "lobby" || message.type === "projection")).toBe(false);
+  for (const message of [{ type: "createLab", races: ["Human", "Narn"], placements: [], extraInfluence: 0 }, { type: "setLabSeat", seatId: "seat-2" }, { type: "spectate", matchId }]) expect((await stranger.send(message)).code).toBe("forbidden");
+  for (const message of [null, [], { type: "newCommand" }, { type: "authenticate", token: {} }, { type: "submitCommand", command: { args: null } }]) expect((await stranger.send(message)).code).toBe("protocol");
+  expect(await closesAfter(stranger.socket, { type: "authenticate", token: player.gameToken })).toBe(1008);
+});
+it("checks logout, disabled accounts and current roles on existing sockets", async () => {
+  const loggedOut = await peer(outsider);
+  const logout = await request("/auth/logout", { cookie: loggedOut.login, body: {} }); expect(logout.status).toBe(200); await logout.arrayBuffer();
+  expect(await closesAfter(loggedOut.socket, { type: "requestSnapshot", matchId: "x" })).toBe(1008);
+  expect(await deniedUpgrade(loggedOut.login)).toBe(401);
+  const disabled = await peer(outsider);
+  store.update(outsider.id, "user", true);
+  expect(await closesAfter(disabled.socket, { type: "requestSnapshot", matchId: "x" })).toBe(1008);
+  store.update(outsider.id, "user", false);
+  store.update(outsider.id, "admin", false);
+  const demoted = await peer(outsider);
+  store.update(outsider.id, "user", false);
+  expect((await demoted.send({ type: "spectate", matchId: "x" })).code).toBe("forbidden");
+  const result = await request("/auth/codes", { cookie: demoted.login, body: {} }); expect(result.status).toBe(403); await result.arrayBuffer();
+});

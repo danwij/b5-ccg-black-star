@@ -35,10 +35,16 @@ export class AuthApi {
         const data = await body(request);
         if (typeof data.username !== "string" || typeof data.password !== "string" || data.password.length > 128) throw new Error("Enter a username and password.");
         if (this.passwordRequests >= 4) { json(response, 429, { error: "Login is busy. Please try again shortly." }); return; }
+        const accountAttempt = path.endsWith("login") ? this.store.reserveLoginAttempt(data.username) : null;
+        if (accountAttempt?.retryAfter) {
+          response.setHeader("Retry-After", String(accountAttempt.retryAfter));
+          json(response, 429, { error: `Too many login attempts for this username. Try again in ${accountAttempt.retryAfter} seconds.`, retryAfter: accountAttempt.retryAfter }); return;
+        }
         this.passwordRequests++;
         let account;
         try { account = path.endsWith("signup") ? await this.store.signup(data.username, data.password, String(data.code ?? "")) : await this.store.login(data.username, data.password); }
         finally { this.passwordRequests--; }
+        if (accountAttempt?.id !== undefined) this.store.clearLoginAttempts(data.username, accountAttempt.id);
         this.store.logout(token); setCookie(this.store.session(account), 7 * 86400);
         json(response, 200, { user: publicUser(account) }); return;
       }
@@ -46,9 +52,17 @@ export class AuthApi {
       if (path === "/auth/logout" && request.method === "POST") { this.store.logout(token); setCookie("", 0); json(response, 200, { ok: true }); return; }
       if (user.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
       if (path === "/auth/users" && request.method === "GET") { json(response, 200, this.store.users()); return; }
+      if (path === "/auth/codes" && request.method === "GET") { json(response, 200, this.store.codes()); return; }
       if (path === "/auth/codes" && request.method === "POST") { json(response, 200, { code: this.store.invite() }); return; }
+      if (path === "/auth/codes/revoke" && request.method === "POST") {
+        const data = await body(request);
+        if (this.store.authenticate(token)?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
+        this.store.revokeCode(String(data.id));
+        json(response, 200, { ok: true }); return;
+      }
       if (path === "/auth/users" && request.method === "POST") {
         const data = await body(request);
+        if (this.store.authenticate(token)?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
         this.store.update(String(data.id), String(data.role), data.disabled as boolean);
         json(response, 200, { ok: true }); return;
       }

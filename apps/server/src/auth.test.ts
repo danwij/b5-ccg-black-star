@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +13,7 @@ function fixture() {
   const store = new AuthStore(join(dir, "auth.sqlite")); stores.push(store); return store;
 }
 afterEach(async () => {
+  vi.restoreAllMocks();
   for (const server of servers.splice(0)) await new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); });
   for (const store of stores.splice(0)) store.close();
   for (const dir of directories.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -85,6 +88,14 @@ it("authenticates through HTTP cookies and enforces admin permissions, origins, 
   const userCookie = regular.headers.get("set-cookie")!.split(";")[0];
   expect((await request("users", undefined, userCookie)).status).toBe(403);
   expect((await request("codes", {}, userCookie)).status).toBe(403);
+  expect((await request("codes", undefined, userCookie)).status).toBe(403);
+  expect((await request("codes/revoke", { id: "anything" }, userCookie)).status).toBe(403);
+  const unused = await (await request("codes", {}, cookie)).json() as { code: string };
+  const codes = await (await request("codes", undefined, cookie)).json() as Array<{ id: string; hint: string }>;
+  expect(codes).toHaveLength(1); expect(JSON.stringify(codes)).not.toContain(unused.code);
+  expect((await request("codes/revoke", { id: codes[0].id }, cookie)).status).toBe(200);
+  expect((await (await request("codes", undefined, cookie)).json())).toEqual([]);
+  expect((await request("signup", { username: "revoked", password: "long-password-123", code: unused.code })).status).toBe(400);
   expect((await request("me", undefined, userCookie)).status).toBe(200);
   const all = await (await request("users", undefined, cookie)).json();
   expect(JSON.stringify(all)).not.toContain("password"); expect(JSON.stringify(all)).not.toContain("gameToken");
@@ -93,4 +104,64 @@ it("authenticates through HTTP cookies and enforces admin permissions, origins, 
   expect((await (await request("me", undefined, userCookie)).json() as any).user).toBeNull();
   for (let i = 0; i < 20; i++) await request("login", {});
   expect((await request("login", {})).status).toBe(429);
+});
+
+it("lists only unclaimed codes, persists metadata and revokes atomically during an in-flight signup", async () => {
+  const store = fixture(), bootstrap = store.bootstrap()!;
+  await store.signup("owner", "long-password-123", bootstrap);
+  const claimed = store.invite(), unused = store.invite();
+  await store.signup("player", "long-password-123", claimed);
+  const codes = store.codes(); expect(codes).toHaveLength(1);
+  expect(codes[0].hint).toBe(`Ending in ${unused.slice(-6)}`); expect(codes[0].createdAt).toBeTypeOf("number");
+  expect(JSON.stringify(codes)).not.toContain(unused); expect(codes[0]).not.toHaveProperty("hash");
+  const reopened = new AuthStore(join(directories[0], "auth.sqlite")); stores.push(reopened);
+  expect(reopened.codes()).toEqual(codes);
+  const signup = store.signup("racing", "long-password-123", unused);
+  reopened.revokeCode(codes[0].id);
+  await expect(signup).rejects.toThrow("signup code"); expect(store.codes()).toEqual([]);
+  expect(() => store.revokeCode(codes[0].id)).toThrow("claimed or revoked");
+  expect(store.users()).toHaveLength(2);
+});
+it("migrates original invitation rows without invalidating existing codes", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "b5-auth-")); directories.push(dir);
+  const path = join(dir, "auth.sqlite"), legacy = new DatabaseSync(path), code = "legacy-signup-code-123456789";
+  legacy.exec("CREATE TABLE invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0)");
+  legacy.prepare("INSERT INTO invites(hash) VALUES (?)").run(createHash("sha256").update(code).digest("hex")); legacy.close();
+  const store = new AuthStore(path); stores.push(store);
+  expect(store.codes()).toHaveLength(1); expect(store.codes()[0].createdAt).toBeNull();
+  expect(store.codes()[0].hint).toMatch(/^Code /);
+  expect((await store.signup("owner", "long-password-123", code)).role).toBe("admin");
+  expect(store.codes()).toEqual([]);
+});
+
+it("persists a per-username five-attempt rolling window across store instances and normalizes case", () => {
+  const store = fixture(), start = 1000000;
+  for (let i=0; i<5; i++) expect(store.reserveLoginAttempt(i % 2 ? "OWNER" : " owner ", start + i * 1000).retryAfter).toBe(0);
+  const restarted = new AuthStore(join(directories[0], "auth.sqlite")); stores.push(restarted);
+  expect(restarted.reserveLoginAttempt("Owner", start + 10000)).toEqual({ retryAfter: 290 });
+  expect(restarted.reserveLoginAttempt("another", start + 10000).retryAfter).toBe(0);
+  expect(restarted.reserveLoginAttempt("owner", start + 300000).retryAfter).toBe(0);
+  expect(restarted.reserveLoginAttempt("owner", start + 300001).retryAfter).toBe(1);
+});
+it("clears only attempts through the successful login, preserving newer concurrent reservations", () => {
+  const store = fixture(), start = 1000000;
+  const success = store.reserveLoginAttempt("owner", start);
+  for (let i=0; i<4; i++) store.reserveLoginAttempt("OWNER", start + 1);
+  store.clearLoginAttempts(" Owner ", success.id!);
+  expect(store.reserveLoginAttempt("owner", start + 2).retryAfter).toBe(0);
+  expect(store.reserveLoginAttempt("owner", start + 3).retryAfter).toBeGreaterThan(0);
+});
+it("returns HTTP 429 and Retry-After after five guesses for the same username, then permits a successful retry", async () => {
+  const store = fixture(); await store.signup("owner", "long-password-123", store.bootstrap()!);
+  const api = new AuthApi(store), server = createServer((req,res) => void api.handle(req,res)); servers.push(server);
+  await new Promise<void>(resolve => server.listen(0,"127.0.0.1",resolve));
+  const url = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}/auth/login`;
+  const send = (username: string, password: string) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
+  const now = Date.now(), clock = vi.spyOn(Date,"now").mockReturnValue(now);
+  for (let i=0; i<5; i++) { const result = await send(i % 2 ? "OWNER" : " owner ", "incorrect-password"); expect(result.status).toBe(400); await result.arrayBuffer(); }
+  const denied = await send("owner", "long-password-123"); expect(denied.status).toBe(429); expect(denied.headers.get("retry-after")).toBe("300");
+  expect((await denied.json() as { retryAfter: number }).retryAfter).toBe(300);
+  clock.mockReturnValue(now + 300001);
+  const success = await send("owner", "long-password-123"); expect(success.status).toBe(200); await success.arrayBuffer();
+  expect(store.reserveLoginAttempt("owner", now + 300001).retryAfter).toBe(0);
 });

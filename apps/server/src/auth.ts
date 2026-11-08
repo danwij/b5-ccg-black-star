@@ -7,6 +7,7 @@ import type { ClientMessage } from "@b5/protocol";
 const scrypt = (password: string, salt: string) => new Promise<Buffer>((resolve, reject) =>
   derive(password, salt, 64, { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }, (error, key) => error ? reject(error) : resolve(key)));
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+export interface SignupCode { id: string; hint: string; createdAt: number | null }
 export interface Account { id: string; username: string; role: "admin" | "user"; disabled: boolean; gameToken: string }
 const publicUser = (u: Account) => ({ id: u.id, username: u.username, role: u.role, disabled: Boolean(u.disabled) });
 export { publicUser };
@@ -17,8 +18,17 @@ export class AuthStore {
     this.db = new DatabaseSync(path);
     this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, gameToken TEXT UNIQUE NOT NULL);
-      CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0);
-      CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, userId TEXT NOT NULL, expires INTEGER NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, id TEXT, createdAt INTEGER, hint TEXT);
+      CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, userId TEXT NOT NULL, expires INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, accountKey TEXT NOT NULL, attemptedAt INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS login_attempt_account ON login_attempts(accountKey, attemptedAt);
+      CREATE INDEX IF NOT EXISTS login_attempt_time ON login_attempts(attemptedAt);`);
+    // Upgrade existing databases without invalidating already-issued codes.
+    const columns = new Set((this.db.prepare("PRAGMA table_info(invites)").all() as Array<{ name: string }>).map(column => column.name));
+    for (const [name, type] of [["id", "TEXT"], ["createdAt", "INTEGER"], ["hint", "TEXT"]]) {
+      if (!columns.has(name)) this.db.exec(`ALTER TABLE invites ADD COLUMN ${name} ${type}`);
+    }
+    this.db.exec("UPDATE invites SET id=lower(hex(randomblob(16))) WHERE id IS NULL; CREATE UNIQUE INDEX IF NOT EXISTS invite_id ON invites(id)");
   }
   bootstrap(initialCode?: string): string | null {
     if (this.db.prepare("SELECT 1 FROM users LIMIT 1").get() || this.db.prepare("SELECT 1 FROM invites WHERE used=0 LIMIT 1").get()) return null;
@@ -26,8 +36,17 @@ export class AuthStore {
   }
   invite(initialCode?: string): string {
     const code = initialCode ?? randomBytes(24).toString("base64url");
-    if (code.length < 24 || code.length > 100) throw new Error("Initial signup code must contain 24–100 characters.");
-    this.db.prepare("INSERT INTO invites(hash) VALUES (?)").run(hash(code)); return code;
+    if (code.length < 24 || code.length > 100) throw new Error("Initial signup code must contain 24-100 characters.");
+    this.db.prepare("INSERT INTO invites(hash,id,createdAt,hint) VALUES (?,?,?,?)").run(hash(code), randomUUID(), Date.now(), `Ending in ${code.slice(-6)}`); return code;
+  }
+  codes(): SignupCode[] {
+    return (this.db.prepare("SELECT id, hint, createdAt FROM invites WHERE used=0 ORDER BY createdAt DESC, id").all() as unknown as SignupCode[])
+      .map(code => ({ ...code, hint: code.hint ?? `Code ${code.id.slice(0, 8)}` }));
+  }
+  revokeCode(id: string): void {
+    // Keep revoked records, but reject both redemption and further revocation.
+    const result = this.db.prepare("UPDATE invites SET used=2 WHERE id=? AND used=0").run(id);
+    if (Number(result.changes) === 0) throw new Error("This code has already been claimed or revoked.");
   }
   async signup(username: string, password: string, code: string): Promise<Account> {
     username = username.trim();
@@ -49,6 +68,22 @@ export class AuthStore {
       if (String(error).includes("UNIQUE")) throw new Error("Username is already taken.");
       throw error;
     }
+  }
+  reserveLoginAttempt(username: string, now = Date.now()): { id?: number; retryAfter: number } {
+    const key = hash(username.trim().toLowerCase()), window = 5 * 60000;
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.db.prepare("DELETE FROM login_attempts WHERE attemptedAt<=?").run(now - window);
+      const attempts = this.db.prepare("SELECT COUNT(*) AS count, MIN(attemptedAt) AS oldest FROM login_attempts WHERE accountKey=?").get(key) as { count: number; oldest: number | null };
+      if (attempts.count >= 5) {
+        this.db.exec("COMMIT"); return { retryAfter: Math.max(1, Math.ceil((attempts.oldest! + window - now) / 1000)) };
+      }
+      const result = this.db.prepare("INSERT INTO login_attempts(accountKey,attemptedAt) VALUES (?,?)").run(key, now);
+      this.db.exec("COMMIT"); return { id: Number(result.lastInsertRowid), retryAfter: 0 };
+    } catch (error) { this.db.exec("ROLLBACK"); throw error; }
+  }
+  clearLoginAttempts(username: string, throughId: number): void {
+    this.db.prepare("DELETE FROM login_attempts WHERE accountKey=? AND id<=?").run(hash(username.trim().toLowerCase()), throughId);
   }
   async login(username: string, password: string): Promise<Account> {
     const row = this.db.prepare("SELECT * FROM users WHERE username=?").get(username.trim()) as (Account & { password: string }) | undefined;
@@ -78,7 +113,13 @@ export class AuthStore {
   }
   close() { this.db.close(); }
 }
+export const CLIENT_MESSAGE_TYPES = new Set([
+  "authenticate", "createTutorial", "advanceTutorial", "createPractice", "createLobby", "createLab", "setLabSeat", "joinLobby",
+  "submitDeck", "acknowledge", "selectOpening", "startMatch", "submitCommand", "requestSnapshot", "spectate", "setPreference",
+  "sendChat", "voiceReady", "voiceSignal", "voiceSpeaking", "voiceMute",
+]);
 export function canSend(user: Account, message: ClientMessage): boolean {
+  if (!CLIENT_MESSAGE_TYPES.has(message.type)) return false;
   if (user.role === "admin") return true;
   if (["createLab", "setLabSeat", "spectate"].includes(message.type)) return false;
   if (message.type === "createLobby") return message.privateRoom === true && !message.practice;

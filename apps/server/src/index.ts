@@ -1,14 +1,14 @@
+import { httpPermission, validClientMessage } from "./access-control";
 import { AuthStore, canSend } from "./auth";
 import { AuthApi, cookieToken, sameOrigin, json } from "./auth-api";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, extname, join, normalize } from "node:path";
+import { basename, dirname, extname, join, normalize, relative, isAbsolute, sep } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
 import { WebSocketServer } from "ws";
-import type { ClientMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
 import { visualPlacement } from "./visual-placement";
@@ -71,9 +71,11 @@ function clientFile(url: string): { file: string; type: string } | null {
   } catch {
     return null;
   }
-  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  const file = normalize(join(clientDist, relative));
-  if (!file.startsWith(normalize(clientDist)) || !existsSync(file) || !statSync(file).isFile()) {
+  const relativeName = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const file = normalize(join(clientDist, relativeName));
+  const withinDist = relative(clientDist, file);
+  if (withinDist === ".." || withinDist.startsWith(`..${sep}`) || isAbsolute(withinDist)) return null;
+  if (!existsSync(file) || !statSync(file).isFile()) {
     const fallback = join(clientDist, "index.html");
     if (pathname.includes(".") || !existsSync(fallback)) return null;
     return { file: fallback, type: STATIC_TYPES[".html"] };
@@ -121,19 +123,20 @@ function sendAuthorized(socket: import("ws").WebSocket, message: unknown): void 
 
 const server = createServer((request, response) => {
   const path = new URL(request.url ?? "/", "http://localhost").pathname;
-  if (path.startsWith("/auth/")) { void authApi.handle(request, response); return; }
+  const permission = httpPermission(path, request.method ?? "GET");
   const account = accounts.authenticate(cookieToken(request));
-  const protectedRoute = path === "/session" || path.startsWith("/practice") || path.startsWith("/lab") || path.startsWith("/replays") || path.startsWith("/catalog") || path.startsWith("/sources");
-  if (protectedRoute && !account) { json(response, 401, { error: "Please log in." }); return; }
-  if (protectedRoute && !sameOrigin(request)) { json(response, 403, { error: "Origin is not allowed." }); return; }
-  if ((path.startsWith("/lab") || path.startsWith("/replays")) && account?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
+  if (permission !== "public" && !account) { json(response, 401, { error: "Please log in." }); return; }
+  if (!sameOrigin(request)) { json(response, 403, { error: "Origin is not allowed." }); return; }
+  if (permission === "admin" && account?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
+  if (permission !== "public") response.setHeader("cache-control", "no-store");
+  if (path.startsWith("/auth/")) { void authApi.handle(request, response); return; }
 
   if (request.method === "GET" && request.url === "/practice/players") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     response.end(JSON.stringify(computerPlayers.list())); return;
   }
-  if (request.method === "GET" && request.url?.startsWith("/replays")) {
-    const url = new URL(request.url, "http://localhost");
+  if (request.method === "GET" && (path === "/replays" || path.startsWith("/replays/"))) {
+    const url = new URL(request.url ?? "/", "http://localhost");
     serveReplay(replays, url, response); return;
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
@@ -168,7 +171,7 @@ const server = createServer((request, response) => {
   }
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({ ok: true, cards: ownerCards.length, store: "sqlite", matchDb: matchDbPath }));
+    response.end(JSON.stringify({ ok: true }));
     return;
   }
   if (request.url === "/catalog") {
@@ -218,9 +221,10 @@ wss.on("connection", (socket, request) => {
   let token = "";
   socket.on("message", async (raw) => {
     try {
-      const message = JSON.parse(String(raw)) as ClientMessage;
       const account = accounts.authenticate(cookieToken(request));
       if (!account) { socket.close(1008, "Please log in."); return; }
+      const message: unknown = JSON.parse(String(raw));
+      if (!validClientMessage(message)) { socket.send(JSON.stringify({ type: "error", code: "protocol", message: "Invalid table request." })); return; }
       const tableRestricted = account.role !== "admin" && !gateway.standardAccountCanAccess(account.gameToken) &&
         !["createTutorial", "createPractice", "createLobby", "joinLobby"].includes(message.type);
       if (tableRestricted && message.type !== "authenticate" || !canSend(account, message)) { socket.send(JSON.stringify({ type: "error", code: "forbidden", message: "Admin access required." })); return; }
@@ -238,7 +242,7 @@ wss.on("connection", (socket, request) => {
         socket.send(JSON.stringify({ type: "error", code: "auth", message: "Send authenticate first." }));
         return;
       }
-      const result = await gateway.handle(token, message.type === "authenticate" ? message : message);
+      const result = await gateway.handle(token, message, account.role);
       const bucket = sockets.get(token) ?? new Set();
       bucket.add(socket);
       sockets.set(token, bucket);
@@ -257,5 +261,5 @@ wss.on("connection", (socket, request) => {
 });
 
 server.listen(port, () => {
-  console.log(`B5 match server listening on ${port} (match store: ${matchDbPath})`);
+  console.log(`B5 match server listening on ${(server.address() as import("node:net").AddressInfo).port} (match store: ${matchDbPath})`);
 });

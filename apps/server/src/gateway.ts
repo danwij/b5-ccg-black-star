@@ -95,7 +95,7 @@ export class GameGateway {
     return this.lobbyFor(token)?.engine ?? null;
   }
 
-  async handle(token: string, message: ClientMessage): Promise<GatewayResult> {
+  async handle(token: string, message: ClientMessage, role: "admin" | "user" = "admin"): Promise<GatewayResult> {
     const direct: ServerMessage[] = [];
     if (message.type === "authenticate") {
       await this.rebindToken(message.token);
@@ -272,6 +272,8 @@ export class GameGateway {
         direct.push({ type: "commandResult", commandId: command.commandId, ok: false, error: result.error?.message, version: result.version });
       }
       await this.persist(lobby);
+    } else if (message.type === "startMatch") {
+      this.requireLobby(session.token, message.lobbyId);
     } else if (message.type === "submitCommand") {
       const lobby = this.lobbyFor(session.token);
       if (!lobby?.engine) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
@@ -307,6 +309,12 @@ export class GameGateway {
         });
         return { direct, projections: [] };
       }
+      if (!lobby.seats.some(seat => seat.token === session.token && seat.controller === "human")) {
+        return { direct: [{ type: "error", code: "auth", message: "You are not seated at this match." }], projections: [] };
+      }
+      if (role !== "admin" && lobby.lab) {
+        return { direct: [{ type: "error", code: "forbidden", message: "Admin access required." }], projections: [] };
+      }
       this.tokenLobby.set(session.token, lobby.id);
       if (lobby.matchId && this.humanChatEligible(lobby)) {
         const seat = lobby.seats.find((entry) => entry.token === session.token);
@@ -316,6 +324,7 @@ export class GameGateway {
       const lobby = this.lobbyFor(session.token);
       const seat = lobby ? this.actingSeat(lobby, session.token) : undefined;
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
+      if (lobby.matchId !== message.matchId) return { direct: [{ type: "error", code: "match", message: "Match mismatch." }], projections: [] };
       lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
       await this.persist(lobby);
     } else if (
@@ -891,7 +900,7 @@ export class GameGateway {
   private requireLobby(token: string, lobbyId: string): LobbyRecord {
     const lobby = this.lobbies.get(lobbyId);
     if (!lobby || !lobby.seats.some((seat) => seat.token === token)) {
-      throw new Error(`Lobby membership failed for ${token} in ${lobbyId}. Seats: ${lobby?.seats.map((seat) => seat.token).join(",") ?? "missing"}`);
+      throw new Error("You are not seated at this table.");
     }
     return lobby;
   }

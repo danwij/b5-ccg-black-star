@@ -573,3 +573,38 @@ it("allows new sessions and private human tables for standard accounts", async (
   await gateway.handle(player.token, { type: "createLobby", displayName: "Player", race: "Human", privateRoom: true });
   expect(gateway.standardAccountCanAccess(player.token)).toBe(true);
 });
+
+it("rejects outsiders before exposing private lobby codes or changing their current table", async () => {
+  const store = new MemoryMatchStore(), gateway = new GameGateway(store);
+  const owner = gateway.openSession("Owner"), opponent = gateway.openSession("Opponent"), outsider = gateway.openSession("Outsider");
+  const created = await gateway.handle(owner.token, { type: "createLobby", displayName: "Owner", race: "Human", privateRoom: true });
+  const room = created.direct.find(message => message.type === "lobby")!;
+  if (room.type !== "lobby") throw new Error("Missing lobby");
+  await gateway.handle(opponent.token, { type: "joinLobby", displayName: "Opponent", race: "Narn", privateCode: room.lobby.privateCode! });
+  const matchId = gateway.engineForSeat(owner.token)!.state.matchId;
+  for (const target of [gateway, new GameGateway(store)]) {
+    target.ensureSession(outsider.token, "Outsider");
+    const rejected = await target.handle(outsider.token, { type: "requestSnapshot", matchId }, "user");
+    expect(rejected.direct).toEqual([{ type: "error", code: "auth", message: "You are not seated at this match." }]);
+    expect(rejected.projections).toEqual([]); expect(target.engineForSeat(outsider.token)).toBeNull();
+    await expect(target.handle(outsider.token, { type: "acknowledge", lobbyId: room.lobby.lobbyId })).rejects.toThrow("not seated");
+  }
+});
+it("rejects lab recovery after an account loses admin permission", async () => {
+  const store = new MemoryMatchStore(), gateway = new GameGateway(store), owner = gateway.openSession("Owner");
+  await gateway.handle(owner.token, { type: "createLab", displayName: "Lab", races: ["Human", "Narn"], extraInfluence: 30, subjectId: "owner:422", placements: [] });
+  const matchId = gateway.engineForSeat(owner.token)!.state.matchId;
+  const cold = new GameGateway(store); cold.ensureSession(owner.token, "Owner");
+  const result = await cold.handle(owner.token, { type: "requestSnapshot", matchId }, "user");
+  expect(result.direct).toEqual([{ type: "error", code: "forbidden", message: "Admin access required." }]);
+  expect(result.projections).toEqual([]);
+});
+
+it("rejects preference requests naming another match without mutating the seated game", async () => {
+  const gateway = new GameGateway(new MemoryMatchStore()), player = gateway.openSession("Player");
+  await gateway.handle(player.token, { type: "createTutorial", displayName: "Player" });
+  const before = gateway.engineForSeat(player.token)!.state.version;
+  const result = await gateway.handle(player.token, { type: "setPreference", matchId: "another-match", autoDeclineOptional: true });
+  expect(result.direct).toEqual([{ type: "error", code: "match", message: "Match mismatch." }]);
+  expect(gateway.engineForSeat(player.token)!.state.version).toBe(before);
+});
