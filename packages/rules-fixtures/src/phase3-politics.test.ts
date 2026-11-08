@@ -83,6 +83,7 @@ describe("Phase 3 alternate race and special factions", () => {
     const choice={matchId:engine.state.matchId,commandId:"civil-war-replay",expectedVersion:engine.state.version,kind:"submitChoice",args:{decisionId:engine.state.pending!.decisionId,optionIds:[`play:${card.id}`]}};
     for(const current of [engine,replay])must(current.apply(HUMAN,choice));
     expect(engine.state.civilWarRaces).toEqual(["Human"]);
+    expect(engine.project(NARN).civilWarRaces).toEqual(["Human"]);
     expect(engine.state.factions.map(f=>f.unrest)).toEqual(before.map(n=>n+1));
     expect(engine.state.relations.filter(r=>r.kind==="war")).toHaveLength(1);
     expect(replay.snapshot()).toEqual(engine.snapshot());

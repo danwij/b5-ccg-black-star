@@ -15,7 +15,7 @@ function observation(): Pick<SeatObservation, "factions" | "tensions"> {
 }
 
 describe("race tension table", () => {
-  it("shows only participating races, directed live tensions, and unrest on the diagonal", () => {
+  it("shows only participating races, directed live tensions, and keeps unrest outside the diagonal", () => {
     const view = tensionTableView(observation());
     expect(tensionRaces).toEqual(["Human", "Centauri", "Narn", "Minbari", "Non-Aligned"]);
     expect(view.races).toEqual(["Human", "Narn"]);
@@ -23,35 +23,29 @@ describe("race tension table", () => {
     expect(view.cells.every(row => row.length === 2)).toBe(true);
     expect(view.cells[0][1]).toBe("5");
     expect(view.cells[1][0]).toBe("1");
-    expect(view.cells[0][0]).toBe("3");
-    expect(view.cells[1][1]).toBe("4");
+    expect(view.cells[0][0]).toBe("\u2014");
+    expect(view.cells[1][1]).toBe("\u2014");
     expect(view.description).toContain("Drakh-controlled Narn: unrest 4");
   });
 
   it("uses only the preview's selected races and excludes a separate Drakh axis", () => {
     const view = tensionTableView(undefined, ["Minbari", "Human", "Drakh"]);
     expect(view.cells).toEqual([
-      ["1", "3"], ["3", "1"],
+      ["\u2014", "3"], ["3", "\u2014"],
     ]);
     expect(view.races).toEqual(["Human", "Minbari"]);
     expect(tensionTableView().races).toEqual([]);
   });
 
-  it("preserves separate faction unrest and civil-war directional values on updates", () => {
-    const input = observation();
-    input.factions.push({ factionId: "earth-two", race: "Human", displayName: "Other Earth", unrest: 2 } as SeatObservation["factions"][number]);
-    input.tensions = [{ from: "earth", to: "drakh-narn", value: 4 }, { from: "earth-two", to: "drakh-narn", value: 1 }];
-    expect(tensionTableView(input).cells[0][0]).toBe("3");
-    expect(tensionTableView(input).cells[2][2]).toBe("2");
-    expect(tensionTableView(input).cells[0][1]).toBe("4");
-    expect(tensionTableView(input).cells[2][1]).toBe("1");
-    input.factions[0].unrest = 5;
-    input.tensions[0].value = 2;
-    const updated = tensionTableView(input);
-    expect(updated.cells[0][0]).toBe("5");
-    expect(updated.cells[0][2]).toBe("2");
-    expect(updated.cells[0][1]).toBe("2");
-    expect(updated.description).toContain("Earth toward Drakh-controlled Narn: 2");
+  it("keeps the race grid small and faction values in separate details", () => {
+    const input=observation();
+    input.factions.push({factionId:"earth-two",race:"Human",displayName:"Other Earth",unrest:2} as SeatObservation["factions"][number]);
+    const view=tensionTableView(input);
+    expect(view.races).toEqual(["Human","Narn"]);
+    expect(view.cells).toEqual([["\u2014","5"],["1","\u2014"]]);
+    expect(view.description).toContain("Earth: unrest 3");
+    expect(view.description).toContain("Other Earth: unrest 2");
+    expect(view.description).toContain("Internal tension: Earth toward Other Earth: 2");
   });
 
   it("leaves space above the first influence marker for the full tension grid", () => {

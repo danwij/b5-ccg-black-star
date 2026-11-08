@@ -1,5 +1,6 @@
+import { ambassadorCrop } from "./ambassador-crop";
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
-import { ART_WINDOW, CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
+import { type OwnerCardFace } from "@b5/card-catalog/face";
 import type { SeatObservation } from "@b5/rules-api";
 import { cardImageUrl } from "./card-assets";
 
@@ -38,11 +39,12 @@ export async function loadAmbassadorPortrait(
   try {
     const texture = await Assets.load(url);
     const art = new Sprite(texture);
-    const scale = Math.max(size / ART_WINDOW.width, size / ART_WINDOW.height);
-    art.width = CARD_FRAME_WIDTH * scale;
-    art.height = CARD_FRAME_HEIGHT * scale;
-    art.x = -ART_WINDOW.x * scale - (ART_WINDOW.width * scale - size) / 2;
-    art.y = -ART_WINDOW.y * scale - (ART_WINDOW.height * scale - size) / 2;
+    const crop = ambassadorCrop(texture.width, texture.height, face?.imageFile);
+    const scale = size / crop.size;
+    art.width = texture.width * scale;
+    art.height = texture.height * scale;
+    art.x = -crop.x * scale;
+    art.y = -crop.y * scale;
     const mask = new Graphics();
     mask.roundRect(2, 2, size - 4, size - 4, 4).fill(0xffffff);
     root.addChild(mask);

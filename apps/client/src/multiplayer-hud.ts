@@ -1,12 +1,16 @@
+import { paintAmbassadorFace } from './ambassador-crop';
 import { conflictContributors } from './multiplayer-model';
 import type { SeatObservation } from '@b5/rules-api';
 import type { OwnerCardFace } from '@b5/card-catalog/face';
 import { matchCardFace } from './public-card-face';
 import { cardImageUrl } from './card-assets';
 import { conflictPlaques } from './conflict-briefing';
+import { factionPolitics, tensionTableView } from './politics-model';
 
 /** Shared canvas chrome: only recipient-authorized observations reach this layer. */
 export class MultiplayerHud {
+  private bar=document.createElement('canvas');
+  private hovered=false;private pinned=false;
   private canvas=document.createElement('canvas');
   private bridge=document.createElement('div');
   private images=new Map<string,HTMLImageElement>();
@@ -17,29 +21,48 @@ export class MultiplayerHud {
   private observation:SeatObservation|null=null;
   private rosterPage=0;
   private orderPage=0;
+  private politicsOpen=false;private politicsPage=0;
   private viewed?:string;private follow=true;private paused=false;private expanded=false;private orderDetails=false;private page=0;
   constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void){
-    Object.assign(this.canvas.style,{position:'absolute',top:'0',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
+    Object.assign(this.bar.style,{position:'absolute',top:'0',left:'0',zIndex:'7',display:'none',touchAction:'manipulation',cursor:'pointer'});
+    Object.assign(this.canvas.style,{position:'absolute',top:'44px',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
     Object.assign(this.bridge.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
-    document.body.append(this.canvas,this.bridge);
+    document.body.append(this.bar,this.canvas,this.bridge);
+    this.bar.addEventListener('pointerdown',()=>{this.pinned=!this.pinned;this.hovered=false;this.draw();});
+    this.bar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){this.hovered=true;this.draw();}});
+    this.bar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&e.relatedTarget!==this.canvas){this.hovered=false;this.draw();}});
+    this.canvas.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&e.relatedTarget!==this.bar){this.hovered=false;this.draw();}});
+    window.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.observation&&(this.pinned||this.hovered)){e.preventDefault();e.stopImmediatePropagation();this.pinned=false;this.hovered=false;this.draw();this.bridge.querySelector('button')?.focus();}},true);
     this.canvas.addEventListener('pointerdown',e=>{const r=this.canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;this.hits.find(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h)?.run();});
     window.addEventListener('resize',()=>this.draw());
   }
-  hide(){this.observation=null;this.reserve(0);this.canvas.style.display='none';this.bridge.hidden=true;}
+  hide(){this.observation=null;this.pinned=false;this.hovered=false;this.reserve(0);if(this.bar)this.bar.style.display='none';this.canvas.style.display='none';this.bridge.hidden=true;}
   show(o:SeatObservation,viewed:string|undefined,follow:boolean,paused:boolean){this.observation=o;this.viewed=viewed;this.follow=follow;this.paused=paused;this.draw();}
   private draw(updateBridge=true){
     const o=this.observation;if(!o)return;
     const previousFocus=(document.activeElement as HTMLElement|null)?.dataset.multiplayerKey;
+    const details=Boolean(this.pinned||this.hovered);
+    this.drawInitiativeBar(o,details);
+    this.reserve(44);
+    if(!details){
+      this.canvas.style.display='none';
+      if(updateBridge){this.bridge.hidden=false;this.bridge.replaceChildren();this.addDetailsToggle(false,previousFocus==='hud-details');const summary=document.createElement('p');summary.textContent=this.initiativeDescription(o);this.bridge.append(summary);}
+      return;
+    }
     const width=window.innerWidth,largePhone=width<600&&o.factions.length>5;
     const rosterSize=largePhone?4:o.factions.length,pages=Math.ceil(o.factions.length/rosterSize);this.rosterPage=(this.rosterPage||0)%pages;
     const roster=o.factions.slice(this.rosterPage*rosterSize,(this.rosterPage+1)*rosterSize);
-    const cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(rosterSize/cols),rosterBottom=48+rows*54,top=rosterBottom+(largePhone?44:width<600?18*Math.ceil(o.factions.length/2)+8:0);
+    const cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(rosterSize/cols),rosterBottom=48+rows*72,top=rosterBottom+(largePhone?44:width<600?18*Math.ceil(o.factions.length/2)+8:0);
+    const politics=factionPolitics(o);if(!politics.length)this.politicsOpen=false;
+    const politicsPages=Math.max(1,Math.ceil(politics.length/2));
+    this.politicsPage=(this.politicsPage||0)%politicsPages;
+    const politicsColumns=width>=900?2:1;
+    const politicsHeight=this.politicsOpen?48+Math.ceil(Math.min(2,politics.length)/politicsColumns)*96:0;
     const conflicts=o.conflicts??[],active=conflicts.filter(c=>c.status!=='canceled'&&c.status!=='resolved');
     const pageSize=Math.max(1,Math.min(3,Math.floor((window.innerHeight-top-180)/94)));this.page%=Math.max(1,Math.ceil(active.length/pageSize));
     const shown=this.expanded?active.slice(this.page*pageSize,this.page*pageSize+pageSize):[];
     const orderHeight=this.orderDetails?(width<600?Math.min(3,o.factions.length)*68:o.factions.length*24)+48:0;
-    const height=top+64+orderHeight+shown.length*94,ratio=window.devicePixelRatio||1;
-    this.reserve(height);
+    const height=top+64+orderHeight+politicsHeight+shown.length*94,ratio=window.devicePixelRatio||1;
     this.canvas.style.display='block';this.canvas.style.width=`${width}px`;this.canvas.style.height=`${height}px`;
     // Keep the backing surface across opponent changes; assigning width/height
     // clears the context and reallocates its pixels even when dimensions match.
@@ -54,14 +77,15 @@ export class MultiplayerHud {
     const cards=new Map(o.cards.map(card=>[card.viewRef,card]));
     const portrait=(seat:string,x:number,y:number)=>{
       const f=o.factions.find(f=>f.seatId===seat),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
-      const url=card&&!card.hidden?cardImageUrl(matchCardFace(card,this.catalog)):null;
-      if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth){c.drawImage(img,x,y,32,32);return;}}
-      c.fillStyle='#496071';c.fillRect(x,y,32,32);text(f?.displayName.slice(0,2)??'?',x+3,y+21,28);
+      const face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
+      if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth){paintAmbassadorFace(c,img,face?.imageFile,x,y,32);return;}}
+      c.fillStyle='#496071';c.beginPath();c.roundRect(x,y,32,32,6);c.fill();text(f?.displayName.slice(0,2)??'?',x+3,y+21,28);
     };
-    roster.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*54;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
+    roster.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*72;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
       text(`${(o.initiative??[]).indexOf(f.seatId)+1}. ${f.seatId===o.activeSeat?'▶ ':''}${f.seatId===this.viewed?'Viewing · ':''}${f.displayName}${f.seatId===o.recipient?' (you)':''}`,x+42,y+17,w-46);
-      text(`${amb?.name??f.race} · ${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power`,x+42,y+37,w-46);
-      this.hits.push({x,y,w,h:54,label:`View ${f.displayName}, ${amb?.name??f.race}`,run:()=>{if(f.seatId!==o.recipient)this.select(f.seatId);}});
+      text(`${amb?.name??f.race}`,x+42,y+37,w-46);
+      c.font='12px sans-serif';text(`${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power · Unrest ${f.unrest??'—'}`,x+5,y+57,w-10);c.font='14px sans-serif';
+      this.hits.push({x,y,w,h:72,label:`View ${f.displayName}, ${amb?.name??f.race}`,run:()=>{if(f.seatId!==o.recipient)this.select(f.seatId);}});
     });
     const names=(o.initiative??[]).map((id,i)=>`${i+1} ${o.factions.find(f=>f.seatId===id)?.displayName??id}${o.activeSeat===id?' *':''}`).join(' → ');
     if(largePhone){
@@ -73,9 +97,9 @@ export class MultiplayerHud {
       (o.initiative??[]).forEach((id,i)=>text(`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' *':''}`,8+(i%2)*width/2,rosterBottom+28+Math.floor(i/2)*18,width/2-16));
     }else {
       text(`First → Last: ${names||'Determining initiative'}`,8,top+10,width-210);
-      button('Order details',width-196,rosterBottom-4,188,24,()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails)this.expanded=false;this.draw();});
+      button('Order details',width-196,rosterBottom-4,188,24,()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails){this.expanded=false;this.politicsOpen=false;}this.draw();});
     }
-    this.hits.push({x:largePhone?width/2:0,y:rosterBottom-4,w:largePhone?width/2:width,h:width<600?top-rosterBottom+20:20,label:'Why this initiative order?',run:()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails)this.expanded=false;this.draw();}});
+    this.hits.push({x:largePhone?width/2:0,y:rosterBottom-4,w:largePhone?width/2:width,h:width<600?top-rosterBottom+20:20,label:'Why this initiative order?',run:()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails){this.expanded=false;this.politicsOpen=false;}this.draw();}});
     if(this.orderDetails){
       const captured=o.log.slice().reverse().map(e=>e.data?.initiative as {turn:number;ranked:Array<{seatId:string;rating:number;abilities:number[]}>}|undefined).find(e=>e?.turn===o.turn);
       text(`Captured for turn ${o.turn}. Lower comparison values act earlier.`,8,top+76,width-16);
@@ -90,7 +114,26 @@ export class MultiplayerHud {
           text(reason,8,y+40,width-16);
         }else text(`${i+1}. ${name}: initiative ${entry.rating}, D/I/P/L ${entry.abilities.join('/')} - ${reason}`,8,top+100+i*24,width-16);});
     }
-    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,this.expanded&&active.length>pageSize||this.orderDetails&&width<600?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;if(this.expanded)this.orderDetails=false;this.page=0;this.draw();});
+    const splitControls=politics.length>0||this.expanded&&active.length>pageSize||this.orderDetails&&width<600;
+    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,splitControls?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;if(this.expanded){this.orderDetails=false;this.politicsOpen=false;}this.page=0;this.draw();});
+    if(politics.length&&!this.orderDetails&&!this.expanded){
+      const label=this.politicsOpen?'Close politics':o.civilWarRaces?.length?'Politics · Civil war':'Faction politics';
+      button(label,width<600?width/2:270,top+16,Math.min(240,width<600?width/2-8:width-278),44,()=>{this.politicsOpen=!this.politicsOpen;this.draw();});
+    }
+    if(this.politicsOpen){
+      text('Each arrow points toward the other faction.',8,top+114,width-16);
+      if(politicsPages>1)button(`Pairs ${this.politicsPage+1}/${politicsPages} · Next`,Math.max(8,width-188),top+64,180,36,()=>{this.politicsPage=(this.politicsPage+1)%politicsPages;this.draw();});
+      politics.slice(this.politicsPage*2,this.politicsPage*2+2).forEach((pair,i)=>{
+        const y=top+140+Math.floor(i/politicsColumns)*96,x=8+i%politicsColumns*width/politicsColumns,pairWidth=Math.min(540,width/politicsColumns-16);
+        text(pair.kind==='internal'?`${pair.left.race} · Internal tension`:'Civil-war external tension',x,y,pairWidth);
+        for(const [endpoint,value,row] of [[pair.left,pair.towardRight,0],[pair.right,pair.towardLeft,1]] as const){
+          if(endpoint.seatId)portrait(endpoint.seatId,x,y+6+row*34);
+          else {c.fillStyle='#496071';c.fillRect(x,y+6+row*34,32,32);text(endpoint.race.slice(0,3),x+3,y+27+row*34,28);}
+          text(endpoint.name,x+40,y+27+row*34,pairWidth-104);
+          text(`${row===0?'→':'←'} ${value}`,x+pairWidth-56,y+27+row*34,56);
+        }
+      });
+    }
     if(this.expanded&&active.length>pageSize)button(`Page ${this.page+1}/${Math.ceil(active.length/pageSize)} · Next`,Math.min(270,width/2),top+16,Math.min(210,width/2-8),44,()=>{this.page=(this.page+1)%Math.ceil(active.length/pageSize);this.draw();});
     const plaques=conflictPlaques(o);
     shown.forEach((conflict,i)=>{const y=top+68+orderHeight+i*94,ref=conflict.tokenCard?.viewRef??conflict.cardViewRef,plaque=plaques.find(p=>p.id===conflict.id);
@@ -102,12 +145,38 @@ export class MultiplayerHud {
       if(contributors.length>limit)text(`+${contributors.length-limit} more - inspect`,width-108,y+64,100);
       this.hits.push({x:0,y,w:width,h:90,label:plaque?.text??'Inspect conflict',run:()=>{if(ref)this.inspect(ref);}});
     });
-    const key=(h:{label:string})=>h.label.startsWith('Follow:')?'follow':h.label;
+    const key=(h:{label:string})=>h.label.startsWith('Follow:')?'follow':h.label.startsWith('Pairs ')?'politics-page':h.label==='Close politics'||h.label==='Faction politics'||h.label==='Politics · Civil war'?'politics-toggle':h.label;
     const focused=this.hits.find(h=>key(h)===this.focusKey);
     if(focused){c.strokeStyle='#f6db82';c.lineWidth=3;c.strokeRect(focused.x+2,focused.y+2,focused.w-4,focused.h-4);}
     if(!updateBridge)return;
     this.bridge.hidden=false;this.bridge.replaceChildren();
+    this.addDetailsToggle(true,previousFocus==='hud-details');
     const summary=document.createElement('p');summary.textContent=`${o.factions.length} players. Initiative, first to last: ${names}. ${this.follow?'Following active player':'Manual opponent view'}.`;this.bridge.append(summary);
+    const politicalSummary=document.createElement('p');politicalSummary.textContent=tensionTableView(o).description;this.bridge.append(politicalSummary);
     for(const h of this.hits){const b=document.createElement('button');b.textContent=h.label;b.dataset.multiplayerKey=key(h);b.onfocus=()=>{this.focusKey=key(h);this.draw(false);};b.onclick=h.run;this.bridge.append(b);if(previousFocus===key(h))b.focus();}
+  }
+  private initiativeDescription(o:SeatObservation){return `Initiative, first to last: ${(o.initiative??[]).map((id,i)=>`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' (active)':''}`).join(' → ')}. Expand for player details, conflicts and politics.`;}
+  private addDetailsToggle(open:boolean,refocus=false){
+    const b=document.createElement('button');b.textContent=open?'Collapse turn order details':'Expand turn order details';b.dataset.multiplayerKey='hud-details';b.setAttribute?.('aria-expanded',String(open));
+    b.onfocus=()=>{this.focusKey='hud-details';this.draw(false);};
+    b.onclick=()=>{this.pinned=!open;this.hovered=false;this.draw();this.bridge.querySelector?.('button')?.focus();};this.bridge.append(b);if(refocus)b.focus();
+  }
+  private drawInitiativeBar(o:SeatObservation,open:boolean){
+    const width=window.innerWidth,ratio=window.devicePixelRatio||1,c=this.bar.getContext('2d')!;
+    Object.assign(this.bar.style,{display:'block',width:`${width}px`,height:'44px'});
+    if(this.bar.width!==Math.round(width*ratio))this.bar.width=Math.round(width*ratio);
+    if(this.bar.height!==Math.round(44*ratio))this.bar.height=Math.round(44*ratio);
+    c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,44);c.font='12px sans-serif';c.fillStyle='#e8edf1';
+    const labelWidth=width<600?42:76;c.fillText(width<600?'Order':'Turn order',6,26);
+    const order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(width-labelWidth-36)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
+    order.forEach((id,i)=>{
+      const f=o.factions.find(f=>f.seatId===id),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined,x=labelWidth+i*slot;
+      c.fillStyle=id===o.activeSeat?'#6a5427':'#20313e';c.fillRect(x+1,5,Math.max(1,slot-2),34);c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
+      const icon=slot>=30?18:0,iconX=x+(i>=9?18:13),face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
+      if(icon){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth)paintAmbassadorFace(c,img,face?.imageFile,iconX,13,icon);}}
+      if(slot>=86){let name=card?.name??f?.displayName??id;const offset=i>=9?40:34,limit=slot-offset-4,clipped=c.measureText(name).width>limit;while(name.length&&c.measureText(name+(clipped?'\u2026':'')).width>limit)name=name.slice(0,-1);c.fillStyle='#f4f1e8';c.fillText(name+(clipped?'\u2026':''),x+offset,26);}
+    });
+    if(this.focusKey==='hud-details'){c.fillStyle='#6a5427';c.fillRect(width-34,3,32,38);}
+    c.fillStyle='#e8edf1';c.fillText(open?'▴':'▾',width-23,26);
   }
 }

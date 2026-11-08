@@ -25,10 +25,18 @@ The service supports 2–10 seats, including mixed human/computer controllers. T
 
 Create, join, add-computer, deck-change and roster-lock paths validate claims. Invalid changes leave the roster intact. Other humans' deck IDs, card lists and opening recipes remain private; only the necessary faction claim is public. The server still binds actions to authenticated seats.
 
-Lobby counts remain visible through ten. Computer seats use the same ambassador-card picker as human seats. The match tension grid distinguishes same-race factions, while compact large-game rosters page without changing the focused opponent. Snapshots persist the selected deck IDs and designations; the engine's faction IDs remain distinct across restart.
+Lobby counts remain visible through ten. Computer seats use the same ambassador-card picker as human seats. The main tension grid shows race-wide external tensions; internal faction tensions are in a separate expandable panel. Each player tile shows its own unrest. Compact large-game rosters page without changing the focused opponent. Snapshots persist the selected deck IDs and designations; the engine's faction IDs remain distinct across restart.
 
 ## Validation
 
 `apps/server/src/faction-seating.test.ts` exercises duplicate strategy claims, legal Earth/Home/Psi coexistence, host authority, rejected-change atomicity, privacy, ten real curated openings, council eligibility, initial intra-race tension and restart. Responsive lobby tests cover ten-seat controls and hit testing; tension tests preserve separate same-race values. Existing alternate-faction politics fixtures remain part of the gate. Internal-browser evidence is stored in the run directory.
 
-Same-race war now enters civil war through the shared war transition (R1 p.30), increases each active faction�s unrest once, and establishes one war for every distinct faction pair. The ten-faction integration fixture verifies that the third Human faction joins a forced war and that repeated declarations do not repeat the unrest increase.
+Same-race war now enters civil war through the shared war transition (R1 p.30), increases each active faction’s unrest once, and establishes one war for every distinct faction pair. The ten-faction integration fixture verifies that the third Human faction joins a forced war and that repeated declarations do not repeat the unrest increase.
+
+## Politics presentation
+
+The default view keeps one axis per participating race. A dash on the diagonal avoids implying a shared racial unrest value. Unrest is labelled on each player tile, next to the ambassador and resources. Faction politics is collapsed by default and pages through two pairs at a time, with names, ambassador portraits and both directional values. Desktop pairs sit side by side; phone pairs stack. Conflicts, initiative comparisons and politics details expand one at a time to preserve board space.
+
+During civil war, affected race-matrix cells show an asterisk rather than an average or a stale unified value. The politics control announces civil war and its detail pages include faction-specific external tensions; unaffected races retain one shared endpoint. The projector explicitly supplies only the public list of civil-war races, with an optional field for older observations. The rules and authoritative tension/unrest values are unchanged (R1 pp.29-30, evidence chain above).
+
+The top overlay defaults to a single 44px initiative strip, in turn order with the active player highlighted. Mouse hover temporarily reveals the existing player/conflict/politics controls; click or touch pins them open, and another click or Escape closes them. Expansion overlays the board and keeps its reserved height at 44px, avoiding a canvas resize or camera reframe for each reveal. Keyboard users have an explicit expand/collapse control with its expanded state.

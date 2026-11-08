@@ -703,6 +703,8 @@ export interface SeatObservation {
     rewardThresholdMet: boolean | null;
     contested: boolean | null;
   }>;
+  /** Public civil-war races; absent in older recorded observations. */
+  civilWarRaces?: readonly string[];
   tensions: Array<{ from: string; to: string; value: number }>;
   states: Array<{ id: string; kind: string; parties: string[]; active?:boolean }>;
   globals: {

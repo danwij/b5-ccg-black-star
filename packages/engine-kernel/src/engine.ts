@@ -24328,6 +24328,7 @@ export class Engine {
         rewardThresholdMet: conflict.rewardThresholdMet,
         contested: conflict.contested,
       })),
+      civilWarRaces: [...this.state.civilWarRaces],
       tensions: Object.entries(this.state.tensions).map(([key, value]) => {
         const [from, to] = key.split("->");
         return { from, to, value };
