@@ -50,8 +50,8 @@ import { pickCardMesh } from "./card-picking";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
-import { InfluencePlaque } from "./influence-plaque";
-import { TensionTable, tensionTableView } from "./tension-table";
+import { tensionTableView } from "./tension-table";
+import { TableStatusWidget } from "./table-status-widget";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
@@ -654,7 +654,7 @@ export class TablePreviewScreen {
   private camera: ArcRotateCamera | null = null;
   private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
-  private tensionTable: TensionTable | null = null;
+  private statusWidget: TableStatusWidget | null = null;
   private powerDetails: Rectangle | null = null;
   private powerDetailsSeat: string | null = null;
   private powerDetailsPinned = false;
@@ -739,7 +739,6 @@ export class TablePreviewScreen {
   private readonly influenceAnchors = new Map<InfluenceKey, AbstractMesh>();
   private readonly influenceModelWidths = new Map<InfluenceKey, number>();
   private influenceStyle: "models" | "plaques" = "plaques";
-  private readonly influencePlaques = new Map<InfluenceKey, InfluencePlaque>();
   private station: ReturnType<typeof buildBabylonStation> | null = null;
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
@@ -987,8 +986,7 @@ export class TablePreviewScreen {
     this.influenceCrystals = null;
     for (const counter of this.influenceCounters.values()) counter.dispose();
     this.influenceCounters.clear();
-    for (const plaque of this.influencePlaques.values()) plaque.dispose();
-    this.influencePlaques.clear();
+    this.statusWidget = null;
     this.scene?.dispose();
     this.shadowMap = null;
     this.influenceAnchors.clear();
@@ -1630,8 +1628,8 @@ export class TablePreviewScreen {
 
   private buildGui(scene: Scene): void {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
-    this.tensionTable = new TensionTable();
-    ui.addControl(this.tensionTable.panel);
+    this.statusWidget = new TableStatusWidget();
+    ui.addControl(this.statusWidget.panel);
     this.ui = ui;
     fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
 
@@ -1639,9 +1637,6 @@ export class TablePreviewScreen {
       const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
       this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
       this.influenceCounters.get(key)!.mesh.renderingGroupId = 1;
-      const position = (anchor.parent as TransformNode).position;
-      this.influencePlaques.set(key, new InfluencePlaque(key, scene, position.x, position.z));
-      this.influencePlaques.get(key)!.mesh.renderingGroupId = 1;
       // The information column shares depth with foreground cards; hovered and
       // inspected cards retain their separate overlay layer.
       for (const mesh of (anchor.parent as TransformNode).getChildMeshes()) mesh.renderingGroupId = 1;
@@ -2158,6 +2153,8 @@ export class TablePreviewScreen {
 
   private overControls(x: number, y: number): boolean {
     if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
+    const status = this.statusWidgetRect();
+    if (status && insideChrome(status, x, y)) return true;
     const layout = this.chromeLayout();
     return layout.compact ? insideChrome(layout.panel, x, y) : x < 292;
   }
@@ -2200,7 +2197,16 @@ export class TablePreviewScreen {
 
   getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
     const layout = this.chromeLayout();
-    return [...(layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [layout.panel]), ...(this.turnPromptRect ? [this.turnPromptRect] : [])];
+    const status = this.statusWidgetRect();
+    return [...(layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [layout.panel]),
+      ...(status ? [status] : []), ...(this.turnPromptRect ? [this.turnPromptRect] : [])];
+  }
+
+  private statusWidgetRect() {
+    const panel = this.statusWidget?.panel;
+    if (!panel?.isVisible || this.chromeLayout().compact) return null;
+    const w = panel.widthInPixels * panel.scaleX, h = panel.heightInPixels * panel.scaleY;
+    return { x: (this.canvas.clientWidth || 1280) - 20 - w, y: 16, w, h };
   }
 
   private syncHandTray(): void {
@@ -2298,22 +2304,29 @@ export class TablePreviewScreen {
     if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
     if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
-    if (this.tensionTable) {
-      const table = this.tensionTable.panel;
+    if (this.statusWidget && this.state) {
+      const table = this.statusWidget.panel;
       const oldSize = `${table.widthInPixels}:${table.heightInPixels}`;
       table.leftInPixels = -20;
       table.topInPixels = 16;
-      this.tensionTable.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces));
-      table.isVisible = !compact && table.isVisible;
+      this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
+        this.state, this.influenceStyle === "plaques");
+      table.isVisible = !compact;
+      const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
+      const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - 32 - transport) / table.heightInPixels);
+      table.transformCenterX = 1; table.transformCenterY = 0;
+      table.scaleX = table.scaleY = scale;
       if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
     }
     this.syncTurnPrompt();
   }
 
   private addPhoneTensionTable(stack: StackPanel): void {
-    const table = new TensionTable();
+    if (!this.state) return;
+    const table = new TableStatusWidget();
     table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces));
+    table.panel.zIndex = 0;
+    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state);
     stack.addControl(table.panel);
   }
 
@@ -2427,12 +2440,7 @@ export class TablePreviewScreen {
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
       const slot = influenceColumnSlot(index, this.cameraFrame, width, height,
-        this.tensionTable?.panel.widthInPixels, this.tensionTable?.panel.heightInPixels);
-      const plaque = this.influencePlaques.get(key)?.mesh;
-      if (plaque) {
-        plaque.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
-        plaque.scaling.setAll(slot.worldWidth / 1.65);
-      }
+        this.statusWidget?.panel.widthInPixels, this.statusWidget?.panel.heightInPixels);
       const anchor = this.influenceAnchors.get(key);
       const root = anchor?.parent;
       const modelWidth = this.influenceModelWidths.get(key);
@@ -2508,7 +2516,7 @@ export class TablePreviewScreen {
       if (compact) {
         const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
         prompt.width = `${this.canvas.clientWidth - 32}px`;
-        prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : this.getStatusText();
+        prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
         this.compactActions.addControl(prompt);
         if (this.phoneSheet === "more") this.addPhoneTensionTable(this.compactActions);
         for (const action of this.visiblePhoneActions()) {
@@ -2698,10 +2706,7 @@ export class TablePreviewScreen {
       const plaques = this.influenceStyle === "plaques";
       this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques && !compact);
       counter.mesh.setEnabled(!plaques && !compact);
-      const plaque = this.influencePlaques.get(key);
-      plaque?.mesh.setEnabled(plaques && !compact);
-      if (plaques) plaque?.update(this.state[key]);
-      else counter.update(this.state[key], this.camera, height);
+      if (!plaques) counter.update(this.state[key], this.camera, height);
     }
   }
 

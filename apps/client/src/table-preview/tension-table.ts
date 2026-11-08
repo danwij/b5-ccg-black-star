@@ -1,5 +1,5 @@
 import type { SeatObservation } from "@b5/rules-api";
-import { Control, Rectangle, TextBlock } from "@babylonjs/gui";
+import { Control, Ellipse, Rectangle, TextBlock } from "@babylonjs/gui";
 
 export const tensionRaces = ["Human", "Centauri", "Narn", "Minbari", "Non-Aligned"] as const;
 const headings: Record<string, string> = { Human: "Hum", Centauri: "Cen", Narn: "Narn", Minbari: "Min", "Non-Aligned": "N-A" };
@@ -43,7 +43,7 @@ export class TensionTable {
   constructor() {
     const panel = this.panel;
     panel.widthInPixels = 280; panel.heightInPixels = 228;
-    panel.background = "#101c29"; panel.color = "#718a9e"; panel.cornerRadius = 6;
+    panel.background = "#152b39"; panel.color = "#91afbf"; panel.cornerRadius = 5; panel.thickness = 2;
     panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
     panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.isHitTestVisible = false; panel.zIndex = 5;
@@ -54,6 +54,17 @@ export class TensionTable {
     this.values.length = 0;
     const width = 104 + races.length * 35;
     panel.widthInPixels = width; panel.heightInPixels = 62 + races.length * 26;
+    const header = new Rectangle("tension-metal-header");
+    header.widthInPixels = width - 8; header.heightInPixels = 27;
+    header.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; header.topInPixels = 4;
+    header.background = "#314f61"; header.color = "#7093a5"; header.thickness = 1;
+    header.isHitTestVisible = false; panel.addControl(header);
+    for (const x of [8, width - 13]) for (const y of [10, panel.heightInPixels - 12]) {
+      const bolt = new Ellipse(`tension-fastener-${x}-${y}`);
+      bolt.widthInPixels = bolt.heightInPixels = 5; bolt.color = "#9cb6c2"; bolt.background = "#445c6c";
+      bolt.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; bolt.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      bolt.leftInPixels = x; bolt.topInPixels = y; bolt.isHitTestVisible = false; panel.addControl(bolt);
+    }
     const text = (name: string, value: string, x: number, y: number, w: number, h: number, size = 12) => {
       const label = new TextBlock(name, value);
       label.fontFamily = "Arial, Helvetica, sans-serif"; label.fontSize = size;
@@ -62,7 +73,8 @@ export class TensionTable {
       label.leftInPixels = x; label.topInPixels = y; label.widthInPixels = w; label.heightInPixels = h;
       panel.addControl(label); return label;
     };
-    text("tension-title", "TENSION", 6, 4, width - 12, 24, 14);
+    const title = text("tension-title", "TENSION", 20, 5, width - 40, 24, 14);
+    title.fontFamily = "Georgia, serif"; title.fontWeight = "bold"; title.color = "#d6eaf3";
     races.forEach((race, j) => text(`tension-heading-${j}`, headings[race] ?? race, 94 + j * 35, 30, 35, 24));
     races.forEach((race, i) => {
       text(`tension-race-${i}`, race, 4, 56 + i * 26, 90, 26);

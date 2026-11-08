@@ -66,6 +66,11 @@ describe("3D touch and responsive chrome", () => {
       expect(reader.isVisible).toBe(true);
       const details = actions.children.find(child=>child.name === "match-details") as TextBlock;
       expect(details.text).toContain(briefing);
+      if (compact) {
+        const widget = actions.children.find(child => child.name === "table-status-widget") as Rectangle;
+        expect(widget.heightInPixels).toBeGreaterThan(200);
+        expect(actions.children.indexOf(widget)).toBeLessThan(actions.children.indexOf(details));
+      }
       const layout = Reflect.get(f.view,"chromeLayout").call(f.view);
       expect(layout.board.y+layout.board.h).toBeLessThanOrEqual(compact ? layout.panel.y : height);
       if (compact) expect(layout.board.h).toBeGreaterThan(0);

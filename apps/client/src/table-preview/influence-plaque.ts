@@ -28,10 +28,22 @@ export class InfluencePlaque {
     if (value === this.value) return;
     this.value = value;
     const ctx = this.texture.getContext() as CanvasRenderingContext2D;
+    paintInfluencePlaque(ctx, this.faction, value);
+    this.texture.update();
+  }
+
+  dispose(): void {
+    this.texture.dispose();
+    this.mesh.dispose(false, true);
+  }
+}
+
+/** Shared original plaque artwork for scene markers and the combined canvas HUD. */
+export function paintInfluencePlaque(ctx: CanvasRenderingContext2D, faction: InfluenceFaction, value: number): void {
     ctx.save();
     ctx.scale(2, 2);
-    const b5 = this.faction === "babylon5Influence";
-    const vorlon = this.faction === "vorlonInfluence";
+    const b5 = faction === "babylon5Influence";
+    const vorlon = faction === "vorlonInfluence";
     const accent = b5 ? "#d9bd75" : vorlon ? "#a9cf9c" : "#c398bb";
     ctx.clearRect(0, 0, 660, 248);
     const metal = ctx.createLinearGradient(0, 0, 0, 248);
@@ -154,11 +166,4 @@ export class InfluencePlaque {
       ctx.strokeStyle = "#14171c"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y); ctx.stroke();
     }
     ctx.restore();
-    this.texture.update();
-  }
-
-  dispose(): void {
-    this.texture.dispose();
-    this.mesh.dispose(false, true);
-  }
 }
