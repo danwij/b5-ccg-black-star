@@ -56,7 +56,8 @@ describe("live match presentation", () => {
     const presentation = matchPresentation(input, []);
     expect(presentation.state.cards.find(c => c.instanceId === token.viewRef)).toMatchObject({placementArea: "conflict", zone: "table"});
     expect(presentation.faces.find(c => c.id === token.viewRef)).toMatchObject({name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi", boldText: "Temporary conflict token."});
-    expect(presentation.faces.find(c => c.id === token.viewRef)?.rulesText).toContain(token.text);
+    expect(presentation.faces.find(c => c.id === token.viewRef)).toMatchObject({ readableText: expect.stringContaining(token.text!) });
+    expect(presentation.faces.find(c => c.id === token.viewRef)?.rulesText).not.toContain("Conflict status");
     expect(presentation.publicCards.get(token.viewRef)).toEqual(token);
     input.conflicts[0]!.status = "resolved";
     const resolved = matchPresentation(input, []);

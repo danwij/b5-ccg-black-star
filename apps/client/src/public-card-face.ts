@@ -14,6 +14,20 @@ function titleCase(value: string | undefined): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** Short face copy only; the original rules and live standing stay in the reader. */
+function tokenFaceText(card: PublicCard): string {
+  const token = card.conflictToken!;
+  const lines = (card.text ?? "").split(/\r?\n/);
+  const abilities = (values: readonly string[]) => values.map(titleCase).join(" or ") || "See full rules";
+  const pawn = token.type === "Intrigue and Psi" && (token.sourceDefinitionId === "owner:1508" || lines[0] === "Initiated by The Secret Masters.");
+  return [
+    lines.find(line => line.startsWith("Target: ")),
+    `Support: ${abilities(token.participationAbilities)}.`,
+    `Oppose: ${abilities(token.oppositionAbilities)}.`,
+    pawn ? "Win: place a Pawn on the target." : "See source card for effects.",
+  ].filter(Boolean).join("\n");
+}
+
 /** Keep effective public text/stats while resolving the exact printed artwork. */
 export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[], race: string | null = null): MatchCardFace {
   const face = ownerFaceFromPublic(card, race);
@@ -72,7 +86,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
       vorlon: card.marks.vorlon,
     },
     boldText: card.conflictToken ? "Temporary conflict token." : "",
-    rulesText: (card.text ?? "") + (card.effectCounters ? Object.entries(card.effectCounters).map(([name,count])=>`\n${titleCase(name)} tokens: ${count}`).join("") : "") + (card.acquiredTraits?.length ? `\nAcquired text: ${card.acquiredTraits.join(", ")}` : "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.protection ? `\nProtects: ${card.protection.targetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
+    rulesText: (card.conflictToken ? tokenFaceText(card) : card.text ?? "") + (card.effectCounters ? Object.entries(card.effectCounters).map(([name,count])=>`\n${titleCase(name)} tokens: ${count}`).join("") : "") + (card.acquiredTraits?.length ? `\nAcquired text: ${card.acquiredTraits.join(", ")}` : "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.protection ? `\nProtects: ${card.protection.targetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
     flavorText: "",
     imageFile: null,
     frameFile: frameFile(primaryType, primaryType === "Character" ? race : null),

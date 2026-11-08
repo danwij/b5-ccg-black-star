@@ -96,7 +96,7 @@ export async function buildCardInspector(
     name: card.name,
     typeLine: typeLine(card),
     boldText: card.boldText,
-    rulesText: card.rulesText,
+    rulesText: card.readableText ?? card.rulesText,
     flavorText: card.flavorText,
   }), lessonBody].filter(Boolean).join("\n\n");
 
@@ -283,7 +283,6 @@ export async function buildCardInspector(
     if (readable) button(root, "Read rules / status", panelX + 16 + (rulings.length ? readerWidth + 8 : 0), readerY, readerWidth, () => { page = -1; showRuling(); });
     // Keep the ruling panel above the card and its trigger.
     root.setChildIndex(overlay, root.children.length - 1);
-    if (readable) showRuling();
     const keyboard = (event: KeyboardEvent) => {
       if ((actions.length || options.navigation) && !overlay.visible) return; // Let native controls retain keyboard access.
       const available = controls.filter(({ control }) => overlay.visible ? control.parent === overlay : control.parent === root);

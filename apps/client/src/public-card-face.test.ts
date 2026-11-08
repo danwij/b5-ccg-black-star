@@ -3,6 +3,14 @@ import type { PublicCard } from "@b5/rules-api";
 import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 
 describe("ownerFaceFromPublic", () => {
+  it("keeps a generated token to four short lines without printing source activation, victory rules or live status", () => {
+    const text = "Initiated by The Secret Masters.\nTarget: Na'Toth.\nSupport: Intrigue or Psi.\nOpposition: Diplomacy or Intrigue or Leadership.\nRotate to initiate a conflict. If successful, place a Pawn token. If you have at least 15 power, score a Major Victory.\nThis temporary token disappears when resolved.\n\nConflict status\nSupport 7 · Opposition 4";
+    const card = { viewRef: "conflict-token:pawn", primaryType: "conflict", marks: {}, text,
+      conflictToken: { conflictId: "pawn", type: "Intrigue and Psi", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["diplomacy", "intrigue", "leadership"] } } as PublicCard;
+    const face = ownerFaceFromPublic(card);
+    expect(face.rulesText).toBe("Target: Na'Toth.\nSupport: Intrigue or Psi.\nOppose: Diplomacy or Intrigue or Leadership.\nWin: place a Pawn on the target.");
+    expect(face.readableText).toBe(text);
+  });
   it.each([true, false])("uses public source artwork for a generated token (source ID present: %s), preserving conflict text and type", explicit => {
     const token = { viewRef: "conflict-token:pawn", name: "The Secret Masters", primaryType: "conflict", hidden: false, marks: {},
       text: "Initiated by The Secret Masters.\nSupport: Intrigue or Psi.\nPlace a Pawn token.",
@@ -11,7 +19,7 @@ describe("ownerFaceFromPublic", () => {
     const source = { ...ownerFaceFromPublic(token), id: "printing-1508", definitionIds: ["owner:1508"], name: "The Secret Masters",
       primaryType: "Agenda", subtype: "Major", race: "Drakh", imageFile: "the_secret_masters.webp", boldText: "Major Agenda.", flavorText: "Source flavor." };
     expect(matchCardFace(token, [source])).toMatchObject({ name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi",
-      race: null, imageFile: "the_secret_masters.webp", rulesText: token.text, boldText: "Temporary conflict token.", flavorText: "", readableText: token.text });
+      race: null, imageFile: "the_secret_masters.webp", rulesText: "Support: Intrigue or Psi.\nOppose: Psi.\nWin: place a Pawn on the target.", boldText: "Temporary conflict token.", flavorText: "", readableText: token.text });
     expect(matchCardFace({ ...token, hidden: true }, [source]).imageFile).toBeNull();
     expect(matchCardFace({ ...token, text: "Generated conflict.", conflictToken: { ...token.conflictToken!, sourceDefinitionId: undefined } }, [source]).imageFile).toBeNull();
   });

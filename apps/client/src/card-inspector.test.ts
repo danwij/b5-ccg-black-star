@@ -25,13 +25,17 @@ vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) 
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([[1280,720],[390,844],[568,320]])("opens conflict rules/status at readable size and scrolls without card actions at %sx%s", async (width,height) => {
+it.each([[1280,720],[390,844],[568,320]])("opens the card first, then reads and scrolls full conflict rules/status on request at %sx%s", async (width,height) => {
   vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
   const rules = "Initiated by The Secret Masters.\nSupport: Intrigue or Psi.\nConflict status\nSupport 7 · Opposition 4";
   const handle = await buildCardInspector({ name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi",
-    rulesText: rules, readableText: rules, boldText: "Temporary conflict token.", flavorText: "" } as MatchCardFace, width, height, vi.fn());
+    rulesText: "Win: place a Pawn on the target.", readableText: rules, boldText: "Temporary conflict token.", flavorText: "" } as MatchCardFace, width, height, vi.fn());
   try {
     const descendants = (root: Container): Container[] => [root, ...root.children.flatMap(descendants)];
+    expect(descendants(handle.root).some(node => node instanceof Text && node.text.includes("Conflict status"))).toBe(false);
+    const read = descendants(handle.root).find(node => node.children.some(child => child instanceof Text && child.text === "Read rules / status"))!;
+    const event = new FederatedPointerEvent(new EventBoundary());
+    read.emit("pointertap", event);
     const text = descendants(handle.root).find(node => node instanceof Text && node.text.includes("Conflict status")) as Text;
     expect(text).toBeDefined();
     expect(text.style.fontSize).toBe(16);
@@ -40,7 +44,6 @@ it.each([[1280,720],[390,844],[568,320]])("opens conflict rules/status at readab
     const button = (label: string) => descendants(overlay).find(node => node.children.some(child => child instanceof Text && child.text === label))!;
     const down = button("↓");
     expect(down.children[0].getLocalBounds().height).toBeGreaterThanOrEqual(44);
-    const event = new FederatedPointerEvent(new EventBoundary());
     down.emit("pointertap", event);
     expect(text.y).toBeLessThan(0);
     button("Back to card").emit("pointertap", event);
