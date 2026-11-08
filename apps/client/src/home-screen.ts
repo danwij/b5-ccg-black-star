@@ -48,7 +48,7 @@ export class HomeScreen {
       { id: "menu:preview", label: "3D Table Preview" },
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
     ];
-    if (canReconnect) entries.push({ id: "menu:reconnect", label: "Reconnect to match" });
+    if (canReconnect) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
     const rows = Math.ceil(entries.length / columns);
     const phonePitch = Math.max(44, Math.min(56, (height - y - 16) / rows));

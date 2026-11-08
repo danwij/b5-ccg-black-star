@@ -6,6 +6,63 @@ import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
 import { createTutorialEngine, advanceTutorial, tutorialObservation, tutorialView } from "../../server/src/tutorial";
 import { matchPresentation } from "./table-preview/match-presentation";
+import type { ClientMessage } from "@b5/protocol";
+
+describe("leaving and reconnecting", () => {
+  it("keeps the saved seat when leaving and restores it after a server restart", async () => {
+    const values = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    });
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    try {
+      const store = new MemoryMatchStore(), gateway = new GameGateway(store);
+      const { token } = gateway.openSession("Player");
+      const created = await gateway.handle(token, { type: "createTutorial", displayName: "Player" });
+      const original = new MatchSession();
+      original.token = token;
+      Reflect.get(original, "ensureSession").call(original, "Player");
+      for (const message of [...created.direct, ...created.projections.filter(p => p.token === token).map(p => p.message)]) {
+        Reflect.get(original, "onMessage").call(original, message);
+      }
+      expect(original.observation?.status).toBe("playing");
+      const before = original.observation!;
+      const matchId = original.lobby!.matchId!;
+      const close = vi.fn();
+      Reflect.set(original, "socket", { close });
+      // The home/table leave handlers dispose the session without deleting its credentials.
+      original.dispose();
+      expect(close).toHaveBeenCalledOnce();
+      expect(values.get("b5.session.token")).toBe(token);
+      expect(values.get("b5.session.matchId")).toBe(matchId);
+
+      const cold = new GameGateway(store);
+      const fetchSession = vi.fn(async (_url: string, init: RequestInit) => {
+        const request = JSON.parse(String(init.body));
+        return { json: async () => cold.openSession(request.displayName, request.token) };
+      });
+      vi.stubGlobal("fetch", fetchSession);
+      const restored = new MatchSession(), sent: ClientMessage[] = [];
+      Reflect.set(restored, "connectSocket", async () => {});
+      Reflect.set(restored, "send", (message: ClientMessage) => sent.push(message));
+      expect(await restored.reconnect()).toBe(true);
+      expect(JSON.parse(fetchSession.mock.calls[0][1].body as string).token).toBe(token);
+      expect(sent).toContainEqual({ type: "requestSnapshot", matchId });
+      for (const message of sent) {
+        const result = await cold.handle(token, message);
+        expect(result.direct.some(m => m.type === "error")).toBe(false);
+        for (const reply of [...result.direct, ...result.projections.filter(p => p.token === token).map(p => p.message)]) {
+          Reflect.get(restored, "onMessage").call(restored, reply);
+        }
+      }
+      expect(restored.observation).toEqual(before);
+      expect(restored.lobby?.you).toBe("seat-1");
+      restored.dispose();
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
 
 /**
  * Exercise the same practice steps the browser MatchSession sends, then prove the

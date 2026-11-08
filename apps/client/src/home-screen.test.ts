@@ -14,6 +14,7 @@ describe("home menu responsive bounds", () => {
   it.each([[320,568],[390,844],[844,390]])("keeps every phone menu action visible at %sx%s, including reconnect", (w,h) => {
     const screen=new HomeScreen(); screen.show(w,h,"",true);
     expect(screen.hits).toHaveLength(10);
+    expect(screen.hits[0].id).toBe("menu:reconnect");
     for (const hit of screen.hits) {
       expect(hit.h).toBeGreaterThanOrEqual(44); expect(hit.y).toBeGreaterThanOrEqual(0);
       expect(hit.x+hit.w).toBeLessThanOrEqual(w); expect(hit.y+hit.h).toBeLessThanOrEqual(h);

@@ -355,8 +355,11 @@ function queueSocialPaint(): void {
 }
 
 function leaveMatch(): void {
-  session?.clearSavedSession();
+  // Leaving disconnects the browser; the server keeps the seat and match.
+  // Keep its credentials so the home screen can offer reconnect.
   disposeSession();
+  statusMessage = sessionStorage.getItem("b5.session.matchId")
+    ? "Table left. Use Reconnect to match to return." : "";
   void setMode("home");
 }
 
@@ -566,7 +569,7 @@ async function refresh(): Promise<void> {
       const reconnectBtn = document.createElement("button");
       reconnectBtn.textContent = "Reconnect to match";
       reconnectBtn.addEventListener("click", () => void startReconnect());
-      a11y.append(reconnectBtn);
+      a11y.prepend(reconnectBtn);
     }
     paint();
     return;

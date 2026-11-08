@@ -6,6 +6,8 @@ The board stays in the first faction's perspective. The opponent selector change
 
 ## Storage
 
+**Leave table** disconnects from a live match without ending it. Choose **Reconnect to match** at the top of the home menu to return to the saved seat, including after a server restart when match storage persists. The reconnect credentials are kept in the same browser tab's session storage; starting another game replaces them. Leaving does not count as surrender or make an unfinished human recording publicly playable.
+
 The server and evaluation constructors record accepted commands, full archival board views and timestamps into `replays.sqlite`, independently of `matches.sqlite` and the card catalog. Set `REPLAY_DB_PATH` to use another location; use the same path for the server and evaluation processes. Each compressed frame and its summary commit together. Rejected or duplicate commands do not create frames. Restarted live matches append to the same archive ID. Historical recovery snapshots cannot reconstruct past actions, so recording begins when this feature is installed.
 
 ### Docker persistence
