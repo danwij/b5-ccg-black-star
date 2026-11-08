@@ -51,6 +51,7 @@ import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
 import { InfluencePlaque } from "./influence-plaque";
+import { TensionTable, tensionTableView } from "./tension-table";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
 import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
@@ -319,6 +320,7 @@ export class TablePreviewScreen {
       prompt.width = `${(this.canvas.clientWidth || 390) - 32}px`;
       prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
       this.liveActions.addControl(prompt);
+      if (this.phoneSheet === "more") this.addPhoneTensionTable(this.liveActions);
     }
     const actions = compact ? this.visiblePhoneActions() : this.getActions().filter(action => action.id !== "drawer" && !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close");
     for (const action of actions) {
@@ -652,6 +654,7 @@ export class TablePreviewScreen {
   private camera: ArcRotateCamera | null = null;
   private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
+  private tensionTable: TensionTable | null = null;
   private powerDetails: Rectangle | null = null;
   private powerDetailsSeat: string | null = null;
   private powerDetailsPinned = false;
@@ -1124,7 +1127,7 @@ export class TablePreviewScreen {
   getStatusText(): string {
     if (this.live) {
       const power = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
-      return this.live.status + (power ? `\n${powerCalculationText(power)}` : "");
+      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "");
     }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -1137,6 +1140,7 @@ export class TablePreviewScreen {
       `Babylon 5 influence ${state.babylon5Influence} (preview)`,
       `Vorlon influence ${state.vorlonInfluence} (preview)`,
       `Shadow influence ${state.shadowInfluence} (preview)`,
+      tensionTableView().description,
     ];
     if (this.previewDeckTitles) lines.push(`Your deck: ${this.previewDeckTitles[0]}`, `Opponent deck: ${this.previewDeckTitles[1]}`);
     const reason = standingReason(state);
@@ -1611,6 +1615,8 @@ export class TablePreviewScreen {
 
   private buildGui(scene: Scene): void {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
+    this.tensionTable = new TensionTable();
+    ui.addControl(this.tensionTable.panel);
     this.ui = ui;
     fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
 
@@ -2272,7 +2278,21 @@ export class TablePreviewScreen {
     if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
     if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
+    if (this.tensionTable) {
+      const table = this.tensionTable.panel;
+      table.isVisible = !compact;
+      table.leftInPixels = -20;
+      table.topInPixels = 16;
+      this.tensionTable.update(this.live?.presentation.tensionTable ?? tensionTableView());
+    }
     this.syncTurnPrompt();
+  }
+
+  private addPhoneTensionTable(stack: StackPanel): void {
+    const table = new TensionTable();
+    table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+    table.update(this.live?.presentation.tensionTable ?? tensionTableView());
+    stack.addControl(table.panel);
   }
 
   private guiContains(control: Control | null, event: PointerEvent): boolean {
@@ -2467,6 +2487,7 @@ export class TablePreviewScreen {
         prompt.width = `${this.canvas.clientWidth - 32}px`;
         prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : this.getStatusText();
         this.compactActions.addControl(prompt);
+        if (this.phoneSheet === "more") this.addPhoneTensionTable(this.compactActions);
         for (const action of this.visiblePhoneActions()) {
           const button = this.makeButton(action.id, action.label); button.isEnabled = !action.disabled;
           button.height = `${Math.max(48, Math.ceil(action.label.length / 25) * 20 + 16)}px`;

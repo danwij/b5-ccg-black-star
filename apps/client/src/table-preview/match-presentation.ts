@@ -7,6 +7,7 @@ import { conflictInspectionCard } from "../conflict-briefing";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
+import { tensionTableView, type TensionTableView } from "./tension-table";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -16,6 +17,7 @@ export interface MatchPresentation {
   diplomaticStates: string;
   crystalInfluence: CrystalInfluence[];
   resourcePlayers?: PlayerResources[];
+  tensionTable?: TensionTableView;
 }
 
 const DISCARD_STACK = 3;
@@ -100,6 +102,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       return seat ? [`${id === observation.recipient ? "You" : "Opponent"} · ${seat.displayName}: Influence ${seat.influenceRating} · Available ${seat.availableInfluence}${seat.temporaryInfluence ? ` (+${seat.temporaryInfluence} temporary)` : ""} · Power ${seat.power}`] : [];
     }).join("\n"),
     resourcePlayers: playerResources(observation),
+    tensionTable: tensionTableView(observation),
     crystalInfluence: [observation.recipient, other].flatMap(id => {
       const seat = observation.factions.find(faction => faction.seatId === id);
       return seat ? [{ seatId: seat.seatId, name: seat.displayName, seat: id === observation.recipient ? "player" as const : "opponent" as const,
