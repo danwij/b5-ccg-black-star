@@ -39,7 +39,7 @@ export function createPracticeEngine(playerDeckId: string, computerDeckId: strin
   const manifest = resolvePackages([...new Set([...DEFAULT_SELECTION, ...decks.flatMap(deck => deck.saved.requiredPackages)])], PRODUCT_REGISTRY,
     { cardSemanticsHash: "curated-practice-v1" });
   const setups = decks.map((deck, index) => ({ seatId: `seat-${index + 1}`, factionId: `practice-${index + 1}`, race: deck.saved.race,
-    designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer Â· ${deck.saved.title}` }));
+    designations: deck.saved.designations, displayName: index === 0 ? playerName : `Computer · ${deck.saved.title}` }));
   const engine = new Engine(randomUUID(), manifest, setups, seed, { catalog });
   onCreate?.(engine, decks);
   let serial = 0;

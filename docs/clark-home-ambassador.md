@@ -1,4 +1,4 @@
-# William Morgan Clark â€” Home Faction ambassador
+# William Morgan Clark — Home Faction ambassador
 
 Enables only `owner:1692` in published-original-v1, unlocking the existing unchanged `human-home-politics` deck. The non-ambassador printing (`owner:1693`) is unchanged. Raw text and artwork remain unchanged.
 

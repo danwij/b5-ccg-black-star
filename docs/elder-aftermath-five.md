@@ -1,4 +1,4 @@
-# Elder aftermath five — completed batch
+# Elder aftermath five â€” completed batch
 
 Invocation 2026-10-26 22:05 UTC. Baseline HEAD de949be, clean tree: 937 enabled / 779 blocked / 13 overlay-linked. Selected exact owner printings under published-original-v1: Ancient Rivals (74), Associates Revealed (97), Blessings (145), Burnt Out (181), Contact First Ones (272). Previous search-services work was already committed by the user and is preserved.
 

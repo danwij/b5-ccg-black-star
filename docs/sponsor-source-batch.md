@@ -42,13 +42,13 @@ Foundation verification on 2026-10-24: **17,952 / 17,952** full-suite tests pass
 
 These results validate the generic foundation, not the five pending cards. Their owner matrix probes, full behavior mappings and client coverage remain required. No commit or push was made.
 
-## Wade — owner:1649, cost 8
+## Wade â€” owner:1649, cost 8
 
 Read the complete owner wording and searched local RE, clarifications and R2 for Wade; no named entry was found. Sum current Psi of in-play characters by actual non-Neutral race. Only a unique positive highest racial total supplies a discount, equal to the actor's directed tension toward that race; tied totals and no qualifying race give zero. The actor has no normal tension toward its own race. Recompute at sponsorship and promotion payment, retaining ordinary foreign doubling, the Inner Circle surcharge on promotion and the zero floor. Wade's own current in-play Psi participates in promotion totals. No printed value is mutated.
 
 ## Completed typed mechanics
 
-- Surgeon rotates through the normal activated-action pipeline to gain one own Chaos Token. A separate serialized count choice allows zero through its own current count without a rotation cost; a rotated character may use that action under R1 lines 522–526. Payments accumulate in an entry-local, current-turn bank. Only the actual sponsor's next Character Enhancement sponsorship consumes it. Other sponsors, other card types and non-sponsor entry methods cannot spend it. The paid bank survives later text blanking; acquiring Irrevocable requires active text at actual sponsorship. Entry replacement and turn change prevent old-bank reuse.
+- Surgeon rotates through the normal activated-action pipeline to gain one own Chaos Token. A separate serialized count choice allows zero through its own current count without a rotation cost; a rotated character may use that action under R1 lines 522â€“526. Payments accumulate in an entry-local, current-turn bank. Only the actual sponsor's next Character Enhancement sponsorship consumes it. Other sponsors, other card types and non-sponsor entry methods cannot spend it. The paid bank survives later text blanking; acquiring Irrevocable requires active text at actual sponsorship. Entry replacement and turn change prevent old-bank reuse.
 - Transfer Point Io uses the normal sponsor/host choices, then an optional serialized location rotation. It counts all in-play cards named Trade Pact, regardless of controller; Trade Pact itself remains blocked and is represented by a named dependency fixture in tests. The printed conditional count is implemented rather than hardcoded to zero. Actual source/sponsor generations, live count and affordability are rechecked before payment. The native location participation query already permits only opposition against a conflict targeting the location.
 - Underground Railroad's ready-only discount distinguishes rotated, neutralized and blanked states. Neutral teep classification uses fully healed Psi and actual loyalty. A live controlled Psi Cop continuously discards the group, including after later entry/control/text changes; neutralization does not blank the mandatory text. Native targeting grants an entry-local Psi attack prohibition through the shared source/effective attack-ability query. It survives the group leaving, expires at turn end, and does not follow a new target entry. Ordinary Intrigue attacks remain legal; Psi conversion does not evade a Psi source prohibition (C03 / R2:p62:e6).
 - Arms Race lists legal race/fleet combinations at current directed tension at least four, rotates the ambassador and sponsors immediately through native enterPlay. R2:p10:e3 excludes own-race targets outside Civil War and adds actor-controlled own-race fleets when a Civil War actor targets another race. R1's global racial-card exception retains whole-race fleet counting. The Civil War political target uses the relevant faction key with inherited racial tension fallback. Each player of another political race separately chooses raise or decline; the selected target race's player also has this choice. Fleet mode entry decisions complete before those responses. Sponsorship and later directed tension effects have event-linked reversal receipts; event play costs remain costs. Changed entries are rejected and independent later actions are not rewound.
@@ -63,7 +63,7 @@ Ongoing-action audit: token-bank payments retain individual action ids, so cance
 The first complete regression before the additional action-disposition checks passed 18,085 tests. The final run including those checks passed, as recorded below.
 
 
-## Final verification — 2026-10-24
+## Final verification â€” 2026-10-24
 
 Enabled exactly **Arms Race (88), Surgeon of Darkness (1432), Transfer Point Io (1559), Underground Railroad (1583), Wade (1649)** in published-original-v1. Credit Chip (295) remains blocked with the separate action-scope question documented above.
 

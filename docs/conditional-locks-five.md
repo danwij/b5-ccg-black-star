@@ -1,4 +1,4 @@
-# Conditional locks five — completed batch
+# Conditional locks five â€” completed batch
 
 Invocation 2026-10-27 05:52 UTC. Baseline HEAD ce13365, clean tree; 942 enabled / 774 blocked / 13 overlay-linked. Exact selected owner printings, published-original-v1: Greed (601), No Alternatives (1001), Overworked (1058), Ties to the Mighty (1536), Unrelenting Pressure (1603). Prior work was committed by the user and is preserved.
 
