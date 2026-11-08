@@ -817,6 +817,11 @@ async function setMode(next: AppMode): Promise<void> {
 
 function bindSessionListeners(): MatchSession {
   return new MatchSession({
+    onReconnectUnavailable: () => {
+      statusMessage = "Your previous match has finished. Start a new match.";
+      disposeSession();
+      void setMode("home");
+    },
     onMoveCue: cue => subtitles.show(cue),
     onStatus: (status) => {
       statusMessage = status;

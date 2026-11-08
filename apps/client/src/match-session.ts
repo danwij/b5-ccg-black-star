@@ -17,6 +17,7 @@ import { matchResult } from "./match-result";
 export type MatchSessionListener = {
   onLobby?: (lobby: LobbyView) => void;
   onObservation?: (observation: SeatObservation) => void;
+  onReconnectUnavailable?: () => void;
   onMoveCue?: (cue: MoveCue | null) => void;
   onError?: (message: string) => void;
   onStatus?: (status: string) => void;
@@ -61,6 +62,8 @@ export class MatchSession {
   private readonly listeners: MatchSessionListener;
   private deckSubmitted = false;
   private openingSubmitted = false;
+  private reconnecting = false;
+  private reconnectRejected = false;
   private voice: VoiceSession | null = null;
   private voiceStarted = false;
 
@@ -116,6 +119,8 @@ export class MatchSession {
     const matchId = sessionStorage.getItem(STORAGE_MATCH);
     const displayName = sessionStorage.getItem(STORAGE_NAME) || "Player";
     if (!token || !matchId) return false;
+    this.reconnecting = true;
+    this.reconnectRejected = false;
     this.deckSubmitted = true;
     this.openingSubmitted = true;
     this.listeners.onStatus?.("Reconnecting…");
@@ -270,6 +275,14 @@ export class MatchSession {
     sessionStorage.removeItem(STORAGE_NAME);
   }
 
+  private rejectFinishedReconnect(): void {
+    this.reconnecting = false;
+    this.reconnectRejected = true;
+    sessionStorage.removeItem(STORAGE_MATCH);
+    this.dispose();
+    this.listeners.onReconnectUnavailable?.();
+  }
+
   private teardownVoice(): void {
     this.voice?.dispose();
     this.voice = null;
@@ -279,6 +292,8 @@ export class MatchSession {
   }
 
   private async beginSession(displayName: string): Promise<void> {
+    this.reconnecting = false;
+    this.reconnectRejected = false;
     this.playback.reset();
     this.deckSubmitted = false;
     this.openingSubmitted = false;
@@ -327,6 +342,7 @@ export class MatchSession {
   }
 
   private onMessage(message: ServerMessage): void {
+    if (this.reconnectRejected) return;
     if (message.type === "error") {
       this.tutorialBusy = false;
       this.choiceSelection.retry();
@@ -367,8 +383,13 @@ export class MatchSession {
       return;
     }
     if (message.type === "lobby") {
+      if (this.reconnecting && message.lobby.status === "finished") {
+        this.rejectFinishedReconnect();
+        return;
+      }
       this.lobby = message.lobby;
-      if (message.lobby.matchId) sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
+      if (message.lobby.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
+      else if (message.lobby.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
       this.listeners.onLobby?.(message.lobby);
       if (message.lobby.lab) {
         if (!this.observation) {
@@ -390,16 +411,26 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
+      if (this.reconnecting && message.observation.status === "finished") {
+        this.rejectFinishedReconnect();
+        return;
+      }
+      this.reconnecting = false;
       if (message.tutorial && this.tutorial && this.observation &&
         (message.observation.version < this.observation.version || message.tutorial.revision < this.tutorial.revision ||
           (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
       this.tutorial = message.tutorial;
       this.tutorialBusy = false;
       this.choiceSelection.retry();
-      if (this.lobby?.matchId) sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
+      if (message.observation.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
+      else if (this.lobby?.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
       // Lessons have their own revision and may change without a rules command.
       if (message.tutorial) this.playback.reset();
-      this.playback.receive(message.observation);
+      // Older practice snapshots retain the formerly garbled generated name.
+      // Repair that exact prefix before any HUD, inspector or playback uses it.
+      this.playback.receive({ ...message.observation, factions: message.observation.factions.map(seat => ({
+        ...seat, displayName: seat.displayName.replace(/^Computer \u00c2\u00b7 /, "Computer · "),
+      })) });
       if (this.socialEnabled()) void this.ensureVoice();
     }
   }
