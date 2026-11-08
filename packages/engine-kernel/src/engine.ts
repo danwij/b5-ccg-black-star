@@ -23975,7 +23975,7 @@ export class Engine {
       primaryType: "conflict", ownerSeat: conflict.initiatorSeat, controllerSeat: conflict.initiatorSeat,
       zone: "support", rotated: false, neutralized: false, normalDamage: 0, severeDamage: 0,
       marks: {}, hidden: false, text, printedCost: null,
-      conflictToken: { conflictId: conflict.id, type: pawn ? "Intrigue and Psi" : labels(participationAbilities).replaceAll(" or ", " and "), participationAbilities, oppositionAbilities },
+      conflictToken: { conflictId: conflict.id, type: pawn ? "Intrigue and Psi" : labels(participationAbilities).replaceAll(" or ", " and "), ...(definition ? { sourceDefinitionId: definition.id } : {}), participationAbilities, oppositionAbilities },
     };
   }
 

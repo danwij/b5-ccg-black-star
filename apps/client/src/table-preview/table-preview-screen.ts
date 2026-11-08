@@ -113,6 +113,8 @@ export interface LiveTableView {
   discardPiles?: DiscardPileView[];
   onAction: (id: string) => void;
   onCard: (id: string) => void;
+  /** Read-only inspection bypasses any active board-target selection. */
+  onInspectCard?: (id: string) => void;
   /** Viewer hook: browsing a card can suspend replay without changing live play. */
   onPreview?: () => void;
   chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
@@ -252,10 +254,25 @@ export class TablePreviewScreen {
       }
     }
     const changedFaces = live.presentation.faces.filter(face => JSON.stringify(face) !== JSON.stringify(this.faces.get(face.id)));
+    // Apply the acknowledged board immediately. New cards get a readable fallback
+    // while artwork loads; overlapping live updates must not starve their meshes.
+    this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
+    this.buildCards(this.scene, this.faceCanvases, this.shadows);
+    for (const card of this.state.cards) {
+      const to = this.poseOf(card.instanceId), from = this.displayed.get(card.instanceId);
+      if (!from || this.state.reducedMotion) {
+        this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to);
+      } else if (JSON.stringify(this.liveTweens.get(card.instanceId)?.to) !== JSON.stringify(to)) {
+        if (JSON.stringify(from) !== JSON.stringify({ ...to, scale: to.scale ?? 1 }))
+          this.liveTweens.set(card.instanceId, { from, to, elapsed: 0 });
+        else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
+      }
+    }
+    this.handKey = "";
+    this.syncView();
     const canvases = changedFaces.length
       ? await renderFaceCanvases(changedFaces, getCardTextOutline(), getCardTextTexture()) : new Map<string, HTMLCanvasElement>();
     if (this.closing || token !== this.liveUpdateToken) return;
-    this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
     this.faces.clear();
     for (const face of live.presentation.faces) this.faces.set(face.id, face);
     for (const [id, canvas] of canvases) {
@@ -268,21 +285,10 @@ export class TablePreviewScreen {
         texture.update(true);
       }
     }
-    this.buildCards(this.scene, this.faceCanvases, this.shadows);
     const definitions = new Set(this.state.cards.map(card => card.definitionId));
     for (const [id, material] of this.frontMaterials) if (!definitions.has(id)) {
       material.dispose(false, true); this.frontMaterials.delete(id); this.faceTextures.delete(id);
       this.faceCanvases.delete(id); this.faceUrls.delete(id);
-    }
-    for (const card of this.state.cards) {
-      const to = this.poseOf(card.instanceId), from = this.displayed.get(card.instanceId);
-      if (!from || this.state.reducedMotion) {
-        this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to);
-      } else if (JSON.stringify(this.liveTweens.get(card.instanceId)?.to) !== JSON.stringify(to)) {
-        if (JSON.stringify(from) !== JSON.stringify({ ...to, scale: to.scale ?? 1 }))
-          this.liveTweens.set(card.instanceId, { from, to, elapsed: 0 });
-        else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
-      }
     }
     this.handKey = "";
     this.syncView();
@@ -1196,6 +1202,9 @@ export class TablePreviewScreen {
       return;
     }
     if (this.live && id !== "camera") {
+      if (id.startsWith("conflict-info:") && this.live.actions.some(action => action.id === id)) {
+        this.live.onPreview?.(); (this.live.onInspectCard ?? this.live.onCard)(id.slice("conflict-info:".length)); return;
+      }
       if (id.startsWith("select:") && this.live.placements?.has(id.slice(7))) {
         this.commit(selectCard(this.state, id.slice(7))); this.setDrawer(false); return;
       }

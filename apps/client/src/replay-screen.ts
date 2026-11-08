@@ -12,6 +12,7 @@ import { openingSequence, ReplayFrameCache, ReplayPlayback } from "./replay-play
 import { layoutReplayTransport, replayTransportHeight, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
 import { replayArchiveLayout } from "./replay-archive-layout";
 import { playerResources, resourceDescription } from "./player-resources";
+import { conflictInspectionCard, conflictPlaques } from "./conflict-briefing";
 
 async function get<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -87,6 +88,9 @@ export class ReplayScreen {
       { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "export", label: "Export game (JSON)", disabled: false },
       { id: "cards", label: "Inspect all players’ cards / hands", disabled: false },
+      ...conflictPlaques(p.frame.observation).flatMap(conflict => conflict.cardViewRef ? [{
+        id: `conflict-info:${conflict.cardViewRef}`, label: `Conflict details: ${conflict.text.split("\n")[0]}`, disabled: false,
+      }] : []),
       ...p.frame.observation.factions.map(seat => ({ id: `hand:${seat.seatId}`,
         label: `Inspect hand: ${seat.displayName}`, disabled: false })),
       ...p.frame.observation.factions.filter(seat => seat.seatId !== p.frame.observation.recipient).map(seat => ({
@@ -121,9 +125,10 @@ export class ReplayScreen {
           enabled: false, channel: "all", messages: [], draft: "", speakingSeats: new Set(), micMuted: true,
           voiceStatus: "", humans: [], catalog: this.catalog,
         }, null, this.opponent, id => this.perform(id), ref => this.inspectRef(ref), () => {});
-        view.actions = this.controls(); view.summary = this.status().split("\n")[0]; view.transport = this.transportState();
+        const replaySummary = () => [this.status().split("\n")[0], ...conflictPlaques(observation).map(conflict => conflict.text.split("\n").slice(0, 5).join("\n"))].join("\n\n");
+        view.actions = this.controls(); view.summary = replaySummary(); view.transport = this.transportState();
         view.onPreview = () => {
-          this.pause(); view.actions = this.controls(); view.summary = this.status().split("\n")[0];
+          this.pause(); view.actions = this.controls(); view.summary = replaySummary();
           view.transport = this.transportState(); this.live?.refreshChrome(); this.syncA11y();
         };
         try {
@@ -281,6 +286,7 @@ export class ReplayScreen {
     if (id === "home") { this.deactivate(); this.leave(); return; }
     if (id === "archive") { void this.list(); return; }
     if (id === "reload") { void this.list(); return; }
+    if (id.startsWith("conflict-info:")) { this.inspectRef(id.slice("conflict-info:".length)); return; }
     if (id === "export" && this.summary) {
       this.pause();
       const link = document.createElement("a");
@@ -339,7 +345,7 @@ export class ReplayScreen {
     catch (error) { this.pause(); this.message = String(error); await this.show(this.width, this.height); }
   }
   private inspectRef(ref: string): void {
-    const card = [...(this.playback?.frame.observation.cards ?? []), ...(this.playback?.frame.observation.hand ?? [])].find(card => card.viewRef === ref);
+    const card = this.playback && conflictInspectionCard(this.playback.frame.observation, ref);
     if (card) { this.pause(); this.inspect(card); }
   }
   pointer(x: number, y: number): void {

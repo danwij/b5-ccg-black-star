@@ -4,16 +4,19 @@ import { CanvasTextMetrics, Container, EventBoundary, FederatedPointerEvent, Rec
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector } from "./card-inspector";
 import { composeCard } from "./card-view";
+import type { MatchCardFace } from "./public-card-face";
 
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
   const pixi = await original<typeof import("pixi.js")>();
   return { ...pixi, CanvasTextMetrics: { measureText: vi.fn(() => ({ height: 32 })) }, Text: class extends pixi.Container {
     text: string;
+    style: { fontSize?: number };
     anchor = { set: vi.fn() };
-    constructor(options: { text: string }) {
+    constructor(options: { text: string; style: { fontSize?: number } }) {
       super();
       this.text = options.text;
+      this.style = options.style;
     }
     get height() { return 1200; }
   } };
@@ -21,6 +24,30 @@ vi.mock("pixi.js", async (original) => {
 vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it.each([[1280,720],[390,844],[568,320]])("opens conflict rules/status at readable size and scrolls without card actions at %sx%s", async (width,height) => {
+  vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  const rules = "Initiated by The Secret Masters.\nSupport: Intrigue or Psi.\nConflict status\nSupport 7 · Opposition 4";
+  const handle = await buildCardInspector({ name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi",
+    rulesText: rules, readableText: rules, boldText: "Temporary conflict token.", flavorText: "" } as MatchCardFace, width, height, vi.fn());
+  try {
+    const descendants = (root: Container): Container[] => [root, ...root.children.flatMap(descendants)];
+    const text = descendants(handle.root).find(node => node instanceof Text && node.text.includes("Conflict status")) as Text;
+    expect(text).toBeDefined();
+    expect(text.style.fontSize).toBe(16);
+    const overlay = text.parent!.parent!;
+    expect(overlay.visible).toBe(true);
+    const button = (label: string) => descendants(overlay).find(node => node.children.some(child => child instanceof Text && child.text === label))!;
+    const down = button("↓");
+    expect(down.children[0].getLocalBounds().height).toBeGreaterThanOrEqual(44);
+    const event = new FederatedPointerEvent(new EventBoundary());
+    down.emit("pointertap", event);
+    expect(text.y).toBeLessThan(0);
+    button("Back to card").emit("pointertap", event);
+    expect(overlay.visible).toBe(false);
+    expect(handle.plainText).toContain("Support 7 · Opposition 4");
+  } finally { handle.dispose(); }
+});
 
 it.each([[568,320],[667,375],[844,390],[932,430]])("separates landscape artwork from actions and keeps paging reachable at %sx%s", async (width,height) => {
   const handle=await buildCardInspector({name:"Ambassador",primaryType:"Character",rulesText:"Rules",boldText:"",flavorText:""} as OwnerCardFace,

@@ -601,7 +601,7 @@ export interface PublicCard {
   marks: Partial<Record<MarkName, number>>;
   hidden: boolean;
   /** Display-only conflict marker; never an instance, deck card, or legal card target. */
-  conflictToken?: { conflictId: string; type?: string; participationAbilities: AbilityName[]; oppositionAbilities: AbilityName[] };
+  conflictToken?: { conflictId: string; type?: string; sourceDefinitionId?: string; participationAbilities: AbilityName[]; oppositionAbilities: AbilityName[] };
   enhancedFactionSeat?: string;
   attachedTo?: string;
   leaderOf?: string;

@@ -69,6 +69,7 @@ describe("generated conflict display cards", () => {
       expect(token).toMatchObject({name: "The Secret Masters", primaryType: "conflict", printedCost: null,
         conflictToken: {conflictId: s.conflict.id, type: "Intrigue and Psi", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["intrigue", "psi"]}});
       expect(token.text).toContain("Initiated by The Secret Masters.");
+      expect(token.conflictToken?.sourceDefinitionId).toBe(s.subject.definitionId);
       expect(token.text).toContain("Support: Intrigue or Psi.");
       expect(token.text).toContain("place a Pawn token");
       expect(token.text).toContain(s.catalog.get(s.target.definitionId)!.name);
@@ -133,6 +134,7 @@ describe("generated conflict display cards", () => {
     s.target.faceDown = true;
     const token = s.token(HUMAN)!;
     expect(token.text).not.toContain("The Secret Masters");
+    expect(token.conflictToken?.sourceDefinitionId).toBeUndefined();
     expect(token.text).not.toContain(s.catalog.get(s.target.definitionId)!.name);
   });
 

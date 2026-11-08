@@ -27,6 +27,27 @@ function fixture(width=320,height=568) {
   return {screen,elements,hit:(id:string)=>Reflect.get(screen,"hits").find((hit:{id:string})=>hit.id===id),rows:()=>Reflect.get(screen,"rowHits")};
 }
 
+it("opens a generated conflict token's full rules and standing from replay without a physical card instance", () => {
+  const { screen } = fixture();
+  const pause = vi.fn(), inspect = vi.fn();
+  const token = { viewRef: "conflict-token:pawn", name: "The Secret Masters", primaryType: "conflict", hidden: false, marks: {},
+    text: "Initiated by The Secret Masters.\nPlace a Pawn token on the target.",
+    conflictToken: { conflictId: "pawn", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["psi"] } };
+  const observation = { cards: [], hand: [], factions: [{ seatId: "human", displayName: "Player" }],
+    conflicts: [{ id: "pawn", initiatorSeat: "human", type: "untyped", status: "initiated", tokenCard: token,
+      briefing: { targetLabel: "Enemy character", standing: { concealed: false, support: 7, opposition: 4, requiredMargin: 1 }, participants: [] } }] };
+  Object.assign(screen, { playback: { pause, frame: { observation } }, inspect });
+  screen.perform("conflict-info:conflict-token:pawn");
+  expect(pause).toHaveBeenCalledOnce();
+  expect(inspect).toHaveBeenCalledOnce();
+  const card = inspect.mock.calls[0][0];
+  expect(card.viewRef).toBe(token.viewRef);
+  expect(card.text).toContain("Place a Pawn token on the target.");
+  expect(card.text).toContain("Started by Player against Enemy character");
+  expect(card.text).toContain("Support 7 · Opposition 4");
+  expect(card.text).toContain("Current margin 3");
+});
+
 it("offers export in replay controls and downloads the selected game without sending a game command", () => {
   const { screen } = fixture();
   const link = { href: "", download: "", hidden: false, click: vi.fn(), remove: vi.fn() };

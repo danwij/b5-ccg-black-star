@@ -5,6 +5,8 @@ import { displayedAbilities } from "./card-abilities";
 /** Catalog face plus the match damage lesson, when this card is damaged or neutralized. */
 export interface MatchCardFace extends OwnerCardFace {
   damageReadout?: DamageReadout;
+  /** Conflict rules/status need readable text beyond the miniature printed face. */
+  readableText?: string;
 }
 
 function titleCase(value: string | undefined): string {
@@ -16,11 +18,17 @@ function titleCase(value: string | undefined): string {
 export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[], race: string | null = null): MatchCardFace {
   const face = ownerFaceFromPublic(card, race);
   if (card.hidden) return face;
-  const source = catalog.find(entry => entry.id === card.definitionId || (card.definitionId && entry.definitionIds?.includes(card.definitionId)));
+  const sourceId = card.conflictToken?.sourceDefinitionId ?? card.definitionId;
+  // Older recordings already name the public source in the token's text.
+  const recordedSource = card.conflictToken && !sourceId ? /^Initiated by (.+)\.\r?\n/.exec(card.text ?? "")?.[1] : undefined;
+  const source = catalog.find(entry => sourceId ? entry.id === sourceId || entry.definitionIds?.includes(sourceId) : recordedSource && entry.name === recordedSource);
   if (!source) return face;
   return { ...source, ...face,
-    subtype: source.subtype, boldText: source.boldText, flavorText: source.flavorText,
-    race: card.race ?? source.race, frameFile: frameFile(face.primaryType, card.race ?? source.race),
+    subtype: card.conflictToken ? face.subtype : source.subtype,
+    boldText: card.conflictToken ? face.boldText : source.boldText,
+    flavorText: card.conflictToken ? "" : source.flavorText,
+    race: card.conflictToken ? face.race : card.race ?? source.race,
+    frameFile: frameFile(face.primaryType, card.conflictToken ? null : card.race ?? source.race),
     edition: source.edition, rarity: source.rarity,
     imageFile: source.imageFile, printingId: source.printingId,
     rulesText: card.text === undefined ? source.rulesText : face.rulesText,
@@ -41,6 +49,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
     printingId: 0,
     name: card.name ?? "Unknown card",
     primaryType,
+    ...(primaryType === "Conflict" && card.text ? { readableText: card.text } : {}),
     subtype: card.conflictToken?.type ?? card.conflictToken?.participationAbilities.map(titleCase).join(" and ") ?? "",
     race: primaryType === "Character" ? race : null,
     edition: "",

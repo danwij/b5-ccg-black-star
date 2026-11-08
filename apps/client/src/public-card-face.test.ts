@@ -3,6 +3,18 @@ import type { PublicCard } from "@b5/rules-api";
 import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 
 describe("ownerFaceFromPublic", () => {
+  it.each([true, false])("uses public source artwork for a generated token (source ID present: %s), preserving conflict text and type", explicit => {
+    const token = { viewRef: "conflict-token:pawn", name: "The Secret Masters", primaryType: "conflict", hidden: false, marks: {},
+      text: "Initiated by The Secret Masters.\nSupport: Intrigue or Psi.\nPlace a Pawn token.",
+      conflictToken: { conflictId: "pawn", type: "Intrigue and Psi", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["psi"],
+        ...(explicit ? { sourceDefinitionId: "owner:1508" } : {}) } } as PublicCard;
+    const source = { ...ownerFaceFromPublic(token), id: "printing-1508", definitionIds: ["owner:1508"], name: "The Secret Masters",
+      primaryType: "Agenda", subtype: "Major", race: "Drakh", imageFile: "the_secret_masters.webp", boldText: "Major Agenda.", flavorText: "Source flavor." };
+    expect(matchCardFace(token, [source])).toMatchObject({ name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi",
+      race: null, imageFile: "the_secret_masters.webp", rulesText: token.text, boldText: "Temporary conflict token.", flavorText: "", readableText: token.text });
+    expect(matchCardFace({ ...token, hidden: true }, [source]).imageFile).toBeNull();
+    expect(matchCardFace({ ...token, text: "Generated conflict.", conflictToken: { ...token.conflictToken!, sourceDefinitionId: undefined } }, [source]).imageFile).toBeNull();
+  });
   it("renders current Shadow marks rather than restoring purged marks from the catalog", () => {
     const card = { viewRef: "drakh", definitionId: "owner:286", name: "Councilor La'shan", primaryType: "character", marks: {shadow: 1}, hidden: false } as PublicCard;
     const source = { ...ownerFaceFromPublic(card), marks: {shadow: 2} };

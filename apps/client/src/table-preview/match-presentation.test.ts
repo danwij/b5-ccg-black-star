@@ -20,6 +20,33 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("creates a newly initiated token immediately while its face is still loading", async () => {
+    let finish!: (value: Map<string, HTMLCanvasElement>) => void;
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    try {
+      const initial = matchPresentation(observation(), []);
+      const input = observation();
+      const token = card("conflict-token:new", "you", "support", { primaryType: "conflict", name: "The Secret Masters",
+        conflictToken: { conflictId: "new", participationAbilities: ["intrigue", "psi"], oppositionAbilities: ["psi"] } });
+      input.conflicts = [{ id: "new", initiatorSeat: "you", type: "untyped", status: "initiated", tokenCard: token }] as SeatObservation["conflicts"];
+      const latest = matchPresentation(input, []);
+      const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
+      Reflect.set(view, "state", initial.state); Reflect.set(view, "scene", {});
+      const built: string[][] = [];
+      Reflect.set(view, "buildCards", () => built.push(Reflect.get(view, "state").cards.map((card: {instanceId: string}) => card.instanceId)));
+      const pending = view.updateLive({ presentation: latest, status: "", actions: [], onAction() {}, onCard() {} });
+      // No texture promise has completed, yet the new token is already in the board/mesh update.
+      expect(built).toHaveLength(1);
+      expect(built[0]).toContain(token.viewRef);
+      expect(Reflect.get(view, "state").cards.find((card: {instanceId: string}) => card.instanceId === token.viewRef)).toMatchObject({placementArea: "conflict"});
+      finish(new Map()); await pending;
+      const inspect = vi.fn(), chooseTarget = vi.fn(), action = { id: `conflict-info:${token.viewRef}`, label: "Conflict details", disabled: false };
+      Reflect.set(view, "live", { presentation: latest, status: "", actions: [action], onInspectCard: inspect, onCard: chooseTarget });
+      view.perform(action.id);
+      expect(inspect).toHaveBeenCalledWith(token.viewRef);
+      expect(chooseTarget).not.toHaveBeenCalled();
+    } finally { render.mockRestore(); }
+  });
   it("centers and inspects generated conflict tokens for every seat, then removes them without a discard", () => {
     const input = observation();
     const token = card("conflict-token:pawn", "third", "support", {name: "The Secret Masters", primaryType: "conflict",
@@ -28,7 +55,8 @@ describe("live match presentation", () => {
     input.conflicts = [{id: "pawn", initiatorSeat: "third", type: "untyped", faceDown: false, status: "initiated", tokenCard: token}] as SeatObservation["conflicts"];
     const presentation = matchPresentation(input, []);
     expect(presentation.state.cards.find(c => c.instanceId === token.viewRef)).toMatchObject({placementArea: "conflict", zone: "table"});
-    expect(presentation.faces.find(c => c.id === token.viewRef)).toMatchObject({name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi", boldText: "Temporary conflict token.", rulesText: token.text});
+    expect(presentation.faces.find(c => c.id === token.viewRef)).toMatchObject({name: "The Secret Masters", primaryType: "Conflict", subtype: "Intrigue and Psi", boldText: "Temporary conflict token."});
+    expect(presentation.faces.find(c => c.id === token.viewRef)?.rulesText).toContain(token.text);
     expect(presentation.publicCards.get(token.viewRef)).toEqual(token);
     input.conflicts[0]!.status = "resolved";
     const resolved = matchPresentation(input, []);
@@ -168,12 +196,12 @@ describe("live match presentation", () => {
       const second = view.updateLive(make(latest));
       responses[1]!(new Map()); await second;
       responses[0]!(new Map()); await first;
-      expect(buildCards).toHaveBeenCalledTimes(1);
+      expect(buildCards).toHaveBeenCalledTimes(2);
       expect(Reflect.get(view, "state").cards).toEqual(latest.state.cards);
       const closing = view.updateLive(make(initial));
       Reflect.set(view, "closing", true);
       responses[2]!(new Map()); await closing;
-      expect(buildCards).toHaveBeenCalledTimes(1);
+      expect(buildCards).toHaveBeenCalledTimes(3);
     } finally { render.mockRestore(); }
   });
   it("uses only authorized faces and count-only backs, without the preview deal or caps", () => {

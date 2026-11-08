@@ -1,6 +1,6 @@
 import { turnActionPrompt } from "./turn-action-prompt";
 import { bindTouchTaps } from "./touch-tap";
-import { conflictTokenCards } from "./conflict-tokens";
+import { conflictInspectionCard } from "./conflict-briefing";
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -149,7 +149,7 @@ function tableObservation() {
 function inspectMatchCard(viewRef: string): void {
   const observation = tableObservation();
   const questionSource = observation?.pending?.youAreChooser ? observation.pending.decision?.sourceCard : undefined;
-  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? []), ...(questionSource ? [questionSource] : []), ...(observation ? conflictTokenCards(observation) : [])].find(card => card.viewRef === viewRef);
+  const card = observation && (conflictInspectionCard(observation, viewRef) ?? (questionSource?.viewRef === viewRef ? questionSource : undefined));
   if (!observation || !card || card.hidden) return;
   const actions = legalCardActions(observation, viewRef).map(action => ({ label: action.label, invoke: () => {
     const current = session?.choiceObservation();

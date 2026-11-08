@@ -30,6 +30,9 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const add = (id: string, label: string) => actions.push({ id, label, disabled: false });
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
   add("leave", "Leave table");
+  const conflicts = conflictPlaques(observation);
+  for (const conflict of conflicts) if (conflict.cardViewRef)
+    add(`conflict-info:${conflict.cardViewRef}`, `Conflict details: ${conflict.text.split("\n")[0]}`);
   const cards = new Map([...observation.cards, ...observation.hand, ...conflictTokenCards(observation)].map(card => [card.viewRef, card]));
   // Discards can be awaiting an order and therefore have no selectable table mesh.
   // Keep their rule choices in the action menu even when they reference a card.
@@ -55,7 +58,8 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
     }
   }
   const own = observation.factions.find(seat => seat.seatId === observation.recipient);
-  const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
+  const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : "",
+    ...conflicts.map(conflict => conflict.text.split("\n").slice(0, 5).join("\n"))].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
     turnPrompt: turnActionPrompt(observation),
     boardChoiceActions: observation.pending?.youAreChooser
@@ -67,7 +71,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
       ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)])),
     placements: livePlacements(observation),
     targetCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref))),
-    onAction, onCard: id => {
+    onAction, onInspectCard: onCard, onCard: id => {
       const option = cardTargetOption(observation, id);
       if (option) onAction(`legal:${option}`);
       else onCard(id);
