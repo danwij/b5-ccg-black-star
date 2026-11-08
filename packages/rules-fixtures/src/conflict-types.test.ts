@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { CATALOG } from "@b5/card-catalog";
+import { getBehavior, type Behavior } from "@b5/card-behaviors";
+
+const printedTypes: Record<string, string> = {
+  diplomatic: "diplomacy", diplomacy: "diplomacy", intrigue: "intrigue",
+  military: "military", psi: "psi", leadership: "leadership",
+};
+
+// These printings have no fixed ability subtype. Their card text defines participation.
+const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
+  ["owner:108", { conflictType: "untyped", chooseAlternateParticipation: true }], // Attack the Shadows: any ability.
+  ["owner:1182", { targetHighestBaseAbility: true }], // Question Authority: target controller selects highest base type.
+  ["owner:1242", { conflictType: "untyped", chooseAlternateParticipation: true }], // Resist the Vorlons: any ability.
+  ["owner:1679", { conflictType: "special", singleHighestParticipation: true }], // Well of Forever: single highest ability.
+  ["owner:1702", { conflictType: "untyped", chooseParticipationAbilities: true }], // Work of the Wicked: choose 1–5 abilities.
+]);
+
+const enabled = CATALOG.filter(card => card.primaryType === "conflict" && !card.id.startsWith("fixture."))
+  .flatMap(card => Object.entries(card.coverageByRuleset)
+    .filter(([, coverage]) => coverage === "enabled").map(([ruleset]) => ({ card, ruleset, name: card.name, id: card.id })));
+
+describe("published conflict type consistency (R1 p18; specification §7.1/C17)", () => {
+  it.each(enabled)("$name ($id) follows its printed type or explicit special declaration", ({ card, ruleset }) => {
+    const conflict = getBehavior(card.behaviorRefsByRuleset[ruleset])?.conflict;
+    expect(conflict, "An enabled conflict must have an executable conflict behavior.").toBeDefined();
+    const printed = card.subtypes.map(subtype => printedTypes[subtype.toLowerCase()]).filter(Boolean);
+    if (specialTypes.has(card.id)) {
+      expect(printed).toEqual([]);
+      expect(conflict).toMatchObject(specialTypes.get(card.id)!);
+    } else {
+      expect(printed, "Review untyped or ambiguous printings explicitly rather than inferring from participation abilities.").toHaveLength(1);
+      expect(conflict!.conflictType).toBe(printed[0]);
+    }
+  });
+});
