@@ -128,7 +128,10 @@ export class MatchSession {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ displayName, token }),
-    }).then((response) => response.json())) as { token: string };
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("Please log in again to use the table.");
+      return response.json();
+    })) as { token: string };
     this.token = session.token;
     this.ensureSession(displayName);
     await this.connectSocket();
@@ -307,7 +310,10 @@ export class MatchSession {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ displayName }),
-    }).then((response) => response.json())) as { token: string };
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("Please log in again to use the table.");
+      return response.json();
+    })) as { token: string };
     this.token = session.token;
     this.ensureSession(displayName);
     await this.connectSocket();

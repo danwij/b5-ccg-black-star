@@ -84,6 +84,12 @@ export class GameGateway {
     if (!this.sessions.has(token)) this.sessions.set(token, { token, displayName });
   }
 
+  /** Account-level feature access, checked before exposing a restored table. */
+  standardAccountCanAccess(token: string): boolean {
+    const lobby = this.lobbyFor(token);
+    return !lobby || !lobby.lab && (lobby.practice || lobby.privateCode !== null);
+  }
+
   /** Test/acceptance hook: live engine for a seated token. */
   engineForSeat(token: string): Engine | null {
     return this.lobbyFor(token)?.engine ?? null;

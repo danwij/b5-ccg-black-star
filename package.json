@@ -29,6 +29,7 @@
     "test:watch": "vitest",
     "test:matrix": "vitest run packages/rules-fixtures/src/card-matrix",
     "test:matrix:full": "tsx tools/import/src/run-matrix-full.ts",
+    "auth:bootstrap": "tsx apps/server/src/bootstrap-accounts.ts",
     "dev:server": "tsx apps/server/src/index.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",

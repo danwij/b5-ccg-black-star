@@ -1,6 +1,9 @@
+import { AuthStore, canSend } from "./auth";
+import { AuthApi, cookieToken, sameOrigin, json } from "./auth-api";
+import { writeFileSync, mkdirSync } from "node:fs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, extname, join, normalize } from "node:path";
+import { basename, dirname, extname, join, normalize } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
@@ -23,6 +26,15 @@ const ownerCards = ownerCatalog.cards.map(card => ({ ...card, definitionIds: art
 const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
 const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
 const store = new SqliteMatchStore(matchDbPath);
+const authDbPath = process.env.AUTH_DB_PATH ?? join(root, ".b5-auth", "accounts.sqlite");
+const accounts = new AuthStore(authDbPath);
+const authApi = new AuthApi(accounts);
+const initialCode = accounts.bootstrap(process.env.AUTH_INITIAL_SIGNUP_CODE);
+if (initialCode) {
+  mkdirSync(dirname(authDbPath), { recursive: true });
+  writeFileSync(join(dirname(authDbPath), "initial-signup-code.txt"), initialCode + "\n", { mode: 0o600 });
+  console.log(`Initial signup code saved to ${join(dirname(authDbPath), "initial-signup-code.txt")}`);
+}
 const replays = new ReplayStore();
 const assetRoots = {
   cards: join(root, "card_images"),
@@ -97,11 +109,25 @@ const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
   store: replays, id: engine.state.matchId, source: engine.state.lab ? "lab" : "match", seats,
 }), projections => {
   for (const projection of projections)
-    for (const socket of sockets.get(projection.token) ?? []) socket.send(JSON.stringify(projection.message));
+    for (const socket of sockets.get(projection.token) ?? []) sendAuthorized(socket, projection.message);
 }, computerPlayers);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
+const socketCredentials = new WeakMap<import("ws").WebSocket, string>();
+function sendAuthorized(socket: import("ws").WebSocket, message: unknown): void {
+  const user = accounts.authenticate(socketCredentials.get(socket) ?? "");
+  if (!user || user.role !== "admin" && !gateway.standardAccountCanAccess(user.gameToken)) { socket.close(1008, "Account access changed."); return; }
+  socket.send(JSON.stringify(message));
+}
 
 const server = createServer((request, response) => {
+  const path = new URL(request.url ?? "/", "http://localhost").pathname;
+  if (path.startsWith("/auth/")) { void authApi.handle(request, response); return; }
+  const account = accounts.authenticate(cookieToken(request));
+  const protectedRoute = path === "/session" || path.startsWith("/practice") || path.startsWith("/lab") || path.startsWith("/replays") || path.startsWith("/catalog") || path.startsWith("/sources");
+  if (protectedRoute && !account) { json(response, 401, { error: "Please log in." }); return; }
+  if (protectedRoute && !sameOrigin(request)) { json(response, 403, { error: "Origin is not allowed." }); return; }
+  if ((path.startsWith("/lab") || path.startsWith("/replays")) && account?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
+
   if (request.method === "GET" && request.url === "/practice/players") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     response.end(JSON.stringify(computerPlayers.list())); return;
@@ -168,14 +194,8 @@ const server = createServer((request, response) => {
     return;
   }
   if (request.method === "POST" && request.url === "/session") {
-    const chunks: Buffer[] = [];
-    request.on("data", (chunk) => chunks.push(chunk));
-    request.on("end", () => {
-      const body = JSON.parse(Buffer.concat(chunks).toString() || "{}") as { displayName?: string; token?: string };
-      const session = gateway.openSession(body.displayName || "Player", body.token);
-      response.writeHead(200, { "content-type": "application/json" });
-      response.end(JSON.stringify(session));
-    });
+    const session = gateway.openSession(account!.username, account!.gameToken);
+    json(response, 200, session);
     return;
   }
   const page = request.url ? clientFile(request.url) : null;
@@ -191,13 +211,29 @@ const server = createServer((request, response) => {
   response.end();
 });
 
-const wss = new WebSocketServer({ server, path: "/ws" });
-wss.on("connection", (socket) => {
+const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536,
+  verifyClient: ({ req }: { req: import("node:http").IncomingMessage }) => sameOrigin(req) && Boolean(accounts.authenticate(cookieToken(req))) });
+wss.on("connection", (socket, request) => {
+  socketCredentials.set(socket, cookieToken(request));
   let token = "";
   socket.on("message", async (raw) => {
     try {
       const message = JSON.parse(String(raw)) as ClientMessage;
-      if (message.type === "authenticate") token = message.token;
+      const account = accounts.authenticate(cookieToken(request));
+      if (!account) { socket.close(1008, "Please log in."); return; }
+      const tableRestricted = account.role !== "admin" && !gateway.standardAccountCanAccess(account.gameToken) &&
+        !["createTutorial", "createPractice", "createLobby", "joinLobby"].includes(message.type);
+      if (tableRestricted && message.type !== "authenticate" || !canSend(account, message)) { socket.send(JSON.stringify({ type: "error", code: "forbidden", message: "Admin access required." })); return; }
+      if (message.type === "authenticate") {
+        if (message.token !== account.gameToken) { socket.close(1008, "Invalid session."); return; }
+        gateway.ensureSession(account.gameToken, account.username);
+        token = account.gameToken;
+        if (tableRestricted) {
+          socket.send(JSON.stringify({ type: "session", token, seatId: token }));
+          return;
+        }
+      }
+      if (token && token !== account.gameToken) { socket.close(1008, "Invalid session."); return; }
       if (!token) {
         socket.send(JSON.stringify({ type: "error", code: "auth", message: "Send authenticate first." }));
         return;
@@ -206,9 +242,9 @@ wss.on("connection", (socket) => {
       const bucket = sockets.get(token) ?? new Set();
       bucket.add(socket);
       sockets.set(token, bucket);
-      for (const entry of result.direct) socket.send(JSON.stringify(entry));
+      for (const entry of result.direct) sendAuthorized(socket, entry);
       for (const projection of result.projections) {
-        for (const target of sockets.get(projection.token) ?? []) target.send(JSON.stringify(projection.message));
+        for (const target of sockets.get(projection.token) ?? []) sendAuthorized(target, projection.message);
       }
     } catch (error) {
       socket.send(JSON.stringify({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." }));

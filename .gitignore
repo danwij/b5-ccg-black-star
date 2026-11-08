@@ -29,3 +29,6 @@ tools/import/out/launcher-check/
 .b5-storage-audits/
 tools/import/src/__pycache__/
 data/computer-players/
+
+# Local account database and bootstrap secret.
+.b5-auth/

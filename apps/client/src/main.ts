@@ -1,3 +1,4 @@
+import { requireAccount, accountRequest, manageUsers } from "./account-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { bindTouchTaps } from "./touch-tap";
 import { conflictInspectionCard } from "./conflict-briefing";
@@ -55,6 +56,7 @@ await app.init({ canvas, background: "#102018", antialias: true, autoDensity: tr
 app.ticker.stop();
 app.stage.sortableChildren = true;
 
+const account = await requireAccount();
 const catalog = (await fetch("/catalog").then((response) => response.json())) as OwnerCardFace[];
 const abilityRanges = (await fetch("/catalog/ranges").then((response) => response.json())) as import("./catalog-filters").CatalogFilterOptions["abilityRanges"];
 
@@ -535,41 +537,13 @@ async function refresh(): Promise<void> {
   if (mode === "home") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics));
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role);
     stage.addChild(home.root);
     a11y.replaceChildren();
-    const practiceBtn = document.createElement("button");
-    practiceBtn.textContent = "Practice against computer";
-    practiceBtn.addEventListener("click", () => void startPractice());
-    const hostBtn = document.createElement("button");
-    hostBtn.textContent = "Host private table";
-    hostBtn.addEventListener("click", () => void startHost());
-    const joinBtn = document.createElement("button");
-    joinBtn.textContent = "Join with code";
-    joinBtn.addEventListener("click", () => void startJoin());
-    const catalogBtn = document.createElement("button");
-    catalogBtn.textContent = "Card catalog";
-    catalogBtn.addEventListener("click", () => void setMode("catalog"));
-    const labBtn = document.createElement("button");
-    labBtn.textContent = "Mechanic lab";
-    labBtn.addEventListener("click", () => void setMode("lab"));
-    const previewBtn = document.createElement("button");
-    previewBtn.textContent = "3D Table Preview";
-    previewBtn.addEventListener("click", () => void openPreview());
-    const tutorialBtn = document.createElement("button"); tutorialBtn.textContent = "Learn to play · guided tutorial";
-    tutorialBtn.addEventListener("click", () => void startTutorial());
-    a11y.append(tutorialBtn, practiceBtn, hostBtn, joinBtn, catalogBtn, labBtn, previewBtn);
-    const replayButton = document.createElement("button"); replayButton.textContent = "Recorded games";
-    replayButton.addEventListener("click", () => void openReplays()); a11y.append(replayButton);
-    const graphicsButton = document.createElement("button");
-    graphicsButton.textContent = `Graphics: ${graphicsLabel(graphics)}`;
-    graphicsButton.addEventListener("click", changeGraphics);
-    a11y.append(graphicsButton);
-    if (canReconnect) {
-      const reconnectBtn = document.createElement("button");
-      reconnectBtn.textContent = "Reconnect to match";
-      reconnectBtn.addEventListener("click", () => void startReconnect());
-      a11y.prepend(reconnectBtn);
+    for (const hit of home.hits) {
+      const button = document.createElement("button"); button.textContent = hit.label ?? "";
+      button.addEventListener("click", () => performHome(hit.id.replace("menu:", "")));
+      a11y.append(button);
     }
     paint();
     return;
@@ -860,6 +834,27 @@ function bindSessionListeners(): MatchSession {
   });
 }
 
+function performHome(action: string): void {
+  if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
+  if (action === "more") { home.page++; void refresh(); return; }
+    if (action === "practice") void startPractice();
+    if (action === "tutorial") void startTutorial();
+    if (action === "host") void startHost();
+    if (action === "join") void startJoin();
+    if (action === "reconnect") void startReconnect();
+    if (action === "catalog") void setMode("catalog");
+    if (action === "lab") void setMode("lab");
+    if (action === "preview") void openPreview();
+    if (action === "replay") void openReplays();
+    if (action === "graphics") changeGraphics();
+    if (action === "users") void manageUsers().then(() => location.reload());
+    if (action === "logout") void accountRequest("logout", {}).then(() => {
+      disposeSession();
+      for (const key of ["b5.session.token", "b5.session.matchId", "b5.session.displayName"]) sessionStorage.removeItem(key);
+      location.reload();
+    });
+}
+
 async function startLab(request: LabStartRequest): Promise<void> {
   disposeSession();
   statusMessage = "Opening mechanic lab…";
@@ -988,16 +983,7 @@ function activateCanvasPointer(event: PointerEvent): void {
   }
   if (mode === "home") {
     const action = home.hit(point.x, point.y);
-    if (action === "practice") void startPractice();
-    if (action === "tutorial") void startTutorial();
-    if (action === "host") void startHost();
-    if (action === "join") void startJoin();
-    if (action === "reconnect") void startReconnect();
-    if (action === "catalog") void setMode("catalog");
-    if (action === "lab") void setMode("lab");
-    if (action === "preview") void openPreview();
-    if (action === "replay") void openReplays();
-    if (action === "graphics") changeGraphics();
+    if (action) performHome(action);
     return;
   }
   if (mode === "preview") {

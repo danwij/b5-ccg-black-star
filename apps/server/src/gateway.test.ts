@@ -530,6 +530,7 @@ describe("Phase 3 race and designation gates", () => {
     const lobby = opened.direct.find((message) => message.type === "lobby");
     if (lobby?.type !== "lobby") throw new Error(opened.direct.map((entry) => JSON.stringify(entry)).join(" "));
     expect(lobby.lobby.lab).toBe(true);
+    expect(gateway.standardAccountCanAccess(labPlayer.token)).toBe(false);
     expect(lobby.lobby.practice).toBeFalsy();
     expect(lobby.lobby.you).toBe("seat-1");
     expect(lobby.lobby.labNote).toMatch(/event\.dust/);
@@ -564,4 +565,11 @@ describe("Phase 3 race and designation gates", () => {
     expect(denied.direct.some((message) => message.type === "error")).toBe(true);
     expect(denied.projections).toHaveLength(0);
   });
+});
+
+it("allows new sessions and private human tables for standard accounts", async () => {
+  const gateway = new GameGateway(new MemoryMatchStore()), player = gateway.openSession("Player");
+  expect(gateway.standardAccountCanAccess(player.token)).toBe(true);
+  await gateway.handle(player.token, { type: "createLobby", displayName: "Player", race: "Human", privateRoom: true });
+  expect(gateway.standardAccountCanAccess(player.token)).toBe(true);
 });

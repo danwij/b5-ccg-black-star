@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay";
+export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -9,8 +9,9 @@ export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview"
 export class HomeScreen {
   readonly root = new Container();
   hits: HitBox[] = [];
+  page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D"): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin"): void {
     this.root.removeChildren();
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
@@ -29,7 +30,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: shortPhone && !landscapePhone ? "Play a tutorial, practice with both decks, or explore cards and the table." : "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
+      text: role === "user" ? "Learn to play, train against the computer, host or join a private table, or search the cards." : shortPhone && !landscapePhone ? "Play a tutorial, practice with both decks, or explore cards and the table." : "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -48,8 +49,21 @@ export class HomeScreen {
       { id: "menu:preview", label: "3D Table Preview" },
       { id: "menu:graphics", label: `Graphics: ${graphics}` },
     ];
+    if (role === "user") {
+      const allowed = new Set(["menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog"]);
+      for (let i = entries.length - 1; i >= 0; i--) if (!allowed.has(entries[i].id)) entries.splice(i, 1);
+    } else entries.push({ id: "menu:users", label: "Manage users and signup codes" });
+    entries.push({ id: "menu:logout", label: "Log out" });
     if (canReconnect) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
+    const maxRows = Math.max(2, Math.floor((height - y - 16) / (phone ? 48 : 56)));
+    const capacity = columns * maxRows;
+    if (entries.length > capacity) {
+      const count = capacity - 1, pages = Math.ceil(entries.length / count);
+      this.page %= pages;
+      entries.splice(0, entries.length, ...entries.slice(this.page * count, (this.page + 1) * count),
+        { id: "menu:more", label: this.page === pages - 1 ? "Back to first menu page" : "More menu options" });
+    } else this.page = 0;
     const rows = Math.ceil(entries.length / columns);
     const phonePitch = Math.max(44, Math.min(56, (height - y - 16) / rows));
     this.hits = entries.map((entry, index) => ({
@@ -88,6 +102,9 @@ export class HomeScreen {
 
   hit(x: number, y: number): HomeAction | null {
     const box = hitTest(this.hits, x, y);
+    if (box?.id === "menu:more") return "more";
+    if (box?.id === "menu:users") return "users";
+    if (box?.id === "menu:logout") return "logout";
     if (box?.id === "menu:tutorial") return "tutorial";
     if (box?.id === "menu:graphics") return "graphics";
     if (box?.id === "menu:practice") return "practice";

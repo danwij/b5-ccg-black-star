@@ -48,7 +48,7 @@ describe("leaving and reconnecting", () => {
       removeItem: (key: string) => values.delete(key),
     });
     vi.stubGlobal("document", { querySelectorAll: () => [] });
-    vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ token: "saved-token" }) })));
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ token: "saved-token" }) })));
     try {
       const { engine } = createPracticeEngine("human-diplomacy", "narn-war");
       const onObservation = vi.fn(), onReconnectUnavailable = vi.fn(), close = vi.fn();
@@ -118,7 +118,7 @@ describe("leaving and reconnecting", () => {
       const cold = new GameGateway(store);
       const fetchSession = vi.fn(async (_url: string, init: RequestInit) => {
         const request = JSON.parse(String(init.body));
-        return { json: async () => cold.openSession(request.displayName, request.token) };
+        return { ok: true, json: async () => cold.openSession(request.displayName, request.token) };
       });
       vi.stubGlobal("fetch", fetchSession);
       const restored = new MatchSession(), sent: ClientMessage[] = [];
