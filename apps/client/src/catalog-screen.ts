@@ -538,19 +538,25 @@ export class CatalogScreen {
   private rebuildCardHits(): void {
     if (!this.gridView || !this.results) return;
     this.gridHits = this.gridHits.filter((hit) => !hit.id.startsWith("card:") && !hit.id.startsWith("scroll:"));
-    const { cardW, cardH, cols, gap, rowH, resultsX, gridTop, startIndex, endIndex } = this.gridView;
+    const { cardW, cardH, cols, gap, rowH, resultsX, resultsW, gridTop, viewportH, startIndex, endIndex } = this.gridView;
     for (let index = startIndex; index < endIndex; index += 1) {
       const card = this.results[index];
       const col = index % cols;
       const row = Math.floor(index / cols);
       const x = resultsX + col * (cardW + gap);
-      const y = row * rowH;
+      const y = gridTop + 28 - this.gridScroll + row * rowH;
+      // Match the rendered mask: overscan cards must not intercept header controls
+      // or clicks outside the visible grid when scrolled partly out of view.
+      const hitTop = Math.max(y, gridTop + 24);
+      const hitRight = Math.min(x + cardW, resultsX + resultsW - 14);
+      const hitBottom = Math.min(y + cardH, gridTop + 24 + viewportH);
+      if (hitRight <= x || hitBottom <= hitTop) continue;
       this.gridHits.push({
         id: `card:${card.id}`,
         x,
-        y: gridTop + 28 - this.gridScroll + y,
-        w: cardW,
-        h: cardH,
+        y: hitTop,
+        w: hitRight - x,
+        h: hitBottom - hitTop,
       });
     }
     const bar = this.drawScrollbarHits();

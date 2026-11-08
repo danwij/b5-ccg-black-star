@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { CatalogScreen } from "./catalog-screen";
 import { TouchGesture } from "./touch-gesture";
+import { hitFilter } from "./filter-ui";
 
 function fixture(canvasHeight = 800) {
   // Exercise real input routing without requiring WebGL, artwork or DOM text fields.
@@ -20,6 +21,34 @@ function fixture(canvasHeight = 800) {
 }
 
 describe("catalog touch routing", () => {
+  it.each(["mouse", "touch"])("keeps Search clickable above a scrolled card with %s", pointerType => {
+    const f = fixture();
+    const search = vi.fn();
+    Object.assign(f.screen, {
+      runSearch: search,
+      gridScroll: 80,
+      gridHits: [{ id: "action:search", x: 20, y: 64, w: 100, h: 44 }],
+      gridView: { resultsX: 16, resultsW: 358, gridTop: 120, viewportH: 600,
+        cardW: 280, cardH: 400, cols: 1, gap: 10, rowH: 410, startIndex: 0, endIndex: 1 },
+      drawScrollbarHits: () => ({
+        trackHit: { x: 364, y: 144, w: 10, h: 600 },
+        thumbHit: { x: 364, y: 144, w: 10, h: 40 },
+      }),
+    });
+    Reflect.get(f.screen, "rebuildCardHits").call(f.screen);
+    f.down(40, 85, 1, pointerType);
+    if (pointerType === "touch") f.up(40, 85);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(f.inspect).not.toHaveBeenCalled();
+    // Visible artwork remains inspectable, while masked artwork has no hit.
+    const hits = Reflect.get(f.screen, "gridHits");
+    expect(hitFilter(hits, 40, 130)).toBeNull();
+    expect(hitFilter(hits, 40, 180)?.id).toBe("card:a");
+    f.down(40, 180, 1, pointerType);
+    if (pointerType === "touch") f.up(40, 180);
+    expect(f.inspect).toHaveBeenCalledTimes(1);
+  });
+
   it("scrolls an open phone filter sheet without selecting a checkbox or opening a card", () => {
     const f=fixture(); const render=vi.fn();
     Object.assign(f.screen,{filtersOpen:true,filterScroll:0,filterBounds:{x:0,y:72,w:390,h:650},render,
