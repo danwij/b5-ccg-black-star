@@ -16,10 +16,13 @@ import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
-import { createPracticeEngine } from "./practice-decks";
+import { loadDeck, practiceDeckSummaries, createPracticeEngine } from "./practice-decks";
 import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
 
 interface SeatRecord {
+  humanDeckId?: string;
+  openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
+  computerDeckId?: string;
   token: string;
   seatId: string;
   displayName: string;
@@ -35,6 +38,9 @@ interface SeatRecord {
 }
 
 interface LobbyRecord {
+  capacity?: number;
+  manualStart?: boolean;
+  rosterLocked?: boolean;
   id: string;
   seats: SeatRecord[];
   engine: Engine | null;
@@ -196,11 +202,12 @@ export class GameGateway {
       try {
         const lobby = this.createLobby(
           session.token,
-          message.displayName || session.displayName,
+          session.displayName,
           message.race,
           message.designations,
           Boolean(message.practice),
           Boolean(message.privateRoom),
+          message.capacity,
         );
         direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
       } catch (error) {
@@ -209,6 +216,46 @@ export class GameGateway {
           projections: [],
         };
       }
+    } else if (message.type === "configureLobby") {
+      const lobby = this.requireLobby(session.token, message.lobbyId);
+      if (lobby.seats[0]?.token !== session.token && !message.humanDeckId || lobby.engine || lobby.practice || lobby.lab)
+        return { direct: [{type:"error",code:"lobby",message:"Only the host may configure an unlocked lobby."}], projections: [] };
+      try {
+        if([message.capacity!==undefined,Boolean(message.addComputerRace),Boolean(message.removeComputerSeat),Boolean(message.updateComputerSeat),Boolean(message.humanDeckId)].filter(Boolean).length!==1)
+          throw new Error("Make one lobby configuration change at a time.");
+        if(message.humanDeckId){
+          const own=lobby.seats.find(s=>s.token===session.token && s.controller==='human');
+          if(!own)throw new Error('Only your own human deck can be selected.');
+          const selected=loadDeck(message.humanDeckId,lobby.seats.filter(s=>s!==own).map(s=>s.race));
+          if(selected.deck.factionRace!==own.race)throw new Error('Choose a deck matching your faction.');
+          own.humanDeckId=message.humanDeckId;own.openingRecipe=undefined;
+        }
+        if(message.updateComputerSeat) {
+          const seat=lobby.seats.find(s=>s.seatId===message.updateComputerSeat && s.controller==="computer");
+          if(!seat)throw new Error("Choose a computer seat.");
+          const player=message.computerPlayerId?this.computerPlayers.get(message.computerPlayerId):undefined;
+          if(message.computerDeckId){const selected=loadDeck(message.computerDeckId,lobby.seats.filter(s=>s!==seat).map(s=>s.race));if(selected.deck.factionRace!==seat.race)throw new Error("Deck faction does not match.");}
+          if(message.computerDeckId)seat.computerDeckId=message.computerDeckId;
+          if(player){seat.computerPlayerId=player.definition.id;seat.computerPlayerHash=player.hash;}
+        }
+        if (message.capacity !== undefined) {
+          if (!Number.isInteger(message.capacity) || message.capacity < Math.max(2,lobby.seats.length) || message.capacity > 5) throw new Error("Capacity must fit all seats and be between 2 and 5.");
+          lobby.capacity = message.capacity;
+        }
+        if (message.removeComputerSeat) {
+          const removed=lobby.seats.find(s=>s.seatId===message.removeComputerSeat && s.controller==="computer");
+          if (!removed) throw new Error("Only computer seats may be removed.");
+          lobby.seats=lobby.seats.filter(s=>s!==removed);this.tokenLobby.delete(removed.token);
+        }
+        if (message.addComputerRace) {
+          const race=assertPlayableRace(message.addComputerRace);
+          if(lobby.seats.length >= (lobby.capacity??2) || lobby.seats.some(s=>s.race===race)) throw new Error("Choose an open seat and an unused faction.");
+          const player=this.computerPlayers.get(message.computerPlayerId??DEFAULT_PLAYER_ID);
+          const seat:SeatRecord={token:`computer-${randomUUID()}`,seatId:`seat-${Math.max(...lobby.seats.map(s=>Number(s.seatId.slice(5))))+1}`,displayName:`Computer · ${race}`,race,designations:[],controller:"computer",computerPolicy:"heuristic",computerPlayerId:player.definition.id,computerPlayerHash:player.hash,acknowledged:true,deck:defaultDeck(race)};
+          lobby.seats.push(seat);this.tokenLobby.set(seat.token,lobby.id);
+        }
+        lobby.manualStart=true;
+      } catch(error) { return {direct:[{type:"error",code:"lobby",message:error instanceof Error?error.message:"Invalid lobby configuration."}],projections:[]}; }
     } else if (message.type === "joinLobby") {
       let lobby = message.lobbyId ? this.lobbies.get(message.lobbyId) : undefined;
       if (!lobby && message.privateCode) {
@@ -225,13 +272,14 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "lobby", message: "Mechanic labs are not joinable." }], projections: [] };
       }
       if (lobby.seats.some((seat) => seat.token === session.token)) {
+        this.tokenLobby.set(session.token,lobby.id);
         return { direct: [{ type: "lobby", lobby: this.lobbyView(lobby, session.token) }], projections: this.projections(lobby) };
       }
-      if (lobby.engine && lobby.engine.state.status === "playing") {
+      if (lobby.rosterLocked || lobby.engine && lobby.engine.state.status === "playing") {
         return { direct: [{ type: "error", code: "lobby", message: "That match has already started." }], projections: [] };
       }
-      if (lobby.seats.filter((seat) => seat.controller === "human").length >= 2) {
-        return { direct: [{ type: "error", code: "lobby", message: "This private table is full (2 players)." }], projections: [] };
+      if (lobby.seats.length >= (lobby.capacity ?? 2)) {
+        return { direct: [{ type: "error", code: "lobby", message: "This table is full." }], projections: [] };
       }
       try {
         const race = assertPlayableRace(message.race);
@@ -240,8 +288,8 @@ export class GameGateway {
         const designations = normalizeDesignations(message.designations, PHASE3_SELECTION);
         lobby.seats.push({
           token: session.token,
-          seatId: `seat-${lobby.seats.length + 1}`,
-          displayName: message.displayName,
+          seatId: `seat-${Math.max(0, ...lobby.seats.map(s => Number(s.seatId.slice(5)) || 0)) + 1}`,
+          displayName: session.displayName,
           race,
           designations,
           controller: "human",
@@ -265,7 +313,7 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "lobby", message: "Wait for another player before preparing a deck." }], projections: [] };
       }
       if (message.type === "acknowledge") seat.acknowledged = true;
-      if (message.type === "submitDeck") seat.deck = message.deck;
+      if (message.type === "submitDeck") seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race)).deck : message.deck;
       const command = this.lobbyCommand(lobby, message, seat.seatId);
       const result = lobby.engine.apply(seat.seatId, command);
       if (!result.ok) {
@@ -273,7 +321,11 @@ export class GameGateway {
       }
       await this.persist(lobby);
     } else if (message.type === "startMatch") {
-      this.requireLobby(session.token, message.lobbyId);
+      const lobby=this.requireLobby(session.token,message.lobbyId);
+      if(lobby.manualStart) {
+        if(lobby.seats[0]?.token!==session.token || lobby.seats.length!==(lobby.capacity??2)) return {direct:[{type:"error",code:"lobby",message:"The host can start when every seat is filled."}],projections:[]};
+        try {lobby.rosterLocked=true;this.ensureEngine(lobby);await this.persist(lobby);} catch(error){lobby.rosterLocked=false;return {direct:[{type:"error",code:"lobby",message:error instanceof Error?error.message:"Could not start setup."}],projections:[]};}
+      }
     } else if (message.type === "submitCommand") {
       const lobby = this.lobbyFor(session.token);
       if (!lobby?.engine) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
@@ -570,7 +622,9 @@ export class GameGateway {
     designationsInput: readonly string[] | undefined,
     practice: boolean,
     privateRoom: boolean,
+    capacity?: number,
   ): LobbyRecord {
+    if (capacity !== undefined && (!Number.isInteger(capacity) || capacity < 2 || capacity > 5)) throw new Error("Choose 2–5 players.");
     const race = assertPlayableRace(raceInput);
     const designations = normalizeDesignations(designationsInput, PHASE3_SELECTION);
     const seats: SeatRecord[] = [
@@ -593,6 +647,7 @@ export class GameGateway {
     void privateRoom; // Human lobbies remain private join-code rooms.
     const lobby: LobbyRecord = {
       id: randomUUID(),
+      capacity: capacity ?? 2, manualStart: capacity !== undefined, rosterLocked: false,
       seats,
       engine: null,
       matchId: null,
@@ -610,8 +665,10 @@ export class GameGateway {
   }
 
   private ensureEngine(lobby: LobbyRecord): void {
-    if (lobby.engine || lobby.seats.length < 2) return;
-    const manifest = resolvePackages(PHASE3_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    if (lobby.engine || lobby.seats.length < 2 || lobby.manualStart && !lobby.rosterLocked) return;
+    const selectedDecks=lobby.seats.flatMap(seat=>seat.computerDeckId||seat.humanDeckId?[{seat,selected:loadDeck((seat.computerDeckId??seat.humanDeckId)!,lobby.seats.filter(s=>s!==seat).map(s=>s.race))}]:[]);
+    const manifest = resolvePackages([...new Set([...PHASE3_SELECTION,...selectedDecks.flatMap(d=>d.selected.saved.requiredPackages)])], PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
+    for(const {seat,selected} of selectedDecks){seat.deck=selected.deck;seat.openingRecipe={ambassadorDefinitionId:selected.ambassador,otherDefinitionIds:selected.opening,secondaryDefinitionId:selected.secondary};}
     const setups: FactionSetup[] = lobby.seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
@@ -622,16 +679,22 @@ export class GameGateway {
     const matchId = randomUUID();
     const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap() });
     this.record?.(engine, lobby.seats);
-    lobby.engine = engine;
-    lobby.matchId = matchId;
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
         engine.apply(seat.seatId, this.makeCommand(engine, "setPreference", { autoDeclineOptional: true }));
       }
       if (seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "acknowledge"));
-      if (seat.deck) engine.apply(seat.seatId, this.makeCommand(engine, "submitDeck", { deck: seat.deck }));
-      if (seat.controller === "computer" && seat.deck) this.chooseOpening(engine, seat.seatId, seat.race);
+      if (seat.deck && seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "submitDeck", { deck: seat.deck }));
+      if (seat.controller === "computer" && seat.deck) {
+        const selected=selectedDecks.find(d=>d.seat===seat)?.selected;
+        if(selected){const owned=Object.values(engine.state.instances).filter(c=>c.ownerSeat===seat.seatId&&c.zone==="submitted"),pick=(id:string)=>owned.find(c=>c.definitionId===id)?.id;const ambassadorId=pick(selected.ambassador),otherIds=selected.opening.map(pick),secondaryAmbassadorId=selected.secondary?pick(selected.secondary):undefined;
+          if(!ambassadorId || otherIds.some(id=>!id))throw new Error("Computer opening is unavailable.");
+          const result=engine.apply(seat.seatId,this.makeCommand(engine,"selectOpening",{ambassadorId,otherIds,...(secondaryAmbassadorId?{secondaryAmbassadorId}:{})}));if(!result.ok)throw new Error(result.error?.message??"Invalid computer opening");
+        }else this.chooseOpening(engine, seat.seatId, seat.race);
+      }
     }
+    lobby.engine = engine;
+    lobby.matchId = matchId;
   }
 
   private chooseOpening(engine: Engine, seatId: string, race: string): void {
@@ -642,23 +705,25 @@ export class GameGateway {
     const character = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "character" && card !== ambassador);
     const fleet = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "fleet");
     const event = owned.find((card) => catalogMap().get(card.definitionId)?.primaryType === "event");
-    if (!ambassador || !character || !fleet || !event) return;
+    if (!ambassador || !character || !fleet || !event) throw new Error(`No legal default opening for ${race}. Choose a compatible computer deck.`);
     const args: Record<string, unknown> = { ambassadorId: ambassador.id, otherIds: [character.id, fleet.id, event.id] };
     if (race === "Non-Aligned") {
       const secondary = owned.find(
         (card) =>
           card !== ambassador &&
           catalogMap().get(card.definitionId)?.startingAmbassador &&
-          catalogMap().get(card.definitionId)?.printedRace === "Non-Aligned",
+          catalogMap().get(card.definitionId)?.printedRace === "Non-Aligned" &&
+          catalogMap().get(card.definitionId)?.species[0] !== catalogMap().get(ambassador.definitionId)?.species[0],
       );
       if (secondary) args.secondaryAmbassadorId = secondary.id;
     }
-    engine.apply(seatId, this.makeCommand(engine, "selectOpening", args));
+    const result=engine.apply(seatId, this.makeCommand(engine, "selectOpening", args));
+    if(!result.ok)throw new Error(result.error?.message??`Could not select the ${race} opening.`);
   }
 
   private lobbyCommand(lobby: LobbyRecord, message: ClientMessage, seatId: string): MatchCommand {
     if (message.type === "acknowledge") return this.makeCommand(lobby.engine!, "acknowledge");
-    if (message.type === "submitDeck") return this.makeCommand(lobby.engine!, "submitDeck", { deck: message.deck });
+    if (message.type === "submitDeck") return this.makeCommand(lobby.engine!, "submitDeck", { deck: lobby.seats.find(seat => seat.seatId === seatId)?.deck ?? message.deck });
     if (message.type === "selectOpening") {
       return this.makeCommand(lobby.engine!, "selectOpening", {
         ambassadorId: message.ambassadorId,
@@ -727,6 +792,8 @@ export class GameGateway {
       computerPolicy: seat.computerPolicy,
       computerPlayerId: seat.computerPlayerId,
       computerPlayerHash: seat.computerPlayerHash,
+      computerDeckId: seat.computerDeckId,
+      humanDeckId: seat.humanDeckId,openingRecipe:seat.openingRecipe,
     }));
     await this.store.save({
       matchId: lobby.matchId,
@@ -791,6 +858,8 @@ export class GameGateway {
       computerPolicy: seat.computerPolicy,
       computerPlayerId: seat.computerPlayerId,
       computerPlayerHash: seat.computerPlayerHash,
+      computerDeckId: seat.computerDeckId,
+      humanDeckId: seat.humanDeckId,openingRecipe:seat.openingRecipe,
       acknowledged: true,
       deck: null,
     }));
@@ -863,6 +932,9 @@ export class GameGateway {
   private lobbyView(lobby: LobbyRecord, token: string): LobbyView {
     return {
       lobbyId: lobby.id,
+      computerPlayers: !lobby.engine ? this.computerPlayers.list().map(p=>({id:p.id,title:p.title})) : undefined,
+      computerDecks: !lobby.engine ? practiceDeckSummaries().filter(d=>!d.unavailableReason).map(d=>({id:d.id,title:d.title,race:d.race})) : undefined,
+      capacity:lobby.capacity??lobby.seats.length,hostSeatId:lobby.seats[0]?.seatId,rosterLocked:Boolean(lobby.engine),
       status: lobby.engine?.state.status === "finished" ? "finished" : lobby.engine?.state.status === "playing" ? "playing" : "open",
       matchId: lobby.matchId,
       manifestHash: lobby.engine?.state.manifest.manifestHash ?? null,
@@ -883,9 +955,11 @@ export class GameGateway {
         displayName: seat.displayName,
         race: seat.race,
         designations: seat.designations,
-        deckReady: Boolean(lobby.engine?.state.decksSubmitted[seat.seatId]),
+        deckReady: lobby.engine ? Boolean(lobby.engine.state.decksSubmitted[seat.seatId]) : Boolean(seat.deck || seat.humanDeckId),
         acknowledged: Boolean(lobby.engine?.state.acknowledged[seat.seatId]),
         controller: seat.controller,
+        computerDeckId: seat.computerDeckId,deckTitle: seat.computerDeckId,
+        humanDeckId:seat.token===token?seat.humanDeckId:undefined,openingRecipe:seat.token===token?seat.openingRecipe:undefined,
         computerPlayerId: seat.computerPlayerId,
         computerPlayerTitle: seat.computerPlayerId ? this.computerPlayers.get(seat.computerPlayerId, seat.computerPlayerHash).definition.title : undefined,
       })),

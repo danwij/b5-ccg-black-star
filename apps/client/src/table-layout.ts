@@ -179,13 +179,15 @@ export function layoutMatchTable(
   topInset = 0,
   actionPage = 0,
   cardActionsOnCards = false,
+  selectedOpponent?: string,
 ): TableLayoutModel {
   const phone = width < 900;
   const cardW = phone ? 72 : 96;
   const cardH = Math.round(cardW * (510 / 356));
   const you = observation.recipient;
   const ownFaction = observation.factions.find((faction) => faction.seatId === you);
-  const otherFactions = observation.factions.filter((faction) => faction.seatId !== you);
+  const allOthers = observation.factions.filter((faction) => faction.seatId !== you);
+  const otherFactions = selectedOpponent ? [allOthers.find(f=>f.seatId===selectedOpponent)??allOthers[0]].filter((f): f is NonNullable<typeof f>=>Boolean(f)) : allOthers;
   const arrangement: TableArrangement = otherFactions.length <= 1 ? "duel" : "multi-pending";
   const roles = assignOpponentRoles(otherFactions.length);
 

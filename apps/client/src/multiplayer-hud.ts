@@ -1,0 +1,94 @@
+import { conflictContributors } from './multiplayer-model';
+import type { SeatObservation } from '@b5/rules-api';
+import type { OwnerCardFace } from '@b5/card-catalog/face';
+import { matchCardFace } from './public-card-face';
+import { cardImageUrl } from './card-assets';
+import { conflictPlaques } from './conflict-briefing';
+
+/** Shared canvas chrome: only recipient-authorized observations reach this layer. */
+export class MultiplayerHud {
+  private canvas=document.createElement('canvas');
+  private bridge=document.createElement('div');
+  private images=new Map<string,HTMLImageElement>();
+  private focusKey="";
+  private hits:Array<{x:number;y:number;w:number;h:number;label:string;run:()=>void}>=[];
+  height=0;
+  private reserve(height:number){if(this.height===height)return;this.height=height;document.documentElement.style.setProperty("--b5-table-header",`${height}px`);for(const id of ["table","table-preview"]){const target=document.getElementById(id);if(target){target.style.top=`${height}px`;target.style.height=`calc(100dvh - ${height}px)`;}}window.dispatchEvent(new Event("resize"));}
+  private observation:SeatObservation|null=null;
+  private viewed?:string;private follow=true;private paused=false;private expanded=false;private orderDetails=false;private page=0;
+  constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void){
+    Object.assign(this.canvas.style,{position:'absolute',top:'0',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
+    Object.assign(this.bridge.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
+    document.body.append(this.canvas,this.bridge);
+    this.canvas.addEventListener('pointerdown',e=>{const r=this.canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;this.hits.find(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h)?.run();});
+    window.addEventListener('resize',()=>this.draw());
+  }
+  hide(){this.observation=null;this.reserve(0);this.canvas.style.display='none';this.bridge.hidden=true;}
+  show(o:SeatObservation,viewed:string|undefined,follow:boolean,paused:boolean){this.observation=o;this.viewed=viewed;this.follow=follow;this.paused=paused;this.draw();}
+  private draw(updateBridge=true){
+    const o=this.observation;if(!o)return;
+    const previousFocus=(document.activeElement as HTMLElement|null)?.dataset.multiplayerKey;
+    const width=window.innerWidth,cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(o.factions.length/cols),rosterBottom=48+rows*54,top=rosterBottom+(width<600?18*Math.ceil(o.factions.length/2)+8:0);
+    const conflicts=o.conflicts??[],active=conflicts.filter(c=>c.status!=='canceled'&&c.status!=='resolved');
+    const pageSize=Math.max(1,Math.min(3,Math.floor((window.innerHeight-top-180)/94)));this.page%=Math.max(1,Math.ceil(active.length/pageSize));
+    const shown=this.expanded?active.slice(this.page*pageSize,this.page*pageSize+pageSize):[];
+    const orderHeight=this.orderDetails?o.factions.length*24+48:0;
+    const height=top+64+orderHeight+shown.length*94,ratio=window.devicePixelRatio||1;
+    this.reserve(height);
+    this.canvas.style.display='block';this.canvas.style.width=`${width}px`;this.canvas.style.height=`${height}px`;
+    // Keep the backing surface across opponent changes; assigning width/height
+    // clears the context and reallocates its pixels even when dimensions match.
+    const pixelWidth=Math.round(width*ratio),pixelHeight=Math.round(height*ratio);
+    if(this.canvas.width!==pixelWidth)this.canvas.width=pixelWidth;
+    if(this.canvas.height!==pixelHeight)this.canvas.height=pixelHeight;
+    const c=this.canvas.getContext('2d')!;c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,height);c.font='14px sans-serif';this.hits=[];
+    const text=(s:string,x:number,y:number,w:number)=>{c.fillStyle='#f4f1e8';if(c.measureText(s).width>w){while(s.length&&c.measureText(s+'…').width>w)s=s.slice(0,-1);s+='…';}c.fillText(s,x,y);};
+    const button=(label:string,x:number,y:number,w:number,h:number,run:()=>void)=>{c.fillStyle='#2d4557';c.fillRect(x,y,w,h);text(label,x+6,y+25,w-12);this.hits.push({x,y,w,h,label,run});};
+    text(`${o.factions.length} players · ${o.factions.filter(f=>!f.eliminated).length} active`,8,19,width/2);
+    button(`Follow: ${this.follow?'On':'Off'}${this.follow&&this.paused?' · paused':''}`,Math.max(160,width-220),0,Math.min(220,width-160),44,this.toggle);
+    const cards=new Map(o.cards.map(card=>[card.viewRef,card]));
+    const portrait=(seat:string,x:number,y:number)=>{
+      const f=o.factions.find(f=>f.seatId===seat),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
+      const url=card&&!card.hidden?cardImageUrl(matchCardFace(card,this.catalog)):null;
+      if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth){c.drawImage(img,x,y,32,32);return;}}
+      c.fillStyle='#496071';c.fillRect(x,y,32,32);text(f?.displayName.slice(0,2)??'?',x+3,y+21,28);
+    };
+    o.factions.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*54;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
+      text(`${f.seatId===this.viewed?'Viewing · ':''}${f.displayName}${f.seatId===o.recipient?' (you)':''}`,x+42,y+17,w-46);
+      text(`${amb?.name??f.race} · ${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power`,x+42,y+37,w-46);
+      this.hits.push({x,y,w,h:54,label:`View ${f.displayName}, ${amb?.name??f.race}`,run:()=>{if(f.seatId!==o.recipient)this.select(f.seatId);}});
+    });
+    const names=(o.initiative??[]).map((id,i)=>`${i+1} ${o.factions.find(f=>f.seatId===id)?.displayName??id}${o.activeSeat===id?' *':''}`).join(' → ');
+    if(width<600){
+      text('Order: first → last · Why this order?',8,rosterBottom+10,width-16);
+      (o.initiative??[]).forEach((id,i)=>text(`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' *':''}`,8+(i%2)*width/2,rosterBottom+28+Math.floor(i/2)*18,width/2-16));
+    }else text(`First → Last: ${names||'Determining initiative'} - Why this order?`,8,top+10,width-16);
+    this.hits.push({x:0,y:rosterBottom-4,w:width,h:width<600?top-rosterBottom+20:20,label:'Why this initiative order?',run:()=>{this.orderDetails=!this.orderDetails;this.draw();}});
+    if(this.orderDetails){
+      const captured=o.log.slice().reverse().map(e=>e.data?.initiative as {turn:number;ranked:Array<{seatId:string;rating:number;abilities:number[]}>}|undefined).find(e=>e?.turn===o.turn);
+      text(`Captured for turn ${o.turn}. Lower comparison values act earlier.`,8,top+76,width-16);
+      if(!captured)text('Detailed comparison unavailable for this saved turn.',8,top+100,width-16);
+      captured?.ranked.forEach((entry,i)=>{const prev=captured.ranked[i-1],labels=['Diplomacy','Intrigue','Psi','Leadership'];let reason='Lowest initiative';if(prev){const diff=entry.abilities.findIndex((n,j)=>n!==prev.abilities[j]);reason=entry.rating!==prev.rating?'Influence comparison':diff>=0?`${labels[diff]} tie-break`:'Recorded random tie-break';}
+        text(`${i+1}. ${o.factions.find(f=>f.seatId===entry.seatId)?.displayName??entry.seatId}: initiative ${entry.rating}, D/I/P/L ${entry.abilities.join('/')} - ${reason}`,8,top+100+i*24,width-16);});
+    }
+    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,this.expanded&&active.length>pageSize?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;this.page=0;this.draw();});
+    if(this.expanded&&active.length>pageSize)button(`Page ${this.page+1}/${Math.ceil(active.length/pageSize)} · Next`,Math.min(270,width/2),top+16,Math.min(210,width/2-8),44,()=>{this.page=(this.page+1)%Math.ceil(active.length/pageSize);this.draw();});
+    const plaques=conflictPlaques(o);
+    shown.forEach((conflict,i)=>{const y=top+68+orderHeight+i*94,ref=conflict.tokenCard?.viewRef??conflict.cardViewRef,plaque=plaques.find(p=>p.id===conflict.id);
+      text(`${plaque?.text.split("\n")[0]??(conflict.faceDown?"Face-down conflict":conflict.name??conflict.type)} - by ${o.factions.find(f=>f.seatId===conflict.initiatorSeat)?.displayName??conflict.initiatorSeat}`,8,y+15,width-20);
+      const standing=conflict.briefing?.standing;
+      text(!standing||standing.concealed?'Strength concealed':standing.sides?Object.entries(standing.sides).map(([id,n])=>`${o.factions.find(f=>f.seatId===id)?.displayName??id}: ${n}`).join(' · '):`Support ${standing.support??0} · Oppose ${standing.opposition??0}`,8,y+33,width-20);
+      const contributors=conflictContributors(o,conflict),limit=Math.max(1,Math.floor((width-110)/112));
+      contributors.slice(0,limit).forEach((g,j)=>{const x=8+j*112;portrait(g.seat,x,y+43);text(`${g.role}${g.kind==='applied'?' effect':''}${g.amount!==undefined?' '+g.amount:''}`,x+36,y+57,72);text(g.side?o.factions.find(f=>f.seatId===g.side)?.displayName??g.side:'',x+36,y+74,72);});
+      if(contributors.length>limit)text(`+${contributors.length-limit} more - inspect`,width-108,y+64,100);
+      this.hits.push({x:0,y,w:width,h:90,label:plaque?.text??'Inspect conflict',run:()=>{if(ref)this.inspect(ref);}});
+    });
+    const key=(h:{label:string})=>h.label.startsWith('Follow:')?'follow':h.label;
+    const focused=this.hits.find(h=>key(h)===this.focusKey);
+    if(focused){c.strokeStyle='#f6db82';c.lineWidth=3;c.strokeRect(focused.x+2,focused.y+2,focused.w-4,focused.h-4);}
+    if(!updateBridge)return;
+    this.bridge.hidden=false;this.bridge.replaceChildren();
+    const summary=document.createElement('p');summary.textContent=`${o.factions.length} players. Initiative, first to last: ${names}. ${this.follow?'Following active player':'Manual opponent view'}.`;this.bridge.append(summary);
+    for(const h of this.hits){const b=document.createElement('button');b.textContent=h.label;b.dataset.multiplayerKey=key(h);b.onfocus=()=>{this.focusKey=key(h);this.draw(false);};b.onclick=h.run;this.bridge.append(b);if(previousFocus===key(h))b.focus();}
+  }
+}

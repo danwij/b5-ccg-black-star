@@ -82,11 +82,12 @@ export type VoiceSignalPayload =
   | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
 
 export type ClientMessage =
+  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
   | { type: "createTutorial"; displayName: string }
   | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string }
   | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }
-  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
+  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean; capacity?: number }
   | {
       type: "createLab";
       displayName: string;
@@ -151,6 +152,10 @@ export type ServerMessage =
   | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
 
 export interface LobbySeatView {
+  humanDeckId?: string;
+  openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
+  computerDeckId?: string;
+  deckTitle?: string;
   seatId: string;
   displayName: string;
   race: string;
@@ -163,6 +168,11 @@ export interface LobbySeatView {
 }
 
 export interface LobbyView {
+  computerPlayers?: Array<{id:string;title:string}>;
+  computerDecks?: Array<{id:string;title:string;race:string}>;
+  capacity?: number;
+  hostSeatId?: string;
+  rosterLocked?: boolean;
   lobbyId: string;
   status: "open" | "playing" | "finished";
   matchId: string | null;

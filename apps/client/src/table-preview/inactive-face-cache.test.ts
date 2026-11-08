@@ -1,0 +1,7 @@
+import {expect,it} from "vitest";
+import {InactiveFaceCache} from "./inactive-face-cache";
+const canvas=(w=1,h=1)=>({width:w,height:h}) as HTMLCanvasElement;
+it("transfers the exact full-resolution canvas back to the active owner without retaining a duplicate",()=>{const cache=new InactiveFaceCache();const c=canvas(768,1100);cache.park("a","face/style",c);expect(cache.take("a","face/style")).toBe(c);expect(cache.stats()).toMatchObject({bytes:0,entries:0,hits:1});});
+it("invalidates changed text, generation and style stamps",()=>{const cache=new InactiveFaceCache();cache.park("a","old",canvas());expect(cache.take("a","new")).toBeUndefined();expect(cache.stats().bytes).toBe(0);});
+it("evicts oldest inactive pixels within a byte budget and replaces an existing id accurately",()=>{const cache=new InactiveFaceCache(8);cache.park("a","a",canvas());cache.park("b","b",canvas());cache.park("c","c",canvas());expect(cache.take("a","a")).toBeUndefined();expect(cache.stats().bytes).toBe(8);cache.park("b","changed",canvas(2));expect(cache.stats().bytes).toBe(8);expect(cache.take("c","c")).toBeUndefined();});
+it("rejects oversized canvases and releases all retained pixels when the table closes",()=>{const cache=new InactiveFaceCache(8);cache.park("large","x",canvas(3));expect(cache.stats().entries).toBe(0);cache.park("a","a",canvas());cache.clear();expect(cache.stats()).toMatchObject({bytes:0,entries:0});});

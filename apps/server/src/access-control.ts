@@ -13,7 +13,7 @@ const string = (value: unknown): value is string => typeof value === "string" &&
 const strings = (value: unknown) => Array.isArray(value) && value.every(string);
 const integer = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
 const requiredStrings = {
-  authenticate: ["token"], createTutorial: [], advanceTutorial: ["matchId"], createPractice: ["playerDeckId", "computerDeckId"],
+  configureLobby: ["lobbyId"], authenticate: ["token"], createTutorial: [], advanceTutorial: ["matchId"], createPractice: ["playerDeckId", "computerDeckId"],
   createLobby: ["race"], createLab: [], setLabSeat: ["seatId"], joinLobby: ["race"], submitDeck: ["lobbyId"], acknowledge: ["lobbyId"],
   selectOpening: ["lobbyId", "ambassadorId"], startMatch: ["lobbyId"], submitCommand: [], requestSnapshot: ["matchId"], spectate: ["matchId"],
   setPreference: ["matchId"], sendChat: ["matchId", "text", "clientMsgId"], voiceReady: ["matchId"], voiceSignal: ["matchId", "toSeatId"],
@@ -26,7 +26,8 @@ export function validClientMessage(value: unknown): value is ClientMessage {
   if ("displayName" in message && (typeof message.displayName !== "string" || message.displayName.length > 100)) return false;
   if ("designations" in message && !strings(message.designations)) return false;
   switch (message.type) {
-    case "createLobby": return ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
+    case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["addComputerRace", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
+    case "createLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
     case "joinLobby": return (string(message.privateCode) || string(message.lobbyId)) && ["privateCode", "lobbyId"].every(key => !(key in message) || string(message[key]));
     case "advanceTutorial": return integer(message.revision);
     case "selectOpening": return strings(message.otherIds);

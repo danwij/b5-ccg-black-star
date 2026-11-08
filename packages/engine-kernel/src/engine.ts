@@ -6468,6 +6468,8 @@ export class Engine {
     ranked.sort((a, b) => a.rating - b.rating || a.abilities[0] - b.abilities[0] || a.abilities[1] - b.abilities[1] || a.abilities[2] - b.abilities[2] || a.abilities[3] - b.abilities[3] || a.tie - b.tie);
     this.state.initiative = ranked.map((entry) => entry.seatId);
     this.log("public", `Initiative: ${this.state.initiative.map((seatId) => this.name(seatId)).join(", ")}.`);
+    const determined=this.state.events.at(-1)!;
+    determined.data={...determined.data,initiative:{turn:this.state.turn,ranked:ranked.map(({seatId,rating,abilities})=>({seatId,rating,abilities}))}};
   }
 
   private ambassadorAbility(seat: FactionState, ability: AbilityName): number {
@@ -23853,7 +23855,7 @@ export class Engine {
   }
 
   private log(visibility: "public" | "chooser", summary: string, seatId?: string): void {
-    const event: PublicEvent = { sequence: ++this.state.sequence, type: visibility, summary, seatId, data: { visibility } };
+    const event: PublicEvent = { sequence: ++this.state.sequence, type: visibility, summary, seatId, data: { visibility, ...(visibility === "public" && this.executingCommand?.actor === this.commandCheckpoint?.activeSeat ? {commandActorSeatId:this.executingCommand?.actor} : {}) } };
     this.state.events.push(event);
   }
 
@@ -24064,7 +24066,7 @@ export class Engine {
       const identity = this.participantIdentity(this.state.instances[entry.instanceId], you, revealAll);
       if (!identity) return;
       const amount = numbers ? this.contribution(entry, conflict) : undefined;
-      participants.push({ ...identity, role: entry.role, sideSeat: entry.sideSeat, kind, ...(amount !== undefined ? { amount } : {}) });
+      participants.push({ ...identity, providerSeat:this.state.instances[entry.instanceId]?.controllerSeat, role: entry.role, sideSeat: entry.sideSeat, kind, ...(amount !== undefined ? { amount } : {}) });
     };
     for (const entry of conflict.commitments) add(entry, "commitment");
     for (const entry of conflict.suppliedStrength ?? []) add(entry, "supplied");

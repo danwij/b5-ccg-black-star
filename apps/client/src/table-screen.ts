@@ -180,11 +180,12 @@ export class TableScreen {
     social: TableSocialView | null = null,
     lab: TableLabView | null = null,
     cardActionsOnCards = false,
+    selectedOpponent?: string,
   ): Promise<void> {
     const token = ++this.renderToken;
     const context = observation.recipient + ":" + (observation.pending?.decisionId ?? observation.version);
     if (context !== this.actionContext) { this.actionPage = 0; this.actionContext = context; }
-    this.redraw = () => { void this.show(width, height, observation, status, social, lab, cardActionsOnCards); };
+    this.redraw = () => { void this.show(width, height, observation, status, social, lab, cardActionsOnCards, selectedOpponent); };
     this.chrome.removeChildren();
     this.faces.removeChildren();
     this.overlay.removeChildren();
@@ -203,7 +204,7 @@ export class TableScreen {
     this.resourcesTop=labInset;
     this.resourceRects=[{x:0,y:labInset,w:width,h:resources.height}];
     this.resourcesBottom=labInset+resources.height;
-    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards);
+    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards, selectedOpponent);
     const leaveControl = layout.hits.find(hit=>hit.id==="menu:home");if(leaveControl)leaveControl.y+=this.resourcesBottom;
     this.layout = layout;
     this.actionPage = layout.actionPage;

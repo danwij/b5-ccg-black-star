@@ -1,3 +1,4 @@
+import { InactiveFaceCache } from "./inactive-face-cache";
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
@@ -20,6 +21,7 @@ import {
   Engine,
   FreeCamera,
   HemisphericLight,
+  Mesh,
   MeshBuilder,
   RenderTargetTexture,
   Scene,
@@ -56,7 +58,7 @@ import { tensionTableView } from "./tension-table";
 import { TableStatusWidget } from "./table-status-widget";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
-import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
+import { CARD_BACK_URL, renderFaceCanvases, yieldTableWork } from "./card-textures";
 import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
 import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
@@ -227,6 +229,7 @@ export class TablePreviewScreen {
   private readonly frontMaterials = new Map<string, StandardMaterial>();
   private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private shadows: ShadowGenerator | null = null;
+  private cardTemplates: Record<"edge" | "plane" | "outline", import("@babylonjs/core").Mesh> | null = null;
   private liveUpdateToken = 0;
 
   static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
@@ -259,7 +262,14 @@ export class TablePreviewScreen {
         nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
       }
     }
-    const changedFaces = live.presentation.faces.filter(face => JSON.stringify(face) !== JSON.stringify(this.faces.get(face.id)));
+    const faceOutline = getCardTextOutline(), faceTextTexture = getCardTextTexture();
+    for (const face of live.presentation.faces) {
+      if (this.faceCanvases.has(face.id)) continue;
+      const stamp = JSON.stringify([face, faceOutline, faceTextTexture]);
+      const canvas = this.inactiveFaces.take(face.id, stamp);
+      if (canvas) { this.faceCanvases.set(face.id, canvas); this.cachedFaces.set(face.id, stamp); }
+    }
+    const changedFaces = live.presentation.faces.filter(face => JSON.stringify([face,faceOutline,faceTextTexture]) !== (this.cachedFaces.get(face.id) ?? (this.faces.has(face.id) ? JSON.stringify([this.faces.get(face.id),faceOutline,faceTextTexture]) : undefined)));
     // Apply the acknowledged board immediately. New cards get a readable fallback
     // while artwork loads; overlapping live updates must not starve their meshes.
     this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
@@ -274,14 +284,17 @@ export class TablePreviewScreen {
         else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
       }
     }
-    this.handKey = "";
+    // The hand tray already keys its content and layout; opponent switches
+    // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
     const canvases = changedFaces.length
-      ? await renderFaceCanvases(changedFaces, getCardTextOutline(), getCardTextTexture()) : new Map<string, HTMLCanvasElement>();
+      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true) : new Map<string, HTMLCanvasElement>();
     if (this.closing || token !== this.liveUpdateToken) return;
-    this.faces.clear();
-    for (const face of live.presentation.faces) this.faces.set(face.id, face);
+    const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
+    let uploadsRemaining = canvases.size;
+    let uploadSliceStarted = performance.now();
     for (const [id, canvas] of canvases) {
+      if (this.closing || token !== this.liveUpdateToken) return;
       this.faceCanvases.set(id, canvas); this.faceUrls.delete(id);
       const texture = this.faceTextures.get(id);
       if (texture) {
@@ -290,14 +303,28 @@ export class TablePreviewScreen {
         ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
         texture.update(true);
       }
+      const face = paintedFaces.get(id);
+      if (face) {
+        this.faces.set(id, face);
+        this.cachedFaces.delete(id); this.cachedFaces.set(id, JSON.stringify([face, faceOutline, faceTextTexture]));
+      }
+      if (--uploadsRemaining > 0 && performance.now() - uploadSliceStarted >= 8) {
+        await yieldTableWork(); uploadSliceStarted = performance.now();
+      }
     }
+    if (this.closing || token !== this.liveUpdateToken) return;
+    this.faces.clear();
+    for (const face of live.presentation.faces) this.faces.set(face.id, face);
     const definitions = new Set(this.state.cards.map(card => card.definitionId));
-    for (const [id, material] of this.frontMaterials) if (!definitions.has(id)) {
+    for (const [id, material] of this.frontMaterials) if (!definitions.has(id) && this.frontMaterials.size > Math.max(32,definitions.size)) {
+      const canvas = this.faceCanvases.get(id), stamp = this.cachedFaces.get(id);
+      if (canvas && stamp) this.inactiveFaces.park(id, stamp, canvas);
       material.dispose(false, true); this.frontMaterials.delete(id); this.faceTextures.delete(id);
-      this.faceCanvases.delete(id); this.faceUrls.delete(id);
+      this.faceCanvases.delete(id); this.faceUrls.delete(id); this.cachedFaces.delete(id);
     }
-    this.handKey = "";
-    this.syncView();
+    // The acknowledged board and controls were already synchronized above.
+    // Only newly painted faces can change hand thumbnails after that pass.
+    if (canvases.size) { this.handKey = ""; this.syncView(); }
   }
 
   private syncLiveControls(): void {
@@ -747,6 +774,8 @@ export class TablePreviewScreen {
   private cameraFrame: CameraFrame = frameCamera("medium", 16 / 9, 0.18);
   private aspect = 16 / 9;
   private readonly faces = new Map<string, OwnerCardFace>();
+  private readonly cachedFaces = new Map<string, string>();
+  private readonly inactiveFaces = new InactiveFaceCache();
   private previewDeckTitles: readonly [string, string] | null = null;
   private previewTensionRaces: string[] = [];
   private readonly displayed = new Map<string, CardPose>();
@@ -1009,6 +1038,7 @@ export class TablePreviewScreen {
     this.influenceCounters.clear();
     this.statusWidget = null;
     this.scene?.dispose();
+    this.cardTemplates = null;
     this.shadowMap = null;
     this.influenceAnchors.clear();
     this.influenceModelWidths.clear();
@@ -1024,6 +1054,7 @@ export class TablePreviewScreen {
     this.faceTextures.clear();
     this.frontMaterials.clear();
     this.liveTweens.clear();
+    this.inactiveFaces.clear(); this.cachedFaces.clear();
     this.faceCanvases.clear();
     this.faceUrls.clear();
     this.displayed.clear();
@@ -1341,7 +1372,11 @@ export class TablePreviewScreen {
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
     const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
-    for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
+    for (const [id, canvas] of canvases) {
+      this.faceCanvases.set(id, canvas);
+      const face = this.faces.get(id);
+      if (face) this.cachedFaces.set(id, JSON.stringify([face, getCardTextOutline(), getCardTextTexture()]));
+    }
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
     const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced" }, this.quality !== "reduced");
@@ -1609,6 +1644,22 @@ export class TablePreviewScreen {
     }
   }
 
+  /** Geometry is immutable; each card still owns its transforms, material and picking identity. */
+  private cardMesh(scene: Scene, kind: "edge" | "plane" | "outline", name: string) {
+    if (!this.cardTemplates) {
+      this.cardTemplates = {
+        edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene),
+        plane: MeshBuilder.CreatePlane("card-template-plane", { width: CARD_WIDTH, height: CARD_HEIGHT }, scene),
+        outline: MeshBuilder.CreatePlane("card-template-outline", { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene),
+      };
+      for (const mesh of Object.values(this.cardTemplates)) { mesh.setEnabled(false); mesh.isPickable = false; }
+    }
+    const mesh = new Mesh(name, scene);
+    this.cardTemplates[kind].geometry!.applyToMesh(mesh);
+    mesh.setEnabled(true); mesh.isPickable = kind !== "outline";
+    return mesh;
+  }
+
   private makeCard(
     scene: Scene,
     cardId: string,
@@ -1619,7 +1670,7 @@ export class TablePreviewScreen {
     shadows: ShadowGenerator | null,
   ): CardNodes {
     const root = new TransformNode(cardId, scene);
-    const edge = MeshBuilder.CreateBox(`${cardId}-edge`, { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene);
+    const edge = this.cardMesh(scene, "edge", `${cardId}-edge`);
     edge.parent = root;
     edge.material = edgeMat;
     edge.metadata = { cardId };
@@ -1627,21 +1678,21 @@ export class TablePreviewScreen {
     shadows?.addShadowCaster(edge, false);
 
     // CreatePlane faces -Z. A +90° pitch turns that normal to +Y so the face is visible from above.
-    const front = MeshBuilder.CreatePlane(`${cardId}-front`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    const front = this.cardMesh(scene, "plane", `${cardId}-front`);
     front.parent = root;
     front.rotation.x = Math.PI / 2;
     front.position.y = CARD_THICKNESS / 2 + 0.004;
     front.material = frontMat;
     front.metadata = { cardId };
 
-    const back = MeshBuilder.CreatePlane(`${cardId}-back`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    const back = this.cardMesh(scene, "plane", `${cardId}-back`);
     back.parent = root;
     back.rotation.x = -Math.PI / 2;
     back.position.y = -CARD_THICKNESS / 2 - 0.004;
     back.material = backMat;
     back.metadata = { cardId };
 
-    const outline = MeshBuilder.CreatePlane(`${cardId}-outline`, { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene);
+    const outline = this.cardMesh(scene, "outline", `${cardId}-outline`);
     outline.parent = root;
     outline.rotation.x = Math.PI / 2;
     outline.position.y = CARD_THICKNESS / 2 - 0.001;

@@ -219,7 +219,9 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536,
 wss.on("connection", (socket, request) => {
   socketCredentials.set(socket, cookieToken(request));
   let token = "";
-  socket.on("message", async (raw) => {
+  let messageQueue=Promise.resolve();
+  socket.on("message", raw => {
+    messageQueue=messageQueue.then(async()=>{
     try {
       const account = accounts.authenticate(cookieToken(request));
       if (!account) { socket.close(1008, "Please log in."); return; }
@@ -253,6 +255,7 @@ wss.on("connection", (socket, request) => {
     } catch (error) {
       socket.send(JSON.stringify({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." }));
     }
+    });
   });
   socket.on("close", () => {
     if (!token) return;

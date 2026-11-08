@@ -11,12 +11,19 @@ export const FACE_TEXTURE_HEIGHT = Math.round((FACE_TEXTURE_WIDTH * CARD_FRAME_H
 
 export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
 
+/** A real task boundary; resolved promises alone do not let rendering/input run. */
+export async function yieldTableWork(): Promise<void> {
+  const scheduler = (globalThis as typeof globalThis & { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) await scheduler.yield();
+  else await new Promise<void>(resolve => setTimeout(resolve, 0));
+}
+
 /**
  * Compose each unique face once, wait for artwork, and copy pixels off an extract canvas.
- * The offscreen Pixi renderer is destroyed before Babylon starts so the page does not keep a third WebGL context.
+ * The offscreen Canvas renderer avoids GPU readback/context churn when new opponents appear.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original"): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -43,15 +50,21 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
       backgroundAlpha: 0,
       resolution: 1,
       autoDensity: false,
-      preference: "webgl",
+      preference: "canvas",
     });
   } catch {
     app = null;
   }
 
   try {
+    let sliceStarted = performance.now();
     for (const face of unique) {
       painted.set(face.id, await renderOne(app, face, textOutline, textTexture));
+      // Awaiting resolved promises alone stays in the same microtask batch.
+      // Let input and the live scene run between expensive full-resolution faces.
+      if (yieldBetweenFaces && face !== unique[unique.length - 1] && performance.now() - sliceStarted >= 8) {
+        await yieldTableWork(); sliceStarted = performance.now();
+      }
     }
   } finally {
     app?.destroy(true, { children: true });

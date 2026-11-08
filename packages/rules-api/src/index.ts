@@ -529,6 +529,8 @@ export interface LegalDecisionDescription {
 }
 
 export interface ConflictBriefingParticipant {
+  /** Public controller providing the contribution; distinct from its beneficiary side. */
+  providerSeat?: string;
   viewRef: string;
   name?: string;
   role: "support" | "oppose" | "attack" | "leader";

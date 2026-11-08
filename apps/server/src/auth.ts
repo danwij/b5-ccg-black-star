@@ -114,7 +114,7 @@ export class AuthStore {
   close() { this.db.close(); }
 }
 export const CLIENT_MESSAGE_TYPES = new Set([
-  "authenticate", "createTutorial", "advanceTutorial", "createPractice", "createLobby", "createLab", "setLabSeat", "joinLobby",
+  "configureLobby", "authenticate", "createTutorial", "advanceTutorial", "createPractice", "createLobby", "createLab", "setLabSeat", "joinLobby",
   "submitDeck", "acknowledge", "selectOpening", "startMatch", "submitCommand", "requestSnapshot", "spectate", "setPreference",
   "sendChat", "voiceReady", "voiceSignal", "voiceSpeaking", "voiceMute",
 ]);

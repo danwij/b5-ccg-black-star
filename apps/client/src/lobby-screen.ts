@@ -3,12 +3,12 @@ import type { LobbyView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
 
-export type LobbyAction = "ready" | "opening" | "home";
+export type LobbyAction = string;
 
 export function lobbyMobileLayout(width: number, height: number, actionCount = 0) {
   const compact = width < 900 || width < 1000 && height < 500;
   const x = compact ? 24 : 48, panelW = compact ? width - 48 : 440;
-  const columns = compact && width >= 600 && height < 500 ? Math.max(1, actionCount) : 1;
+  const columns = actionCount > 3 ? (width >= 600 ? 3 : 2) : compact && width >= 600 && height < 500 ? Math.max(1, actionCount) : 1;
   const rows = Math.ceil(actionCount / columns), footerH = rows ? rows * 64 + (rows - 1) * 12 + 12 : 0;
   return { compact, x, panelW, body: { x, y: 76, w: panelW, h: Math.max(1, height - 88 - footerH) },
     actions: Array.from({ length: actionCount }, (_, index) => ({ x: x + index % columns * ((panelW + 12) / columns),
@@ -16,11 +16,22 @@ export function lobbyMobileLayout(width: number, height: number, actionCount = 0
 }
 
 export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObservation | null) {
-  if (!lobby || lobby.status !== "open" || observation && observation.status !== "setup"
-    || lobby.practice === false && lobby.seats.filter(seat => seat.controller === "human").length < 2) return [];
+  const own=lobby?.seats.find(s=>s.seatId===lobby.you);
+  const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your ${own.race} deck: ${own.humanDeckId??'Starter'} · Change`}]:[];
+  if(lobby && lobby.status==='open' && !lobby.matchId && lobby.capacity!==undefined && lobby.hostSeatId!==lobby.you)return deckChoice;
+  if(lobby && lobby.status === "open" && !lobby.matchId && lobby.hostSeatId===lobby.you) return [
+    ...deckChoice,
+    ...[2,3,4,5].filter(n=>n>=lobby.seats.length && n!==lobby.capacity).map(n=>({id:`capacity:${n}`,label:`Set ${n} players`})),
+    ...["Human","Narn","Centauri","Minbari","Non-Aligned"].filter(r=>!lobby.seats.some(s=>s.race===r) && lobby.seats.length<(lobby.capacity??2)).map(r=>({id:`computer:${r}`,label:`Add ${r} computer`})),
+    ...lobby.seats.filter(s=>s.controller==="computer").flatMap(s=>[{id:`profile:${s.seatId}`,label:`${s.race} bot: ${s.computerPlayerTitle??"Default"} · Change`},{id:`deck:${s.seatId}`,label:`${s.race} deck: ${s.deckTitle??"Starter"} · Change`}]),
+    ...lobby.seats.filter(s=>s.controller==="computer").map(s=>({id:`remove:${s.seatId}`,label:`Remove ${s.displayName}`})),
+    ...(lobby.seats.length===lobby.capacity?[{id:"start",label:"Lock roster and start setup"}]:[])
+  ];
+  if (!lobby || !lobby.matchId && lobby.capacity !== undefined || lobby.status !== "open" || observation && observation.status !== "setup"
+    || lobby.capacity === undefined && lobby.practice === false && lobby.seats.filter(seat => seat.controller === "human").length < 2) return [];
   const you = lobby.seats.find(seat => seat.seatId === lobby.you);
   return [
-    ...(!you?.acknowledged || !you.deckReady ? [{ id: "ready" as const, label: "Acknowledge and submit Phase-2 deck" }] : []),
+    ...(!you?.acknowledged || !you.deckReady ? [{ id: "ready" as const, label: "Acknowledge rules and prepare your deck" }] : []),
     ...(observation?.hand.length ? [{ id: "opening" as const, label: "Select opening cards" }] : []),
   ];
 }
@@ -36,13 +47,15 @@ export class LobbyScreen {
   private scroll = 0;
   private maxScroll = 0;
   private statusText = "";
+  private configurationPage=0;
+  nextConfigurationPage(){this.configurationPage++;}
 
   show(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string): void {
     for (const child of this.root.removeChildren()) child.destroy({ children: true });
     this.body = null; this.bodyBounds = null;
     this.statusText = [status, lobby?.rulesTitle, lobby?.privateCode ? `Join code: ${lobby.privateCode}` : "",
       ...(lobby?.seats.map(seat => `${seat.displayName} · ${seat.race} · ${seat.controller}${seat.deckReady ? " · deck ready" : ""}${seat.acknowledged ? " · acknowledged" : ""}`) ?? [])].filter(Boolean).join("\n");
-    if (lobbyMobileLayout(width,height).compact) { this.showMobile(width,height,lobby,observation,status); return; }
+    if (lobby?.capacity !== undefined && !lobby.matchId || lobbyMobileLayout(width,height).compact) { this.showMobile(width,height,lobby,observation,status); return; }
     const phone = width < 900;
     const x = phone ? 24 : 48;
     const panelW = phone ? width - 48 : 440;
@@ -113,7 +126,10 @@ export class LobbyScreen {
   }
 
   private showMobile(width: number, height: number, lobby: LobbyView | null, observation: SeatObservation | null, status: string): void {
-    const actions = lobbySetupActions(lobby,observation), layout = lobbyMobileLayout(width,height,actions.length);
+    const allActions = lobbySetupActions(lobby,observation);
+    const pages=Math.ceil(allActions.length/6);this.configurationPage%=Math.max(1,pages);
+    const actions=pages>1?[...allActions.slice(this.configurationPage*6,this.configurationPage*6+6),{id:"lobby-next",label:`More controls · ${this.configurationPage+1}/${pages}`}]:allActions;
+    const layout = lobbyMobileLayout(width,height,actions.length);
     const label = (parent: Container, value: string, x: number, y: number, w: number, size: number, color: string) => {
       const text = new Text({ text: value, style: { fill: color, fontFamily: "Georgia, serif", fontSize: size, wordWrap: true, wordWrapWidth: w } });
       text.position.set(x,y); parent.addChild(text); return text;
@@ -129,7 +145,8 @@ export class LobbyScreen {
     paragraph(`${status || "Preparing seat…"}\n${lobby?.rulesTitle ?? "Published original rules"}`);
     if (lobby?.privateCode) paragraph(`Join code: ${lobby.privateCode}`,20,"#f4e7c5");
     for (const seat of lobby?.seats ?? []) paragraph(`${seat.displayName} · ${seat.race}${seat.designations?.length ? ` [${seat.designations.join(", ")}]` : ""} · ${seat.controller}${seat.deckReady ? " · deck ready" : ""}${seat.acknowledged ? " · acknowledged" : ""}`,14,"#f7f3ea");
-    if (lobby?.practice === false && lobby.seats.filter(seat=>seat.controller==="human").length<2)
+    if (lobby?.capacity !== undefined) paragraph(`${lobby.seats.length}/${lobby.capacity} seats: ${lobby.seats.filter(s=>s.controller==="human").length} human, ${lobby.seats.filter(s=>s.controller==="computer").length} computer`,14);
+    if (lobby?.capacity === undefined && lobby?.practice === false && lobby.seats.filter(seat=>seat.controller==="human").length<2)
       paragraph("Waiting for the second player to join with the code…",14);
     const error = lobby?.you ? lobby.deckErrors[lobby.you] : null;
     if (error) paragraph(error,14,"#f4b0a0");
@@ -154,6 +171,7 @@ export class LobbyScreen {
 
   hit(x: number, y: number): LobbyAction | null {
     const box = hitTest(this.hits, x, y);
+    if (box?.id.startsWith("menu:")) return box.id.slice(5);
     if (box?.id === "menu:ready") return "ready";
     if (box?.id === "menu:opening") return "opening";
     if (box?.id === "menu:home") return "home";

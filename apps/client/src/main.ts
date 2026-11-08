@@ -1,3 +1,4 @@
+import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest, manageUsers } from "./account-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { bindTouchTaps } from "./touch-tap";
@@ -23,6 +24,7 @@ import type { ChoiceOption } from "@b5/rules-api";
 import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
+import { MultiplayerHud } from "./multiplayer-hud";
 import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
@@ -89,7 +91,7 @@ let session: MatchSession | null = null;
 const tutorialPanel = new TutorialPanel({ advance: () => session?.advanceTutorial(), inspect: inspectMatchCard, exit: leaveMatch, obstacles: tutorialObstacles });
 const tutorialHighlight = new TutorialHighlight();
 const subtitles = new MoveSubtitles(catalog, () => session?.playback.togglePause(),
-  () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)));
+  () => session?.playback.next(), card => void openInspector(matchCardFace(card, catalog)), () => session?.playback.jumpToLive());
 const resultOverlay = new MatchResultOverlay(() => {
   void refresh().then(() => a11y.querySelector<HTMLButtonElement>("button")?.focus());
 }, leaveMatch);
@@ -101,6 +103,11 @@ let liveGeneration = 0;
 let liveRefresh = 0;
 let graphicsFallback = false;
 let opponentSeat: string | undefined;
+let followActive = localStorage.getItem("b5.followActive") !== "off";
+let displayedActor: string | undefined;
+let opponentMatchId: string | null=null;
+function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
+const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard);
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
   () => void setMode("home"), card => void openInspector(matchCardFace(card, catalog)));
 async function openReplays(): Promise<void> {
@@ -185,6 +192,25 @@ function interactMatchCard(viewRef: string): void {
   else inspectMatchCard(viewRef);
 }
 
+function handleLobbyConfiguration(id:string):boolean {
+ if(id==='human-deck'){
+  const l=session?.lobby,own=l?.seats.find(s=>s.seatId===l.you);if(!l||!own)return true;
+  const choices=(l.computerDecks??[]).filter(d=>d.race===own.race),next=choices[(choices.findIndex(d=>d.id===own.humanDeckId)+1)%choices.length];
+  if(next)session?.configureLobby({humanDeckId:next.id});return true;
+ }
+ if(id==="lobby-next"){lobby.nextConfigurationPage();void refresh();return true;}
+ if(id.startsWith("profile:")||id.startsWith("deck:")){
+  const l=session?.lobby,seat=l?.seats.find(s=>s.seatId===id.split(":")[1]);if(!l||!seat)return true;
+  if(id.startsWith("profile:")){const choices=l.computerPlayers??[],next=choices[(choices.findIndex(p=>p.id===seat.computerPlayerId)+1)%choices.length];if(next)session?.configureLobby({updateComputerSeat:seat.seatId,computerPlayerId:next.id});}
+  else {const choices=(l.computerDecks??[]).filter(d=>d.race===seat.race),next=choices[(choices.findIndex(d=>d.id===seat.computerDeckId)+1)%choices.length];if(next)session?.configureLobby({updateComputerSeat:seat.seatId,computerDeckId:next.id});}
+  return true;
+ }
+ if(id==="start"){session?.startLobby();return true;}
+ if(id.startsWith("capacity:")){session?.configureLobby({capacity:Number(id.slice(9))});return true;}
+ if(id.startsWith("computer:")){session?.configureLobby({addComputerRace:id.slice(9)});return true;}
+ if(id.startsWith("remove:")){session?.configureLobby({removeComputerSeat:id.slice(7)});return true;}
+ return false;
+}
 function performLiveAction(id: string): void {
   if (id === "graphics") changeGraphics();
   else if (id === "leave") leaveMatch();
@@ -192,7 +218,7 @@ function performLiveAction(id: string): void {
   else if (id.startsWith("legal:")) { boardTargetChoice = null; void session?.chooseLegalAction(id.slice(6)); }
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
-  else if (id.startsWith("opponent:")) { opponentSeat = id.slice(9); void refresh(); }
+  else if (id.startsWith("opponent:")) { rememberOpponent(id.slice(9)); followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }
   else if (id.startsWith("channel:")) { chatChannel = id.slice(8); void refresh(); }
   else if (id === "mic") { session?.toggleMicMute(); void refresh(); }
   else if (id === "send" && session?.socialEnabled() && chatDraft.trim()) {
@@ -528,6 +554,7 @@ async function openPreview(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
+  if(String(mode)!=="table")multiplayerHud.hide();
   tutorialPanel.rememberFocus();
   if (mode === "preview" && preview) return;
   if (inspectFace) {
@@ -544,6 +571,7 @@ async function refresh(): Promise<void> {
 
   if (mode === "replay") {
     catalogScreen.deactivate(); labScreen.deactivate();
+  if (String(mode)!=="table") multiplayerHud.hide();
     stage.addChild(replayScreen.root);
     await replayScreen.show(width, height); return;
   }
@@ -583,6 +611,7 @@ async function refresh(): Promise<void> {
 
   if (mode === "catalog") {
     labScreen.deactivate();
+  if (String(mode)!=="table") multiplayerHud.hide();
     catalogScreen.activate();
     stage.addChild(catalogScreen.root);
     await catalogScreen.show();
@@ -599,6 +628,7 @@ async function refresh(): Promise<void> {
 
   catalogScreen.deactivate();
   labScreen.deactivate();
+  if (String(mode)!=="table") multiplayerHud.hide();
 
   if (mode === "lobby") {
     lobby.show(width, height, session?.lobby ?? null, session?.observation ?? null, statusMessage);
@@ -608,6 +638,7 @@ async function refresh(): Promise<void> {
     for (const action of lobby.getActions()) {
       const button = document.createElement("button"); button.textContent = action.label;
       button.addEventListener("click", () => {
+        if (handleLobbyConfiguration(action.id)) return;
         if (action.id === "ready") void session?.prepareSeat();
         else if (action.id === "opening") void session?.selectOpeningFromHand();
         else leaveMatch();
@@ -620,6 +651,14 @@ async function refresh(): Promise<void> {
 
   if (mode === "table" && session?.observation) {
     const choiceObservation = tableObservation()!;
+    const matchId=session.lobby?.matchId??null;
+    if(matchId!==opponentMatchId){opponentMatchId=matchId;opponentSeat=matchId?localStorage.getItem(`b5.opponent:${matchId}`)??undefined:undefined;}
+    if(followActive && !inspectFace && !boardTargetChoice && !choiceObservation.pending?.youAreChooser) {
+      const actor=displayedActor ?? choiceObservation.activeSeat;
+      if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) opponentSeat=actor;
+    }
+    opponentSeat=choiceObservation.factions.find(s=>s.seatId===opponentSeat && s.seatId!==choiceObservation.recipient)?.seatId ?? choiceObservation.factions.find(s=>s.seatId!==choiceObservation.recipient)?.seatId;
+    multiplayerHud.show(choiceObservation, opponentSeat, followActive, Boolean(inspectFace || boardTargetChoice || choiceObservation.pending?.youAreChooser));
     if (graphics !== "2d" && !graphicsFallback) {
       const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics, {
         enabled: session.socialEnabled(), channel: chatChannel, messages: session.chatMessages, draft: chatDraft,
@@ -684,7 +723,7 @@ async function refresh(): Promise<void> {
       note: session.lobby.labNote || "Mechanic lab",
       seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
       activeSeatId: session.lobby.you ?? session.observation.recipient,
-    } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef));
+    } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
     if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
@@ -788,6 +827,7 @@ async function setMode(next: AppMode): Promise<void> {
   if (mode === "table" && next !== "table") disposeLiveTable();
   if (mode === "catalog" && next !== "catalog") catalogScreen.deactivate();
   if (mode === "lab" && next !== "lab") labScreen.deactivate();
+  if (String(mode)!=="table") multiplayerHud.hide();
   if (mode === "preview" && next !== "preview") {
     previewToken += 1;
     preview?.dispose();
@@ -798,6 +838,10 @@ async function setMode(next: AppMode): Promise<void> {
     app.renderer.resize(size.width, size.height);
   }
   mode = next;
+  if(next!=="table"){
+    multiplayerHud.hide();
+    const size=readViewportSize();app.renderer.resize(size.width,size.height);
+  }
   if (next !== "table") subtitles.show(null);
   if (next !== "table") resultOverlay.show(null);
   await refresh();
@@ -810,7 +854,7 @@ function bindSessionListeners(): MatchSession {
       disposeSession();
       void setMode("home");
     },
-    onMoveCue: cue => subtitles.show(cue),
+    onMoveCue: cue => {displayedActor=cue?.actorSeatId;subtitles.show(cue);},
     onStatus: (status) => {
       statusMessage = status;
       void refresh();
@@ -821,12 +865,13 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onLobby: () => {
+      if(session?.lobby?.status==="open" && (!session.observation || session.observation.status==="setup"))void setMode("lobby");
       void session?.advancePracticeSetup();
       void refresh();
     },
     onObservation: (observation) => {
       boardTargetChoice = null;
-      if (inspectFace && mode === "table") closeInspector(false);
+      // Read-only inspection remains open while public updates arrive.
       resultOverlay.show(matchResult(observation));
       if (observation.status !== "setup") {
         void setMode("table");
@@ -923,12 +968,13 @@ async function startSelectedPractice(playerDeckId: string, computerDeckId: strin
 }
 
 async function startHost(): Promise<void> {
+  const race=await requestLobbyFaction(a11y);if(!race)return;
   disposeSession();
   statusMessage = "Hosting private table…";
   await setMode("lobby");
   session = bindSessionListeners();
   try {
-    await session.hostPrivate("Player", "Human");
+    await session.hostPrivate("Player", race);
   } catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not host table.";
     disposeSession();
@@ -942,12 +988,13 @@ async function startJoin(): Promise<void> {
   let code: string | null;
   try { code = await requestRoomCode(a11y); } finally { joinCodePending = false; }
   if (!code) return;
+  const race=await requestLobbyFaction(a11y);if(!race)return;
   disposeSession();
   statusMessage = "Joining private table…";
   await setMode("lobby");
   session = bindSessionListeners();
   try {
-    await session.joinPrivate(code, "Guest", "Narn");
+    await session.joinPrivate(code, "Guest", race);
   } catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not join table.";
     disposeSession();
@@ -1009,6 +1056,7 @@ function activateCanvasPointer(event: PointerEvent): void {
   }
   if (mode === "lobby") {
     const action = lobby.hit(point.x, point.y);
+    if(action && handleLobbyConfiguration(action)) return;
     if (action === "ready") void session?.prepareSeat();
     if (action === "opening") void session?.selectOpeningFromHand();
     if (action === "home") leaveMatch();
@@ -1121,11 +1169,11 @@ window.addEventListener("keydown", (event) => {
 function readViewportSize(): { width: number; height: number } {
   const vv = window.visualViewport;
   if (vv && vv.width > 0 && vv.height > 0) {
-    return { width: Math.max(1, Math.round(vv.width)), height: Math.max(1, Math.round(vv.height)) };
+    return { width: Math.max(1, Math.round(vv.width)), height: Math.max(1, Math.round(vv.height) - (mode === "table" ? multiplayerHud.height : 0)) };
   }
   return {
     width: Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 1)),
-    height: Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1)),
+    height: Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 1) - (mode === "table" ? multiplayerHud.height : 0)),
   };
 }
 

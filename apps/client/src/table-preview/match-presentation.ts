@@ -3,7 +3,6 @@ import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { publicDiscardPile } from "../discard-pile";
 import { matchCardFace } from "../public-card-face";
 import { conflictTokenCards } from "../conflict-tokens";
-import { conflictInspectionCard } from "../conflict-briefing";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
@@ -36,10 +35,11 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
-    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken) continue;
+    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken && !conflictRefs.has(card.viewRef)) continue;
     if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
-    const effective = matchCardFace(card.primaryType === "conflict" ? conflictInspectionCard(observation, card.viewRef) ?? card : card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
+    // Live conflict standing belongs to the HUD/inspector, not a repainted face texture.
+    const effective = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
     const face = { ...effective, id: card.viewRef };
     if (!card.hidden) faces.push(face);
     publicCards.set(card.viewRef, card);
