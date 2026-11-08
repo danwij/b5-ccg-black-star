@@ -133,7 +133,8 @@ function playerHandPose(index: number, count: number, camera: CameraFrame): Card
   const cardDepth = depth - index * layerGap;
   // Compose pitch followed by a LOCAL Y turn: this fans the printed face in
   // its own plane. World Y yaw would tilt adjacent cards through each other.
-  const roll = -normalized * 0.13;
+  // Tilt the tops away from the center of the hand.
+  const roll = normalized * 0.13;
   const beta = camera.beta;
   const rotation = {
     x: Math.asin(Math.sin(beta) * Math.cos(roll)),

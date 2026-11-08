@@ -23,7 +23,7 @@ it.each([[320,568],[568,320],[768,1024],[1024,768],[1280,800]])("keeps replay GU
       Reflect.set(view,"live",{});Reflect.get(view,"applyViewport").call(view);
       expect(scene.activeCameras).toBeNull();expect(scene.cameraToUseForPointers).toBeNull();
       expect(camera.viewport).toMatchObject({x:0,y:0,width:1,height:1});
-      expect(Reflect.get(view,"chromeLayout").call(view).panel).toEqual({x:0,y:0,w:280,h:height});
+      expect(Reflect.get(view,"chromeLayout").call(view).panel).toEqual({x:-280,y:0,w:280,h:height});
     }
   } finally {scene.dispose();engine.dispose();}
 });

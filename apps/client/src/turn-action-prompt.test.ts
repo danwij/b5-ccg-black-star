@@ -27,7 +27,7 @@ function setup(width = 1280, height = 800) {
   return { view, live, onAction, sync };
 }
 
-describe("nonmodal Continue / Pass prompts", () => {
+describe("nonmodal match command prompts", () => {
   it("opens the question's card for inspection without choosing it or dismissing the question", () => {
     const f = setup(390, 844), onCard = vi.fn();
     f.live.turnPrompt = { key: "card-question", question: "Choose a target.",
@@ -87,8 +87,8 @@ describe("nonmodal Continue / Pass prompts", () => {
     expect(answers).toEqual(prompt.actions);
   });
 
-  it("offers only projected Continue / Pass actions and changes context with the snapshot", () => {
-    expect(turnActionPrompt(observation())!.actions.map(action => action.id)).toEqual(["pass", "next"]);
+  it("offers every projected command and changes context with the snapshot", () => {
+    expect(turnActionPrompt(observation())!.actions.map(action => action.id)).toEqual(["pass", "next", "sponsor:card"]);
     expect(turnActionPrompt(observation(2))!.key).not.toBe(turnActionPrompt(observation())!.key);
     const input = observation(); input.legalActions = [];
     expect(turnActionPrompt(input)).toBeNull();
@@ -125,12 +125,34 @@ describe("nonmodal Continue / Pass prompts", () => {
   it("dismisses without submitting a command and returns for the next snapshot", () => {
     const f = setup();
     f.view.perform("turn-prompt:hide");
-    expect(Reflect.get(f.view, "turnPromptPanel")).toBeNull();
+    expect(Reflect.get(f.view, "turnPromptButtons").has("turn-prompt:show")).toBe(true);
     expect(f.onAction).not.toHaveBeenCalled();
     expect(f.view.getActions().some(action => action.id === "legal:pass")).toBe(true);
-    f.sync(); expect(Reflect.get(f.view, "turnPromptPanel")).toBeNull();
+    f.sync(); expect(Reflect.get(f.view, "turnPromptButtons").has("turn-prompt:show")).toBe(true);
+    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view, "turnPromptButtons").has("legal:pass")).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
+    f.view.perform("turn-prompt:hide");
     f.live.turnPrompt = turnActionPrompt(observation(2)); f.sync();
     expect(Reflect.get(f.view, "turnPromptPanel")).not.toBeNull();
+  });
+
+  it("shows commands even when none are named Pass or Continue", () => {
+    const input = observation();
+    input.legalActions = [{id:"build:ambassador",label:"Build influence",explanation:""},
+      {id:"vote:yes",label:"Vote in favor",explanation:""}];
+    const prompt = turnActionPrompt(input)!;
+    expect(prompt.actions.map(action=>action.id)).toEqual(["build:ambassador","vote:yes"]);
+    const f = setup(); f.live.turnPrompt = prompt;
+    f.live.actions = input.legalActions.map(action=>({...action,id:`legal:${action.id}`,disabled:false}));
+    f.sync();
+    for (const action of input.legalActions) {
+      const button = Reflect.get(f.view,"turnPromptButtons").get(`legal:${action.id}`);
+      expect(button).toBeDefined();
+      button.onPointerClickObservable.notifyObservers({});
+      expect(f.onAction).toHaveBeenCalledWith(`legal:${action.id}`);
+    }
+    expect(Reflect.get(f.view,"drawerExpanded")).toBe(false);
   });
 
   it("routes a phone tap to the prompt button without opening the action drawer", () => {

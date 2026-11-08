@@ -189,6 +189,7 @@ export class TablePreviewScreen {
   private controlScroll: ScrollViewer | null = null;
   private controlStack: StackPanel | null = null;
   private drawerButton: Button | null = null;
+  private menuTab: Button | null = null;
   private compactActions: StackPanel | null = null;
   private discardScroll: ScrollViewer | null = null;
   private discardList: StackPanel | null = null;
@@ -344,17 +345,30 @@ export class TablePreviewScreen {
 
   private syncTurnPrompt(): void {
     const prompt = this.live?.turnPrompt;
-    const visible = prompt && prompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId;
+    const visible = prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
+    const collapsed = prompt?.key === this.dismissedTurnPrompt;
     const layout = this.chromeLayout();
     const board = { ...layout.board, y: Math.max(layout.board.y, this.resourceHud().height) };
     board.h -= board.y - layout.board.y;
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
-    const key = visible ? `${prompt.key}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}` : "";
+    const key = visible ? `${prompt.key}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
     this.turnPromptPanel?.dispose(); this.turnPromptPanel = null;
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
+    if (collapsed) {
+      const rect = layoutTurnActionPrompt(board, 0, this.getCardScreenRects(), 44);
+      rect.w = Math.min(180, rect.w);
+      const button = this.makeButton("turn-prompt:show", "Show decision");
+      button.widthInPixels = rect.w; button.heightInPixels = rect.h;
+      button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      button.leftInPixels = rect.x; button.topInPixels = rect.y; button.zIndex = 30;
+      this.ui.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
+      this.turnPromptPanel = button; this.turnPromptRect = rect;
+      return;
+    }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
     const rect = layoutTurnActionPrompt(board, page.actions.length, this.getCardScreenRects(), page.height);
     this.turnPromptRect = rect;
@@ -383,7 +397,7 @@ export class TablePreviewScreen {
       panel.addControl(source); this.turnPromptButtons.set(id, source);
     }
     const note = bodyText("turn-prompt-note", 14, page.noteHeight);
-    note.text = prompt.question ?? "Other legal actions remain available."; note.width = `${rect.w - 24}px`;
+    note.text = prompt.question ?? "Choose an action. You can also select cards on the table."; note.width = `${rect.w - 24}px`;
     note.top = `${page.noteTop}px`; note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
     page.actions.forEach((action, index) => {
@@ -1059,7 +1073,7 @@ export class TablePreviewScreen {
       return [
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons.keys()].filter(id => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
-          .map(id => ({ id, label: id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
+          .map(id => ({ id, label: id === "turn-prompt:show" ? "Show decision" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
             : id.endsWith(":next") ? "More answers" : "Previous answers", disabled: false })),
         ...(this.live.turnPrompt && this.live.turnPrompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId
           ? [{ id: "turn-prompt:hide", label: "Hide decision prompt", disabled: false }] : []),
@@ -1069,7 +1083,7 @@ export class TablePreviewScreen {
           { id: "more", label: "More table controls", disabled: false },
           { id: "cancel-selection", label: "Cancel selection", disabled: !this.state?.selectedId },
           ...this.state!.cards.filter(card => !this.hidesFace(card) && card.zone !== "deck" && !card.instanceId.startsWith("discard-pile:")).map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: false })),
-        ] : []),
+        ] : [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }]),
         { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
         ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
         ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
@@ -1088,6 +1102,7 @@ export class TablePreviewScreen {
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
+      ...(!this.chromeLayout().compact ? [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }] : []),
       ...(this.chromeLayout().compact ? [
         { id: "drawer", label: "Actions", disabled: false },
           { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
@@ -1150,6 +1165,9 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "turn-prompt:show") {
+      this.dismissedTurnPrompt = ""; this.syncLiveControls(); this.handlers.onAccessibility(); return;
+    }
     if (id === "turn-prompt:inspect") {
       const source = this.live?.turnPrompt?.source;
       if (source) this.live!.onAction(`inspect:${source.viewRef}`);
@@ -1164,6 +1182,7 @@ export class TablePreviewScreen {
       this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
     if (id === "drawer" || id === "hand" || id === "more") {
+      if (id === "drawer" && !this.chromeLayout().compact) { this.setDrawer(!this.drawerExpanded); return; }
       const sheet = id === "drawer" ? "actions" : id;
       this.setPhoneSheet(sheet, !(this.drawerExpanded && this.phoneSheet === sheet)); return;
     }
@@ -1658,6 +1677,13 @@ export class TablePreviewScreen {
     panel.clipChildren = true;
     panel.clipContent = true;
     ui.addControl(panel);
+    const tab = Button.CreateSimpleButton("menu-tab", "›");
+    tab.color = "#f7f3ea"; tab.background = "#1a3348"; tab.fontSize = 24;
+    tab.thickness = 1; tab.cornerRadius = 5; tab.zIndex = 31; tab.isPointerBlocker = true;
+    tab.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+    tab.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    tab.onPointerClickObservable.add(() => this.perform("drawer"));
+    ui.addControl(tab); this.menuTab = tab;
     const drawer = Button.CreateSimpleButton("phone-actions", "Show actions");
     drawer.height = "52px"; drawer.width = "100%"; drawer.thickness = 0;
     drawer.color = "#f7f3ea"; drawer.background = "#1a3348"; drawer.fontSize = 16;
@@ -2090,7 +2116,7 @@ export class TablePreviewScreen {
     const width = Math.max(this.canvas.clientWidth || 1, 1);
     const layout = this.chromeLayout();
     return layout.compact ? frameCamera(preset, width / layout.board.h, 0)
-      : frameCamera(preset, this.aspect, Math.min(0.36, 292 / width));
+      : frameCamera(preset, this.aspect, Math.min(0.36, layout.board.x / width));
   }
 
   private applyCamera(): void {
@@ -2156,7 +2182,7 @@ export class TablePreviewScreen {
     const status = this.statusWidgetRect();
     if (status && insideChrome(status, x, y)) return true;
     const layout = this.chromeLayout();
-    return layout.compact ? insideChrome(layout.panel, x, y) : x < 292;
+    return insideChrome(layout.panel, x, y) || !layout.compact && insideChrome(layout.tab, x, y);
   }
 
   private setDrawer(expanded: boolean): void {
@@ -2198,7 +2224,7 @@ export class TablePreviewScreen {
   getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
     const layout = this.chromeLayout();
     const status = this.statusWidgetRect();
-    return [...(layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [layout.panel]),
+    return [...(layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [...(this.drawerExpanded ? [layout.panel] : []), layout.tab]),
       ...(status ? [status] : []), ...(this.turnPromptRect ? [this.turnPromptRect] : [])];
   }
 
@@ -2245,7 +2271,15 @@ export class TablePreviewScreen {
     if (!this.controlPanel) return;
     const layout = this.chromeLayout(), { panel, compact, headerHeight } = layout;
     this.controlPanel.width = `${panel.w}px`; this.controlPanel.height = `${panel.h}px`;
+    this.controlPanel.left = `${panel.x}px`;
+    this.controlPanel.isVisible = compact || this.drawerExpanded;
     this.controlPanel.top = `${panel.y}px`;
+    if (this.menuTab) {
+      this.menuTab.isVisible = !compact;
+      this.menuTab.leftInPixels = layout.tab.x; this.menuTab.topInPixels = layout.tab.y;
+      this.menuTab.widthInPixels = layout.tab.w; this.menuTab.heightInPixels = layout.tab.h;
+      if (this.menuTab.textBlock) this.menuTab.textBlock.text = this.drawerExpanded ? "‹" : "›";
+    }
     const handCount = this.phoneHand().length;
     for (const [index, button, label] of [[0,this.handButton,`Hand (${handCount})`],[1,this.drawerButton,"Actions"],[2,this.moreButton,"More"]] as const) {
       if (!button) continue;
@@ -2350,6 +2384,7 @@ export class TablePreviewScreen {
       return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
     }
     for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
+    if (!this.chromeLayout().compact && this.guiContains(this.menuTab, event)) return "drawer";
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
     if (this.overControls(p.x, p.y)) {
       if (this.chromeLayout().compact) {
@@ -2554,6 +2589,10 @@ export class TablePreviewScreen {
   }
 
   private paintFocus(): void {
+    if (this.menuTab) {
+      this.menuTab.thickness = this.focused === "drawer" ? 3 : 1;
+      this.menuTab.color = this.focused === "drawer" ? "#f4e7c5" : "#8aa0b4";
+    }
     for (const [id, button] of [...this.buttons, ...this.phoneButtons, ...this.handButtons, ...this.turnPromptButtons, ...([["hand",this.handButton],["drawer",this.drawerButton],["more",this.moreButton]] as const).filter((entry): entry is readonly ["hand" | "drawer" | "more", Button] => entry[1] !== null)]) {
       const focused = id === this.focused && button.isEnabled;
       button.thickness = focused ? 3 : 1;

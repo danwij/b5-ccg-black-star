@@ -62,7 +62,7 @@ describe("3D touch and responsive chrome", () => {
         f.send("pointerup",100,height-25);
         expect(Reflect.get(f.view,"phoneSheet")).toBe("more");
         expect(Reflect.get(f.view,"drawerExpanded")).toBe(true);
-      } else f.view.refreshChrome();
+      } else { f.view.perform("drawer"); f.view.refreshChrome(); }
       expect(reader.isVisible).toBe(true);
       const details = actions.children.find(child=>child.name === "match-details") as TextBlock;
       expect(details.text).toContain(briefing);
@@ -119,7 +119,29 @@ describe("3D touch and responsive chrome", () => {
   it("offers readable card and destination alternatives only on compact screens", () => {
     const f=setup(); f.view.perform("select:hand"); expect(f.view.getActions().map(a=>a.id)).toContain("drawer");
     expect(f.view.getActions().map(a=>a.id)).toContain("inspect:hand"); expect(f.view.getActions().map(a=>a.id)).toContain("target:support");
-    f.canvas.clientWidth=1280; expect(f.view.getActions().map(a=>a.id)).not.toContain("drawer"); expect(f.view.getActions().map(a=>a.id)).not.toContain("inspect:hand");
+    f.canvas.clientWidth=1280; expect(f.view.getActions().map(a=>a.id)).toContain("drawer"); expect(f.view.getActions().map(a=>a.id)).not.toContain("inspect:hand");
+  });
+  it("starts the desktop menu hidden and toggles from its edge tab without selecting a card", () => {
+    const f = setup(1280,720), panel = new Rectangle(), tab = Button.CreateSimpleButton("menu-tab", "");
+    Object.assign(f.view, {controlPanel:panel, menuTab:tab});
+    const fit = () => Reflect.get(f.view,"fitControlPanel").call(f.view);
+    const layout = () => Reflect.get(f.view,"chromeLayout").call(f.view);
+    Reflect.set(f.view,"guiContains",(control:unknown)=>control === tab);
+    try {
+      fit();
+      expect(panel.isVisible).toBe(false); expect(tab.isVisible).toBe(true);
+      expect(tab.leftInPixels).toBe(0); expect(tab.textBlock?.text).toBe("›");
+      expect(layout().board.x).toBe(0); expect(layout().board.w).toBe(1280);
+      expect(Reflect.get(f.view,"overControls").call(f.view,100,100)).toBe(false);
+      expect(f.view.getActions()).toContainEqual({id:"drawer",label:"Show menu",disabled:false});
+      f.send("pointerdown",14,360); f.send("pointerup",14,360);
+      expect(panel.isVisible).toBe(true); expect(tab.leftInPixels).toBe(280);
+      expect(tab.textBlock?.text).toBe("‹"); expect(layout().board.x).toBe(292);
+      expect(Reflect.get(f.view,"overControls").call(f.view,100,100)).toBe(true);
+      f.send("pointerdown",294,360); f.send("pointerup",294,360);
+      expect(panel.isVisible).toBe(false); expect(tab.leftInPixels).toBe(0);
+      expect(f.onCard).not.toHaveBeenCalled(); expect(f.onAction).not.toHaveBeenCalled();
+    } finally {panel.dispose(); tab.dispose();}
   });
   it("reflows actual controls and hit regions across orientation and desktop transitions", () => {
     const f=setup(); const panel=new Rectangle(), scroller=new ScrollViewer(), stack=new StackPanel(), drawer=Button.CreateSimpleButton("drawer", "");

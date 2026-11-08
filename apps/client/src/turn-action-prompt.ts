@@ -19,8 +19,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
   const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
-  const actions = observation.legalActions.filter(action => pending?.youAreChooser || /^(continue|pass)\b/i.test(action.label))
-    .map(({ id, label }) => ({ id, label }));
+  const actions = observation.legalActions.map(({ id, label }) => ({ id, label }));
   if (!actions.length) return null;
   return { key: JSON.stringify([observation.recipient, observation.version, pending?.decisionId, source, question, actions]), source, question, actions };
 }

@@ -710,6 +710,9 @@ async function refresh(): Promise<void> {
       }
       const hide = document.createElement("button"); hide.textContent = "Hide decision prompt";
       hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
+    } else if (turnActionPrompt(choiceObservation)) {
+      const show = document.createElement("button"); show.textContent = "Show decision";
+      show.addEventListener("click", () => screen.showTurnPrompt()); a11y.append(show);
     }
     const leave = document.createElement("button");
     leave.textContent = "Leave table";

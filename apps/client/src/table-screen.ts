@@ -95,6 +95,10 @@ export class TableScreen {
     this.dismissedTurnPrompt = this.currentTurnPrompt;
     this.viewChanged();
   }
+  showTurnPrompt(): void {
+    this.dismissedTurnPrompt = "";
+    this.viewChanged();
+  }
 
   /** Logical canvas rectangles, including card backs and deck/discard stacks. */
   getCardRects(): Array<{ x: number; y: number; w: number; h: number }> {
@@ -395,8 +399,18 @@ export class TableScreen {
     if (this.currentTurnPrompt !== prompt?.key) this.turnPromptPageIndex = 0;
     this.currentTurnPrompt = prompt?.key ?? "";
     this.turnPromptVisible = Boolean(prompt && prompt.key !== this.dismissedTurnPrompt && !this.browsingDiscardSeat);
-    if (!prompt || !this.turnPromptVisible) return;
+    if (!prompt || this.browsingDiscardSeat) return;
     const board = { x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom };
+    if (!this.turnPromptVisible) {
+      const rect = layoutTurnActionPrompt(board, 0, [...this.getCardRects(), ...this.hits], 44);
+      rect.w = Math.min(180, rect.w);
+      this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
+      const label = new Text({text: "Show decision", style: {fill: "#f7f3ea", fontSize: 16}});
+      label.anchor.set(0.5); label.position.set(rect.x + rect.w / 2, rect.y + rect.h / 2);
+      this.overlay.addChild(label);
+      this.hits.push({...rect, id: "turn-prompt:show", label: "Show decision", kind: "menu", band: "chrome"});
+      return;
+    }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
     const rect = layoutTurnActionPrompt(board, page.actions.length, [...this.getCardRects(), ...this.hits], page.height);
     const panel = new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 8)
@@ -404,7 +418,7 @@ export class TableScreen {
     this.overlay.addChild(panel);
     const title = new Text({ text: "Your decision", style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 18 } });
     title.position.set(rect.x + 12, rect.y + 14); this.overlay.addChild(title);
-    const note = new Text({ text: prompt.question ?? "Other legal actions remain available.",
+    const note = new Text({ text: prompt.question ?? "Choose an action. You can also select cards on the table.",
       style: { fill: "#c8d2c4", fontSize: 14, wordWrap: true, wordWrapWidth: rect.w - 24 } });
     note.position.set(rect.x + 12, rect.y + page.noteTop + 2); this.overlay.addChild(note);
     this.hits.push({ id: "turn-prompt:panel", ...rect, label: "Your decision", kind: "menu", band: "chrome" });
@@ -552,6 +566,7 @@ export class TableScreen {
     }
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
+    if (hit.id === "turn-prompt:show") { this.showTurnPrompt(); return; }
     if (hit.id === "turn-prompt:inspect") { this.inspectPromptSource(); return; }
     if (hit.id === "turn-prompt:next" || hit.id === "turn-prompt:previous") {
       this.turnPromptPageIndex = Math.max(0, this.turnPromptPageIndex + (hit.id.endsWith(":next") ? 1 : -1));
