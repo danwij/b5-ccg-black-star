@@ -160,11 +160,12 @@ void main() {
   vec2 edge = smoothstep(vec2(0.02), vec2(0.09), vUV)
             * (1.0 - smoothstep(vec2(0.91), vec2(0.98), vUV));
   float edgeAlpha = edge.x * edge.y;
-  if (edgeAlpha == 0.0) { gl_FragColor = vec4(0.0); return; }
+  // The board's edge fade applies to the starfield, never the sun's solid disc.
+  vec4 sun = epsilonEridani(gl_FragCoord.xy);
+  if (sun.a == 1.0) { gl_FragColor = vec4(sun.rgb, 1.0); return; }
+  if (edgeAlpha == 0.0 && sun.a == 0.0) { gl_FragColor = vec4(0.0); return; }
   vec4 planet = epsilonIII(gl_FragCoord.xy);
   if (planet.a == 1.0) { gl_FragColor = vec4(planet.rgb, edgeAlpha); return; }
-  vec4 sun = epsilonEridani(gl_FragCoord.xy);
-  if (sun.a == 1.0) { gl_FragColor = vec4(sun.rgb, edgeAlpha); return; }
 
   vec2 uv = vUV * vec2(1.2, 1.0);
   vec2 drift = vec2(time * 0.00035, time * 0.00012);
@@ -201,8 +202,8 @@ void main() {
   vec3 color = (vec3(0.92, 0.96, 1.0) * starLight
               + vec3(0.62, 0.72, 0.86) * cometLight
               + cloud.rgb * cloudLight + planet.rgb * planet.a + sun.rgb * sun.a) / max(light, 0.00001);
-  // Fade near the rim so the play area's border stays clear.
-  gl_FragColor = vec4(color, light * edge.x * edge.y);
+  // Keep the corona's soft edge, while fading only the surrounding starfield.
+  gl_FragColor = vec4(color, sun.a + (light - sun.a) * edgeAlpha);
 }`;
 
 /** One translucent draw on the table, below every card and divider. */

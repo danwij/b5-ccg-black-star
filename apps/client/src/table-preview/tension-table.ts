@@ -2,16 +2,18 @@ import type { SeatObservation } from "@b5/rules-api";
 import { Control, Rectangle, TextBlock } from "@babylonjs/gui";
 
 export const tensionRaces = ["Human", "Centauri", "Narn", "Minbari", "Non-Aligned"] as const;
-const headings = ["Hum", "Cen", "Narn", "Min", "N-A"];
-export interface TensionTableView { cells: string[][]; description: string }
+const headings: Record<string, string> = { Human: "Hum", Centauri: "Cen", Narn: "Narn", Minbari: "Min", "Non-Aligned": "N-A" };
+export interface TensionTableView { races: readonly string[]; cells: string[][]; description: string }
 
 /** R1 status tracker (pp. 7–8), Non-Aligned unrest (p. 31).
- * Missing races retain their printed starting values; live values always win.
+ * Only races represented by a faction appear; live values always win.
  * Drakh use the race of their possessed faction, never a separate axis.
  */
-export function tensionTableView(observation?: Pick<SeatObservation, "factions" | "tensions">): TensionTableView {
+export function tensionTableView(observation?: Pick<SeatObservation, "factions" | "tensions">, previewRaces: readonly string[] = []): TensionTableView {
+  const present = new Set(observation ? observation.factions.map(f => f.race) : previewRaces);
+  const races = tensionRaces.filter(race => present.has(race));
   const details: string[] = [];
-  const cells = tensionRaces.map(from => tensionRaces.map(to => {
+  const cells = races.map(from => races.map(to => {
     if (from === to) {
       const factions = (observation?.factions ?? []).filter(f => f.race === from);
       const values = factions.map(f => f.unrest).filter(Number.isFinite);
@@ -29,14 +31,15 @@ export function tensionTableView(observation?: Pick<SeatObservation, "factions" 
     const pair = [from, to].sort().join("|");
     return String(pair === "Centauri|Human" ? 1 : pair === "Human|Minbari" ? 3 : pair === "Centauri|Narn" ? 4 : 2);
   }));
-  return { cells, description: ["Tension: rows toward columns; diagonal is unrest. Inactive races show starting values.",
-    ...tensionRaces.map((race, i) => `${race}: ${tensionRaces.map((to, j) => `${to} ${cells[i][j]}`).join(", ")}`), ...details].join("\n") };
+  return { races, cells, description: ["Tension: rows toward columns; diagonal is unrest.",
+    ...races.map((race, i) => `${race}: ${races.map((to, j) => `${to} ${cells[i][j]}`).join(", ")}`), ...details].join("\n") };
 }
 
 /** Canvas GUI grid. Read-only decoration never captures a card gesture. */
 export class TensionTable {
   readonly panel = new Rectangle("tension-table");
   private readonly values: TextBlock[][] = [];
+  private raceKey: string | null = null;
   constructor() {
     const panel = this.panel;
     panel.widthInPixels = 280; panel.heightInPixels = 228;
@@ -44,6 +47,13 @@ export class TensionTable {
     panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
     panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.isHitTestVisible = false; panel.zIndex = 5;
+  }
+  private build(races: readonly string[]): void {
+    const panel = this.panel;
+    for (const child of [...panel.children]) child.dispose();
+    this.values.length = 0;
+    const width = 104 + races.length * 35;
+    panel.widthInPixels = width; panel.heightInPixels = 62 + races.length * 26;
     const text = (name: string, value: string, x: number, y: number, w: number, h: number, size = 12) => {
       const label = new TextBlock(name, value);
       label.fontFamily = "Arial, Helvetica, sans-serif"; label.fontSize = size;
@@ -52,11 +62,11 @@ export class TensionTable {
       label.leftInPixels = x; label.topInPixels = y; label.widthInPixels = w; label.heightInPixels = h;
       panel.addControl(label); return label;
     };
-    text("tension-title", "TENSION · row → column", 6, 4, 268, 24, 14);
-    headings.forEach((h, j) => text(`tension-heading-${j}`, h, 94 + j * 35, 30, 35, 24));
-    tensionRaces.forEach((race, i) => {
+    text("tension-title", "TENSION", 6, 4, width - 12, 24, 14);
+    races.forEach((race, j) => text(`tension-heading-${j}`, headings[race] ?? race, 94 + j * 35, 30, 35, 24));
+    races.forEach((race, i) => {
       text(`tension-race-${i}`, race, 4, 56 + i * 26, 90, 26);
-      this.values.push(tensionRaces.map((_, j) => {
+      this.values.push(races.map((_, j) => {
         const cell = new Rectangle(`tension-cell-${i}-${j}`);
         cell.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; cell.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
         cell.leftInPixels = 94 + j * 35; cell.topInPixels = 56 + i * 26;
@@ -68,10 +78,11 @@ export class TensionTable {
         value.isHitTestVisible = false; cell.addControl(value); return value;
       }));
     });
-    text("tension-key", "Gold diagonal: unrest · /: multiple factions", 4, 188, 272, 18, 11);
-    text("tension-defaults", "Inactive races show starting values", 4, 206, 272, 18, 11);
   }
   update(view: TensionTableView): void {
+    const key = view.races.join("|");
+    if (this.raceKey !== key) { this.raceKey = key; this.build(view.races); }
+    this.panel.isVisible = view.races.length > 0;
     this.values.forEach((row, i) => row.forEach((value, j) => { value.text = view.cells[i][j]; }));
   }
 }

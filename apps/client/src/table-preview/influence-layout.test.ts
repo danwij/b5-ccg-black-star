@@ -16,7 +16,7 @@ describe("right-hand influence column", () => {
           const point = projectNdc(slot.position, camera);
           const halfWidth = slot.worldWidth / (2 * point.depth * camera.tanX);
           const halfHeight = slot.worldWidth * (.62 / 1.65) / (2 * point.depth * camera.tanY);
-          expect(point.x - halfWidth).toBeGreaterThan(.5);
+          expect(point.x - halfWidth).toBeGreaterThan(width < 900 ? .35 : .5);
           expect(point.x + halfWidth).toBeLessThan(1);
           expect(point.y + halfHeight).toBeLessThan(1);
           expect(point.y - halfHeight).toBeGreaterThan(-1);

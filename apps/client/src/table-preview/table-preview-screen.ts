@@ -727,6 +727,7 @@ export class TablePreviewScreen {
   private aspect = 16 / 9;
   private readonly faces = new Map<string, OwnerCardFace>();
   private previewDeckTitles: readonly [string, string] | null = null;
+  private previewTensionRaces: string[] = [];
   private readonly displayed = new Map<string, CardPose>();
   private readonly nodes = new Map<string, CardNodes>();
   private readonly buttons = new Map<string, Button>();
@@ -1140,7 +1141,7 @@ export class TablePreviewScreen {
       `Babylon 5 influence ${state.babylon5Influence} (preview)`,
       `Vorlon influence ${state.vorlonInfluence} (preview)`,
       `Shadow influence ${state.shadowInfluence} (preview)`,
-      tensionTableView().description,
+      tensionTableView(undefined, this.previewTensionRaces).description,
     ];
     if (this.previewDeckTitles) lines.push(`Your deck: ${this.previewDeckTitles[0]}`, `Opponent deck: ${this.previewDeckTitles[1]}`);
     const reason = standingReason(state);
@@ -1297,6 +1298,8 @@ export class TablePreviewScreen {
     const deck = playerSource.faces;
     const opponentDeck = opponentSource.faces;
     this.previewDeckTitles = [playerSource.title, opponentSource.title];
+    this.previewTensionRaces = [playerSource, opponentSource].flatMap(source =>
+      source.faces.find(face => face.printingId === source.ambassador)?.race ?? []);
     for (const face of [...deck, ...opponentDeck]) this.faces.set(face.id, face);
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const previewFace = (face: OwnerCardFace, ambassador: number) => ({
@@ -1391,15 +1394,27 @@ export class TablePreviewScreen {
     const ctx = markings.getContext() as CanvasRenderingContext2D;
     ctx.fillStyle = "#141c28";
     ctx.fillRect(0, 0, 1024, 1024);
-    ctx.strokeStyle = "#2c455c";
-    ctx.lineWidth = 8;
-    ctx.strokeRect(72, 72, 880, 880);
     markings.update(false);
     const material = new StandardMaterial("table-surface", scene);
     material.diffuseTexture = markings;
     material.emissiveColor = new Color3(0.04, 0.06, 0.09);
     material.specularColor = new Color3(0.03, 0.04, 0.05);
     ground.material = material;
+    // Separate raised markings stay in front of the opaque system bodies.
+    // Match the former 8px border at 72..952 on the 1024px board texture.
+    const borderWidth = 24 * 880 / 1024, borderDepth = 20 * 880 / 1024;
+    const borderMaterial = unlitColor("table-border", scene, new Color3(44 / 255, 69 / 255, 92 / 255));
+    for (const side of [-1, 1]) {
+      const horizontal = MeshBuilder.CreateBox(`table-border-horizontal-${side}`,
+        { width: borderWidth + 24 * 8 / 1024, height: 0.002, depth: 20 * 8 / 1024 }, scene);
+      horizontal.position.set(0, 0.001, side * borderDepth / 2);
+      const vertical = MeshBuilder.CreateBox(`table-border-vertical-${side}`,
+        { width: 24 * 8 / 1024, height: 0.002, depth: borderDepth + 20 * 8 / 1024 }, scene);
+      vertical.position.set(side * borderWidth / 2, 0.001, 0);
+      for (const line of [horizontal, vertical]) {
+        line.material = borderMaterial; line.isPickable = false; line.receiveShadows = false;
+      }
+    }
   }
 
   private buildDivider(scene: Scene): void {
@@ -1623,8 +1638,13 @@ export class TablePreviewScreen {
     for (const [key, anchor] of this.influenceAnchors) {
       const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
       this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
+      this.influenceCounters.get(key)!.mesh.renderingGroupId = 1;
       const position = (anchor.parent as TransformNode).position;
       this.influencePlaques.set(key, new InfluencePlaque(key, scene, position.x, position.z));
+      this.influencePlaques.get(key)!.mesh.renderingGroupId = 1;
+      // The information column shares depth with foreground cards; hovered and
+      // inspected cards retain their separate overlay layer.
+      for (const mesh of (anchor.parent as TransformNode).getChildMeshes()) mesh.renderingGroupId = 1;
       const bounds = (anchor.parent as TransformNode).getHierarchyBoundingVectors();
       this.influenceModelWidths.set(key, bounds.max.x - bounds.min.x);
     }
@@ -2280,10 +2300,12 @@ export class TablePreviewScreen {
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
     if (this.tensionTable) {
       const table = this.tensionTable.panel;
-      table.isVisible = !compact;
+      const oldSize = `${table.widthInPixels}:${table.heightInPixels}`;
       table.leftInPixels = -20;
       table.topInPixels = 16;
-      this.tensionTable.update(this.live?.presentation.tensionTable ?? tensionTableView());
+      this.tensionTable.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces));
+      table.isVisible = !compact && table.isVisible;
+      if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
     }
     this.syncTurnPrompt();
   }
@@ -2291,7 +2313,7 @@ export class TablePreviewScreen {
   private addPhoneTensionTable(stack: StackPanel): void {
     const table = new TensionTable();
     table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
-    table.update(this.live?.presentation.tensionTable ?? tensionTableView());
+    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces));
     stack.addControl(table.panel);
   }
 
@@ -2404,7 +2426,8 @@ export class TablePreviewScreen {
     this.influenceCrystals?.layout(this.cameraFrame, width, height);
     const order: InfluenceKey[] = ["vorlonInfluence", "shadowInfluence", "babylon5Influence"];
     for (const [index, key] of order.entries()) {
-      const slot = influenceColumnSlot(index, this.cameraFrame, width, height);
+      const slot = influenceColumnSlot(index, this.cameraFrame, width, height,
+        this.tensionTable?.panel.widthInPixels, this.tensionTable?.panel.heightInPixels);
       const plaque = this.influencePlaques.get(key)?.mesh;
       if (plaque) {
         plaque.position.copyFromFloats(slot.position.x, slot.position.y, slot.position.z);
