@@ -81,8 +81,11 @@ export type VoiceSignalPayload =
   | { kind: "answer"; sdp: string }
   | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
 
+export const MAX_MULTIPLAYER_PLAYERS = 10;
+export const MULTIPLAYER_PLAYER_COUNTS = Object.freeze(Array.from({length:MAX_MULTIPLAYER_PLAYERS-1},(_,index)=>index+2));
+
 export type ClientMessage =
-  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
+  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; addComputerDeckId?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
   | { type: "createTutorial"; displayName: string }
   | { type: "advanceTutorial"; matchId: string; revision: number }
   | { type: "authenticate"; token: string; restoreMatch?: boolean }
@@ -152,6 +155,8 @@ export type ServerMessage =
   | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
 
 export interface LobbySeatView {
+  factionKey?: string;
+  factionLabel?: string;
   humanDeckId?: string;
   openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
   computerDeckId?: string;
@@ -169,7 +174,7 @@ export interface LobbySeatView {
 
 export interface LobbyView {
   computerPlayers?: Array<{id:string;title:string}>;
-  computerDecks?: Array<{id:string;title:string;race:string}>;
+  computerDecks?: Array<{id:string;title:string;race:string;factionKey?:string;factionLabel?:string}>;
   capacity?: number;
   hostSeatId?: string;
   rosterLocked?: boolean;
@@ -204,4 +209,10 @@ export interface MatchRecord {
   snapshot: unknown;
   version: number;
   events: StoredEvent[];
+}
+
+/** Public lobby claims guide the picker; the gateway validates every selection again. */
+export function availableFactionDecks(lobby:LobbyView,exceptSeatId?:string) {
+ const occupied=new Set(lobby.seats.filter(seat=>seat.seatId!==exceptSeatId).map(seat=>seat.factionKey??seat.race));
+ return (lobby.computerDecks??[]).filter(deck=>!occupied.has(deck.factionKey??deck.race));
 }

@@ -32,5 +32,18 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   expect(ctx.setTransform).toHaveBeenLastCalledWith(2,0,0,2,0,0);
   win.devicePixelRatio=1;hud.show(o,'other',true,false);expect(allocated).toHaveBeenCalledTimes(4);
   expect(ctx.setTransform).toHaveBeenLastCalledWith(1,0,0,1,0,0);
+  win.innerWidth=390;win.innerHeight=844;
+  const factions=Array.from({length:10},(_,i)=>({seatId:`seat-${i}`,displayName:`Player ${i+1}`}));
+  const large={...o,factions,initiative:factions.map(f=>f.seatId),log:[{data:{initiative:{turn:1,ranked:factions.map(f=>({seatId:f.seatId,rating:4,abilities:[1,2,3,4]}))}}}],turn:1} as unknown as typeof o;
+  hud.show(large,'seat-1',true,false);const stableHeight=hud.height;
+  const hits=()=>Reflect.get(hud,'hits') as Array<{label:string;run:()=>void}>;
+  hits().find(h=>h.label.startsWith('Players 1'))!.run();
+  hits().find(h=>h.label.startsWith('Players 5'))!.run();
+  expect(hits().some(h=>h.label==='View Player 10, undefined')).toBe(true);
+  expect(hud.height).toBe(stableHeight);
+  hits().find(h=>h.label==='Why this initiative order?')!.run();
+  expect(hits().some(h=>h.label.startsWith('Order 1/4'))).toBe(true);
+  hits().find(h=>h.label.startsWith('Order 1/4'))!.run();
+  expect(hits().some(h=>h.label.startsWith('Order 2/4'))).toBe(true);
  }finally{vi.unstubAllGlobals();}
 });

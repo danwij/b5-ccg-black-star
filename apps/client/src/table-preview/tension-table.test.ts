@@ -41,14 +41,17 @@ describe("race tension table", () => {
     const input = observation();
     input.factions.push({ factionId: "earth-two", race: "Human", displayName: "Other Earth", unrest: 2 } as SeatObservation["factions"][number]);
     input.tensions = [{ from: "earth", to: "drakh-narn", value: 4 }, { from: "earth-two", to: "drakh-narn", value: 1 }];
-    expect(tensionTableView(input).cells[0][0]).toBe("3/2");
-    expect(tensionTableView(input).cells[0][1]).toBe("4/1");
+    expect(tensionTableView(input).cells[0][0]).toBe("3");
+    expect(tensionTableView(input).cells[2][2]).toBe("2");
+    expect(tensionTableView(input).cells[0][1]).toBe("4");
+    expect(tensionTableView(input).cells[2][1]).toBe("1");
     input.factions[0].unrest = 5;
     input.tensions[0].value = 2;
     const updated = tensionTableView(input);
-    expect(updated.cells[0][0]).toBe("5/2");
-    expect(updated.cells[0][1]).toBe("2/1");
-    expect(updated.description).toContain("earth toward drakh-narn: 2");
+    expect(updated.cells[0][0]).toBe("5");
+    expect(updated.cells[0][2]).toBe("2");
+    expect(updated.cells[0][1]).toBe("2");
+    expect(updated.description).toContain("Earth toward Drakh-controlled Narn: 2");
   });
 
   it("leaves space above the first influence marker for the full tension grid", () => {

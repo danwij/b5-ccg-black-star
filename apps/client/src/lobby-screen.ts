@@ -1,5 +1,5 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { LobbyView } from "@b5/protocol";
+import { availableFactionDecks, MULTIPLAYER_PLAYER_COUNTS, type LobbyView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
 
@@ -21,8 +21,8 @@ export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObse
   if(lobby && lobby.status==='open' && !lobby.matchId && lobby.capacity!==undefined && lobby.hostSeatId!==lobby.you)return deckChoice;
   if(lobby && lobby.status === "open" && !lobby.matchId && lobby.hostSeatId===lobby.you) return [
     ...deckChoice,
-    ...[2,3,4,5].filter(n=>n>=lobby.seats.length && n!==lobby.capacity).map(n=>({id:`capacity:${n}`,label:`Set ${n} players`})),
-    ...["Human","Narn","Centauri","Minbari","Non-Aligned"].filter(r=>!lobby.seats.some(s=>s.race===r) && lobby.seats.length<(lobby.capacity??2)).map(r=>({id:`computer:${r}`,label:`Add ${r} computer`})),
+    ...MULTIPLAYER_PLAYER_COUNTS.filter(n=>n>=lobby.seats.length && n!==lobby.capacity).map(n=>({id:`capacity:${n}`,label:`Set ${n} players`})),
+    ...(lobby.seats.length<(lobby.capacity??2)&&availableFactionDecks(lobby).length?[{id:"add-computer",label:"Add computer player"}]:[]),
     ...lobby.seats.filter(s=>s.controller==="computer").flatMap(s=>[{id:`profile:${s.seatId}`,label:`${s.race} bot: ${s.computerPlayerTitle??"Default"} · Change`},{id:`deck:${s.seatId}`,label:`${s.race} deck: ${lobby.computerDecks?.find(deck=>deck.id===s.computerDeckId)?.title??s.deckTitle??"Starter"} · Change`}]),
     ...lobby.seats.filter(s=>s.controller==="computer").map(s=>({id:`remove:${s.seatId}`,label:`Remove ${s.displayName}`})),
     ...(lobby.seats.length===lobby.capacity?[{id:"start",label:"Lock roster and start setup"}]:[])
@@ -100,7 +100,7 @@ export class LobbyScreen {
         y += 28;
       }
       y += 16;
-      if (lobby.practice === false && lobby.seats.filter((seat) => seat.controller === "human").length < 2) {
+      if (lobby.capacity === undefined && lobby.practice === false && lobby.seats.filter((seat) => seat.controller === "human").length < 2) {
         const wait = new Text({
           text: "Waiting for the second player to join with the code…",
           style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: panelW },
@@ -193,10 +193,11 @@ export class LobbyScreen {
     label(this.root,code,short?x+w-220:(width<1000?x:x+w-340),short?70:(width<1000?92:72),short?220:(width<1000?w:340),14,"#f5cf72");
     const countY=short?96:148;
     label(this.root,"PLAYERS",x,countY-26,w,13,"#9ebcb8");
-    const countW=phone?(w-24)/4:90;
-    [2,3,4,5].forEach((count,index)=>button(this.root,`capacity:${count}`,`${count} players${count===lobby.capacity?" · selected":""}`,
-      x+index*(countW+8),countY,countW,48,!host||count<lobby.seats.length,count===lobby.capacity));
-    const bodyY=countY+68,footerHeight=phone?94:80,bodyH=Math.max(1,height-bodyY-footerHeight);
+    const countColumns=phone?5:MULTIPLAYER_PLAYER_COUNTS.length;
+    const countW=Math.min(90,(w-8*(countColumns-1))/countColumns);
+    MULTIPLAYER_PLAYER_COUNTS.forEach((count,index)=>button(this.root,`capacity:${count}`,`${count} players${count===lobby.capacity?" · selected":""}`,
+      x+index%countColumns*(countW+8),countY+Math.floor(index/countColumns)*56,countW,48,!host||count<lobby.seats.length,count===lobby.capacity,false,String(count)));
+    const bodyY=countY+Math.ceil(MULTIPLAYER_PLAYER_COUNTS.length/countColumns)*56+12,footerHeight=phone?94:80,bodyH=Math.max(1,height-bodyY-footerHeight);
     const bounds={x,y:bodyY,w,h:bodyH};this.bodyBounds=bounds;this.configurationBounds=bounds;
     const content=new Container();this.body=content;this.root.addChild(content);
     const mask=new Graphics().rect(x,bodyY,w,bodyH).fill(0xffffff);this.root.addChild(mask);content.mask=mask;
@@ -211,7 +212,7 @@ export class LobbyScreen {
         const background=new Graphics();panel.addChild(background);let sy=cy+18;
         label(panel,`SEAT ${index+column+1}  ·  ${seat.controller==="human"?"HUMAN PLAYER":"COMPUTER PLAYER"}${seat.seatId===lobby.you?"  ·  YOU":""}`,sx+18,sy,cardW-36,12,"#a7c6be");sy+=26;
         const name=label(panel,seat.displayName,sx+18,sy,cardW-36,20,"#f4e7c5");sy+=name.height+8;
-        label(panel,seat.race,sx+18,sy,cardW-36,13,"#a7c6be");sy+=30;
+        label(panel,seat.factionLabel??seat.race,sx+18,sy,cardW-36,13,"#a7c6be");sy+=30;
         const deckId=seat.controller==="human"?"human-deck":`deck:${seat.seatId}`;
         const canChoose=seat.controller==="human"?seat.seatId===lobby.you:host;
         const title=actions.get(deckId);
@@ -237,7 +238,7 @@ export class LobbyScreen {
       label(content,`${open} open ${open===1?"seat":"seats"}`,18,cy+18,w-36,20,"#f4e7c5");cy+=52;
       const invite=label(content,host?`Invite friends with ${lobby.privateCode??"the join code"}, or add a computer below.`:"The host can invite more players or add computers.",18,cy,w-36,14);cy+=invite.height+18;
       if(host){
-        const additions=[...actions].filter(([id])=>id.startsWith("computer:"));
+        const additions=[...actions].filter(([id])=>id==="add-computer");
         const addColumns=phone?1:Math.min(4,Math.max(1,Math.floor((w-36)/190))),bw=(w-36-10*(addColumns-1))/addColumns;
         additions.forEach(([id,title],i)=>button(content,id,title,18+i%addColumns*(bw+10),cy+Math.floor(i/addColumns)*58,bw,48,false,false,true));
         cy+=Math.ceil(additions.length/addColumns)*58;

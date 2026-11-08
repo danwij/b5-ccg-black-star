@@ -10,6 +10,19 @@ export interface TensionTableView { races: readonly string[]; cells: string[][];
  * Drakh use the race of their possessed faction, never a separate axis.
  */
 export function tensionTableView(observation?: Pick<SeatObservation, "factions" | "tensions">, previewRaces: readonly string[] = []): TensionTableView {
+  if(observation && new Set(observation.factions.map(f=>f.race)).size<observation.factions.length){
+    const factions=observation.factions,labels=factions.map((f,i)=>`${i+1} ${headings[f.race]??f.race}`);
+    const cells=factions.map(from=>factions.map(to=>{
+      if(from===to)return String(from.unrest);
+      const keys=[[from.factionId,to.factionId],[from.factionId,to.race],[from.race,to.factionId],[from.race,to.race]];
+      for(const [a,b] of keys){const value=(observation.tensions??[]).find(t=>t.from===a&&t.to===b);if(value)return String(value.value);}
+      const pair=[from.race,to.race].sort().join("|");
+      return String(from.race===to.race?2:pair==="Centauri|Human"?1:pair==="Human|Minbari"?3:pair==="Centauri|Narn"?4:2);
+    }));
+    return {races:labels,cells,description:["Faction tension: rows toward columns; diagonal is each faction's unrest.",
+      ...factions.map((f,i)=>`${labels[i]}: ${f.displayName}`),
+      ...factions.flatMap((from,i)=>factions.map((to,j)=>i===j?`${from.displayName}: unrest ${cells[i][j]}`:`${from.displayName} toward ${to.displayName}: ${cells[i][j]}`))].join("\n")};
+  }
   const present = new Set(observation ? observation.factions.map(f => f.race) : previewRaces);
   const races = tensionRaces.filter(race => present.has(race));
   const details: string[] = [];
@@ -75,7 +88,7 @@ export class TensionTable {
     };
     const title = text("tension-title", "TENSION", 20, 5, width - 40, 24, 14);
     title.fontFamily = "Georgia, serif"; title.fontWeight = "bold"; title.color = "#d6eaf3";
-    races.forEach((race, j) => text(`tension-heading-${j}`, headings[race] ?? race, 94 + j * 35, 30, 35, 24));
+    races.forEach((race, j) => text(`tension-heading-${j}`, headings[race] ?? race.split(" ")[0], 94 + j * 35, 30, 35, 24));
     races.forEach((race, i) => {
       text(`tension-race-${i}`, race, 4, 56 + i * 26, 90, 26);
       this.values.push(races.map((_, j) => {

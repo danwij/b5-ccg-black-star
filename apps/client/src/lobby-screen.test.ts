@@ -48,24 +48,24 @@ it.each([[390,844],[844,390],[1280,800]])("shows every player count with its cur
  const lobby=room();lobby.capacity=3;lobby.hostSeatId=lobby.you!;
  const screen=new LobbyScreen();screen.show(width,height,lobby,null,"Lobby open");
  const counts=screen.getActions().filter(action=>action.id.startsWith("capacity:"));
- expect(counts.map(action=>action.id)).toEqual(["capacity:2","capacity:3","capacity:4","capacity:5"]);
+ expect(counts.map(action=>action.id)).toEqual(Array.from({length:9},(_,i)=>`capacity:${i+2}`));
  expect(counts.filter(action=>action.selected).map(action=>action.id)).toEqual(["capacity:3"]);
  expect(screen.getActions().some(action=>action.id==="lobby-next")).toBe(false);
  const selected=screen.hits.find(hit=>hit.id==="menu:capacity:3")!;
  expect(selected.y+selected.h).toBeLessThan(height);
  screen.dispose();
 });
-it("keeps all five seats' controls accessible in one scrolling setup and protects occupied capacity",()=>{
- const lobby=room();lobby.capacity=5;lobby.hostSeatId=lobby.you!;
- lobby.seats=Array.from({length:5},(_,i)=>({...lobby.seats[0],seatId:i?`bot-${i}`:lobby.you!,controller:i?"computer" as const:"human" as const,displayName:`Seat ${i+1}`}));
+it("keeps all ten seats' controls accessible in one scrolling setup and protects occupied capacity",()=>{
+ const lobby=room();lobby.capacity=10;lobby.hostSeatId=lobby.you!;
+ lobby.seats=Array.from({length:10},(_,i)=>({...lobby.seats[0],seatId:i?`bot-${i}`:lobby.you!,controller:i?"computer" as const:"human" as const,displayName:`Seat ${i+1}`}));
  const screen=new LobbyScreen();screen.show(390,844,lobby,null,"Lobby open");
  const actions=screen.getActions();
- expect(actions.filter(action=>action.id.startsWith("deck:"))).toHaveLength(4);
- expect(actions.filter(action=>action.id.startsWith("capacity:")&&action.disabled)).toHaveLength(3);
+ expect(actions.filter(action=>action.id.startsWith("deck:"))).toHaveLength(9);
+ expect(actions.filter(action=>action.id.startsWith("capacity:")&&action.disabled)).toHaveLength(8);
  expect(actions.find(action=>action.id==="start")?.disabled).toBe(false);
- expect(screen.revealAction("deck:bot-4")).toBe(true);
- const hit=screen.hits.find(hit=>hit.id==="menu:deck:bot-4")!;
- expect(hit).toBeDefined();expect(screen.hit(hit.x+hit.w/2,hit.y+hit.h/2)).toBe("deck:bot-4");
+ expect(screen.revealAction("deck:bot-9")).toBe(true);
+ const hit=screen.hits.find(hit=>hit.id==="menu:deck:bot-9")!;
+ expect(hit).toBeDefined();expect(screen.hit(hit.x+hit.w/2,hit.y+hit.h/2)).toBe("deck:bot-9");
  const count=screen.hits.find(hit=>hit.id==="menu:capacity:2")!;
  expect(screen.hit(count.x+count.w/2,count.y+count.h/2)).toBeNull();
  screen.dispose();

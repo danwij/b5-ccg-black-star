@@ -15,6 +15,8 @@ export class MultiplayerHud {
   height=0;
   private reserve(height:number){if(this.height===height)return;this.height=height;document.documentElement.style.setProperty("--b5-table-header",`${height}px`);for(const id of ["table","table-preview"]){const target=document.getElementById(id);if(target){target.style.top=`${height}px`;target.style.height=`calc(100dvh - ${height}px)`;}}window.dispatchEvent(new Event("resize"));}
   private observation:SeatObservation|null=null;
+  private rosterPage=0;
+  private orderPage=0;
   private viewed?:string;private follow=true;private paused=false;private expanded=false;private orderDetails=false;private page=0;
   constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void){
     Object.assign(this.canvas.style,{position:'absolute',top:'0',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
@@ -28,11 +30,14 @@ export class MultiplayerHud {
   private draw(updateBridge=true){
     const o=this.observation;if(!o)return;
     const previousFocus=(document.activeElement as HTMLElement|null)?.dataset.multiplayerKey;
-    const width=window.innerWidth,cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(o.factions.length/cols),rosterBottom=48+rows*54,top=rosterBottom+(width<600?18*Math.ceil(o.factions.length/2)+8:0);
+    const width=window.innerWidth,largePhone=width<600&&o.factions.length>5;
+    const rosterSize=largePhone?4:o.factions.length,pages=Math.ceil(o.factions.length/rosterSize);this.rosterPage=(this.rosterPage||0)%pages;
+    const roster=o.factions.slice(this.rosterPage*rosterSize,(this.rosterPage+1)*rosterSize);
+    const cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(rosterSize/cols),rosterBottom=48+rows*54,top=rosterBottom+(largePhone?44:width<600?18*Math.ceil(o.factions.length/2)+8:0);
     const conflicts=o.conflicts??[],active=conflicts.filter(c=>c.status!=='canceled'&&c.status!=='resolved');
     const pageSize=Math.max(1,Math.min(3,Math.floor((window.innerHeight-top-180)/94)));this.page%=Math.max(1,Math.ceil(active.length/pageSize));
     const shown=this.expanded?active.slice(this.page*pageSize,this.page*pageSize+pageSize):[];
-    const orderHeight=this.orderDetails?o.factions.length*24+48:0;
+    const orderHeight=this.orderDetails?(width<600?Math.min(3,o.factions.length)*68:o.factions.length*24)+48:0;
     const height=top+64+orderHeight+shown.length*94,ratio=window.devicePixelRatio||1;
     this.reserve(height);
     this.canvas.style.display='block';this.canvas.style.width=`${width}px`;this.canvas.style.height=`${height}px`;
@@ -53,25 +58,39 @@ export class MultiplayerHud {
       if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth){c.drawImage(img,x,y,32,32);return;}}
       c.fillStyle='#496071';c.fillRect(x,y,32,32);text(f?.displayName.slice(0,2)??'?',x+3,y+21,28);
     };
-    o.factions.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*54;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
-      text(`${f.seatId===this.viewed?'Viewing · ':''}${f.displayName}${f.seatId===o.recipient?' (you)':''}`,x+42,y+17,w-46);
+    roster.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*54;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
+      text(`${(o.initiative??[]).indexOf(f.seatId)+1}. ${f.seatId===o.activeSeat?'▶ ':''}${f.seatId===this.viewed?'Viewing · ':''}${f.displayName}${f.seatId===o.recipient?' (you)':''}`,x+42,y+17,w-46);
       text(`${amb?.name??f.race} · ${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power`,x+42,y+37,w-46);
       this.hits.push({x,y,w,h:54,label:`View ${f.displayName}, ${amb?.name??f.race}`,run:()=>{if(f.seatId!==o.recipient)this.select(f.seatId);}});
     });
     const names=(o.initiative??[]).map((id,i)=>`${i+1} ${o.factions.find(f=>f.seatId===id)?.displayName??id}${o.activeSeat===id?' *':''}`).join(' → ');
-    if(width<600){
+    if(largePhone){
+      button(`Players ${this.rosterPage*rosterSize+1}–${Math.min(o.factions.length,(this.rosterPage+1)*rosterSize)} of ${o.factions.length} · Next`,8,rosterBottom,width/2-12,40,()=>{this.rosterPage=(this.rosterPage+1)%pages;this.draw();});
+      text(`Active: #${Math.max(0,(o.initiative??[]).indexOf(o.activeSeat!))+1} of ${o.factions.length}`,width/2+4,rosterBottom+16,width/2-12);
+      text('Order details ↓',width/2+4,rosterBottom+34,width/2-12);
+    }else if(width<600){
       text('Order: first → last · Why this order?',8,rosterBottom+10,width-16);
       (o.initiative??[]).forEach((id,i)=>text(`${i+1}. ${o.factions.find(f=>f.seatId===id)?.displayName??id}${id===o.activeSeat?' *':''}`,8+(i%2)*width/2,rosterBottom+28+Math.floor(i/2)*18,width/2-16));
-    }else text(`First → Last: ${names||'Determining initiative'} - Why this order?`,8,top+10,width-16);
-    this.hits.push({x:0,y:rosterBottom-4,w:width,h:width<600?top-rosterBottom+20:20,label:'Why this initiative order?',run:()=>{this.orderDetails=!this.orderDetails;this.draw();}});
+    }else {
+      text(`First → Last: ${names||'Determining initiative'}`,8,top+10,width-210);
+      button('Order details',width-196,rosterBottom-4,188,24,()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails)this.expanded=false;this.draw();});
+    }
+    this.hits.push({x:largePhone?width/2:0,y:rosterBottom-4,w:largePhone?width/2:width,h:width<600?top-rosterBottom+20:20,label:'Why this initiative order?',run:()=>{this.orderDetails=!this.orderDetails;if(this.orderDetails)this.expanded=false;this.draw();}});
     if(this.orderDetails){
       const captured=o.log.slice().reverse().map(e=>e.data?.initiative as {turn:number;ranked:Array<{seatId:string;rating:number;abilities:number[]}>}|undefined).find(e=>e?.turn===o.turn);
       text(`Captured for turn ${o.turn}. Lower comparison values act earlier.`,8,top+76,width-16);
       if(!captured)text('Detailed comparison unavailable for this saved turn.',8,top+100,width-16);
+      const orderPages=Math.max(1,Math.ceil((captured?.ranked.length??0)/3));this.orderPage=(this.orderPage||0)%orderPages;
+      if(width<600)button(`Order ${this.orderPage+1}/${orderPages} · Next`,width/2,top+16,width/2-8,44,()=>{this.orderPage=(this.orderPage+1)%orderPages;this.draw();});
       captured?.ranked.forEach((entry,i)=>{const prev=captured.ranked[i-1],labels=['Diplomacy','Intrigue','Psi','Leadership'];let reason='Lowest initiative';if(prev){const diff=entry.abilities.findIndex((n,j)=>n!==prev.abilities[j]);reason=entry.rating!==prev.rating?'Influence comparison':diff>=0?`${labels[diff]} tie-break`:'Recorded random tie-break';}
-        text(`${i+1}. ${o.factions.find(f=>f.seatId===entry.seatId)?.displayName??entry.seatId}: initiative ${entry.rating}, D/I/P/L ${entry.abilities.join('/')} - ${reason}`,8,top+100+i*24,width-16);});
+        const name=o.factions.find(f=>f.seatId===entry.seatId)?.displayName??entry.seatId;
+        if(width<600){if(Math.floor(i/3)!==this.orderPage)return;const y=top+100+(i%3)*68;
+          text(`${i+1}. ${name}`,8,y,width-16);
+          text(`Initiative ${entry.rating} · D/I/P/L ${entry.abilities.join('/')}`,8,y+20,width-16);
+          text(reason,8,y+40,width-16);
+        }else text(`${i+1}. ${name}: initiative ${entry.rating}, D/I/P/L ${entry.abilities.join('/')} - ${reason}`,8,top+100+i*24,width-16);});
     }
-    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,this.expanded&&active.length>pageSize?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;this.page=0;this.draw();});
+    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,this.expanded&&active.length>pageSize||this.orderDetails&&width<600?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;if(this.expanded)this.orderDetails=false;this.page=0;this.draw();});
     if(this.expanded&&active.length>pageSize)button(`Page ${this.page+1}/${Math.ceil(active.length/pageSize)} · Next`,Math.min(270,width/2),top+16,Math.min(210,width/2-8),44,()=>{this.page=(this.page+1)%Math.ceil(active.length/pageSize);this.draw();});
     const plaques=conflictPlaques(o);
     shown.forEach((conflict,i)=>{const y=top+68+orderHeight+i*94,ref=conflict.tokenCard?.viewRef??conflict.cardViewRef,plaque=plaques.find(p=>p.id===conflict.id);

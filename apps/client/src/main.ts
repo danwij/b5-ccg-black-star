@@ -1,3 +1,4 @@
+import { availableFactionDecks } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest, manageUsers } from "./account-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
@@ -206,6 +207,7 @@ function handleLobbyConfiguration(id:string):boolean {
  }
  if(id==="start"){session?.startLobby();return true;}
  if(id.startsWith("capacity:")){session?.configureLobby({capacity:Number(id.slice(9))});return true;}
+ if(id==="add-computer"){void addLobbyComputer();return true;}
  if(id.startsWith("computer:")){session?.configureLobby({addComputerRace:id.slice(9)});return true;}
  if(id.startsWith("remove:")){session?.configureLobby({removeComputerSeat:id.slice(7)});return true;}
  return false;
@@ -968,6 +970,19 @@ async function startSelectedPractice(playerDeckId: string, computerDeckId: strin
   }
 }
 
+async function addLobbyComputer():Promise<void> {
+  if(lobbyDeckPickerPending)return;
+  const owner=session,original=owner?.lobby;if(!owner||!original||original.matchId||original.hostSeatId!==original.you)return;
+  const isCurrent=()=>session===owner&&mode==="lobby"&&owner.lobby?.lobbyId===original.lobbyId&&!owner.lobby.matchId&&owner.lobby.status==="open"&&owner.lobby.seats.length<(owner.lobby.capacity??2);
+  if(!isCurrent())return;
+  lobbyDeckPickerPending=true;
+  try {
+    const choices=new Set(availableFactionDecks(original).map(deck=>deck.id));
+    const selected=await chooseLobbyFaction(choices,isCurrent);
+    if(selected&&isCurrent()&&availableFactionDecks(owner.lobby!).some(deck=>deck.id===selected.id))owner.configureLobby({addComputerDeckId:selected.id});
+  } finally {lobbyDeckPickerPending=false;}
+}
+
 async function changeLobbyDeck(seatId: string): Promise<void> {
   if (lobbyDeckPickerPending) return;
   const owner = session, original = owner?.lobby, seat = original?.seats.find(entry => entry.seatId === seatId);
@@ -975,12 +990,12 @@ async function changeLobbyDeck(seatId: string): Promise<void> {
   const isCurrent = () => session === owner && mode === "lobby" && owner.lobby?.lobbyId === original.lobbyId &&
     owner.lobby.status === "open" && !owner.lobby.matchId && owner.lobby.seats.some(entry =>
       entry.seatId === seatId && entry.controller === seat.controller && entry.race === seat.race);
-  const choices = new Set((original.computerDecks ?? []).filter(deck => deck.race === seat.race).map(deck => deck.id));
+  const choices = new Set(availableFactionDecks(original,seatId).map(deck => deck.id));
   if (!choices.size) return;
   lobbyDeckPickerPending = true;
   try {
     const deck = await chooseLobbyFaction(choices, isCurrent);
-    if (!deck || !isCurrent() || !owner.lobby?.computerDecks?.some(entry => entry.id === deck.id && entry.race === seat.race)) return;
+    if (!deck || !isCurrent() || !owner.lobby?.computerDecks?.some(entry => entry.id === deck.id)) return;
     owner.configureLobby(seat.controller === "computer"
       ? {updateComputerSeat: seatId, computerDeckId: deck.id}
       : {humanDeckId: deck.id});

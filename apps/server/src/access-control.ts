@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@b5/protocol";
+import { MAX_MULTIPLAYER_PLAYERS, type ClientMessage } from "@b5/protocol";
 import { CLIENT_MESSAGE_TYPES } from "./auth";
 export function httpPermission(path: string, method: string): "public" | "user" | "admin" {
   if (["/auth/me", "/auth/login", "/auth/signup"].includes(path)) return "public";
@@ -28,8 +28,8 @@ export function validClientMessage(value: unknown): value is ClientMessage {
   if ("designations" in message && !strings(message.designations)) return false;
   switch (message.type) {
     case "authenticate": return message.restoreMatch === undefined || typeof message.restoreMatch === "boolean";
-    case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["addComputerRace", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
-    case "createLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
+    case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= MAX_MULTIPLAYER_PLAYERS) && ["addComputerRace", "addComputerDeckId", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
+    case "createLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= MAX_MULTIPLAYER_PLAYERS) && ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
     case "joinLobby": return (string(message.privateCode) || string(message.lobbyId)) && ["privateCode", "lobbyId"].every(key => !(key in message) || string(message[key]));
     case "advanceTutorial": return integer(message.revision);
     case "selectOpening": return strings(message.otherIds);

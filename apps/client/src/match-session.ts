@@ -141,7 +141,7 @@ export class MatchSession {
     return true;
   }
 
-  configureLobby(change: {capacity?:number;addComputerRace?:string;removeComputerSeat?:string;updateComputerSeat?:string;humanDeckId?:string;computerDeckId?:string;computerPlayerId?:string}): void { if(this.lobby) this.send({type:"configureLobby",lobbyId:this.lobby.lobbyId,...change}); }
+  configureLobby(change: {capacity?:number;addComputerRace?:string;addComputerDeckId?:string;removeComputerSeat?:string;updateComputerSeat?:string;humanDeckId?:string;computerDeckId?:string;computerPlayerId?:string}): void { if(this.lobby) this.send({type:"configureLobby",lobbyId:this.lobby.lobbyId,...change}); }
 
   startLobby():void { if(this.lobby)this.send({type:"startMatch",lobbyId:this.lobby.lobbyId}); }
 

@@ -333,7 +333,7 @@ export class TablePreviewScreen {
     if (this.liveScores && this.liveScorePanel) {
       const prompt = this.live.decisionFocus?.prompt;
       const resources = this.allPlayerValues();
-      const text = [resources.length>2 ? resources.map(value=>`${value.name}: ${resourceMetrics(value)}`).join("\n") : "",prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
+      const text = [resources.length>2 && resources.length<=5 ? resources.map(value=>`${value.name}: ${resourceMetrics(value)}`).join("\n") : "",prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
       this.liveScores.text = text;
       this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
       this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
@@ -2234,7 +2234,7 @@ export class TablePreviewScreen {
 
   private resourceHud() {
     return resourceHudLayout(this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,
-      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues());
+      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues().length>5?this.crystalValues():this.allPlayerValues());
   }
 
   private overControls(x: number, y: number): boolean {

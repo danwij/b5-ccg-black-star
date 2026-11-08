@@ -23160,6 +23160,14 @@ export class Engine {
   }
 
   private addRelation(kind: string, parties: string[]): void {
+    // R1 p30: war between two factions starts civil war for their entire race.
+    if(kind==="war" && parties.length===2 && parties[0]!==parties[1]){
+      const race=faction(this.state,parties[0]).race;
+      if(race===faction(this.state,parties[1]).race && !this.state.civilWarRaces.includes(race)){
+        this.beginCivilWar(race);
+        return;
+      }
+    }
     if(kind==="war"){this.state.warObservedTurn=this.state.turn;this.endTreatiesForWar(parties);}
     this.state.relations.push({ id: `rel-${this.state.nextSerial++}`, kind, parties, duringCivilWar: parties.some(id=>this.state.civilWarRaces.includes(faction(this.state,id).race)),civilWarRacesAtCreation:[...new Set(parties.map(id=>faction(this.state,id).race).filter(race=>this.state.civilWarRaces.includes(race)))] });
   }
@@ -23288,12 +23296,11 @@ export class Engine {
   private beginCivilWar(race: string): void {
     if (this.state.civilWarRaces.includes(race)) return;
     this.state.civilWarRaces.push(race);
-    const members = this.state.factions.filter((seat) => seat.race === race);
+    const members = activeFactions(this.state).filter((seat) => seat.race === race);
     for (const seat of members) seat.unrest = clampTension(seat.unrest + 1);
-    for (const seat of members) {
-      for (const other of members) {
-        if (seat.seatId === other.seatId) continue;
-        this.addRelation("war", [seat.seatId, other.seatId]);
+    for (let i=0;i<members.length;i++) {
+      for (let j=i+1;j<members.length;j++) {
+        this.addRelation("war", [members[i].seatId, members[j].seatId]);
       }
     }
     this.log("public", `${race} enters civil war.`);
