@@ -510,6 +510,12 @@ export interface LegalDecisionDescription {
   abilityPayment?: AbilityPaymentPreview;
   /** Own event being targeted or participant choosing an ability; only its chooser. */
   sourceRef?: string;
+  /** Card asking this question, only when its identity is visible to the chooser. */
+  sourceCardName?: string;
+  /** Inspectable reference for the visible card asking this question. */
+  sourceCardRef?: string;
+  /** Chooser-only inspection face for an announced source outside the normal card view. */
+  sourceCard?: PublicCard;
   /** Conflict whose side this decision is choosing, when the whole decision is about one conflict. */
   conflictId?: string;
   decisionId: string;

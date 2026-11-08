@@ -6,9 +6,21 @@ import {auditDeckCardPriorities} from "../../../tools/default-decks/card-priorit
 const seed=JSON.parse(readFileSync(new URL("../../../tools/default-decks/seed.json",import.meta.url),"utf8")) as {version:number;decks:Array<{id:string;cards:Array<{printingId:number;count:number}>;opening:number[];designations:string[]}>};
 const catalog=catalogMap(),deck=(id:string)=>seed.decks.find(d=>d.id===id)!,count=(id:string,printing:number)=>deck(id).cards.find(c=>c.printingId===printing)?.count??0;
 
-it("integrates all fourteen enabled priorities into every reviewed target deck",()=>{
- const audit=auditDeckCardPriorities();expect(audit.blocked).toBe(0);expect(audit.readyForDeckReview).toBe(0);expect(audit.integrated).toBe(14);
- for(const card of audit.cards){expect(card.currentStatus,card.name).toBe("included-in-decks");expect([...card.includedInDecks].sort(),card.name).toEqual([...card.decks].sort());for(const id of card.decks)expect(count(id,card.printingId),`${id}: ${card.name}`).toBe(1);}
+it("retains thirteen integrated priorities and the reviewed deck replacements",()=>{
+ const audit=auditDeckCardPriorities();expect(audit.blocked).toBe(0);expect(audit.readyForDeckReview).toBe(1);expect(audit.integrated).toBe(13);
+ // The 2026-11-07 Growth in Chaos review replaced Dark Legacy with Underworld Connections.
+ const legacy=audit.cards.find(card=>card.printingId===311)!;
+ expect(legacy.currentStatus).toBe("ready-for-deck-review");expect(legacy.includedInDecks).toEqual([]);
+ expect(count("centauri-shadows",311)).toBe(0);
+ expect(deck("centauri-shadows").cards.some(card=>catalog.get(`owner:${card.printingId}`)?.name==="Underworld Connections")).toBe(true);
+ // The same review removed Drop Your Barriers from Drakh, retaining it in Psi Corps.
+ expect(count("drakh-pawns",415)).toBe(0);expect(count("drakh-pawns",1588)).toBe(1);
+ for(const card of audit.cards.filter(card=>card.printingId!==311)){
+  const retainedDecks=card.decks.filter(id=>!(card.printingId===415&&id==="drakh-pawns"));
+  expect(card.currentStatus,card.name).toBe("included-in-decks");
+  expect([...card.includedInDecks].sort(),card.name).toEqual([...retainedDecks].sort());
+  for(const id of retainedDecks)expect(count(id,card.printingId),`${id}: ${card.name}`).toBe(1);
+ }
 });
 it("includes a Coup mark route independent of Senator Young without replacing Clark's opening",()=>{
  expect(count("human-home-politics",1130)).toBe(1);expect(count("human-home-politics",273)).toBe(2);

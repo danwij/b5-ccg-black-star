@@ -1,7 +1,7 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
-import { layoutTurnActionPrompt, turnActionPrompt } from "./turn-action-prompt";
+import { layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -25,6 +25,8 @@ export type TableScreenHandlers = {
   onLeave: () => void;
   onAction: (actionId: string) => void;
   onInspect: (viewRef: string) => void;
+  /** Read-only inspection, even when clicking the card itself would select a target. */
+  onInspectSource?: (viewRef: string) => void;
   onRender?: () => void;
   onChatChannel?: (channel: ChatChannelId) => void;
   onChatSend?: (text: string) => void;
@@ -75,6 +77,8 @@ export class TableScreen {
   private actionContext = "";
   private dismissedTurnPrompt = "";
   private currentTurnPrompt = "";
+  private currentPromptSource: { viewRef: string; name: string } | undefined;
+  private turnPromptPageIndex = 0;
   private turnPromptVisible = false;
   private redraw: (() => void) | null = null;
   private readonly conflictPages = new Map<string, number>();
@@ -84,6 +88,9 @@ export class TableScreen {
   getResourceRects(): Array<{x:number;y:number;w:number;h:number}> { return this.resourceRects; }
 
   isTurnPromptVisible(): boolean { return this.turnPromptVisible; }
+  inspectPromptSource(): void {
+    if (this.turnPromptVisible && this.currentPromptSource) this.handlers.onInspectSource?.(this.currentPromptSource.viewRef);
+  }
   hideTurnPrompt(): void {
     this.dismissedTurnPrompt = this.currentTurnPrompt;
     this.viewChanged();
@@ -384,32 +391,41 @@ export class TableScreen {
 
   private drawTurnPrompt(width: number, height: number, observation: SeatObservation): void {
     const prompt = turnActionPrompt(observation);
+    this.currentPromptSource = prompt?.source;
+    if (this.currentTurnPrompt !== prompt?.key) this.turnPromptPageIndex = 0;
     this.currentTurnPrompt = prompt?.key ?? "";
     this.turnPromptVisible = Boolean(prompt && prompt.key !== this.dismissedTurnPrompt && !this.browsingDiscardSeat);
     if (!prompt || !this.turnPromptVisible) return;
-    const rect = layoutTurnActionPrompt({ x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom },
-      prompt.actions.length, [...this.getCardRects(), ...this.hits]);
+    const board = { x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom };
+    const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
+    const rect = layoutTurnActionPrompt(board, page.actions.length, [...this.getCardRects(), ...this.hits], page.height);
     const panel = new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 8)
       .fill(0x102018).stroke({ width: 2, color: 0xf5cf72 });
     this.overlay.addChild(panel);
     const title = new Text({ text: "Your decision", style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 18 } });
     title.position.set(rect.x + 12, rect.y + 14); this.overlay.addChild(title);
-    const note = new Text({ text: "Other legal actions remain available.",
+    const note = new Text({ text: prompt.question ?? "Other legal actions remain available.",
       style: { fill: "#c8d2c4", fontSize: 14, wordWrap: true, wordWrapWidth: rect.w - 24 } });
-    note.position.set(rect.x + 12, rect.y + 46); this.overlay.addChild(note);
+    note.position.set(rect.x + 12, rect.y + page.noteTop + 2); this.overlay.addChild(note);
     this.hits.push({ id: "turn-prompt:panel", ...rect, label: "Your decision", kind: "menu", band: "chrome" });
-    const columns = Math.min(2, prompt.actions.length), buttonWidth = (rect.w - 24 - (columns - 1) * 8) / columns;
+    const columns = page.columns, buttonWidth = (rect.w - 24 - (columns - 1) * 8) / columns;
     const controls = [
       { id: "turn-prompt:hide", label: "×", x: rect.x + rect.w - 48, y: rect.y + 4, w: 44, h: 40, kind: "menu" as const },
-      ...prompt.actions.map((action, index) => ({ id: `action:${action.id}`, label: action.label,
-        x: rect.x + 12 + index % columns * (buttonWidth + 8), y: rect.y + 92 + Math.floor(index / columns) * 52,
-        w: buttonWidth, h: 48, kind: "action" as const })),
+      ...(prompt.source ? [{ id: "turn-prompt:inspect", label: `${prompt.source.name} · Inspect`,
+        x: rect.x + 12, y: rect.y + 44, w: rect.w - 24, h: page.sourceHeight, kind: "menu" as const }] : []),
+      ...page.actions.map((action, index) => ({ id: `action:${action.id}`, label: action.label,
+        x: rect.x + 12 + index % columns * (buttonWidth + 8), y: rect.y + page.top + Math.floor(index / columns) * page.rowHeight,
+        w: buttonWidth, h: page.buttonHeight, kind: "action" as const })),
     ];
+    if (page.pages > 1) {
+      if (page.page > 0) controls.push({ id: "turn-prompt:previous", label: "Previous answers", x: rect.x + 12, y: rect.y + rect.h - 44, w: (rect.w - 32) / 2, h: 40, kind: "menu" });
+      if (page.page + 1 < page.pages) controls.push({ id: "turn-prompt:next", label: "More answers", x: rect.x + rect.w / 2 + 4, y: rect.y + rect.h - 44, w: (rect.w - 32) / 2, h: 40, kind: "menu" });
+    }
     for (const control of controls) {
       this.hits.push({ ...control, band: "chrome" });
       this.overlay.addChild(new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(0x1a3348));
       const text = new Text({ text: control.label,
-        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
+        style: { fill: control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
       text.anchor.set(0.5); text.position.set(control.x + control.w / 2, control.y + control.h / 2);
       this.overlay.addChild(text);
     }
@@ -536,6 +552,11 @@ export class TableScreen {
     }
     const hit = hitTable(this.hits, x, y);
     if (!hit) return;
+    if (hit.id === "turn-prompt:inspect") { this.inspectPromptSource(); return; }
+    if (hit.id === "turn-prompt:next" || hit.id === "turn-prompt:previous") {
+      this.turnPromptPageIndex = Math.max(0, this.turnPromptPageIndex + (hit.id.endsWith(":next") ? 1 : -1));
+      this.viewChanged(); return;
+    }
     if (hit.id === "turn-prompt:hide") { this.hideTurnPrompt(); return; }
     if (hit.id === "turn-prompt:panel") return;
     if (hit.id.startsWith("conflict-page:")) { this.changeConflictPage(hit.id); return; }

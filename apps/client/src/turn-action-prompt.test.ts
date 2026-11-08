@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { StackPanel, TextBlock } from "@babylonjs/gui";
 import type { SeatObservation } from "@b5/rules-api";
-import { layoutTurnActionPrompt, turnActionPrompt } from "./turn-action-prompt";
+import { layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { createDemoState } from "./table-preview/demo-state";
 
@@ -28,6 +28,65 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal Continue / Pass prompts", () => {
+  it("opens the question's card for inspection without choosing it or dismissing the question", () => {
+    const f = setup(390, 844), onCard = vi.fn();
+    f.live.turnPrompt = { key: "card-question", question: "Choose a target.",
+      source: { viewRef: "source", name: "Mass Rioting" }, actions: [{ id: "source", label: "Select this card" }] };
+    Reflect.set(f.live, "onCard", onCard);
+    f.sync();
+    const inspect = Reflect.get(f.view, "turnPromptButtons").get("turn-prompt:inspect");
+    expect(inspect).toBeDefined();
+    Reflect.set(f.view, "scene", {});
+    Reflect.set(f.view, "pointerPoint", () => ({ x: 200, y: 220, width: 390, height: 844 }));
+    Reflect.set(f.view, "guiContains", (control: unknown) => control === inspect);
+    Reflect.get(f.view, "activateTouch").call(f.view, {});
+    expect(f.onAction).toHaveBeenCalledExactlyOnceWith("inspect:source");
+    expect(onCard).not.toHaveBeenCalled();
+    expect(Reflect.get(f.view, "dismissedTurnPrompt")).toBe("");
+    f.sync();
+    expect(Reflect.get(f.view, "turnPromptButtons").has("legal:source")).toBe(true);
+    f.live.turnPrompt = null; f.sync(); f.onAction.mockClear();
+    f.view.perform("turn-prompt:inspect"); expect(f.onAction).not.toHaveBeenCalled();
+  });
+  it("gives long answers full-width buttons and room for every wrapped line", () => {
+    const prompt = { key: "long", question: "Choose a payment.", actions: [
+      { id: "pay", label: "Build influence with Fixture Human Ambassador. Apply 3, rating +1; rotate this character." },
+      { id: "decline", label: "Decline" },
+    ] };
+    const page = turnPromptPage(prompt, { x: 0, y: 80, w: 390, h: 310 });
+    expect(page.columns).toBe(1);
+    expect(page.buttonHeight).toBeGreaterThan(60);
+    expect(page.height).toBeLessThanOrEqual(286);
+    expect(page.pages).toBe(2);
+    expect(turnPromptPage(prompt, { x: 0, y: 80, w: 390, h: 310 }, 1).actions[0]?.id).toBe("decline");
+  });
+  it("shows card questions with every authorized answer and hides choices from other seats", () => {
+    const input = observation();
+    input.pending = { decisionId: "card-question", chooserSeat: "you", youAreChooser: true,
+      publicPrompt: "Spend influence for this card?", decision: null };
+    input.legalActions = [{ id: "yes", label: "Spend 2 influence", explanation: "" }, { id: "no", label: "Decline", explanation: "" }];
+    expect(turnActionPrompt(input)).toMatchObject({ question: "Spend influence for this card?", actions: input.legalActions.map(({id,label}) => ({id,label})) });
+    const f = setup(); f.live.turnPrompt = turnActionPrompt(input);
+    f.live.actions = input.legalActions.map(action => ({...action, id: `legal:${action.id}`, disabled: false})); f.sync();
+    expect(Reflect.get(f.view, "turnPromptButtons").has("legal:yes")).toBe(true);
+    f.view.perform("legal:yes"); expect(f.onAction).toHaveBeenCalledWith("legal:yes");
+    input.pending.youAreChooser = false;
+    expect(turnActionPrompt(input)).toBeNull();
+  });
+
+  it("pages dense card questions inside a phone board without losing answers", () => {
+    const prompt = { key: "many", question: "Choose a card to discard.", actions: Array.from({length: 30}, (_, i) => ({id: `card-${i}`, label: `Card ${i}`})) };
+    const board = {x: 0, y: 80, w: 390, h: 310};
+    const first = turnPromptPage(prompt, board);
+    const answers = [];
+    for (let i = 0; i < first.pages; i++) {
+      const page = turnPromptPage(prompt, board, i);
+      expect(page.height).toBeLessThanOrEqual(board.h - 24);
+      answers.push(...page.actions);
+    }
+    expect(answers).toEqual(prompt.actions);
+  });
+
   it("offers only projected Continue / Pass actions and changes context with the snapshot", () => {
     expect(turnActionPrompt(observation())!.actions.map(action => action.id)).toEqual(["pass", "next"]);
     expect(turnActionPrompt(observation(2))!.key).not.toBe(turnActionPrompt(observation())!.key);

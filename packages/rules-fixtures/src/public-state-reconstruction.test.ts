@@ -100,6 +100,16 @@ describe("public rule-state reconstruction",()=>{
   engine.state.deckDeclaration={actor:NARN,cardId:hidden.id,cursor:3};
   expect(engine.exportPublicReconstruction(HUMAN)).toEqual(before);expect(engine.exportPublicReconstruction(NARN).world).not.toHaveProperty("deckDeclaration");
  });
+ it("excludes generated-token provenance from public rule reconstruction",()=>{
+  const engine=startAction(),host=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+  const conflict=conflictFor(engine,host.id);
+  // Token presentation can retain a concealed source identity after it leaves play.
+  conflict.generatedSource={definitionId:"concealed-token-source",public:false,enhancedLocation:{definitionId:"concealed-token-location",public:false}};
+  const packet=capturePublicState(engine,HUMAN,engine["deps"].catalog);
+  expect(packet.conflicts[0]).not.toHaveProperty("generatedSource");
+  expect(JSON.stringify(packet)).not.toContain("concealed-token-");
+  expect(reconstructPublicState(packet,packet.binding,engine["deps"].catalog.values()).engine.state.conflicts[0]).not.toHaveProperty("generatedSource");
+ });
  it("classifies every model field explicitly",()=>{
   const filename=new URL("../../engine-kernel/src/model.ts",import.meta.url);
   const source=ts.createSourceFile("model.ts",readFileSync(filename,"utf8"),ts.ScriptTarget.Latest,true);

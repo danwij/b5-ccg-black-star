@@ -58,6 +58,8 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : ""].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
     turnPrompt: turnActionPrompt(observation),
+    boardChoiceActions: observation.pending?.youAreChooser
+      ? observation.legalActions.map(action => ({ id: `legal:${action.id}`, label: action.label, disabled: false })) : [],
     discardPiles: discardPileViews(observation),
     decisionFocus: decisionFocus(observation),
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),

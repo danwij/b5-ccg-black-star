@@ -1384,7 +1384,10 @@
               "conflictId": "scalar",
               "turn": "scalar",
               "canceled": "scalar"
-            }
+            },
+            "omitted": [
+              "sourceId"
+            ]
           }
         },
         "conflictIncomeRedirects": {
@@ -1720,7 +1723,10 @@
         "target": {
           "ref": "Record28"
         }
-      }
+      },
+      "omitted": [
+        "questionSourceId"
+      ]
     },
     "Record26": {
       "fields": {
@@ -2887,7 +2893,10 @@
           "ref": "Record103"
         },
         "ratingBonus": "scalar"
-      }
+      },
+      "omitted": [
+        "questionSourceId"
+      ]
     },
     "Record103": {
       "fields": {
@@ -4567,7 +4576,8 @@
             "margin": "scalar"
           }
         },
-        "irreversibleEffectReason": "scalar"
+        "irreversibleEffectReason": "scalar",
+        "generatedSource": "boundary"
       }
     },
     "Record185": {
@@ -8091,7 +8101,8 @@
       "participationChaosRotations": "public",
       "requestedRewardDone": "public",
       "aftermathOutcome": "public",
-      "irreversibleEffectReason": "public"
+      "irreversibleEffectReason": "public",
+      "generatedSource": "boundary"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

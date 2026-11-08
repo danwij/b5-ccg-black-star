@@ -736,6 +736,8 @@ export interface ChoiceOption {
 }
 
 export interface PendingChoice {
+  /** The card asking this question; presentation provenance, never a selected target. */
+  questionSourceId?: string;
   decisionId: string;
   chooserSeat: string;
   kind: string;
@@ -747,6 +749,17 @@ export interface PendingChoice {
   min: number;
   max: number;
   resume: Record<string, unknown>;
+}
+
+/** Only the identity already known when an effect asked its question, not hidden live state. */
+export interface QuestionSourceIdentity {
+  id: string;
+  definitionId: string;
+  ownerSeat: string;
+  controllerSeat: string;
+  zone: CardInstance["zone"];
+  public: boolean;
+  knownTo: string[];
 }
 
 export interface GrantLink {
@@ -846,7 +859,7 @@ export interface MatchState {
   pawnAction?:{actor:string;targetId:string;generation:number;controller:string};
   deckDeclaration?:{actor:string;cardId:string;cursor:number};
   deckDeclarationUses?:Array<{actor:string;turn:number;failed?:boolean}>;
-  gestalts?:Array<{id:string;actor:string;conflictId:string;turn:number;canceled?:boolean}>;
+  gestalts?:Array<{id:string;actor:string;conflictId:string;turn:number;sourceId?:string;canceled?:boolean}>;
   globalShadowDiscounts?:Array<{amount:number;turn:number;sourceId:string;generation:number;cardActionId?:string}>;
   sheridanSucceededSinclair?:boolean;
   cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};
@@ -894,7 +907,7 @@ export interface MatchState {
   drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"|"knowledge";conflictId?:string;discardCount?:number};
   drawHistory?: DrawRecord[];
   drawRoundStart?: {turn:number;handSizes:Record<string,number>};
-  grantedAbilityActions?: Array<{id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
+  grantedAbilityActions?: Array<{questionSourceId?:string;id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
   /** In-progress optional Acolyte payments for the character action being committed. */
   acolyteUses?: Array<{ sourceId: string; sourceGeneration: number; discardId: string; discardGeneration: number; discardKey: string }>;
   isaFleetTransfer?: {fleetId:string;generation:number;priorPending:PendingChoice|null};
@@ -953,7 +966,7 @@ export interface MatchState {
   conflicts: ConflictState[];
   tensions: Record<string, number>;
   civilWarRaces: string[];
-  relations: Array<{ id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[]; treaty?:{id:string;races:string[];partners:string[];sourceId:string}; ratingBonus?:number }>;
+  relations: Array<{ questionSourceId?: string; id: string; kind: string; parties: string[]; duringCivilWar?: boolean; civilWarRacesAtCreation?:string[]; treaty?:{id:string;races:string[];partners:string[];sourceId:string}; ratingBonus?:number }>;
   babylon5Influence: number;
   conflictEntryPolicies?:Array<{id:string;kind:"gravity"|"retaliation"|"intervention"|"sortie";actor:string;turn:number;startSequence:number;source:CardInstance;conflictId?:string;targetId?:string;targetGeneration?:number;seen:string[];done?:boolean;canceled?:boolean}>;
   entryRetaliations?:Array<{policyId:string;key:string;race:string|null;actor:string}>;

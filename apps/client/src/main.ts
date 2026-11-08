@@ -1,3 +1,4 @@
+import { turnActionPrompt } from "./turn-action-prompt";
 import { bindTouchTaps } from "./touch-tap";
 import { conflictTokenCards } from "./conflict-tokens";
 import { Application, Container } from "pixi.js";
@@ -147,7 +148,8 @@ function tableObservation() {
 
 function inspectMatchCard(viewRef: string): void {
   const observation = tableObservation();
-  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? []), ...(observation ? conflictTokenCards(observation) : [])].find(card => card.viewRef === viewRef);
+  const questionSource = observation?.pending?.youAreChooser ? observation.pending.decision?.sourceCard : undefined;
+  const card = [...(observation?.hand ?? []), ...(observation?.cards ?? []), ...(questionSource ? [questionSource] : []), ...(observation ? conflictTokenCards(observation) : [])].find(card => card.viewRef === viewRef);
   if (!observation || !card || card.hidden) return;
   const actions = legalCardActions(observation, viewRef).map(action => ({ label: action.label, invoke: () => {
     const current = session?.choiceObservation();
@@ -367,6 +369,7 @@ function ensureTable(): TableScreen {
       void session?.chooseLegalAction(actionId);
     },
     onInspect: interactMatchCard,
+    onInspectSource: inspectMatchCard,
     onRender: () => paint(),
     onGraphics: () => changeGraphics(),
     onChatChannel: (channel) => {
@@ -695,7 +698,14 @@ async function refresh(): Promise<void> {
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
-      const hide = document.createElement("button"); hide.textContent = "Hide Continue / Pass prompt";
+      const source = turnActionPrompt(choiceObservation)?.source;
+      if (source) {
+        const inspect = document.createElement("button"); inspect.textContent = `Inspect ${source.name}`;
+        inspect.dataset.actionId = "turn-prompt:inspect";
+        inspect.addEventListener("click", () => screen.inspectPromptSource()); a11y.append(inspect);
+        if (focusedAction === inspect.dataset.actionId) inspect.focus();
+      }
+      const hide = document.createElement("button"); hide.textContent = "Hide decision prompt";
       hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
     }
     const leave = document.createElement("button");

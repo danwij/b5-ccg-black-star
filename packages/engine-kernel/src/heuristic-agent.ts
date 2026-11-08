@@ -436,13 +436,13 @@ export class HeuristicAgent implements DecisionAgent {
     };
     const usefulSupport = (ref: string) => view.conflicts.some(conflict => conflict.initiatorSeat === view.recipient && conflict.status === "initiated" && conflict.currentStrength &&
       conflict.currentStrength.support - conflict.currentStrength.opposition < (desiredMargin(conflict) ?? 1) && decision.options.some(option => option.id === `support:${ref}:${conflict.id}`));
-    const rotationOpportunity = (ref: string): number => {
+    const rotationOpportunity = (ref: string, committedConflictId?: string): number => {
       const card = cardByRef.get(ref);
       if (!card) return 1000;
       let conflictValue = 0;
       for (const conflict of view.conflicts) {
         const current = conflict.currentStrength;
-        if (!current || conflict.faceDown || conflict.status !== "initiated") continue;
+        if (!current || conflict.faceDown || conflict.status !== "initiated" || conflict.id === committedConflictId) continue;
         const ability = participationStrength(card, conflict);
         if (ability <= 0) continue;
         const margin = current.support - current.opposition;
@@ -472,7 +472,8 @@ export class HeuristicAgent implements DecisionAgent {
       }, 0);
       // Use the visible ability descriptor at every payment stage: the original
       // action menu is no longer present after choosing a tension destination.
-      const otherAction = activatedOf(this.behavior(card)) ? 5 : 0;
+      const activated = activatedOf(this.behavior(card));
+      const otherAction = activated && !activated.allowRotated ? 5 : 0;
       return 2 + this.value(card) * 0.15 + Math.max(conflictValue, heldValue) + readyPower + otherAction;
     };
     const paymentPlan = (preview: AbilityPaymentPreview) => planAbilityPayment(preview, rotationOpportunity, spendingCost);
@@ -744,9 +745,11 @@ export class HeuristicAgent implements DecisionAgent {
       for(const loss of q.losses){const card=cardByRef.get(loss.ref);value-=loss.damage*5+(loss.neutralized?25+(card?this.value(card):0)*4:0)+(loss.removed?(card?this.value(card):0)*5:0);}
       return value;
     };
-    const coordinatedFireScore=(q:import("@b5/rules-api").CoordinatedFireOutcome):number=>{
-      if(q.responses){if(!q.responses.options.length)return -100;const values=q.responses.options.map(o=>coordinatedFireScore(o.quote));return q.responses.chooserSeat===view.recipient?Math.max(...values):Math.min(...values);}
-      let value=opportunityValue(q.power,q.rating)-spendingCost(q.influenceCost)-q.rotationRefs.reduce((n,ref)=>n+rotationOpportunity(ref),0)-8;
+    const coordinatedFireScore=(q:import("@b5/rules-api").CoordinatedFireOutcome, plan: Pick<NonNullable<ChoiceOption["coordinatedFire"]>[number], "selectionRefs" | "conflictId">):number=>{
+      if(q.responses){if(!q.responses.options.length)return -100;const values=q.responses.options.map(o=>coordinatedFireScore(o.quote,plan));return q.responses.chooserSeat===view.recipient?Math.max(...values):Math.min(...values);}
+      // Attackers commit to this conflict; its native margin already includes
+      // their contribution. Preserve readiness costs for other conflicts.
+      let value=opportunityValue(q.power,q.rating)-spendingCost(q.influenceCost)-q.rotationRefs.reduce((n,ref)=>n+rotationOpportunity(ref,plan.selectionRefs.includes(ref)?plan.conflictId:undefined),0)-8;
       for(const loss of q.losses){const card=cardByRef.get(loss.ref),worth=card?this.value(card):0;value+=(loss.seatId===view.recipient?-1:1)*(loss.damage*3+(loss.neutralized?35+worth*4:0)+(loss.removed?worth*5:0));}
       // Damage is measured above. Also value native changes to already
       // committed conflict margins, while preserving lost reserve options.
@@ -897,7 +900,7 @@ export class HeuristicAgent implements DecisionAgent {
         return result(bestAfter-bestBefore-3,q.kind==="agitator"?"Compare the native shared boost, rival gains and lost readiness using current legal outcomes":"Compare native discounted recruitment with buying the same useful characters without rotating Kha'Mak");
       }
       if(action==="activate"&&["character.narn-agitator","character.khamak","character.jeffrey-sinclair"].includes(behavior?.id??""))return result(-100,"Unmodeled character action: preserve readiness without a safe native quote",undefined,"unmodeled");
-      if(option.coordinatedFire?.length)return result(Math.max(...option.coordinatedFire.map(q=>coordinatedFireScore(q.outcome))),"Price native joint attacks, paid rotations, collateral and the defender's worst public return choice");
+      if(option.coordinatedFire?.length)return result(Math.max(...option.coordinatedFire.map(q=>coordinatedFireScore(q.outcome,q))),"Price native joint attacks, paid rotations, collateral and the defender's worst public return choice");
       if(behavior?.event?.selection==="coordinated-fire"&&action==="play")return result(-100,"Unmodeled coordinated attack: preserve fleets without complete supported public outcomes",undefined,"unmodeled");
       if(option.economyProtection!==undefined&&!option.economyProtection.length)return result(-20,"No current legal protection or construction opportunity; preserve resources",undefined,"modeled");
       if(option.economyProtection?.length)return result(Math.max(...option.economyProtection.map(economyProtectionScore)),"Price native attack mitigation or one-use construction savings against costs and lost defensive options");
