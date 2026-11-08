@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {GameGateway} from './gateway';
 import {MemoryMatchStore} from './store';
+import {practiceDeckSummaries} from './practice-decks';
 import type {ClientMessage,ServerMessage} from '@b5/protocol';
 import {phase2DuelDeck} from '@b5/card-catalog';
 import {MatchSession} from '../../client/src/match-session';
@@ -89,5 +90,33 @@ describe('configurable multiplayer lobbies',()=>{
   await g.handle(h.token,{type:'configureLobby',lobbyId:l.lobbyId,addComputerRace:'Minbari'});
   await g.handle(h.token,{type:'startMatch',lobbyId:l.lobbyId});
   expect(g.engineForSeat(h.token)?.state.factions).toHaveLength(3);
+ });
+});
+
+describe('opening a fresh table after practice',()=>{
+ it('does not restore practice during new-table authentication and derives race from the chosen faction',async()=>{
+  const g=new GameGateway(new MemoryMatchStore()),host=g.openSession('Host');
+  const practice=room((await g.handle(host.token,{type:'createPractice',displayName:'Host',playerDeckId:'human-diplomacy',computerDeckId:'narn-war'})).direct);
+  const reconnect=await g.handle(host.token,{type:'authenticate',token:host.token});
+  expect(room(reconnect.direct).lobbyId).toBe(practice.lobbyId);
+  const fresh=await g.handle(host.token,{type:'authenticate',token:host.token,restoreMatch:false});
+  expect(fresh.direct.map(m=>m.type)).toEqual(['session']); expect(fresh.projections).toEqual([]);
+  const deck=practiceDeckSummaries().find(d=>d.race==='Centauri'&&!d.unavailableReason)!;
+  const lobby=room((await g.handle(host.token,{type:'createLobby',displayName:'Host',race:'Human',humanDeckId:deck.id,capacity:2})).direct);
+  expect(lobby.lobbyId).not.toBe(practice.lobbyId);expect(lobby.matchId).toBeNull();
+  expect(lobby.seats[0]).toMatchObject({race:'Centauri',humanDeckId:deck.id});
+  expect(g.engineForSeat(host.token)).toBeNull();
+  await g.handle(host.token,{type:'configureLobby',lobbyId:lobby.lobbyId,addComputerRace:'Narn'});
+  const started=room((await g.handle(host.token,{type:'startMatch',lobbyId:lobby.lobbyId})).direct);
+  const client=new MatchSession();client.lobby=started;client.token=host.token;
+  const sent:ClientMessage[]=[];Reflect.set(client,'send',(message:ClientMessage)=>sent.push(message));
+  await client.prepareSeat();
+  expect(sent.find(m=>m.type==='submitDeck')).toEqual({type:'submitDeck',lobbyId:lobby.lobbyId});
+  for(const message of sent) expect((await g.handle(host.token,message)).direct.some(m=>m.type==='error'||m.type==='commandResult'&&!m.ok)).toBe(false);
+  const view=room((await g.handle(host.token,{type:'authenticate',token:host.token})).direct);
+  client.lobby=view;client.observation=g.engineForSeat(host.token)!.project(view.you!);sent.length=0;
+  expect(await client.selectOpeningFromHand()).toBe(true);
+  for(const message of sent)await g.handle(host.token,message);
+  expect(g.engineForSeat(host.token)!.state.status).toBe('playing');
  });
 });

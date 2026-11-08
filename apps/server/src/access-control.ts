@@ -24,14 +24,16 @@ export function validClientMessage(value: unknown): value is ClientMessage {
   const message = value;
   if (requiredStrings[message.type as ClientMessage["type"]].some(name => !string(message[name]))) return false;
   if ("displayName" in message && (typeof message.displayName !== "string" || message.displayName.length > 100)) return false;
+  if ("humanDeckId" in message && !string(message.humanDeckId)) return false;
   if ("designations" in message && !strings(message.designations)) return false;
   switch (message.type) {
+    case "authenticate": return message.restoreMatch === undefined || typeof message.restoreMatch === "boolean";
     case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["addComputerRace", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
     case "createLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= 5) && ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
     case "joinLobby": return (string(message.privateCode) || string(message.lobbyId)) && ["privateCode", "lobbyId"].every(key => !(key in message) || string(message[key]));
     case "advanceTutorial": return integer(message.revision);
     case "selectOpening": return strings(message.otherIds);
-    case "submitDeck": return record(message.deck);
+    case "submitDeck": return message.deck === undefined || record(message.deck);
     case "createLab": return strings(message.races) && message.races.length === 2 && Array.isArray(message.placements) && Number.isFinite(message.extraInfluence);
     case "submitCommand": return record(message.command) && ["matchId", "commandId", "kind"].every(key => string((message.command as Record<string, unknown>)[key])) && integer(message.command.expectedVersion) && record(message.command.args);
     case "setPreference": return typeof message.autoDeclineOptional === "boolean";

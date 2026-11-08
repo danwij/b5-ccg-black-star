@@ -243,3 +243,29 @@ describe("practice table handoff", () => {
     }
   });
 });
+
+describe("fresh-session isolation", () => {
+ it("opts out of reconnect and ignores late projections before the new lobby or after disposal", async () => {
+  vi.stubGlobal("sessionStorage", {getItem:()=>null,setItem:vi.fn(),removeItem:vi.fn()});
+  vi.stubGlobal("document", {querySelectorAll:()=>[]});
+  vi.stubGlobal("fetch", vi.fn(async()=>({ok:true,json:async()=>({token:"account-token"})})));
+  try {
+   const onObservation=vi.fn(),onLobby=vi.fn(),sent:ClientMessage[]=[];
+   const session=new MatchSession({onObservation,onLobby});
+   Reflect.set(session,"connectSocket",async()=>{});
+   Reflect.set(session,"send",(message:ClientMessage)=>sent.push(message));
+   await session.hostPrivate("Player","Centauri","chosen-deck");
+   expect(sent).toEqual([
+    {type:"authenticate",token:"account-token",restoreMatch:false},
+    expect.objectContaining({type:"createLobby",race:"Centauri",humanDeckId:"chosen-deck"})
+   ]);
+   const receive=(message:unknown)=>Reflect.get(session,"onMessage").call(session,message);
+   const {engine}=createPracticeEngine("human-diplomacy","narn-war");
+   receive({type:"projection",matchId:engine.state.matchId,observation:engine.project("seat-1")});
+   expect(onObservation).not.toHaveBeenCalled();
+   session.dispose();
+   receive({type:"lobby",lobby:{status:"playing",matchId:engine.state.matchId}});
+   expect(onLobby).not.toHaveBeenCalled();
+  } finally {vi.unstubAllGlobals();}
+ });
+});

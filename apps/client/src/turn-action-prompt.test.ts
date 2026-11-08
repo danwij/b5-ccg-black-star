@@ -112,7 +112,7 @@ describe("nonmodal match command prompts", () => {
   it("keeps other legal actions enabled and rejects an action removed by a newer snapshot", () => {
     const f = setup();
     expect(Reflect.get(f.view, "turnPromptPanel")).not.toBeNull();
-    expect(Reflect.get(f.view, "overControls").call(f.view, 500, 400)).toBe(false);
+    expect(Reflect.get(f.view, "overControls").call(f.view, 350, 100)).toBe(false);
     f.view.perform("legal:sponsor:card");
     expect(f.onAction).toHaveBeenCalledWith("legal:sponsor:card");
     f.view.perform("legal:pass");
@@ -168,4 +168,31 @@ describe("nonmodal match command prompts", () => {
     expect(f.onAction).toHaveBeenCalledExactlyOnceWith("legal:pass");
     expect(Reflect.get(f.view, "drawerExpanded")).toBe(false);
   });
+});
+
+ describe("decision placement clear of public status", () => {
+  it("centers a decision in open board space", () => {
+    const board = {x: 292, y: 100, w: 900, h: 650};
+    const rect = layoutTurnActionPrompt(board, 4);
+    expect(rect.x + rect.w / 2).toBe(board.x + board.w / 2);
+    expect(rect.y + rect.h / 2).toBe(board.y + board.h / 2);
+  });
+  it("reserves the desktop tension/influence column", () => {
+    const f = setup(1600, 1000);
+    Reflect.set(f.view, "statusWidget", {panel: {isVisible: true, widthInPixels: 279, heightInPixels: 420, scaleX: 1, scaleY: 1}});
+    Reflect.set(f.view, "turnPromptKey", ""); f.sync();
+    const rect = Reflect.get(f.view, "turnPromptRect");
+    expect(rect.x + rect.w).toBeLessThan(1600 - 20 - 279);
+  });
+ });
+
+describe("discarding directly from hand",()=>{
+ it.each(["discard","hand-discard"] as const)("keeps Done for %s while retaining authorized hand actions",kind=>{
+  const input=observation();
+  input.hand=[{viewRef:"hand-one"},{viewRef:"hand-two"}] as SeatObservation["hand"];
+  input.pending={youAreChooser:true,decision:{kind,chooserSeat:"you",options:[]}} as unknown as SeatObservation["pending"];
+  input.legalActions=[{id:"done",label:"Done discarding",explanation:""},{id:"discard:hand-one",label:"Discard first",explanation:""},{id:"hand-two",label:"Discard second",explanation:""}];
+  expect(turnActionPrompt(input)!.actions).toEqual([{id:"done",label:"Done discarding"}]);
+  expect(input.legalActions).toHaveLength(3);
+ });
 });

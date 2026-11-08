@@ -64,6 +64,7 @@ export class MatchSession {
   private openingSubmitted = false;
   private reconnecting = false;
   private reconnectRejected = false;
+  private disposed = false;
   private voice: VoiceSession | null = null;
   private voiceStarted = false;
 
@@ -92,9 +93,9 @@ export class MatchSession {
     this.listeners.onObservation?.(this.observation!);
   }
 
-  async hostPrivate(displayName = "Player", race = "Human"): Promise<void> {
+  async hostPrivate(displayName = "Player", race = "Human", humanDeckId?: string): Promise<void> {
     await this.beginSession(displayName);
-    this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true, capacity: 4 });
+    this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true, capacity: 4, humanDeckId });
   }
 
   async startLab(request: Extract<ClientMessage, { type: "createLab" }>): Promise<void> {
@@ -108,9 +109,9 @@ export class MatchSession {
     this.send({ type: "setLabSeat", seatId });
   }
 
-  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn"): Promise<void> {
+  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn", humanDeckId?: string): Promise<void> {
     await this.beginSession(displayName);
-    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race });
+    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race, humanDeckId });
   }
 
   /** Restore after reload using the last token + match id. */
@@ -151,7 +152,9 @@ export class MatchSession {
     this.deckSubmitted = true;
     this.listeners.onStatus?.("Preparing your selected deck…");
     this.send({ type: "acknowledge", lobbyId: this.lobby.lobbyId });
-    if(!this.lobby.seats.find(s=>s.seatId===this.lobby!.you)?.deckReady)this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId, deck: phase2DuelDeck(race) });
+    const own = this.lobby.seats.find(s => s.seatId === this.lobby!.you);
+    if (!own?.deckReady) this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId,
+      ...(own?.humanDeckId ? {} : {deck: phase2DuelDeck(race)}) });
   }
 
   async selectOpeningFromHand(): Promise<boolean> {
@@ -278,6 +281,7 @@ export class MatchSession {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.playback.reset();
     this.listeners.onMoveCue?.(null);
     this.teardownVoice();
@@ -308,6 +312,7 @@ export class MatchSession {
   }
 
   private async beginSession(displayName: string): Promise<void> {
+    this.disposed = false;
     this.reconnecting = false;
     this.reconnectRejected = false;
     this.playback.reset();
@@ -330,7 +335,7 @@ export class MatchSession {
     this.token = session.token;
     this.ensureSession(displayName);
     await this.connectSocket();
-    this.send({ type: "authenticate", token: this.token });
+    this.send({ type: "authenticate", token: this.token, restoreMatch: false });
   }
 
   private ensureSession(displayName: string): void {
@@ -361,7 +366,7 @@ export class MatchSession {
   }
 
   private onMessage(message: ServerMessage): void {
-    if (this.reconnectRejected) return;
+    if (this.disposed || this.reconnectRejected) return;
     if (message.type === "error") {
       this.tutorialBusy = false;
       this.choiceSelection.retry();
@@ -431,7 +436,7 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
-      if(message.matchId && this.lobby && message.matchId!==this.lobby.matchId)return;
+      if(message.matchId && (!this.lobby || message.matchId!==this.lobby.matchId))return;
       if (this.reconnecting && message.observation.status === "finished") {
         this.rejectFinishedReconnect();
         return;

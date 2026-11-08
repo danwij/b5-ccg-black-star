@@ -85,9 +85,9 @@ export type ClientMessage =
   | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
   | { type: "createTutorial"; displayName: string }
   | { type: "advanceTutorial"; matchId: string; revision: number }
-  | { type: "authenticate"; token: string }
+  | { type: "authenticate"; token: string; restoreMatch?: boolean }
   | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }
-  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean; capacity?: number }
+  | { type: "createLobby"; displayName: string; race: string; humanDeckId?: string; designations?: string[]; practice?: boolean; privateRoom?: boolean; capacity?: number }
   | {
       type: "createLab";
       displayName: string;
@@ -103,8 +103,8 @@ export type ClientMessage =
       }>;
     }
   | { type: "setLabSeat"; seatId: string }
-  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; designations?: string[] }
-  | { type: "submitDeck"; lobbyId: string; deck: DeckList }
+  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; humanDeckId?: string; designations?: string[] }
+  | { type: "submitDeck"; lobbyId: string; deck?: DeckList }
   | { type: "acknowledge"; lobbyId: string }
   | { type: "selectOpening"; lobbyId: string; ambassadorId: string; otherIds: string[]; secondaryAmbassadorId?: string }
   | { type: "startMatch"; lobbyId: string }

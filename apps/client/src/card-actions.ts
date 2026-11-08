@@ -16,7 +16,7 @@ export function cardTargetOption(observation: SeatObservation, ref: string): str
   const token = observation.conflicts?.find(conflict => conflict.tokenCard?.viewRef === ref && conflict.status !== "resolved" && conflict.status !== "canceled");
   if (token) return decision.options.find(option => option.id === token.id)?.id;
   const sideSeat = decision.conflictId ? observation.factions.find(faction => faction.ambassadorViewRef === ref)?.seatId : undefined;
-  const options = decision.options.filter(option => option.id === ref || (decision.kind === "target" && option.targetRefs?.includes(ref)) ||
+  const options = decision.options.filter(option => option.id === ref || ((decision.kind === "hand-discard" || decision.kind === "discard") && option.id === `discard:${ref}`) || (decision.kind === "target" && option.targetRefs?.includes(ref)) ||
     (sideSeat && option.id === sideSeat && option.conflictId === decision.conflictId) ||
     ["target:", "char-target:", "fleet-target:", "location-target:"].some(prefix => option.id === prefix + ref));
   // A target shared by multiple actions still needs an explicit action choice.

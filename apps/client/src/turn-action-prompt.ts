@@ -19,7 +19,9 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
   const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
-  const actions = observation.legalActions.map(({ id, label }) => ({ id, label }));
+  const actions = observation.legalActions
+    .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
+    .map(({ id, label }) => ({ id, label }));
   if (!actions.length) return null;
   return { key: JSON.stringify([observation.recipient, observation.version, pending?.decisionId, source, question, actions]), source, question, actions };
 }
@@ -56,18 +58,11 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
 
 export interface PromptRect { x: number; y: number; w: number; h: number }
 
-/** Prefer open board space. The prompt has no full-screen input shield. */
-export function layoutTurnActionPrompt(board: PromptRect, count: number, obstacles: readonly PromptRect[] = [], height?: number): PromptRect {
+/** Center decisions in the usable board. Renderers reserve persistent chrome separately.
+ * Cards may remain underneath; Hide decision gives access without answering it.
+ */
+export function layoutTurnActionPrompt(board: PromptRect, count: number, _obstacles: readonly PromptRect[] = [], height?: number): PromptRect {
   const w = Math.min(360, Math.max(1, board.w - 24));
   const h = height ?? 100 + Math.ceil(count / 2) * 52;
-  const left = board.x + 12, right = board.x + board.w - w - 12;
-  const top = board.y + 12, bottom = Math.max(top, board.y + board.h - h - 12);
-  const candidates = [
-    { x: right, y: top, w, h }, { x: left, y: top, w, h },
-    { x: right, y: bottom, w, h }, { x: left, y: bottom, w, h },
-  ];
-  const overlap = (rect: PromptRect) => obstacles.reduce((sum, other) => sum
-    + Math.max(0, Math.min(rect.x + rect.w, other.x + other.w) - Math.max(rect.x, other.x))
-    * Math.max(0, Math.min(rect.y + rect.h, other.y + other.h) - Math.max(rect.y, other.y)), 0);
-  return candidates.reduce((best, rect) => overlap(rect) < overlap(best) ? rect : best);
+  return {x: board.x + (board.w - w) / 2, y: Math.max(board.y + 12, board.y + (board.h - h) / 2), w, h};
 }

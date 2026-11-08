@@ -17,7 +17,7 @@ export function lobbyMobileLayout(width: number, height: number, actionCount = 0
 
 export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObservation | null) {
   const own=lobby?.seats.find(s=>s.seatId===lobby.you);
-  const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your ${own.race} deck: ${own.humanDeckId??'Starter'} · Change`}]:[];
+  const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your faction: ${lobby?.computerDecks?.find(d=>d.id===own.humanDeckId)?.title??own.race+' starter'} · Change`}]:[];
   if(lobby && lobby.status==='open' && !lobby.matchId && lobby.capacity!==undefined && lobby.hostSeatId!==lobby.you)return deckChoice;
   if(lobby && lobby.status === "open" && !lobby.matchId && lobby.hostSeatId===lobby.you) return [
     ...deckChoice,

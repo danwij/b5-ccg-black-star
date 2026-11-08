@@ -111,7 +111,7 @@ export class GameGateway {
       const lobby = this.lobbyFor(message.token);
       const seatId = lobby?.seats.find((seat) => seat.token === message.token)?.seatId ?? message.token;
       const result: GatewayResult = { direct: [{ type: "session", token: message.token, seatId }], projections: [] };
-      if (lobby) {
+      if (lobby && message.restoreMatch !== false) {
         result.direct.push({ type: "lobby", lobby: this.lobbyView(lobby, message.token) });
         if (lobby.matchId && lobby.engine) {
           result.projections = this.projections(lobby);
@@ -203,12 +203,13 @@ export class GameGateway {
         const lobby = this.createLobby(
           session.token,
           session.displayName,
-          message.race,
+          message.humanDeckId ? loadDeck(message.humanDeckId, []).deck.factionRace : message.race,
           message.designations,
           Boolean(message.practice),
           Boolean(message.privateRoom),
           message.capacity,
         );
+        if (message.humanDeckId) lobby.seats[0]!.humanDeckId = message.humanDeckId;
         direct.push({ type: "lobby", lobby: this.lobbyView(lobby, session.token) });
       } catch (error) {
         return {
@@ -282,7 +283,8 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "lobby", message: "This table is full." }], projections: [] };
       }
       try {
-        const race = assertPlayableRace(message.race);
+        const selected = message.humanDeckId ? loadDeck(message.humanDeckId, lobby.seats.map(s => s.race)) : undefined;
+        const race = assertPlayableRace(selected?.deck.factionRace ?? message.race);
         if (lobby.seats.some(seat => seat.race === race))
           throw new Error("That faction is already taken. Choose a different faction.");
         const designations = normalizeDesignations(message.designations, PHASE3_SELECTION);
@@ -294,6 +296,7 @@ export class GameGateway {
           designations,
           controller: "human",
           acknowledged: false,
+          humanDeckId: message.humanDeckId,
           deck: null,
         });
       } catch (error) {
@@ -313,7 +316,10 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "lobby", message: "Wait for another player before preparing a deck." }], projections: [] };
       }
       if (message.type === "acknowledge") seat.acknowledged = true;
-      if (message.type === "submitDeck") seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race)).deck : message.deck;
+      if (message.type === "submitDeck") {
+        if (!seat.humanDeckId && !message.deck) return {direct:[{type:"error",code:"lobby",message:"Choose a faction deck before preparing your seat."}],projections:[]};
+        seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race)).deck : message.deck!;
+      }
       const command = this.lobbyCommand(lobby, message, seat.seatId);
       const result = lobby.engine.apply(seat.seatId, command);
       if (!result.ok) {

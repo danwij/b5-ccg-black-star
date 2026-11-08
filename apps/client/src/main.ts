@@ -967,14 +967,26 @@ async function startSelectedPractice(playerDeckId: string, computerDeckId: strin
   }
 }
 
+async function chooseLobbyFaction() {
+  try {
+    const response = await fetch("/practice/decks");
+    if (!response.ok) throw new Error("Could not load factions. Please try again.");
+    return await requestLobbyFaction(a11y, await response.json() as PracticeDeckSummary[], catalog);
+  } catch (error) {
+    statusMessage = error instanceof Error ? error.message : "Could not load factions.";
+    await refresh();
+    return null;
+  }
+}
+
 async function startHost(): Promise<void> {
-  const race=await requestLobbyFaction(a11y);if(!race)return;
+  const faction=await chooseLobbyFaction();if(!faction)return;
   disposeSession();
   statusMessage = "Hosting private table…";
   await setMode("lobby");
   session = bindSessionListeners();
   try {
-    await session.hostPrivate("Player", race);
+    await session.hostPrivate("Player", faction.race, faction.id);
   } catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not host table.";
     disposeSession();
@@ -988,13 +1000,13 @@ async function startJoin(): Promise<void> {
   let code: string | null;
   try { code = await requestRoomCode(a11y); } finally { joinCodePending = false; }
   if (!code) return;
-  const race=await requestLobbyFaction(a11y);if(!race)return;
+  const faction=await chooseLobbyFaction();if(!faction)return;
   disposeSession();
   statusMessage = "Joining private table…";
   await setMode("lobby");
   session = bindSessionListeners();
   try {
-    await session.joinPrivate(code, "Guest", race);
+    await session.joinPrivate(code, "Guest", faction.race, faction.id);
   } catch (error) {
     statusMessage = error instanceof Error ? error.message : "Could not join table.";
     disposeSession();

@@ -44,3 +44,14 @@ describe("contextual card actions", () => {
     expect(cardTargetOption(input, "enemy")).toBeUndefined();
   });
 });
+
+describe("hand discard targeting",()=>{
+ it.each(["discard","hand-discard"] as const)("selects only offered %s choices by tapping their card",kind=>{
+  const input=observation();input.pending!.decision!.kind=kind;
+  input.pending!.decision!.options=[{id:"discard:c1",label:"Discard card"}];
+  expect(cardTargetOption(input,"c1")).toBe("discard:c1");
+  expect(cardTargetOption(input,"c10")).toBeUndefined();
+  input.pending!.decision!.chooserSeat="other";
+  expect(cardTargetOption(input,"c1")).toBeUndefined();
+ });
+});

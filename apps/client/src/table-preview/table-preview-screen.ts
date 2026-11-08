@@ -381,6 +381,8 @@ export class TablePreviewScreen {
     const layout = this.chromeLayout();
     const board = { ...layout.board, y: Math.max(layout.board.y, this.resourceHud().height) };
     board.h -= board.y - layout.board.y;
+    const status = this.statusWidgetRect();
+    if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
     const key = visible ? `${prompt.key}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
@@ -401,7 +403,7 @@ export class TablePreviewScreen {
       return;
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
-    const rect = layoutTurnActionPrompt(board, page.actions.length, this.getCardScreenRects(), page.height);
+    const rect = layoutTurnActionPrompt(board, page.actions.length, [...this.getCardScreenRects(), ...(status ? [status] : [])], page.height);
     this.turnPromptRect = rect;
     const panel = new Rectangle("turn-action-prompt");
     panel.width = `${rect.w}px`; panel.height = `${rect.h}px`;
