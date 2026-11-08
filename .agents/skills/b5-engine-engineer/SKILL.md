@@ -11,6 +11,8 @@ Read [the project contract](references/project-contract.md) and [the engine coun
 
 Accept semantic intents and authorized choices. Validate edition, actor opportunity, source, targets, costs, permissions, prohibitions and state version before committing. Share validation with legal-action generation; never trust a client preview. Reject without incidental rotation, spending, draw or hidden-information disclosure.
 
+Keep computational search limits separate from rule legality: exhausting a search budget or exceeding a search-size cap must not turn an unevaluated action into an illegal one. Use an exact feasibility shortcut where possible, and test legal-action availability on both sides of any search-size boundary.
+
 Keep the kernel independent of browser, sockets, database, wall clock and uncontrolled randomness. Inject deterministic random outcomes and use canonical serialization/order. Separate card definition, instance and entry generation; separate owner, controller, race, species and ambassador position.
 
 ## Execute the actual timing model

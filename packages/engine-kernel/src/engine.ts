@@ -18315,14 +18315,9 @@ export class Engine {
   }
 
   private unitedFleetPossible(fleets: CardInstance[]): boolean {
-    const n = fleets.length;
-    if (n < 2 || n > 18) return false;
-    for (let mask = 3; mask < (1 << n); mask++) {
-      const chosen: CardInstance[] = [];
-      for (let index = 0; index < n; index++) if (mask & (1 << index)) chosen.push(fleets[index]);
-      if (this.unitedFleetQualifies(chosen)) return true;
-    }
-    return false;
+    // Current Military is nonnegative and adding fleets cannot remove racial or
+    // species diversity. A qualifying subset exists iff the whole set qualifies.
+    return this.unitedFleetQualifies(fleets);
   }
 
   private beginUnitedFleet(actor: string, cardId: string): void {
@@ -23136,7 +23131,22 @@ export class Engine {
   }
   private endTreatiesForWar(parties:string[]):void {
     const races=parties.map(id=>faction(this.state,id).race),groups=new Map<string,NonNullable<MatchState["relations"][number]["treaty"]>>();
-    for(const relation of this.state.relations)if((relation.kind==="alliance" || relation.kind==="free-trade") && relation.treaty && relation.treaty.races.every(r=>races.includes(r)))groups.set(relation.treaty.id,relation.treaty);
+    // R1 States / War: other states end unless their text provides an exception.
+    // Agreements suppressed by civil war remain available after reunification.
+    const pair: [string, string] = [parties[0], parties[1]];
+    const canceledExchanges = this.state.relations.filter(relation =>
+      relation.kind === "officer-exchange" && diplomaticStateActive(this.state, relation) && this.relationMatchesPair(relation, pair));
+    for (const relation of canceledExchanges) this.releaseExchangeLeaders(relation.parties);
+    const canceledExchangeIds = new Set(canceledExchanges.map(relation => relation.id));
+    this.state.relations = this.state.relations.filter(relation => !canceledExchangeIds.has(relation.id));
+    for (const relation of this.state.relations) {
+      const endsAtWar = relation.kind === "alliance" || relation.kind === "free-trade" ||
+        ((relation.kind === "neutrality" || relation.kind === "non-aggression") &&
+          diplomaticStateActive(this.state, relation) && this.relationMatchesPair(relation, pair));
+      if (endsAtWar && relation.treaty && relation.treaty.races.every(race => races.includes(race))) {
+        groups.set(relation.treaty.id, relation.treaty);
+      }
+    }
     for(const treaty of groups.values()){
       const alliance=this.state.relations.some(r=>r.kind==="alliance" && r.treaty?.id===treaty.id);
       this.state.relations=this.state.relations.filter(r=>r.treaty?.id!==treaty.id);

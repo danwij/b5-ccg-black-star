@@ -41,6 +41,66 @@ function attacks(engine: ReturnType<typeof diplomaticTable>["engine"], attacker:
 }
 
 describe("diplomatic states", () => {
+  // R1, States / War: entering war cancels other states unless specified otherwise.
+  it.each([
+    ["owner:986", "neutrality"],
+    ["owner:1008", "non-aggression"],
+    ["owner:1034", "officer-exchange"],
+  ])("war ends %s, restores attacks, and releases exchange leaders", (cardId, kind) => {
+    const table = diplomaticTable(cardId);
+    const humanFleet = piece(table, HUMAN, "fleet", "Human", "military", 4);
+    const narnFleet = piece(table, NARN, "fleet", "Narn", "military", 4);
+    const leader = piece(table, HUMAN, "character", "Human", "leadership", 3);
+    declareDiplomatic(table);
+    scoreDiplomatic(table.engine, table.card.id);
+    expect(table.engine.state.relations.some(relation => relation.kind === kind)).toBe(true);
+    if (kind === "officer-exchange") {
+      table.engine.state.phase = "action";
+      table.engine.state.pending = null;
+      table.engine.state.cursor = table.engine["turnOrder"]().indexOf(HUMAN);
+      table.engine["promptAction"](false);
+      must(play(table.engine, HUMAN, `lead:${leader.id}:${narnFleet.id}`));
+      must(play(table.engine, NARN, "permit"));
+      expect(leader.leaderOf).toBe(narnFleet.id);
+    } else {
+      expect(attacks(table.engine, humanFleet, narnFleet, "military")).not.toContain(narnFleet.id);
+    }
+    // A state with a third race must survive this war.
+    const minbari = "seat-minbari";
+    table.engine.state.factions.push({ ...structuredClone(factionOf(table.engine, NARN)), seatId: minbari, factionId: "minbari-faction", race: "Minbari" });
+    table.engine.state.relations.push({ id: "unrelated-neutrality", kind: "neutrality", parties: [HUMAN, minbari], treaty: {
+      id: "unrelated-treaty", races: ["Human", "Minbari"], partners: [HUMAN, minbari], sourceId: table.card.id,
+    } });
+    const beforeWar = table.engine.snapshot();
+    const enterWar = () => table.engine["declareWar"](HUMAN, NARN, "forced");
+    enterWar();
+    expect(table.engine.state.relations.some(relation => relation.kind === kind && relation.id !== "unrelated-neutrality")).toBe(false);
+    expect(table.engine.state.relations.some(relation => relation.kind === "war")).toBe(true);
+    expect(table.engine.state.relations.some(relation => relation.id === "unrelated-neutrality")).toBe(true);
+    expect(attacks(table.engine, humanFleet, narnFleet, "military")).toContain(narnFleet.id);
+    if (kind === "non-aggression") expect(table.engine["blockedMilitary"](HUMAN, NARN)).toBe(false);
+    if (kind === "officer-exchange") {
+      expect(leader.leaderOf).toBeNull();
+      expect(table.engine["officerExchangeBetween"](HUMAN, NARN)).toBe(false);
+    }
+    const settled = table.engine.snapshot();
+    table.engine.restore(beforeWar);
+    enterWar();
+    expect(table.engine.snapshot()).toEqual(settled);
+  });
+
+  it("preserves a pre-civil-war Officer Exchange for reunification", () => {
+    const table = diplomaticTable("owner:1034");
+    factionOf(table.engine, NARN).race = "Human";
+    declareDiplomatic(table);
+    scoreDiplomatic(table.engine, table.card.id);
+    table.engine["beginCivilWar"]("Human");
+    expect(table.engine.state.relations.some(relation => relation.kind === "officer-exchange")).toBe(true);
+    expect(table.engine["officerExchangeBetween"](HUMAN, NARN)).toBe(false);
+    table.engine["endCivilWar"]("Human");
+    expect(table.engine["officerExchangeBetween"](HUMAN, NARN)).toBe(true);
+  });
+
   it("creates Neutrality, doubles Diplomacy, and blocks attacks between the two races", () => {
     const table = diplomaticTable("owner:986");
     const human = piece(table, HUMAN, "character", "Human", "diplomacy", 4);

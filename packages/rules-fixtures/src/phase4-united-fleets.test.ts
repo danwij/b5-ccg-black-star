@@ -5,6 +5,28 @@ import { injectCard } from "./card-matrix/inject";
 import { fleetPiece, markFaction, militaryConflict, offer, refresh, sponsorUnited, submitFleets, unitedTable } from "./united-fleets-fixtures";
 
 describe("United Fleets", () => {
+  it.each(["owner:520", "owner:1291", "owner:1529"])("%s remains sponsorable with nineteen fleets and a valid two-fleet cost", cardId => {
+    const table = unitedTable(cardId);
+    const human = fleetPiece(table.engine, HUMAN, "Human", 8);
+    const narn = fleetPiece(table.engine, HUMAN, "Narn", 7);
+    const extras = Array.from({ length: 17 }, () => fleetPiece(table.engine, HUMAN, "Human", 0));
+    sponsorUnited(table, [human.id, narn.id]);
+    expect(refresh(table).zone).toBe("support");
+    expect(human.zone).toBe("discard");
+    expect(narn.zone).toBe("discard");
+    expect(extras.every(fleet => fleet.zone === "support")).toBe(true);
+  });
+
+  it.each(["one-race", "short-military"])("still rejects nineteen fleets with %s", mode => {
+    const table = unitedTable();
+    fleetPiece(table.engine, HUMAN, "Human", 8);
+    fleetPiece(table.engine, HUMAN, mode === "one-race" ? "Human" : "Narn", mode === "one-race" ? 7 : 6);
+    for (let i = 0; i < 17; i++) fleetPiece(table.engine, HUMAN, "Human", 0);
+    offer(table);
+    expect(table.engine.state.pending?.options.some(option => option.id === `united-fleet:${table.card.id}`)).toBe(false);
+    expect(table.card.zone).toBe("hand");
+  });
+
   it("sponsors for no influence and no rotation when two races have 15 current Military", () => {
     const table = unitedTable("owner:520");
     const human = fleetPiece(table.engine, HUMAN, "Human", 8);
