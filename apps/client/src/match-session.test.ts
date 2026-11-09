@@ -168,7 +168,7 @@ describe("practice table handoff", () => {
       expect(session.tutorialBusy).toBe(true);
       advanceTutorial(engine, 0); receive();
       expect(session.observation!.version).toBe(version);
-      expect(session.tutorial?.title).toBe("Your normal starting hand");
+      expect(session.tutorial?.title).toBe("Meet Sinclair");
       expect(session.tutorialBusy).toBe(false);
       expect(session.playback.active).toBe(false);
       expect(onObservation).toHaveBeenCalledTimes(3);

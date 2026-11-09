@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { TutorialPanel } from "./tutorial-panel";
+import { tutorialTopics } from "./tutorial-topics";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -34,7 +35,7 @@ it("preserves desktop tutorial controls and the automatic placement path",()=>{
   Reflect.get(panel,"draw").call(panel);
   const controls=Reflect.get(panel,"controls") as Array<{id:string;h:number}>;
   expect(controls.find(control=>control.id==="collapse")?.h).toBe(34);
-  expect(controls.find(control=>control.id==="inspect")?.h).toBe(32);
+  expect(controls.find(control=>control.id==="inspect")?.h).toBe(44);
   expect(Reflect.get(panel,"reading")).toBe(false);
 });
 
@@ -47,4 +48,97 @@ it.each([[320,568],[390,844],[844,390],[768,1024]])("keeps tutorial touch contro
     const a=controls[i],b=controls[j];
     expect(a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y).toBe(false);
   }
+});
+
+it.each([[320,568],[844,390],[1280,720]])("browses optional topics without submitting gameplay at %sx%s", (width,height) => {
+  const panel = fixture(width,height);
+  Reflect.get(panel,"handlers").obstacles = () => ({cards:[]});
+  Reflect.set(panel,"reading",true);
+  Reflect.get(panel,"draw").call(panel);
+  const original = Reflect.get(panel,"view");
+  original.waitingForAction = true;
+  panel.perform("topics");
+  expect(Reflect.get(panel,"displayedView").call(panel).title).toContain("Open card actions");
+  expect(Reflect.get(panel,"controls").find((c: {id:string}) => c.id === "advance").disabled).toBe(false);
+  panel.perform("advance");
+  expect(Reflect.get(panel,"displayedView").call(panel).title).toContain("Choose a target");
+  panel.perform("topic-next");
+  expect(Reflect.get(panel,"displayedView").call(panel).title).toContain("Read the current card");
+  panel.perform("topic-previous");
+  expect(Reflect.get(panel,"displayedView").call(panel).title).toContain("Open card actions");
+  panel.perform("back-to-lesson");
+  expect(Reflect.get(panel,"view")).toBe(original);
+  expect(Reflect.get(panel,"topic")).toBeUndefined();
+  expect(Reflect.get(panel,"handlers").advance).not.toHaveBeenCalled();
+  expect(Reflect.get(panel,"controls").find((c: {id:string}) => c.id === "advance").disabled).toBe(true);
+});
+
+it("returns to the live lesson on a new server revision and keeps Topics available after completion", () => {
+  const panel = fixture(1280,720);
+  Reflect.get(panel,"handlers").obstacles = () => ({cards:[]});
+  Reflect.get(panel,"draw").call(panel);
+  panel.perform("topics");
+  const view = { ...Reflect.get(panel,"view"), revision: 2, complete: true };
+  panel.show(view);
+  expect(Reflect.get(panel,"topic")).toBeUndefined();
+  panel.perform("advance");
+  expect(Reflect.get(panel,"collapsed")).toBe(true);
+  expect(Reflect.get(panel,"dismissed")).not.toBe(true);
+  panel.perform("collapse");
+  panel.perform("topics");
+  expect(Reflect.get(panel,"topic")).toEqual({group:0,lesson:0});
+  expect(Reflect.get(panel,"handlers").advance).not.toHaveBeenCalled();
+});
+
+it("keeps reference explanations short and covers current table features", () => {
+  const pages = tutorialTopics.flatMap(group => [...group.lessons]);
+  for (const page of pages) expect(page.body.split(/\s+/).length, page.title).toBeLessThanOrEqual(40);
+  expect(pages.map(page => page.title)).toEqual(expect.arrayContaining([
+    "Choose a target", "Choose several cards", "Decline an optional choice", "Crossed-out text",
+    "Pawn status", "Inspect attachments", "Conditional protection", "Attacking and strength",
+    "Faction unrest", "Choose a faction", "Larger tables", "An empty deck", "Concede a solo game",
+  ]));
+});
+
+it("opens a readable desktop guide from a crowded compact strip", () => {
+  const panel = fixture(1280,720);
+  Reflect.get(panel,"handlers").obstacles = () => ({cards:[{x:0,y:100,w:1280,h:620}]});
+  Reflect.get(panel,"draw").call(panel);
+  expect(Reflect.get(panel,"placement").compact).toBe(true);
+  panel.perform("collapse");
+  expect(Reflect.get(panel,"placement").compact).toBe(false);
+  panel.perform("topics");
+  expect(Reflect.get(panel,"displayedView").call(panel).title).toContain("Open card actions");
+});
+
+it("restores topic focus without stealing focus from other table controls", () => {
+  const panel = fixture(1280,720);
+  Reflect.get(panel,"handlers").obstacles = () => ({cards:[]});
+  const focused: string[] = [];
+  type ElementStub = {
+    dataset: Record<string,string>; disabled: boolean; textContent: string; children: ElementStub[];
+    setAttribute: () => void; addEventListener: () => void; append: (child: ElementStub) => void;
+    focus: () => void; querySelector: (selector: string) => ElementStub | undefined;
+  };
+  function element(): ElementStub {
+    const children: ElementStub[] = [];
+    return { dataset: {} as Record<string,string>, disabled: false, textContent: "", children,
+      setAttribute: vi.fn(), addEventListener: vi.fn(), append: (child: ElementStub) => { children.push(child); },
+      focus() { focused.push(this.dataset.tutorialAction); },
+      querySelector: (selector: string) => children.find(child => child.dataset.tutorialAction === selector.match(/="([^"]+)"/)?.[1]),
+    };
+  }
+  const documentStub = { activeElement: {dataset:{}}, createElement: () => element() };
+  vi.stubGlobal("document",documentStub);
+  const root = {...element(),querySelectorAll:()=>[]};
+  Reflect.get(panel,"draw").call(panel);
+  panel.syncAccessibility(root as unknown as HTMLElement);
+  expect(focused).toEqual([]);
+  panel.perform("topics");
+  panel.syncAccessibility(root as unknown as HTMLElement);
+  expect(focused).toEqual(["advance"]);
+  documentStub.activeElement = {dataset:{tutorialAction:"advance"}};
+  panel.perform("back-to-lesson");
+  panel.syncAccessibility(root as unknown as HTMLElement);
+  expect(focused).toEqual(["advance","topics"]);
 });

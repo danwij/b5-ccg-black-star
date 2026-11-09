@@ -17,7 +17,43 @@ function nextMessage(engine: Engine) {
 }
 
 describe("guided original-rules tutorial", () => {
-  it("tours one public board area at a time without taking actions or revealing the opponent", () => {
+  it("keeps every guided explanation short and teaches the outcome before the next action", () => {
+    const { engine } = createTutorialEngine();
+    const readings: string[] = [];
+    let finished = false;
+    for (let guard = 0; guard < 160; guard++) {
+      const view = tutorialView(engine)!;
+      expect(view.body.split(/\s+/).length, view.title).toBeLessThanOrEqual(45);
+      if (!view.waitingForAction) readings.push(view.title);
+      if (view.complete) { finished = true; break; }
+      const message = nextMessage(engine);
+      if (message.type === "advanceTutorial") advanceTutorial(engine, view.revision);
+      else expect(applyTutorialCommand(engine, "seat-1", message.command).ok).toBe(true);
+    }
+    expect(finished).toBe(true);
+    expect(readings).toEqual(expect.arrayContaining([
+      "Rotation spends a card's action", "Rating and spending are separate", "Your fleet is in support",
+      "Grow toward ten influence", "Meet the Narn opponent", "Check the conflict strength",
+      "Your conflict reward", "Influence contributes to power", "Standard victory", "Special victory conditions",
+    ]));
+    expect(readings.filter(title => title === "Your fleet is in support")).toHaveLength(1);
+  });
+
+  it("resumes legacy opening indices without skipping remaining board areas", () => {
+    const { engine } = createTutorialEngine();
+    delete engine.state.tutorial!.curriculum;
+    engine.state.tutorial!.intro = 6;
+    const areas: string[] = [];
+    while (engine.state.tutorial!.stage === "intro") {
+      const view = tutorialView(engine)!;
+      areas.push(view.area!);
+      advanceTutorial(engine, view.revision);
+    }
+    expect(areas).toEqual(["hand", "innerCircle", "support", "agenda", "aftermath", "deck", "discard", "conflicts", "sharedInfluence", "tensions", "opponent", "resources", "controls"]);
+    expect(tutorialView(engine)!.waitingForAction).toBe(true);
+  });
+
+  it("reaches the first card action after three focused readings without revealing the opponent", () => {
     const { engine } = createTutorialEngine();
     const version = engine.state.version, opening = engine.project("seat-1").hand;
     const areas: string[] = [];
@@ -31,7 +67,7 @@ describe("guided original-rules tutorial", () => {
       expect(engine.state.version).toBe(version);
       expect(engine.project("seat-1").hand).toEqual(opening);
     }
-    expect(areas).toEqual(["hand", "innerCircle", "support", "agenda", "aftermath", "deck", "discard", "conflicts", "sharedInfluence", "tensions", "opponent", "resources", "controls"]);
+    expect(areas).toEqual(["hand", "innerCircle", "hand"]);
     expect(engine.state.tutorial!.stage).toBe("sponsor-agenda");
     expect(tutorialView(engine)!.area).toBeUndefined();
     expect(tutorialView(engine)!.waitingForAction).toBe(true);
@@ -84,7 +120,8 @@ describe("guided original-rules tutorial", () => {
     expect(engine.project("seat-1").cards.find(c => c.name === "A Rising Power")?.zone).toBe("agenda");
     // The next human reaction/turn choice remains pending; no second player action was automated.
     expect(engine.state.pending?.chooserSeat).toBe("seat-1");
-    expect(tutorialView(engine)!.waitingForAction).toBe(true);
+    expect(tutorialView(engine)!.title).toBe("Rotation spends a card's action");
+    expect(tutorialView(engine)!.waitingForAction).toBeFalsy();
   });
 
   it("mixes sponsorship with building, teaches seven new types and develops Susan before the conflict", () => {
@@ -92,7 +129,7 @@ describe("guided original-rules tutorial", () => {
     const builds: Array<{ turn: number; rating: number; builder: string }> = [];
     const sponsored: string[] = [];
     let sawAllTypes = false, recruited = false, promoted = false;
-    for (let guard = 0; guard < 100; guard++) {
+    for (let guard = 0; guard < 160; guard++) {
       const state = engine.state.tutorial!, view = tutorialView(engine)!;
       if (view.complete) break;
       const before = engine.project("seat-1").factions[0];
@@ -124,7 +161,7 @@ describe("guided original-rules tutorial", () => {
         recruited = true;
       }
       const isPromotion = action?.startsWith("promote:");
-      if (state.stage === "declare") {
+      if (state.stage === "declare" && view.waitingForAction) {
         if (action === "pass") {
           expect(view.title).toBe("Ten influence: meet your opponent");
           expect(view.body).toContain("Next turn");
@@ -204,6 +241,10 @@ describe("guided original-rules tutorial", () => {
       const result = await gateway.handle(token, nextMessage(engine));
       expect(result.direct.filter(m => m.type === "error")).toEqual([]);
     }
+    // Save in the middle of the new contextual sequence, not at its first page.
+    await gateway.handle(token, nextMessage(engine));
+    await gateway.handle(token, nextMessage(engine));
+    expect(engine.state.tutorial!.readLessons).toEqual(["rotation", "spending"]);
     const checkpoint = engine.snapshot();
     expect(checkpoint.tutorial!.stage).toBe("sponsor-fleet");
     const rejected = await gateway.handle(token, { type: "advanceTutorial", matchId, revision: 0 });
@@ -220,7 +261,7 @@ describe("guided original-rules tutorial", () => {
     const projection = resumed.projections[0].message;
     expect(projection.type === "projection" && projection.tutorial?.hideOpponent).toBe(true);
     expect(engine.state.deckOrder).toEqual(checkpoint.deckOrder);
-    for (let guard = 0; guard < 100 && engine.state.tutorial!.stage !== "complete"; guard++) {
+    for (let guard = 0; guard < 160 && engine.state.tutorial!.stage !== "complete"; guard++) {
       const result = await gateway.handle(token, nextMessage(engine));
       expect(result.direct.filter(m => m.type === "error" || m.type === "commandResult" && !m.ok)).toEqual([]);
     }
