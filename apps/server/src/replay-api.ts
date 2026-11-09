@@ -3,11 +3,20 @@ import type { ReplayExport, ReplaySummary } from "@b5/protocol";
 import { encodeReplayFrame } from "@b5/protocol";
 import type { ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+import type { ReplayMaintenance } from "./replay-maintenance";
+
+export function maintenanceResponse(maintenance: ReplayMaintenance, url: URL, method: string) {
+  if (url.pathname === "/replays/maintenance" && method === "GET") return { status: 200, body: maintenance.status() };
+  if (url.pathname === "/replays/maintenance/compact" && method === "POST") return { status: 202, body: maintenance.start() };
+  if (url.pathname === "/replays/maintenance/cancel" && method === "POST") return { status: 202, body: maintenance.cancel() };
+  return { status: 405, body: { error: "Method not allowed." } };
+}
 
 const locked = (game: ReplaySummary) => game.source === "match" && game.hasHuman && game.status !== "finished";
 
-export function serveReplay(store: ReplayStore, url: URL, response: ServerResponse, method = "GET"): void {
-  const result = replayResponse(store, url, method);
+export function serveReplay(store: ReplayStore, url: URL, response: ServerResponse, method = "GET", maintenance?: ReplayMaintenance): void {
+  const result: ReturnType<typeof replayResponse> = maintenance && (url.pathname === "/replays/maintenance" || url.pathname.startsWith("/replays/maintenance/"))
+    ? maintenanceResponse(maintenance, url, method) : replayResponse(store, url, method);
   if (result.download) {
     response.writeHead(result.status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store",
       "content-disposition": `attachment; filename="${result.filename}"` });

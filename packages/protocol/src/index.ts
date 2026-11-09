@@ -3,6 +3,7 @@ import type { ContextualCard } from "./contextual-decks.mjs";
 import type { CompactReplayFrame } from "./compact-replay";
 export { encodeReplayFrame, decodeReplayFrame, decodeReplayFrames, compactReplayState } from "./compact-replay";
 export type { CompactReplayFrame, ReplayCardResolver } from "./compact-replay";
+export type { ReplayMaintenanceStatus } from "./replay-maintenance";
 export type { ContextualCard } from "./contextual-decks.mjs";
 export { resolveContextualDeck, contextualDeckNotes } from "./contextual-decks.mjs";
 

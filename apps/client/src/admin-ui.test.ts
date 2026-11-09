@@ -1,0 +1,73 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { manageAdministration, maintenanceNote } from "./admin-ui";
+import type { ReplayMaintenanceStatus } from "@b5/protocol";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+const idle: ReplayMaintenanceStatus = { status: "idle", totalGames: 0, completedGames: 0, failedGames: 0, frames: 0, beforeBytes: 0, afterBytes: 0 };
+const response = (value: unknown, ok = true) => ({ ok, json: async () => value });
+function fixture() {
+  let active: Element | null = null;
+  const context = new Proxy({ measureText: (text: string) => ({ width: text.length * 8 }) }, { get: (target, key) => key in target ? Reflect.get(target, key) : () => {} });
+  class Element extends EventTarget {
+    style: Record<string, string> = {}; attributes = new Map<string, string>(); children: Element[] = [];
+    parent: Element | null = null; isConnected = false; textContent = ""; disabled = false;
+    onclick?: () => void; onfocus?: () => void;
+    constructor(readonly tag: string) { super(); }
+    setAttribute(key: string, value: string) { this.attributes.set(key, value); }
+    getAttribute(key: string) { return this.attributes.get(key) ?? null; }
+    removeAttribute(key: string) { this.attributes.delete(key); }
+    append(...nodes: Element[]) { for (const node of nodes) { node.parent = this; node.isConnected = true; this.children.push(node); } }
+    remove() { this.isConnected = false; this.children.forEach(child => { child.isConnected = false; }); }
+    focus() { active = this; this.onfocus?.(); }
+    getContext() { return context; }
+    getBoundingClientRect() { return { left: 0, top: 0, width: 390, height: 568 }; }
+  }
+  const body = new Element("body"), background = new Element("background"); body.append(background); background.focus();
+  const doc = { body, get activeElement() { return active; }, createElement: (tag: string) => new Element(tag) };
+  const win = Object.assign(new EventTarget(), { innerWidth: 390, innerHeight: 568, devicePixelRatio: 1 });
+  vi.stubGlobal("document", doc); vi.stubGlobal("window", win);
+  const result = manageAdministration(background as unknown as HTMLElement);
+  const bridge = body.children.find(el => el.tag === "section")!;
+  const button = (label: string) => bridge.children.find(el => el.tag === "button" && el.textContent === label)!;
+  const note = () => bridge.children.find(el => el.tag === "p")!.textContent;
+  const key = (value: string) => win.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key: value }));
+  return { result, background, bridge, button, note, key, doc };
+}
+
+it("starts cleanup once, reports server progress, and leaves the job running when the panel closes", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response(idle)).mockResolvedValueOnce(response({ ...idle, status: "running", totalGames: 10 }));
+  vi.stubGlobal("fetch", fetch); const ui = fixture();
+  await vi.waitFor(() => expect(ui.button("Clean up existing recordings").disabled).toBe(false));
+  ui.button("Clean up existing recordings").onclick!(); ui.button("Clean up existing recordings").onclick!();
+  await vi.waitFor(() => expect(ui.note()).toContain("Cleanup: running"));
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][0]).toBe("/replays/maintenance/compact");
+  expect(fetch.mock.calls[1][1].method).toBe("POST");
+  expect(ui.button("Clean up existing recordings").disabled).toBe(true);
+  expect(ui.button("Cancel cleanup").disabled).toBe(false);
+  ui.button("Back to menu").onclick!(); await ui.result;
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+  expect(ui.background.getAttribute("aria-hidden")).toBeNull(); expect(ui.doc.activeElement).toBe(ui.background);
+});
+
+it("offers cancellation on reopening a running job and reports failures without claiming disk-file shrinkage", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response({ ...idle, status: "running", totalGames: 4 }))
+    .mockResolvedValueOnce(response({ ...idle, status: "cancelled", totalGames: 4, completedGames: 1 }));
+  vi.stubGlobal("fetch", fetch); const ui = fixture();
+  await vi.waitFor(() => expect(ui.button("Cancel cleanup").disabled).toBe(false));
+  ui.button("Cancel cleanup").onclick!();
+  await vi.waitFor(() => expect(ui.note()).toContain("Cleanup: cancelled"));
+  expect(fetch.mock.calls[1][0]).toBe("/replays/maintenance/cancel");
+  ui.key("Escape"); await ui.result;
+  const note = maintenanceNote({ ...idle, status: "failed", beforeBytes: 2097152, afterBytes: 1048576, failedGames: 1, error: "Missing checkpoint" });
+  expect(note).toContain("1.00 MiB"); expect(note).toContain("Missing checkpoint"); expect(note).toContain("file may stay the same size");
+});
+
+it("keeps cleanup disabled on an authorization failure and allows keyboard exit", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({ error: "Admin access required." }, false)));
+  const ui = fixture();
+  await vi.waitFor(() => expect(ui.note()).toBe("Admin access required."));
+  expect(ui.button("Clean up existing recordings").disabled).toBe(true);
+  ui.key("Escape"); await ui.result;
+});

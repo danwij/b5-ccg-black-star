@@ -42,6 +42,7 @@ export class ReplayStore {
     return this.db.prepare("SELECT summary FROM replay_games ORDER BY rowid DESC LIMIT ? OFFSET ?")
       .all(limit, offset).map(row => JSON.parse(String(row.summary)));
   }
+  ids(): string[] { return this.db.prepare("SELECT id FROM replay_games ORDER BY rowid").all().map(row => String(row.id)); }
   summary(id: string): ReplaySummary | null {
     const row = this.db.prepare("SELECT summary FROM replay_games WHERE id=?").get(id);
     return row ? JSON.parse(String(row.summary)) : null;
@@ -121,6 +122,41 @@ export class ReplayStore {
       return { frames: count, beforeBytes, afterBytes };
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
     finally { this.previous = undefined; }
+  }
+  /** Online conversion: bounded transactions, no summary writes and a fixed archive prefix. */
+  async compactOnline(id: string, progress: (batch: { frames: number; beforeBytes: number; afterBytes: number }) => void,
+    cancelled: () => boolean = () => false): Promise<void> {
+    const summary = this.summary(id);
+    if (!summary) throw new Error("Recording not found.");
+    // Accepted frames are immutable. Capture the prefix; concurrent appends and
+    // summary updates remain untouched. Every batch commits before yielding.
+    const boundary = summary.lastSequence + 1;
+    let next = 0, previous: CompactState | undefined;
+    while (next < boundary && !cancelled()) {
+      const batch = this.frames(id, next - 1, Math.min(4, boundary - next));
+      if (!batch.length) throw new Error("Recording has a gap in its frames.");
+      let state = previous;
+      const updates = batch.map(frame => {
+        if (frame.sequence !== next++) throw new Error("Recording has a gap in its frames.");
+        const encoded = encodeReplayFrame(frame, frame.sequence % 128 === 0 ? undefined : state);
+        state = encoded.state;
+        return { sequence: frame.sequence, bytes: pack(encoded.frame) };
+      });
+      let beforeBytes = 0, afterBytes = 0;
+      this.db.exec("BEGIN IMMEDIATE");
+      try {
+        for (const update of updates) {
+          const original = this.db.prepare("SELECT length(frame) AS bytes FROM replay_frames WHERE game_id=? AND sequence=?").get(id, update.sequence);
+          if (!original) throw new Error("Recording changed during cleanup.");
+          beforeBytes += Number(original.bytes); afterBytes += update.bytes.length;
+          this.db.prepare("UPDATE replay_frames SET frame=? WHERE game_id=? AND sequence=?").run(update.bytes, id, update.sequence);
+        }
+        this.db.exec("COMMIT");
+      } catch (error) { this.db.exec("ROLLBACK"); throw error; }
+      previous = state;
+      progress({ frames: updates.length, beforeBytes, afterBytes });
+      await new Promise<void>(resolve => setImmediate(resolve));
+    }
   }
   /** For offline maintenance only; close other users of the database first. */
   vacuum(): void { this.db.exec("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;"); }

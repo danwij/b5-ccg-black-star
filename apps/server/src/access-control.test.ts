@@ -67,6 +67,13 @@ afterAll(async () => {
   if (directory) { const path = resolve(directory); if (relative(tmpdir(), path).startsWith("..")) throw new Error("Unexpected test directory"); rmSync(path, { recursive: true, force: true }); }
 });
 it("requires authentication on every data endpoint and denies regular users all admin namespaces", async () => {
+  for (const [path, method] of [["/replays/maintenance", "GET"], ["/replays/maintenance/compact", "POST"], ["/replays/maintenance/cancel", "POST"]]) {
+    expect((await request(path, { method })).status).toBe(401);
+    expect((await request(path, { method, cookie: cookie(player) })).status).toBe(403);
+  }
+  expect((await request("/replays/maintenance/compact", { method: "POST", cookie: cookie(admin), origin: "https://untrusted.invalid" })).status).toBe(403);
+  expect((await request("/replays/maintenance", { cookie: cookie(admin) })).status).toBe(200);
+  expect((await request("/replays/maintenance/compact", { method: "POST", cookie: cookie(admin) })).status).toBe(202);
   const authenticated = cookie(player);
   for (const [path, method] of [["/session", "POST"], ["/catalog", "GET"], ["/catalog/ranges", "HEAD"], ["/practice/decks", "GET"], ["/practice/players", "GET"], ["/sources/published-card-errata.pdf", "GET"], ["/lab/mechanic?id=x", "GET"], ["/lab/placement", "POST"], ["/replays", "GET"], ["/replays/anything/export", "GET"], ["/auth/users", "GET"], ["/auth/users", "POST"], ["/auth/codes", "GET"], ["/auth/codes", "POST"], ["/auth/codes/revoke", "POST"], ["/auth/logout", "POST"], ["/new-api", "POST"]]) {
     const result = await request(path, { method }); expect(result.status, path).toBe(401); await result.arrayBuffer();

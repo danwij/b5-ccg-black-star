@@ -16,6 +16,7 @@ import { practiceDeckSummaries } from "./practice-decks";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { serveReplay } from "./replay-api";
+import { ReplayMaintenance } from "./replay-maintenance";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -36,6 +37,7 @@ if (initialCode) {
   console.log(`Initial signup code saved to ${join(dirname(authDbPath), "initial-signup-code.txt")}`);
 }
 const replays = new ReplayStore();
+const replayMaintenance = new ReplayMaintenance(replays);
 const assetRoots = {
   cards: join(root, "card_images"),
   graphics: join(root, "graphics"),
@@ -137,7 +139,7 @@ const server = createServer((request, response) => {
   }
   if ((request.method === "GET" || request.method === "POST") && (path === "/replays" || path.startsWith("/replays/"))) {
     const url = new URL(request.url ?? "/", "http://localhost");
-    serveReplay(replays, url, response, request.method); return;
+    serveReplay(replays, url, response, request.method, replayMaintenance); return;
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });

@@ -1,6 +1,7 @@
 import { availableFactionDecks } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
-import { requireAccount, accountRequest, manageUsers } from "./account-ui";
+import { requireAccount, accountRequest } from "./account-ui";
+import { manageAdministration } from "./admin-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { bindTouchTaps } from "./touch-tap";
 import { conflictInspectionCard } from "./conflict-briefing";
@@ -964,7 +965,7 @@ function performHome(action: string): void {
     if (action === "preview") void openPreview();
     if (action === "replay") void openReplays();
     if (action === "graphics") changeGraphics();
-    if (action === "users") void manageUsers().then(() => location.reload());
+    if (action === "users") void manageAdministration(a11y).then(() => refresh());
     if (action === "logout") void accountRequest("logout", {}).then(() => {
       disposeSession();
       for (const key of ["b5.session.token", "b5.session.matchId", "b5.session.displayName"]) sessionStorage.removeItem(key);

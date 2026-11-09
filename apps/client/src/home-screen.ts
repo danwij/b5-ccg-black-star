@@ -52,7 +52,7 @@ export class HomeScreen {
     if (role === "user") {
       const allowed = new Set(["menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog"]);
       for (let i = entries.length - 1; i >= 0; i--) if (!allowed.has(entries[i].id)) entries.splice(i, 1);
-    } else entries.push({ id: "menu:users", label: "Manage users and signup codes" });
+    } else entries.push({ id: "menu:users", label: "Administration" });
     entries.push({ id: "menu:logout", label: "Log out" });
     if (canReconnect) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;

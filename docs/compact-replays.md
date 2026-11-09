@@ -10,6 +10,18 @@ Known default values are omitted from compact checkpoints: zero damage, false ro
 
 ## Clean existing recordings
 
+### Docker and online maintenance
+
+Deploy the updated image, log in as an administrator, then open **Administration → Clean up existing recordings** from the home menu. No terminal access or server shutdown is required. The page shows processed recordings, frames, failures and space made reusable. **Cancel cleanup** stops between batches; closing the page leaves the server-owned job running, and reopening it shows the current progress. User management and signup codes remain available in Administration.
+
+The job includes partial recordings. It captures each match's recorded prefix and rewrites at most four frames per transaction, yielding to the server event loop between batches. It never overwrites match summaries or newly appended actions. New recordings created after the job's identifier snapshot are picked up on the next run. Interrupted or failed jobs can be run again; already converted prefixes remain readable. Job progress is held in server memory and resets on process restart.
+
+The authenticated admin API is `POST /replays/maintenance/compact` to start, `GET /replays/maintenance` for progress, and `POST /replays/maintenance/cancel` to cancel. Starts while a job is running return the existing job rather than creating a duplicate. These endpoints retain the replay namespace's admin authorization and origin checks.
+
+Online cleanup releases SQLite pages for reuse, reducing future storage growth. It does **not** run a full `VACUUM` or promise an immediate reduction in filesystem size: that operation can hold the database write lock. Use the separate offline command below only when a maintenance window is available.
+
+### Individual recordings and offline maintenance
+
 In a finished match's replay menu choose **Clean up recording**. This converts the database rows in one transaction, removes redundant printed details and prose logs, preserves all frame sequence numbers and game summaries, and reports the reduction in compressed frame bytes. Existing recordings export in the compact format even before cleanup. Active matches cannot be cleaned through the UI.
 
 For bulk maintenance, stop the server and evaluation workers using the archive, then run:
