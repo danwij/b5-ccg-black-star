@@ -29,7 +29,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const actions: PreviewAction[] = [];
   const add = (id: string, label: string) => actions.push({ id, label, disabled: false });
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
-  add("leave", "Leave table");
+  add("leave", "Game menu");
   const conflicts = conflictPlaques(observation);
   for (const conflict of conflicts) if (conflict.cardViewRef)
     add(`conflict-info:${conflict.cardViewRef}`, `Conflict details: ${conflict.text.split("\n")[0]}`);

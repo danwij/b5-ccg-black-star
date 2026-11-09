@@ -93,6 +93,17 @@ export class MatchSession {
     this.listeners.onObservation?.(this.observation!);
   }
 
+  canFinishGame(): boolean {
+    return Boolean(this.lobby?.matchId && this.observation && this.observation.status !== "finished" &&
+      this.lobby.seats.filter(seat => seat.controller === "human").length === 1);
+  }
+
+  finishGame(): void {
+    if (!this.canFinishGame() || !this.lobby?.matchId || !this.observation) return;
+    this.send({ type: "submitCommand", command: { matchId: this.lobby.matchId,
+      commandId: crypto.randomUUID(), expectedVersion: this.observation.version, kind: "finishGame", args: {} } });
+  }
+
   async hostPrivate(displayName = "Player", race = "Human", humanDeckId?: string): Promise<void> {
     await this.beginSession(displayName);
     this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true, capacity: 4, humanDeckId });

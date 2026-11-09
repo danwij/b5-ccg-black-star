@@ -672,6 +672,22 @@ export class Engine {
   }
 
   private executeCommandBody(actor: string, command: MatchCommand): {code:string;message:string} | null {
+    // Administrative concession of a solo session, separate from rules surrender.
+    // Stop before processing any outstanding rule continuation.
+    if (command.kind === "finishGame") {
+      if (!this.state.factions.some(seat => seat.seatId === actor)) return { code: "auth", message: "You are not seated." };
+      if (this.state.status === "finished") return null;
+      this.state.status = "finished";
+      this.state.phase = "finished";
+      this.state.pending = null;
+      const conceding = faction(this.state, actor);
+      conceding.eliminated = true;
+      conceding.forfeitCause = "concession";
+      const remaining = activeFactions(this.state);
+      this.state.winners = remaining.length === 1 ? [{ seatId: remaining[0].seatId, method: "concession" }] : [];
+      this.log("public", `${this.name(actor)} conceded the game. This counts as a loss.`);
+      return null;
+    }
     this.reconcileDiscardLedger();
     this.reconcileDirectRating();
     for(const seat of this.state.factions)reconcileRestrictedInfluence(seat);
@@ -5718,7 +5734,7 @@ export class Engine {
     const frame=this.state.drawAwards;if(!frame)return;
     while(frame.queue.length){const award=frame.queue.shift()!,seat=faction(this.state,award.seatId);if(seat.eliminated)continue;
       let remaining=award.count;while(remaining>0 && this.deck(award.seatId).length){this.drawOne(award.seatId,this.deck(award.seatId),{kind:"card-effect",sourceId:award.sourceId,sourceGeneration:award.generation});const event=[...this.state.eventPlays].reverse().find(e=>e.sourceInstanceId===award.sourceId && e.turn===this.state.turn);if(event)event.irreversibleReason="Drawn information cannot be unrevealed (REV03).";remaining--;}
-      if(remaining>0){const sacrifices=controlled(this.state,award.seatId,"innerCircle").filter(c=>c.id!==seat.ambassadorInstanceId);if(!sacrifices.length){seat.eliminated=true;seat.forfeitCause="deck-exhaustion";continue;}this.prompt(this.choice({ questionSourceId: award.sourceId,chooserSeat:award.seatId,kind:"forfeit-pick",optional:false,visibility:"public",prompt:"Discard a non-ambassador Inner Circle character for the failed draw.",publicPrompt:`${this.name(award.seatId)} must discard an Inner Circle character.`,options:sacrifices.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"draw-award-exhaustion"}}));return;}
+      if(remaining>0){const sacrifices=controlled(this.state,award.seatId,"innerCircle").filter(c=>c.id!==seat.ambassadorInstanceId);if(!sacrifices.length){seat.eliminated=true;seat.forfeitCause="deck-exhaustion";continue;}this.prompt(this.choice({ questionSourceId: award.sourceId,chooserSeat:award.seatId,kind:"forfeit-pick",optional:false,visibility:"public",prompt:"Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",publicPrompt:`${this.name(award.seatId)} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.`,options:sacrifices.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"draw-award-exhaustion"}}));return;}
     }
     delete this.state.drawAwards;if(frame.after==="knowledge"){const conflict=this.state.conflicts.find(c=>c.id===frame.conflictId);if(conflict)this.beginKnowledgeDiscard(conflict,frame.discardCount??0);return;}if(frame.after==="buy")this.offerBuy(frame.returnSeat);else if(frame.after==="action")this.afterAction(frame.returnSeat,true);
   }
@@ -5779,8 +5795,8 @@ export class Engine {
         kind: "forfeit-pick",
         optional: false,
         visibility: "public",
-        prompt: "Discard an Inner Circle character other than the ambassador.",
-        publicPrompt: `${this.name(actor)} must discard an Inner Circle character.`,
+        prompt: "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",
+        publicPrompt: `${this.name(actor)} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.`,
         options: sacrifices.map((card) => ({ id: card.id, label: this.def(card).name })),
         min: 1,
         max: 1,
@@ -8457,7 +8473,7 @@ export class Engine {
         return;
       }
       this.prompt(this.choice({ chooserSeat: actor, kind: "forfeit-pick", optional: false, visibility: "public",
-        prompt: "Discard an Inner Circle character other than your ambassador for the failed draw.", publicPrompt: `${this.name(actor)} must discard an Inner Circle character.`,
+        prompt: "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.", publicPrompt: `${this.name(actor)} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.`,
         options: sacrifices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1,
         resume: { flow: "draw-bottom-exhaustion", sourceId, bottom, ...(filteringOriginalHandRefs?{filteringOriginalHandRefs}:{}), generations: Object.fromEntries(sacrifices.map(card => [card.id, card.entryGeneration])) } }));
       return;
@@ -10957,7 +10973,7 @@ export class Engine {
     const available=this.deck(actor).length;for(let i=0;i<Math.min(count,available);i++)this.drawOne(actor,this.deck(actor));
     if(count>available){const sacrifices=controlled(this.state,actor,"innerCircle").filter(card=>card.id!==faction(this.state,actor).ambassadorInstanceId);
       if(!sacrifices.length){faction(this.state,actor).eliminated=true;faction(this.state,actor).forfeitCause="deck-exhaustion";this.log("public",`${this.name(actor)} forfeits after a failed draw.`);}
-      else{this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Discard an Inner Circle character other than the ambassador for the failed draw.",publicPrompt:`${this.name(actor)} must discard an Inner Circle character.`,options:sacrifices.map(card=>({id:card.id,label:this.def(card).name})),min:1,max:1,resume:{flow:"shadow-refresh-exhaustion",queue,sourceId}}));return;}}
+      else{this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",publicPrompt:`${this.name(actor)} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.`,options:sacrifices.map(card=>({id:card.id,label:this.def(card).name})),min:1,max:1,resume:{flow:"shadow-refresh-exhaustion",queue,sourceId}}));return;}}
     this.offerShadowRefresh(queue,sourceId);
   }
   private applyOps(actor: string, source: CardInstance, ops: EffectOp[], targets: string[]): void {
@@ -12181,7 +12197,7 @@ export class Engine {
         if (drawn.length < op.draw) {
           const sacrifices = controlled(this.state, actor, "innerCircle").filter(card => card.id !== faction(this.state, actor).ambassadorInstanceId && this.def(card).primaryType === "character");
           if (!sacrifices.length) { const seat = faction(this.state, actor); seat.eliminated = true; seat.forfeitCause = "deck-exhaustion"; this.log("public", this.name(actor) + " forfeits after failing to draw."); }
-          else this.prompt(this.choice({ questionSourceId: source.id, chooserSeat: actor, kind: "forfeit-pick", optional: false, visibility: "public", prompt: "Discard an Inner Circle character other than your ambassador for the failed draw.", publicPrompt: this.name(actor) + " must discard an Inner Circle character.", options: sacrifices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "event-draw-exhaustion", sourceId: source.id, ids: drawn.map(card => card.id), entries: drawn.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), remaining: op.discard } }));
+          else this.prompt(this.choice({ questionSourceId: source.id, chooserSeat: actor, kind: "forfeit-pick", optional: false, visibility: "public", prompt: "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.", publicPrompt: this.name(actor) + " could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.", options: sacrifices.map(card => ({ id: card.id, label: this.def(card).name })), min: 1, max: 1, resume: { flow: "event-draw-exhaustion", sourceId: source.id, ids: drawn.map(card => card.id), entries: drawn.map(card => ({ id: card.id, key: card.secretKey, generation: card.entryGeneration })), remaining: op.discard } }));
         } else this.promptDrawnDiscard(actor, source.id, drawn.map(card => card.id), op.discard);
       } else if (op.op === "drawCards") {
         const drawSeat = (op.who ?? "actor") === "target" ? this.targetSeat(targets, actor) : actor;

@@ -340,7 +340,11 @@ export class GameGateway {
       if (!seat) return { direct: [{ type: "error", code: "auth", message: "You are not seated." }], projections: [] };
       const command = { ...message.command, args: { ...message.command.args } };
       delete command.args.actorId;
-      const result = lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete"
+      if (command.kind === "finishGame" && (command.matchId !== lobby.matchId ||
+          lobby.seats.filter(entry => entry.controller === "human").length !== 1)) {
+        return { direct: [{ type: "error", code: "match", message: "You can only finish your own solo game early." }], projections: [] };
+      }
+      const result = command.kind !== "finishGame" && lobby.engine.state.tutorial && lobby.engine.state.tutorial.stage !== "complete"
         ? applyTutorialCommand(lobby.engine, seat.seatId, command) : lobby.engine.apply(seat.seatId, command);
       direct.push({
         type: "commandResult",

@@ -36,14 +36,14 @@ const boardTour: Array<{ area: TutorialArea; title: string; body: string }> = [
   { area: "support", title: "Your support area", body: "Recruited characters, fleets, groups and locations develop your faction here. It is empty for now. Enhancements and face-down contingencies stay with their hosts." },
   { area: "agenda", title: "Your agenda area", body: "Your agenda sits beside your ambassador and sets your strategy. It is empty until you sponsor A Rising Power from your hand." },
   { area: "aftermath", title: "Lasting aftermaths", body: "This space holds aftermath cards that remain in play. Some instead attach to another card; follow their text. You will learn aftermath timing after a conflict." },
-  { area: "deck", title: "Your draw deck", body: "This face-down pile holds your remaining cards. Its count shows how many are left. Tutorial draws are arranged; ordinary matches shuffle." },
+  { area: "deck", title: "Your draw deck", body: "This face-down pile holds your remaining cards. Its count shows how many are left. You must take a free draw each Draw round. If your deck is empty when you must draw, discard an Inner Circle character other than your ambassador instead. If you have no eligible character left, you lose the game. Your discard pile does not automatically reshuffle into your deck. Tutorial draws are arranged; ordinary matches shuffle." },
   { area: "discard", title: "Your discard pile", body: "Used or discarded cards go here. It starts empty. Select the pile to browse its public contents when it contains cards." },
   { area: "conflicts", title: "The shared conflict area", body: "The center holds active conflicts and their supporting and opposing participants. It is empty until someone declares a conflict. Select a conflict to inspect its details." },
   { area: "sharedInfluence", title: "Shared influence tracks", body: "Babylon 5, Vorlon and Shadow influence are shared table values, separate from your faction's spending budget and rating. The 3D view shows their tracks; on phones the shared values also appear in the top status display." },
   { area: "tensions", title: "Tension and unrest", body: "The tension table reads rows toward columns: a row shows that faction's tension toward the column. The diagonal shows unrest. In the 3D phone layout, open More to see this table." },
   { area: "opponent", title: "Your opponent's side", body: "Your opponent will appear across the table later, with their own Inner Circle, support, agenda, deck and discard. Their hand stays hidden; you see card backs and counts." },
   { area: "resources", title: "Faction resources", body: "This display shows each faction's influence and power. Available influence is your spending budget; rating contributes base power. These belong to each faction, unlike the shared influence tracks." },
-  { area: "controls", title: "Turn, prompts and table controls", body: "The turn and round display tells you where you are in play. Prompts and highlighted choices tell you who must act and what they can do. Table controls include graphics, leaving, and chat when available. Minimize this guide to look around; Continue now begins your first action." },
+  { area: "controls", title: "Turn, prompts and table controls", body: "The turn and round display tells you where you are in play. Prompts and highlighted choices tell you who must act and what they can do. Table controls include graphics, the Game menu, and chat when available. In the Game menu, leave to resume later or choose Concede game to end a solo game immediately and take a loss. Minimize this guide to look around; Continue now begins your first action." },
 ];
 
 export function createTutorialEngine(displayName = "Player") {
@@ -247,6 +247,7 @@ export function settleTutorial(engine: Engine): void {
 }
 
 export function tutorialView(engine: Engine): TutorialView | undefined {
+  if (engine.state.status === "finished") return undefined;
   const lesson = tutorialLesson(engine);
   if (!lesson || lesson.complete || readingLesson(engine)) return lesson;
   const choice = tutorialChoice(engine);

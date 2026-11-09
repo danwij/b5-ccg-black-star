@@ -13,6 +13,7 @@ import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { playerResources, resourceDescription } from "./player-resources";
 import { requestRoomCode } from "./room-code-dialog";
+import { gameMenu } from "./game-menu";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
 import { MoveSubtitles } from "./move-subtitles";
@@ -429,7 +430,24 @@ function queueSocialPaint(): void {
   });
 }
 
+let gameMenuOpen = false;
 function leaveMatch(): void {
+  if (gameMenuOpen) return;
+  if (session?.observation && session.observation.status !== "finished") {
+    const current = session;
+    gameMenuOpen = true;
+    void gameMenu(a11y, current.canFinishGame()).then(choice => {
+      gameMenuOpen = false;
+      if (session !== current) return;
+      if (choice === "concede") current.finishGame();
+      else if (choice === "leave") leaveSavedMatch();
+    });
+    return;
+  }
+  leaveSavedMatch();
+}
+
+function leaveSavedMatch(): void {
   // Leaving disconnects the browser; the server keeps the seat and match.
   // Keep its credentials so the home screen can offer reconnect.
   disposeSession();
@@ -777,7 +795,7 @@ async function refresh(): Promise<void> {
       show.addEventListener("click", () => screen.showTurnPrompt()); a11y.append(show);
     }
     const leave = document.createElement("button");
-    leave.textContent = "Leave table";
+    leave.textContent = "Game menu";
     leave.addEventListener("click", () => leaveMatch());
     a11y.append(leave);
     const graphicsButton = document.createElement("button"); graphicsButton.textContent = `Graphics: ${graphicsLabel(graphics)}`;

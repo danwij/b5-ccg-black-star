@@ -366,7 +366,7 @@ export function layoutMatchTable(
   }));
 
   const hits: TableHitBox[] = [];
-  hits.push({ id: "menu:home", x: width - 150 - pileW - 8, y: 12, w: 130, h: 36, label: "Leave table", kind: "menu", band: "chrome" });
+  hits.push({ id: "menu:home", x: width - 150 - pileW - 8, y: 12, w: 130, h: 36, label: "Game menu", kind: "menu", band: "chrome" });
   for (const conflict of conflicts) {
     hits.push({
       id: `conflict:${conflict.id}`,

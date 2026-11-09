@@ -4,6 +4,10 @@ export interface MatchResult { key: string; title: string; detail: string; annou
 
 export function matchResult(observation: SeatObservation): MatchResult | null {
   if (observation.status !== "finished") return null;
+  if (observation.factions.find(seat => seat.seatId === observation.recipient)?.forfeitCause === "concession") {
+    return { key: JSON.stringify([observation.recipient, "concession"]), title: "You conceded",
+      detail: "You ended the game early. This counts as a loss.", announcement: "You conceded. This counts as a loss." };
+  }
   const names = observation.winners.map(winner => observation.factions.find(seat => seat.seatId === winner.seatId)?.displayName ?? winner.seatId);
   const title = names.length > 1 ? "Shared victory!" : observation.winners[0]?.seatId === observation.recipient
     ? "You won!" : names.length ? `${names[0]} wins!` : "Match finished";
