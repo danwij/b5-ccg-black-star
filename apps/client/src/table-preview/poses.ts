@@ -299,9 +299,10 @@ export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[])
   if (region === "inner-circle") {
     const row = sortedRegion(tableCards, "inner-circle");
     const index = Math.max(0, row.findIndex((entry) => entry.instanceId === card.instanceId));
+    const pitch = Math.min(CARD_WIDTH * 1.5, CARD_WIDTH * 3.42 / Math.max(1, row.length - 1));
     return {
-      x: CIRCLE_X0 + index * CIRCLE_PITCH,
-      y: CARD_THICKNESS / 2,
+      x: CIRCLE_X0 + index * pitch,
+      y: CARD_THICKNESS / 2 + (pitch < CARD_WIDTH ? index * (CARD_THICKNESS + 0.012) : 0),
       z: CIRCLE_Z,
     };
   }
@@ -317,13 +318,24 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
     groups.set(entry.primaryType, list);
   }
   for (const list of groups.values()) list.sort(byFieldName);
+  // Use spare row space before overlapping cards. Reserve the fixed type gaps
+  // first, then share the remaining room between same-type neighbours.
+  const count = [...groups.values()].reduce((sum, list) => sum + list.length, 0);
+  const neighbours = count - groups.size;
+  const gap = CARD_WIDTH * 0.22;
+  const available = CARD_WIDTH * 5 - groups.size * CARD_WIDTH - Math.max(0, groups.size - 1) * gap;
+  const pitch = Math.min(CARD_WIDTH * 1.22, Math.max(0, available) / Math.max(1, neighbours));
   let x = SUPPORT_X0;
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const list = groups.get(type) ?? [];
     const index = list.findIndex((entry) => entry.instanceId === card.instanceId);
-    if (index >= 0) return overlapped(x, SUPPORT_Z, index);
-    const span = CARD_WIDTH + Math.max(0, list.length - 1) * OVERLAP_X;
-    x += span + CARD_WIDTH * 0.22;
+    if (index >= 0) return {
+      x: x + index * pitch,
+      y: CARD_THICKNESS / 2 + (pitch < CARD_WIDTH ? index * (CARD_THICKNESS + 0.012) : 0),
+      z: SUPPORT_Z + (pitch < CARD_WIDTH ? index * OVERLAP_Z : 0),
+    };
+    const span = CARD_WIDTH + Math.max(0, list.length - 1) * pitch;
+    x += span + gap;
   }
   return overlapped(x, SUPPORT_Z, 0);
 }

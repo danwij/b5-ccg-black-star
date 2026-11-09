@@ -74,7 +74,7 @@ describe("table preview poses", () => {
     expect(tableSlotPosition(3)).toEqual(layoutPose({ zone: "table", order: 3, handCount: 5, deckCount: 16 }).position);
   });
 
-  it("groups supporting cards by type, sorts each type by name, and overlaps a type like aftermaths", () => {
+  it("groups supporting cards by type and uses spare room before overlapping", () => {
     const cards: FieldCard[] = [
       { instanceId: "zeta", name: "Zeta Wing", primaryType: "Fleet", ambassador: false },
       { instanceId: "alpha", name: "Alpha Wing", primaryType: "Fleet", ambassador: false },
@@ -92,13 +92,30 @@ describe("table preview poses", () => {
     const delenn = fieldPosition(cards[5]!, cards);
     const ivanova = fieldPosition(cards[6]!, cards);
     expect(alpha.x).toBeLessThan(zeta.x);
-    expect(zeta.y).toBeGreaterThan(alpha.y);
-    expect(zeta.x - alpha.x).toBeLessThan(CARD_WIDTH);
+    expect(zeta.y).toBeCloseTo(alpha.y);
+    expect(zeta.x - alpha.x).toBeGreaterThan(CARD_WIDTH);
     expect(base.x).toBeGreaterThan(zeta.x);
     expect(ash.x).toBeLessThan(chaos.x);
     expect(ash.z).toBeGreaterThan(ivanova.z);
     expect(delenn.z).toBeCloseTo(ivanova.z);
     expect(ivanova.z).toBeLessThan(alpha.z);
+  });
+
+  it("spreads sparse character rows and gradually packs growing rows without shrinking faces", () => {
+    const row = (count: number, support: boolean): FieldCard[] => Array.from({ length: count }, (_, i) => ({
+      instanceId: `c${i}`, name: `Character ${String(i).padStart(2, "0")}`, primaryType: "Character", ambassador: false,
+      ...(support ? { placementArea: "support" } : {}),
+    }));
+    for (const support of [false, true]) {
+      const sparse = row(3, support), dense = row(18, support);
+      const sparsePitch = fieldPosition(sparse[1]!, sparse).x - fieldPosition(sparse[0]!, sparse).x;
+      const densePitch = fieldPosition(dense[1]!, dense).x - fieldPosition(dense[0]!, dense).x;
+      expect(sparsePitch).toBeGreaterThan(CARD_WIDTH);
+      expect(densePitch).toBeGreaterThan(0);
+      expect(densePitch).toBeLessThan(CARD_WIDTH);
+      expect(fieldPosition(dense[17]!, dense).x - fieldPosition(dense[0]!, dense).x).toBeLessThanOrEqual(CARD_WIDTH * 4.01);
+      expect(fieldPosition(dense[2]!, [...dense].reverse())).toEqual(fieldPosition(dense[2]!, dense));
+    }
   });
 
   it("turns the opponent's hand and table toward them, and their deck back toward them", () => {
