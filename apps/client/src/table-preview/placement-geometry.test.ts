@@ -77,3 +77,28 @@ describe("visual card placement", () => {
     expect(committed.placement).toBeUndefined();
   });
 });
+
+describe("attachment stack rotation",()=>{
+ it("turns every attached card and its fan offset with the parent on either side",()=>{
+  for(const seat of ["player","opponent"] as const){
+   const initial=state();const host=initial.cards[0]!;host.zone="table";host.seat=seat;
+   const children=initial.cards.slice(1,4);for(const child of children){child.zone="table";child.seat=seat;child.attachedTo=host.instanceId;}
+   const camera=frameCamera("medium",16/9),before=children.map(c=>visualCardPose(initial,c.instanceId,camera)),origin=visualCardPose(initial,host.instanceId,camera);
+   host.rotated=true;const turned=visualCardPose(initial,host.instanceId,camera);
+   for(const [i,child]of children.entries()){
+    const pose=visualCardPose(initial,child.instanceId,camera),old=before[i]!;
+    expect(pose.rotation.y).toBeCloseTo(turned.rotation.y);
+    expect(pose.position.x-turned.position.x).toBeCloseTo(old.position.z-origin.position.z);
+    expect(pose.position.z-turned.position.z).toBeCloseTo(-(old.position.x-origin.position.x));
+    expect(pose.position.y).toBe(old.position.y);expect(child.rotated).toBeUndefined();
+   }
+   host.rotated=false;expect(children.map(c=>visualCardPose(initial,c.instanceId,camera))).toEqual(before);
+  }
+ });
+ it("inherits nested parent rotations while preserving a child's independent rotation",()=>{
+  const initial=state(),[host,child,grandchild]=initial.cards;for(const card of [host!,child!,grandchild!])card.zone="table";
+  host!.rotated=true;child!.attachedTo=host!.instanceId;child!.rotated=true;grandchild!.attachedTo=child!.instanceId;
+  const camera=frameCamera("high",16/9),parent=visualCardPose(initial,host!.instanceId,camera),nested=visualCardPose(initial,grandchild!.instanceId,camera);
+  expect(nested.rotation.y-parent.rotation.y).toBeCloseTo(Math.PI/2);expect(child!.rotated).toBe(true);
+ });
+});

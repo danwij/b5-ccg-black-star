@@ -1,3 +1,4 @@
+import { CanvasLabelCache } from "./canvas-label-cache";
 import { paintAmbassadorFace } from './ambassador-crop';
 import { conflictContributors } from './multiplayer-model';
 import type { SeatObservation } from '@b5/rules-api';
@@ -14,6 +15,7 @@ export class MultiplayerHud {
   private canvas=document.createElement('canvas');
   private bridge=document.createElement('div');
   private images=new Map<string,HTMLImageElement>();
+  private labels=new CanvasLabelCache();
   private focusKey="";
   private hits:Array<{x:number;y:number;w:number;h:number;label:string;run:()=>void}>=[];
   height=0;
@@ -28,6 +30,8 @@ export class MultiplayerHud {
     Object.assign(this.canvas.style,{position:'absolute',top:'44px',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
     Object.assign(this.bridge.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
     document.body.append(this.bar,this.canvas,this.bridge);
+    document.fonts?.addEventListener?.('loadingdone',()=>this.labels.clear());
+    document.fonts?.addEventListener?.('loadingerror',()=>this.labels.clear());
     this.bar.addEventListener('pointerdown',()=>{this.pinned=!this.pinned;this.hovered=false;this.draw();});
     this.bar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){this.hovered=true;this.draw();}});
     this.bar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&e.relatedTarget!==this.canvas){this.hovered=false;this.draw();}});
@@ -70,7 +74,7 @@ export class MultiplayerHud {
     if(this.canvas.width!==pixelWidth)this.canvas.width=pixelWidth;
     if(this.canvas.height!==pixelHeight)this.canvas.height=pixelHeight;
     const c=this.canvas.getContext('2d')!;c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,height);c.font='14px sans-serif';this.hits=[];
-    const text=(s:string,x:number,y:number,w:number)=>{c.fillStyle='#f4f1e8';if(c.measureText(s).width>w){while(s.length&&c.measureText(s+'…').width>w)s=s.slice(0,-1);s+='…';}c.fillText(s,x,y);};
+    const text=(s:string,x:number,y:number,w:number)=>{c.fillStyle='#f4f1e8';c.fillText(this.labels.fit(c,s,w),x,y);};
     const button=(label:string,x:number,y:number,w:number,h:number,run:()=>void)=>{c.fillStyle='#2d4557';c.fillRect(x,y,w,h);text(label,x+6,y+25,w-12);this.hits.push({x,y,w,h,label,run});};
     text(`${o.factions.length} players · ${o.factions.filter(f=>!f.eliminated).length} active`,8,19,width/2);
     button(`Follow: ${this.follow?'On':'Off'}${this.follow&&this.paused?' · paused':''}`,Math.max(160,width-220),0,Math.min(220,width-160),44,this.toggle);
@@ -174,7 +178,7 @@ export class MultiplayerHud {
       c.fillStyle=id===o.activeSeat?'#6a5427':'#20313e';c.fillRect(x+1,5,Math.max(1,slot-2),34);c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
       const icon=slot>=30?18:0,iconX=x+(i>=9?18:13),face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
       if(icon){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth)paintAmbassadorFace(c,img,face?.imageFile,iconX,13,icon);}}
-      if(slot>=86){let name=card?.name??f?.displayName??id;const offset=i>=9?40:34,limit=slot-offset-4,clipped=c.measureText(name).width>limit;while(name.length&&c.measureText(name+(clipped?'\u2026':'')).width>limit)name=name.slice(0,-1);c.fillStyle='#f4f1e8';c.fillText(name+(clipped?'\u2026':''),x+offset,26);}
+      if(slot>=86){const name=card?.name??f?.displayName??id,offset=i>=9?40:34,limit=slot-offset-4;c.fillStyle='#f4f1e8';c.fillText(this.labels.fit(c,name,limit),x+offset,26);}
     });
     if(this.focusKey==='hud-details'){c.fillStyle='#6a5427';c.fillRect(width-34,3,32,38);}
     c.fillStyle='#e8edf1';c.fillText(open?'▴':'▾',width-23,26);

@@ -19,3 +19,8 @@ it("keeps initial construction behavior and falls back to timer tasks when Sched
  const result=renderFaceCanvases(faces,"off","Original",true);await vi.runAllTimersAsync();
  expect((await result).size).toBe(2);expect(f.events).toEqual(["first","second"]);
 });
+
+it("keeps composition at inspection resolution while producing proportionate board-sized pixels",async()=>{
+ const faces=setup();const result=await renderFaceCanvases(faces,"off","Original",false,512);
+ expect([...result.values()].map(c=>[c.width,c.height])).toEqual([[512,733],[512,733]]);
+});

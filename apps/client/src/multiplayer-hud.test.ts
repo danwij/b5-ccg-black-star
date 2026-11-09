@@ -1,3 +1,4 @@
+import {CanvasLabelCache} from "./canvas-label-cache";
 import {it,expect,vi} from 'vitest';
 import {MultiplayerHud} from './multiplayer-hud';
 
@@ -23,7 +24,7 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
  const bridge={hidden:false,replaceChildren:vi.fn(),append:vi.fn()};
  const bar={style:{},width:0,height:0,getContext:()=>ctx};Reflect.set(hud,'bar',bar);
  Reflect.set(hud,'canvas',canvas);Reflect.set(hud,'bridge',bridge);Reflect.set(hud,'catalog',[]);Reflect.set(hud,'hits',[]);
- Reflect.set(hud,'images',new Map());Reflect.set(hud,'focusKey','');Reflect.set(hud,'page',0);hud.height=0;
+ Reflect.set(hud,'images',new Map());Reflect.set(hud,'labels',new CanvasLabelCache());Reflect.set(hud,'focusKey','');Reflect.set(hud,'page',0);hud.height=0;
  const win={innerWidth:1280,innerHeight:800,devicePixelRatio:2,dispatchEvent:vi.fn()};
  vi.stubGlobal('window',win);vi.stubGlobal('document',{activeElement:null,documentElement:{style:{setProperty:vi.fn()}},getElementById:()=>null,createElement:()=>({dataset:{},focus:vi.fn()})});
  const o={recipient:'you',cards:[],factions:[{seatId:'you',displayName:'You'},{seatId:'other',displayName:'Other'}],initiative:['you','other'],conflicts:[],log:[]} as unknown as import('@b5/rules-api').SeatObservation;

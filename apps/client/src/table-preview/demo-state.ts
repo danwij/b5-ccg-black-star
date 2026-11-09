@@ -23,6 +23,7 @@ export interface DemoFace {
 export type DemoSeat = "player" | "opponent";
 
 export interface DemoCard {
+  rotated?: boolean;
   attachedTo?: string;
   placementArea?: string;
   placementSeat?: DemoSeat;

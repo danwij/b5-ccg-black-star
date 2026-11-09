@@ -16,6 +16,12 @@ export function placementPose(state: DemoState, source: DemoCard, target: CardPl
 
 /** Placement and committed poses share geometry, so the highlighted area is the landing point. */
 export function visualCardPose(state: DemoState, id: string, camera: CameraFrame): CardPose {
+  const pose = unrotatedCardPose(state, id, camera);
+  const card = state.cards.find(entry => entry.instanceId === id)!;
+  return card.rotated ? {...pose, rotation:{...pose.rotation,y:pose.rotation.y+Math.PI/2}} : pose;
+}
+
+function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPose {
   const card = state.cards.find(entry => entry.instanceId === id)!;
   if (card.zone === "table" && card.attachedTo) {
     const host = state.cards.find(entry => entry.instanceId === card.attachedTo && entry.zone === "table");
@@ -23,7 +29,8 @@ export function visualCardPose(state: DemoState, id: string, camera: CameraFrame
       const pose = visualCardPose(state, host.instanceId, camera);
       const attachments = state.cards.filter(entry => entry.attachedTo === host.instanceId && entry.zone === "table");
       const index = Math.max(0, attachments.findIndex(entry => entry.instanceId === id));
-      return { ...pose, position: { x: pose.position.x + 0.3 * (index + 1), y: pose.position.y + (CARD_THICKNESS + 0.02) * (index + 1), z: pose.position.z + 0.14 * (index + 1) } };
+      const x=0.3*(index+1),z=0.14*(index+1),angle=pose.rotation.y;
+      return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y+(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
   if (card.zone === "table" && card.placementArea === "event")

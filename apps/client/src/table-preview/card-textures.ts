@@ -7,6 +7,7 @@ import type { CardTextTexture } from "../card-text-texture";
 
 /** Fixed face size. Height keeps the printed frame aspect. */
 export const FACE_TEXTURE_WIDTH = 768;
+export const BOARD_FACE_WIDTH = 512;
 export const FACE_TEXTURE_HEIGHT = Math.round((FACE_TEXTURE_WIDTH * CARD_FRAME_HEIGHT) / CARD_FRAME_WIDTH);
 
 export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
@@ -23,7 +24,7 @@ export async function yieldTableWork(): Promise<void> {
  * The offscreen Canvas renderer avoids GPU readback/context churn when new opponents appear.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -59,7 +60,7 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
   try {
     let sliceStarted = performance.now();
     for (const face of unique) {
-      painted.set(face.id, await renderOne(app, face, textOutline, textTexture));
+      painted.set(face.id, await renderOne(app, face, textOutline, textTexture, outputWidth));
       // Awaiting resolved promises alone stays in the same microtask batch.
       // Let input and the live scene run between expensive full-resolution faces.
       if (yieldBetweenFaces && face !== unique[unique.length - 1] && performance.now() - sliceStarted >= 8) {
@@ -96,21 +97,23 @@ export function fallbackFaceCanvas(
   return canvas;
 }
 
-async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline, textTexture: CardTextTexture): Promise<HTMLCanvasElement> {
-  if (!app) return fallbackFaceCanvas(face.name);
+async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline, textTexture: CardTextTexture, width: number): Promise<HTMLCanvasElement> {
+  const height=Math.round(width*CARD_FRAME_HEIGHT/CARD_FRAME_WIDTH);
+  if (!app) return fallbackFaceCanvas(face.name,width,height);
   let root: Awaited<ReturnType<typeof composeCard>> | null = null;
   try {
     root = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, { awaitArtwork: true, textOutline, textTexture });
     const extracted = app.renderer.extract.canvas(root);
     const copy = document.createElement("canvas");
-    copy.width = FACE_TEXTURE_WIDTH;
-    copy.height = FACE_TEXTURE_HEIGHT;
+    copy.width = width;
+    copy.height = height;
     const ctx = copy.getContext("2d");
-    if (!ctx) return fallbackFaceCanvas(face.name);
-    ctx.drawImage(extracted as CanvasImageSource, 0, 0, FACE_TEXTURE_WIDTH, FACE_TEXTURE_HEIGHT);
+    if (!ctx) return fallbackFaceCanvas(face.name,width,height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(extracted as CanvasImageSource, 0, 0, width, height);
     return copy;
   } catch {
-    return fallbackFaceCanvas(face.name);
+    return fallbackFaceCanvas(face.name,width,height);
   } finally {
     root?.destroy({ children: true });
   }

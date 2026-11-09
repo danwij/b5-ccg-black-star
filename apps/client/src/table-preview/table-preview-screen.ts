@@ -1,3 +1,4 @@
+import { InspectionFaces } from "./inspection-faces";
 import { InactiveFaceCache } from "./inactive-face-cache";
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
@@ -58,7 +59,7 @@ import { tensionTableView } from "./tension-table";
 import { TableStatusWidget } from "./table-status-widget";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
-import { CARD_BACK_URL, renderFaceCanvases, yieldTableWork } from "./card-textures";
+import { BOARD_FACE_WIDTH, CARD_BACK_URL, renderFaceCanvases, yieldTableWork } from "./card-textures";
 import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
 import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
@@ -288,7 +289,7 @@ export class TablePreviewScreen {
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
     const canvases = changedFaces.length
-      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true) : new Map<string, HTMLCanvasElement>();
+      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth()) : new Map<string, HTMLCanvasElement>();
     if (this.closing || token !== this.liveUpdateToken) return;
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
     let uploadsRemaining = canvases.size;
@@ -777,7 +778,13 @@ export class TablePreviewScreen {
   private aspect = 16 / 9;
   private readonly faces = new Map<string, OwnerCardFace>();
   private readonly cachedFaces = new Map<string, string>();
-  private readonly inactiveFaces = new InactiveFaceCache();
+  private readonly inactiveFaces = new InactiveFaceCache(384 * 1024 * 1024);
+  private readonly inspectionFaces = new InspectionFaces(async (face, outline, texture) => (await renderFaceCanvases([face], outline, texture, true)).get(face.id)!);
+  private inspectionTexture: DynamicTexture | null = null;
+  private inspectionMaterial: StandardMaterial | null = null;
+  private inspectionNode: string | null = null;
+  private inspectionImage: {canvas:HTMLCanvasElement;url:string}|null=null;
+  private boardFaceWidth(): number { return this.live ? BOARD_FACE_WIDTH : 768; }
   private previewDeckTitles: readonly [string, string] | null = null;
   private previewTensionRaces: string[] = [];
   private readonly displayed = new Map<string, CardPose>();
@@ -1056,7 +1063,7 @@ export class TablePreviewScreen {
     this.faceTextures.clear();
     this.frontMaterials.clear();
     this.liveTweens.clear();
-    this.inactiveFaces.clear(); this.cachedFaces.clear();
+    this.inactiveFaces.clear(); this.inspectionFaces.dispose(); this.inspectionImage=null; this.inspectionTexture=null; this.inspectionMaterial=null; this.cachedFaces.clear();
     this.faceCanvases.clear();
     this.faceUrls.clear();
     this.displayed.clear();
@@ -1314,12 +1321,13 @@ export class TablePreviewScreen {
     if (this.updatingTextOutline) return;
     if (id === "text-outline") cycleCardTextOutline();
     else cycleCardTextTexture();
+    this.cancelInspectionFace();
     this.updatingTextOutline = true;
     this.textOutlineError = "";
     this.syncView();
     this.handlers.onAccessibility();
     try {
-      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
+      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), false, this.boardFaceWidth());
       if (this.closing) return;
       for (const [id, canvas] of canvases) {
         this.faceCanvases.set(id, canvas);
@@ -1335,6 +1343,7 @@ export class TablePreviewScreen {
       this.faceUrls.clear();
       const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
       if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
+      if (hovered) this.requestInspectionFace(hovered);
     } catch {
       this.textOutlineError = "Could not update card text appearance. Try again.";
     } finally {
@@ -1373,7 +1382,7 @@ export class TablePreviewScreen {
     }
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
+    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), false, this.boardFaceWidth());
     for (const [id, canvas] of canvases) {
       this.faceCanvases.set(id, canvas);
       const face = this.faces.get(id);
@@ -1535,7 +1544,43 @@ export class TablePreviewScreen {
         this.shadowMap?.resetRefreshCounter();
       }
     }
+    this.requestInspectionFace(card);
     if (this.nameText) this.nameText.text = card.name;
+  }
+
+  private requestInspectionFace(card: {definitionId:string;instanceId:string}): void {
+    const face=this.faces.get(card.definitionId);
+    if(!this.live||!face||this.closing)return;
+    this.inspectionFaces.request(face,getCardTextOutline(),getCardTextTexture(),canvas=>{
+      if(this.closing||!this.scene||(this.hoverId!==card.instanceId&&this.state?.inspectingId!==card.instanceId))return;
+      this.faceUrls.delete(card.definitionId);
+      if(this.previewStyle==="side"&&this.hoverId===card.instanceId){this.showSidePreview(card);return;}
+      if(!this.inspectionTexture){
+        this.inspectionTexture=new DynamicTexture("inspection-face",{width:768,height:1100},this.scene,true,Texture.TRILINEAR_SAMPLINGMODE);
+        this.inspectionTexture.wAng=Math.PI;
+        this.inspectionTexture.anisotropicFilteringLevel=Math.min(8,this.engine!.getCaps().maxAnisotropy||1);
+        this.inspectionMaterial=new StandardMaterial("inspection-face",this.scene);
+        this.inspectionMaterial.diffuseTexture=this.inspectionTexture;this.inspectionMaterial.emissiveTexture=this.inspectionTexture;
+        this.inspectionMaterial.disableLighting=true;this.inspectionMaterial.specularColor=Color3.Black();
+      }
+      const context=this.inspectionTexture.getContext() as CanvasRenderingContext2D;
+      context.clearRect(0,0,768,1100);context.drawImage(canvas,0,0);this.inspectionTexture.update(true);
+      if(this.state?.inspectingId===card.instanceId){
+        const node=this.nodes.get(card.instanceId);if(node){node.front.material=this.inspectionMaterial;this.inspectionNode=card.instanceId;}
+      }else if(this.hoverCopy){
+        const boardMaterial=this.frontMaterials.get(card.definitionId);
+        for(const mesh of this.hoverCopy.getChildMeshes())if(mesh.material===boardMaterial)mesh.material=this.inspectionMaterial;
+      }
+    });
+  }
+
+  private cancelInspectionFace(): void {
+    this.inspectionFaces.cancel();this.inspectionImage=null;
+    if(this.inspectionNode){
+      const node=this.nodes.get(this.inspectionNode),card=this.state?.cards.find(c=>c.instanceId===this.inspectionNode);
+      if(node&&card)node.front.material=this.frontMaterials.get(card.definitionId)??node.front.material;
+      this.inspectionNode=null;
+    }
   }
 
   private hidesFace(card: { zone: string; seat: string; instanceId?: string }): boolean {
@@ -1549,6 +1594,7 @@ export class TablePreviewScreen {
   }
 
   private releaseHover(): void {
+    if (!this.state?.inspectingId) this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
     this.hoverCopy = null;
@@ -1567,6 +1613,7 @@ export class TablePreviewScreen {
   }
 
   private dismissHover(): void {
+    this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
     this.hoverCopy = null;
@@ -1617,7 +1664,7 @@ export class TablePreviewScreen {
     for (const card of state.cards) {
       let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
       if (!front) {
-        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
+        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name, this.boardFaceWidth());
         // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
         // Anisotropic sampling preserves detail along the angled table surface.
         const scale = this.quality === "reduced" ? 0.5 : 1;
@@ -1954,7 +2001,7 @@ export class TablePreviewScreen {
   }
 
   private showSidePreview(card: { definitionId: string; instanceId: string }): void {
-    const canvas = this.faceCanvases.get(card.definitionId);
+    const canvas = this.inspectionFaces.get(card.definitionId) ?? this.faceCanvases.get(card.definitionId);
     if (!canvas || !this.sideImage || !this.sidePreview) return;
     const readout = this.live?.presentation.publicCards.get(card.instanceId)?.damageReadout;
     if (this.sideLesson) {
@@ -1965,11 +2012,13 @@ export class TablePreviewScreen {
     this.sideImage.height = readout ? "340px" : "455px";
     this.sideImage.verticalAlignment = readout ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
     this.sideImage.top = readout ? "8px" : "0px";
-    let url = this.faceUrls.get(card.definitionId);
-    if (!url) {
-      // Lossless pixels keep small glyphs and pale edges free of compression artifacts.
-      url = canvas.toDataURL("image/png");
-      this.faceUrls.set(card.definitionId, url);
+    let url: string;
+    if(this.inspectionFaces.get(card.definitionId)){
+      if(this.inspectionImage?.canvas!==canvas)this.inspectionImage={canvas,url:canvas.toDataURL("image/png")};
+      url=this.inspectionImage!.url;
+    }else{
+      url=this.faceUrls.get(card.definitionId)??canvas.toDataURL("image/png");
+      this.faceUrls.set(card.definitionId,url);
     }
     if (this.sideImage.source !== url) this.sideImage.source = url;
     this.sidePreview.isVisible = true;
@@ -2113,6 +2162,8 @@ export class TablePreviewScreen {
       this.snapAll();
     }
     this.syncView();
+    const inspected=this.state.cards.find(card=>card.instanceId===this.state?.inspectingId);
+    if(inspected)this.requestInspectionFace(inspected);
     if (!this.closing) this.handlers.onAccessibility();
   }
 
@@ -2132,8 +2183,6 @@ export class TablePreviewScreen {
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
     const pose = visualCardPose(state, instanceId, this.cameraFrame);
-    const publicCard = this.live?.presentation.publicCards.get(instanceId);
-    if (publicCard?.rotated) return { ...pose, rotation: { ...pose.rotation, y: pose.rotation.y + Math.PI / 2 } };
     return pose;
   }
 
@@ -3016,16 +3065,16 @@ function unlitColor(name: string, scene: Scene, color: Color3): StandardMaterial
   return material;
 }
 
-function fallbackCanvas(name: string): HTMLCanvasElement {
+function fallbackCanvas(name: string, width = 768): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 1100;
+  canvas.width = width;
+  canvas.height = Math.round(width * 1100 / 768);
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   ctx.fillStyle = "#1c2430";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#f4e7c5";
-  ctx.font = "600 42px Georgia, serif";
+  ctx.font = `600 ${42 * width / 768}px Georgia, serif`;
   ctx.textAlign = "center";
   ctx.fillText(name || "Card", canvas.width / 2, canvas.height / 2);
   return canvas;

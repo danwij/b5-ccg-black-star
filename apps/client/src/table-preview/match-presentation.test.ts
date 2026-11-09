@@ -229,7 +229,7 @@ describe("live match presentation", () => {
       const changed = observation(); changed.cards[1]!.text = "Changed effective text";
       const next = matchPresentation(changed, []);
       const pending = view.updateLive({ presentation: next, status: "", actions: [], onAction() {}, onCard() {} });
-      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything(), true);
+      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything(), true, 512);
       expect(root.setEnabled).not.toHaveBeenCalled(); expect(root.dispose).not.toHaveBeenCalled();
       resolve(new Map()); await pending;
       expect(Reflect.get(view, "nodes").get("ambassador").root).toBe(root);

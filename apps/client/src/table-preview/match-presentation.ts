@@ -49,7 +49,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       name: card.hidden ? "Face-down card" : card.name ?? "Card", zone, seat,
       order: cards.filter(entry => entry.zone === zone && entry.seat === seat).length,
       primaryType: face.primaryType, ambassador: observation.factions.some(faction => faction.ambassadorViewRef === card.viewRef),
-      attachedTo: card.attachedTo, placementArea: conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
+      attachedTo: card.attachedTo, rotated: card.rotated, placementArea: conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
   }
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;
