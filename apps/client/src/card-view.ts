@@ -22,6 +22,7 @@ import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
 import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
+import { pawnOverlay } from "./pawn-overlay";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -140,6 +141,8 @@ export async function composeCard(
     if (options?.awaitArtwork) await attachArt();
     else void attachArt();
   }
+
+  if (card.primaryType === "Character" && (card.pawnTokens ?? 0) > 0) root.addChild(pawnOverlay(scale));
 
   const name = new Text({
     text: card.name,

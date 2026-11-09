@@ -4,6 +4,8 @@ import { displayedAbilities } from "./card-abilities";
 
 /** Catalog face plus the match damage lesson, when this card is damaged or neutralized. */
 export interface MatchCardFace extends OwnerCardFace {
+  /** Public Pawn state, used by the portrait overlay rather than printed rules. */
+  pawnTokens?: number;
   damageReadout?: DamageReadout;
   /** Conflict rules/status need readable text beyond the miniature printed face. */
   readableText?: string;
@@ -72,6 +74,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
     printingId: 0,
     name: card.name ?? "Unknown card",
     primaryType,
+    ...(!card.hidden && primaryType === "Character" && (card.effectCounters?.pawn ?? 0) > 0 ? { pawnTokens: card.effectCounters!.pawn } : {}),
     ...(primaryType === "Conflict" && card.text ? { readableText: card.text } : {}),
     subtype: card.conflictToken?.type ?? card.conflictToken?.participationAbilities.map(titleCase).join(" and ") ?? "",
     race: primaryType === "Character" ? race : null,

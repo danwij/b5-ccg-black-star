@@ -2127,6 +2127,7 @@ export class Engine {
 
   private autoOption(choice: PendingChoice): string | null {
     if(this.replacementPlanningActor)return null;
+    if (choice.resume.flow === "activate-target" && choice.resume.requireExplicitTarget) return null;
     if(choice.resume.flow==="card-play-negation")return this.state.preferences[choice.chooserSeat]?.autoDeclineOptional?"decline":null;
     // An otherwise forced pass/draw must leave a real opportunity to use an anytime payment.
     if(this.powerRestrictionActions(choice.chooserSeat).length || this.freeCharacterEntryActions(choice.chooserSeat).length)return null;
@@ -21847,7 +21848,9 @@ export class Engine {
     } else if (activated.target === "fleet") {
       options = this.targetsFor(actor, "fleet")
         .filter((target) => activated.fleetTargetAnyFaction || target.controllerSeat === actor)
-        .map((target) => ({ id: target.id, label: this.def(target).name }));
+        .map((target) => ({ id: target.id, label: activated.requireReadyLowerMilitaryTarget
+          ? `${this.def(target).name} (Military ${currentAbility(this.state, target, this.def(target), "military", this.deps.catalog)})`
+          : this.def(target).name }));
     } else if (activated.target === "fleet-or-location") {
       options = Object.values(this.state.instances).filter((target) => this.activatedTargetLegal(actor, card, activated, target))
         .map((target) => ({ id: target.id, label: this.def(target).name }));
@@ -21919,8 +21922,11 @@ export class Engine {
     if (activated.requireRecentUnrestIncrease) options = options.filter((option) => this.unrestIncreasedSinceAction(actor, this.targetSeat([option.id], actor)));
     if (activated.validateTargets || behavior?.fleet?.activated || activated.ops.some(op=>op.op==="rotateTarget")) options = options.filter((option) => this.activatedTargetLegal(actor, card, activated, this.state.instances[option.id], option.id));
     if(activated.targetRaceDiscount)options=options.map(option=>({...option,label:`${option.label} (${this.activatedInfluenceCost(actor,card,activated,this.state.instances[option.id])} influence)`}));
-    if (options.length === 0) throw new Error("There is no legal target for that ability.");
-    if (options.length === 1) {
+    if (options.length === 0) throw new Error(activated.requireReadyLowerMilitaryTarget
+      ? `There is no legal target: ${this.def(card).name} needs another player's ready fleet with lower Military.`
+      : "There is no legal target for that ability.");
+    // Choosing which opposing fleet to exhaust is a player decision, even with one target.
+    if (options.length === 1 && !activated.requireReadyLowerMilitaryTarget) {
       this.finishActivate(actor, instanceId, options[0].id, undefined, undefined, activated);
       return;
     }
@@ -21929,12 +21935,14 @@ export class Engine {
       kind: "target",
       optional: false,
       visibility: "public",
-      prompt: "Choose a target for the ability.",
+      prompt: activated.requireReadyLowerMilitaryTarget
+        ? `Choose a ready opposing fleet with lower Military than ${this.def(card).name} (${currentAbility(this.state, card, this.def(card), "military", this.deps.catalog)}).`
+        : "Choose a target for the ability.",
       publicPrompt: `${this.name(actor)} is choosing an ability target.`,
       options,
       min: 1,
       max: 1,
-      resume: { flow: "activate-target", instanceId, choiceId, sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(options.filter(option => this.state.instances[option.id]).map(option => [option.id, this.state.instances[option.id].entryGeneration])) },
+      resume: { flow: "activate-target", instanceId, choiceId, ...(activated.requireReadyLowerMilitaryTarget ? { requireExplicitTarget: true } : {}), sourceGeneration: card.entryGeneration, targetGenerations: Object.fromEntries(options.filter(option => this.state.instances[option.id]).map(option => [option.id, this.state.instances[option.id].entryGeneration])) },
     }));
   }
 
@@ -22292,7 +22300,8 @@ export class Engine {
       }
     } finally { this.currentSourceActionId = previousActionId; }
     if(activated.optionalRestoreUpTo!==undefined)this.applyOps(actor,card,[{op:"restoreAppliedInfluence",amount:variableAmount!}],[]);
-    this.log("public", `${this.name(actor)} uses ${this.def(card).name}'s ability.`);
+    const namedAbilityTarget = activated.requireReadyLowerMilitaryTarget && targetId ? this.state.instances[targetId] : undefined;
+    this.log("public", `${this.name(actor)} uses ${this.def(card).name}'s ability${namedAbilityTarget ? ` on ${this.def(namedAbilityTarget).name}` : ""}.`);
     this.noteChance(actor, true);
     if (this.state.pending) this.defer(actor, true);
     else this.afterAction(actor, true);
