@@ -1,9 +1,16 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
-import { ART_WINDOW, CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
+import { ART_WINDOW, CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, TEXT_AREA, TYPE_BAR } from "@b5/card-catalog/face";
 
 export const PAWN_OVERLAY_AREA = {
   x: 0, y: 0, width: CARD_FRAME_WIDTH, height: CARD_FRAME_HEIGHT,
 } as const;
+
+/** Clear the backgrounds too: drawing text above fabric still leaves it hard to read. */
+export const PAWN_TEXT_CLEAR_AREAS = [
+  { x: 18, y: 4, width: CARD_FRAME_WIDTH - 36, height: ART_WINDOW.y - 4 },
+  { x: 0, y: TYPE_BAR.y, width: CARD_FRAME_WIDTH, height: TYPE_BAR.height },
+  { x: TEXT_AREA.x - 6, y: TEXT_AREA.y - 6, width: TEXT_AREA.width + 12, height: TEXT_AREA.bottom - TEXT_AREA.y + 12 },
+] as const;
 
 /** Deterministic woven fibres, with transparent gaps rather than a solid colour wash. */
 export function pawnTexturePixels(): Uint8ClampedArray {
@@ -24,6 +31,11 @@ export function pawnTexturePixels(): Uint8ClampedArray {
       pixels[i + 1] = light ? 188 : 24;
       pixels[i + 2] = light ? 239 : 75;
       pixels[i + 3] = light ? 36 + grain * 36 : dark ? 36 + grain * 46 : grain * 12;
+      // Feather outside the protected rectangles; their interiors remain fully clear.
+      for (const area of PAWN_TEXT_CLEAR_AREAS) {
+        const distance = Math.max(area.x - x, x - (area.x + area.width), area.y - y, y - (area.y + area.height), 0);
+        pixels[i + 3] *= Math.min(1, distance / 6);
+      }
     }
   }
   return pixels;
@@ -46,7 +58,7 @@ function pawnTexture(): Texture {
   return sharedTexture;
 }
 
-/** Shared raster fabric across the entire face, beneath printed labels and badges. */
+/** Shared raster fabric across artwork and frame, with clear printed text backgrounds. */
 export function pawnOverlay(scale: number): Container {
   const root = new Container();
   root.label = "pawn-compromised-overlay";

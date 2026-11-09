@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
+import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, TEXT_AREA, TYPE_BAR } from "@b5/card-catalog/face";
 import { PAWN_OVERLAY_AREA, pawnOverlay, pawnTexturePixels } from "./pawn-overlay";
 import { ownerFaceFromPublic } from "./public-card-face";
 import type { PublicCard } from "@b5/rules-api";
@@ -18,11 +18,29 @@ describe("Pawn compromise treatment", () => {
     }
   });
 
-  it("produces repeatable fibres and transparent gaps across every region of the face", () => {
+  it("leaves the name, type line, rules and flavour backgrounds completely clear", () => {
+    const pixels = pawnTexturePixels();
+    const textRegions = [
+      { x: 18, y: 4, width: CARD_FRAME_WIDTH - 36, bottom: 53 },
+      { x: 0, y: TYPE_BAR.y, width: CARD_FRAME_WIDTH, bottom: TYPE_BAR.y + TYPE_BAR.height },
+      { x: TEXT_AREA.x, y: TEXT_AREA.y, width: TEXT_AREA.width, bottom: TEXT_AREA.bottom },
+    ];
+    for (const region of textRegions) {
+      let maxAlpha = 0;
+      for (let y = region.y; y < region.bottom; y++) {
+        for (let x = region.x; x < region.x + region.width; x++) {
+          maxAlpha = Math.max(maxAlpha, pixels[(y * CARD_FRAME_WIDTH + x) * 4 + 3]);
+        }
+      }
+      expect(maxAlpha).toBe(0);
+    }
+  });
+
+  it("keeps repeatable fibres across the artwork and exposed frame", () => {
     const pixels = pawnTexturePixels();
     expect(pixels).toEqual(pawnTexturePixels());
     expect(pixels.length).toBe(CARD_FRAME_WIDTH * CARD_FRAME_HEIGHT * 4);
-    for (const startY of [0, 60, 280, CARD_FRAME_HEIGHT - 12]) {
+    for (const startY of [0, 60, 310, CARD_FRAME_HEIGHT - 12]) {
       const alphas = new Set<number>();
       for (let y = startY; y < startY + 12; y++) {
         for (let x = 0; x < CARD_FRAME_WIDTH; x++) alphas.add(pixels[(y * CARD_FRAME_WIDTH + x) * 4 + 3]);
