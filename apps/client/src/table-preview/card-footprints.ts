@@ -1,8 +1,8 @@
 import type { DemoCard } from "./demo-state";
 import { CARD_WIDTH, CARD_HEIGHT } from "./poses";
 
-export const ATTACHMENT_STEP_X = 0.3;
-export const ATTACHMENT_STEP_Z = 0.14;
+export const ATTACHMENT_STEP_X = 0.18;
+export const ATTACHMENT_STEP_Z = 0.09;
 export interface CardFootprint { left: number; right: number; layers: number }
 
 /** Bounds in the seat's local X axis, including nested and rotated attachments. */

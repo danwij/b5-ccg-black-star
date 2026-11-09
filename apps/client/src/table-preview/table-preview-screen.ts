@@ -1,4 +1,5 @@
 import { InspectionFaces } from "./inspection-faces";
+import { cardAttachments } from "../card-attachments";
 import { chaosTokenLabel } from "./chaos-token";
 import { InactiveFaceCache } from "./inactive-face-cache";
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
@@ -112,6 +113,8 @@ export interface TablePreviewHandlers {
 }
 
 export interface LiveTableView {
+  /** Authorized cards across all seats, including attachments outside the focused board. */
+  attachmentCards?: readonly import("@b5/rules-api").PublicCard[];
   conflictBriefings?: ReadonlyMap<string, string>;
   turnPrompt?: TurnActionPrompt | null;
   boardChoiceActions?: PreviewAction[];
@@ -838,6 +841,8 @@ export class TablePreviewScreen {
   private starAmbience: StarAmbience | null = null;
   private starAmbienceEnabled = true;
   private sidePreview: Rectangle | null = null;
+  private sideAttachments: Button | null = null;
+  private sideAttachmentRef: string | null = null;
   private sideImage: GuiImage | null = null;
   private sideLesson: TextBlock | null = null;
   private readonly damagePlates = new Map<string, { plate: Rectangle; text: TextBlock }>();
@@ -1141,6 +1146,7 @@ export class TablePreviewScreen {
       const piles = this.live.discardPiles ?? [];
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
+        ...(this.sideAttachments?.isVisible && this.sideAttachmentRef ? [{ id: "preview:attachments", label: this.sideAttachments.textBlock?.text ?? "View attached cards", disabled: false }] : []),
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons.keys()].filter(id => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
           .map(id => ({ id, label: id === "turn-prompt:show" ? this.live!.turnPrompt?.label ?? "Decision pending" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
@@ -1240,6 +1246,14 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "preview:attachments") {
+      const ref = this.sideAttachmentRef;
+      if (ref && this.live) {
+        const links = cardAttachments(this.live.attachmentCards ?? this.live.presentation.publicCards.values(), ref);
+        if (links.length) this.live.onInspectCard?.(links.some(link => link.relation === "attachment") ? ref : links[0].card.viewRef);
+      }
+      return;
+    }
     if (id === "turn-prompt:show") {
       this.expandedTurnPrompt = this.live?.turnPrompt?.key ?? "";
       this.dismissedTurnPrompt = ""; this.syncLiveControls(); this.handlers.onAccessibility(); return;
@@ -2026,6 +2040,14 @@ export class TablePreviewScreen {
     this.sidePreview = panel;
     this.sideImage = image;
     this.sideLesson = lesson;
+    const attachments = Button.CreateSimpleButton("side-preview-attachments", "View attached cards");
+    attachments.width = "330px"; attachments.height = "36px";
+    attachments.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    attachments.top = "-6px"; attachments.color = "#f7f3ea";
+    attachments.background = "#304c40"; attachments.fontSize = 15;
+    attachments.isVisible = false;
+    attachments.onPointerClickObservable.add(() => this.perform("preview:attachments"));
+    panel.addControl(attachments); this.sideAttachments = attachments;
   }
 
   private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
@@ -2068,14 +2090,25 @@ export class TablePreviewScreen {
     const canvas = this.inspectionFaces.get(card.definitionId) ?? this.faceCanvases.get(card.definitionId);
     if (!canvas || !this.sideImage || !this.sidePreview) return;
     const readout = this.live?.presentation.publicCards.get(card.instanceId)?.damageReadout;
+    const related = this.live?.onInspectCard ? cardAttachments(this.live.attachmentCards ?? this.live.presentation.publicCards.values(), card.instanceId) : [];
+    const attached = related.filter(link => link.relation === "attachment").length;
+    const hasLinks = related.length > 0;
+    const previousAttachmentRef = this.sideAttachmentRef;
+    this.sideAttachmentRef = hasLinks ? card.instanceId : null;
+    if (this.sideAttachments) {
+      this.sideAttachments.isVisible = hasLinks;
+      if (this.sideAttachments.textBlock) this.sideAttachments.textBlock.text = attached
+        ? `View attached cards (${attached})` : "View parent card";
+    }
     if (this.sideLesson) {
       this.sideLesson.text = readout ? damageLessonText(damageLesson(readout)) : "";
       this.sideLesson.isVisible = Boolean(readout);
       this.sideLesson.color = readout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a";
+      this.sideLesson.top = hasLinks ? "-48px" : "-8px";
     }
-    this.sideImage.height = readout ? "340px" : "455px";
-    this.sideImage.verticalAlignment = readout ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
-    this.sideImage.top = readout ? "8px" : "0px";
+    this.sideImage.height = readout ? (hasLinks ? "300px" : "340px") : "455px";
+    this.sideImage.verticalAlignment = readout || hasLinks ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
+    this.sideImage.top = readout || hasLinks ? "8px" : "0px";
     let url: string;
     if(this.inspectionFaces.get(card.definitionId)){
       if(this.inspectionImage?.canvas!==canvas)this.inspectionImage={canvas,url:canvas.toDataURL("image/png")};
@@ -2086,10 +2119,15 @@ export class TablePreviewScreen {
     }
     if (this.sideImage.source !== url) this.sideImage.source = url;
     this.sidePreview.isVisible = true;
+    if (previousAttachmentRef !== this.sideAttachmentRef) this.handlers.onAccessibility();
   }
 
   private hideSidePreview(): void {
+    const hadAttachments = this.sideAttachmentRef !== null;
     if (this.sidePreview) this.sidePreview.isVisible = false;
+    if (this.sideAttachments) this.sideAttachments.isVisible = false;
+    this.sideAttachmentRef = null;
+    if (hadAttachments) this.handlers.onAccessibility();
   }
 
   private pulsePreviewBorder(dt: number): void {
@@ -2835,6 +2873,10 @@ export class TablePreviewScreen {
   }
 
   private paintFocus(): void {
+    if (this.sideAttachments) {
+      this.sideAttachments.thickness = this.focused === "preview:attachments" ? 3 : 1;
+      this.sideAttachments.color = this.focused === "preview:attachments" ? "#f4e7c5" : "#f7f3ea";
+    }
     if (this.menuTab) {
       this.menuTab.thickness = this.focused === "drawer" ? 3 : 1;
       this.menuTab.color = this.focused === "drawer" ? "#f4e7c5" : "#8aa0b4";

@@ -12,6 +12,15 @@ const camera = frameCamera("medium", 16 / 9);
 const state = (cards: DemoCard[]) => ({ cards } as DemoState);
 
 describe("attachment-aware row spacing", () => {
+  it("tucks attachments under their parent with a small exposed edge", () => {
+    const host = card("parent"), child = card("child", { attachedTo: host.instanceId });
+    const s = state([host, child]);
+    const parent = visualCardPose(s, host.instanceId, camera), attached = visualCardPose(s, child.instanceId, camera);
+    expect(attached.position.x - parent.position.x).toBeCloseTo(0.18);
+    expect(attached.position.z - parent.position.z).toBeCloseTo(0.09);
+    expect(attached.position.y).toBeLessThan(parent.position.y);
+    expect(cardFootprints(s.cards).get(host.instanceId)!.right).toBeCloseTo(CARD_WIDTH / 2 + 0.18);
+  });
   it.each(["player", "opponent"] as const)("keeps an entire stack clear of the next character for %s", seat => {
     for (const rotated of [false, true]) {
       const host = card("A", { seat, rotated }), next = card("B", { seat });
@@ -31,13 +40,13 @@ describe("attachment-aware row spacing", () => {
     const host = card("A"), child = card("child", { attachedTo: "A", rotated: true });
     const grandchild = card("grandchild", { attachedTo: "child" });
     const footprint = cardFootprints([host, child, grandchild, card("hand", { zone: "hand", attachedTo: "A" })]).get("A")!;
-    expect(footprint.right).toBeCloseTo(0.3 + 0.14 + CARD_HEIGHT / 2);
-    expect(footprint.left).toBeCloseTo(CARD_WIDTH / 2);
+    expect(footprint.right).toBeCloseTo(0.18 + 0.09 + CARD_HEIGHT / 2);
+    expect(footprint.left).toBeCloseTo(Math.max(CARD_WIDTH / 2, CARD_HEIGHT / 2 - 0.18));
   });
 
   it("keeps crowded stacks within the row by compressing positions", () => {
     const roots = [card("A"), card("B"), card("C")];
-    const cards = [...roots, ...roots.flatMap(root => Array.from({length: 3}, (_, i) => card(`${root.instanceId}-${i}`, { attachedTo: root.instanceId })))];
+    const cards = [...roots, ...roots.flatMap(root => Array.from({length: 6}, (_, i) => card(`${root.instanceId}-${i}`, { attachedTo: root.instanceId })))];
     const s = state(cards), footprints = cardFootprints(cards);
     const first = visualCardPose(s, "A", camera).position.x - footprints.get("A")!.left;
     const last = visualCardPose(s, "C", camera).position.x + footprints.get("C")!.right;

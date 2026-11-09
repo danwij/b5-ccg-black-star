@@ -48,6 +48,18 @@ it("opens a generated conflict token's full rules and standing from replay witho
   expect(card.text).toContain("Current margin 3");
 });
 
+it("passes the paused frame's visible attachment context to the inspector", () => {
+  const { screen } = fixture();
+  const pause = vi.fn(), inspect = vi.fn();
+  const parent = {viewRef:"parent",name:"Parent",zone:"support",primaryType:"character",hidden:false};
+  const child = {viewRef:"child",name:"Attachment",zone:"support",primaryType:"enhancement",attachedTo:"parent",hidden:false};
+  const observation = {cards:[parent,child],hand:[],conflicts:[]};
+  Object.assign(screen,{playback:{pause,frame:{observation}},inspect});
+  screen.perform("inspect:parent");
+  expect(pause).toHaveBeenCalledOnce();
+  expect(inspect).toHaveBeenCalledWith(parent, observation.cards);
+});
+
 it("offers export in replay controls and downloads the selected game without sending a game command", () => {
   const { screen } = fixture();
   const link = { href: "", download: "", hidden: false, click: vi.fn(), remove: vi.fn() };

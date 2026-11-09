@@ -72,6 +72,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
     conflictBriefings: new Map(conflicts.flatMap(conflict => conflict.cardViewRef ? [[conflict.cardViewRef, conflict.tally] as const] : [])),
     placements: livePlacements(observation),
     targetCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref))),
+    attachmentCards: observation.cards,
     onAction, onInspectCard: onCard, onCard: id => {
       const option = cardTargetOption(observation, id);
       if (option) onAction(`legal:${option}`);

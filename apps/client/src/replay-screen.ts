@@ -58,7 +58,7 @@ export class ReplayScreen {
   constructor(private readonly catalog: OwnerCardFace[], private readonly canvas: HTMLCanvasElement,
     private readonly a11y: HTMLElement, private readonly graphics: () => TableGraphics,
     private readonly visible3d: (visible: boolean) => void, private readonly paint: () => void,
-    private readonly leave: () => void, private readonly inspect: (card: PublicCard) => void) {
+    private readonly leave: () => void, private readonly inspect: (card: PublicCard, cards?: readonly PublicCard[]) => void) {
     this.table = new TableScreen({ onLeave: () => this.perform("archive"), onAction: id => this.perform(id),
       onInspect: ref => this.inspectRef(ref), onRender: paint, onViewChange: () => void this.show(this.width, this.height) });
   }
@@ -346,7 +346,7 @@ export class ReplayScreen {
   }
   private inspectRef(ref: string): void {
     const card = this.playback && conflictInspectionCard(this.playback.frame.observation, ref);
-    if (card) { this.pause(); this.inspect(card); }
+    if (card) { this.pause(); this.inspect(card, this.playback!.frame.observation.cards); }
   }
   pointer(x: number, y: number): void {
     if (this.playback && !this.browsingCards && this.transportLayout && !this.live) {

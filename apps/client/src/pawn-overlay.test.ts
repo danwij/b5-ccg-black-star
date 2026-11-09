@@ -20,9 +20,12 @@ describe("Pawn compromise treatment", () => {
   });
 
   it("uses only visible character Pawn counters and clears when the counter disappears", () => {
-    const card = { primaryType: "character", marks: {}, effectCounters: { pawn: 2 }, hidden: false } as PublicCard;
+    const card: PublicCard = { viewRef: "pawn-host", ownerSeat: "you", controllerSeat: "you", zone: "support",
+      rotated: false, neutralized: false, normalDamage: 0, severeDamage: 0,
+      primaryType: "character", marks: {}, effectCounters: { pawn: 2 }, hidden: false };
     expect(ownerFaceFromPublic(card).pawnTokens).toBe(2);
-    for (const changed of [{ hidden: true }, { primaryType: "agenda" }, { effectCounters: { pawn: 0 } }, { effectCounters: {} }]) {
+    const changes: Partial<PublicCard>[] = [{ hidden: true }, { primaryType: "agenda" }, { effectCounters: { pawn: 0 } }, { effectCounters: {} }];
+    for (const changed of changes) {
       expect(ownerFaceFromPublic({ ...card, ...changed }).pawnTokens).toBeUndefined();
     }
   });

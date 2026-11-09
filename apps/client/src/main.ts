@@ -19,6 +19,7 @@ import { MoveSubtitles } from "./move-subtitles";
 import { matchResult } from "./match-result";
 import { MatchResultOverlay } from "./match-result-overlay";
 import { matchCardFace } from "./public-card-face";
+import { cardAttachments } from "./card-attachments";
 import { legalCardActions, cardTargetOption, groupedCardActions, cardActionTargets } from "./card-actions";
 import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
@@ -111,7 +112,13 @@ let opponentMatchId: string | null=null;
 function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
 const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard);
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
-  () => void setMode("home"), card => void openInspector(matchCardFace(card, catalog)));
+  () => void setMode("home"), (card, cards) => inspectRecordedCard(card, cards ?? []));
+
+function inspectRecordedCard(card: import("@b5/rules-api").PublicCard, cards: readonly import("@b5/rules-api").PublicCard[]): void {
+  void openInspector(matchCardFace(card, catalog), cardAttachments(cards, card.viewRef).map(link => ({
+    label: link.label, invoke: () => inspectRecordedCard(link.card, cards),
+  })));
+}
 async function openReplays(): Promise<void> {
   await setMode("replay");
   await replayScreen.activate();
@@ -205,6 +212,9 @@ function inspectMatchCard(viewRef: string): void {
   if (!actions.length && liveTable?.getActions().some(action => action.id === `select:${viewRef}`)) actions.unshift({ label: "Choose a legal destination on the board", invoke: () => {
     closeInspector(false); liveTable?.perform(`select:${viewRef}`);
   } });
+  actions.unshift(...cardAttachments(observation.cards, viewRef).map(link => ({
+    label: link.label, invoke: () => inspectMatchCard(link.card.viewRef),
+  })));
   void openInspector(face, actions);
 }
 
