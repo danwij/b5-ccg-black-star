@@ -1,5 +1,12 @@
 import type { SeatObservation } from "@b5/rules-api";
 
+/** Preserve the authorized label and command; add a visual cue only to refusals. */
+export function decisionActionAppearance(action: { id: string; label: string }) {
+  const label = action.label.replace(/^× /, "");
+  const decline = action.id.replace(/^(?:legal|action):/, "") === "decline" || /^decline\b/i.test(label);
+  return { decline, label: decline ? `× ${label}` : action.label };
+}
+
 export interface TurnActionPrompt {
   key: string;
   question?: string;
@@ -46,7 +53,7 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
     }
     return count;
   };
-  const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(action.label) * 20 + 16));
+  const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label) * 20 + 16));
   const rowHeight = buttonHeight + 4;
   const rows = Math.max(1, Math.floor((board.h - 24 - top - 44) / rowHeight));
   const size = rows * columns;

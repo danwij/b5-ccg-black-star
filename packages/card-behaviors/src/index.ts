@@ -5452,7 +5452,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.great-maker",
     event: {
-      influenceCost: 0,
+      influenceCost: 5,
       target: "outside",
       oncePerPlayerPerGame: true,
       ops: [{ op: "takeOutsideIntoHand" }],
@@ -5770,7 +5770,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "event.psi-world",
     event: {
-      influenceCost: 0,
+      influenceCost: 12,
       irrevocable: true,
       marksRequired: 1,
       requireFactionMarks: { mark: "conspiracy", amount: 1 },
@@ -7242,7 +7242,26 @@ byId.set("event.transfer-1", byId.get("event.transfer-one")!);
 
 export function getBehavior(id: string | undefined): Behavior | undefined {
   if (!id) return undefined;
+  const priced = id.match(/^(event\.[\w-]+)@cost=(\d+)$/);
+  if (priced && genericEventBehavior(priced[1]!)) {
+    const base = byId.get(priced[1]!);
+    const cost = Number(priced[2]);
+    if (base?.event && Number.isSafeInteger(cost)) return { ...base, event: { ...base.event, influenceCost: cost } };
+    return undefined;
+  }
   return byId.get(id);
+}
+
+/** Pure shared templates need the printing's price, independently of effect amounts. */
+export function genericEventBehavior(id: string): boolean {
+  return /^event\.(?:(?:draw|damage|gain|lose|transfer)-\d+|mark-(?:conspiracy|destiny|doom|strife|shadow|vorlon)|temp-(?:dip|int|lead|psi)-[12](?:-per-(?:destiny|conspiracy|doom))?|perm-(?:dip|int|lead)-[12]|(?:shadow|vorlon)-inf-1|power-(?:plus|minus)-1|unrest-plus-1|boost-(?:diplomacy|psi)|half-damage-(?:attack-fleet|diplomacy|intrigue)|cannot-be-attacked-fleet)$/.test(id);
+}
+
+/** Undefined printed costs cannot silently become zero through a generic template. */
+export function bindPrintedEventCost(id: string, cost: number | null): string | undefined {
+  if (!genericEventBehavior(id)) return id;
+  if (cost === null || !Number.isSafeInteger(cost) || cost < 0) return undefined;
+  return byId.get(id)?.event?.influenceCost === cost ? id : `${id}@cost=${cost}`;
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { StackPanel, TextBlock } from "@babylonjs/gui";
 import type { SeatObservation } from "@b5/rules-api";
-import { layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { createDemoState } from "./table-preview/demo-state";
 
@@ -28,6 +28,24 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("distinguishes decline without changing the authorized label or command", () => {
+    expect(decisionActionAppearance({id: "decline", label: "Leave it"})).toEqual({decline: true, label: "× Leave it"});
+    expect(decisionActionAppearance({id: "no", label: "Decline the reward"}).decline).toBe(true);
+    expect(decisionActionAppearance({id: "pass", label: "Pass"}).decline).toBe(false);
+    const f = setup();
+    f.live.turnPrompt = {key: "decline-style", actions: [{id: "accept", label: "Apply 3 influence"}, {id: "decline", label: "Do not draw"}]};
+    f.live.actions = f.live.turnPrompt.actions.map(action => ({...action, id: `legal:${action.id}`, disabled: false}));
+    f.sync();
+    const buttons = Reflect.get(f.view, "turnPromptButtons");
+    expect(buttons.get("legal:decline").background).not.toBe(buttons.get("legal:accept").background);
+    expect(buttons.get("legal:decline").textBlock.text).toBe("× Do not draw");
+    f.view.focusAction("legal:accept");
+    expect(buttons.get("legal:decline").color).toBe("#e8ad8a");
+    expect(buttons.get("legal:decline").thickness).toBe(2);
+    buttons.get("legal:decline").onPointerClickObservable.notifyObservers({});
+    expect(f.onAction).toHaveBeenCalledExactlyOnceWith("legal:decline");
+    expect(f.live.turnPrompt.actions[1]!.label).toBe("Do not draw");
+  });
   it("opens the question's card for inspection without choosing it or dismissing the question", () => {
     const f = setup(390, 844), onCard = vi.fn();
     f.live.turnPrompt = { key: "card-question", question: "Choose a target.",

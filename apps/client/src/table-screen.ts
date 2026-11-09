@@ -1,7 +1,7 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
-import { layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -442,10 +442,13 @@ export class TableScreen {
       if (page.page + 1 < page.pages) controls.push({ id: "turn-prompt:next", label: "More answers", x: rect.x + rect.w / 2 + 4, y: rect.y + rect.h - 44, w: (rect.w - 32) / 2, h: 40, kind: "menu" });
     }
     for (const control of controls) {
+      const appearance = decisionActionAppearance(control);
       this.hits.push({ ...control, band: "chrome" });
-      this.overlay.addChild(new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(0x1a3348));
-      const text = new Text({ text: control.label,
-        style: { fill: control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
+      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(appearance.decline ? 0x38251e : 0x1a3348);
+      if (appearance.decline) background.stroke({width: 2, color: 0xe8ad8a});
+      this.overlay.addChild(background);
+      const text = new Text({ text: appearance.label,
+        style: { fill: appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
       text.anchor.set(0.5); text.position.set(control.x + control.w / 2, control.y + control.h / 2);
       this.overlay.addChild(text);
     }

@@ -176,7 +176,7 @@ describe("Phase 4 wave spot checks", () => {
     const heavy = OWNER_POOL.find((card) => card.name === "Heavy Losses");
     expect(heavy?.behaviorRefsByRuleset["published-original-v1"]).toBe("aftermath.heavy-losses");
     const peak = OWNER_POOL.find((card) => card.name === "At Peak Performance");
-    expect(peak?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.half-damage-attack-fleet");
+    expect(peak?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.half-damage-attack-fleet@cost=4");
     const verano = OWNER_POOL.find((card) => card.name === "Minister Verano");
     expect(verano?.behaviorRefsByRuleset["published-original-v1"]).toBe("character.cannot-attack-or-be-attacked");
     const damageControl = OWNER_POOL.find((card) => card.name === "Damage Control Team");

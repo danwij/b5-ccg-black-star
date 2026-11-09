@@ -1,6 +1,7 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
 import { CARD_THICKNESS, layoutPose, tableDivider, type CameraFrame, type CardPose } from "./poses";
+import { ATTACHMENT_STEP_X, ATTACHMENT_STEP_Z, cardFootprints } from "./card-footprints";
 
 /** Shared table space halfway between the two seats, independent of the camera. */
 export function conflictRowCenter() {
@@ -29,7 +30,7 @@ function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPos
       const pose = visualCardPose(state, host.instanceId, camera);
       const attachments = state.cards.filter(entry => entry.attachedTo === host.instanceId && entry.zone === "table");
       const index = Math.max(0, attachments.findIndex(entry => entry.instanceId === id));
-      const x=0.3*(index+1),z=0.14*(index+1),angle=pose.rotation.y;
+      const x=ATTACHMENT_STEP_X*(index+1),z=ATTACHMENT_STEP_Z*(index+1),angle=pose.rotation.y;
       return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y+(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
@@ -45,7 +46,9 @@ function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPos
     return { position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } };
   }
   const seat = card.placementSeat ?? card.seat;
-  const tableCards = state.cards.filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo);
+  const footprints = cardFootprints(state.cards);
+  const tableCards = state.cards.filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo)
+    .map(entry => ({ ...entry, footprint: footprints.get(entry.instanceId) }));
   return layoutPose({ zone: card.zone, order: card.order,
     handCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "hand").length,
     deckCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "deck").length,

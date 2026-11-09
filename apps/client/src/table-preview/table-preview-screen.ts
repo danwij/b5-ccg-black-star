@@ -4,7 +4,7 @@ import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
-import { layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
@@ -2055,18 +2055,19 @@ export class TablePreviewScreen {
   }
 
   private makeButton(id: string, label: string): Button {
-    const button = Button.CreateSimpleButton(id, label);
+    const appearance = decisionActionAppearance({ id, label });
+    const button = Button.CreateSimpleButton(id, appearance.label);
     button.width = "248px";
     button.height = "44px";
     button.cornerRadius = 6;
-    button.thickness = 1;
-    button.color = "#8aa0b4";
-    button.background = "#1a3348";
+    button.thickness = appearance.decline ? 2 : 1;
+    button.color = appearance.decline ? "#e8ad8a" : "#8aa0b4";
+    button.background = appearance.decline ? "#38251e" : "#1a3348";
     button.fontFamily = "Georgia, serif";
     button.paddingTop = "4px";
     button.paddingBottom = "4px";
     if (button.textBlock) {
-      button.textBlock.color = "#f7f3ea";
+      button.textBlock.color = appearance.decline ? "#ffe1cd" : "#f7f3ea";
       button.textBlock.fontSize = 16;
       button.textBlock.fontFamily = "Georgia, serif";
     }
@@ -2791,8 +2792,9 @@ export class TablePreviewScreen {
     }
     for (const [id, button] of [...this.buttons, ...this.phoneButtons, ...this.handButtons, ...this.turnPromptButtons, ...([["hand",this.handButton],["drawer",this.drawerButton],["more",this.moreButton]] as const).filter((entry): entry is readonly ["hand" | "drawer" | "more", Button] => entry[1] !== null)]) {
       const focused = id === this.focused && button.isEnabled;
-      button.thickness = focused ? 3 : 1;
-      button.color = focused ? "#f4e7c5" : "#8aa0b4";
+      const decline = decisionActionAppearance({id, label: button.textBlock?.text ?? ""}).decline;
+      button.thickness = focused ? 3 : decline ? 2 : 1;
+      button.color = focused ? "#f4e7c5" : decline ? "#e8ad8a" : "#8aa0b4";
     }
     this.paintDestinations();
   }

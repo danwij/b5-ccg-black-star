@@ -76,6 +76,7 @@ const BOARD_NEAR_Y = -0.52;
 const BOARD_FAR_Y = 0.78;
 
 export interface FieldCard {
+  footprint?: { left: number; right: number };
   placementArea?: string;
   instanceId: string;
   name: string;
@@ -299,10 +300,13 @@ export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[])
   if (region === "inner-circle") {
     const row = sortedRegion(tableCards, "inner-circle");
     const index = Math.max(0, row.findIndex((entry) => entry.instanceId === card.instanceId));
-    const pitch = Math.min(CARD_WIDTH * 1.5, CARD_WIDTH * 3.42 / Math.max(1, row.length - 1));
+    const ambassador = sortedRegion(tableCards, "ambassador");
+    const left = Math.max(CIRCLE_X0 - CARD_WIDTH / 2, ...ambassador.map((entry, i) =>
+      AMBASSADOR_X + i * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+    const layout = spreadFieldRow(row, left, CIRCLE_X0 + CARD_WIDTH * 3.92, CARD_WIDTH * 0.5);
     return {
-      x: CIRCLE_X0 + index * pitch,
-      y: CARD_THICKNESS / 2 + (pitch < CARD_WIDTH ? index * (CARD_THICKNESS + 0.012) : 0),
+      x: layout.x[index]!,
+      y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
       z: CIRCLE_Z,
     };
   }
@@ -318,26 +322,31 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
     groups.set(entry.primaryType, list);
   }
   for (const list of groups.values()) list.sort(byFieldName);
-  // Use spare row space before overlapping cards. Reserve the fixed type gaps
-  // first, then share the remaining room between same-type neighbours.
-  const count = [...groups.values()].reduce((sum, list) => sum + list.length, 0);
-  const neighbours = count - groups.size;
-  const gap = CARD_WIDTH * 0.22;
-  const available = CARD_WIDTH * 5 - groups.size * CARD_WIDTH - Math.max(0, groups.size - 1) * gap;
-  const pitch = Math.min(CARD_WIDTH * 1.22, Math.max(0, available) / Math.max(1, neighbours));
-  let x = SUPPORT_X0;
+  const row = [...groups.keys()].sort((a, b) => a.localeCompare(b)).flatMap(type => groups.get(type)!);
+  const layout = spreadFieldRow(row, SUPPORT_X0 - CARD_WIDTH / 2, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22);
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const list = groups.get(type) ?? [];
     const index = list.findIndex((entry) => entry.instanceId === card.instanceId);
     if (index >= 0) return {
-      x: x + index * pitch,
-      y: CARD_THICKNESS / 2 + (pitch < CARD_WIDTH ? index * (CARD_THICKNESS + 0.012) : 0),
-      z: SUPPORT_Z + (pitch < CARD_WIDTH ? index * OVERLAP_Z : 0),
+      x: layout.x[row.indexOf(card)]!,
+      y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
+      z: SUPPORT_Z + (layout.compressed ? index * OVERLAP_Z : 0),
     };
-    const span = CARD_WIDTH + Math.max(0, list.length - 1) * pitch;
-    x += span + gap;
   }
-  return overlapped(x, SUPPORT_Z, 0);
+  return overlapped(SUPPORT_X0, SUPPORT_Z, 0);
+}
+
+const leftExtent = (card: FieldCard) => card.footprint?.left ?? CARD_WIDTH / 2;
+const rightExtent = (card: FieldCard) => card.footprint?.right ?? CARD_WIDTH / 2;
+
+/** Compress distances only after the full stacks and their preferred gaps no longer fit. */
+function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, gap: number) {
+  const steps = row.slice(1).map((card, i) => rightExtent(row[i]!) + gap + leftExtent(card));
+  const distance = steps.reduce((sum, step) => sum + step, 0);
+  const available = right - left - (row.length ? leftExtent(row[0]!) + rightExtent(row[row.length - 1]!) : 0);
+  const scale = distance ? Math.min(1, Math.max(0, available) / distance) : 1;
+  let x = left + (row.length ? leftExtent(row[0]!) : 0);
+  return { compressed: scale < 1, x: row.map((_, i) => { if (i) x += steps[i - 1]! * scale; return x; }) };
 }
 
 function pilePosition(card: FieldCard, tableCards: readonly FieldCard[], region: FieldRegion, x: number, z: number): Vec3 {
