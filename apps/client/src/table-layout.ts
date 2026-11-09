@@ -73,6 +73,8 @@ export interface ChatPanelLayout {
 }
 
 export interface TableLayoutModel {
+  handPage?: number;
+  handPages?: number;
   actionPage: number;
   actionPages: number;
   arrangement: TableArrangement;
@@ -180,6 +182,7 @@ export function layoutMatchTable(
   actionPage = 0,
   cardActionsOnCards = false,
   selectedOpponent?: string,
+  presentation: { handPage?: number; hideActionBar?: boolean } = {},
 ): TableLayoutModel {
   const phone = width < 900;
   const cardW = phone ? 72 : 96;
@@ -203,13 +206,16 @@ export function layoutMatchTable(
   const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden && !conflictCardRefs.has(card.viewRef));
 
   const margin = phone ? 10 : 16;
+  const handCapacity = Math.max(1, Math.min(phone ? 6 : 10, Math.floor((width - margin * 2 - (phone ? 70 : 110) + (phone ? 6 : 10)) / (cardW + (phone ? 6 : 10)))));
+  const handPages = Math.max(1, Math.ceil(ownHandCards.length / handCapacity));
+  const handPage = Math.max(0, Math.min(handPages - 1, presentation.handPage ?? 0));
   const handY = height - cardH - margin;
-  const ownBoardY = handY - cardH - (phone ? 12 : 18);
+  const ownBoardY = handY - cardH - (phone ? 12 : 18) - (handPages > 1 ? 48 : 0);
   const opponentHandY = margin + topInset;
   const opponentBoardY = opponentHandY + Math.round(cardH * 0.55) + (phone ? 10 : 14);
   const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
 
-  const ownHand = placeRow(ownHandCards, handY, phone ? 6 : 10, width, margin, cardW, cardH, phone);
+  const ownHand = placeRow(ownHandCards.slice(handPage * handCapacity, (handPage + 1) * handCapacity), handY, handCapacity, width, margin, cardW, cardH, phone);
   // A live inspection shows those few revealed cards. A full archival deck has no pending choice, so the board stays in play.
   const inspecting = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection");
   const revealed = (seatId: string) => inspecting
@@ -451,7 +457,7 @@ export function layoutMatchTable(
     if (cardTargetOption(observation, card.viewRef) || legalCardActions(observation, card.viewRef).length) legalViewRefs.add(card.viewRef);
   }
   const optionByViewRef = new Map(targeted.map((entry) => [entry.viewRef, entry.optionId]));
-  pagedActions.options.forEach((action, index) => {
+  (presentation.hideActionBar ? [] : pagedActions.options).forEach((action, index) => {
     hits.push({
       id: `action:${action.id}`,
       x: phone ? margin : width - 320,
@@ -463,6 +469,12 @@ export function layoutMatchTable(
       band: "action",
     });
   });
+
+  if (handPages > 1) {
+    const w = (width - margin * 2 - 8) / 2;
+    if (handPage > 0) hits.push({id:"hand-page:previous",label:`Previous hand cards (${handPage}/${handPages})`,x:margin,y:handY-48,w,h:44,kind:"action",band:"chrome"});
+    if (handPage + 1 < handPages) hits.push({id:"hand-page:next",label:`Next hand cards (${handPage+2}/${handPages})`,x:margin+w+8,y:handY-48,w,h:44,kind:"action",band:"chrome"});
+  }
 
   const emptySeat = { x: 0, y: 0, w: 0, h: 0, label: "" };
   const emptyPile = { x: 0, y: 0, w: 0, h: 0, label: "" };
@@ -569,6 +581,8 @@ export function layoutMatchTable(
   }
 
   return {
+    handPage,
+    handPages,
     actionPage: pagedActions.page,
     actionPages: pagedActions.pages,
     arrangement,

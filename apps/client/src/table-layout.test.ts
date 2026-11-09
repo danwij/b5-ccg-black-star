@@ -100,6 +100,24 @@ function baseObservation(extraFactions: SeatObservation["factions"] = []): SeatO
   } as unknown as SeatObservation;
 }
 
+it.each([390,1280])("makes every large-hand card reachable without overflowing at width %s", width => {
+  const input=baseObservation();
+  input.hand=Array.from({length:19},(_,index)=>({...input.hand[0],viewRef:`hand-${index}`,name:`Card ${index}`}));
+  const first=layoutMatchTable(width,844,input,null,0,0,true,undefined,{hideActionBar:true});
+  const seen:string[]=[];
+  for(let page=0;page<first.handPages!;page++){
+    const layout=layoutMatchTable(width,844,input,null,0,0,true,undefined,{handPage:page,hideActionBar:true});
+    for(const card of layout.ownHand){
+      expect(card.x).toBeGreaterThanOrEqual(0);expect(card.x+card.w).toBeLessThanOrEqual(width);
+      seen.push(card.card.viewRef);
+    }
+    expect(layout.hits.some(hit=>hit.kind==="action"&&!hit.id.startsWith("hand-page:"))).toBe(false);
+    const next=layout.hits.find(hit=>hit.id==="hand-page:next");
+    if(page+1<first.handPages!){expect(next).toBeDefined();expect(hitTable(layout.hits,next!.x+next!.w/2,next!.y+next!.h/2)?.id).toBe(next!.id);}
+  }
+  expect(seen).toEqual(input.hand.map(card=>card.viewRef));
+});
+
 describe("match table layout", () => {
   it.each([390, 1280])("keeps generated conflict cards inspectable in the canvas fallback at width %s", width => {
     const input = baseObservation();

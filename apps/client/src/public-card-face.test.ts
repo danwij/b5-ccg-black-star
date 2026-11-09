@@ -3,6 +3,23 @@ import type { PublicCard } from "@b5/rules-api";
 import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 
 describe("ownerFaceFromPublic", () => {
+  const publicState = { ownerSeat: "seat-1", controllerSeat: "seat-1", zone: "agenda", rotated: false,
+    neutralized: false, normalDamage: 0, severeDamage: 0, hidden: false } as const;
+  it("keeps Thought Police outcome bookkeeping out of the printed rules without changing game state", () => {
+    const card={...publicState,viewRef:"thought-police",name:"Thought Police",primaryType:"agenda",marks:{},text:"Whenever an opponent loses an opposable conflict, gain +1 power if qualified.",
+      effectCounters:{"outcome:conflict-3057":1,"outcome:conflict-5393":1,readyControl:9,councilYes:2,"won:conflict-42":1}} as PublicCard;
+    const before=structuredClone(card);
+    expect(ownerFaceFromPublic(card).rulesText).toBe(card.text);
+    expect(matchCardFace(card,[ownerFaceFromPublic(card)]).rulesText).toBe(card.text);
+    expect(card).toEqual(before);
+  });
+  it("retains real card tokens while excluding unknown implementation counters", () => {
+    const card={...publicState,viewRef:"tokens",primaryType:"aftermath",marks:{},text:"Printed rules.",effectCounters:{probe:5,empathy:2,unity:1,pawn:1,"bio-weapon":3,"psi-win":2,dreaming:4,futureInternalGuard:7}} as PublicCard;
+    const text=ownerFaceFromPublic(card).rulesText;
+    for(const label of ["Probe tokens: 5","Empathy tokens: 2","Unity tokens: 1","Pawn tokens: 1","Bio-weapon tokens: 3","Psi-win tokens: 2","Dreaming tokens: 4"])expect(text).toContain(label);
+    expect(text).not.toMatch(/futureInternalGuard/i);
+    expect(ownerFaceFromPublic({...card,hidden:true}).rulesText).not.toContain("tokens:");
+  });
   it("keeps a generated token to four short lines without printing source activation, victory rules or live status", () => {
     const text = "Initiated by The Secret Masters.\nTarget: Na'Toth.\nSupport: Intrigue or Psi.\nOpposition: Diplomacy or Intrigue or Leadership.\nRotate to initiate a conflict. If successful, place a Pawn token. If you have at least 15 power, score a Major Victory.\nThis temporary token disappears when resolved.\n\nConflict status\nSupport 7 · Opposition 4";
     const card = { viewRef: "conflict-token:pawn", primaryType: "conflict", marks: {}, text,

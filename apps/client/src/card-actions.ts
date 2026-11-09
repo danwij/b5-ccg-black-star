@@ -1,4 +1,4 @@
-import type { SeatObservation } from "@b5/rules-api";
+import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 
 /** Match complete instance references, including actions involving a host and another card. */
 export function actionReferencesCard(id: string, ref: string): boolean {
@@ -6,7 +6,46 @@ export function actionReferencesCard(id: string, ref: string): boolean {
 }
 
 export function legalCardActions(observation: SeatObservation, ref: string) {
-  return observation.legalActions.filter(action => actionReferencesCard(action.id, ref));
+  const decision = observation.pending?.decision;
+  return observation.legalActions.filter(action => actionReferencesCard(action.id, ref) ||
+    (decision?.kind === "target" && decision.chooserSeat === observation.recipient &&
+      decision.options.some(option => option.id === action.id && option.targetRefs?.includes(ref))));
+}
+
+export interface CardActionGroup {
+  label: string;
+  actions: SeatObservation["legalActions"];
+}
+
+/** Presentation only: retain every original command, cost and variant in the second step. */
+export function groupedCardActions(observation: SeatObservation, ref: string): CardActionGroup[] {
+  const groups: CardActionGroup[] = [];
+  const families = new Map<string, CardActionGroup>();
+  const names: Record<string, string> = { attack: "Attack", lead: "Lead a fleet", support: "Support", oppose: "Oppose" };
+  for (const action of legalCardActions(observation, ref)) {
+    const kind = Object.keys(names).find(kind => action.id.startsWith(`${kind}:${ref}:`));
+    if (!kind) { groups.push({label: action.label, actions: [action]}); continue; }
+    let group = families.get(kind);
+    if (!group) { group = {label: names[kind]!, actions: []}; families.set(kind, group); groups.push(group); }
+    group.actions.push(action);
+  }
+  return groups.map(group => group.actions.length === 1 ? {...group, label: group.actions[0]!.label} : group);
+}
+
+/** Use board targets only if every alternative has a visible destination. */
+export function cardActionTargets(observation: SeatObservation, source: string, actions: SeatObservation["legalActions"]): ChoiceOption[] {
+  const options = actions.map(action => {
+    const kind = ["attack", "lead", "support", "oppose"].find(kind => action.id.startsWith(`${kind}:${source}:`));
+    if (!kind) return undefined;
+    const rest = action.id.slice(kind.length + source.length + 2);
+    const target = (observation.cards ?? []).find(card => !card.hidden && (rest === card.viewRef || rest.startsWith(`${card.viewRef}:`)));
+    const conflict = (observation.conflicts ?? []).find(conflict => rest === conflict.id || rest.startsWith(`${conflict.id}:`));
+    const ref = target?.viewRef ?? conflict?.tokenCard?.viewRef ?? conflict?.cardViewRef;
+    if (!ref) return undefined;
+    const option = observation.pending?.decision?.options.find(option => option.id === action.id);
+    return {...option, id: action.id, label: action.label, targetRefs: [ref]};
+  });
+  return options.every(Boolean) ? options as ChoiceOption[] : [];
 }
 
 /** Board target selection must select an offered target, never implicitly invoke a card action. */
@@ -14,7 +53,10 @@ export function cardTargetOption(observation: SeatObservation, ref: string): str
   const decision = observation.pending?.decision;
   if (!decision || decision.chooserSeat !== observation.recipient) return undefined;
   const token = observation.conflicts?.find(conflict => conflict.tokenCard?.viewRef === ref && conflict.status !== "resolved" && conflict.status !== "canceled");
-  if (token) return decision.options.find(option => option.id === token.id)?.id;
+  if (token) {
+    const choices = decision.options.filter(option => option.id === token.id || option.targetRefs?.includes(ref));
+    return choices.length === 1 ? choices[0]!.id : undefined;
+  }
   const sideSeat = decision.conflictId ? observation.factions.find(faction => faction.ambassadorViewRef === ref)?.seatId : undefined;
   const options = decision.options.filter(option => option.id === ref || ((decision.kind === "hand-discard" || decision.kind === "discard") && option.id === `discard:${ref}`) || (decision.kind === "target" && option.targetRefs?.includes(ref)) ||
     (sideSeat && option.id === sideSeat && option.conflictId === decision.conflictId) ||

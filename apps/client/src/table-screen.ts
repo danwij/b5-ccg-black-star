@@ -1,7 +1,7 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
-import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -76,8 +76,18 @@ export class TableScreen {
   private chatInput: HTMLInputElement | null = null;
   private draft = "";
   private actionPage = 0;
+  private handPage = 0;
+  getHandControls(): Array<{id:string;label:string}> {
+    return (this.layout?.hits ?? []).filter(hit=>hit.id.startsWith("hand-page:")).map(({id,label})=>({id,label}));
+  }
+  changeHandPage(id: string): void {
+    this.handPage = Math.max(0, this.handPage + (id.endsWith(":next") ? 1 : -1));
+    this.viewChanged();
+  }
   private actionContext = "";
   private dismissedTurnPrompt = "";
+  private expandedTurnPrompt = "";
+  private readonly decisionDock = new DecisionDockPlacement();
   private currentTurnPrompt = "";
   private currentPromptSource: { viewRef: string; name: string } | undefined;
   private turnPromptPageIndex = 0;
@@ -97,10 +107,12 @@ export class TableScreen {
     if (this.turnPromptVisible && this.currentPromptSource) this.handlers.onInspectSource?.(this.currentPromptSource.viewRef);
   }
   hideTurnPrompt(): void {
+    this.expandedTurnPrompt = "";
     this.dismissedTurnPrompt = this.currentTurnPrompt;
     this.viewChanged();
   }
   showTurnPrompt(): void {
+    this.expandedTurnPrompt = this.currentTurnPrompt;
     this.dismissedTurnPrompt = "";
     this.viewChanged();
   }
@@ -204,7 +216,12 @@ export class TableScreen {
     this.resourcesTop=labInset;
     this.resourceRects=[{x:0,y:labInset,w:width,h:resources.height}];
     this.resourcesBottom=labInset+resources.height;
-    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards, selectedOpponent);
+    const commandPrompt = turnActionPrompt(observation);
+    const expandedDecision = Boolean(commandPrompt && commandPrompt.key !== this.dismissedTurnPrompt &&
+      (!commandPrompt.startCollapsed || commandPrompt.key === this.expandedTurnPrompt) && !this.browsingDiscardSeat);
+    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards, selectedOpponent,
+      {handPage:this.handPage,hideActionBar:expandedDecision});
+    this.handPage = layout.handPage ?? 0;
     const leaveControl = layout.hits.find(hit=>hit.id==="menu:home");if(leaveControl)leaveControl.y+=this.resourcesBottom;
     this.layout = layout;
     this.actionPage = layout.actionPage;
@@ -316,7 +333,7 @@ export class TableScreen {
         ? layout.prompt.text
         : status || layout.prompt.text;
     const promptText = new Text({
-      text: promptBody,
+      text: expandedDecision ? "" : promptBody,
       style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: layout.prompt.w - 20 },
     });
     promptText.x = layout.prompt.x + 12;
@@ -404,27 +421,29 @@ export class TableScreen {
     this.currentPromptSource = prompt?.source;
     if (this.currentTurnPrompt !== prompt?.key) this.turnPromptPageIndex = 0;
     this.currentTurnPrompt = prompt?.key ?? "";
-    this.turnPromptVisible = Boolean(prompt && prompt.key !== this.dismissedTurnPrompt && !this.browsingDiscardSeat);
+    this.turnPromptVisible = Boolean(prompt && prompt.key !== this.dismissedTurnPrompt &&
+      (!prompt.startCollapsed || prompt.key === this.expandedTurnPrompt) && !this.browsingDiscardSeat);
     if (!prompt || this.browsingDiscardSeat) return;
     const board = { x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom };
     if (!this.turnPromptVisible) {
-      const rect = layoutTurnActionPrompt(board, 0, [...this.getCardRects(), ...this.hits], 44);
-      rect.w = Math.min(180, rect.w);
+      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")]);
       this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
-      const label = new Text({text: "Show decision", style: {fill: "#f7f3ea", fontSize: 16}});
+      const label = new Text({text: prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16}});
       label.anchor.set(0.5); label.position.set(rect.x + rect.w / 2, rect.y + rect.h / 2);
       this.overlay.addChild(label);
-      this.hits.push({...rect, id: "turn-prompt:show", label: "Show decision", kind: "menu", band: "chrome"});
+      this.hits.push({...rect, id: "turn-prompt:show", label: prompt.label ?? "Decision pending", kind: "menu", band: "chrome"});
       return;
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
-    const rect = layoutTurnActionPrompt(board, page.actions.length, [...this.getCardRects(), ...this.hits], page.height);
+    this.turnPromptPageIndex = page.page;
+    const obstacles = [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")];
+    const rect = layoutTurnActionPrompt({x:0,y:0,w:width,h:height}, page.actions.length, obstacles, page.height);
     const panel = new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 8)
       .fill(0x102018).stroke({ width: 2, color: 0xf5cf72 });
     this.overlay.addChild(panel);
-    const title = new Text({ text: "Your decision", style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 18 } });
+    const title = new Text({ text: prompt.label ?? "Your decision", style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 18 } });
     title.position.set(rect.x + 12, rect.y + 14); this.overlay.addChild(title);
-    const note = new Text({ text: prompt.question ?? "Choose an action. You can also select cards on the table.",
+    const note = new Text({ text: prompt.question ?? "Choose an action.",
       style: { fill: "#c8d2c4", fontSize: 14, wordWrap: true, wordWrapWidth: rect.w - 24 } });
     note.position.set(rect.x + 12, rect.y + page.noteTop + 2); this.overlay.addChild(note);
     this.hits.push({ id: "turn-prompt:panel", ...rect, label: "Your decision", kind: "menu", band: "chrome" });
@@ -584,6 +603,7 @@ export class TableScreen {
     if (hit.id === "turn-prompt:hide") { this.hideTurnPrompt(); return; }
     if (hit.id === "turn-prompt:panel") return;
     if (hit.id.startsWith("conflict-page:")) { this.changeConflictPage(hit.id); return; }
+    if (hit.id.startsWith("hand-page:")) { this.changeHandPage(hit.id); return; }
     if (hit.id === "action:local:actions:next" || hit.id === "action:local:actions:previous") {
       this.actionPage += hit.id.endsWith(":next") ? 1 : -1;
       this.redraw?.(); return;

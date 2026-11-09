@@ -25,13 +25,13 @@ export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObse
     ...(lobby.seats.length<(lobby.capacity??2)&&availableFactionDecks(lobby).length?[{id:"add-computer",label:"Add computer player"}]:[]),
     ...lobby.seats.filter(s=>s.controller==="computer").flatMap(s=>[{id:`profile:${s.seatId}`,label:`${s.race} bot: ${s.computerPlayerTitle??"Default"} · Change`},{id:`deck:${s.seatId}`,label:`${s.race} deck: ${lobby.computerDecks?.find(deck=>deck.id===s.computerDeckId)?.title??s.deckTitle??"Starter"} · Change`}]),
     ...lobby.seats.filter(s=>s.controller==="computer").map(s=>({id:`remove:${s.seatId}`,label:`Remove ${s.displayName}`})),
-    ...(lobby.seats.length===lobby.capacity?[{id:"start",label:"Lock roster and start setup"}]:[])
+    ...(lobby.seats.length===lobby.capacity?[{id:"start",label:"Start setup (locks roster)"}]:[])
   ];
   if (!lobby || !lobby.matchId && lobby.capacity !== undefined || lobby.status !== "open" || observation && observation.status !== "setup"
     || lobby.capacity === undefined && lobby.practice === false && lobby.seats.filter(seat => seat.controller === "human").length < 2) return [];
   const you = lobby.seats.find(seat => seat.seatId === lobby.you);
   return [
-    ...(!you?.acknowledged || !you.deckReady ? [{ id: "ready" as const, label: "Acknowledge rules and prepare your deck" }] : []),
+    ...(!you?.acknowledged || !you.deckReady ? [{ id: "ready" as const, label: "Accept rules and prepare deck" }] : []),
     ...(observation?.hand.length ? [{ id: "opening" as const, label: "Select opening cards" }] : []),
   ];
 }
@@ -102,7 +102,7 @@ export class LobbyScreen {
       y += 16;
       if (lobby.capacity === undefined && lobby.practice === false && lobby.seats.filter((seat) => seat.controller === "human").length < 2) {
         const wait = new Text({
-          text: "Waiting for the second player to join with the code…",
+          text: "Waiting for another player…",
           style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: panelW },
         });
         wait.x = x;

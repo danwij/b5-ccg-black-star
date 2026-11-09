@@ -23,9 +23,12 @@ export class ChoiceSelection {
     const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id,
       label: `${this.selected.has(option.id) ? "[Selected]" : "[ ]"} ${option.label}` }));
     if (!this.submitted && this.selected.size >= decision.min && this.selected.size <= decision.max)
-      options.unshift({ id: CONFIRM, label: `Confirm ${this.selected.size} selection${this.selected.size === 1 ? "" : "s"}` });
-    const publicPrompt = this.submitted ? "Submitting selection…" : `Choose ${decision.min}–${decision.max} · ${this.selected.size} selected. Tap a choice to toggle it, then Confirm.`;
-    return { ...observation, pending: { ...pending, publicPrompt, decision: { ...decision, options } },
+      options.unshift({ id: CONFIRM, label: decision.kind === "discard" || decision.kind === "hand-discard"
+        ? `Discard ${this.selected.size} card${this.selected.size === 1 ? "" : "s"}`
+        : `Confirm ${this.selected.size} selection${this.selected.size === 1 ? "" : "s"}` });
+    const count = decision.min === decision.max ? `${decision.min}` : `${decision.min}–${decision.max}`;
+    const publicPrompt = this.submitted ? "Submitting selection…" : `Choose ${count} · ${this.selected.size} selected`;
+    return { ...observation, pending: { ...pending, publicPrompt, decision: { ...decision, prompt: `${decision.prompt}\n${publicPrompt}`, options } },
       legalActions: [...options.map(option => ({ ...option, explanation: option.label })),...observation.legalActions.filter(action=>action.id.startsWith("anytime-discard:") || action.id.startsWith("anytime-free:"))] };
   }
 

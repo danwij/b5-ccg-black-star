@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { StackPanel, TextBlock } from "@babylonjs/gui";
 import type { SeatObservation } from "@b5/rules-api";
-import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { decisionActionAppearance, DecisionDockPlacement, layoutDecisionDock, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { createDemoState } from "./table-preview/demo-state";
 
@@ -28,6 +28,52 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("clamps the saved page when a continuing decision has fewer answers", () => {
+    const f=setup(390,844);
+    f.live.turnPrompt={key:"same",contentKey:"many",actions:Array.from({length:50},(_,i)=>({id:`answer-${i}`,label:`Answer ${i}`}))};
+    f.sync();Reflect.set(f.view,"turnPromptPageIndex",4);f.sync();
+    f.live.turnPrompt={key:"same",contentKey:"one",actions:[{id:"answer-0",label:"Answer 0"}]};f.sync();
+    expect(Reflect.get(f.view,"turnPromptPageIndex")).toBe(0);
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:answer-0")).toBe(true);
+  });
+  it("keeps a small optional offer explicit and labels it as a decision rather than a target", () => {
+    const input=observation();
+    input.pending={decisionId:"offer",chooserSeat:"you",youAreChooser:true,publicPrompt:"Draw a card?",
+      decision:{decisionId:"offer",kind:"list",optional:true,min:1,max:1,chooserSeat:"you",prompt:"Draw a card?",options:[]}};
+    input.legalActions=[{id:"draw",label:"Draw a card",explanation:""},{id:"decline",label:"Skip",explanation:""}];
+    expect(turnActionPrompt(input)).toMatchObject({compact:true,startCollapsed:false,label:"Decision pending",question:"Draw a card?",
+      actions:[{id:"draw",label:"Draw a card"},{id:"decline",label:"Skip"}]});
+  });
+  it("keeps a hidden decision collapsed through content refreshes but opens a new choice", () => {
+    const input = observation();
+    input.pending = {decisionId:"choice-1",youAreChooser:true,chooserSeat:"you",publicPrompt:"Choose a payment",decision:null};
+    const f = setup(); f.live.turnPrompt = turnActionPrompt(input); f.sync();
+    f.view.perform("turn-prompt:hide");
+    const first = f.live.turnPrompt!;
+    input.version++; input.legalActions = [{id:"pay",label:"Pay 2 influence",explanation:""}];
+    f.live.turnPrompt = turnActionPrompt(input); f.sync();
+    expect(f.live.turnPrompt!.key).toBe(first.key);
+    expect(f.live.turnPrompt!.contentKey).not.toBe(first.contentKey);
+    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(true);
+    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pay")).toBe(true);
+    f.view.perform("turn-prompt:hide"); input.pending.decisionId = "choice-2";
+    f.live.turnPrompt = turnActionPrompt(input); f.sync();
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pay")).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
+  });
+  it("starts routine actions compact without removing any authorized answer", () => {
+    const input = observation();
+    input.pending = {decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{decisionId:"action",kind:"action",chooserSeat:"you",options:[],min:1,max:1,optional:false,prompt:"Take an action or pass."}};
+    const f = setup(); f.live.turnPrompt = turnActionPrompt(input); f.sync();
+    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(true);
+    expect(f.live.turnPrompt!.actions.map(action=>action.id)).toEqual(input.legalActions.map(action=>action.id));
+    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:pass")).toBe(true);
+    input.cards=[{viewRef:"card",zone:"hand",hidden:false}] as SeatObservation["cards"];input.hand=[];
+    expect(turnActionPrompt(input)!.actions.map(action=>action.id)).toEqual(["pass","next"]);
+    expect(input.legalActions.map(action=>action.id)).toContain("sponsor:card");
+  });
   it("distinguishes decline without changing the authorized label or command", () => {
     expect(decisionActionAppearance({id: "decline", label: "Leave it"})).toEqual({decline: true, label: "× Leave it"});
     expect(decisionActionAppearance({id: "no", label: "Decline the reward"}).decline).toBe(true);
@@ -188,7 +234,40 @@ describe("nonmodal match command prompts", () => {
   });
 });
 
+describe("edge decision dock", () => {
+  it.each([[320,568],[390,844],[844,390],[1280,800]])("fits and prefers a free lower edge at %sx%s", (w,h) => {
+    const board = {x:0,y:100,w,h:h-152};
+    const right = {x:w-80,y:h-120,w:80,h:120};
+    const rect = layoutDecisionDock(board,[right]);
+    expect(rect.x).toBeGreaterThanOrEqual(board.x);
+    expect(rect.x+rect.w).toBeLessThanOrEqual(board.x+board.w);
+    expect(rect.y+rect.h).toBeLessThanOrEqual(board.y+board.h);
+    expect(rect.y).toBeGreaterThan(board.y+board.h/2);
+  });
+  it("moves to another edge when both lower corners are blocked and stays stable during a decision", () => {
+    const board = {x:0,y:0,w:1000,h:700};
+    const blocker = {x:0,y:600,w:1000,h:100};
+    const placement = new DecisionDockPlacement();
+    const rect = placement.place("one",board,[blocker]);
+    expect(rect.y).toBeLessThan(100);
+    expect(placement.place("one",board,[])).toEqual(rect);
+    expect(placement.place("two",board,[]).y).toBeGreaterThan(600);
+  });
+});
+
  describe("decision placement clear of public status", () => {
+  it("centers an expanded compact decision while keeping its collapsed control at an edge", () => {
+    const f=setup(1280,800);
+    f.live.turnPrompt={key:"compact",compact:true,startCollapsed:true,label:"Your action",question:"Choose an action.",actions:[{id:"pass",label:"Pass"}]};
+    f.sync();
+    const dock=Reflect.get(f.view,"turnPromptRect");
+    expect(dock.y).toBeGreaterThan(650);
+    f.view.perform("turn-prompt:show");
+    const expanded=Reflect.get(f.view,"turnPromptRect");
+    expect(expanded.x+expanded.w/2).toBe(640);
+    expect(expanded.y+expanded.h/2).toBe(400);
+    expect(expanded.y).toBeLessThan(dock.y);
+  });
   it("centers a decision in open board space", () => {
     const board = {x: 292, y: 100, w: 900, h: 650};
     const rect = layoutTurnActionPrompt(board, 4);

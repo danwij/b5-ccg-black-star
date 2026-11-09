@@ -57,11 +57,12 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
       lines.push(`${social.humans.find(seat => seat.seatId === message.fromSeatId)?.displayName ?? message.fromSeatId}: ${message.text}`);
     }
   }
-  const own = observation.factions.find(seat => seat.seatId === observation.recipient);
-  const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : "",
-    ...conflicts.map(conflict => conflict.text.split("\n").slice(0, 5).join("\n"))].filter(Boolean).join("\n\n");
+  const commandPrompt = turnActionPrompt(observation);
+  const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
+    observation.pending?.decision?.prompt ?? lines[1],
+    ...conflicts.map(conflict => `${conflict.text.split("\n")[0]}\n${conflict.tally}`)].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
-    turnPrompt: turnActionPrompt(observation),
+    turnPrompt: commandPrompt,
     boardChoiceActions: observation.legalActions.map(action => ({ id: `legal:${action.id}`, label: action.label, disabled: false })),
     discardPiles: discardPileViews(observation),
     decisionFocus: decisionFocus(observation),

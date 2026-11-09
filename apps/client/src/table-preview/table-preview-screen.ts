@@ -5,7 +5,7 @@ import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
-import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
@@ -190,6 +190,8 @@ export class TablePreviewScreen {
   private turnPromptPageIndex = 0;
   private turnPromptContext = "";
   private dismissedTurnPrompt = "";
+  private expandedTurnPrompt = "";
+  private readonly decisionDock = new DecisionDockPlacement();
   private readonly turnPromptButtons = new Map<string, Button>();
   private discardBrowser: Rectangle | null = null;
   private discardBrowserSeat: string | null = null;
@@ -349,7 +351,7 @@ export class TablePreviewScreen {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
-      const prompt = this.live.decisionFocus?.prompt;
+      const prompt = this.live.turnPrompt ? undefined : this.live.decisionFocus?.prompt;
       const resources = this.allPlayerValues();
       const text = [prompt, resources.length<=2 ? this.live.presentation.diplomaticStates : ""].filter(Boolean).join("\n\n");
       this.liveScores.text = text;
@@ -395,23 +397,22 @@ export class TablePreviewScreen {
   private syncTurnPrompt(): void {
     const prompt = this.live?.turnPrompt;
     const visible = prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
-    const collapsed = prompt?.key === this.dismissedTurnPrompt;
+    const collapsed = prompt?.key === this.dismissedTurnPrompt || Boolean(prompt?.startCollapsed && prompt.key !== this.expandedTurnPrompt);
     const layout = this.chromeLayout();
     const board = { ...layout.board, y: Math.max(layout.board.y, this.resourceHud().height) };
     board.h -= board.y - layout.board.y;
     const status = this.statusWidgetRect();
     if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
-    const key = visible ? `${prompt.key}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
+    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
     this.turnPromptPanel?.dispose(); this.turnPromptPanel = null;
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      const rect = layoutTurnActionPrompt(board, 0, this.getCardScreenRects(), 44);
-      rect.w = Math.min(180, rect.w);
-      const button = this.makeButton("turn-prompt:show", "Show decision");
+      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])]);
+      const button = this.makeButton("turn-prompt:show", prompt.label ?? "Decision pending");
       button.widthInPixels = rect.w; button.heightInPixels = rect.h;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
@@ -421,7 +422,9 @@ export class TablePreviewScreen {
       return;
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
-    const rect = layoutTurnActionPrompt(board, page.actions.length, [...this.getCardScreenRects(), ...(status ? [status] : [])], page.height);
+    this.turnPromptPageIndex = page.page;
+    const obstacles = [...this.getCardScreenRects(), ...(status ? [status] : [])];
+    const rect = layoutTurnActionPrompt({x:0,y:0,w:this.canvas.clientWidth || 1280,h:this.canvas.clientHeight || 800}, page.actions.length, obstacles, page.height);
     this.turnPromptRect = rect;
     const panel = new Rectangle("turn-action-prompt");
     panel.width = `${rect.w}px`; panel.height = `${rect.h}px`;
@@ -432,7 +435,7 @@ export class TablePreviewScreen {
     panel.isPointerBlocker = true; panel.zIndex = 30;
     this.ui.addControl(panel); this.turnPromptPanel = panel;
     const title = bodyText("turn-prompt-title", 18, 36);
-    title.text = "Your decision"; title.width = `${rect.w - 76}px`; title.left = "-20px";
+    title.text = prompt.label ?? "Your decision"; title.width = `${rect.w - 76}px`; title.left = "-20px";
     title.top = "8px"; title.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(title);
     const close = this.makeButton("turn-prompt:hide", "×");
@@ -448,7 +451,7 @@ export class TablePreviewScreen {
       panel.addControl(source); this.turnPromptButtons.set(id, source);
     }
     const note = bodyText("turn-prompt-note", 14, page.noteHeight);
-    note.text = prompt.question ?? "Choose an action. You can also select cards on the table."; note.width = `${rect.w - 24}px`;
+    note.text = prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
     note.top = `${page.noteTop}px`; note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
     page.actions.forEach((action, index) => {
@@ -1140,9 +1143,9 @@ export class TablePreviewScreen {
       return [
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons.keys()].filter(id => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
-          .map(id => ({ id, label: id === "turn-prompt:show" ? "Show decision" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
+          .map(id => ({ id, label: id === "turn-prompt:show" ? this.live!.turnPrompt?.label ?? "Decision pending" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
             : id.endsWith(":next") ? "More answers" : "Previous answers", disabled: false })),
-        ...(this.live.turnPrompt && this.live.turnPrompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId
+        ...(this.live.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") && !this.discardBrowserSeat && !this.state?.inspectingId
           ? [{ id: "turn-prompt:hide", label: "Hide decision prompt", disabled: false }] : []),
         ...(this.chromeLayout().compact ? [
           { id: "drawer", label: "Actions", disabled: false },
@@ -1238,6 +1241,7 @@ export class TablePreviewScreen {
 
   perform(id: string): void {
     if (id === "turn-prompt:show") {
+      this.expandedTurnPrompt = this.live?.turnPrompt?.key ?? "";
       this.dismissedTurnPrompt = ""; this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
     if (id === "turn-prompt:inspect") {
@@ -1250,6 +1254,7 @@ export class TablePreviewScreen {
       this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
     }
     if (id === "turn-prompt:hide") {
+      this.expandedTurnPrompt = "";
       this.dismissedTurnPrompt = this.live?.turnPrompt?.key ?? "";
       this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
@@ -2269,10 +2274,10 @@ export class TablePreviewScreen {
     const eligible = Boolean(focus?.refs.has(instanceId));
     nodes.outline.setEnabled(focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
     if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
-    // Keep cards in their familiar positions and preserve inspection/hit testing.
-    // Mesh visibility is per card; materials can be shared by other cards.
-    // An empty focus set is a side question with no conflict card, so the table stays readable.
-    for (const mesh of nodes.pickable) mesh.visibility = focusing && !eligible ? 0.35 : 1;
+    // Target eligibility is communicated by outlines, never by making physical
+    // cards translucent: overlapping front/back faces otherwise bleed through.
+    // Preserve inspection and hit testing for ineligible and exhausted cards.
+    for (const mesh of nodes.pickable) mesh.visibility = 1;
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
     this.displayed.set(instanceId, {
@@ -2370,7 +2375,7 @@ export class TablePreviewScreen {
   }
 
   private currentDecision(): string {
-    if (this.live) return this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
+    if (this.live) return this.live.turnPrompt?.question ?? this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
     return this.state?.placement?.preview.reason || (this.state ? standingReason(this.state) : "") || "Tap Hand to inspect a card and choose an action.";
   }
 
@@ -2553,7 +2558,7 @@ export class TablePreviewScreen {
       }
     }
     if (this.phoneHudText && this.state) {
-      const decision = this.currentDecision();
+      const decision = this.live?.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") ? "" : this.currentDecision();
       const limit = Math.max(16,Math.floor(((this.canvas.clientWidth || 390)-24)/7));
       const brief = decision.length > limit ? `${decision.slice(0,limit-1)}…` : decision;
       this.phoneHudText.text = `B5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}${this.resourceHud().footer>=36?`\n${brief}`:""}`;

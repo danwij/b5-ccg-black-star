@@ -9,6 +9,7 @@ export interface CardInspectorHandle {
   root: Container;
   plainText: string;
   dispose: () => void;
+  focusAction?: (index: number) => void;
 }
 
 export interface CardInspectorOptions {
@@ -56,7 +57,8 @@ export async function buildCardInspector(
 ): Promise<CardInspectorHandle> {
   const showUtilityRow = options.showUtilityRow !== false;
   const phone = width < 800;
-  const landscape = width < 1000 && width > height && height < 500;
+  const actions = options.actions ?? [];
+  const landscape = actions.length > 0 && (width >= 1000 || (width > height && height < 500));
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
   const lessonBody = lesson ? damageLessonText(lesson) : "";
   const lessonWrap = Math.max(160, Math.min(width - (phone ? 24 : 48) * 2, phone ? width - 48 : 488) - 32);
@@ -68,13 +70,12 @@ export async function buildCardInspector(
     wordWrap: true,
     wordWrapWidth: lessonWrap,
   });
-  const lessonHeight = lessonBody ? Math.ceil(CanvasTextMetrics.measureText(lessonBody, lessonStyle).height) + 12 : 0;
-  const readable = Boolean(card.readableText);
+  const lessonHeight = lessonBody ? Math.ceil(CanvasTextMetrics.measureText(lesson!.title, lessonStyle).height) + 12 : 0;
+  const readable = Boolean(card.readableText || lessonBody);
   const extraTop = lessonHeight + (lessonHeight && card.rulings?.length ? 44 : 0) + (readable ? 12 : 0);
   const topChrome = 96 + extraTop;
   const bottomChrome = showUtilityRow || options.navigation ? 60 : 20;
   const margin = landscape || phone ? 12 : 24;
-  const actions = options.actions ?? [];
   // Keep the decision readable even when the card shrinks to fit a short viewport.
   const actionPanelW = landscape ? width - margin * 2 : Math.min(width - margin * 2, phone ? width - margin * 2 : 488);
   const landscapeCardH = Math.max(40, height - margin * 2 - topChrome - bottomChrome);
@@ -82,8 +83,8 @@ export async function buildCardInspector(
   const actionWidth = landscape ? actionPanelW - landscapeCardW - 64 : actionPanelW - 32;
   const actionStyle = new TextStyle({ fill: "#f7f3ea", fontFamily: "Arial", fontSize: 13,
     wordWrap: true, wordWrapWidth: actionWidth - 20 });
-  const actionRowH = Math.max(64, ...actions.map(action => Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
-  const actionHeight = actions.length && !landscape ? actionRowH * 2 + 58 : 0;
+  const rowHeights = actions.map(action => Math.max(44, Math.ceil(CanvasTextMetrics.measureText(action.label, actionStyle).height) + 16));
+  const actionHeight = actions.length && !landscape ? Math.min(Math.max(112, height * 0.36), rowHeights.reduce((sum, h) => sum + h + 6, 0) + 60) : 0;
   const { cardW, cardH } = landscape ? { cardW: landscapeCardW, cardH: landscapeCardW * CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH }
     : enlargedCardSize(width, height - actionHeight, { showUtilityRow: showUtilityRow || Boolean(options.navigation), extraTop });
 
@@ -155,7 +156,7 @@ export async function buildCardInspector(
 
   if (lessonBody) {
     const lessonLabel = new Text({
-      text: lessonBody,
+      text: lesson!.title,
       style: lessonStyle,
     });
     lessonLabel.x = panelX + 16;
@@ -320,12 +321,22 @@ export async function buildCardInspector(
     root.addChild(hint);
   }
 
+  let removeActionKeyboard = () => {};
+  let focusAction: ((index: number) => void) | undefined;
   if (actions.length) {
     const actionLayer = new Container();
     root.addChild(actionLayer);
-    let page = 0;
-    const renderActions = () => {
-      actionLayer.removeChildren().forEach(child => child.destroy({ children: true }));
+    const x = landscape ? face.x + cardW + 32 : panelX + 16;
+    const y = landscape ? panelY + topChrome : panelY + panelH - actionHeight;
+    const viewportHeight = Math.max(44, (landscape ? panelY + panelH - 16 - y : actionHeight) - 52);
+    const content = new Container();
+    const clip = new Graphics().rect(x, y, actionWidth, viewportHeight).fill(0xffffff);
+    actionLayer.addChild(clip, content); content.mask = clip;
+    const offsets: number[] = [];
+    let total = 0, scroll = 0, drag: {y:number; scroll:number; moved:boolean} | undefined;
+    const buttons: Container[] = [];
+    const update = () => { content.y = -scroll; onRender?.(); };
+    const move = (delta: number) => { scroll = Math.max(0, Math.min(Math.max(0, total - viewportHeight), scroll + delta)); update(); };
       const button = (label: string, x: number, y: number, w: number, h: number, invoke: () => void) => {
         const control = new Container();
         control.position.set(x, y);
@@ -333,30 +344,60 @@ export async function buildCardInspector(
         const text = new Text({ text: label, style: { fill: "#f7f3ea", fontFamily: "Arial", fontSize: 13, wordWrap: true, wordWrapWidth: w - 20 } });
         text.position.set(10, 8); control.addChild(text);
         control.eventMode = "static"; control.cursor = "pointer";
-        control.on("pointertap", event => { event.stopPropagation(); invoke(); });
-        actionLayer.addChild(control);
+        control.on("pointertap", event => { event.stopPropagation(); if (!drag?.moved) invoke(); });
+        content.addChild(control); buttons.push(control);
       };
-      const y = landscape ? panelY + topChrome : panelY + panelH - actionHeight;
-      const x = landscape ? face.x + cardW + 32 : panelX + 16;
-      const pageSize = landscape && actionRowH * 2 + 6 + 52 > panelH - topChrome - 16 ? 1 : 2;
-      actions.slice(page * pageSize, page * pageSize + pageSize).forEach((action, index) =>
-        button(action.label, x, y + index * (actionRowH + 6), actionWidth, actionRowH, action.invoke));
-      if (actions.length > pageSize) {
-        const pages = Math.ceil(actions.length / pageSize);
-        const navigationY = y + pageSize * (actionRowH + 6) + 2;
-        button("Previous", x, navigationY, 100, landscape ? 44 : 32, () => { page = (page + pages - 1) % pages; renderActions(); });
-        button(`Next (${page + 1}/${pages})`, x + actionWidth - 120, navigationY, 120, landscape ? 44 : 32, () => { page = (page + 1) % pages; renderActions(); });
-      }
-      onRender?.();
+    actions.forEach((action, index) => {
+      offsets.push(total); button(action.label, x, y + total, actionWidth, rowHeights[index]!, action.invoke);
+      total += rowHeights[index]! + 6;
+    });
+    // The clipped viewport owns touch gestures so a scroll cannot submit an action.
+    content.eventMode = "static";
+    content.on("wheel", event => { event.stopPropagation(); move(event.deltaY); });
+    content.on("pointerdown", event => { drag = {y:event.global.y, scroll, moved:false}; });
+    content.on("globalpointermove", event => {
+      if (!drag || !event.buttons) return;
+      const distance = event.global.y - drag.y;
+      if (Math.abs(distance) > 8) drag.moved = true;
+      if (drag.moved) { scroll = Math.max(0, Math.min(Math.max(0, total - viewportHeight), drag.scroll - distance)); update(); }
+    });
+    content.on("pointercancel", () => { if (drag) drag.moved = true; });
+    const scrollControl = (label: string, bx: number, delta: number) => {
+      const control = new Container(); control.position.set(bx, y + viewportHeight + 4);
+      control.addChild(new Graphics().roundRect(0, 0, 72, 44, 4).fill(0x3d5c49));
+      const text = new Text({text:label,style:{fill:"#f7f3ea",fontSize:16}}); text.position.set(24, 10); control.addChild(text);
+      control.eventMode = "static"; control.cursor = "pointer";
+      control.on("pointertap", event => {event.stopPropagation(); move(delta);}); actionLayer.addChild(control);
     };
-    renderActions();
+    if (total > viewportHeight) {
+      scrollControl("↑", x, -viewportHeight * 0.8);
+      scrollControl("↓", x + actionWidth - 72, viewportHeight * 0.8);
+      const hint = new Text({text:`${actions.length} choices · scroll`,style:{fill:"#c8d2c4",fontSize:12}});
+      hint.anchor.set(0.5); hint.position.set(x + actionWidth / 2, y + viewportHeight + 26); actionLayer.addChild(hint);
+    }
+    focusAction = index => {
+      if (!buttons[index]) return;
+      const offset = offsets[index]!, bottom = offset + rowHeights[index]!;
+      if (offset < scroll) scroll = offset;
+      else if (bottom > scroll + viewportHeight) scroll = bottom - viewportHeight;
+      buttons.forEach((button, i) => {button.alpha = i === index ? 0.65 : 1;}); update();
+    };
+    const keyboard = (event: KeyboardEvent) => {
+      if (root.children.some(child => child.zIndex === 10 && child.visible)) return;
+      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test((event.target as HTMLElement)?.tagName ?? "")) return;
+      if (event.key === "PageDown" || event.key === "PageUp") {event.preventDefault(); move(viewportHeight * (event.key === "PageDown" ? 0.8 : -0.8));}
+    };
+    window.addEventListener("keydown", keyboard);
+    removeActionKeyboard = () => window.removeEventListener("keydown", keyboard);
   }
 
   return {
     root,
     plainText,
+    focusAction,
     dispose: () => {
       removeRulingKeyboard();
+      removeActionKeyboard();
       root.destroy({ children: true });
     },
   };

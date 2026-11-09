@@ -278,7 +278,7 @@ export class PracticeSetupScreen {
     if (this.deckBrowser) {
       const deck = this.contextualDeck(this.deckBrowser.side)!;
       const title = text(this.root, deck.title, 20, 16, width - 40, width < 600 ? 22 : 28);
-      const subtitle = text(this.root, `Full deck · ${deck.cardCount} cards · Hover to preview · Click or tap to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
+      const subtitle = text(this.root, `${deck.cardCount} cards · Select a card to inspect`, 20, Math.max(52, title.y + title.height + 8), width - 40, 14);
       const note = this.contextNote(this.deckBrowser.side);
       const context = note ? text(this.root, note, 20, subtitle.y + subtitle.height + 8, width - 40, 14, "#f4c98c") : subtitle;
       const contentTop = context.y + context.height + 16;
