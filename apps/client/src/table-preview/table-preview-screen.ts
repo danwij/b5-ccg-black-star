@@ -54,6 +54,7 @@ import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState
 import { resourceHudLayout } from "../player-resources";
 import { fitGuiResolution } from "./gui-resolution";
 import { pickCardMesh } from "./card-picking";
+import { targetingLayout } from "./targeting-layout";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
@@ -2281,11 +2282,26 @@ export class TablePreviewScreen {
     }
   }
 
+  private targetLayoutCache?: { cards: readonly DemoCard[]; refs: ReadonlySet<string> | undefined; camera: CameraFrame; left: number; poses: Map<string, CardPose> };
+
+  private targetPoses(): Map<string, CardPose> {
+    const cards = this.requireState().cards, refs = this.live?.targetCardRefs, camera = this.cameraFrame;
+    const layout = this.chromeLayout();
+    const left = layout.compact ? -0.92 : 2 * layout.board.x / (this.canvas.clientWidth || 1280) - 0.92;
+    const cached = this.targetLayoutCache;
+    if (cached && cached.cards === cards && cached.refs === refs && cached.camera === camera && cached.left === left) return cached.poses;
+    const poses = targetingLayout(cards, refs, camera, left);
+    this.targetLayoutCache = { cards, refs, camera, left, poses };
+    return poses;
+  }
+
   private poseOf(instanceId: string): CardPose {
     const state = this.requireState();
     const card = state.cards.find((entry) => entry.instanceId === instanceId);
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
+    const targetPose = this.targetPoses().get(instanceId);
+    if (targetPose) return targetPose;
     const pose = visualCardPose(state, instanceId, this.cameraFrame);
     return pose;
   }
@@ -2302,7 +2318,7 @@ export class TablePreviewScreen {
     // Opponent cards share scene depth with the elevated station and ships.
     // Inspection and hover copies render above those models; own cards keep
     // their foreground layer in front of the background scene.
-    const renderingGroup = this.state.inspectingId === instanceId ? 2 : card.seat === "opponent" ? 0 : 1;
+    const renderingGroup = this.state.inspectingId === instanceId || this.live?.targetCardRefs?.has(instanceId) ? 2 : card.seat === "opponent" ? 0 : 1;
     for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = renderingGroup;
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;

@@ -24,6 +24,17 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("includes legal targets from other opponents only for the active chooser", () => {
+    const input = observation();
+    input.pending = { decision: { kind: "target", chooserSeat: "you", prompt: "Choose a character",
+      options: [{ id: "target:third", label: "Third character", targetRefs: ["third"] }] } } as SeatObservation["pending"];
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(true);
+    input.pending!.decision!.chooserSeat = "other";
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(false);
+    input.pending = null;
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(false);
+  });
+
   it("restores a retired opponent face before mesh creation and repaints it when effective text changes",async()=>{
     const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockResolvedValue(new Map());
     try {

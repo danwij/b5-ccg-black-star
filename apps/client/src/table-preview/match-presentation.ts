@@ -7,6 +7,7 @@ import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
 import { tensionTableView, type TensionTableView } from "./tension-table";
+import { cardTargetOption } from "../card-actions";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -35,7 +36,8 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
-    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken && !conflictRefs.has(card.viewRef)) continue;
+    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken && !conflictRefs.has(card.viewRef)
+      && !cardTargetOption(observation, card.viewRef)) continue;
     if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
     // Live conflict standing belongs to the HUD/inspector, not a repainted face texture.
