@@ -232,6 +232,7 @@ export class TablePreviewScreen {
   private shadows: ShadowGenerator | null = null;
   private cardTemplates: Record<"edge" | "plane" | "outline", import("@babylonjs/core").Mesh> | null = null;
   private liveUpdateToken = 0;
+  private lastRenderedFrameAt = 0;
 
   static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
     const screen = new TablePreviewScreen(canvas, handlers);
@@ -288,27 +289,41 @@ export class TablePreviewScreen {
     // The hand tray already keys its content and layout; opponent switches
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
-    const canvases = changedFaces.length
-      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth(), () => !this.closing && token === this.liveUpdateToken) : new Map<string, HTMLCanvasElement>();
-    if (this.closing || token !== this.liveUpdateToken) return;
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
-    let uploadsRemaining = canvases.size;
-    let uploadSliceStarted = performance.now();
-    for (const [id, canvas] of canvases) {
+    const published = new Set<string>();
+    const publishFace = (id: string, canvas: HTMLCanvasElement, face = paintedFaces.get(id)): void => {
       if (this.closing || token !== this.liveUpdateToken) return;
       this.faceCanvases.set(id, canvas); this.faceUrls.delete(id);
       const texture = this.faceTextures.get(id);
       if (texture) {
+        const scale = this.quality === "reduced" ? 0.5 : 1;
+        const width = Math.round(canvas.width * scale), height = Math.round(canvas.height * scale);
+        const previousSize = texture.getSize();
+        if (previousSize.width !== width || previousSize.height !== height) texture.scaleTo(width, height);
         const size = texture.getSize();
         const ctx = texture.getContext() as CanvasRenderingContext2D;
         ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
         texture.update(true);
       }
-      const face = paintedFaces.get(id);
       if (face) {
         this.faces.set(id, face);
         this.cachedFaces.delete(id); this.cachedFaces.set(id, JSON.stringify([face, faceOutline, faceTextTexture]));
       }
+      published.add(id);
+    };
+    // Publish each finished face, charging its upload to the composition slice.
+    // Artwork lookahead continues while the browser renders between slices.
+    const canvases = changedFaces.length
+      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth(), () => !this.closing && token === this.liveUpdateToken,
+        { sliceMs: 8, framePaced: true, lastFrameTime: () => this.lastRenderedFrameAt, onFace: (face, canvas) => publishFace(face.id, canvas, face) }) : new Map<string, HTMLCanvasElement>();
+    if (this.closing || token !== this.liveUpdateToken) return;
+    // Support non-streaming producers without uploading streamed faces twice.
+    const remaining = [...canvases].filter(([id]) => !published.has(id));
+    let uploadsRemaining = remaining.length;
+    let uploadSliceStarted = performance.now();
+    for (const [id, canvas] of remaining) {
+      if (this.closing || token !== this.liveUpdateToken) return;
+      publishFace(id, canvas);
       if (--uploadsRemaining > 0 && performance.now() - uploadSliceStarted >= 8) {
         await yieldTableWork(); uploadSliceStarted = performance.now();
       }
@@ -1664,7 +1679,7 @@ export class TablePreviewScreen {
     for (const card of state.cards) {
       let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
       if (!front) {
-        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name, this.boardFaceWidth());
+        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name, this.live ? 256 : this.boardFaceWidth());
         // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
         // Anisotropic sampling preserves detail along the angled table surface.
         const scale = this.quality === "reduced" ? 0.5 : 1;
@@ -2102,6 +2117,7 @@ export class TablePreviewScreen {
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
+    this.lastRenderedFrameAt = performance.now();
     this.handlers.onFrame?.();
   }
 

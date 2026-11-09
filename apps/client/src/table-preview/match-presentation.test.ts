@@ -229,7 +229,7 @@ describe("live match presentation", () => {
       const changed = observation(); changed.cards[1]!.text = "Changed effective text";
       const next = matchPresentation(changed, []);
       const pending = view.updateLive({ presentation: next, status: "", actions: [], onAction() {}, onCard() {} });
-      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything(), true, 512, expect.any(Function));
+      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything(), true, 512, expect.any(Function), expect.objectContaining({sliceMs:8,framePaced:true,onFace:expect.any(Function)}));
       expect(root.setEnabled).not.toHaveBeenCalled(); expect(root.dispose).not.toHaveBeenCalled();
       resolve(new Map()); await pending;
       expect(Reflect.get(view, "nodes").get("ambassador").root).toBe(root);
@@ -447,4 +447,45 @@ describe("live match presentation", () => {
     view.perform("discard:close");
     expect(view.getActions().some(action => action.id.startsWith("inspect:"))).toBe(false);
   });
+});
+
+it("publishes a streamed face before the batch finishes and never uploads it twice",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;
+ let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_faces,_outline,_texture,_yield,_width,_keepGoing,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const update=vi.fn(),texture={getSize:()=>({width:512,height:733}),getContext:()=>({clearRect:vi.fn(),drawImage:vi.fn()}),update};Reflect.get(screen,"faceTextures").set("ambassador",texture);
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}});
+  const face=first.faces.find(f=>f.id==="ambassador")!,canvas={width:512,height:733}as HTMLCanvasElement;publish(face,canvas);
+  expect(update).toHaveBeenCalledOnce();expect(Reflect.get(screen,"faceCanvases").get(face.id)).toBe(canvas);expect(Reflect.get(screen,"cachedFaces").has(face.id)).toBe(true);
+  complete(new Map([[face.id,canvas]]));await pending;expect(update).toHaveBeenCalledOnce();
+ }finally{render.mockRestore();}
+});
+it("rejects a streamed callback after a newer projection or disposal",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_faces,_o,_t,_y,_w,_k,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}}),oldPublish=publish,oldComplete=complete;
+  const input=observation();input.cards=[];input.hand=[];const latest=matchPresentation(input,[]);
+  await screen.updateLive({presentation:latest,status:"",actions:[],onAction(){},onCard(){}});
+  const face=first.faces.find(f=>f.id==="support")!,canvas={}as HTMLCanvasElement;oldPublish(face,canvas);expect(Reflect.get(screen,"cachedFaces").has(face.id)).toBe(false);
+  Reflect.set(screen,"closing",true);oldPublish(face,canvas);oldComplete(new Map([[face.id,canvas]]));await pending;expect(Reflect.get(screen,"faceCanvases").has(face.id)).toBe(false);
+ }finally{render.mockRestore();}
+});
+
+it("grows a lightweight loading texture to the full board resolution before publishing artwork",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_f,_o,_t,_y,_w,_k,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const size={width:256,height:367},scaleTo=vi.fn((w:number,h:number)=>{size.width=w;size.height=h;}),update=vi.fn();
+  Reflect.get(screen,"faceTextures").set("ambassador",{getSize:()=>size,scaleTo,getContext:()=>({clearRect:vi.fn(),drawImage:vi.fn()}),update});
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}}),face=first.faces.find(f=>f.id==="ambassador")!,canvas={width:512,height:733}as HTMLCanvasElement;
+  publish(face,canvas);expect(scaleTo).toHaveBeenCalledWith(512,733);expect(update).toHaveBeenCalledOnce();complete(new Map([[face.id,canvas]]));await pending;expect(scaleTo).toHaveBeenCalledOnce();
+ }finally{render.mockRestore();}
 });

@@ -1,0 +1,31 @@
+# First-time opponent frame pacing — 2026-11-09
+
+The live renderer now publishes each composed face immediately, with composition and GPU upload sharing an 8 ms slice. Visible tables yield to animation frames; artwork I/O that already allowed a completed scene frame avoids an extra wait. Temporary nameplates allocate 256 px textures and grow to the existing 512 × 733 board resolution before real artwork is uploaded. Inspection remains 768 × 1100. The four-request artwork lookahead and production loading configuration remain intact.
+
+## Evidence
+
+Retained experiment: `.b5-experiments/ten-player-cold-frame-spikes-20261109/`. Baseline is `c0c9d955`; `build-provenance.json` hashes every build artifact and verifies the accepted production source maps against the candidate sources. `experiment-source.json`, `validation/validation-workspace.json`, fixture provenance, raw results, CPU profiles, individual upload/frame timestamps, memory checkpoints, build logs and test summaries are retained there. No computer-player evaluation was run.
+
+The seeded turn-18 stress fixture has ten factions, 259 public cards, 40 attachments, ten conflicts and seven local hand cards. It is synthesized after legal setup, not a naturally played replay; some conflicts use fallback art. Seat 1 remains the authorized observer while seat 2 is initially displayed. Each capture visits eight unseen opponents, makes 18 return visits and nine expanded follow visits, toggles overlay hover 16 times, then records 2.5 seconds idle. The observation projection remains unchanged.
+
+Measurements used the internal Chromium 157 browser, WebGL2/D3D11, i7-12700KF, RTX 5070 Ti, 1267 × 1244 viewport, 1267 × 1200 board and DPR 1. All captures ran sequentially without builds/tests in parallel. Each new page starts fresh module/Pixi caches and receives no-store responses; OS, browser code and GPU caches were not flushed. Baseline a–c preceded candidates; a baseline control followed candidate repetitions to expose timing drift. Four baseline and four accepted captures each contain eight first switches. Main-thread JS Self-Profiling was enabled before module loading, requested 5 ms and browser-clamped to 16 ms. All profiles finalized without errors; Pixi worker CPU and worker ResourceTiming were not separately captured. GPU memory is an allocation estimate, not driver telemetry.
+
+Across captures, first-visit frame-interval p95 was **21.3–30.0 ms baseline versus 17.3–19.3 ms candidate**. Median capture p95 improved from 22.7 to 17.9 ms (21%). Maximum real artwork uploads grouped by completed scene frame fell from **26 to 4–5**. First artwork's next completed scene-frame p95 fell from **173–275 ms to 55–65 ms**. This is a renderer-frame proxy, not physical display presentation.
+
+Full switch settlement p95 was **169–269 ms baseline versus 187–219 ms candidate**. Initial baseline a–c were faster (169–189 ms), while the later baseline control measured 269 ms: scheduling changes trade some completion latency for smoother progressive display, and drift prevents claiming equal or faster full completion. Cold initial-frame time remained **1.07–1.17 seconds baseline versus 0.99–1.30 seconds candidate**. Previous loading architecture remains in use, but this noisy sample cannot exclude a small loading regression. Per-visit worst-gap p95 overlapped (baseline 40–55 ms, candidate 38–50 ms); isolated startup/switch spikes remain. This change reduces typical first-switch spikes, not all stutter.
+
+Rejected trials are retained: task-only streaming had 24.9 ms frame p95; strict 4 ms frame pacing improved frames to 13 ms but slowed settlement to 223 ms; adaptive 4 ms measured 250 ms. The accepted 8 ms shared budget recovered much of that completion delay.
+
+## Readability, memory and correctness
+
+Internal-browser QA passed all 40 attachment poses, full-resolution side/3D/in-place previews, pointer-away preservation, stale preview cancellation, unchanged authorized observation and cache bounds. The full preview matched the original renderer with **zero RGBA differences**. The test suite verifies growth from temporary 256 px textures to 512 × 733 before artwork upload, single publication, stale update rejection, cleanup on publication failure and frame/task scheduling behavior.
+
+Inactive board cache remains capped at **384 MiB**, inspection at **12 MiB inactive plus one active and one in-flight render**. The final idle checkpoint retained 197 inactive faces (282 MiB), 99 MiB active canvas pixels, approximately 151 MiB face textures including mipmaps and 65 MiB JS heap. These are separate categories, not a total process-memory measurement. Browser QA's active inspection added one 3.2 MiB face. No new persistent cache or expanded cache budget was introduced.
+
+Production profiling build and typecheck passed. Workspace `test:batch` passed **110/110**, including dependency verification, renderer scheduling/presentation, inspection/cache, placement/picking, HUD/text and focused owner:280/owner:566 card rules. Summary: `validation/.test-results/2026-11-09T10-11-04-409Z-batch-78112/summary.json`. Accepted source-map equality and root baseline hashes were checked before promotion; unchanged line endings were preserved.
+
+## Reproduction and rollback
+
+Use the retained editable validation workspace and its assets/dependency reference. To rebuild: set `PROFILE_BUILD=balanced`, then run `npm run build -w @b5/client -- --config vite.production-profile.config.ts`. To serve: set `PROFILE_SERVE=balanced` and `PROFILE_PORT=5218`, then run `node tools/testing/serve-production-profile.mjs`. Navigate the internal browser to `http://localhost:5218/cold-profile.html?label=<fresh-label>`, keep it visible until Completed, then use **Preview / attachment QA**. Raw results are saved automatically. Run `python -X utf8 .b5-experiments/ten-player-cold-frame-spikes-20261109/analyze-frame-spikes.py` from the root to regenerate derived distributions. Never overwrite existing result labels/directories or run timing batches concurrently.
+
+Rollback the two production changes in `card-textures.ts` and `table-preview-screen.ts` with their accompanying tests to restore batched upload behavior. Rules, transport, font sizes and artwork lookahead are unchanged.

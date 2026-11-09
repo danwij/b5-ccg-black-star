@@ -22,12 +22,27 @@ export async function yieldTableWork(): Promise<void> {
   else await new Promise<void>(resolve => setTimeout(resolve, 0));
 }
 
+/** A visible live table needs a render opportunity, not only another task. */
+export async function yieldTableFrame(): Promise<void> {
+  if (typeof document !== "undefined" && !document.hidden && typeof requestAnimationFrame === "function")
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  else await yieldTableWork();
+}
+
+export interface FaceRenderWork {
+  /** Synchronous publication runs inside the same slice as composition. */
+  onFace?: (face: OwnerCardFace, canvas: HTMLCanvasElement) => void;
+  sliceMs?: number;
+  framePaced?: boolean;
+  lastFrameTime?: () => number;
+}
+
 /**
  * Compose each unique face once, wait for artwork, and copy pixels off an extract canvas.
  * The offscreen Canvas renderer avoids GPU readback/context churn when new opponents appear.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH, keepGoing: () => boolean = () => true): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH, keepGoing: () => boolean = () => true, work?: FaceRenderWork): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -67,11 +82,21 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
     for (const [index, face] of unique.entries()) {
       if (!keepGoing()) break;
       artworkWarmup.ahead(unique, index, keepGoing);
-      painted.set(face.id, await renderOne(app, face, textOutline, textTexture, outputWidth));
+      const canvas = await renderOne(app, face, textOutline, textTexture, outputWidth);
+      painted.set(face.id, canvas);
+      if (keepGoing()) work?.onFace?.(face, canvas);
       // Awaiting resolved promises alone stays in the same microtask batch.
       // Let input and the live scene run between expensive full-resolution faces.
-      if (yieldBetweenFaces && face !== unique[unique.length - 1] && performance.now() - sliceStarted >= 8) {
-        await yieldTableWork(); sliceStarted = performance.now();
+      const now = performance.now(), budget = work?.sliceMs ?? 8;
+      if (yieldBetweenFaces && face !== unique[unique.length - 1] && now - sliceStarted >= budget) {
+        const renderedAt = work?.framePaced ? work.lastFrameTime?.() ?? -Infinity : -Infinity;
+        // Awaiting artwork may already have let the live scene render. Count
+        // only work since that completed frame instead of waiting twice.
+        if (renderedAt > sliceStarted && now - renderedAt < budget) sliceStarted = renderedAt;
+        else {
+          if (work?.framePaced) await yieldTableFrame(); else await yieldTableWork();
+          sliceStarted = performance.now();
+        }
       }
     }
   } finally {
