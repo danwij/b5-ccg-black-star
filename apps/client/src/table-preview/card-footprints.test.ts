@@ -45,12 +45,12 @@ describe("attachment-aware row spacing", () => {
   });
 
   it("keeps crowded stacks within the row by compressing positions", () => {
-    const roots = [card("A"), card("B"), card("C")];
+    const roots = [card("A"), card("B"), card("C"), card("D"), card("E")];
     const cards = [...roots, ...roots.flatMap(root => Array.from({length: 6}, (_, i) => card(`${root.instanceId}-${i}`, { attachedTo: root.instanceId })))];
     const s = state(cards), footprints = cardFootprints(cards);
     const first = visualCardPose(s, "A", camera).position.x - footprints.get("A")!.left;
-    const last = visualCardPose(s, "C", camera).position.x + footprints.get("C")!.right;
-    expect(last - first).toBeCloseTo(CARD_WIDTH * 5);
+    const last = visualCardPose(s, "E", camera).position.x + footprints.get("E")!.right;
+    expect(last - first).toBeLessThanOrEqual(CARD_WIDTH * 8.05);
     expect(visualCardPose(s, "B", camera).position.x).toBeGreaterThan(visualCardPose(s, "A", camera).position.x);
   });
 

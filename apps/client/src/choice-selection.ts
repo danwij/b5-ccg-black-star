@@ -2,6 +2,11 @@ import type { SeatObservation } from "@b5/rules-api";
 
 const TOGGLE = "local:selection:toggle:";
 const CONFIRM = "local:selection:confirm";
+type SelectionView = SeatObservation & { localSelectedOptionIds?: readonly string[] };
+/** Presentation-only state; never included in a submitted rules command. */
+export function choiceIsSelected(observation: SeatObservation, id: string): boolean {
+  return (observation as SelectionView).localSelectedOptionIds?.includes(id.replace(/^local:selection:toggle:/, "")) ?? false;
+}
 
 /** Uncommitted UI selection only. The server validates and applies the submitted set. */
 export class ChoiceSelection {
@@ -16,19 +21,18 @@ export class ChoiceSelection {
 
   retry(): void { this.submitted = false; }
 
-  view(observation: SeatObservation): SeatObservation {
+  view(observation: SeatObservation): SelectionView {
     this.sync(observation);
     const pending = observation.pending, decision = pending?.decision;
     if (!pending?.youAreChooser || !decision || (decision.min === 1 && decision.max === 1)) return observation;
-    const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id,
-      label: `${this.selected.has(option.id) ? "[x]" : "[ ]"} ${option.label}` }));
+    const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id }));
     if (!this.submitted && this.selected.size >= decision.min && this.selected.size <= decision.max)
       options.unshift({ id: CONFIRM, label: decision.kind === "discard" || decision.kind === "hand-discard"
         ? `Discard ${this.selected.size} card${this.selected.size === 1 ? "" : "s"}`
         : `Confirm ${this.selected.size} selection${this.selected.size === 1 ? "" : "s"}` });
     const count = decision.min === decision.max ? `${decision.min}` : `${decision.min}–${decision.max}`;
     const publicPrompt = this.submitted ? "Submitting selection…" : `Choose ${count} · ${this.selected.size} selected`;
-    return { ...observation, pending: { ...pending, publicPrompt, decision: { ...decision, prompt: `${decision.prompt}\n${publicPrompt}`, options } },
+    return { ...observation, localSelectedOptionIds: [...this.selected], pending: { ...pending, publicPrompt, decision: { ...decision, prompt: `${decision.prompt}\n${publicPrompt}`, options } },
       legalActions: [...options.map(option => ({ ...option, explanation: option.label })),...observation.legalActions.filter(action=>action.id.startsWith("anytime-discard:") || action.id.startsWith("anytime-free:"))] };
   }
 

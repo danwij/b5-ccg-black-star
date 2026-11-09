@@ -28,6 +28,19 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("changes only button colours for selection and restores the unselected appearance", () => {
+    const f=setup();
+    f.live.turnPrompt={key:"selection-colour",contentKey:"off",actions:[{id:"pick",label:"Bester",selected:false}]};f.sync();
+    const before=Reflect.get(f.view,"turnPromptButtons").get("legal:pick");
+    const background=before.background,rect=[before.left,before.top,before.width,before.height];
+    f.live.turnPrompt={key:"selection-colour",contentKey:"on",actions:[{id:"pick",label:"Bester",selected:true}]};f.sync();
+    const selected=Reflect.get(f.view,"turnPromptButtons").get("legal:pick");
+    expect(selected.background).not.toBe(background);expect(selected.textBlock.text).toBe("Bester");
+    expect([selected.left,selected.top,selected.width,selected.height]).toEqual(rect);
+    f.live.turnPrompt={key:"selection-colour",contentKey:"off-again",actions:[{id:"pick",label:"Bester",selected:false}]};f.sync();
+    expect(Reflect.get(f.view,"turnPromptButtons").get("legal:pick").background).toBe(background);
+    expect(f.onAction).not.toHaveBeenCalled();
+  });
   it("starts targeting on the board while keeping every answer available in the dialogue", () => {
     const input=observation();
     input.cards=[{viewRef:"target",name:"Target",zone:"support",hidden:false}] as SeatObservation["cards"]; input.hand=[];
@@ -70,14 +83,14 @@ describe("nonmodal match command prompts", () => {
   it("keeps Commit available in the board-first dock for multi-target selection", () => {
     const input=observation(); input.cards=[{viewRef:"target",name:"Target",zone:"support",hidden:false}] as SeatObservation["cards"]; input.hand=[];
     input.pending={decisionId:"multi",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose targets",decision:{decisionId:"multi",kind:"target",chooserSeat:"you",prompt:"Choose targets",min:1,max:2,optional:false,
-      options:[{id:"local:selection:toggle:target",label:"[ ] Target"}]}};
-    input.legalActions=[{id:"local:selection:toggle:target",label:"[ ] Target",explanation:""}];
+      options:[{id:"local:selection:toggle:target",label:"Target"}]}};
+    input.legalActions=[{id:"local:selection:toggle:target",label:"Target",explanation:""}];
     const f=setup(); f.live.turnPrompt=turnActionPrompt(input); f.sync();
     expect(f.live.turnPrompt!.startCollapsed).toBe(true);
     const before=Reflect.get(f.view,"turnPromptRect"),buttons=Reflect.get(f.view,"turnPromptButtons");
     expect(buttons.get("legal:local:selection:confirm").isEnabled).toBe(false);
     input.legalActions.push({id:"local:selection:confirm",label:"Confirm 1 selection",explanation:""});
-    input.legalActions[0].label="[x] Target";
+    Object.assign(input,{localSelectedOptionIds:["target"]});
     f.live.turnPrompt=turnActionPrompt(input); f.sync();
     expect(Reflect.get(f.view,"turnPromptRect")).toEqual(before);
     expect(buttons.get("legal:local:selection:confirm").isEnabled).toBe(true);

@@ -477,7 +477,7 @@ export class TablePreviewScreen {
     panel.addControl(note);
     page.actions.forEach((action, index) => {
       const id = `legal:${action.id}`;
-      const button = this.makeButton(id, action.label);
+      const button = this.makeButton(id, action.label, action.selected);
       const columns = page.columns, width = (rect.w - 24 - (columns - 1) * 8) / columns;
       button.width = `${width}px`; button.height = `${page.buttonHeight}px`;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
@@ -2193,7 +2193,7 @@ export class TablePreviewScreen {
     if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
   }
 
-  private makeButton(id: string, label: string): Button {
+  private makeButton(id: string, label: string, selected = false): Button {
     const appearance = decisionActionAppearance({ id, label });
     const button = Button.CreateSimpleButton(id, appearance.label);
     button.width = "248px";
@@ -2201,12 +2201,12 @@ export class TablePreviewScreen {
     button.cornerRadius = 6;
     button.thickness = appearance.decline ? 2 : 1;
     button.color = appearance.decline ? "#e8ad8a" : "#8aa0b4";
-    button.background = appearance.decline ? "#38251e" : "#1a3348";
+    button.background = selected ? "#355e44" : appearance.decline ? "#38251e" : "#1a3348";
     button.fontFamily = "Georgia, serif";
     button.paddingTop = "4px";
     button.paddingBottom = "4px";
     if (button.textBlock) {
-      button.textBlock.color = appearance.decline ? "#ffe1cd" : "#f7f3ea";
+      button.textBlock.color = selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : "#f7f3ea";
       button.textBlock.fontSize = 16;
       button.textBlock.fontFamily = "Georgia, serif";
     }
@@ -2333,16 +2333,21 @@ export class TablePreviewScreen {
     }
   }
 
-  private targetLayoutCache?: { cards: readonly DemoCard[]; refs: ReadonlySet<string> | undefined; camera: CameraFrame; left: number; poses: Map<string, CardPose> };
+  private targetLayoutCache?: { cards: readonly DemoCard[]; refs: ReadonlySet<string> | undefined; camera: CameraFrame; left: number; right: number; poses: Map<string, CardPose> };
 
   private targetPoses(): Map<string, CardPose> {
     const cards = this.requireState().cards, refs = this.live?.targetCardRefs, camera = this.cameraFrame;
     const layout = this.chromeLayout();
     const left = layout.compact ? -0.92 : 2 * layout.board.x / (this.canvas.clientWidth || 1280) - 0.92;
+    // Reserve the upcoming status panel's full width, even before it has been
+    // resized for a new race/faction projection. Never place targets under it.
+    const races = this.live?.presentation?.tensionTable?.races.length;
+    const statusWidth = races === undefined ? this.statusWidget?.panel.widthInPixels ?? 0 : Math.max(224, 128 + races * 35);
+    const right = layout.compact || !this.statusWidget ? 0.94 : Math.min(0.94, 1 - 2 * (statusWidth + 32) / (this.canvas.clientWidth || 1280));
     const cached = this.targetLayoutCache;
-    if (cached && cached.cards === cards && cached.refs === refs && cached.camera === camera && cached.left === left) return cached.poses;
-    const poses = targetingLayout(cards, refs, camera, left);
-    this.targetLayoutCache = { cards, refs, camera, left, poses };
+    if (cached && cached.cards === cards && cached.refs === refs && cached.camera === camera && cached.left === left && cached.right === right) return cached.poses;
+    const poses = targetingLayout(cards, refs, camera, left, right);
+    this.targetLayoutCache = { cards, refs, camera, left, right, poses };
     return poses;
   }
 

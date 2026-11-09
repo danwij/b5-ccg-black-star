@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { ChoiceSelection } from "./choice-selection";
+import { ChoiceSelection, choiceIsSelected } from "./choice-selection";
 import { MatchSession } from "./match-session";
 import { turnActionPrompt, turnPromptPage } from "./turn-action-prompt";
 import { layoutMatchTable, hitTable } from "./table-layout";
@@ -14,7 +14,7 @@ function setup(id = "owner:106") {
   return { ...s, observation: s.engine.project(HUMAN), selection: new ChoiceSelection() };
 }
 describe("public multi-choice table controls", () => {
-  it("keeps Commit and every choice in fixed positions while toggling only checkbox markers", () => {
+  it("keeps Commit, choice labels and positions fixed while updating selection state", () => {
     const s=setup();
     const before=turnActionPrompt(s.selection.view(s.observation))!;
     expect(before.commit).toMatchObject({label:"Commit",disabled:true});
@@ -22,7 +22,9 @@ describe("public multi-choice table controls", () => {
     const after=turnActionPrompt(s.selection.view(s.observation))!;
     expect(after.commit).toMatchObject({label:"Commit",disabled:false});
     expect(after.actions.map(action=>action.id)).toEqual(before.actions.map(action=>action.id));
-    expect(after.actions.map(action=>action.label.replace(/^\[x\]/,"[ ]"))).toEqual(before.actions.map(action=>action.label));
+    expect(after.actions.map(action=>action.label)).toEqual(before.actions.map(action=>action.label));
+    expect(before.actions.every(action=>!action.selected)).toBe(true);
+    expect(after.actions.filter(action=>action.selected)).toHaveLength(2);
     const board={x:0,y:0,w:390,h:700};
     const first=turnPromptPage(before,board),last=turnPromptPage(after,board);
     expect([last.columns,last.buttonHeight,last.top,last.height,last.commitHeight]).toEqual([first.columns,first.buttonHeight,first.top,first.height,first.commitHeight]);
@@ -64,7 +66,8 @@ describe("public multi-choice table controls", () => {
   it("can deselect and never exceeds the decision maximum", () => {
     const s = setup(); s.observation.pending!.decision!.max = 1; s.observation.pending!.decision!.min = 0;
     s.selection.choose(s.observation, toggle(s.first.id)); s.selection.choose(s.observation, toggle(s.second.id));
-    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[x]")).length).toBe(1);
+    const view=s.selection.view(s.observation);
+    expect(view.legalActions.filter(a => choiceIsSelected(view,a.id))).toHaveLength(1);
     s.selection.choose(s.observation, toggle(s.first.id)); expect(s.selection.choose(s.observation, confirm)).toEqual([]);
   });
   it("minimum, stale options and repeated confirmation do not send extra commands", () => {
@@ -78,13 +81,15 @@ describe("public multi-choice table controls", () => {
       const s = setup(); s.selection.choose(s.observation, toggle(s.first.id));
       const next = structuredClone(s.observation);
       if (field === "version") next.version++; else if (field === "recipient") next.recipient = "spectator"; else next.pending!.decisionId += "-new";
-      expect(s.selection.view(next).legalActions.some(a => a.label.startsWith("[x]"))).toBe(false);
+      const view=s.selection.view(next);
+      expect(view.legalActions.some(a => choiceIsSelected(view,a.id))).toBe(false);
     }
   });
   it("same decision retains choices across redraws and pages; a rejection permits correction", () => {
     const s = setup(); s.selection.choose(s.observation, toggle(s.first.id)); s.selection.view(s.observation); s.selection.choose(s.observation, toggle(s.second.id));
     s.selection.choose(s.observation, confirm); s.selection.retry();
-    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[x]")).length).toBe(2);
+    const view=s.selection.view(s.observation);
+    expect(view.legalActions.filter(a => choiceIsSelected(view,a.id))).toHaveLength(2);
     s.selection.choose(s.observation, toggle(s.first.id)); expect(s.selection.view(s.observation).legalActions.some(a => a.id === confirm)).toBe(false);
   });
   for (const width of [1280, 390]) it(`selection and Confirm are hit-testable canvas controls at width ${width}`, () => {

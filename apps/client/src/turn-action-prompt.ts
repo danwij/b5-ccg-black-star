@@ -1,6 +1,7 @@
 import type { SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, cardTargetOption } from "./card-actions";
 import { sortDecisionCardChoices } from "./decision-card-choices";
+import { choiceIsSelected } from "./choice-selection";
 
 /** Preserve the authorized label and command; add a visual cue only to refusals. */
 export function decisionActionAppearance(action: { id: string; label: string }) {
@@ -19,7 +20,7 @@ export interface TurnActionPrompt {
   label?: string;
   question?: string;
   source?: { viewRef: string; name: string };
-  actions: Array<{ id: string; label: string; viewRef?: string }>;
+  actions: Array<{ id: string; label: string; viewRef?: string; selected?: boolean }>;
   commit?: { id: string; label: string; disabled: boolean };
 }
 
@@ -44,7 +45,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
       !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
-    .map(({ id, label }) => ({ id, label })));
+    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) })));
   if (!actions.length) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];

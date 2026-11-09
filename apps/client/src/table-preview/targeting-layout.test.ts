@@ -25,7 +25,8 @@ describe("card targeting layout", () => {
         camera.fov = 0.8;
         const cards = Array.from({ length: count + 8 }, (_, i) => card(i));
         const refs = new Set(cards.slice(0, count).map(card => card.instanceId));
-        const poses = targetingLayout(cards, refs, frame, -0.5);
+        const right = aspect > 1 ? 0.4 : 0.94;
+        const poses = targetingLayout(cards, refs, frame, -0.5, right);
         const meshes = cards.map(card => {
           const root = new TransformNode(card.instanceId, scene), pose = poses.get(card.instanceId)!;
           root.position.set(pose.position.x, pose.position.y, pose.position.z);
@@ -42,7 +43,7 @@ describe("card targeting layout", () => {
             new Vector3(x * CARD_WIDTH / 2, 0, z * CARD_HEIGHT / 2), root.getWorldMatrix()), frame)));
           const box = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
             bottom: Math.min(...points.map(p => p.y)), top: Math.max(...points.map(p => p.y)) };
-          expect(box.left).toBeGreaterThan(-0.5); expect(box.right).toBeLessThan(0.94);
+          expect(box.left).toBeGreaterThan(-0.5); expect(box.right).toBeLessThan(right);
           expect(box.bottom).toBeGreaterThan(-0.5); expect(box.top).toBeLessThan(0.58);
           const center = Vector3.Project(root.position, Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()));
           expect(pickCardMesh(scene, center.x, center.y)?.metadata.cardId).toBe(card.instanceId);

@@ -323,7 +323,42 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
   }
   for (const list of groups.values()) list.sort(byFieldName);
   const row = [...groups.keys()].sort((a, b) => a.localeCompare(b)).flatMap(type => groups.get(type)!);
-  const layout = spreadFieldRow(row, SUPPORT_X0 - CARD_WIDTH / 2, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
+  // Use the empty agenda/ambassador-side space on this row. Reserve only the
+  // footprint actually occupied by aftermaths, including their attachments.
+  const aftermaths = sortedRegion(tableCards, "aftermath");
+  const left = Math.max(AGENDA_X - CARD_WIDTH / 2, ...aftermaths.map((entry, index) =>
+    AMBASSADOR_X + index * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+  const layout = spreadFieldRow(row, left, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
+  if (layout.compressed) {
+    // A long type-wide staircase hides nearly every face. Break it into short
+    // fans so a dozen characters produce three distinct, inspectable piles.
+    const chunks = (size:number) => {
+      const result:FieldCard[][]=[];
+      for (const type of [...groups.keys()].sort((a,b)=>a.localeCompare(b))) {
+        const entries=groups.get(type)!;
+        for(let start=0;start<entries.length;start+=size)result.push(entries.slice(start,start+size));
+      }
+      return result;
+    };
+    const baseWidth = (entries:FieldCard[]) => Math.max(...entries.map(leftExtent))+Math.max(...entries.map(rightExtent));
+    const gaps = (piles:FieldCard[][]) => piles.slice(1).reduce((sum,entries,index)=>sum+CARD_WIDTH*(entries[0].primaryType===piles[index][0].primaryType?0.14:0.22),0);
+    const available=SUPPORT_X0+CARD_WIDTH*4.5-left;
+    let piles=chunks(4);
+    if(piles.reduce((sum,entries)=>sum+baseWidth(entries),0)+gaps(piles)>available)piles=chunks(6);
+    const fanSteps=piles.reduce((sum,entries)=>sum+entries.length-1,0);
+    const fanStep=Math.min(CARD_WIDTH*0.12,Math.max(0,(available-piles.reduce((sum,entries)=>sum+baseWidth(entries),0)-gaps(piles))/Math.max(1,fanSteps)));
+    const footprints = piles.map(entries => ({ ...entries[0], footprint: {
+      left: Math.max(...entries.map((entry,index)=>leftExtent(entry)-index*fanStep)),
+      right: Math.max(...entries.map((entry,index)=>rightExtent(entry)+index*fanStep)),
+    } }));
+    const packed = spreadFieldRow(footprints,left,SUPPORT_X0+CARD_WIDTH*4.5,CARD_WIDTH*0.14,CARD_WIDTH*0.22);
+    const pileIndex = piles.findIndex(entries=>entries.some(entry=>entry.instanceId===card.instanceId));
+    if (pileIndex >= 0) {
+      const index = piles[pileIndex].findIndex(entry=>entry.instanceId===card.instanceId);
+      return { x:packed.x[pileIndex]+index*fanStep,
+        y:CARD_THICKNESS/2+index*(CARD_THICKNESS+0.012),z:SUPPORT_Z+index*OVERLAP_Z };
+    }
+  }
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const list = groups.get(type) ?? [];
     const index = list.findIndex((entry) => entry.instanceId === card.instanceId);

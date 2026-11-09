@@ -3,11 +3,11 @@ import { CARD_HEIGHT, CARD_WIDTH, viewPoint, type CameraFrame, type CardPose } f
 
 /** Temporary presentation only; the acknowledged zones, attachments and order stay intact. */
 export function targetingLayout(cards: readonly DemoCard[], refs: ReadonlySet<string> | undefined,
-  camera: CameraFrame, left = -0.92): Map<string, CardPose> {
+  camera: CameraFrame, left = -0.92, right = 0.94): Map<string, CardPose> {
   const poses = new Map<string, CardPose>();
   const targets = cards.filter(card => refs?.has(card.instanceId) && card.definitionId !== "hidden" && card.zone !== "deck");
   if (!targets.length) return poses;
-  const right = 0.94, top = 0.58, bottom = -0.5;
+  const top = 0.58, bottom = -0.5;
   const depth = camera.radius * 0.34;
   const dimensions = (card: DemoCard) => card.rotated ? [CARD_HEIGHT, CARD_WIDTH] : [CARD_WIDTH, CARD_HEIGHT];
   let columns = 1, size = 0;

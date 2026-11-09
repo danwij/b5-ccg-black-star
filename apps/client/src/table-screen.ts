@@ -498,7 +498,8 @@ export class TableScreen {
     for (const control of controls) {
       const appearance = decisionActionAppearance(control);
       if (!control.disabled) this.hits.push({ ...control, band: "chrome" });
-      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(appearance.decline ? 0x38251e : 0x1a3348);
+      const selected = prompt.actions.find(action => `action:${action.id}` === control.id)?.selected;
+      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(selected ? 0x355e44 : appearance.decline ? 0x38251e : 0x1a3348);
       if (appearance.decline) background.stroke({width: 2, color: 0xe8ad8a});
       this.overlay.addChild(background);
       if (control.disabled) background.alpha = 0.45;
@@ -510,7 +511,7 @@ export class TableScreen {
         background.on("pointerleave", () => this.clearPromptPreview());
       }
       const text = new Text({ text: appearance.label,
-        style: { fill: appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
+        style: { fill: selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
       text.anchor.set(0.5); text.position.set(control.x + control.w / 2, control.y + control.h / 2);
       text.eventMode = "none";
       this.overlay.addChild(text);
