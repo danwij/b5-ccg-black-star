@@ -34,7 +34,7 @@ describe("nonmodal match command prompts", () => {
     expect(decisionActionAppearance({id: "pass", label: "Pass"}).decline).toBe(false);
     const f = setup();
     f.live.turnPrompt = {key: "decline-style", actions: [{id: "accept", label: "Apply 3 influence"}, {id: "decline", label: "Do not draw"}]};
-    f.live.actions = f.live.turnPrompt.actions.map(action => ({...action, id: `legal:${action.id}`, disabled: false}));
+    f.live.actions = f.live.turnPrompt.actions.map(action => ({...action, id: `legal:${action.id}`, disabled: false, explanation: ""}));
     f.sync();
     const buttons = Reflect.get(f.view, "turnPromptButtons");
     expect(buttons.get("legal:decline").background).not.toBe(buttons.get("legal:accept").background);

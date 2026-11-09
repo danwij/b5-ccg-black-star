@@ -1,6 +1,6 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
-import { CARD_THICKNESS, layoutPose, tableDivider, type CameraFrame, type CardPose } from "./poses";
+import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, layoutPose, tableDivider, type CameraFrame, type CardPose } from "./poses";
 import { ATTACHMENT_STEP_X, ATTACHMENT_STEP_Z, cardFootprints } from "./card-footprints";
 
 /** Shared table space halfway between the two seats, independent of the camera. */
@@ -13,6 +13,18 @@ export function placementPose(state: DemoState, source: DemoCard, target: CardPl
     ...source, zone: "table", attachedTo: target.kind === "card" ? target.id : undefined,
     placementArea: target.kind === "area" ? target.id : undefined, placementSeat: target.seat,
   } : card) }, source.instanceId, camera);
+}
+
+/** Area drops use a whole field band; the final landing pose remains unchanged. */
+export function placementTargetGeometry(state: DemoState, source: DemoCard, target: CardPlacementPreview["targets"][number], camera: CameraFrame) {
+  const pose = target.kind === "card" ? visualCardPose(state, target.id, camera) : placementPose(state, source, target, camera);
+  if (target.kind === "card") return {pose, width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15};
+  // Leave the deck/discard column clear on the supporting row. Other rows may
+  // use the agenda side too. Both seats mirror the same local field bounds.
+  const left = CARD_WIDTH * (target.id === "support" ? -2.55 : -3.85), right = CARD_WIDTH * 4.4;
+  const sign = (target.seat ?? source.seat) === "opponent" ? -1 : 1;
+  return {pose: {...pose, position: {...pose.position, x: sign * (left + right) / 2}},
+    width: right - left, height: CARD_HEIGHT * 1.15};
 }
 
 /** Placement and committed poses share geometry, so the highlighted area is the landing point. */

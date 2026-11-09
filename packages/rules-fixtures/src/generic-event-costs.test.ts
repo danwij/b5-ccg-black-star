@@ -27,7 +27,7 @@ describe("printed event costs survive shared behavior compilation",()=>{
   it.each(corrections)("%s quotes and pays %s influence, and rejects insufficient influence",(id,cost)=>{
     const s=setup(id), option=s.engine.state.pending!.options.find(o=>o.id===`play:${s.source.id}`);
     expect(option, catalog.get(id)!.name).toBeDefined();
-    expect(option!.influenceCost).toBe(cost);
+    expect(option).toMatchObject({ influenceCost: cost });
     expect(option!.label).toContain(`Influence ${cost}.`);
     const snapshot=s.engine.snapshot();
     s.seat.appliedInfluence=30-(cost-1);s.prompt();

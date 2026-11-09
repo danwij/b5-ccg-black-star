@@ -8,7 +8,7 @@ import { decisionActionAppearance, layoutTurnActionPrompt, turnPromptPage, type 
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
-import { placementPose, visualCardPose } from "./placement-geometry";
+import { placementPose, placementTargetGeometry, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
 import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
@@ -2861,8 +2861,9 @@ export class TablePreviewScreen {
     const source = state.cards.find(card => card.instanceId === state.selectedId);
     if (!source || state.placement?.sourceId !== source.instanceId) return;
     for (const target of state.placement.preview.targets) {
-      const pose = target.kind === "card" ? this.poseOf(target.id) : placementPose(state, source, target, this.cameraFrame);
-      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15 }, this.scene);
+      const geometry = placementTargetGeometry(state, source, target, this.cameraFrame);
+      const pose = target.kind === "card" ? this.poseOf(target.id) : geometry.pose;
+      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: geometry.width, height: geometry.height }, this.scene);
       mesh.position.set(pose.position.x, pose.position.y - CARD_THICKNESS / 2 + 0.003, pose.position.z);
       mesh.rotation.set(Math.PI / 2, 0, pose.rotation.z);
       const material = unlitColor(`destination:${target.id}`, this.scene, new Color3(0.25, 0.92, 0.68));
@@ -2897,8 +2898,14 @@ export class TablePreviewScreen {
   private pickDestination(x: number, y: number): string | null {
     if (!this.scene || !this.state || !this.canPlace()) return null;
     const sourceId = this.state.selectedId;
+    const areaIds = new Set(this.state.placement?.preview.targets.filter(target => target.kind === "area").map(target => target.id));
+    // Ordinary board plays accept the entire band, even behind existing cards.
+    // Ignore the dragged card and all other card surfaces for this area hit.
+    const area = this.scene.pick(x, y, mesh => mesh.isPickable && areaIds.has(mesh.metadata?.destinationId), false, this.camera);
+    if (area?.pickedMesh) return area.pickedMesh.metadata.destinationId;
+    // Attachment/target choices still require the actual frontmost card.
     const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
-      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false, this.camera);
+      Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId, false, this.camera);
     const id = pick?.pickedMesh?.metadata?.destinationId ?? pick?.pickedMesh?.metadata?.cardId;
     return id && this.destinations.has(id) ? id : null;
   }
