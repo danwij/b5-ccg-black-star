@@ -4150,7 +4150,7 @@ export class Engine {
         const fleet=this.state.instances[commitment.instanceId],bonus=fleet && !fleet.neutralized && this.inPlay(fleet) && !this.hostTextBlanked(fleet) && (commitment.entryGeneration===undefined || commitment.entryGeneration===fleet.entryGeneration) && actionActive(this.state,commitment.cardActionId) ? this.behavior(fleet)?.fleet?.elderConflictOpposition??0 : 0;
         if(bonus && this.elderRestrictedConflict(conflict))opposition+=bonus;
         if (this.commitmentContests(commitment)) opposingParticipants += 1;
-      } else if (commitment.role === "support" || commitment.role === "attack") {
+      } else if (commitment.role === "support") {
         if (commitment.seatId === conflict.initiatorSeat || commitment.sideSeat === conflict.initiatorSeat) support += amount;
         else opposition += amount;
       }
@@ -4837,6 +4837,8 @@ export class Engine {
   private resolutionPsiApplies(entry:ConflictState["commitments"][number],conflict:ConflictState):boolean{return this.state.phase==="resolution" && ["support","oppose"].includes(entry.role) && this.activeParticipationEffects().some(p=>p.kind==="resolution-psi" && p.conflictId===conflict.id && p.targetId===entry.instanceId && p.generation===this.state.instances[entry.instanceId]?.entryGeneration && (entry.entryGeneration===undefined || entry.entryGeneration===p.generation));}
   private resolvedParticipationSource(entry:ConflictState["commitments"][number],conflict:ConflictState):AbilityName{return this.resolutionPsiApplies(entry,conflict)?"psi":entry.sourceAbility;}
   private contribution(commitment: ConflictState["commitments"][number], conflict: ConflictState): number {
+    // R1 pp. 20–21: attackers and fleet leaders participate without supplying strength.
+    if (commitment.role !== "support" && commitment.role !== "oppose") return 0;
     if (!actionActive(this.state,commitment.cardActionId)) return 0;
     if(this.state.phase==="resolution" && commitment.role==="support" && conflict.commitments.includes(commitment) && this.activeParticipationEffects().some(p=>p.kind==="suppress-support" && p.conflictId===conflict.id && p.sourceSeat===commitment.seatId))return 0;
     const substitution=this.resolutionPsiApplies(commitment,conflict),sourceAbility=this.resolvedParticipationSource(commitment,conflict),asAbility=substitution?"psi":commitment.asAbility;
@@ -19981,12 +19983,12 @@ export class Engine {
     return seats;
   }
 
-  /** Total support/attack contribution from one seat toward a conflict. */
+  /** Total support contribution from one seat toward a conflict. */
   private factionConflictSupport(conflict: ConflictState, seatId: string): number {
     let total = 0;
     for (const commitment of [...conflict.commitments,...(conflict.suppliedStrength??[])]) {
       if (commitment.seatId !== seatId) continue;
-      if (commitment.role !== "support" && commitment.role !== "attack") continue;
+      if (commitment.role !== "support") continue;
       total += this.contribution(commitment, conflict);
     }
     return total;
