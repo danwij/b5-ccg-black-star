@@ -8,7 +8,7 @@ export function influenceColumnSlot(index: number, camera: CameraFrame, width: n
   const margin = 20;
   const x = 1 - (tableWidth + margin * 2) / viewportWidth;
   // Share the chart's centre line, with a clear gap before evenly spaced markers.
-  const top = Math.min(16 + tableHeight + 16, viewportHeight * 0.58);
+  const top = Math.min(16 + tableHeight + 16, Math.max(16, viewportHeight - 32));
   const pitch = Math.min(120, Math.max(1, (viewportHeight - top - 20) / 3));
   const y = 1 - 2 * (top + pitch * (index + 0.5)) / viewportHeight;
   // Keep the information column in front of the table's raised deck stacks.

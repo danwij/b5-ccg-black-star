@@ -11,7 +11,7 @@ function observation(count=5): SeatObservation {
   return {recipient:"seat-1",cards:[],hand:[],deckCounts:{},opponentHandCounts:{},discardCounts:{},
     globals:{babylon5Influence:4,shadowInfluence:3,vorlonInfluence:2},factions:Array.from({length:count},(_,i)=>({
       seatId:`seat-${i+1}`,displayName:`Commander ${i+1} with a very long name`,race:"Human",influenceRating:7+i,
-      availableInfluence:3+i,appliedInfluence:4,temporaryInfluence:0,power:12+i,powerBreakdown:[{label:"Authoritative power",amount:12+i}],
+      availableInfluence:3+i,appliedInfluence:4,temporaryInfluence:0,power:12+i,unrest:i,powerBreakdown:[{label:"Authoritative power",amount:12+i}],
     }))} as unknown as SeatObservation;
 }
 it("keeps all public seats and authoritative power when the focused opponent changes",()=>{
@@ -20,13 +20,15 @@ it("keeps all public seats and authoritative power when the focused opponent cha
   expect(last.crystalInfluence.map(value=>value.seatId)).toEqual(["seat-1","seat-5"]);
   expect(first.resourcePlayers).toEqual(last.resourcePlayers);expect(last.resourcePlayers).toHaveLength(5);
   expect(last.resourcePlayers?.[4]).toMatchObject({available:7,rating:11,power:16});
+  expect(last.resourcePlayers?.[4]?.unrest).toBe(4);
+  expect(resourceDescription(last.resourcePlayers![4])).toContain("Unrest 4");
   expect(resourceDescription(last.resourcePlayers![4])).toContain("Influence 7/11 available/rating; applied 4, temporary 0; Power 16");
 });
 it.each([[320,568],[390,844],[568,320],[844,390],[768,1024],[1024,768],[1280,800]])("keeps every resource cell legible and disjoint at %sx%s",(width,height)=>{
   for(const count of [2,4,5]) {
     const values=playerResources(observation(count)),layout=playerResourceLayout(width,values);
     expect(layout.cells).toHaveLength(count);
-    for(const cell of layout.cells){expect(cell.x).toBeGreaterThanOrEqual(0);expect(cell.x+cell.w).toBeLessThanOrEqual(width);expect(cell.y+cell.h).toBeLessThanOrEqual(layout.height);expect(cell.metrics).toContain("Power");}
+    for(const cell of layout.cells){expect(cell.x).toBeGreaterThanOrEqual(0);expect(cell.x+cell.w).toBeLessThanOrEqual(width);expect(cell.y+cell.h).toBeLessThanOrEqual(layout.height);expect(cell.metrics).toContain("Power");expect(cell.name).toMatch(/Unrest \d+$/);}
     for(let i=0;i<layout.cells.length;i++)for(const b of layout.cells.slice(i+1)){const a=layout.cells[i];expect(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y).toBe(true);}
     if(width<900){const hud=resourceHudLayout(width,height,width<480?156:100,values);expect(hud.height+52+(width<480?156:100)).toBeLessThanOrEqual(height);}
   }

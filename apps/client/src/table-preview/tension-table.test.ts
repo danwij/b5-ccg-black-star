@@ -73,4 +73,11 @@ describe("race tension table", () => {
       expect(points[1] - points[0]).toBeCloseTo(points[2] - points[1]);
     }
   });
+
+  it("keeps the influence markers below a chart listing ten separate faction unrest values", () => {
+    const width=1280,height=720,tableHeight=492,camera=frameCamera("medium",width/height);
+    const slot=influenceColumnSlot(0,camera,width,height,303,tableHeight);
+    const point=projectNdc(slot.position,camera);
+    expect((1-point.y-slot.halfHeightNdc)*height/2).toBeGreaterThan(16+tableHeight);
+  });
 });

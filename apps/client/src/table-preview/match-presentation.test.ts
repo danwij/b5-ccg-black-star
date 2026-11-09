@@ -24,6 +24,15 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("makes an announced off-board question source previewable without moving it onto the table", () => {
+    const input=observation(),source=card("announced","you","discard");
+    input.pending={decisionId:"question",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose",decision:{decisionId:"question",kind:"target",chooserSeat:"you",prompt:"Choose",optional:false,min:1,max:1,options:[],sourceCard:source}};
+    const result=matchPresentation(input,[]);
+    expect(result.faces.some(face=>face.id==="announced")).toBe(true);
+    expect(result.publicCards.get("announced")).toBe(source);
+    expect(result.state.cards.some(card=>card.instanceId==="announced")).toBe(false);
+  });
+
   it("includes legal targets from other opponents only for the active chooser", () => {
     const input = observation();
     input.pending = { decision: { kind: "target", chooserSeat: "you", prompt: "Choose a character",
@@ -220,7 +229,7 @@ describe("live match presentation", () => {
     Reflect.set(view,"showPowerDetails",show);
     expect(view.getActions()).toContainEqual({id:"power:you",label:"You: Power 9; show calculation",disabled:false});
     view.perform("power:you");
-    expect(show).toHaveBeenCalledWith(presentation.crystalInfluence[0],true);
+    expect(show).toHaveBeenCalledWith(presentation.resourcePlayers![0],true);
     expect(onAction).not.toHaveBeenCalled();
     expect(accessibility).toHaveBeenCalled();
     Reflect.set(view,"powerDetailsSeat","you");

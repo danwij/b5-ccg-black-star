@@ -197,6 +197,8 @@ export class TablePreviewScreen {
   private expandedTurnPrompt = "";
   private readonly decisionDock = new DecisionDockPlacement();
   private readonly turnPromptButtons = new Map<string, Button>();
+  private readonly promptPreviewRefs = new Map<string, string>();
+  private dialogueHover: string | null = null;
   private discardBrowser: Rectangle | null = null;
   private discardBrowserSeat: string | null = null;
   private discardBrowserKey = "";
@@ -411,18 +413,32 @@ export class TablePreviewScreen {
     const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
+    if (this.dialogueHover) this.releaseHover();
+    this.promptPreviewRefs.clear();
     this.turnPromptPanel?.dispose(); this.turnPromptPanel = null;
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])]);
+      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])], prompt.commit ? 320 : 200);
+      const dock = new Rectangle("target-decision-dock");
+      dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
+      dock.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; dock.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      dock.leftInPixels = rect.x; dock.topInPixels = rect.y; dock.zIndex = 30;
       const button = this.makeButton("turn-prompt:show", prompt.label ?? "Decision pending");
-      button.widthInPixels = rect.w; button.heightInPixels = rect.h;
+      button.widthInPixels = prompt.commit ? rect.w - 108 : rect.w; button.heightInPixels = rect.h;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-      button.leftInPixels = rect.x; button.topInPixels = rect.y; button.zIndex = 30;
-      this.ui.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
-      this.turnPromptPanel = button; this.turnPromptRect = rect;
+      dock.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
+      this.ui.addControl(dock); this.turnPromptPanel = dock; this.turnPromptRect = rect;
+      if (prompt.commit) {
+        const commit = this.makeButton(`legal:${prompt.commit.id}`, prompt.commit.label);
+        commit.widthInPixels = 100; commit.heightInPixels = rect.h;
+        commit.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; commit.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        commit.leftInPixels = rect.w - 100;
+        commit.isEnabled = !prompt.commit.disabled;
+        dock.addControl(commit);
+        this.turnPromptButtons.set(`legal:${prompt.commit.id}`, commit);
+      }
       return;
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
@@ -453,6 +469,7 @@ export class TablePreviewScreen {
       source.color = "#f5cf72";
       if (source.textBlock) { source.textBlock.textWrapping = true; source.textBlock.color = "#f5cf72"; }
       panel.addControl(source); this.turnPromptButtons.set(id, source);
+      this.promptPreviewRefs.set(id, prompt.source.viewRef);
     }
     const note = bodyText("turn-prompt-note", 14, page.noteHeight);
     note.text = prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
@@ -468,13 +485,21 @@ export class TablePreviewScreen {
       button.top = `${page.top + Math.floor(index / columns) * page.rowHeight}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       if (button.textBlock) button.textBlock.textWrapping = true;
       panel.addControl(button); this.turnPromptButtons.set(id, button);
+      if (action.viewRef) this.promptPreviewRefs.set(id, action.viewRef);
     });
+    if (prompt.commit) {
+      const id = `legal:${prompt.commit.id}`, button = this.makeButton(id, prompt.commit.label);
+      button.width = `${rect.w - 24}px`; button.height = "44px";
+      button.top = `${rect.h - 48}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      button.isEnabled = !prompt.commit.disabled;
+      panel.addControl(button); this.turnPromptButtons.set(id, button);
+    }
     if (page.pages > 1) for (const [direction, label, enabled] of [
       ["previous", "Previous answers", page.page > 0], ["next", "More answers", page.page + 1 < page.pages],
     ] as const) {
       const id = `turn-prompt:${direction}`, button = this.makeButton(id, label);
       button.width = `${(rect.w - 32) / 2}px`; button.height = "40px";
-      button.top = `${rect.h - 44}px`; button.left = direction === "previous" ? "12px" : `${rect.w / 2 + 4}px`;
+      button.top = `${rect.h - 44 - page.commitHeight}px`; button.left = direction === "previous" ? "12px" : `${rect.w / 2 + 4}px`;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       button.isEnabled = enabled; panel.addControl(button);
       if (enabled) this.turnPromptButtons.set(id, button);
@@ -956,6 +981,13 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (!this.drag && !this.state.inspectingId && !this.state.motion) {
+      for (const [id, ref] of this.promptPreviewRefs) {
+        const button = this.turnPromptButtons.get(id);
+        if (button && this.guiContains(button, event)) { this.previewDialogueCard(ref); return; }
+      }
+      if (this.dialogueHover && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.releaseHover();
+    }
     if (this.overPowerDetails(x, y)) { this.clearHover(); return; }
     if (!this.drag && !this.state.inspectingId && !this.state.motion && !this.overControls(x, y) && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
       const power = this.influenceCrystals?.powerAt(x, y);
@@ -1139,6 +1171,9 @@ export class TablePreviewScreen {
 
   focusAction(id: string | null): void {
     this.focused = id ?? "";
+    const ref = id ? this.promptPreviewRefs.get(id) : undefined;
+    if (ref) this.previewDialogueCard(ref);
+    else if (this.dialogueHover) this.releaseHover();
     this.paintFocus();
   }
 
@@ -1594,13 +1629,26 @@ export class TablePreviewScreen {
     if (this.nameText) this.nameText.text = card.name;
   }
 
+  private previewDialogueCard(ref: string): void {
+    if (!this.state || this.state.inspectingId || this.state.motion || this.dialogueHover === ref && this.sidePreview?.isVisible) return;
+    const boardCard = this.state.cards.find(card => card.instanceId === ref);
+    const publicCard = this.live?.presentation.publicCards.get(ref);
+    const card = boardCard ?? (publicCard && !publicCard.hidden ? {instanceId:ref,definitionId:ref} : undefined);
+    if (!card || card.definitionId === "hidden" || publicCard?.hidden || boardCard && this.hidesFace(boardCard)) { this.releaseHover(); return; }
+    this.releaseHover();
+    this.dialogueHover = ref; this.hoverId = ref;
+    this.live?.onPreview?.();
+    this.showSidePreview(card);
+    this.requestInspectionFace(card);
+  }
+
   private requestInspectionFace(card: {definitionId:string;instanceId:string}): void {
     const face=this.faces.get(card.definitionId);
     if(!this.live||!face||this.closing)return;
     this.inspectionFaces.request(face,getCardTextOutline(),getCardTextTexture(),canvas=>{
       if(this.closing||!this.scene||(this.hoverId!==card.instanceId&&this.state?.inspectingId!==card.instanceId))return;
       this.faceUrls.delete(card.definitionId);
-      if(this.previewStyle==="side"&&this.hoverId===card.instanceId){this.showSidePreview(card);return;}
+      if((this.previewStyle==="side"||this.dialogueHover===card.instanceId)&&this.hoverId===card.instanceId){this.showSidePreview(card);return;}
       if(!this.inspectionTexture){
         this.inspectionTexture=new DynamicTexture("inspection-face",{width:768,height:1100},this.scene,true,Texture.TRILINEAR_SAMPLINGMODE);
         this.inspectionTexture.wAng=Math.PI;
@@ -1640,6 +1688,8 @@ export class TablePreviewScreen {
   }
 
   private releaseHover(): void {
+    const dialogue = this.dialogueHover !== null;
+    this.dialogueHover = null;
     if (this.conflictHover) this.conflictHover.isVisible = false;
     this.conflictHoverRect = null;
     if (!this.state?.inspectingId) this.cancelInspectionFace();
@@ -1649,7 +1699,7 @@ export class TablePreviewScreen {
     this.hoverCopyTween = null;
     const id = this.hoverId;
     this.hoverId = null;
-    if (this.previewStyle === "side") {
+    if (this.previewStyle === "side" || dialogue) {
       this.hideSidePreview();
       if (id) {
         const nodes = this.nodes.get(id);
@@ -1661,6 +1711,7 @@ export class TablePreviewScreen {
   }
 
   private dismissHover(): void {
+    this.dialogueHover = null;
     this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
@@ -2643,7 +2694,7 @@ export class TablePreviewScreen {
       table.leftInPixels = -20;
       table.topInPixels = 16;
       this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
-        this.state, this.influenceStyle === "plaques");
+        this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers);
       table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
       const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - 32 - transport) / table.heightInPixels);
@@ -2660,7 +2711,7 @@ export class TablePreviewScreen {
     this.phoneStatusWidget = table;
     table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     table.panel.zIndex = 0;
-    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state);
+    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state, true, this.live?.presentation.resourcePlayers);
     stack.addControl(table.panel);
   }
 

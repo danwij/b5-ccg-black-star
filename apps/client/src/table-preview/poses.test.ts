@@ -95,10 +95,19 @@ describe("table preview poses", () => {
     expect(zeta.y).toBeCloseTo(alpha.y);
     expect(zeta.x - alpha.x).toBeGreaterThan(CARD_WIDTH);
     expect(base.x).toBeGreaterThan(zeta.x);
+    expect(base.x-zeta.x-CARD_WIDTH).toBeGreaterThan(zeta.x-alpha.x-CARD_WIDTH);
     expect(ash.x).toBeLessThan(chaos.x);
     expect(ash.z).toBeGreaterThan(ivanova.z);
     expect(delenn.z).toBeCloseTo(ivanova.z);
     expect(ivanova.z).toBeLessThan(alpha.z);
+  });
+
+  it("preserves a type break when dense supporting groups overlap within their own type", () => {
+    const cards:FieldCard[]=Array.from({length:12},(_,i)=>({instanceId:`s-${i}`,name:`Card ${String(i).padStart(2,"0")}`,
+      primaryType:i<8?"Character":"Fleet",placementArea:"support",ambassador:false}));
+    const lastCharacter=fieldPosition(cards[7],cards),firstFleet=fieldPosition(cards[8],cards);
+    expect(firstFleet.x-lastCharacter.x-CARD_WIDTH).toBeCloseTo(CARD_WIDTH*0.4);
+    expect(fieldPosition(cards[1],cards).x-fieldPosition(cards[0],cards).x).toBeLessThan(CARD_WIDTH);
   });
 
   it("spreads sparse character rows and gradually packs growing rows without shrinking faces", () => {

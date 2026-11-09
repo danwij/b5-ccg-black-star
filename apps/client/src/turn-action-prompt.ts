@@ -1,5 +1,6 @@
 import type { SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, cardTargetOption } from "./card-actions";
+import { sortDecisionCardChoices } from "./decision-card-choices";
 
 /** Preserve the authorized label and command; add a visual cue only to refusals. */
 export function decisionActionAppearance(action: { id: string; label: string }) {
@@ -18,7 +19,8 @@ export interface TurnActionPrompt {
   label?: string;
   question?: string;
   source?: { viewRef: string; name: string };
-  actions: Array<{ id: string; label: string }>;
+  actions: Array<{ id: string; label: string; viewRef?: string }>;
+  commit?: { id: string; label: string; disabled: boolean };
 }
 
 /** Only offer actions already authorized by the current recipient's projection. */
@@ -34,33 +36,38 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
   const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
-  const actions = observation.legalActions
+  const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
+  const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
+  const commit = selection ? { id: "local:selection:confirm", label: "Commit", disabled: !confirm } : undefined;
+  const actions = sortDecisionCardChoices(observation, observation.legalActions
+    .filter(action => !commit || action.id !== commit.id)
     .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
       !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
-    .map(({ id, label }) => ({ id, label }));
+    .map(({ id, label }) => ({ id, label })));
   if (!actions.length) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
   // A compact pending control keeps all answers available, including prices and declines.
   // Do not auto-answer even when only one legal option exists.
-  const compact = routine || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3) ||
-    ((decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
-      cards.some(card => cardTargetOption(observation, card.viewRef)));
+  const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
+    cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
+  const compact = routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3);
   const label = decision?.kind === "sponsor-pick" ? "Choose sponsor" :
     decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
-    contentKey: JSON.stringify([source, question, actions]), compact,
-    startCollapsed: routine,
-    label, source, question, actions };
+    contentKey: JSON.stringify([source, question, actions, commit]), compact,
+    startCollapsed: routine || boardFirst,
+    label, source, question, actions, ...(commit ? { commit } : {}) };
 }
 
 /** Bound dense choices to the available board; both renderers use the same pages. */
 export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requestedPage = 0) {
   const width = Math.min(360, Math.max(1, board.w - 24));
-  const noteHeight = prompt.question
-    ? Math.max(44, Math.ceil(prompt.question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
+  const question = prompt.commit ? prompt.question?.replace(/\b\d+ selected\b/g, "000 selected") : prompt.question;
+  const noteHeight = question
+    ? Math.max(44, Math.ceil(question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
   const sourceHeight = prompt.source ? Math.max(44, Math.ceil((prompt.source.name.length + 10) / Math.max(1, Math.floor((width - 48) / 9))) * 20 + 12) : 0;
   const noteTop = 44 + sourceHeight;
   const top = noteTop + 4 + noteHeight;
@@ -78,12 +85,13 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
   };
   const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label) * 20 + 16));
   const rowHeight = buttonHeight + 4;
-  const rows = Math.max(1, Math.floor((board.h - 24 - top - 44) / rowHeight));
+  const commitHeight = prompt.commit ? 48 : 0;
+  const rows = Math.max(1, Math.floor((board.h - 24 - top - 44 - commitHeight) / rowHeight));
   const size = rows * columns;
   const pages = Math.ceil(prompt.actions.length / size);
   const page = Math.max(0, Math.min(requestedPage, pages - 1));
   return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, top, columns, buttonHeight, rowHeight,
-    height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) };
+    commitHeight, height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) + commitHeight };
 }
 
 export interface PromptRect { x: number; y: number; w: number; h: number }

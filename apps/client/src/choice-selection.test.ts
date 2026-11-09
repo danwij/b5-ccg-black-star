@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { ChoiceSelection } from "./choice-selection";
 import { MatchSession } from "./match-session";
+import { turnActionPrompt, turnPromptPage } from "./turn-action-prompt";
 import { layoutMatchTable, hitTable } from "./table-layout";
 import { eventSelectionIds, selectionSetup, beginSelection, select } from "../../../packages/rules-fixtures/src/event-selection-fixtures";
 import { HUMAN, must } from "../../../packages/rules-fixtures/src/helpers";
@@ -13,6 +14,21 @@ function setup(id = "owner:106") {
   return { ...s, observation: s.engine.project(HUMAN), selection: new ChoiceSelection() };
 }
 describe("public multi-choice table controls", () => {
+  it("keeps Commit and every choice in fixed positions while toggling only checkbox markers", () => {
+    const s=setup();
+    const before=turnActionPrompt(s.selection.view(s.observation))!;
+    expect(before.commit).toMatchObject({label:"Commit",disabled:true});
+    s.selection.choose(s.observation,toggle(s.first.id)); s.selection.choose(s.observation,toggle(s.second.id));
+    const after=turnActionPrompt(s.selection.view(s.observation))!;
+    expect(after.commit).toMatchObject({label:"Commit",disabled:false});
+    expect(after.actions.map(action=>action.id)).toEqual(before.actions.map(action=>action.id));
+    expect(after.actions.map(action=>action.label.replace(/^\[x\]/,"[ ]"))).toEqual(before.actions.map(action=>action.label));
+    const board={x:0,y:0,w:390,h:700};
+    const first=turnPromptPage(before,board),last=turnPromptPage(after,board);
+    expect([last.columns,last.buttonHeight,last.top,last.height,last.commitHeight]).toEqual([first.columns,first.buttonHeight,first.top,first.height,first.commitHeight]);
+    s.selection.choose(s.observation,toggle(s.first.id));
+    expect(turnActionPrompt(s.selection.view(s.observation))!.commit?.disabled).toBe(true);
+  });
   for (const id of eventSelectionIds) it(`${id}: table adapter completes every engine choice and payment`, async () => {
     const s = setup(id), session = new MatchSession();
     session.observation = s.observation; session.lobby = { matchId: s.engine.state.matchId } as NonNullable<MatchSession["lobby"]>;
@@ -48,7 +64,7 @@ describe("public multi-choice table controls", () => {
   it("can deselect and never exceeds the decision maximum", () => {
     const s = setup(); s.observation.pending!.decision!.max = 1; s.observation.pending!.decision!.min = 0;
     s.selection.choose(s.observation, toggle(s.first.id)); s.selection.choose(s.observation, toggle(s.second.id));
-    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[Selected]")).length).toBe(1);
+    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[x]")).length).toBe(1);
     s.selection.choose(s.observation, toggle(s.first.id)); expect(s.selection.choose(s.observation, confirm)).toEqual([]);
   });
   it("minimum, stale options and repeated confirmation do not send extra commands", () => {
@@ -62,13 +78,13 @@ describe("public multi-choice table controls", () => {
       const s = setup(); s.selection.choose(s.observation, toggle(s.first.id));
       const next = structuredClone(s.observation);
       if (field === "version") next.version++; else if (field === "recipient") next.recipient = "spectator"; else next.pending!.decisionId += "-new";
-      expect(s.selection.view(next).legalActions.some(a => a.label.startsWith("[Selected]"))).toBe(false);
+      expect(s.selection.view(next).legalActions.some(a => a.label.startsWith("[x]"))).toBe(false);
     }
   });
   it("same decision retains choices across redraws and pages; a rejection permits correction", () => {
     const s = setup(); s.selection.choose(s.observation, toggle(s.first.id)); s.selection.view(s.observation); s.selection.choose(s.observation, toggle(s.second.id));
     s.selection.choose(s.observation, confirm); s.selection.retry();
-    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[Selected]")).length).toBe(2);
+    expect(s.selection.view(s.observation).legalActions.filter(a => a.label.startsWith("[x]")).length).toBe(2);
     s.selection.choose(s.observation, toggle(s.first.id)); expect(s.selection.view(s.observation).legalActions.some(a => a.id === confirm)).toBe(false);
   });
   for (const width of [1280, 390]) it(`selection and Confirm are hit-testable canvas controls at width ${width}`, () => {

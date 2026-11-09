@@ -323,7 +323,7 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
   }
   for (const list of groups.values()) list.sort(byFieldName);
   const row = [...groups.keys()].sort((a, b) => a.localeCompare(b)).flatMap(type => groups.get(type)!);
-  const layout = spreadFieldRow(row, SUPPORT_X0 - CARD_WIDTH / 2, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22);
+  const layout = spreadFieldRow(row, SUPPORT_X0 - CARD_WIDTH / 2, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const list = groups.get(type) ?? [];
     const index = list.findIndex((entry) => entry.instanceId === card.instanceId);
@@ -340,13 +340,22 @@ const leftExtent = (card: FieldCard) => card.footprint?.left ?? CARD_WIDTH / 2;
 const rightExtent = (card: FieldCard) => card.footprint?.right ?? CARD_WIDTH / 2;
 
 /** Compress distances only after the full stacks and their preferred gaps no longer fit. */
-function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, gap: number) {
-  const steps = row.slice(1).map((card, i) => rightExtent(row[i]!) + gap + leftExtent(card));
-  const distance = steps.reduce((sum, step) => sum + step, 0);
+function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, gap: number, typeGap = 0) {
+  const steps = row.slice(1).map((card, i) => {
+    const boundary = typeGap > 0 && card.primaryType !== row[i]!.primaryType;
+    return { boundary, width: rightExtent(row[i]!) + (boundary ? typeGap : gap) + leftExtent(card) };
+  });
+  const fixed = steps.filter(step => step.boundary).reduce((sum, step) => sum + step.width, 0);
+  const flexible = steps.filter(step => !step.boundary).reduce((sum, step) => sum + step.width, 0);
   const available = right - left - (row.length ? leftExtent(row[0]!) + rightExtent(row[row.length - 1]!) : 0);
-  const scale = distance ? Math.min(1, Math.max(0, available) / distance) : 1;
+  // Pack cards within a type first, preserving the visible break between types.
+  const fixedScale = fixed ? Math.min(1, Math.max(0, available) / fixed) : 1;
+  const scale = flexible ? Math.min(1, Math.max(0, available - fixed) / flexible) : 1;
   let x = left + (row.length ? leftExtent(row[0]!) : 0);
-  return { compressed: scale < 1, x: row.map((_, i) => { if (i) x += steps[i - 1]! * scale; return x; }) };
+  return { compressed: scale < 1 || fixedScale < 1, x: row.map((_, i) => {
+    if (i) { const step = steps[i - 1]!; x += step.width * (step.boundary ? fixedScale : scale); }
+    return x;
+  }) };
 }
 
 function pilePosition(card: FieldCard, tableCards: readonly FieldCard[], region: FieldRegion, x: number, z: number): Vec3 {

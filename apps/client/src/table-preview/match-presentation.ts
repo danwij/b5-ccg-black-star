@@ -8,6 +8,7 @@ import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
 import { tensionTableView, type TensionTableView } from "./tension-table";
 import { cardTargetOption } from "../card-actions";
+import { decisionChoiceCard } from "../decision-card-choices";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -93,6 +94,17 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
         cards.push({ instanceId: `hidden:${seatId}:${zone}:${index}`, definitionId: "hidden", name: "Hidden card",
           zone, seat, order: index, primaryType: "Character", ambassador: false });
       }
+    }
+  }
+  // Dialogue previews may reference an announced source or a public card outside
+  // the two displayed boards. Make its face available without adding a table mesh.
+  if (observation.pending?.youAreChooser) {
+    const source = observation.pending.decision?.sourceCard;
+    const choices = [source, ...(observation.legalActions ?? []).map(action => decisionChoiceCard(observation, action.id))];
+    for (const card of choices) {
+      if (!card || card.hidden || publicCards.has(card.viewRef)) continue;
+      publicCards.set(card.viewRef, card);
+      faces.push({ ...matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null), id: card.viewRef });
     }
   }
   return { state: { ...createDemoState([], { presentField: true }), cards,

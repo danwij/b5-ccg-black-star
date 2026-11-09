@@ -14,13 +14,13 @@ function observation(version = 1): SeatObservation {
 }
 
 function setup(width = 1280, height = 800) {
-  const canvas = { clientWidth: width, clientHeight: height } as HTMLCanvasElement;
+  const canvas = { clientWidth: width, clientHeight: height, getBoundingClientRect: () => ({left:0,top:0,width,height}) } as HTMLCanvasElement;
   const view = new TablePreviewScreen(canvas, { onExit() {}, onAccessibility() {}, onContextLost() {} });
   const onAction = vi.fn();
   const live = { turnPrompt: turnActionPrompt(observation()),
     actions: observation().legalActions.map(action => ({ ...action, id: `legal:${action.id}`, disabled: false })),
     presentation: { publicCards: new Map(), crystalInfluence: [], diplomaticStates: "" }, status: "Your action", onAction };
-  Object.assign(view, { live, state: createDemoState([]), ui: { addControl: vi.fn() },
+  Object.assign(view, { live, state: createDemoState([]), ui: { addControl: vi.fn(), removeControl: vi.fn() },
     liveActions: new StackPanel(), liveStatus: new TextBlock() });
   const sync = () => Reflect.get(view, "syncTurnPrompt").call(view);
   sync();
@@ -28,6 +28,62 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("starts targeting on the board while keeping every answer available in the dialogue", () => {
+    const input=observation();
+    input.cards=[{viewRef:"target",name:"Target",zone:"support",hidden:false}] as SeatObservation["cards"]; input.hand=[];
+    input.pending={decisionId:"targeting",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose a target",decision:{decisionId:"targeting",kind:"target",chooserSeat:"you",prompt:"Choose a target",min:1,max:1,optional:true,options:[{id:"target",label:"Target"},{id:"decline",label:"Decline"}]}};
+    input.legalActions=[{id:"target",label:"Target",explanation:""},{id:"decline",label:"Decline",explanation:""}];
+    const f=setup(); f.live.turnPrompt=turnActionPrompt(input); f.sync();
+    expect(f.live.turnPrompt!.startCollapsed).toBe(true);
+    expect(Reflect.get(f.view,"turnPromptButtons").has("turn-prompt:show")).toBe(true);
+    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:target")).toBe(true);
+    expect(Reflect.get(f.view,"turnPromptButtons").has("legal:decline")).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
+  });
+
+  it("previews a dialogue name on pointer movement without selecting or changing preview settings", () => {
+    const f=setup(),state=createDemoState(Array.from({length:8},(_,i)=>({id:`face-${i}`,name:`Card ${i}`})));
+    const card=state.cards.find(card=>card.zone==="table")!;
+    f.live.turnPrompt={key:"hover",actions:[{id:"pick",label:card.name,viewRef:card.instanceId}]};
+    Reflect.set(f.view,"state",state); f.sync();
+    const button=Reflect.get(f.view,"turnPromptButtons").get("legal:pick");
+    const preview=vi.fn(),request=vi.fn();
+    Reflect.set(f.view,"scene",{}); Reflect.set(f.view,"previewStyle","place");
+    Reflect.set(f.view,"showSidePreview",preview); Reflect.set(f.view,"requestInspectionFace",request);
+    Reflect.set(f.view,"guiContains",(control:unknown)=>control===button);
+    Reflect.get(f.view,"onCanvasMove").call(f.view,{pointerType:"mouse",clientX:100,clientY:100});
+    expect(preview).toHaveBeenCalledWith(card); expect(request).toHaveBeenCalledWith(card);
+    expect(Reflect.get(f.view,"dialogueHover")).toBe(card.instanceId);
+    expect(Reflect.get(f.view,"previewStyle")).toBe("place"); expect(f.onAction).not.toHaveBeenCalled();
+    Reflect.get(f.view,"releaseHover").call(f.view);
+    expect(Reflect.get(f.view,"dialogueHover")).toBeNull();
+    f.live.presentation.publicCards.set("off-board",{viewRef:"off-board",hidden:false});
+    Reflect.get(f.view,"previewDialogueCard").call(f.view,"off-board");
+    expect(preview).toHaveBeenLastCalledWith({instanceId:"off-board",definitionId:"off-board"});
+    Reflect.get(f.view,"releaseHover").call(f.view);
+    preview.mockClear(); f.live.presentation.publicCards.set("secret",{viewRef:"secret",hidden:true});
+    Reflect.get(f.view,"previewDialogueCard").call(f.view,"secret");
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("keeps Commit available in the board-first dock for multi-target selection", () => {
+    const input=observation(); input.cards=[{viewRef:"target",name:"Target",zone:"support",hidden:false}] as SeatObservation["cards"]; input.hand=[];
+    input.pending={decisionId:"multi",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose targets",decision:{decisionId:"multi",kind:"target",chooserSeat:"you",prompt:"Choose targets",min:1,max:2,optional:false,
+      options:[{id:"local:selection:toggle:target",label:"[ ] Target"}]}};
+    input.legalActions=[{id:"local:selection:toggle:target",label:"[ ] Target",explanation:""}];
+    const f=setup(); f.live.turnPrompt=turnActionPrompt(input); f.sync();
+    expect(f.live.turnPrompt!.startCollapsed).toBe(true);
+    const before=Reflect.get(f.view,"turnPromptRect"),buttons=Reflect.get(f.view,"turnPromptButtons");
+    expect(buttons.get("legal:local:selection:confirm").isEnabled).toBe(false);
+    input.legalActions.push({id:"local:selection:confirm",label:"Confirm 1 selection",explanation:""});
+    input.legalActions[0].label="[x] Target";
+    f.live.turnPrompt=turnActionPrompt(input); f.sync();
+    expect(Reflect.get(f.view,"turnPromptRect")).toEqual(before);
+    expect(buttons.get("legal:local:selection:confirm").isEnabled).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
+  });
+
   it("clamps the saved page when a continuing decision has fewer answers", () => {
     const f=setup(390,844);
     f.live.turnPrompt={key:"same",contentKey:"many",actions:Array.from({length:50},(_,i)=>({id:`answer-${i}`,label:`Answer ${i}`}))};

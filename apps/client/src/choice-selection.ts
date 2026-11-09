@@ -21,7 +21,7 @@ export class ChoiceSelection {
     const pending = observation.pending, decision = pending?.decision;
     if (!pending?.youAreChooser || !decision || (decision.min === 1 && decision.max === 1)) return observation;
     const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id,
-      label: `${this.selected.has(option.id) ? "[Selected]" : "[ ]"} ${option.label}` }));
+      label: `${this.selected.has(option.id) ? "[x]" : "[ ]"} ${option.label}` }));
     if (!this.submitted && this.selected.size >= decision.min && this.selected.size <= decision.max)
       options.unshift({ id: CONFIRM, label: decision.kind === "discard" || decision.kind === "hand-discard"
         ? `Discard ${this.selected.size} card${this.selected.size === 1 ? "" : "s"}`

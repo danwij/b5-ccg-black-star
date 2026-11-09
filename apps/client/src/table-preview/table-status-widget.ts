@@ -1,4 +1,5 @@
-import { Control, Image, Rectangle } from "@babylonjs/gui";
+import { Control, Image, Rectangle, TextBlock } from "@babylonjs/gui";
+import type { PlayerResources } from "../player-resources";
 import { paintInfluencePlaque, type InfluenceFaction } from "./influence-plaque";
 import { TensionTable, type TensionTableView } from "./tension-table";
 
@@ -9,6 +10,8 @@ export type GlobalInfluenceValues = Record<InfluenceFaction, number>;
 export class TableStatusWidget {
   readonly panel = new Rectangle("table-status-widget");
   readonly tension = new TensionTable();
+  readonly unrestHeading = new TextBlock("faction-unrest-heading", "FACTION UNREST");
+  readonly unrestRows = new Map<string, { name: TextBlock; value: TextBlock }>();
   private readonly plaques = new Map<InfluenceFaction, { image: Image; value: number | null }>();
   constructor() {
     const panel = this.panel;
@@ -24,6 +27,13 @@ export class TableStatusWidget {
     this.tension.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     this.tension.panel.topInPixels = 12;
     panel.addControl(this.tension.panel);
+    this.unrestHeading.heightInPixels = 24;
+    this.unrestHeading.fontFamily = "Arial, Helvetica, sans-serif";
+    this.unrestHeading.fontSize = 13; this.unrestHeading.fontWeight = "bold";
+    this.unrestHeading.color = "#d6eaf3";
+    this.unrestHeading.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+    this.unrestHeading.isHitTestVisible = false; this.unrestHeading.isVisible = false;
+    panel.addControl(this.unrestHeading);
     for (const key of order) {
       const image = new Image(`status-${key}`);
       image.stretch = Image.STRETCH_UNIFORM;
@@ -33,10 +43,45 @@ export class TableStatusWidget {
     }
   }
 
-  update(tension: TensionTableView, values: GlobalInfluenceValues, showPlaques = true): void {
+  update(tension: TensionTableView, values: GlobalInfluenceValues, showPlaques = true,
+    factions: readonly PlayerResources[] = []): void {
     this.tension.update(tension);
     const width = Math.max(224, this.tension.panel.widthInPixels + 24);
-    const top = tension.races.length ? this.tension.panel.heightInPixels + 24 : 12;
+    const gridBottom = tension.races.length ? this.tension.panel.heightInPixels + 24 : 12;
+    this.unrestHeading.isVisible = factions.length > 0;
+    this.unrestHeading.topInPixels = gridBottom;
+    this.unrestHeading.widthInPixels = width - 24;
+    const ids = new Set(factions.map(faction => faction.seatId));
+    for (const [id, row] of this.unrestRows) if (!ids.has(id)) {
+      row.name.dispose(); row.value.dispose(); this.unrestRows.delete(id);
+    }
+    const sorted = [...factions].sort((a,b) => (a.race ?? "").localeCompare(b.race ?? "") || a.name.localeCompare(b.name) || a.seatId.localeCompare(b.seatId));
+    sorted.forEach((faction, index) => {
+      let row = this.unrestRows.get(faction.seatId);
+      if (!row) {
+        row = { name: new TextBlock(`unrest-name-${faction.seatId}`), value: new TextBlock(`unrest-value-${faction.seatId}`) };
+        for (const label of [row.name, row.value]) {
+          label.fontFamily = "Arial, Helvetica, sans-serif"; label.fontSize = 13;
+          label.heightInPixels = 24; label.isHitTestVisible = false;
+          label.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; label.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+          this.panel.addControl(label);
+        }
+        row.name.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        this.unrestRows.set(faction.seatId, row);
+      }
+      const name = `${faction.seat === "player" ? "You · " : ""}${faction.race ? `${faction.race} · ` : ""}${faction.name}`;
+      const limit = Math.max(1, Math.floor((width - 76) / 6.8));
+      row.name.text = name.length > limit ? `${name.slice(0, limit - 1)}…` : name;
+      row.name.leftInPixels = 12; row.name.widthInPixels = width - 76;
+      row.value.leftInPixels = width - 52; row.value.widthInPixels = 40;
+      row.value.text = Number.isFinite(faction.unrest) ? String(faction.unrest) : "—";
+      for (const label of [row.name, row.value]) {
+        label.topInPixels = gridBottom + 26 + index * 24;
+        label.color = faction.seat === "player" ? "#f5cf72" : "#e5edf3";
+        label.fontWeight = faction.seat === "player" ? "bold" : "normal";
+      }
+    });
+    const top = gridBottom + (factions.length ? 32 + factions.length * 24 : 0);
     const plaqueWidth = Math.min(240, width - 24), plaqueHeight = plaqueWidth * 248 / 660;
     const pitch = plaqueHeight + 8;
     this.panel.widthInPixels = width;
