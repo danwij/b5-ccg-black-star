@@ -1,4 +1,5 @@
-import { Application } from "pixi.js";
+import { ArtworkWarmup } from "./artwork-warmup";
+import { Assets, Application } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
 import { composeCard } from "../card-view";
@@ -9,6 +10,8 @@ import type { CardTextTexture } from "../card-text-texture";
 export const FACE_TEXTURE_WIDTH = 768;
 export const BOARD_FACE_WIDTH = 512;
 export const FACE_TEXTURE_HEIGHT = Math.round((FACE_TEXTURE_WIDTH * CARD_FRAME_HEIGHT) / CARD_FRAME_WIDTH);
+
+const artworkWarmup = new ArtworkWarmup(url => Assets.load(url), url => Assets.cache.has(url));
 
 export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
 
@@ -24,7 +27,7 @@ export async function yieldTableWork(): Promise<void> {
  * The offscreen Canvas renderer avoids GPU readback/context churn when new opponents appear.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH, keepGoing: () => boolean = () => true): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -41,6 +44,8 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
     }
   }
 
+  if (!keepGoing()) return painted;
+  artworkWarmup.ahead(unique, 0, keepGoing);
   let app: Application | null = null;
   try {
     app = new Application();
@@ -59,7 +64,9 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
 
   try {
     let sliceStarted = performance.now();
-    for (const face of unique) {
+    for (const [index, face] of unique.entries()) {
+      if (!keepGoing()) break;
+      artworkWarmup.ahead(unique, index, keepGoing);
       painted.set(face.id, await renderOne(app, face, textOutline, textTexture, outputWidth));
       // Awaiting resolved promises alone stays in the same microtask batch.
       // Let input and the live scene run between expensive full-resolution faces.

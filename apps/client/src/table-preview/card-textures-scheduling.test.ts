@@ -1,6 +1,6 @@
 import {afterEach,expect,it,vi} from "vitest";
 const f=vi.hoisted(()=>({events:[] as string[],destroy:vi.fn()}));
-vi.mock("pixi.js",()=>({Application:class {renderer={extract:{canvas:()=>({})}};async init(){} destroy(){f.destroy();}}}));
+vi.mock("pixi.js",()=>({Assets:{load:vi.fn(async()=>{}),cache:{has:()=>false}},Application:class {renderer={extract:{canvas:()=>({})}};async init(){} destroy(){f.destroy();}}}));
 vi.mock("../card-view",()=>({composeCard:vi.fn(async(face:{id:string})=>{f.events.push(face.id);return {destroy:vi.fn()};})}));
 import {renderFaceCanvases} from "./card-textures";
 import type {OwnerCardFace} from "@b5/card-catalog/face";
@@ -23,4 +23,10 @@ it("keeps initial construction behavior and falls back to timer tasks when Sched
 it("keeps composition at inspection resolution while producing proportionate board-sized pixels",async()=>{
  const faces=setup();const result=await renderFaceCanvases(faces,"off","Original",false,512);
  expect([...result.values()].map(c=>[c.width,c.height])).toEqual([[512,733],[512,733]]);
+});
+
+it("abandons canceled face composition at a task boundary while retaining the finished result",async()=>{
+ const faces=setup();let active=true;vi.stubGlobal("scheduler",{yield:async()=>{active=false;}});
+ const result=await renderFaceCanvases(faces,"off","Original",true,512,()=>active);
+ expect([...result.keys()]).toEqual(["first"]);expect(f.events).toEqual(["first"]);expect(f.destroy).toHaveBeenCalledOnce();
 });

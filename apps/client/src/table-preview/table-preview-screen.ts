@@ -289,7 +289,7 @@ export class TablePreviewScreen {
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
     const canvases = changedFaces.length
-      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth()) : new Map<string, HTMLCanvasElement>();
+      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth(), () => !this.closing && token === this.liveUpdateToken) : new Map<string, HTMLCanvasElement>();
     if (this.closing || token !== this.liveUpdateToken) return;
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
     let uploadsRemaining = canvases.size;
@@ -1382,7 +1382,7 @@ export class TablePreviewScreen {
     }
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), false, this.boardFaceWidth());
+    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), true, this.boardFaceWidth(), () => !this.closing);
     for (const [id, canvas] of canvases) {
       this.faceCanvases.set(id, canvas);
       const face = this.faces.get(id);
