@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { Engine } from "@b5/engine-kernel";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
-import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
+import { ReplayStore, recordGame, replayCardDetails } from "../../../tools/import/src/game-recording";
+import { decodeReplayFrames } from "@b5/protocol";
 import { replayResponse, serveReplay } from "./replay-api";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -57,11 +58,11 @@ describe("game archive", () => {
       store.write({ ...initial, lastSequence: 37 }, { ...first, sequence: 37 });
       const read = vi.spyOn(store, "frames");
       const exported = JSON.parse([...result.download!].join("")) as ReplayExport;
-      expect(exported).toMatchObject({ format: "b5-game-recording", version: 1, partial: true,
+      expect(exported).toMatchObject({ format: "b5-game-recording", version: 2, partial: true,
         frameCount: 37, summary: { id, lastSequence: 36, manifest: initial.manifest } });
       expect(Number.isNaN(Date.parse(exported.exportedAt))).toBe(false);
       expect(exported.frames.map(frame => frame.sequence)).toEqual(Array.from({ length: 37 }, (_, i) => i));
-      expect(exported.frames[0]).toEqual(first);
+      expect(decodeReplayFrames(exported.frames, exported.summary, replayCardDetails)[0]).toEqual(first);
       expect(read.mock.calls.map(call => call[2])).toEqual([16, 16, 5]);
       read.mockRestore();
       expect(replayResponse(store, new URL("http://local/replays/missing/export"))).toMatchObject({ status: 404 });
@@ -170,7 +171,7 @@ describe("game archive", () => {
       expect(exported.partial).toBe(false);
       expect(exported.frameCount).toBe(9);
       expect(exported.summary).toEqual(store.summary(id));
-      expect(exported.frames).toEqual(store.frames(id, -1, 100));
+      expect(decodeReplayFrames(exported.frames, exported.summary, replayCardDetails)).toEqual(store.frames(id, -1, 100));
       const write = vi.spyOn(store, "write").mockImplementationOnce(() => { throw new Error("disk unavailable"); });
       const preference = { matchId: restored.state.matchId, expectedVersion: restored.state.version,
         commandId: "recording-failure", kind: "setPreference", args: { autoDeclineOptional: true } };

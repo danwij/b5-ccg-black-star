@@ -135,9 +135,9 @@ const server = createServer((request, response) => {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     response.end(JSON.stringify(computerPlayers.list())); return;
   }
-  if (request.method === "GET" && (path === "/replays" || path.startsWith("/replays/"))) {
+  if ((request.method === "GET" || request.method === "POST") && (path === "/replays" || path.startsWith("/replays/"))) {
     const url = new URL(request.url ?? "/", "http://localhost");
-    serveReplay(replays, url, response); return;
+    serveReplay(replays, url, response, request.method); return;
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });

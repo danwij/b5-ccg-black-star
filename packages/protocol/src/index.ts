@@ -1,5 +1,8 @@
 import type { DeckList, MatchCommand, SeatObservation } from "@b5/rules-api";
 import type { ContextualCard } from "./contextual-decks.mjs";
+import type { CompactReplayFrame } from "./compact-replay";
+export { encodeReplayFrame, decodeReplayFrame, decodeReplayFrames, compactReplayState } from "./compact-replay";
+export type { CompactReplayFrame, ReplayCardResolver } from "./compact-replay";
 export type { ContextualCard } from "./contextual-decks.mjs";
 export { resolveContextualDeck, contextualDeckNotes } from "./contextual-decks.mjs";
 
@@ -19,12 +22,12 @@ export interface ReplayFrame {
 /** Portable analysis archive. Frames describe recorded views, not an executable save. */
 export interface ReplayExport {
   format: "b5-game-recording";
-  version: 1;
+  version: 2;
   exportedAt: string;
   partial: boolean;
   frameCount: number;
   summary: ReplaySummary;
-  frames: ReplayFrame[];
+  frames: CompactReplayFrame[];
 }
 
 export interface SessionToken {

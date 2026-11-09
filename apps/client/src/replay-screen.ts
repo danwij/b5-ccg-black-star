@@ -87,6 +87,7 @@ export class ReplayScreen {
       { id: "archive", label: "Recorded games", disabled: false },
       { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "export", label: "Export game (JSON)", disabled: false },
+      { id: "compact", label: "Clean up recording", disabled: this.summary?.status !== "finished" },
       { id: "cards", label: "Inspect all players’ cards / hands", disabled: false },
       ...conflictPlaques(p.frame.observation).flatMap(conflict => conflict.cardViewRef ? [{
         id: `conflict-info:${conflict.cardViewRef}`, label: `Conflict details: ${conflict.text.split("\n")[0]}`, disabled: false,
@@ -287,6 +288,23 @@ export class ReplayScreen {
     if (id === "archive") { void this.list(); return; }
     if (id === "reload") { void this.list(); return; }
     if (id.startsWith("conflict-info:")) { this.inspectRef(id.slice("conflict-info:".length)); return; }
+    if (id === "compact") {
+      if (this.summary?.status !== "finished") return;
+      this.pause();
+      const uuid = this.summary.id;
+      void (async () => {
+        try {
+          const response = await fetch(`/replays/${encodeURIComponent(uuid)}/compact`, { method: "POST" });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error ?? "Unable to clean up recording.");
+          if (this.summary?.id !== uuid) return;
+          const saved = Math.max(0, result.beforeBytes - result.afterBytes);
+          this.message = `Recording cleaned up. Saved ${(saved / 1048576).toFixed(2)} MB; match preserved.`;
+          this.cache.clear();
+        } catch (error) { if (this.summary?.id === uuid) this.message = error instanceof Error ? error.message : "Cleanup failed."; }
+        if (this.active && this.summary?.id === uuid) await this.show(this.width, this.height);
+      })(); return;
+    }
     if (id === "export" && this.summary) {
       this.pause();
       const link = document.createElement("a");

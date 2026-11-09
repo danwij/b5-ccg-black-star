@@ -82,6 +82,23 @@ it("offers export in replay controls and downloads the selected game without sen
   } finally { vi.unstubAllGlobals(); }
 });
 
+it("cleans a finished recording, reports savings and leaves active recordings disabled", async () => {
+  const { screen } = fixture();
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ beforeBytes: 2097152, afterBytes: 1048576 }) });
+  vi.stubGlobal("fetch", fetch);
+  try {
+    Object.assign(screen, { summary: { id: "selected-game", status: "playing" },
+      playback: { pause: vi.fn(), frame: { observation: { factions: [] } } } });
+    expect(Reflect.get(screen, "controls").call(screen)).toContainEqual({ id: "compact", label: "Clean up recording", disabled: true });
+    screen.perform("compact"); expect(fetch).not.toHaveBeenCalled();
+    Object.assign(screen, { summary: { id: "selected-game", status: "finished" } });
+    vi.spyOn(screen, "show").mockResolvedValue();
+    screen.perform("compact");
+    await vi.waitFor(() => expect(Reflect.get(screen, "message")).toContain("Saved 1.00 MB"));
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/replays/selected-game/compact", { method: "POST" });
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it.each([[320,568],[390,844],[568,320],[844,390],[768,1024]])("keeps archive navigation fixed and long recording details scrollable at %sx%s",(width,height)=>{
   const f=fixture(width,height),layout=replayArchiveLayout(width,height,false);
   for(const hit of Reflect.get(f.screen,"hits")){expect(hit.w).toBeGreaterThanOrEqual(44);expect(hit.h).toBeGreaterThanOrEqual(44);expect(hit.x+hit.w).toBeLessThanOrEqual(width);expect(hit.y+hit.h).toBeLessThanOrEqual(layout.body.y);}
