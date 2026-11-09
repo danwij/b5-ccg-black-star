@@ -1,0 +1,69 @@
+// Development-only visual fixtures using the production table, choices and projection.
+import type { OwnerCardFace } from "@b5/card-catalog/face";
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { TablePreviewScreen, type LiveTableView } from "./table-preview-screen";
+import { matchPresentation } from "./match-presentation";
+import { turnActionPrompt } from "../turn-action-prompt";
+import { cardTargetOption } from "../card-actions";
+import { ChoiceSelection } from "../choice-selection";
+
+const canvas=document.querySelector<HTMLCanvasElement>("#review")!;
+const report=document.querySelector<HTMLElement>("#result")!;
+const catalog:OwnerCardFace[]=await fetch("/review/catalog").then(response=>response.json());
+const characters=catalog.filter(card=>card.primaryType==="Character"&&card.race==="Human"&&card.imageFile);
+const faces=(type:string)=>catalog.filter(card=>card.primaryType===type&&card.imageFile);
+const makeCard=(face:OwnerCardFace,index:number,zone:PublicCard["zone"],seat="you"):PublicCard=>({
+  viewRef:`review-${index}`,definitionId:face.id,name:face.name,primaryType:face.primaryType.toLowerCase() as PublicCard["primaryType"],
+  race:face.race,ownerSeat:seat,controllerSeat:seat,zone,hidden:false,rotated:index%5===1,
+  neutralized:false,normalDamage:0,severeDamage:0,marks:face.marks,abilities:face.abilities,printedCost:face.printedCost,
+});
+const cards=[...characters.slice(0,12).map((face,i)=>makeCard(face,i,"support")),
+  ...faces("Fleet").slice(0,3).map((face,i)=>makeCard(face,20+i,"support")),
+  ...faces("Group").slice(0,2).map((face,i)=>makeCard(face,30+i,"support")),
+  ...faces("Location").slice(0,2).map((face,i)=>makeCard(face,40+i,"support")),
+  ...characters.slice(13,17).map((face,i)=>makeCard(face,50+i,"innerCircle")),
+  ...characters.slice(18,24).map((face,i)=>makeCard(face,60+i,"support","other"))];
+const hand=characters.slice(25,29).map((face,i)=>makeCard(face,80+i,"hand"));
+const factions=Array.from({length:10},(_,i)=>({seatId:i===0?"you":i===1?"other":`seat-${i}`,factionId:`faction-${i}`,
+  displayName:["Earth Alliance","Psi Corps","Centauri Republic","Narn Regime","Minbari Federation"][i%5]+(i>=5?" II":""),
+  race:["Human","Human","Centauri","Narn","Minbari"][i%5],unrest:i%5+1,
+  influenceRating:8,availableInfluence:5,appliedInfluence:3,temporaryInfluence:0,power:10+i,innerCircle:4,
+  ambassadorViewRef:i===0?"review-50":null}));
+let scenario="Board",version=1,selection=new ChoiceSelection(),screen:TablePreviewScreen;
+const base=():SeatObservation=>({recipient:"you",version,turn:4,phase:"action",substep:"action",activeSeat:"you",initiative:["you","other"],
+  cards,hand,factions:factions.slice(0,scenario==="Ten factions"?10:5),deckCounts:{you:30,other:30},discardCounts:{},opponentHandCounts:{other:4},
+  conflicts:[],tensions:[],globals:{babylon5Influence:5,shadowInfluence:3,vorlonInfluence:2},legalActions:[],pending:null} as unknown as SeatObservation);
+let input:SeatObservation;
+function observation():SeatObservation {
+  input=base();
+  if(scenario==="Targeting"||scenario==="Sustain") {
+    const options=cards.slice(0,6).map(card=>({id:scenario==="Sustain"?`sustain:${card.viewRef}`:card.viewRef,label:card.name!,targetRefs:[card.viewRef]}));
+    if(scenario==="Targeting")options.push({id:"decline",label:"Decline",targetRefs:[]});
+    input.pending={decisionId:`review-${version}`,chooserSeat:"you",youAreChooser:true,publicPrompt:scenario==="Sustain"?"Choose effects to sustain.":"Choose a character target.",decision:{
+      decisionId:`review-${version}`,kind:scenario==="Sustain"?"sustain":"target",chooserSeat:"you",optional:true,
+      min:scenario==="Sustain"?0:1,max:scenario==="Sustain"?6:1,prompt:scenario==="Sustain"?"Choose effects to sustain.":"Choose a character target.",options}};
+    input.legalActions=options.map(option=>({...option,explanation:option.label}));
+  }
+  return selection.view(input);
+}
+function view():LiveTableView {
+  const projected=observation(),refs=new Set([...cards,...hand].filter(card=>cardTargetOption(projected,card.viewRef)).map(card=>card.viewRef));
+  return {presentation:matchPresentation(projected,catalog),status:projected.pending?.publicPrompt??"Inspect the support row and faction unrest.",
+    turnPrompt:turnActionPrompt(projected),actions:projected.legalActions.map(action=>({...action,id:`legal:${action.id}`,disabled:false})),
+    boardChoiceActions:projected.legalActions.map(action=>({...action,id:`legal:${action.id}`,disabled:false})),
+    targetCardRefs:refs,legalCardRefs:refs,decisionFocus:refs.size?{prompt:projected.pending?.publicPrompt??"",refs}:undefined,
+    onAction:id=>{const action=id.replace(/^legal:/,"");
+      if(action.startsWith("local:selection:")){const committed=selection.choose(input,action);report.textContent=committed?`Committed ${committed.length} effects`:`Selection updated`;void screen.updateLive(view());}
+      else report.textContent=`Chosen: ${action}`;
+    },onCard:ref=>{const option=cardTargetOption(projected,ref);if(option)view().onAction(`legal:${option}`);},
+  };
+}
+try {
+  screen=await TablePreviewScreen.createLive(canvas,{onExit(){},onAccessibility(){},onContextLost(){report.textContent="Context lost";}},view(),"full");
+  screen.activate();
+  window.addEventListener("resize",()=>screen.resize(canvas.clientWidth,canvas.clientHeight));
+  report.textContent="Ready · Board";
+  for(const button of document.querySelectorAll("nav button"))button.addEventListener("click",()=>{
+    scenario=button.textContent!;version++;selection=new ChoiceSelection();report.textContent=`Ready · ${scenario}`;void screen.updateLive(view());
+  });
+}catch(error){report.textContent=String(error);console.error(error);}

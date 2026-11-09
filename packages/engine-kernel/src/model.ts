@@ -847,6 +847,9 @@ export interface MatchState {
     stage: "intro" | "sponsor-agenda" | "sponsor-fleet" | "develop" | "recruit" | "promote" | "declare" | "support" | "resolve" | "victory" | "complete";
     intro: number;
     explainedDraws: number;
+    /** Absent on saved tutorials using the original opening sequence. */
+    curriculum?: 2;
+    readLessons?: string[];
     conflictId?: string;
     influenceBeforeConflict?: number;
   };

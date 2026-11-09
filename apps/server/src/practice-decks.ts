@@ -21,7 +21,7 @@ export function practicePrinting(printingId: number): string {
   return card.id;
 }
 
-function loadDeck(id: string, opponentRaces: string[]) {
+export function loadDeck(id: string, opponentRaces: string[]) {
   const original = library.decks.find(deck => deck.id === id);
   const saved = original ? resolveContextualDeck(original, opponentRaces) : undefined;
   if (!saved) throw new Error("Choose a deck from the practice library.");

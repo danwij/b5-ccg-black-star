@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import {getCardTextOutline} from "../card-text-outline";
+import {getCardTextTexture} from "../card-text-texture";
+import { StackPanel, ScrollViewer } from "@babylonjs/gui";
+import { NullEngine, Scene, StandardMaterial } from "@babylonjs/core";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { matchPresentation } from "./match-presentation";
 import { visualCardPose } from "./placement-geometry";
@@ -20,6 +24,170 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it.each([false,true])("keeps Forced Impairment on its visible or concealed agenda rather than its old conflict position (hidden %s)",hidden=>{
+    const input=observation();
+    const agendaRef=hidden?"secret-agenda":"agenda";
+    input.cards.push(card(agendaRef,"other","agenda",{primaryType:"agenda",hidden}),card("forced","you","support",{primaryType:"conflict",attachedTo:agendaRef}));
+    input.conflicts=[{id:"old-conflict",cardViewRef:"forced",status:"resolved"}] as SeatObservation["conflicts"];
+    const view=matchPresentation(input,[]),child=view.state.cards.find(card=>card.instanceId==="forced")!;
+    expect(child.attachedTo).toBe(agendaRef);expect(child.placementArea).not.toBe("conflict");
+    const camera=frameCamera("medium",16/9),parentPose=visualCardPose(view.state,agendaRef,camera),childPose=visualCardPose(view.state,"forced",camera);
+    expect(Math.abs(parentPose.position.x-childPose.position.x)).toBeLessThan(0.4);
+    expect(Math.abs(parentPose.position.z-childPose.position.z)).toBeLessThan(0.4);
+    const again=matchPresentation(JSON.parse(JSON.stringify(input)),[]);
+    expect(visualCardPose(again.state,"forced",camera)).toEqual(childPose);
+  });
+  it("follows the host's displayed faction when browsing opponents, including enemy-controlled attachments",()=>{
+    const input=observation();
+    input.cards.push(card("agenda-third","third","agenda",{primaryType:"agenda"}),card("forced","you","support",{primaryType:"conflict",attachedTo:"agenda-third"}),card("enemy-attachment","third","support",{primaryType:"enhancement",attachedTo:"ambassador"}));
+    const normal=matchPresentation(input,[]);
+    expect(normal.state.cards.some(card=>card.instanceId==="forced")).toBe(false);
+    expect(normal.state.cards.some(card=>card.instanceId==="enemy-attachment")).toBe(true);
+    expect(matchPresentation(input,[],"third").state.cards.find(card=>card.instanceId==="forced")?.attachedTo).toBe("agenda-third");
+  });
+  it("makes an announced off-board question source previewable without moving it onto the table", () => {
+    const input=observation(),source=card("announced","you","discard");
+    input.pending={decisionId:"question",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose",decision:{decisionId:"question",kind:"target",chooserSeat:"you",prompt:"Choose",optional:false,min:1,max:1,options:[],sourceCard:source}};
+    const result=matchPresentation(input,[]);
+    expect(result.faces.some(face=>face.id==="announced")).toBe(true);
+    expect(result.publicCards.get("announced")).toBe(source);
+    expect(result.state.cards.some(card=>card.instanceId==="announced")).toBe(false);
+  });
+
+  it("includes legal targets from other opponents only for the active chooser", () => {
+    const input = observation();
+    input.pending = { decision: { kind: "target", chooserSeat: "you", prompt: "Choose a character",
+      options: [{ id: "target:third", label: "Third character", targetRefs: ["third"] }] } } as SeatObservation["pending"];
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(true);
+    input.pending!.decision!.chooserSeat = "other";
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(false);
+    input.pending = null;
+    expect(matchPresentation(input, []).state.cards.some(card => card.instanceId === "third")).toBe(false);
+  });
+
+  it("restores a retired opponent face before mesh creation and repaints it when effective text changes",async()=>{
+    const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockResolvedValue(new Map());
+    try {
+      const screen=new TablePreviewScreen({} as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}});
+      const input=observation(),initial=matchPresentation(input,[]),next=matchPresentation(input,[],"third");
+      Reflect.set(screen,"state",initial.state);Reflect.set(screen,"scene",{});
+      for(const face of initial.faces){Reflect.get(screen,"faces").set(face.id,face);Reflect.get(screen,"faceCanvases").set(face.id,{});}
+      Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+      const face=next.faces.find(face=>face.id==="third")!,canvas={width:768,height:1100} as HTMLCanvasElement;
+      Reflect.get(screen,"inactiveFaces").park(face.id,JSON.stringify([face,getCardTextOutline(),getCardTextTexture()]),canvas);
+      const build=vi.fn(()=>expect(Reflect.get(screen,"faceCanvases").get("third")).toBe(canvas));Reflect.set(screen,"buildCards",build);
+      const live=(presentation:typeof initial)=>({presentation,status:"",actions:[],onAction(){},onCard(){}});
+      await screen.updateLive(live(next));expect(build).toHaveBeenCalledOnce();expect(render).not.toHaveBeenCalled();
+      input.cards.find(card=>card.viewRef==="third")!.text="Changed effective text";
+      await screen.updateLive(live(matchPresentation(input,[],"third")));expect(render).toHaveBeenCalledOnce();
+    } finally {render.mockRestore();}
+  });
+
+  it("abandons stale uploads between task boundaries and does not mark unpainted faces current", async () => {
+    let clock=0;const timing=vi.spyOn(performance,"now").mockImplementation(()=>clock+=10);
+    let continueUpload!: () => void;
+    const task = vi.spyOn(cardTextures, "yieldTableWork").mockImplementation(() => new Promise(resolve => { continueUpload = resolve; }));
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockResolvedValue(new Map([["ambassador", {} as HTMLCanvasElement],["support", {} as HTMLCanvasElement]]));
+    try {
+      const screen = new TablePreviewScreen({} as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}});
+      const first = matchPresentation(observation(), []);
+      Reflect.set(screen,"state",first.state); Reflect.set(screen,"scene",{});
+      Reflect.set(screen,"buildCards",vi.fn()); Reflect.set(screen,"applyPose",vi.fn()); Reflect.set(screen,"syncView",vi.fn());
+      const old = screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}});
+      await vi.waitFor(()=>expect(task).toHaveBeenCalledOnce());
+      expect(Reflect.get(screen,"cachedFaces").has("support")).toBe(false);
+      render.mockResolvedValueOnce(new Map());
+      const next = observation();next.cards=[];next.hand=[];const latest=matchPresentation(next,[]);
+      await screen.updateLive({presentation:latest,status:"",actions:[],onAction(){},onCard(){}});
+      continueUpload();await old;
+      expect(Reflect.get(screen,"cachedFaces").has("support")).toBe(false);
+      expect(Reflect.get(screen,"state").cards).toEqual(latest.state.cards);
+    } finally { task.mockRestore();render.mockRestore();timing.mockRestore(); }
+  });
+
+  it("shares immutable geometry without sharing card identity, picking, transforms or disposal", () => {
+    const engine = new NullEngine(); const scene = new Scene(engine);
+    try {
+      const screen = new TablePreviewScreen({} as HTMLCanvasElement, {onExit(){},onAccessibility(){},onContextLost(){}});
+      const material = new StandardMaterial("test", scene);
+      const make = (id: string) => Reflect.get(screen, "makeCard").call(screen, scene, id, material, material, material, material, null);
+      const a = make("a"), b = make("b");
+      expect(a.edge.geometry).toBe(b.edge.geometry); expect(a.front.geometry).toBe(b.front.geometry); expect(a.front.geometry).toBe(a.back.geometry);
+      expect(a.root).not.toBe(b.root); expect(a.edge.metadata).toEqual({cardId:"a"}); expect(b.front.metadata).toEqual({cardId:"b"});
+      expect(a.edge.isEnabled()).toBe(true); expect(a.front.isPickable).toBe(true); expect(a.outline.isEnabled()).toBe(false); expect(a.outline.isPickable).toBe(false);
+      a.root.position.x = 5; expect(b.root.position.x).toBe(0);
+      a.root.dispose(); expect(b.front.geometry.isDisposed()).toBe(false); expect(b.front.isEnabled()).toBe(true);
+      b.root.dispose(); const c = make("c"); expect(c.front.geometry.isDisposed()).toBe(false);
+      expect(scene.geometries).toHaveLength(3);
+    } finally { scene.dispose(); engine.dispose(); }
+  });
+
+  it("retains the local phone hand controls when following another opponent, and updates changed hands", async () => {
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockResolvedValue(new Map());
+    try {
+    const screen = new TablePreviewScreen({} as HTMLCanvasElement, {onExit(){},onAccessibility(){},onContextLost(){}});
+    const input = observation(), initial = matchPresentation(input, []);
+    const stack = new StackPanel("hand"), scroll = new ScrollViewer("hand-scroll");
+    Reflect.set(screen, "scene", {}); Reflect.set(screen, "state", initial.state);
+    Reflect.set(screen, "handStack", stack); Reflect.set(screen, "handScroll", scroll);
+    Reflect.set(screen, "chromeLayout", () => ({compact:true,panel:{h:300,w:390},headerHeight:88}));
+    Reflect.set(screen, "buildCards", vi.fn()); Reflect.set(screen, "applyPose", vi.fn());
+    Reflect.set(screen, "syncView", () => Reflect.get(screen, "syncHandTray").call(screen));
+    for (const face of [...initial.faces, ...matchPresentation(input, [], "third").faces]) Reflect.get(screen, "faces").set(face.id, face);
+    const live = (presentation: typeof initial) => ({presentation,status:"",actions:[],onAction(){},onCard(){}});
+    await screen.updateLive(live(initial));
+    const tile = Reflect.get(screen, "handButtons").get("inspect:hand"); expect(tile).toBeDefined();
+    await screen.updateLive(live(matchPresentation(input, [], "third")));
+    expect(Reflect.get(screen, "handButtons").get("inspect:hand")).toBe(tile);
+    input.hand = [];
+    await screen.updateLive(live(matchPresentation(input, [], "third")));
+    expect(Reflect.get(screen, "handButtons").has("inspect:hand")).toBe(false);
+    stack.dispose(); scroll.dispose();
+    } finally { render.mockRestore(); }
+  });
+
+  it("refreshes cached-board controls once, and refreshes new face thumbnails after painting", async () => {
+    let finish!: (value: Map<string, HTMLCanvasElement>) => void;
+    const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    try {
+      const screen = new TablePreviewScreen({} as HTMLCanvasElement, {onExit(){},onAccessibility(){},onContextLost(){}});
+      const initial = matchPresentation(observation(), []);
+      Reflect.set(screen, "scene", {}); Reflect.set(screen, "state", initial.state);
+      for (const face of initial.faces) Reflect.get(screen, "faces").set(face.id, face);
+      Reflect.set(screen, "buildCards", vi.fn()); Reflect.set(screen, "applyPose", vi.fn());
+      const sync = vi.fn(); Reflect.set(screen, "syncView", sync);
+      const live = (presentation: typeof initial) => ({presentation,status:"",actions:[],onAction(){},onCard(){}});
+      await screen.updateLive(live(initial));
+      expect(sync).toHaveBeenCalledOnce(); expect(render).not.toHaveBeenCalled();
+      sync.mockClear();
+      const changed = observation(); changed.cards[0]!.text = "Updated effective rules";
+      const pending = screen.updateLive(live(matchPresentation(changed, [])));
+      expect(sync).toHaveBeenCalledOnce();
+      finish(new Map([["ambassador", {} as HTMLCanvasElement]])); await pending;
+      expect(sync).toHaveBeenCalledTimes(2);
+      expect(Reflect.get(screen, "faceCanvases").has("ambassador")).toBe(true);
+    } finally { render.mockRestore(); }
+  });
+
+  it("does not regenerate a conflict face when only public standing changes",()=>{
+    const input=observation();
+    input.cards.push(card("standing", "you", "support", {primaryType:"conflict",name:"Conflict",text:"Printed instructions"}));
+    input.conflicts=[{id:"c",initiatorSeat:"you",type:"diplomacy",status:"initiated",cardViewRef:"standing",briefing:{standing:{concealed:false,support:1,opposition:0},participants:[]}}] as unknown as SeatObservation["conflicts"];
+    const before=matchPresentation(input,[]).faces.find(f=>f.id==="standing");
+    input.conflicts[0].briefing!.standing={concealed:false,support:9,opposition:4};
+    expect(matchPresentation(input,[]).faces.find(f=>f.id==="standing")).toEqual(before);
+  });
+  it("retains a third player's physical conflict when either opponent is selected", () => {
+    const input=observation();
+    input.cards.push(card("third-conflict", "third", "support", {primaryType:"conflict",name:"Third player's conflict"}));
+    input.conflicts=[{id:"shared",initiatorSeat:"third",type:"diplomacy",status:"initiated",cardViewRef:"third-conflict"}] as SeatObservation["conflicts"];
+    for(const selected of ["other","third"]){
+      const view=matchPresentation(input,[],selected);
+      expect(view.state.cards.filter(card=>card.instanceId==="third-conflict")).toHaveLength(1);
+      expect(view.state.cards.find(card=>card.instanceId==="third-conflict")?.placementArea).toBe("conflict");
+      expect(view.state.cards.some(card=>card.instanceId===(selected==="other"?"third":"opponent"))).toBe(false);
+    }
+  });
   it("creates a newly initiated token immediately while its face is still loading", async () => {
     let finish!: (value: Map<string, HTMLCanvasElement>) => void;
     const render = vi.spyOn(cardTextures, "renderFaceCanvases").mockImplementation(() => new Promise(resolve => { finish = resolve; }));
@@ -82,7 +250,7 @@ describe("live match presentation", () => {
     Reflect.set(view,"showPowerDetails",show);
     expect(view.getActions()).toContainEqual({id:"power:you",label:"You: Power 9; show calculation",disabled:false});
     view.perform("power:you");
-    expect(show).toHaveBeenCalledWith(presentation.crystalInfluence[0],true);
+    expect(show).toHaveBeenCalledWith(presentation.resourcePlayers![0],true);
     expect(onAction).not.toHaveBeenCalled();
     expect(accessibility).toHaveBeenCalled();
     Reflect.set(view,"powerDetailsSeat","you");
@@ -102,7 +270,7 @@ describe("live match presentation", () => {
       const changed = observation(); changed.cards[1]!.text = "Changed effective text";
       const next = matchPresentation(changed, []);
       const pending = view.updateLive({ presentation: next, status: "", actions: [], onAction() {}, onCard() {} });
-      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything());
+      expect(render).toHaveBeenCalledWith([next.faces.find(face => face.id === "support")], expect.anything(), expect.anything(), true, 512, expect.any(Function), expect.objectContaining({sliceMs:8,framePaced:true,onFace:expect.any(Function)}));
       expect(root.setEnabled).not.toHaveBeenCalled(); expect(root.dispose).not.toHaveBeenCalled();
       resolve(new Map()); await pending;
       expect(Reflect.get(view, "nodes").get("ambassador").root).toBe(root);
@@ -320,4 +488,45 @@ describe("live match presentation", () => {
     view.perform("discard:close");
     expect(view.getActions().some(action => action.id.startsWith("inspect:"))).toBe(false);
   });
+});
+
+it("publishes a streamed face before the batch finishes and never uploads it twice",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;
+ let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_faces,_outline,_texture,_yield,_width,_keepGoing,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const update=vi.fn(),texture={getSize:()=>({width:512,height:733}),getContext:()=>({clearRect:vi.fn(),drawImage:vi.fn()}),update};Reflect.get(screen,"faceTextures").set("ambassador",texture);
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}});
+  const face=first.faces.find(f=>f.id==="ambassador")!,canvas={width:512,height:733}as HTMLCanvasElement;publish(face,canvas);
+  expect(update).toHaveBeenCalledOnce();expect(Reflect.get(screen,"faceCanvases").get(face.id)).toBe(canvas);expect(Reflect.get(screen,"cachedFaces").has(face.id)).toBe(true);
+  complete(new Map([[face.id,canvas]]));await pending;expect(update).toHaveBeenCalledOnce();
+ }finally{render.mockRestore();}
+});
+it("rejects a streamed callback after a newer projection or disposal",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_faces,_o,_t,_y,_w,_k,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}}),oldPublish=publish,oldComplete=complete;
+  const input=observation();input.cards=[];input.hand=[];const latest=matchPresentation(input,[]);
+  await screen.updateLive({presentation:latest,status:"",actions:[],onAction(){},onCard(){}});
+  const face=first.faces.find(f=>f.id==="support")!,canvas={}as HTMLCanvasElement;oldPublish(face,canvas);expect(Reflect.get(screen,"cachedFaces").has(face.id)).toBe(false);
+  Reflect.set(screen,"closing",true);oldPublish(face,canvas);oldComplete(new Map([[face.id,canvas]]));await pending;expect(Reflect.get(screen,"faceCanvases").has(face.id)).toBe(false);
+ }finally{render.mockRestore();}
+});
+
+it("grows a lightweight loading texture to the full board resolution before publishing artwork",async()=>{
+ let complete!:(value:Map<string,HTMLCanvasElement>)=>void;let publish!:NonNullable<cardTextures.FaceRenderWork["onFace"]>;
+ const render=vi.spyOn(cardTextures,"renderFaceCanvases").mockImplementation((_f,_o,_t,_y,_w,_k,work)=>{publish=work!.onFace!;return new Promise(resolve=>complete=resolve);});
+ try{
+  const screen=new TablePreviewScreen({}as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}}),first=matchPresentation(observation(),[]);
+  Reflect.set(screen,"state",first.state);Reflect.set(screen,"scene",{});Reflect.set(screen,"buildCards",vi.fn());Reflect.set(screen,"applyPose",vi.fn());Reflect.set(screen,"syncView",vi.fn());
+  const size={width:256,height:367},scaleTo=vi.fn((w:number,h:number)=>{size.width=w;size.height=h;}),update=vi.fn();
+  Reflect.get(screen,"faceTextures").set("ambassador",{getSize:()=>size,scaleTo,getContext:()=>({clearRect:vi.fn(),drawImage:vi.fn()}),update});
+  const pending=screen.updateLive({presentation:first,status:"",actions:[],onAction(){},onCard(){}}),face=first.faces.find(f=>f.id==="ambassador")!,canvas={width:512,height:733}as HTMLCanvasElement;
+  publish(face,canvas);expect(scaleTo).toHaveBeenCalledWith(512,733);expect(update).toHaveBeenCalledOnce();complete(new Map([[face.id,canvas]]));await pending;expect(scaleTo).toHaveBeenCalledOnce();
+ }finally{render.mockRestore();}
 });

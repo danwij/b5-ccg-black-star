@@ -3,6 +3,7 @@ import type { PublicCard, SeatObservation } from "@b5/rules-api";
 export interface MoveCue {
   summary: string;
   actor: string;
+  actorSeatId?: string;
   cards: PublicCard[];
 }
 
@@ -19,7 +20,8 @@ export function moveCues(before: SeatObservation, after: SeatObservation): MoveC
     if (chunk) chunks.push(chunk);
     return chunks.map(summary => ({
       summary,
-      actor: after.factions.find(seat => seat.seatId === event.seatId)?.displayName ?? "Table",
+      actorSeatId: event.seatId ?? (typeof event.data?.commandActorSeatId === "string" ? event.data.commandActorSeatId : undefined),
+      actor: after.factions.find(seat => seat.seatId === (event.seatId ?? event.data?.commandActorSeatId))?.displayName ?? "Table",
       // Names are a presentation hint, never interpreted as authoritative targeting.
       cards: [...cards.values()].filter(card => event.summary.includes(card.name!))
         .sort((a, b) => event.summary.indexOf(a.name!) - event.summary.indexOf(b.name!)),
@@ -61,6 +63,8 @@ export class MovePlayback {
     this.show(next.observation, next.cue);
     if (!this.paused) this.timer = setTimeout(() => this.next(), Math.max(2800, Math.min(10000, next.cue.summary.length * 55)));
   }
+
+  jumpToLive():void {clearTimeout(this.timer);this.queue=[];this.active=false;this.paused=false;if(this.latest)this.show(this.latest,null);}
 
   togglePause(): void {
     this.paused = !this.paused;

@@ -3,11 +3,12 @@ import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { publicDiscardPile } from "../discard-pile";
 import { matchCardFace } from "../public-card-face";
 import { conflictTokenCards } from "../conflict-tokens";
-import { conflictInspectionCard } from "../conflict-briefing";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
 import { tensionTableView, type TensionTableView } from "./tension-table";
+import { cardTargetOption } from "../card-actions";
+import { decisionChoiceCard } from "../decision-card-choices";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -32,14 +33,22 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
     conflict.cardViewRef ? [conflict.cardViewRef] : []).concat(tokens.map(card => card.viewRef)));
   const visible = new Map([...observation.cards, ...observation.hand, ...tokens].map(card => [card.viewRef, card]));
+  const rootOf=(card:PublicCard):PublicCard=>{
+    const seen=new Set<string>();let root=card;
+    while(root.attachedTo && !seen.has(root.viewRef)){seen.add(root.viewRef);const parent=visible.get(root.attachedTo);if(!parent)break;root=parent;}
+    return root;
+  };
   const faces: OwnerCardFace[] = [];
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
-    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken) continue;
+    const root=rootOf(card);
+    if (root.controllerSeat !== observation.recipient && root.controllerSeat !== other && !root.uncontrolledGlobal && !root.conflictToken && !conflictRefs.has(root.viewRef)
+      && !cardTargetOption(observation, card.viewRef)) continue;
     if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
-    const effective = matchCardFace(card.primaryType === "conflict" ? conflictInspectionCard(observation, card.viewRef) ?? card : card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
+    // Live conflict standing belongs to the HUD/inspector, not a repainted face texture.
+    const effective = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
     const face = { ...effective, id: card.viewRef };
     if (!card.hidden) faces.push(face);
     publicCards.set(card.viewRef, card);
@@ -49,7 +58,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       name: card.hidden ? "Face-down card" : card.name ?? "Card", zone, seat,
       order: cards.filter(entry => entry.zone === zone && entry.seat === seat).length,
       primaryType: face.primaryType, ambassador: observation.factions.some(faction => faction.ambassadorViewRef === card.viewRef),
-      attachedTo: card.attachedTo, placementArea: conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
+      attachedTo: card.attachedTo, rotated: card.rotated, placementArea: !card.attachedTo && conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
   }
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;
@@ -91,6 +100,17 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
         cards.push({ instanceId: `hidden:${seatId}:${zone}:${index}`, definitionId: "hidden", name: "Hidden card",
           zone, seat, order: index, primaryType: "Character", ambassador: false });
       }
+    }
+  }
+  // Dialogue previews may reference an announced source or a public card outside
+  // the two displayed boards. Make its face available without adding a table mesh.
+  if (observation.pending?.youAreChooser) {
+    const source = observation.pending.decision?.sourceCard;
+    const choices = [source, ...(observation.legalActions ?? []).map(action => decisionChoiceCard(observation, action.id))];
+    for (const card of choices) {
+      if (!card || card.hidden || publicCards.has(card.viewRef)) continue;
+      publicCards.set(card.viewRef, card);
+      faces.push({ ...matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null), id: card.viewRef });
     }
   }
   return { state: { ...createDemoState([], { presentField: true }), cards,

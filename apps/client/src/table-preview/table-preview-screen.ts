@@ -1,12 +1,16 @@
+import { InspectionFaces } from "./inspection-faces";
+import { cardAttachments } from "../card-attachments";
+import { chaosTokenLabel } from "./chaos-token";
+import { InactiveFaceCache } from "./inactive-face-cache";
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
-import { layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
-import { placementPose, visualCardPose } from "./placement-geometry";
+import { placementPose, placementTargetGeometry, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
 import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
@@ -20,6 +24,7 @@ import {
   Engine,
   FreeCamera,
   HemisphericLight,
+  Mesh,
   MeshBuilder,
   RenderTargetTexture,
   Scene,
@@ -46,9 +51,10 @@ import {
 import type { DiscardPileView } from "../discard-pile";
 import { discardCardLabel, discardPileNote } from "../discard-pile";
 import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
-import { resourceHudLayout, resourceMetrics } from "../player-resources";
+import { resourceHudLayout } from "../player-resources";
 import { fitGuiResolution } from "./gui-resolution";
 import { pickCardMesh } from "./card-picking";
+import { targetingLayout } from "./targeting-layout";
 import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
@@ -56,7 +62,7 @@ import { tensionTableView } from "./tension-table";
 import { TableStatusWidget } from "./table-status-widget";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
-import { CARD_BACK_URL, renderFaceCanvases } from "./card-textures";
+import { BOARD_FACE_WIDTH, CARD_BACK_URL, renderFaceCanvases, yieldTableWork } from "./card-textures";
 import { damageLesson, damageLessonText, layoutDamageBadge } from "../damage-lesson";
 import { projectToCanvas } from "./screen-projection";
 import { cardTextOutlineLabel, cycleCardTextOutline, getCardTextOutline } from "../card-text-outline";
@@ -108,6 +114,9 @@ export interface TablePreviewHandlers {
 }
 
 export interface LiveTableView {
+  /** Authorized cards across all seats, including attachments outside the focused board. */
+  attachmentCards?: readonly import("@b5/rules-api").PublicCard[];
+  conflictBriefings?: ReadonlyMap<string, string>;
   turnPrompt?: TurnActionPrompt | null;
   boardChoiceActions?: PreviewAction[];
   presentation: MatchPresentation;
@@ -180,12 +189,18 @@ export class TablePreviewScreen {
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
   private turnPromptPanel: Rectangle | null = null;
+  private turnPromptAttention: Button | null = null;
+  private turnPromptPulse = 0;
   private turnPromptRect: PromptRect | null = null;
   private turnPromptKey = "";
   private turnPromptPageIndex = 0;
   private turnPromptContext = "";
   private dismissedTurnPrompt = "";
+  private expandedTurnPrompt = "";
+  private readonly decisionDock = new DecisionDockPlacement();
   private readonly turnPromptButtons = new Map<string, Button>();
+  private readonly promptPreviewRefs = new Map<string, string>();
+  private dialogueHover: string | null = null;
   private discardBrowser: Rectangle | null = null;
   private discardBrowserSeat: string | null = null;
   private discardBrowserKey = "";
@@ -227,7 +242,9 @@ export class TablePreviewScreen {
   private readonly frontMaterials = new Map<string, StandardMaterial>();
   private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private shadows: ShadowGenerator | null = null;
+  private cardTemplates: Record<"edge" | "plane" | "outline", import("@babylonjs/core").Mesh> | null = null;
   private liveUpdateToken = 0;
+  private lastRenderedFrameAt = 0;
 
   static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
     const screen = new TablePreviewScreen(canvas, handlers);
@@ -259,7 +276,14 @@ export class TablePreviewScreen {
         nodes.root.dispose(); this.nodes.delete(id); this.displayed.delete(id); this.liveTweens.delete(id);
       }
     }
-    const changedFaces = live.presentation.faces.filter(face => JSON.stringify(face) !== JSON.stringify(this.faces.get(face.id)));
+    const faceOutline = getCardTextOutline(), faceTextTexture = getCardTextTexture();
+    for (const face of live.presentation.faces) {
+      if (this.faceCanvases.has(face.id)) continue;
+      const stamp = JSON.stringify([face, faceOutline, faceTextTexture]);
+      const canvas = this.inactiveFaces.take(face.id, stamp);
+      if (canvas) { this.faceCanvases.set(face.id, canvas); this.cachedFaces.set(face.id, stamp); }
+    }
+    const changedFaces = live.presentation.faces.filter(face => JSON.stringify([face,faceOutline,faceTextTexture]) !== (this.cachedFaces.get(face.id) ?? (this.faces.has(face.id) ? JSON.stringify([this.faces.get(face.id),faceOutline,faceTextTexture]) : undefined)));
     // Apply the acknowledged board immediately. New cards get a readable fallback
     // while artwork loads; overlapping live updates must not starve their meshes.
     this.state = { ...live.presentation.state, camera: this.state.camera, reducedMotion: this.state.reducedMotion };
@@ -274,39 +298,70 @@ export class TablePreviewScreen {
         else { this.liveTweens.delete(card.instanceId); this.applyPose(card.instanceId, to); }
       }
     }
-    this.handKey = "";
+    // The hand tray already keys its content and layout; opponent switches
+    // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
-    const canvases = changedFaces.length
-      ? await renderFaceCanvases(changedFaces, getCardTextOutline(), getCardTextTexture()) : new Map<string, HTMLCanvasElement>();
-    if (this.closing || token !== this.liveUpdateToken) return;
-    this.faces.clear();
-    for (const face of live.presentation.faces) this.faces.set(face.id, face);
-    for (const [id, canvas] of canvases) {
+    const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
+    const published = new Set<string>();
+    const publishFace = (id: string, canvas: HTMLCanvasElement, face = paintedFaces.get(id)): void => {
+      if (this.closing || token !== this.liveUpdateToken) return;
       this.faceCanvases.set(id, canvas); this.faceUrls.delete(id);
       const texture = this.faceTextures.get(id);
       if (texture) {
+        const scale = this.quality === "reduced" ? 0.5 : 1;
+        const width = Math.round(canvas.width * scale), height = Math.round(canvas.height * scale);
+        const previousSize = texture.getSize();
+        if (previousSize.width !== width || previousSize.height !== height) texture.scaleTo(width, height);
         const size = texture.getSize();
         const ctx = texture.getContext() as CanvasRenderingContext2D;
         ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
         texture.update(true);
       }
+      if (face) {
+        this.faces.set(id, face);
+        this.cachedFaces.delete(id); this.cachedFaces.set(id, JSON.stringify([face, faceOutline, faceTextTexture]));
+      }
+      published.add(id);
+    };
+    // Publish each finished face, charging its upload to the composition slice.
+    // Artwork lookahead continues while the browser renders between slices.
+    const canvases = changedFaces.length
+      ? await renderFaceCanvases(changedFaces, faceOutline, faceTextTexture, true, this.boardFaceWidth(), () => !this.closing && token === this.liveUpdateToken,
+        { sliceMs: 8, framePaced: true, lastFrameTime: () => this.lastRenderedFrameAt, onFace: (face, canvas) => publishFace(face.id, canvas, face) }) : new Map<string, HTMLCanvasElement>();
+    if (this.closing || token !== this.liveUpdateToken) return;
+    // Support non-streaming producers without uploading streamed faces twice.
+    const remaining = [...canvases].filter(([id]) => !published.has(id));
+    let uploadsRemaining = remaining.length;
+    let uploadSliceStarted = performance.now();
+    for (const [id, canvas] of remaining) {
+      if (this.closing || token !== this.liveUpdateToken) return;
+      publishFace(id, canvas);
+      if (--uploadsRemaining > 0 && performance.now() - uploadSliceStarted >= 8) {
+        await yieldTableWork(); uploadSliceStarted = performance.now();
+      }
     }
+    if (this.closing || token !== this.liveUpdateToken) return;
+    this.faces.clear();
+    for (const face of live.presentation.faces) this.faces.set(face.id, face);
     const definitions = new Set(this.state.cards.map(card => card.definitionId));
-    for (const [id, material] of this.frontMaterials) if (!definitions.has(id)) {
+    for (const [id, material] of this.frontMaterials) if (!definitions.has(id) && this.frontMaterials.size > Math.max(32,definitions.size)) {
+      const canvas = this.faceCanvases.get(id), stamp = this.cachedFaces.get(id);
+      if (canvas && stamp) this.inactiveFaces.park(id, stamp, canvas);
       material.dispose(false, true); this.frontMaterials.delete(id); this.faceTextures.delete(id);
-      this.faceCanvases.delete(id); this.faceUrls.delete(id);
+      this.faceCanvases.delete(id); this.faceUrls.delete(id); this.cachedFaces.delete(id);
     }
-    this.handKey = "";
-    this.syncView();
+    // The acknowledged board and controls were already synchronized above.
+    // Only newly painted faces can change hand thumbnails after that pass.
+    if (canvases.size) { this.handKey = ""; this.syncView(); }
   }
 
   private syncLiveControls(): void {
     if (!this.live || !this.liveActions || !this.liveStatus) return;
     this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
-      const prompt = this.live.decisionFocus?.prompt;
+      const prompt = this.live.turnPrompt ? undefined : this.live.decisionFocus?.prompt;
       const resources = this.allPlayerValues();
-      const text = [resources.length>2 ? resources.map(value=>`${value.name}: ${resourceMetrics(value)}`).join("\n") : "",prompt, this.live.presentation.diplomaticStates].filter(Boolean).join("\n\n");
+      const text = [prompt, resources.length<=2 ? this.live.presentation.diplomaticStates : ""].filter(Boolean).join("\n\n");
       this.liveScores.text = text;
       this.liveScorePanel.isVisible = Boolean(text) && !this.chromeLayout().compact;
       this.liveScorePanel.color = prompt ? "#f5cf72" : "#8aa0b4";
@@ -350,31 +405,50 @@ export class TablePreviewScreen {
   private syncTurnPrompt(): void {
     const prompt = this.live?.turnPrompt;
     const visible = prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
-    const collapsed = prompt?.key === this.dismissedTurnPrompt;
+    const collapsed = prompt?.key === this.dismissedTurnPrompt || Boolean(prompt?.startCollapsed && prompt.key !== this.expandedTurnPrompt);
     const layout = this.chromeLayout();
     const board = { ...layout.board, y: Math.max(layout.board.y, this.resourceHud().height) };
     board.h -= board.y - layout.board.y;
+    const status = this.statusWidgetRect();
+    if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
-    const key = visible ? `${prompt.key}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
+    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}:${Boolean(prompt.attention)}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
+    if (this.dialogueHover) this.releaseHover();
+    this.promptPreviewRefs.clear();
     this.turnPromptPanel?.dispose(); this.turnPromptPanel = null;
+    this.turnPromptAttention = null;
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      const rect = layoutTurnActionPrompt(board, 0, this.getCardScreenRects(), 44);
-      rect.w = Math.min(180, rect.w);
-      const button = this.makeButton("turn-prompt:show", "Show decision");
-      button.widthInPixels = rect.w; button.heightInPixels = rect.h;
+      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])], prompt.commit ? 320 : 200);
+      const dock = new Rectangle("target-decision-dock");
+      dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
+      dock.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; dock.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      dock.leftInPixels = rect.x; dock.topInPixels = rect.y; dock.zIndex = 30;
+      const button = this.makeButton("turn-prompt:show", prompt.label ?? "Decision pending");
+      button.widthInPixels = prompt.commit ? rect.w - 108 : rect.w; button.heightInPixels = rect.h;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-      button.leftInPixels = rect.x; button.topInPixels = rect.y; button.zIndex = 30;
-      this.ui.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
-      this.turnPromptPanel = button; this.turnPromptRect = rect;
+      dock.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
+      if (prompt.attention) { this.turnPromptAttention = button; this.pulseTurnPrompt(0); }
+      this.ui.addControl(dock); this.turnPromptPanel = dock; this.turnPromptRect = rect;
+      if (prompt.commit) {
+        const commit = this.makeButton(`legal:${prompt.commit.id}`, prompt.commit.label);
+        commit.widthInPixels = 100; commit.heightInPixels = rect.h;
+        commit.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; commit.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+        commit.leftInPixels = rect.w - 100;
+        commit.isEnabled = !prompt.commit.disabled;
+        dock.addControl(commit);
+        this.turnPromptButtons.set(`legal:${prompt.commit.id}`, commit);
+      }
       return;
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
-    const rect = layoutTurnActionPrompt(board, page.actions.length, this.getCardScreenRects(), page.height);
+    this.turnPromptPageIndex = page.page;
+    const obstacles = [...this.getCardScreenRects(), ...(status ? [status] : [])];
+    const rect = layoutTurnActionPrompt({x:0,y:0,w:this.canvas.clientWidth || 1280,h:this.canvas.clientHeight || 800}, page.actions.length, obstacles, page.height);
     this.turnPromptRect = rect;
     const panel = new Rectangle("turn-action-prompt");
     panel.width = `${rect.w}px`; panel.height = `${rect.h}px`;
@@ -385,7 +459,7 @@ export class TablePreviewScreen {
     panel.isPointerBlocker = true; panel.zIndex = 30;
     this.ui.addControl(panel); this.turnPromptPanel = panel;
     const title = bodyText("turn-prompt-title", 18, 36);
-    title.text = "Your decision"; title.width = `${rect.w - 76}px`; title.left = "-20px";
+    title.text = prompt.label ?? "Your decision"; title.width = `${rect.w - 76}px`; title.left = "-20px";
     title.top = "8px"; title.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(title);
     const close = this.makeButton("turn-prompt:hide", "×");
@@ -399,14 +473,15 @@ export class TablePreviewScreen {
       source.color = "#f5cf72";
       if (source.textBlock) { source.textBlock.textWrapping = true; source.textBlock.color = "#f5cf72"; }
       panel.addControl(source); this.turnPromptButtons.set(id, source);
+      this.promptPreviewRefs.set(id, prompt.source.viewRef);
     }
     const note = bodyText("turn-prompt-note", 14, page.noteHeight);
-    note.text = prompt.question ?? "Choose an action. You can also select cards on the table."; note.width = `${rect.w - 24}px`;
+    note.text = prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
     note.top = `${page.noteTop}px`; note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
     page.actions.forEach((action, index) => {
       const id = `legal:${action.id}`;
-      const button = this.makeButton(id, action.label);
+      const button = this.makeButton(id, action.label, action.selected);
       const columns = page.columns, width = (rect.w - 24 - (columns - 1) * 8) / columns;
       button.width = `${width}px`; button.height = `${page.buttonHeight}px`;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
@@ -414,13 +489,21 @@ export class TablePreviewScreen {
       button.top = `${page.top + Math.floor(index / columns) * page.rowHeight}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       if (button.textBlock) button.textBlock.textWrapping = true;
       panel.addControl(button); this.turnPromptButtons.set(id, button);
+      if (action.viewRef) this.promptPreviewRefs.set(id, action.viewRef);
     });
+    if (prompt.commit) {
+      const id = `legal:${prompt.commit.id}`, button = this.makeButton(id, prompt.commit.label);
+      button.width = `${rect.w - 24}px`; button.height = "44px";
+      button.top = `${rect.h - 48}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      button.isEnabled = !prompt.commit.disabled;
+      panel.addControl(button); this.turnPromptButtons.set(id, button);
+    }
     if (page.pages > 1) for (const [direction, label, enabled] of [
       ["previous", "Previous answers", page.page > 0], ["next", "More answers", page.page + 1 < page.pages],
     ] as const) {
       const id = `turn-prompt:${direction}`, button = this.makeButton(id, label);
       button.width = `${(rect.w - 32) / 2}px`; button.height = "40px";
-      button.top = `${rect.h - 44}px`; button.left = direction === "previous" ? "12px" : `${rect.w / 2 + 4}px`;
+      button.top = `${rect.h - 44 - page.commitHeight}px`; button.left = direction === "previous" ? "12px" : `${rect.w / 2 + 4}px`;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       button.isEnabled = enabled; panel.addControl(button);
       if (enabled) this.turnPromptButtons.set(id, button);
@@ -747,6 +830,14 @@ export class TablePreviewScreen {
   private cameraFrame: CameraFrame = frameCamera("medium", 16 / 9, 0.18);
   private aspect = 16 / 9;
   private readonly faces = new Map<string, OwnerCardFace>();
+  private readonly cachedFaces = new Map<string, string>();
+  private readonly inactiveFaces = new InactiveFaceCache(384 * 1024 * 1024);
+  private readonly inspectionFaces = new InspectionFaces(async (face, outline, texture) => (await renderFaceCanvases([face], outline, texture, true)).get(face.id)!);
+  private inspectionTexture: DynamicTexture | null = null;
+  private inspectionMaterial: StandardMaterial | null = null;
+  private inspectionNode: string | null = null;
+  private inspectionImage: {canvas:HTMLCanvasElement;url:string}|null=null;
+  private boardFaceWidth(): number { return this.live ? BOARD_FACE_WIDTH : 768; }
   private previewDeckTitles: readonly [string, string] | null = null;
   private previewTensionRaces: string[] = [];
   private readonly displayed = new Map<string, CardPose>();
@@ -764,6 +855,9 @@ export class TablePreviewScreen {
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
+  private conflictHover: Rectangle | null = null;
+  private conflictHoverText: TextBlock | null = null;
+  private conflictHoverRect: PromptRect | null = null;
   private hoverCopy: TransformNode | null = null;
   private readonly hiddenPreviewSource = new Map<AbstractMesh, boolean>();
   private hoverCopyTween: { from: CardPose; to: CardPose; elapsed: number } | null = null;
@@ -777,6 +871,8 @@ export class TablePreviewScreen {
   private starAmbience: StarAmbience | null = null;
   private starAmbienceEnabled = true;
   private sidePreview: Rectangle | null = null;
+  private sideAttachments: Button | null = null;
+  private sideAttachmentRef: string | null = null;
   private sideImage: GuiImage | null = null;
   private sideLesson: TextBlock | null = null;
   private readonly damagePlates = new Map<string, { plate: Rectangle; text: TextBlock }>();
@@ -889,6 +985,13 @@ export class TablePreviewScreen {
     const bounds = this.canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (!this.drag && !this.state.inspectingId && !this.state.motion) {
+      for (const [id, ref] of this.promptPreviewRefs) {
+        const button = this.turnPromptButtons.get(id);
+        if (button && this.guiContains(button, event)) { this.previewDialogueCard(ref); return; }
+      }
+      if (this.dialogueHover && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.releaseHover();
+    }
     if (this.overPowerDetails(x, y)) { this.clearHover(); return; }
     if (!this.drag && !this.state.inspectingId && !this.state.motion && !this.overControls(x, y) && !this.pointerInTransport(y, bounds.height) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) {
       const power = this.influenceCrystals?.powerAt(x, y);
@@ -1009,6 +1112,7 @@ export class TablePreviewScreen {
     this.influenceCounters.clear();
     this.statusWidget = null;
     this.scene?.dispose();
+    this.cardTemplates = null;
     this.shadowMap = null;
     this.influenceAnchors.clear();
     this.influenceModelWidths.clear();
@@ -1024,6 +1128,7 @@ export class TablePreviewScreen {
     this.faceTextures.clear();
     this.frontMaterials.clear();
     this.liveTweens.clear();
+    this.inactiveFaces.clear(); this.inspectionFaces.dispose(); this.inspectionImage=null; this.inspectionTexture=null; this.inspectionMaterial=null; this.cachedFaces.clear();
     this.faceCanvases.clear();
     this.faceUrls.clear();
     this.displayed.clear();
@@ -1070,6 +1175,9 @@ export class TablePreviewScreen {
 
   focusAction(id: string | null): void {
     this.focused = id ?? "";
+    const ref = id ? this.promptPreviewRefs.get(id) : undefined;
+    if (ref) this.previewDialogueCard(ref);
+    else if (this.dialogueHover) this.releaseHover();
     this.paintFocus();
   }
 
@@ -1078,11 +1186,12 @@ export class TablePreviewScreen {
       const piles = this.live.discardPiles ?? [];
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
+        ...(this.sideAttachments?.isVisible && this.sideAttachmentRef ? [{ id: "preview:attachments", label: this.sideAttachments.textBlock?.text ?? "View attached cards", disabled: false }] : []),
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons.keys()].filter(id => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
-          .map(id => ({ id, label: id === "turn-prompt:show" ? "Show decision" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
+          .map(id => ({ id, label: id === "turn-prompt:show" ? this.live!.turnPrompt?.label ?? "Decision pending" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
             : id.endsWith(":next") ? "More answers" : "Previous answers", disabled: false })),
-        ...(this.live.turnPrompt && this.live.turnPrompt.key !== this.dismissedTurnPrompt && !this.discardBrowserSeat && !this.state?.inspectingId
+        ...(this.live.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") && !this.discardBrowserSeat && !this.state?.inspectingId
           ? [{ id: "turn-prompt:hide", label: "Hide decision prompt", disabled: false }] : []),
         ...(this.chromeLayout().compact ? [
           { id: "drawer", label: "Actions", disabled: false },
@@ -1148,7 +1257,12 @@ export class TablePreviewScreen {
   getStatusText(): string {
     if (this.live) {
       const power = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
-      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "");
+      const chaos = this.state?.cards.flatMap(card => {
+        if (card.zone !== "table") return [];
+        const label = chaosTokenLabel(this.live!.presentation.publicCards.get(card.instanceId));
+        return label ? [`${card.name}: ${label}`] : [];
+      }).join("\n");
+      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
     }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -1172,7 +1286,16 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "preview:attachments") {
+      const ref = this.sideAttachmentRef;
+      if (ref && this.live) {
+        const links = cardAttachments(this.live.attachmentCards ?? this.live.presentation.publicCards.values(), ref);
+        if (links.length) this.live.onInspectCard?.(links.some(link => link.relation === "attachment") ? ref : links[0].card.viewRef);
+      }
+      return;
+    }
     if (id === "turn-prompt:show") {
+      this.expandedTurnPrompt = this.live?.turnPrompt?.key ?? "";
       this.dismissedTurnPrompt = ""; this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
     if (id === "turn-prompt:inspect") {
@@ -1185,6 +1308,7 @@ export class TablePreviewScreen {
       this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
     }
     if (id === "turn-prompt:hide") {
+      this.expandedTurnPrompt = "";
       this.dismissedTurnPrompt = this.live?.turnPrompt?.key ?? "";
       this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
@@ -1281,12 +1405,13 @@ export class TablePreviewScreen {
     if (this.updatingTextOutline) return;
     if (id === "text-outline") cycleCardTextOutline();
     else cycleCardTextTexture();
+    this.cancelInspectionFace();
     this.updatingTextOutline = true;
     this.textOutlineError = "";
     this.syncView();
     this.handlers.onAccessibility();
     try {
-      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
+      const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), false, this.boardFaceWidth());
       if (this.closing) return;
       for (const [id, canvas] of canvases) {
         this.faceCanvases.set(id, canvas);
@@ -1302,6 +1427,7 @@ export class TablePreviewScreen {
       this.faceUrls.clear();
       const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
       if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
+      if (hovered) this.requestInspectionFace(hovered);
     } catch {
       this.textOutlineError = "Could not update card text appearance. Try again.";
     } finally {
@@ -1340,8 +1466,12 @@ export class TablePreviewScreen {
     }
     this.aspect = Math.max(this.canvas.clientWidth, 1) / Math.max(this.canvas.clientHeight || 1, 1);
     this.cameraFrame = this.framedCamera(this.state.camera);
-    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture());
-    for (const [id, canvas] of canvases) this.faceCanvases.set(id, canvas);
+    const canvases = await renderFaceCanvases([...this.faces.values()], getCardTextOutline(), getCardTextTexture(), true, this.boardFaceWidth(), () => !this.closing);
+    for (const [id, canvas] of canvases) {
+      this.faceCanvases.set(id, canvas);
+      const face = this.faces.get(id);
+      if (face) this.cachedFaces.set(id, JSON.stringify([face, getCardTextOutline(), getCardTextTexture()]));
+    }
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
     const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced" }, this.quality !== "reduced");
@@ -1498,7 +1628,57 @@ export class TablePreviewScreen {
         this.shadowMap?.resetRefreshCounter();
       }
     }
+    this.requestInspectionFace(card);
+    this.showConflictHover(cardId);
     if (this.nameText) this.nameText.text = card.name;
+  }
+
+  private previewDialogueCard(ref: string): void {
+    if (!this.state || this.state.inspectingId || this.state.motion || this.dialogueHover === ref && this.sidePreview?.isVisible) return;
+    const boardCard = this.state.cards.find(card => card.instanceId === ref);
+    const publicCard = this.live?.presentation.publicCards.get(ref);
+    const card = boardCard ?? (publicCard && !publicCard.hidden ? {instanceId:ref,definitionId:ref} : undefined);
+    if (!card || card.definitionId === "hidden" || publicCard?.hidden || boardCard && this.hidesFace(boardCard)) { this.releaseHover(); return; }
+    this.releaseHover();
+    this.dialogueHover = ref; this.hoverId = ref;
+    this.live?.onPreview?.();
+    this.showSidePreview(card);
+    this.requestInspectionFace(card);
+  }
+
+  private requestInspectionFace(card: {definitionId:string;instanceId:string}): void {
+    const face=this.faces.get(card.definitionId);
+    if(!this.live||!face||this.closing)return;
+    this.inspectionFaces.request(face,getCardTextOutline(),getCardTextTexture(),canvas=>{
+      if(this.closing||!this.scene||(this.hoverId!==card.instanceId&&this.state?.inspectingId!==card.instanceId))return;
+      this.faceUrls.delete(card.definitionId);
+      if((this.previewStyle==="side"||this.dialogueHover===card.instanceId)&&this.hoverId===card.instanceId){this.showSidePreview(card);return;}
+      if(!this.inspectionTexture){
+        this.inspectionTexture=new DynamicTexture("inspection-face",{width:768,height:1100},this.scene,true,Texture.TRILINEAR_SAMPLINGMODE);
+        this.inspectionTexture.wAng=Math.PI;
+        this.inspectionTexture.anisotropicFilteringLevel=Math.min(8,this.engine!.getCaps().maxAnisotropy||1);
+        this.inspectionMaterial=new StandardMaterial("inspection-face",this.scene);
+        this.inspectionMaterial.diffuseTexture=this.inspectionTexture;this.inspectionMaterial.emissiveTexture=this.inspectionTexture;
+        this.inspectionMaterial.disableLighting=true;this.inspectionMaterial.specularColor=Color3.Black();
+      }
+      const context=this.inspectionTexture.getContext() as CanvasRenderingContext2D;
+      context.clearRect(0,0,768,1100);context.drawImage(canvas,0,0);this.inspectionTexture.update(true);
+      if(this.state?.inspectingId===card.instanceId){
+        const node=this.nodes.get(card.instanceId);if(node){node.front.material=this.inspectionMaterial;this.inspectionNode=card.instanceId;}
+      }else if(this.hoverCopy){
+        const boardMaterial=this.frontMaterials.get(card.definitionId);
+        for(const mesh of this.hoverCopy.getChildMeshes())if(mesh.material===boardMaterial)mesh.material=this.inspectionMaterial;
+      }
+    });
+  }
+
+  private cancelInspectionFace(): void {
+    this.inspectionFaces.cancel();this.inspectionImage=null;
+    if(this.inspectionNode){
+      const node=this.nodes.get(this.inspectionNode),card=this.state?.cards.find(c=>c.instanceId===this.inspectionNode);
+      if(node&&card)node.front.material=this.frontMaterials.get(card.definitionId)??node.front.material;
+      this.inspectionNode=null;
+    }
   }
 
   private hidesFace(card: { zone: string; seat: string; instanceId?: string }): boolean {
@@ -1512,13 +1692,18 @@ export class TablePreviewScreen {
   }
 
   private releaseHover(): void {
+    const dialogue = this.dialogueHover !== null;
+    this.dialogueHover = null;
+    if (this.conflictHover) this.conflictHover.isVisible = false;
+    this.conflictHoverRect = null;
+    if (!this.state?.inspectingId) this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
     this.hoverCopy = null;
     this.hoverCopyTween = null;
     const id = this.hoverId;
     this.hoverId = null;
-    if (this.previewStyle === "side") {
+    if (this.previewStyle === "side" || dialogue) {
       this.hideSidePreview();
       if (id) {
         const nodes = this.nodes.get(id);
@@ -1530,6 +1715,8 @@ export class TablePreviewScreen {
   }
 
   private dismissHover(): void {
+    this.dialogueHover = null;
+    this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
     this.hoverCopy = null;
@@ -1580,7 +1767,7 @@ export class TablePreviewScreen {
     for (const card of state.cards) {
       let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
       if (!front) {
-        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name);
+        const canvas = canvases.get(card.definitionId) ?? fallbackCanvas(card.name, this.live ? 256 : this.boardFaceWidth());
         // Mipmaps prevent thin glyph strokes from aliasing as cards shrink or tilt.
         // Anisotropic sampling preserves detail along the angled table surface.
         const scale = this.quality === "reduced" ? 0.5 : 1;
@@ -1609,6 +1796,22 @@ export class TablePreviewScreen {
     }
   }
 
+  /** Geometry is immutable; each card still owns its transforms, material and picking identity. */
+  private cardMesh(scene: Scene, kind: "edge" | "plane" | "outline", name: string) {
+    if (!this.cardTemplates) {
+      this.cardTemplates = {
+        edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene),
+        plane: MeshBuilder.CreatePlane("card-template-plane", { width: CARD_WIDTH, height: CARD_HEIGHT }, scene),
+        outline: MeshBuilder.CreatePlane("card-template-outline", { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene),
+      };
+      for (const mesh of Object.values(this.cardTemplates)) { mesh.setEnabled(false); mesh.isPickable = false; }
+    }
+    const mesh = new Mesh(name, scene);
+    this.cardTemplates[kind].geometry!.applyToMesh(mesh);
+    mesh.setEnabled(true); mesh.isPickable = kind !== "outline";
+    return mesh;
+  }
+
   private makeCard(
     scene: Scene,
     cardId: string,
@@ -1619,7 +1822,7 @@ export class TablePreviewScreen {
     shadows: ShadowGenerator | null,
   ): CardNodes {
     const root = new TransformNode(cardId, scene);
-    const edge = MeshBuilder.CreateBox(`${cardId}-edge`, { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene);
+    const edge = this.cardMesh(scene, "edge", `${cardId}-edge`);
     edge.parent = root;
     edge.material = edgeMat;
     edge.metadata = { cardId };
@@ -1627,21 +1830,21 @@ export class TablePreviewScreen {
     shadows?.addShadowCaster(edge, false);
 
     // CreatePlane faces -Z. A +90° pitch turns that normal to +Y so the face is visible from above.
-    const front = MeshBuilder.CreatePlane(`${cardId}-front`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    const front = this.cardMesh(scene, "plane", `${cardId}-front`);
     front.parent = root;
     front.rotation.x = Math.PI / 2;
     front.position.y = CARD_THICKNESS / 2 + 0.004;
     front.material = frontMat;
     front.metadata = { cardId };
 
-    const back = MeshBuilder.CreatePlane(`${cardId}-back`, { width: CARD_WIDTH, height: CARD_HEIGHT }, scene);
+    const back = this.cardMesh(scene, "plane", `${cardId}-back`);
     back.parent = root;
     back.rotation.x = -Math.PI / 2;
     back.position.y = -CARD_THICKNESS / 2 - 0.004;
     back.material = backMat;
     back.metadata = { cardId };
 
-    const outline = MeshBuilder.CreatePlane(`${cardId}-outline`, { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene);
+    const outline = this.cardMesh(scene, "outline", `${cardId}-outline`);
     outline.parent = root;
     outline.rotation.x = Math.PI / 2;
     outline.position.y = CARD_THICKNESS / 2 - 0.001;
@@ -1893,37 +2096,94 @@ export class TablePreviewScreen {
     this.sidePreview = panel;
     this.sideImage = image;
     this.sideLesson = lesson;
+    const attachments = Button.CreateSimpleButton("side-preview-attachments", "View attached cards");
+    attachments.width = "330px"; attachments.height = "36px";
+    attachments.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+    attachments.top = "-6px"; attachments.color = "#f7f3ea";
+    attachments.background = "#304c40"; attachments.fontSize = 15;
+    attachments.isVisible = false;
+    attachments.onPointerClickObservable.add(() => this.perform("preview:attachments"));
+    panel.addControl(attachments); this.sideAttachments = attachments;
   }
 
   private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
+    if (this.conflictHover?.isVisible && this.conflictHoverRect && insideChrome(this.conflictHoverRect, x, y)) return true;
     return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible)
       && x >= width - 376 && x <= width - 18 && Math.abs(y - height / 2) <= 267.5;
   }
 
+  private showConflictHover(ref: string): void {
+    const briefing = this.live?.conflictBriefings?.get(ref);
+    if (!briefing || !this.ui) return;
+    const board = this.chromeLayout().board;
+    const width = Math.min(330, Math.max(1, board.w - 24));
+    const lines = briefing.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / Math.max(1, (width - 40) / 8))), 0);
+    const height = Math.min(340, Math.max(1, board.h - 24), Math.max(48, lines * 20 + 28));
+    const rect = {x: board.x + 12, y: board.y + Math.max(12, (board.h - height) / 2), w: width, h: height};
+    if (!this.conflictHover) {
+      const panel = new Rectangle("conflict-hover");
+      panel.cornerRadius = 8; panel.background = "#0c1923"; panel.color = "#e7c27a"; panel.thickness = 2;
+      panel.zIndex = 40; panel.isPointerBlocker = true;
+      panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      const scroll = new ScrollViewer("conflict-hover-scroll");
+      scroll.width = "100%"; scroll.height = "100%"; scroll.thickness = 0; scroll.barSize = 12;
+      const text = new TextBlock("conflict-hover-text", "");
+      text.width = `${width - 36}px`; text.resizeToFit = true; text.textWrapping = true; text.fontSize = 15;
+      text.color = "#f7f3ea"; text.fontFamily = "Arial, sans-serif";
+      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      text.paddingLeft = "14px"; text.paddingRight = "14px"; text.paddingTop = "12px"; text.paddingBottom = "12px";
+      scroll.addControl(text); panel.addControl(scroll); this.ui.addControl(panel);
+      this.conflictHover = panel; this.conflictHoverText = text;
+    }
+    this.conflictHoverText!.text = briefing;
+    this.conflictHover.width = `${rect.w}px`; this.conflictHover.height = `${rect.h}px`;
+    this.conflictHover.leftInPixels = rect.x; this.conflictHover.topInPixels = rect.y;
+    this.conflictHover.isVisible = true; this.conflictHoverRect = rect;
+  }
+
   private showSidePreview(card: { definitionId: string; instanceId: string }): void {
-    const canvas = this.faceCanvases.get(card.definitionId);
+    const canvas = this.inspectionFaces.get(card.definitionId) ?? this.faceCanvases.get(card.definitionId);
     if (!canvas || !this.sideImage || !this.sidePreview) return;
     const readout = this.live?.presentation.publicCards.get(card.instanceId)?.damageReadout;
+    const related = this.live?.onInspectCard ? cardAttachments(this.live.attachmentCards ?? this.live.presentation.publicCards.values(), card.instanceId) : [];
+    const attached = related.filter(link => link.relation === "attachment").length;
+    const hasLinks = related.length > 0;
+    const previousAttachmentRef = this.sideAttachmentRef;
+    this.sideAttachmentRef = hasLinks ? card.instanceId : null;
+    if (this.sideAttachments) {
+      this.sideAttachments.isVisible = hasLinks;
+      if (this.sideAttachments.textBlock) this.sideAttachments.textBlock.text = attached
+        ? `View attached cards (${attached})` : "View parent card";
+    }
     if (this.sideLesson) {
       this.sideLesson.text = readout ? damageLessonText(damageLesson(readout)) : "";
       this.sideLesson.isVisible = Boolean(readout);
       this.sideLesson.color = readout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a";
+      this.sideLesson.top = hasLinks ? "-48px" : "-8px";
     }
-    this.sideImage.height = readout ? "340px" : "455px";
-    this.sideImage.verticalAlignment = readout ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
-    this.sideImage.top = readout ? "8px" : "0px";
-    let url = this.faceUrls.get(card.definitionId);
-    if (!url) {
-      // Lossless pixels keep small glyphs and pale edges free of compression artifacts.
-      url = canvas.toDataURL("image/png");
-      this.faceUrls.set(card.definitionId, url);
+    this.sideImage.height = readout ? (hasLinks ? "300px" : "340px") : "455px";
+    this.sideImage.verticalAlignment = readout || hasLinks ? Control.VERTICAL_ALIGNMENT_TOP : Control.VERTICAL_ALIGNMENT_CENTER;
+    this.sideImage.top = readout || hasLinks ? "8px" : "0px";
+    let url: string;
+    if(this.inspectionFaces.get(card.definitionId)){
+      if(this.inspectionImage?.canvas!==canvas)this.inspectionImage={canvas,url:canvas.toDataURL("image/png")};
+      url=this.inspectionImage!.url;
+    }else{
+      url=this.faceUrls.get(card.definitionId)??canvas.toDataURL("image/png");
+      this.faceUrls.set(card.definitionId,url);
     }
     if (this.sideImage.source !== url) this.sideImage.source = url;
     this.sidePreview.isVisible = true;
+    if (previousAttachmentRef !== this.sideAttachmentRef) this.handlers.onAccessibility();
   }
 
   private hideSidePreview(): void {
+    const hadAttachments = this.sideAttachmentRef !== null;
     if (this.sidePreview) this.sidePreview.isVisible = false;
+    if (this.sideAttachments) this.sideAttachments.isVisible = false;
+    this.sideAttachmentRef = null;
+    if (hadAttachments) this.handlers.onAccessibility();
   }
 
   private pulsePreviewBorder(dt: number): void {
@@ -1937,19 +2197,28 @@ export class TablePreviewScreen {
     if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
   }
 
-  private makeButton(id: string, label: string): Button {
-    const button = Button.CreateSimpleButton(id, label);
+  private pulseTurnPrompt(dt: number): void {
+    if (!this.turnPromptAttention) return;
+    this.turnPromptPulse = (this.turnPromptPulse + Math.max(0, Math.min(dt, 100))) % 1800;
+    const style = actionMenuAttentionStyle(this.turnPromptPulse, this.state?.reducedMotion ?? false);
+    this.turnPromptAttention.color = style.color;
+    this.turnPromptAttention.thickness = style.width;
+  }
+
+  private makeButton(id: string, label: string, selected = false): Button {
+    const appearance = decisionActionAppearance({ id, label });
+    const button = Button.CreateSimpleButton(id, appearance.label);
     button.width = "248px";
     button.height = "44px";
     button.cornerRadius = 6;
-    button.thickness = 1;
-    button.color = "#8aa0b4";
-    button.background = "#1a3348";
+    button.thickness = appearance.decline ? 2 : 1;
+    button.color = appearance.decline ? "#e8ad8a" : "#8aa0b4";
+    button.background = selected ? "#355e44" : appearance.decline ? "#38251e" : "#1a3348";
     button.fontFamily = "Georgia, serif";
     button.paddingTop = "4px";
     button.paddingBottom = "4px";
     if (button.textBlock) {
-      button.textBlock.color = "#f7f3ea";
+      button.textBlock.color = selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : "#f7f3ea";
       button.textBlock.fontSize = 16;
       button.textBlock.fontFamily = "Georgia, serif";
     }
@@ -1995,11 +2264,13 @@ export class TablePreviewScreen {
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
+    this.pulseTurnPrompt(dt);
     if (this.chromeLayout().compact) this.paintDestinations();
     this.layoutDamageBadges();
     this.updateInfluenceCounters();
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
+    this.lastRenderedFrameAt = performance.now();
     this.handlers.onFrame?.();
   }
 
@@ -2060,6 +2331,8 @@ export class TablePreviewScreen {
       this.snapAll();
     }
     this.syncView();
+    const inspected=this.state.cards.find(card=>card.instanceId===this.state?.inspectingId);
+    if(inspected)this.requestInspectionFace(inspected);
     if (!this.closing) this.handlers.onAccessibility();
   }
 
@@ -2073,14 +2346,32 @@ export class TablePreviewScreen {
     }
   }
 
+  private targetLayoutCache?: { cards: readonly DemoCard[]; refs: ReadonlySet<string> | undefined; camera: CameraFrame; left: number; right: number; poses: Map<string, CardPose> };
+
+  private targetPoses(): Map<string, CardPose> {
+    const cards = this.requireState().cards, refs = this.live?.targetCardRefs, camera = this.cameraFrame;
+    const layout = this.chromeLayout();
+    const left = layout.compact ? -0.92 : 2 * layout.board.x / (this.canvas.clientWidth || 1280) - 0.92;
+    // Reserve the upcoming status panel's full width, even before it has been
+    // resized for a new race/faction projection. Never place targets under it.
+    const races = this.live?.presentation?.tensionTable?.races.length;
+    const statusWidth = races === undefined ? this.statusWidget?.panel.widthInPixels ?? 0 : Math.max(224, 128 + races * 35);
+    const right = layout.compact || !this.statusWidget ? 0.94 : Math.min(0.94, 1 - 2 * (statusWidth + 32) / (this.canvas.clientWidth || 1280));
+    const cached = this.targetLayoutCache;
+    if (cached && cached.cards === cards && cached.refs === refs && cached.camera === camera && cached.left === left && cached.right === right) return cached.poses;
+    const poses = targetingLayout(cards, refs, camera, left, right);
+    this.targetLayoutCache = { cards, refs, camera, left, right, poses };
+    return poses;
+  }
+
   private poseOf(instanceId: string): CardPose {
     const state = this.requireState();
     const card = state.cards.find((entry) => entry.instanceId === instanceId);
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
+    const targetPose = this.targetPoses().get(instanceId);
+    if (targetPose) return targetPose;
     const pose = visualCardPose(state, instanceId, this.cameraFrame);
-    const publicCard = this.live?.presentation.publicCards.get(instanceId);
-    if (publicCard?.rotated) return { ...pose, rotation: { ...pose.rotation, y: pose.rotation.y + Math.PI / 2 } };
     return pose;
   }
 
@@ -2096,7 +2387,7 @@ export class TablePreviewScreen {
     // Opponent cards share scene depth with the elevated station and ships.
     // Inspection and hover copies render above those models; own cards keep
     // their foreground layer in front of the background scene.
-    const renderingGroup = this.state.inspectingId === instanceId ? 2 : card.seat === "opponent" ? 0 : 1;
+    const renderingGroup = this.state.inspectingId === instanceId || this.live?.targetCardRefs?.has(instanceId) ? 2 : card.seat === "opponent" ? 0 : 1;
     for (const mesh of [...nodes.pickable, nodes.outline]) mesh.renderingGroupId = renderingGroup;
     const hidden = card.zone === "deck";
     const selected = this.state.selectedId === instanceId && !hidden;
@@ -2106,10 +2397,10 @@ export class TablePreviewScreen {
     const eligible = Boolean(focus?.refs.has(instanceId));
     nodes.outline.setEnabled(focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
     if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
-    // Keep cards in their familiar positions and preserve inspection/hit testing.
-    // Mesh visibility is per card; materials can be shared by other cards.
-    // An empty focus set is a side question with no conflict card, so the table stays readable.
-    for (const mesh of nodes.pickable) mesh.visibility = focusing && !eligible ? 0.35 : 1;
+    // Target eligibility is communicated by outlines, never by making physical
+    // cards translucent: overlapping front/back faces otherwise bleed through.
+    // Preserve inspection and hit testing for ineligible and exhausted cards.
+    for (const mesh of nodes.pickable) mesh.visibility = 1;
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
     this.displayed.set(instanceId, {
@@ -2181,7 +2472,7 @@ export class TablePreviewScreen {
 
   private resourceHud() {
     return resourceHudLayout(this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,
-      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues());
+      this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues().length>5?this.crystalValues():this.allPlayerValues());
   }
 
   private overControls(x: number, y: number): boolean {
@@ -2207,7 +2498,7 @@ export class TablePreviewScreen {
   }
 
   private currentDecision(): string {
-    if (this.live) return this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
+    if (this.live) return this.live.turnPrompt?.question ?? this.live.decisionFocus?.prompt ?? this.live.summary?.split("\n\n")[1] ?? this.live.status.split("\n\n")[1] ?? "Choose a card or an available action.";
     return this.state?.placement?.preview.reason || (this.state ? standingReason(this.state) : "") || "Tap Hand to inspect a card and choose an action.";
   }
 
@@ -2390,7 +2681,7 @@ export class TablePreviewScreen {
       }
     }
     if (this.phoneHudText && this.state) {
-      const decision = this.currentDecision();
+      const decision = this.live?.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") ? "" : this.currentDecision();
       const limit = Math.max(16,Math.floor(((this.canvas.clientWidth || 390)-24)/7));
       const brief = decision.length > limit ? `${decision.slice(0,limit-1)}…` : decision;
       this.phoneHudText.text = `B5 ${this.state.babylon5Influence} · Shadow ${this.state.shadowInfluence} · Vorlon ${this.state.vorlonInfluence}${this.resourceHud().footer>=36?`\n${brief}`:""}`;
@@ -2421,7 +2712,7 @@ export class TablePreviewScreen {
       table.leftInPixels = -20;
       table.topInPixels = 16;
       this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
-        this.state, this.influenceStyle === "plaques");
+        this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers);
       table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
       const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - 32 - transport) / table.heightInPixels);
@@ -2438,7 +2729,7 @@ export class TablePreviewScreen {
     this.phoneStatusWidget = table;
     table.panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
     table.panel.zIndex = 0;
-    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state);
+    table.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces), this.state, true, this.live?.presentation.resourcePlayers);
     stack.addControl(table.panel);
   }
 
@@ -2667,14 +2958,19 @@ export class TablePreviewScreen {
   }
 
   private paintFocus(): void {
+    if (this.sideAttachments) {
+      this.sideAttachments.thickness = this.focused === "preview:attachments" ? 3 : 1;
+      this.sideAttachments.color = this.focused === "preview:attachments" ? "#f4e7c5" : "#f7f3ea";
+    }
     if (this.menuTab) {
       this.menuTab.thickness = this.focused === "drawer" ? 3 : 1;
       this.menuTab.color = this.focused === "drawer" ? "#f4e7c5" : "#8aa0b4";
     }
     for (const [id, button] of [...this.buttons, ...this.phoneButtons, ...this.handButtons, ...this.turnPromptButtons, ...([["hand",this.handButton],["drawer",this.drawerButton],["more",this.moreButton]] as const).filter((entry): entry is readonly ["hand" | "drawer" | "more", Button] => entry[1] !== null)]) {
       const focused = id === this.focused && button.isEnabled;
-      button.thickness = focused ? 3 : 1;
-      button.color = focused ? "#f4e7c5" : "#8aa0b4";
+      const decline = decisionActionAppearance({id, label: button.textBlock?.text ?? ""}).decline;
+      button.thickness = focused ? 3 : decline ? 2 : 1;
+      button.color = focused ? "#f4e7c5" : decline ? "#e8ad8a" : "#8aa0b4";
     }
     this.paintDestinations();
   }
@@ -2741,8 +3037,9 @@ export class TablePreviewScreen {
     const source = state.cards.find(card => card.instanceId === state.selectedId);
     if (!source || state.placement?.sourceId !== source.instanceId) return;
     for (const target of state.placement.preview.targets) {
-      const pose = target.kind === "card" ? this.poseOf(target.id) : placementPose(state, source, target, this.cameraFrame);
-      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: CARD_WIDTH * 1.2, height: CARD_HEIGHT * 1.15 }, this.scene);
+      const geometry = placementTargetGeometry(state, source, target, this.cameraFrame);
+      const pose = target.kind === "card" ? this.poseOf(target.id) : geometry.pose;
+      const mesh = MeshBuilder.CreatePlane(`destination:${target.id}`, { width: geometry.width, height: geometry.height }, this.scene);
       mesh.position.set(pose.position.x, pose.position.y - CARD_THICKNESS / 2 + 0.003, pose.position.z);
       mesh.rotation.set(Math.PI / 2, 0, pose.rotation.z);
       const material = unlitColor(`destination:${target.id}`, this.scene, new Color3(0.25, 0.92, 0.68));
@@ -2777,8 +3074,14 @@ export class TablePreviewScreen {
   private pickDestination(x: number, y: number): string | null {
     if (!this.scene || !this.state || !this.canPlace()) return null;
     const sourceId = this.state.selectedId;
+    const areaIds = new Set(this.state.placement?.preview.targets.filter(target => target.kind === "area").map(target => target.id));
+    // Ordinary board plays accept the entire band, even behind existing cards.
+    // Ignore the dragged card and all other card surfaces for this area hit.
+    const area = this.scene.pick(x, y, mesh => mesh.isPickable && areaIds.has(mesh.metadata?.destinationId), false, this.camera);
+    if (area?.pickedMesh) return area.pickedMesh.metadata.destinationId;
+    // Attachment/target choices still require the actual frontmost card.
     const pick = this.scene.pick(x, y, mesh => mesh.isPickable &&
-      ((Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId) || Boolean(mesh.metadata?.destinationId)), false, this.camera);
+      Boolean(mesh.metadata?.cardId) && mesh.metadata.cardId !== sourceId, false, this.camera);
     const id = pick?.pickedMesh?.metadata?.destinationId ?? pick?.pickedMesh?.metadata?.cardId;
     return id && this.destinations.has(id) ? id : null;
   }
@@ -2838,6 +3141,9 @@ export class TablePreviewScreen {
     const wanted = new Set<string>();
     for (const card of this.state.cards) {
       if (card.zone !== "table") continue;
+      // Screen-space labels otherwise render above an enlarged, unrelated card.
+      // The modal inspector supplies its own status; hover previews retain only their own.
+      if(this.state.inspectingId || this.hoverId && this.hoverId!==card.instanceId)continue;
       const readout = this.live.presentation.publicCards.get(card.instanceId)?.damageReadout;
       const host = this.hoverId === card.instanceId && this.hoverCopy ? this.hoverCopy : this.nodes.get(card.instanceId)?.root;
       if (!readout || !host) continue;
@@ -2963,16 +3269,16 @@ function unlitColor(name: string, scene: Scene, color: Color3): StandardMaterial
   return material;
 }
 
-function fallbackCanvas(name: string): HTMLCanvasElement {
+function fallbackCanvas(name: string, width = 768): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 1100;
+  canvas.width = width;
+  canvas.height = Math.round(width * 1100 / 768);
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   ctx.fillStyle = "#1c2430";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#f4e7c5";
-  ctx.font = "600 42px Georgia, serif";
+  ctx.font = `600 ${42 * width / 768}px Georgia, serif`;
   ctx.textAlign = "center";
   ctx.fillText(name || "Card", canvas.width / 2, canvas.height / 2);
   return canvas;

@@ -352,6 +352,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const face = owner("The Great Maker");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.factions.find(seat => seat.seatId === HUMAN)!.influenceRating = 20;
     const outside = injectCard(engine, HUMAN, catalogMap().get("fixture.event.gain-one")!, "outside");
     const maker = injectCard(engine, HUMAN, face, "hand");
     readyOption(engine, HUMAN, `play:${maker.id}`);
@@ -1353,6 +1354,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     const face = owner("Psi World");
     expect(face.coverageByRuleset[RULESET]).toBe("enabled");
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
+    engine.state.factions.find(seat => seat.seatId === HUMAN)!.influenceRating = 20;
     const amb = cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     amb.marks.conspiracy = 1;
     expect(engine["eventPlayLegal"](HUMAN, injectCard(engine, HUMAN, face, "hand"))).toBe(true);
@@ -9167,9 +9169,10 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
         won: null,
       },
     ];
-    expect(engine["monkAttackDamageResist"](victim)).toBe(2);
-    engine.state.conflicts[0]!.type = "diplomacy";
     expect(engine["monkAttackDamageResist"](victim)).toBe(0);
+    expect(engine["monkAttackDamageResist"](victim,"ss-intrigue")).toBe(2);
+    engine.state.conflicts[0]!.type = "diplomacy";
+    expect(engine["monkAttackDamageResist"](victim,"ss-intrigue")).toBe(0);
   });
 
   it("News of Defeat lowers a chosen ambassador ability after a lost fleet", () => {

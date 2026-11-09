@@ -1,10 +1,29 @@
 import type { SeatObservation } from "@b5/rules-api";
+import { actionReferencesCard, cardTargetOption } from "./card-actions";
+import { sortDecisionCardChoices } from "./decision-card-choices";
+import { choiceIsSelected } from "./choice-selection";
+
+/** Preserve the authorized label and command; add a visual cue only to refusals. */
+export function decisionActionAppearance(action: { id: string; label: string }) {
+  const label = action.label.replace(/^× /, "");
+  const decline = action.id.replace(/^(?:legal|action):/, "") === "decline" || /^decline\b/i.test(label);
+  return { decline, label: decline ? `× ${label}` : action.label };
+}
 
 export interface TurnActionPrompt {
+  /** Stable decision identity; content can refresh without reopening a hidden panel. */
   key: string;
+  /** Changes when the displayed question or available answers change. */
+  contentKey?: string;
+  compact?: boolean;
+  startCollapsed?: boolean;
+  /** The local player has a routine action opportunity. */
+  attention?: boolean;
+  label?: string;
   question?: string;
   source?: { viewRef: string; name: string };
-  actions: Array<{ id: string; label: string }>;
+  actions: Array<{ id: string; label: string; viewRef?: string; selected?: boolean }>;
+  commit?: { id: string; label: string; disabled: boolean };
 }
 
 /** Only offer actions already authorized by the current recipient's projection. */
@@ -12,6 +31,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const pending = observation.pending;
   if (pending && !pending.youAreChooser) return null;
   const decision = pending?.decision;
+  const routine = decision?.kind === "action" || decision?.kind === "mercenary-action";
   const sourceRef = decision?.sourceCardRef ?? decision?.sourceRef;
   const sourceCard = sourceRef ? [...(observation.cards ?? []), ...(observation.hand ?? []), ...(decision?.sourceCard ? [decision.sourceCard] : [])]
     .find(card => card.viewRef === sourceRef && !card.hidden) : undefined;
@@ -19,16 +39,45 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const source = sourceCard && sourceName ? { viewRef: sourceCard.viewRef, name: sourceName } : undefined;
   const text = decision?.prompt ?? pending?.publicPrompt;
   const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
-  const actions = observation.legalActions.map(({ id, label }) => ({ id, label }));
+  const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
+  const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
+  const commit = selection ? { id: "local:selection:confirm", label: "Commit", disabled: !confirm } : undefined;
+  const actions = sortDecisionCardChoices(observation, observation.legalActions
+    .filter(action => !commit || action.id !== commit.id)
+    .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
+      !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
+    .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
+    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) })));
   if (!actions.length) return null;
-  return { key: JSON.stringify([observation.recipient, observation.version, pending?.decisionId, source, question, actions]), source, question, actions };
+  const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
+    ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
+  // A compact pending control keeps all answers available, including prices and declines.
+  // Do not auto-answer even when only one legal option exists.
+  const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
+    cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
+  const compact = routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3);
+  const label = decision?.kind === "sponsor-pick" ? "Choose sponsor" :
+    decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
+    decision?.kind === "target" ? "Choose target" : "Decision pending";
+  return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
+    contentKey: JSON.stringify([source, question, actions, commit]), compact,
+    startCollapsed: routine || boardFirst, attention: routine,
+    label, source, question, actions, ...(commit ? { commit } : {}) };
+}
+
+/** A slow gold pulse keeps the collapsed action control discoverable. */
+export function actionMenuAttentionStyle(elapsedMs: number, reducedMotion: boolean) {
+  const wave = reducedMotion ? 0.65 : (1 - Math.cos(elapsedMs * Math.PI / 900)) / 2;
+  const rgb = [Math.round(205 + wave * 50), Math.round(153 + wave * 66), Math.round(47 + wave * 82)];
+  return { color: `#${rgb.map(value => value.toString(16).padStart(2, "0")).join("")}`, width: 2.5 + wave * 1.5 };
 }
 
 /** Bound dense choices to the available board; both renderers use the same pages. */
 export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requestedPage = 0) {
   const width = Math.min(360, Math.max(1, board.w - 24));
-  const noteHeight = prompt.question
-    ? Math.max(44, Math.ceil(prompt.question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
+  const question = prompt.commit ? prompt.question?.replace(/\b\d+ selected\b/g, "000 selected") : prompt.question;
+  const noteHeight = question
+    ? Math.max(44, Math.ceil(question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
   const sourceHeight = prompt.source ? Math.max(44, Math.ceil((prompt.source.name.length + 10) / Math.max(1, Math.floor((width - 48) / 9))) * 20 + 12) : 0;
   const noteTop = 44 + sourceHeight;
   const top = noteTop + 4 + noteHeight;
@@ -44,30 +93,50 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
     }
     return count;
   };
-  const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(action.label) * 20 + 16));
+  const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label) * 20 + 16));
   const rowHeight = buttonHeight + 4;
-  const rows = Math.max(1, Math.floor((board.h - 24 - top - 44) / rowHeight));
+  const commitHeight = prompt.commit ? 48 : 0;
+  const rows = Math.max(1, Math.floor((board.h - 24 - top - 44 - commitHeight) / rowHeight));
   const size = rows * columns;
   const pages = Math.ceil(prompt.actions.length / size);
   const page = Math.max(0, Math.min(requestedPage, pages - 1));
   return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, top, columns, buttonHeight, rowHeight,
-    height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) };
+    commitHeight, height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) + commitHeight };
 }
 
 export interface PromptRect { x: number; y: number; w: number; h: number }
 
-/** Prefer open board space. The prompt has no full-screen input shield. */
-export function layoutTurnActionPrompt(board: PromptRect, count: number, obstacles: readonly PromptRect[] = [], height?: number): PromptRect {
+/** Keep a decision dock stable while cards move; reconsider on resize or a new decision. */
+export class DecisionDockPlacement {
+  private decision = "";
+  private positions = new Map<string, PromptRect>();
+  place(decision: string, board: PromptRect, obstacles: readonly PromptRect[], width = 200, height = 44): PromptRect {
+    if (decision !== this.decision) {this.decision = decision; this.positions.clear();}
+    const key = JSON.stringify([board, width, height]);
+    let rect = this.positions.get(key);
+    if (!rect) {rect = layoutDecisionDock(board, obstacles, width, height); this.positions.set(key, rect);}
+    return {...rect};
+  }
+}
+
+/** Prefer a free lower edge; fall back to the least occupied edge on dense tables. */
+export function layoutDecisionDock(board: PromptRect, obstacles: readonly PromptRect[] = [], width = 200, height = 44): PromptRect {
+  const w = Math.min(width, Math.max(1, board.w - 24)), h = Math.min(height, board.h);
+  const left = board.x + Math.min(12, Math.max(0, board.w - w) / 2);
+  const right = board.x + board.w - w - Math.min(12, Math.max(0, board.w - w) / 2);
+  const bottom = board.y + Math.max(0, board.h - h - 8), top = board.y + Math.min(8, Math.max(0, board.h - h));
+  const candidates = [{x:right,y:bottom,w,h},{x:left,y:bottom,w,h},{x:right,y:top,w,h},{x:left,y:top,w,h}];
+  const overlap = (rect: PromptRect) => obstacles.reduce((sum, other) => sum +
+    Math.max(0, Math.min(rect.x + rect.w, other.x + other.w) - Math.max(rect.x, other.x)) *
+    Math.max(0, Math.min(rect.y + rect.h, other.y + other.h) - Math.max(rect.y, other.y)), 0);
+  return candidates.reduce((best, rect) => overlap(rect) < overlap(best) ? rect : best);
+}
+
+/** Center decisions in the usable board. Renderers reserve persistent chrome separately.
+ * Cards may remain underneath; Hide decision gives access without answering it.
+ */
+export function layoutTurnActionPrompt(board: PromptRect, count: number, _obstacles: readonly PromptRect[] = [], height?: number): PromptRect {
   const w = Math.min(360, Math.max(1, board.w - 24));
   const h = height ?? 100 + Math.ceil(count / 2) * 52;
-  const left = board.x + 12, right = board.x + board.w - w - 12;
-  const top = board.y + 12, bottom = Math.max(top, board.y + board.h - h - 12);
-  const candidates = [
-    { x: right, y: top, w, h }, { x: left, y: top, w, h },
-    { x: right, y: bottom, w, h }, { x: left, y: bottom, w, h },
-  ];
-  const overlap = (rect: PromptRect) => obstacles.reduce((sum, other) => sum
-    + Math.max(0, Math.min(rect.x + rect.w, other.x + other.w) - Math.max(rect.x, other.x))
-    * Math.max(0, Math.min(rect.y + rect.h, other.y + other.h) - Math.max(rect.y, other.y)), 0);
-  return candidates.reduce((best, rect) => overlap(rect) < overlap(best) ? rect : best);
+  return {x: board.x + (board.w - w) / 2, y: Math.max(board.y + 12, board.y + (board.h - h) / 2), w, h};
 }

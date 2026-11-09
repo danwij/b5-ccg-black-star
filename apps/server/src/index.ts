@@ -16,6 +16,7 @@ import { practiceDeckSummaries } from "./practice-decks";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { serveReplay } from "./replay-api";
+import { ReplayMaintenance } from "./replay-maintenance";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -36,6 +37,7 @@ if (initialCode) {
   console.log(`Initial signup code saved to ${join(dirname(authDbPath), "initial-signup-code.txt")}`);
 }
 const replays = new ReplayStore();
+const replayMaintenance = new ReplayMaintenance(replays);
 const assetRoots = {
   cards: join(root, "card_images"),
   graphics: join(root, "graphics"),
@@ -135,9 +137,9 @@ const server = createServer((request, response) => {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     response.end(JSON.stringify(computerPlayers.list())); return;
   }
-  if (request.method === "GET" && (path === "/replays" || path.startsWith("/replays/"))) {
+  if ((request.method === "GET" || request.method === "POST") && (path === "/replays" || path.startsWith("/replays/"))) {
     const url = new URL(request.url ?? "/", "http://localhost");
-    serveReplay(replays, url, response); return;
+    serveReplay(replays, url, response, request.method, replayMaintenance); return;
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
@@ -219,7 +221,9 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536,
 wss.on("connection", (socket, request) => {
   socketCredentials.set(socket, cookieToken(request));
   let token = "";
-  socket.on("message", async (raw) => {
+  let messageQueue=Promise.resolve();
+  socket.on("message", raw => {
+    messageQueue=messageQueue.then(async()=>{
     try {
       const account = accounts.authenticate(cookieToken(request));
       if (!account) { socket.close(1008, "Please log in."); return; }
@@ -253,6 +257,7 @@ wss.on("connection", (socket, request) => {
     } catch (error) {
       socket.send(JSON.stringify({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." }));
     }
+    });
   });
   socket.on("close", () => {
     if (!token) return;

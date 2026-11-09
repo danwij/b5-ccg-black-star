@@ -64,6 +64,7 @@ export class MatchSession {
   private openingSubmitted = false;
   private reconnecting = false;
   private reconnectRejected = false;
+  private disposed = false;
   private voice: VoiceSession | null = null;
   private voiceStarted = false;
 
@@ -92,9 +93,20 @@ export class MatchSession {
     this.listeners.onObservation?.(this.observation!);
   }
 
-  async hostPrivate(displayName = "Player", race = "Human"): Promise<void> {
+  canFinishGame(): boolean {
+    return Boolean(this.lobby?.matchId && this.observation && this.observation.status !== "finished" &&
+      this.lobby.seats.filter(seat => seat.controller === "human").length === 1);
+  }
+
+  finishGame(): void {
+    if (!this.canFinishGame() || !this.lobby?.matchId || !this.observation) return;
+    this.send({ type: "submitCommand", command: { matchId: this.lobby.matchId,
+      commandId: crypto.randomUUID(), expectedVersion: this.observation.version, kind: "finishGame", args: {} } });
+  }
+
+  async hostPrivate(displayName = "Player", race = "Human", humanDeckId?: string): Promise<void> {
     await this.beginSession(displayName);
-    this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true });
+    this.send({ type: "createLobby", displayName, race, practice: false, privateRoom: true, capacity: 4, humanDeckId });
   }
 
   async startLab(request: Extract<ClientMessage, { type: "createLab" }>): Promise<void> {
@@ -108,9 +120,9 @@ export class MatchSession {
     this.send({ type: "setLabSeat", seatId });
   }
 
-  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn"): Promise<void> {
+  async joinPrivate(privateCode: string, displayName = "Player", race = "Narn", humanDeckId?: string): Promise<void> {
     await this.beginSession(displayName);
-    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race });
+    this.send({ type: "joinLobby", privateCode: privateCode.trim().toUpperCase(), displayName, race, humanDeckId });
   }
 
   /** Restore after reload using the last token + match id. */
@@ -140,19 +152,33 @@ export class MatchSession {
     return true;
   }
 
+  configureLobby(change: {capacity?:number;addComputerRace?:string;addComputerDeckId?:string;removeComputerSeat?:string;updateComputerSeat?:string;humanDeckId?:string;computerDeckId?:string;computerPlayerId?:string}): void { if(this.lobby) this.send({type:"configureLobby",lobbyId:this.lobby.lobbyId,...change}); }
+
+  startLobby():void { if(this.lobby)this.send({type:"startMatch",lobbyId:this.lobby.lobbyId}); }
+
   async prepareSeat(): Promise<void> {
     if (!this.lobby || !this.token) throw new Error("No lobby.");
     if (this.deckSubmitted) return;
     const race = this.lobby.seats.find((seat) => seat.seatId === this.lobby!.you)?.race ?? "Human";
     this.deckSubmitted = true;
-    this.listeners.onStatus?.("Submitting Phase-2 duel deck…");
+    this.listeners.onStatus?.("Preparing your selected deck…");
     this.send({ type: "acknowledge", lobbyId: this.lobby.lobbyId });
-    this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId, deck: phase2DuelDeck(race) });
+    const own = this.lobby.seats.find(s => s.seatId === this.lobby!.you);
+    if (!own?.deckReady) this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId,
+      ...(own?.humanDeckId ? {} : {deck: phase2DuelDeck(race)}) });
   }
 
   async selectOpeningFromHand(): Promise<boolean> {
     if (!this.lobby || !this.observation || this.openingSubmitted) return false;
     const hand = this.observation.hand;
+    const recipe=this.lobby.seats.find(s=>s.seatId===this.lobby!.you)?.openingRecipe;
+    if(recipe){
+      const pick=(id:string)=>hand.find(c=>c.definitionId===id)?.viewRef;
+      const ambassadorId=pick(recipe.ambassadorDefinitionId),otherIds=recipe.otherDefinitionIds.map(pick),secondaryAmbassadorId=recipe.secondaryDefinitionId?pick(recipe.secondaryDefinitionId):undefined;
+      if(!ambassadorId || otherIds.some(id=>!id) || recipe.secondaryDefinitionId && !secondaryAmbassadorId){this.listeners.onError?.('The configured opening is unavailable in the submitted deck.');return false;}
+      this.openingSubmitted=true;
+      this.send({type:'selectOpening',lobbyId:this.lobby.lobbyId,ambassadorId,otherIds:otherIds as string[],...(secondaryAmbassadorId?{secondaryAmbassadorId}:{})});return true;
+    }
     const ambassador = hand.find((card) => card.name?.toLowerCase().includes("ambassador"));
     const character = hand.find((card) => card.primaryType === "character" && card.viewRef !== ambassador?.viewRef);
     const fleet = hand.find((card) => card.primaryType === "fleet");
@@ -167,6 +193,7 @@ export class MatchSession {
       type: "selectOpening",
       lobbyId: this.lobby.lobbyId,
       ambassadorId: ambassador.viewRef,
+      ...(this.lobby.seats.find(s=>s.seatId===this.lobby!.you)?.race==='Non-Aligned'?{secondaryAmbassadorId:hand.find(card=>card.name?.includes('Ambassador')&&card.definitionId!==ambassador.definitionId)?.viewRef}:{}),
       otherIds: [character.viewRef, fleet.viewRef, event.viewRef],
     });
     return true;
@@ -252,9 +279,9 @@ export class MatchSession {
   }
 
   async advancePracticeSetup(): Promise<void> {
-    if (!this.lobby || this.lobby.lab) return;
+    if (!this.lobby || this.lobby.lab || this.lobby.status !== "open") return;
     // Private rooms wait for the second seat before submitting decks.
-    if (!this.lobby.practice && this.lobby.seats.filter((seat) => seat.controller === "human").length < 2) return;
+    if (!this.lobby.matchId) return;
     if (!this.deckSubmitted) {
       await this.prepareSeat();
       return;
@@ -265,6 +292,7 @@ export class MatchSession {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.playback.reset();
     this.listeners.onMoveCue?.(null);
     this.teardownVoice();
@@ -295,6 +323,7 @@ export class MatchSession {
   }
 
   private async beginSession(displayName: string): Promise<void> {
+    this.disposed = false;
     this.reconnecting = false;
     this.reconnectRejected = false;
     this.playback.reset();
@@ -317,7 +346,7 @@ export class MatchSession {
     this.token = session.token;
     this.ensureSession(displayName);
     await this.connectSocket();
-    this.send({ type: "authenticate", token: this.token });
+    this.send({ type: "authenticate", token: this.token, restoreMatch: false });
   }
 
   private ensureSession(displayName: string): void {
@@ -348,7 +377,7 @@ export class MatchSession {
   }
 
   private onMessage(message: ServerMessage): void {
-    if (this.reconnectRejected) return;
+    if (this.disposed || this.reconnectRejected) return;
     if (message.type === "error") {
       this.tutorialBusy = false;
       this.choiceSelection.retry();
@@ -393,6 +422,7 @@ export class MatchSession {
         this.rejectFinishedReconnect();
         return;
       }
+      if(this.lobby?.lobbyId && message.lobby.lobbyId && this.lobby.lobbyId!==message.lobby.lobbyId){this.playback.reset();this.observation=null;this.deckSubmitted=false;this.openingSubmitted=false;}
       this.lobby = message.lobby;
       if (message.lobby.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
       else if (message.lobby.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
@@ -417,6 +447,7 @@ export class MatchSession {
       return;
     }
     if (message.type === "projection") {
+      if(message.matchId && (!this.lobby || message.matchId!==this.lobby.matchId))return;
       if (this.reconnecting && message.observation.status === "finished") {
         this.rejectFinishedReconnect();
         return;

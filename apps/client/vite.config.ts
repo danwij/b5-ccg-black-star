@@ -4,6 +4,16 @@ export default defineConfig({
   // Pixi init + catalog bootstrap use top-level await; default legacy targets reject TLA.
   build: {
     target: "es2022",
+    rollupOptions: {
+      output: {
+        // Shader registrations share one dependency-free store. Keep them together
+        // instead of preloading hundreds of tiny shader chunks on a cold table.
+        manualChunks(id) {
+          const path = id.replace(/\\/g, "/");
+          if (path.includes("/@babylonjs/core/Shaders/") || path.includes("/@babylonjs/core/ShadersWGSL/") || path.endsWith("/@babylonjs/core/Engines/shaderStore.js")) return "babylon-shaders";
+        },
+      },
+    },
   },
   server: {
     port: 5173,

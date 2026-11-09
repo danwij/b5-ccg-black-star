@@ -529,6 +529,8 @@ export interface LegalDecisionDescription {
 }
 
 export interface ConflictBriefingParticipant {
+  /** Public controller providing the contribution; distinct from its beneficiary side. */
+  providerSeat?: string;
   viewRef: string;
   name?: string;
   role: "support" | "oppose" | "attack" | "leader";
@@ -572,7 +574,26 @@ export interface DamageReadout {
   abilities: AbilityDamageLine[];
 }
 
+export interface DamageProtectionSource {
+  sourceRef?: string;
+  sourceName: string;
+  kind: "resistance" | "half" | "immunity" | "cap";
+  amount?: number;
+  active: boolean;
+  condition?: string;
+}
+export interface DamageProtectionReadout {
+  /** Current flat resistance across participation contexts, before attacker-specific exceptions. */
+  resistance: number;
+  conditional: boolean;
+  sources: DamageProtectionSource[];
+}
+
 export interface PublicCard {
+  /** Effective rules text is blanked; identity, stats and public status remain readable. */
+  textBlanked?: boolean;
+  /** Engine-derived, recipient-safe protection from attacks; never a printed mark. */
+  damageProtection?: DamageProtectionReadout;
   /** Effective public traits, including normalized roles and current suppression. */
   effectiveTraits?: string[];
   /** Publicly chosen protection link; hidden or departed target identities stay concealed. */
@@ -701,6 +722,8 @@ export interface SeatObservation {
     rewardThresholdMet: boolean | null;
     contested: boolean | null;
   }>;
+  /** Public civil-war races; absent in older recorded observations. */
+  civilWarRaces?: readonly string[];
   tensions: Array<{ from: string; to: string; value: number }>;
   states: Array<{ id: string; kind: string; parties: string[]; active?:boolean }>;
   globals: {

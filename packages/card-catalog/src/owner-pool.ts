@@ -1,4 +1,5 @@
 import {deckPrioritySources} from "./deck-priority-bindings";
+import { bindPrintedEventCost } from "@b5/card-behaviors";
 import type { AbilityName, CardDefinition, CardType, CoverageState, IdentityClass, MarkName } from "@b5/rules-api";
 import type { OwnerCardFace } from "./card-face";
 import {normalizedCharacterRoles} from "@b5/rules-api";
@@ -62,10 +63,10 @@ function identityClassFrom(text: string, primaryType: CardType): IdentityClass {
   return "multiple";
 }
 
-function mapBehaviorId(proposed: string | null): string | undefined {
+function mapBehaviorId(proposed: string | null, printedCost: number | null): string | undefined {
   if (!proposed) return undefined;
   // Amount ids (event.gain-3, etc.) are registered in @b5/card-behaviors; aliases resolve in getBehavior.
-  return proposed;
+  return bindPrintedEventCost(proposed, printedCost);
 }
 
 function blockedReason(entry: TriageEntry, rulesText: string): string {
@@ -85,7 +86,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const nafarPersonality=([959,960].includes(Number(face.printingId)) && face.name==="Na'Far") ||
     (face.id==="owner:287" && face.name==="Councilor Na'Far" && face.rulesText.startsWith("Replace Na'Far if he is your ambassador"));
 
-  const mappedBehavior = mapBehaviorId(entry.proposedBehaviorId);
+  const mappedBehavior = mapBehaviorId(entry.proposedBehaviorId, face.printedCost);
   const gates = blockingGates(entry, face.rulesText);
   const hasMapped = Boolean(mappedBehavior);
   const covered = entry.primitiveCoverage === "covered" || hasMapped;

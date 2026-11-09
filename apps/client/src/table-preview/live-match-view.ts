@@ -29,7 +29,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const actions: PreviewAction[] = [];
   const add = (id: string, label: string) => actions.push({ id, label, disabled: false });
   add("graphics", `Graphics: ${graphicsLabel(quality)}`);
-  add("leave", "Leave table");
+  add("leave", "Game menu");
   const conflicts = conflictPlaques(observation);
   for (const conflict of conflicts) if (conflict.cardViewRef)
     add(`conflict-info:${conflict.cardViewRef}`, `Conflict details: ${conflict.text.split("\n")[0]}`);
@@ -57,19 +57,22 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
       lines.push(`${social.humans.find(seat => seat.seatId === message.fromSeatId)?.displayName ?? message.fromSeatId}: ${message.text}`);
     }
   }
-  const own = observation.factions.find(seat => seat.seatId === observation.recipient);
-  const summary = [lines[0], lines[1], own ? `Your influence ${own.availableInfluence}/${own.influenceRating} · Power ${own.power}` : "",
-    ...conflicts.map(conflict => conflict.text.split("\n").slice(0, 5).join("\n"))].filter(Boolean).join("\n\n");
+  const commandPrompt = turnActionPrompt(observation);
+  const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
+    observation.pending?.decision?.prompt ?? lines[1],
+    ...conflicts.map(conflict => `${conflict.text.split("\n")[0]}\n${conflict.tally}`)].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
-    turnPrompt: turnActionPrompt(observation),
+    turnPrompt: commandPrompt,
     boardChoiceActions: observation.legalActions.map(action => ({ id: `legal:${action.id}`, label: action.label, disabled: false })),
     discardPiles: discardPileViews(observation),
     decisionFocus: decisionFocus(observation),
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
       ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),
       ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)])),
+    conflictBriefings: new Map(conflicts.flatMap(conflict => conflict.cardViewRef ? [[conflict.cardViewRef, conflict.tally] as const] : [])),
     placements: livePlacements(observation),
     targetCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref))),
+    attachmentCards: observation.cards,
     onAction, onInspectCard: onCard, onCard: id => {
       const option = cardTargetOption(observation, id);
       if (option) onAction(`legal:${option}`);

@@ -45,7 +45,20 @@ it("opens a generated conflict token's full rules and standing from replay witho
   expect(card.text).toContain("Place a Pawn token on the target.");
   expect(card.text).toContain("Started by Player against Enemy character");
   expect(card.text).toContain("Support 7 · Opposition 4");
-  expect(card.text).toContain("Current margin 3");
+  expect(card.text).toContain("Support 7 · Opposition 4 · needs 1");
+  expect(card.text).not.toContain("Current margin");
+});
+
+it("passes the paused frame's visible attachment context to the inspector", () => {
+  const { screen } = fixture();
+  const pause = vi.fn(), inspect = vi.fn();
+  const parent = {viewRef:"parent",name:"Parent",zone:"support",primaryType:"character",hidden:false};
+  const child = {viewRef:"child",name:"Attachment",zone:"support",primaryType:"enhancement",attachedTo:"parent",hidden:false};
+  const observation = {cards:[parent,child],hand:[],conflicts:[]};
+  Object.assign(screen,{playback:{pause,frame:{observation}},inspect});
+  screen.perform("inspect:parent");
+  expect(pause).toHaveBeenCalledOnce();
+  expect(inspect).toHaveBeenCalledWith(parent, observation.cards);
 });
 
 it("offers export in replay controls and downloads the selected game without sending a game command", () => {
@@ -66,6 +79,23 @@ it("offers export in replay controls and downloads the selected game without sen
     expect(append).toHaveBeenCalledWith(link);
     expect(link.click).toHaveBeenCalledOnce();
     expect(link.remove).toHaveBeenCalledOnce();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("cleans a finished recording, reports savings and leaves active recordings disabled", async () => {
+  const { screen } = fixture();
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ beforeBytes: 2097152, afterBytes: 1048576 }) });
+  vi.stubGlobal("fetch", fetch);
+  try {
+    Object.assign(screen, { summary: { id: "selected-game", status: "playing" },
+      playback: { pause: vi.fn(), frame: { observation: { factions: [] } } } });
+    expect(Reflect.get(screen, "controls").call(screen)).toContainEqual({ id: "compact", label: "Clean up recording", disabled: true });
+    screen.perform("compact"); expect(fetch).not.toHaveBeenCalled();
+    Object.assign(screen, { summary: { id: "selected-game", status: "finished" } });
+    vi.spyOn(screen, "show").mockResolvedValue();
+    screen.perform("compact");
+    await vi.waitFor(() => expect(Reflect.get(screen, "message")).toContain("Saved 1.00 MB"));
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/replays/selected-game/compact", { method: "POST" });
   } finally { vi.unstubAllGlobals(); }
 });
 

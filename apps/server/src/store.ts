@@ -1,6 +1,9 @@
 import type { MatchState } from "@b5/engine-kernel";
 
 export interface PersistedLobbySeat {
+  humanDeckId?: string;
+  openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
+  computerDeckId?: string;
   token: string;
   seatId: string;
   displayName: string;

@@ -17,3 +17,10 @@ it("supports shared wins and matches that finish without a winner", () => {
   expect(matchResult(observation([]))?.detail).toBe("This match ended without a winner.");
   expect(matchResult(observation(["human"], "playing"))).toBeNull();
 });
+
+it("reports a voluntary concession as a loss even without a sole remaining opponent", () => {
+  const view = observation([]);
+  view.factions[0].forfeitCause = "concession";
+  expect(matchResult(view)?.title).toBe("You conceded");
+  expect(matchResult(view)?.detail).toContain("counts as a loss");
+});

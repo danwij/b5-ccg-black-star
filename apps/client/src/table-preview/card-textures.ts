@@ -1,4 +1,5 @@
-import { Application } from "pixi.js";
+import { ArtworkWarmup } from "./artwork-warmup";
+import { Assets, Application } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH } from "@b5/card-catalog/face";
 import { composeCard } from "../card-view";
@@ -7,16 +8,41 @@ import type { CardTextTexture } from "../card-text-texture";
 
 /** Fixed face size. Height keeps the printed frame aspect. */
 export const FACE_TEXTURE_WIDTH = 768;
+export const BOARD_FACE_WIDTH = 512;
 export const FACE_TEXTURE_HEIGHT = Math.round((FACE_TEXTURE_WIDTH * CARD_FRAME_HEIGHT) / CARD_FRAME_WIDTH);
+
+const artworkWarmup = new ArtworkWarmup(url => Assets.load(url), url => Assets.cache.has(url));
 
 export const CARD_BACK_URL = "/assets/graphics/cardback.webp";
 
+/** A real task boundary; resolved promises alone do not let rendering/input run. */
+export async function yieldTableWork(): Promise<void> {
+  const scheduler = (globalThis as typeof globalThis & { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) await scheduler.yield();
+  else await new Promise<void>(resolve => setTimeout(resolve, 0));
+}
+
+/** A visible live table needs a render opportunity, not only another task. */
+export async function yieldTableFrame(): Promise<void> {
+  if (typeof document !== "undefined" && !document.hidden && typeof requestAnimationFrame === "function")
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  else await yieldTableWork();
+}
+
+export interface FaceRenderWork {
+  /** Synchronous publication runs inside the same slice as composition. */
+  onFace?: (face: OwnerCardFace, canvas: HTMLCanvasElement) => void;
+  sliceMs?: number;
+  framePaced?: boolean;
+  lastFrameTime?: () => number;
+}
+
 /**
  * Compose each unique face once, wait for artwork, and copy pixels off an extract canvas.
- * The offscreen Pixi renderer is destroyed before Babylon starts so the page does not keep a third WebGL context.
+ * The offscreen Canvas renderer avoids GPU readback/context churn when new opponents appear.
  * Texture sources in the shared asset cache are left alone.
  */
-export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original"): Promise<Map<string, HTMLCanvasElement>> {
+export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOutline: CardTextOutline = "off", textTexture: CardTextTexture = "Original", yieldBetweenFaces = false, outputWidth = FACE_TEXTURE_WIDTH, keepGoing: () => boolean = () => true, work?: FaceRenderWork): Promise<Map<string, HTMLCanvasElement>> {
   const unique: OwnerCardFace[] = [];
   const seen = new Set<string>();
   for (const face of faces) {
@@ -33,6 +59,8 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
     }
   }
 
+  if (!keepGoing()) return painted;
+  artworkWarmup.ahead(unique, 0, keepGoing);
   let app: Application | null = null;
   try {
     app = new Application();
@@ -43,18 +71,37 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
       backgroundAlpha: 0,
       resolution: 1,
       autoDensity: false,
-      preference: "webgl",
+      preference: "canvas",
     });
   } catch {
     app = null;
   }
 
   try {
-    for (const face of unique) {
-      painted.set(face.id, await renderOne(app, face, textOutline, textTexture));
+    let sliceStarted = performance.now();
+    for (const [index, face] of unique.entries()) {
+      if (!keepGoing()) break;
+      artworkWarmup.ahead(unique, index, keepGoing);
+      const canvas = await renderOne(app, face, textOutline, textTexture, outputWidth);
+      painted.set(face.id, canvas);
+      if (keepGoing()) work?.onFace?.(face, canvas);
+      // Awaiting resolved promises alone stays in the same microtask batch.
+      // Let input and the live scene run between expensive full-resolution faces.
+      const now = performance.now(), budget = work?.sliceMs ?? 8;
+      if (yieldBetweenFaces && face !== unique[unique.length - 1] && now - sliceStarted >= budget) {
+        const renderedAt = work?.framePaced ? work.lastFrameTime?.() ?? -Infinity : -Infinity;
+        // Awaiting artwork may already have let the live scene render. Count
+        // only work since that completed frame instead of waiting twice.
+        if (renderedAt > sliceStarted && now - renderedAt < budget) sliceStarted = renderedAt;
+        else {
+          if (work?.framePaced) await yieldTableFrame(); else await yieldTableWork();
+          sliceStarted = performance.now();
+        }
+      }
     }
   } finally {
-    app?.destroy(true, { children: true });
+    // Boolean true also releases Pixi global pools, which the live renderer still owns.
+    app?.destroy({ removeView: true, releaseGlobalResources: false }, { children: true });
   }
   return painted;
 }
@@ -82,21 +129,23 @@ export function fallbackFaceCanvas(
   return canvas;
 }
 
-async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline, textTexture: CardTextTexture): Promise<HTMLCanvasElement> {
-  if (!app) return fallbackFaceCanvas(face.name);
+async function renderOne(app: Application | null, face: OwnerCardFace, textOutline: CardTextOutline, textTexture: CardTextTexture, width: number): Promise<HTMLCanvasElement> {
+  const height=Math.round(width*CARD_FRAME_HEIGHT/CARD_FRAME_WIDTH);
+  if (!app) return fallbackFaceCanvas(face.name,width,height);
   let root: Awaited<ReturnType<typeof composeCard>> | null = null;
   try {
     root = await composeCard(face, FACE_TEXTURE_WIDTH, undefined, { awaitArtwork: true, textOutline, textTexture });
     const extracted = app.renderer.extract.canvas(root);
     const copy = document.createElement("canvas");
-    copy.width = FACE_TEXTURE_WIDTH;
-    copy.height = FACE_TEXTURE_HEIGHT;
+    copy.width = width;
+    copy.height = height;
     const ctx = copy.getContext("2d");
-    if (!ctx) return fallbackFaceCanvas(face.name);
-    ctx.drawImage(extracted as CanvasImageSource, 0, 0, FACE_TEXTURE_WIDTH, FACE_TEXTURE_HEIGHT);
+    if (!ctx) return fallbackFaceCanvas(face.name,width,height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(extracted as CanvasImageSource, 0, 0, width, height);
     return copy;
   } catch {
-    return fallbackFaceCanvas(face.name);
+    return fallbackFaceCanvas(face.name,width,height);
   } finally {
     root?.destroy({ children: true });
   }

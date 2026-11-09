@@ -1335,7 +1335,7 @@
       "published-original-v1": "Target one character or fleet.  Target suffers 1 point of damage."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.damage-1"
+      "published-original-v1": "event.damage-1@cost=3"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -5204,7 +5204,7 @@
       "published-original-v1": "Target a fleet.  The target fleet takes only half damage when attacked this turn."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.half-damage-attack-fleet"
+      "published-original-v1": "event.half-damage-attack-fleet@cost=4"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -14151,7 +14151,7 @@
       "published-original-v1": "The Shadows gain 1 influence.  Target character you control gains a Shadow Mark."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.shadow-inf-1"
+      "published-original-v1": "event.shadow-inf-1@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -14203,7 +14203,7 @@
       "published-original-v1": "The Vorlons gain 1 influence.  Target character you control gains a Vorlon Mark."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.vorlon-inf-1"
+      "published-original-v1": "event.vorlon-inf-1@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -14403,7 +14403,7 @@
       "published-original-v1": "Target a character.  The target character takes only half damage when attacked with Diplomacy this turn."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.half-damage-diplomacy"
+      "published-original-v1": "event.half-damage-diplomacy@cost=2"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -16608,7 +16608,7 @@
       "published-original-v1": "Target character gains +2 Leadership for this turn.  Target character gains an additional +1 Leadership for each Destiny Mark he has."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.temp-lead-2-per-destiny"
+      "published-original-v1": "event.temp-lead-2-per-destiny@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -22227,7 +22227,7 @@
       "published-original-v1": "Target teep gains +2 Psi for the rest of the turn. He gains an additional +1 Psi for each Conspiracy Mark he has."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.temp-psi-2-per-conspiracy"
+      "published-original-v1": "event.temp-psi-2-per-conspiracy@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -33048,7 +33048,7 @@
       "published-original-v1": "Target a character.  The target character takes only half damage when attacked with Intrigue this turn."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.half-damage-intrigue"
+      "published-original-v1": "event.half-damage-intrigue@cost=2"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -36412,7 +36412,7 @@
       "published-original-v1": "Target player's unrest increases by 1."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.unrest-plus-1"
+      "published-original-v1": "event.unrest-plus-1@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -46369,7 +46369,7 @@
       "published-original-v1": "Draw 2 cards."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.draw-2"
+      "published-original-v1": "event.draw-2@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -57610,7 +57610,7 @@
       "published-original-v1": "Target character gains +2 Diplomacy for the turn.  In addition, he gains +1 Diplomacy for each Destiny Mark he has."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.temp-dip-2-per-destiny"
+      "published-original-v1": "event.temp-dip-2-per-destiny@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -82354,7 +82354,7 @@
       "published-original-v1": "Target character gains +2 Intrigue for the rest of the turn.  He gains an additional +1 Intrigue for each Doom Mark he has."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.temp-int-2-per-doom"
+      "published-original-v1": "event.temp-int-2-per-doom@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [
@@ -83101,7 +83101,7 @@
       "published-original-v1": "Target a fleet.  The target fleet cannot be attacked for the rest of the turn."
     },
     "behaviorRefsByRuleset": {
-      "published-original-v1": "event.cannot-be-attacked-fleet"
+      "published-original-v1": "event.cannot-be-attacked-fleet@cost=1"
     },
     "clarificationIds": [],
     "imageRefs": [

@@ -9,6 +9,7 @@
     "tools/*"
   ],
   "scripts": {
+    "replays:compact": "tsx tools/import/src/compact-replays.ts",
     "experiment:workspace": "node tools/import/src/create-validation-workspace.mjs",
     "train:computer": "tsx tools/import/src/train-computer-player.ts",
     "pilot:computer": "node tools/import/src/run-computer-training.mjs",

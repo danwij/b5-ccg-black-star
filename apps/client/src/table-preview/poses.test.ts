@@ -74,7 +74,7 @@ describe("table preview poses", () => {
     expect(tableSlotPosition(3)).toEqual(layoutPose({ zone: "table", order: 3, handCount: 5, deckCount: 16 }).position);
   });
 
-  it("groups supporting cards by type, sorts each type by name, and overlaps a type like aftermaths", () => {
+  it("groups supporting cards by type and uses spare room before overlapping", () => {
     const cards: FieldCard[] = [
       { instanceId: "zeta", name: "Zeta Wing", primaryType: "Fleet", ambassador: false },
       { instanceId: "alpha", name: "Alpha Wing", primaryType: "Fleet", ambassador: false },
@@ -92,13 +92,77 @@ describe("table preview poses", () => {
     const delenn = fieldPosition(cards[5]!, cards);
     const ivanova = fieldPosition(cards[6]!, cards);
     expect(alpha.x).toBeLessThan(zeta.x);
-    expect(zeta.y).toBeGreaterThan(alpha.y);
-    expect(zeta.x - alpha.x).toBeLessThan(CARD_WIDTH);
+    expect(zeta.y).toBeCloseTo(alpha.y);
+    expect(zeta.x - alpha.x).toBeGreaterThan(CARD_WIDTH);
     expect(base.x).toBeGreaterThan(zeta.x);
+    expect(base.x-zeta.x-CARD_WIDTH).toBeGreaterThan(zeta.x-alpha.x-CARD_WIDTH);
     expect(ash.x).toBeLessThan(chaos.x);
     expect(ash.z).toBeGreaterThan(ivanova.z);
     expect(delenn.z).toBeCloseTo(ivanova.z);
     expect(ivanova.z).toBeLessThan(alpha.z);
+  });
+
+  it("preserves a type break when dense supporting groups overlap within their own type", () => {
+    const cards:FieldCard[]=Array.from({length:12},(_,i)=>({instanceId:`s-${i}`,name:`Card ${String(i).padStart(2,"0")}`,
+      primaryType:i<8?"Character":"Fleet",placementArea:"support",ambassador:false}));
+    const lastCharacter=fieldPosition(cards[7],cards),firstFleet=fieldPosition(cards[8],cards);
+    expect(firstFleet.x-lastCharacter.x-CARD_WIDTH).toBeCloseTo(CARD_WIDTH*0.22);
+    expect(fieldPosition(cards[1],cards).x-fieldPosition(cards[0],cards).x).toBeLessThan(CARD_WIDTH);
+  });
+
+  it("uses the empty aftermath-side space but reserves real aftermath stacks and the deck", () => {
+    const support:FieldCard={instanceId:"support",name:"Support",primaryType:"Fleet",ambassador:false};
+    const empty=fieldPosition(support,[support]);
+    const deck=deckPosition(0,1);
+    expect(empty.x-CARD_WIDTH/2).toBeGreaterThan(deck.x+CARD_WIDTH/2);
+    expect(empty.x).toBeLessThan(-CARD_WIDTH*2);
+    const aftermath:FieldCard={instanceId:"aftermath",name:"Aftermath",primaryType:"Aftermath",ambassador:false,footprint:{left:CARD_WIDTH/2,right:2}};
+    const occupied=fieldPosition(support,[support,aftermath]);
+    expect(occupied.x-CARD_WIDTH/2).toBeGreaterThan(fieldPosition(aftermath,[support,aftermath]).x+2);
+    expect(occupied.x).toBeGreaterThan(empty.x);
+  });
+
+  it("splits twelve supporting characters into three short piles", () => {
+    const cards:FieldCard[]=Array.from({length:12},(_,index)=>({instanceId:`pile-${index}`,name:`Character ${String(index).padStart(2,"0")}`,
+      primaryType:"Character",placementArea:"support",ambassador:false}));
+    const positions=cards.map(card=>fieldPosition(card,cards));
+    const bases=positions.filter(position=>position.y===CARD_THICKNESS/2);
+    expect(bases).toHaveLength(3);
+    expect(new Set(bases.map(position=>position.x)).size).toBe(3);
+    expect(Math.max(...positions.map(position=>position.y))-CARD_THICKNESS/2).toBeLessThan(4*(CARD_THICKNESS+0.012));
+  });
+
+  it("uses two separated character piles when other rotated card types also need space", () => {
+    const types=[...Array(12).fill("Character"),...Array(3).fill("Fleet"),...Array(2).fill("Group"),...Array(2).fill("Location")];
+    const cards:FieldCard[]=types.map((primaryType,index)=>({instanceId:`mixed-${index}`,name:`Card ${String(index).padStart(2,"0")}`,
+      primaryType,placementArea:"support",ambassador:false,footprint:{left:index%5===1?CARD_HEIGHT/2:CARD_WIDTH/2,right:index%5===1?CARD_HEIGHT/2:CARD_WIDTH/2}}));
+    const poses=cards.map(card=>fieldPosition(card,cards));
+    expect(poses.slice(0,12).filter(pose=>pose.y===CARD_THICKNESS/2)).toHaveLength(2);
+    const piles:Array<{left:number;right:number}>=[];
+    cards.forEach((card,index)=>{
+      const pose=poses[index];
+      if(pose.y===CARD_THICKNESS/2)piles.push({left:Infinity,right:-Infinity});
+      const pile=piles[piles.length-1];
+      pile.left=Math.min(pile.left,pose.x-card.footprint!.left);pile.right=Math.max(pile.right,pose.x+card.footprint!.right);
+    });
+    piles.slice(1).forEach((pile,index)=>expect(pile.left-piles[index].right).toBeGreaterThan(CARD_WIDTH*0.1));
+  });
+
+  it("spreads sparse character rows and gradually packs growing rows without shrinking faces", () => {
+    const row = (count: number, support: boolean): FieldCard[] => Array.from({ length: count }, (_, i) => ({
+      instanceId: `c${i}`, name: `Character ${String(i).padStart(2, "0")}`, primaryType: "Character", ambassador: false,
+      ...(support ? { placementArea: "support" } : {}),
+    }));
+    for (const support of [false, true]) {
+      const sparse = row(3, support), dense = row(18, support);
+      const sparsePitch = fieldPosition(sparse[1]!, sparse).x - fieldPosition(sparse[0]!, sparse).x;
+      const densePitch = fieldPosition(dense[1]!, dense).x - fieldPosition(dense[0]!, dense).x;
+      expect(sparsePitch).toBeGreaterThan(CARD_WIDTH);
+      expect(densePitch).toBeGreaterThan(0);
+      expect(densePitch).toBeLessThan(CARD_WIDTH);
+      expect(fieldPosition(dense[17]!, dense).x - fieldPosition(dense[0]!, dense).x).toBeLessThanOrEqual(CARD_WIDTH * (support ? 7.9 : 4.01));
+      expect(fieldPosition(dense[2]!, [...dense].reverse())).toEqual(fieldPosition(dense[2]!, dense));
+    }
   });
 
   it("turns the opponent's hand and table toward them, and their deck back toward them", () => {
@@ -145,8 +209,8 @@ describe("table preview poses", () => {
     expect(player.rotation.x).toBe(0);
     expect(player.position.y).toBeGreaterThan(under.position.y);
     expect(player.position.z).toBeCloseTo(deck.position.z);
-    expect(player.position.x).toBeGreaterThan(deck.position.x);
-    expect(player.position.x - deck.position.x).toBeGreaterThan(CARD_WIDTH * 0.9);
+    expect(player.position.x).toBeLessThan(deck.position.x);
+    expect(deck.position.x - player.position.x).toBeGreaterThan(CARD_WIDTH * 0.9);
     const opponent = layoutPose({ zone: "discard", order: 0, handCount: 0, deckCount: 1, discardCount: 1, seat: "opponent" });
     expect(opponent.position.z).toBeCloseTo(-player.position.z);
     expect(opponent.position.x).toBeCloseTo(player.position.x);

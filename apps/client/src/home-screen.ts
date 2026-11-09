@@ -30,7 +30,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: role === "user" ? "Learn to play, train against the computer, host or join a private table, or search the cards." : shortPhone && !landscapePhone ? "Play a tutorial, practice with both decks, or explore cards and the table." : "Choose both decks and practice against the computer, host a private table, inspect card mechanics, or browse the catalog. 3D Table Preview is a visual demo without gameplay rules.",
+      text: role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -39,7 +39,7 @@ export class HomeScreen {
     y += blurb.height + (shortPhone ? 12 : 20);
 
     const entries = [
-      { id: "menu:tutorial", label: "Learn to play · guided tutorial" },
+      { id: "menu:tutorial", label: "Learn to play" },
       { id: "menu:practice", label: "Practice against computer" },
       { id: "menu:host", label: "Host private table" },
       { id: "menu:join", label: "Join with code" },
@@ -52,7 +52,7 @@ export class HomeScreen {
     if (role === "user") {
       const allowed = new Set(["menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog"]);
       for (let i = entries.length - 1; i >= 0; i--) if (!allowed.has(entries[i].id)) entries.splice(i, 1);
-    } else entries.push({ id: "menu:users", label: "Manage users and signup codes" });
+    } else entries.push({ id: "menu:users", label: "Administration" });
     entries.push({ id: "menu:logout", label: "Log out" });
     if (canReconnect) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;

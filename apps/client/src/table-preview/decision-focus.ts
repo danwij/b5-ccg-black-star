@@ -12,7 +12,7 @@ export function decisionFocus(observation: SeatObservation): { prompt: string; r
     const ambassadorChoice = refs.size > 0;
     if (!ambassadorChoice && plaque?.cardViewRef) refs.add(plaque.cardViewRef);
     return {
-      prompt: [decision.prompt, plaque?.text, ambassadorChoice ? "Click a highlighted faction ambassador to choose that side." : "Choose one of the sides listed with this decision."].filter(Boolean).join("\n"),
+      prompt: [decision.prompt, plaque?.tally, ambassadorChoice ? "Choose a highlighted ambassador." : ""].filter(Boolean).join("\n"),
       refs,
     };
   }
@@ -20,12 +20,11 @@ export function decisionFocus(observation: SeatObservation): { prompt: string; r
     .filter(card => cardTargetOption(observation, card.viewRef)).map(card => card.viewRef));
   if (!refs.size) return undefined;
   if (decision.kind === "sponsor-pick") return {
-    prompt: ["Choose a sponsor", "Click a highlighted Inner Circle character to complete sponsorship.",
-      ...decision.options.filter(option => refs.has(option.id)).map(option => option.label)].join("\n"),
+    prompt: "Choose a sponsor.",
     refs,
   };
   if (decision.kind === "target") return {
-    prompt: `${decision.prompt}\nClick a highlighted card to choose it.`, refs,
+    prompt: decision.prompt, refs,
   };
   return undefined;
 }

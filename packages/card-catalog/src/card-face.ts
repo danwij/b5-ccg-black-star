@@ -104,6 +104,8 @@ export interface CardRuling {
 }
 
 export interface OwnerCardFace {
+  /** Match-only counters, distinct from rules marks and printed traits. */
+  chaosTokens?: number;
   /** Exact rules-definition aliases for this printing's artwork. */
   definitionIds?: string[];
   rulings?: CardRuling[];

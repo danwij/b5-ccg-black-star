@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Engine } from "@b5/engine-kernel";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import {
   HUMAN,
@@ -74,6 +75,20 @@ describe("Phase 3 voting and League", () => {
 });
 
 describe("Phase 3 alternate race and special factions", () => {
+  it("R1 p30 a same-race war effect starts civil war and replays from the prior snapshot", () => {
+    const engine=startAction({humanThird:"fixture.event.war"});
+    factionOf(engine,NARN).race="Human";factionOf(engine,NARN).originalRace="Human";
+    const before=engine.state.factions.map(f=>f.unrest),card=cards(engine.state,HUMAN,"fixture.event.war","hand")[0];
+    const replay=new Engine(engine.state.matchId,engine.state.manifest,[],1,Reflect.get(engine,"deps"),engine.snapshot());
+    const choice={matchId:engine.state.matchId,commandId:"civil-war-replay",expectedVersion:engine.state.version,kind:"submitChoice",args:{decisionId:engine.state.pending!.decisionId,optionIds:[`play:${card.id}`]}};
+    for(const current of [engine,replay])must(current.apply(HUMAN,choice));
+    expect(engine.state.civilWarRaces).toEqual(["Human"]);
+    expect(engine.project(NARN).civilWarRaces).toEqual(["Human"]);
+    expect(engine.state.factions.map(f=>f.unrest)).toEqual(before.map(n=>n+1));
+    expect(engine.state.relations.filter(r=>r.kind==="war")).toHaveLength(1);
+    expect(replay.snapshot()).toEqual(engine.snapshot());
+    expect(replay.project(NARN)).toEqual(engine.project(NARN));
+  });
   it("ALT01 non-aggression blocks Military only against the same-race peer", () => {
     const engine = startAction({ humanThird: "fixture.event.war" });
     must(play(engine, HUMAN, `play:${cards(engine.state, HUMAN, "fixture.event.war", "hand")[0].id}`));

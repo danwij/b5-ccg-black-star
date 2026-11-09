@@ -7,6 +7,18 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import type { DatabaseSync } from "node:sqlite";
 import type { Engine } from "@b5/engine-kernel";
 import type { ReplayFrame, ReplaySummary } from "@b5/protocol";
+import { compactReplayState, decodeReplayFrame, encodeReplayFrame } from "@b5/protocol";
+import type { CompactReplayFrame } from "@b5/protocol";
+import { getCard } from "@b5/card-catalog";
+
+export const replayCardDetails = (id: string, ruleset: string) => {
+  const card = getCard(id);
+  if (!card) throw new Error(`Replay card ${id} is unavailable in this catalog.`);
+  return { name: card.name, primaryType: card.primaryType, printedCost: card.printedCost,
+    text: card.effectiveTextByRuleset[ruleset], errata: id.startsWith("published.") };
+};
+type CompactState = ReturnType<typeof compactReplayState>;
+const pack = (frame: CompactReplayFrame) => gzipSync(JSON.stringify({ format: "b5-compact-frame", frame }));
 
 /** Independent archive: a committed frame survives even if an evaluation worker is killed. */
 const sourceDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -16,6 +28,7 @@ const frozen = frozenBytes ? JSON.parse(frozenBytes.toString()) : undefined;
 const frozenHash = frozenBytes ? createHash("sha256").update(frozenBytes).digest("hex") : undefined;
 export class ReplayStore {
   private db: DatabaseSync;
+  private previous?: { id: string; sequence: number; state: CompactState };
   constructor(path = process.env.REPLAY_DB_PATH ?? resolve(frozen?.sourceRoot ?? sourceDirectory, "replays.sqlite")) {
     mkdirSync(dirname(path), { recursive: true });
     const sqlite = createRequire(import.meta.url)("node:sqlite") as typeof import("node:sqlite");
@@ -29,24 +42,124 @@ export class ReplayStore {
     return this.db.prepare("SELECT summary FROM replay_games ORDER BY rowid DESC LIMIT ? OFFSET ?")
       .all(limit, offset).map(row => JSON.parse(String(row.summary)));
   }
+  ids(): string[] { return this.db.prepare("SELECT id FROM replay_games ORDER BY rowid").all().map(row => String(row.id)); }
   summary(id: string): ReplaySummary | null {
     const row = this.db.prepare("SELECT summary FROM replay_games WHERE id=?").get(id);
     return row ? JSON.parse(String(row.summary)) : null;
   }
   frames(id: string, after = -1, limit = 1): ReplayFrame[] {
-    return this.db.prepare("SELECT frame FROM replay_frames WHERE game_id=? AND sequence>? ORDER BY sequence LIMIT ?")
-      .all(id, after, limit).map(row => JSON.parse(gunzipSync(row.frame as Uint8Array).toString()));
+    if (limit <= 0) return [];
+    const first = this.db.prepare("SELECT sequence FROM replay_frames WHERE game_id=? AND sequence>? ORDER BY sequence LIMIT 1").get(id, after);
+    if (!first) return [];
+    const summary = this.summary(id);
+    if (!summary) throw new Error("Recording has no summary.");
+    const cached = this.previous?.id === id && this.previous.sequence === Number(first.sequence) - 1 ? this.previous : undefined;
+    // Version 2 checkpoints are implicit every 128 frames. Legacy rows are all
+    // full frames, so the same boundary works without changing the shared schema.
+    const checkpoint = cached ? Number(first.sequence) : Math.floor(Number(first.sequence) / 128) * 128;
+    let state = cached?.state;
+    const frames: ReplayFrame[] = [];
+    const rows = this.db.prepare("SELECT sequence, frame FROM replay_frames WHERE game_id=? AND sequence>=? ORDER BY sequence LIMIT ?")
+      .all(id, checkpoint, Number(first.sequence) - checkpoint + limit);
+    let next = checkpoint;
+    for (const row of rows) {
+      if (Number(row.sequence) !== next++) throw new Error("Recording has a gap in its frames.");
+      const stored = JSON.parse(gunzipSync(row.frame as Uint8Array).toString());
+      let frame: ReplayFrame;
+      if (stored.format === "b5-compact-frame") {
+        const decoded = decodeReplayFrame(stored.frame, summary, state, replayCardDetails);
+        frame = decoded.frame; state = decoded.state;
+      } else { frame = stored; state = compactReplayState(frame); }
+      if (frame.sequence !== Number(row.sequence)) throw new Error("Recording frame sequence does not match its index.");
+      this.previous = { id, sequence: frame.sequence, state: state! };
+      if (frame.sequence > after) frames.push(frame);
+    }
+    return frames;
   }
   write(summary: ReplaySummary, frame: ReplayFrame): void {
-    const compressed = gzipSync(JSON.stringify(frame));
+    let previous = this.previous?.id === summary.id && this.previous.sequence === frame.sequence - 1 ? this.previous.state : undefined;
+    if (frame.sequence > 0 && previous === undefined) {
+      const prior = this.frames(summary.id, frame.sequence - 2, 1)[0];
+      if (!prior || prior.sequence !== frame.sequence - 1) throw new Error("Recording is missing the preceding frame.");
+      previous = compactReplayState(prior);
+    }
+    const checkpoint = frame.sequence % 128 === 0;
+    const encoded = encodeReplayFrame(frame, checkpoint ? undefined : previous);
+    const compressed = pack(encoded.frame);
     this.db.exec("BEGIN IMMEDIATE");
     try {
-      this.db.prepare("INSERT INTO replay_frames VALUES (?, ?, ?)").run(summary.id, frame.sequence, compressed);
+      this.db.prepare("INSERT INTO replay_frames (game_id, sequence, frame) VALUES (?, ?, ?)")
+        .run(summary.id, frame.sequence, compressed);
       this.db.prepare("INSERT INTO replay_games VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET summary=excluded.summary")
         .run(summary.id, JSON.stringify(summary));
       this.db.exec("COMMIT");
+      this.previous = { id: summary.id, sequence: frame.sequence, state: encoded.state };
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
+  /** Atomic per match. Leaves actions, identities and changing state intact; drops printed details and prose logs. */
+  compact(id: string): { frames: number; beforeBytes: number; afterBytes: number } {
+    if (!this.summary(id)) throw new Error("Recording not found.");
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const bytes = () => Number(this.db.prepare("SELECT coalesce(sum(length(frame)),0) AS bytes FROM replay_frames WHERE game_id=?").get(id)!.bytes);
+      const beforeBytes = bytes();
+      let previous: CompactState | undefined, count = 0;
+      this.previous = undefined;
+      for (;;) {
+        const batch = this.frames(id, count - 1, 16);
+        if (!batch.length) break;
+        for (const frame of batch) {
+          if (frame.sequence !== count) throw new Error("Recording has a gap in its frames.");
+          const checkpoint = count % 128 === 0;
+          const encoded = encodeReplayFrame(frame, checkpoint ? undefined : previous);
+          this.db.prepare("UPDATE replay_frames SET frame=? WHERE game_id=? AND sequence=?")
+            .run(pack(encoded.frame), id, count);
+          previous = encoded.state; count++;
+        }
+      }
+      const afterBytes = bytes();
+      this.db.exec("COMMIT");
+      return { frames: count, beforeBytes, afterBytes };
+    } catch (error) { this.db.exec("ROLLBACK"); throw error; }
+    finally { this.previous = undefined; }
+  }
+  /** Online conversion: bounded transactions, no summary writes and a fixed archive prefix. */
+  async compactOnline(id: string, progress: (batch: { frames: number; beforeBytes: number; afterBytes: number }) => void,
+    cancelled: () => boolean = () => false): Promise<void> {
+    const summary = this.summary(id);
+    if (!summary) throw new Error("Recording not found.");
+    // Accepted frames are immutable. Capture the prefix; concurrent appends and
+    // summary updates remain untouched. Every batch commits before yielding.
+    const boundary = summary.lastSequence + 1;
+    let next = 0, previous: CompactState | undefined;
+    while (next < boundary && !cancelled()) {
+      const batch = this.frames(id, next - 1, Math.min(4, boundary - next));
+      if (!batch.length) throw new Error("Recording has a gap in its frames.");
+      let state = previous;
+      const updates = batch.map(frame => {
+        if (frame.sequence !== next++) throw new Error("Recording has a gap in its frames.");
+        const encoded = encodeReplayFrame(frame, frame.sequence % 128 === 0 ? undefined : state);
+        state = encoded.state;
+        return { sequence: frame.sequence, bytes: pack(encoded.frame) };
+      });
+      let beforeBytes = 0, afterBytes = 0;
+      this.db.exec("BEGIN IMMEDIATE");
+      try {
+        for (const update of updates) {
+          const original = this.db.prepare("SELECT length(frame) AS bytes FROM replay_frames WHERE game_id=? AND sequence=?").get(id, update.sequence);
+          if (!original) throw new Error("Recording changed during cleanup.");
+          beforeBytes += Number(original.bytes); afterBytes += update.bytes.length;
+          this.db.prepare("UPDATE replay_frames SET frame=? WHERE game_id=? AND sequence=?").run(update.bytes, id, update.sequence);
+        }
+        this.db.exec("COMMIT");
+      } catch (error) { this.db.exec("ROLLBACK"); throw error; }
+      previous = state;
+      progress({ frames: updates.length, beforeBytes, afterBytes });
+      await new Promise<void>(resolve => setImmediate(resolve));
+    }
+  }
+  /** For offline maintenance only; close other users of the database first. */
+  vacuum(): void { this.db.exec("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;"); }
   close(): void { this.db.close(); }
 }
 

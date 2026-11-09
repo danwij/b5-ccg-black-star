@@ -1,3 +1,4 @@
+import { MeasuredCardTextCache } from "./card-measured-text-fit";
 import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
 import {
   ABILITY_STACK,
@@ -20,6 +21,17 @@ import { displayedAbilities } from "./card-abilities";
 import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
+import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
+import { cardTextStrikes } from "./card-text-strike";
+import { pawnOverlay } from "./pawn-overlay";
+import { protectionBadge, PAWN_SEAL_OFFSET_WITH_PROTECTION } from "./damage-protection";
+
+const measuredTextFits = new MeasuredCardTextCache();
+// Web fonts completing or failing can change real metrics even for identical text.
+if (typeof document !== "undefined" && document.fonts?.addEventListener) {
+  document.fonts.addEventListener("loadingdone", () => measuredTextFits.clear());
+  document.fonts.addEventListener("loadingerror", () => measuredTextFits.clear());
+}
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -131,6 +143,9 @@ export async function composeCard(
     if (options?.awaitArtwork) await attachArt();
     else void attachArt();
   }
+
+  if (card.primaryType === "Character" && (card.pawnTokens ?? 0) > 0) root.addChild(pawnOverlay(scale,card.damageProtection?PAWN_SEAL_OFFSET_WITH_PROTECTION:0));
+  if(card.damageProtection)root.addChild(protectionBadge(card.damageProtection,scale));
 
   const name = new Text({
     text: card.name,
@@ -298,27 +313,12 @@ export async function composeCard(
     return textY - TEXT_AREA.y * scale;
   };
 
-  // Grow into spare room using real Pixi metrics, then shrink if the estimate overshot.
-  let usedHeight = layoutText();
-  while (usedHeight < textMaxHeight * 0.92 && (bodyFont < maxBody || flavorFont < maxFlavor)) {
-    const nextBody = Math.min(maxBody, bodyFont + 0.5 * scale);
-    const nextFlavor = Math.min(maxFlavor, flavorFont + 0.4 * scale);
-    if (nextBody === bodyFont && nextFlavor === flavorFont) break;
-    bodyFont = nextBody;
-    flavorFont = nextFlavor;
-    usedHeight = layoutText();
-    if (usedHeight > textMaxHeight) {
-      bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
-      flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
-      usedHeight = layoutText();
-      break;
-    }
-  }
-  while (usedHeight > textMaxHeight && (bodyFont > minBody || flavorFont > minFlavor)) {
-    if (bodyFont > minBody) bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
-    if (flavorFont > minFlavor) flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
-    usedHeight = layoutText();
-  }
+  measuredTextFits.fit(
+    JSON.stringify([card.boldText, card.rulesText, card.flavorText, textMaxWidth,
+      "Arial, Helvetica, sans-serif", "Georgia, Times New Roman, serif"]),
+    { body: bodyFont, flavor: flavorFont, minBody, minFlavor, maxBody, maxFlavor, scale, height: textMaxHeight },
+    (body, flavor) => { bodyFont = body; flavorFont = flavor; return layoutText(); },
+  );
 
   if (boldNode) textLayer.addChild(boldNode);
   if (rulesNode) textLayer.addChild(rulesNode);
@@ -335,6 +335,9 @@ export async function composeCard(
     }
   }
 
+  // R1 Boldface: bold traits cannot be blanked. Strike only the effect text.
+  if(card.textBlanked && rulesNode)textLayer.addChild(cardTextStrikes(rulesNode,[card.blankedRulesText??card.rulesText]));
+
   let markX = MARK_ANCHOR.x * scale;
   for (const icon of markIcons) {
     if (!icon) continue;
@@ -344,6 +347,17 @@ export async function composeCard(
     icon.y = (MARK_ANCHOR.y - 14) * scale;
     root.addChild(icon);
     markX += 30 * scale;
+  }
+  const chaos = chaosSymbolLayout(card.chaosTokens, Math.floor((COST_ANCHOR.x * scale - 36 * scale - markX) / (30 * scale)));
+  for (let i = 0; i < chaos.copies; i++) {
+    const icon = chaosSymbol(28 * scale);
+    icon.position.set(markX, (MARK_ANCHOR.y - 14) * scale);
+    root.addChild(icon); markX += 30 * scale;
+  }
+  if (chaos.total !== undefined) {
+    const count = new Text({text: `×${chaos.total}`, style: {fontFamily: "Arial, sans-serif", fontSize: 16 * scale, fontWeight: "700", fill: "#271333"}});
+    count.position.set(markX, (MARK_ANCHOR.y - 10) * scale);
+    root.addChild(count);
   }
 
   if (showCost) {

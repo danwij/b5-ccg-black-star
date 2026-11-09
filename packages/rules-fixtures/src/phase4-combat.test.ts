@@ -561,7 +561,9 @@ describe("Phase 4 combat rules interactions", () => {
 
   it("continuousAbility perMark scales temp boosts by current marks", () => {
     const popular = OWNER_POOL.find((card) => card.name === "Popular Support");
-    expect(popular?.behaviorRefsByRuleset["published-original-v1"]).toBe("event.temp-dip-2-per-destiny");
+    const mapped = getBehavior(popular?.behaviorRefsByRuleset["published-original-v1"]);
+    expect(mapped?.id).toBe("event.temp-dip-2-per-destiny");
+    expect(mapped?.event?.influenceCost).toBe(popular?.printedCost);
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
     const target = cards(engine.state, HUMAN, "fixture.human.diplomat")[0] ?? cards(engine.state, HUMAN, "fixture.human.ambassador")[0];
     target.zone = "support";

@@ -6,6 +6,35 @@ import { pickCardMesh } from "./card-picking";
 import { CARD_HEIGHT, CARD_WIDTH, frameCamera, handFocusPose, layoutPose, type CardPose } from "./poses";
 
 describe("rendered hand picking", () => {
+  it.each([false,true])("keeps ineligible cards opaque during a target choice (exhausted: %s)", rotated => {
+    const engine=new NullEngine(),scene=new Scene(engine);
+    const screen=new TablePreviewScreen({} as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}});
+    try {
+      const state=createDemoState(Array.from({length:8},(_,i)=>({id:`face-${i}`,name:`Card ${i}`})));
+      Reflect.set(screen,"state",state);
+      const cards=state.cards.filter(card=>card.zone==="table").slice(0,2);
+      cards[0].rotated=rotated;
+      const nodes=cards.map(card=>{
+        const root=new TransformNode(card.instanceId,scene);
+        const front=MeshBuilder.CreatePlane(`${card.instanceId}-front`,{},scene);
+        const back=MeshBuilder.CreatePlane(`${card.instanceId}-back`,{},scene);
+        const edge=MeshBuilder.CreateBox(`${card.instanceId}-edge`,{},scene);
+        const outline=MeshBuilder.CreatePlane(`${card.instanceId}-outline`,{},scene);
+        for(const mesh of [front,back,edge,outline])mesh.parent=root;
+        const value={root,front,back,edge,outline,pickable:[front,back,edge]};
+        Reflect.get(screen,"nodes").set(card.instanceId,value);return value;
+      });
+      Reflect.set(screen,"live",{decisionFocus:{prompt:"Choose a target",refs:new Set([cards[1].instanceId])}});
+      const apply=()=>cards.forEach(card=>Reflect.get(screen,"applyPose").call(screen,card.instanceId,{position:{x:0,y:0,z:0},rotation:{x:0,y:rotated?Math.PI/2:0,z:0}}));
+      apply();
+      expect(nodes[0].pickable.map(mesh=>mesh.visibility)).toEqual([1,1,1]);
+      expect(nodes[0].outline.isEnabled()).toBe(false);
+      expect(nodes[1].outline.isEnabled()).toBe(true);
+      expect(nodes.every(node=>node.pickable.every(mesh=>mesh.isPickable))).toBe(true);
+      Reflect.set(screen,"live",undefined);apply();
+      expect(nodes.every(node=>node.pickable.every(mesh=>mesh.visibility===1))).toBe(true);
+    }finally{scene.dispose();engine.dispose();}
+  });
   it("restores opponent cards to scene depth after inspecting them above the station", () => {
     const engine = new NullEngine();
     const scene = new Scene(engine);

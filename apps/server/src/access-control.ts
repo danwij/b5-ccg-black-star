@@ -1,4 +1,4 @@
-import type { ClientMessage } from "@b5/protocol";
+import { MAX_MULTIPLAYER_PLAYERS, type ClientMessage } from "@b5/protocol";
 import { CLIENT_MESSAGE_TYPES } from "./auth";
 export function httpPermission(path: string, method: string): "public" | "user" | "admin" {
   if (["/auth/me", "/auth/login", "/auth/signup"].includes(path)) return "public";
@@ -13,7 +13,7 @@ const string = (value: unknown): value is string => typeof value === "string" &&
 const strings = (value: unknown) => Array.isArray(value) && value.every(string);
 const integer = (value: unknown) => Number.isSafeInteger(value) && Number(value) >= 0;
 const requiredStrings = {
-  authenticate: ["token"], createTutorial: [], advanceTutorial: ["matchId"], createPractice: ["playerDeckId", "computerDeckId"],
+  configureLobby: ["lobbyId"], authenticate: ["token"], createTutorial: [], advanceTutorial: ["matchId"], createPractice: ["playerDeckId", "computerDeckId"],
   createLobby: ["race"], createLab: [], setLabSeat: ["seatId"], joinLobby: ["race"], submitDeck: ["lobbyId"], acknowledge: ["lobbyId"],
   selectOpening: ["lobbyId", "ambassadorId"], startMatch: ["lobbyId"], submitCommand: [], requestSnapshot: ["matchId"], spectate: ["matchId"],
   setPreference: ["matchId"], sendChat: ["matchId", "text", "clientMsgId"], voiceReady: ["matchId"], voiceSignal: ["matchId", "toSeatId"],
@@ -24,13 +24,16 @@ export function validClientMessage(value: unknown): value is ClientMessage {
   const message = value;
   if (requiredStrings[message.type as ClientMessage["type"]].some(name => !string(message[name]))) return false;
   if ("displayName" in message && (typeof message.displayName !== "string" || message.displayName.length > 100)) return false;
+  if ("humanDeckId" in message && !string(message.humanDeckId)) return false;
   if ("designations" in message && !strings(message.designations)) return false;
   switch (message.type) {
-    case "createLobby": return ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
+    case "authenticate": return message.restoreMatch === undefined || typeof message.restoreMatch === "boolean";
+    case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= MAX_MULTIPLAYER_PLAYERS) && ["addComputerRace", "addComputerDeckId", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
+    case "createLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= MAX_MULTIPLAYER_PLAYERS) && ["practice", "privateRoom"].every(key => !(key in message) || typeof message[key] === "boolean");
     case "joinLobby": return (string(message.privateCode) || string(message.lobbyId)) && ["privateCode", "lobbyId"].every(key => !(key in message) || string(message[key]));
     case "advanceTutorial": return integer(message.revision);
     case "selectOpening": return strings(message.otherIds);
-    case "submitDeck": return record(message.deck);
+    case "submitDeck": return message.deck === undefined || record(message.deck);
     case "createLab": return strings(message.races) && message.races.length === 2 && Array.isArray(message.placements) && Number.isFinite(message.extraInfluence);
     case "submitCommand": return record(message.command) && ["matchId", "commandId", "kind"].every(key => string((message.command as Record<string, unknown>)[key])) && integer(message.command.expectedVersion) && record(message.command.args);
     case "setPreference": return typeof message.autoDeclineOptional === "boolean";

@@ -76,6 +76,7 @@ const BOARD_NEAR_Y = -0.52;
 const BOARD_FAR_Y = 0.78;
 
 export interface FieldCard {
+  footprint?: { left: number; right: number };
   placementArea?: string;
   instanceId: string;
   name: string;
@@ -204,7 +205,7 @@ export function discardPosition(order: number, shown: number): Vec3 {
   const depth = Math.max(1, shown);
   const stacked = Math.max(depth - 1 - Math.max(0, order), 0);
   return {
-    x: deck.x + CARD_WIDTH * 1.2,
+    x: deck.x - CARD_WIDTH * 1.2,
     y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.008),
     z: deck.z,
   };
@@ -299,9 +300,13 @@ export function fieldPosition(card: FieldCard, tableCards: readonly FieldCard[])
   if (region === "inner-circle") {
     const row = sortedRegion(tableCards, "inner-circle");
     const index = Math.max(0, row.findIndex((entry) => entry.instanceId === card.instanceId));
+    const ambassador = sortedRegion(tableCards, "ambassador");
+    const left = Math.max(CIRCLE_X0 - CARD_WIDTH / 2, ...ambassador.map((entry, i) =>
+      AMBASSADOR_X + i * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+    const layout = spreadFieldRow(row, left, CIRCLE_X0 + CARD_WIDTH * 3.92, CARD_WIDTH * 0.5);
     return {
-      x: CIRCLE_X0 + index * CIRCLE_PITCH,
-      y: CARD_THICKNESS / 2,
+      x: layout.x[index]!,
+      y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
       z: CIRCLE_Z,
     };
   }
@@ -317,15 +322,75 @@ function supportingPosition(card: FieldCard, tableCards: readonly FieldCard[]): 
     groups.set(entry.primaryType, list);
   }
   for (const list of groups.values()) list.sort(byFieldName);
-  let x = SUPPORT_X0;
+  const row = [...groups.keys()].sort((a, b) => a.localeCompare(b)).flatMap(type => groups.get(type)!);
+  // Use the empty agenda/ambassador-side space on this row. Reserve only the
+  // footprint actually occupied by aftermaths, including their attachments.
+  const aftermaths = sortedRegion(tableCards, "aftermath");
+  const left = Math.max(AGENDA_X - CARD_WIDTH / 2, ...aftermaths.map((entry, index) =>
+    AMBASSADOR_X + index * OVERLAP_X + rightExtent(entry) + CARD_WIDTH * 0.22));
+  const layout = spreadFieldRow(row, left, SUPPORT_X0 + CARD_WIDTH * 4.5, CARD_WIDTH * 0.22, CARD_WIDTH * 0.4);
+  if (layout.compressed) {
+    // A long type-wide staircase hides nearly every face. Break it into short
+    // fans so a dozen characters produce three distinct, inspectable piles.
+    const chunks = (size:number) => {
+      const result:FieldCard[][]=[];
+      for (const type of [...groups.keys()].sort((a,b)=>a.localeCompare(b))) {
+        const entries=groups.get(type)!;
+        for(let start=0;start<entries.length;start+=size)result.push(entries.slice(start,start+size));
+      }
+      return result;
+    };
+    const baseWidth = (entries:FieldCard[]) => Math.max(...entries.map(leftExtent))+Math.max(...entries.map(rightExtent));
+    const gaps = (piles:FieldCard[][]) => piles.slice(1).reduce((sum,entries,index)=>sum+CARD_WIDTH*(entries[0].primaryType===piles[index][0].primaryType?0.14:0.22),0);
+    const available=SUPPORT_X0+CARD_WIDTH*4.5-left;
+    let piles=chunks(4);
+    if(piles.reduce((sum,entries)=>sum+baseWidth(entries),0)+gaps(piles)>available)piles=chunks(6);
+    const fanSteps=piles.reduce((sum,entries)=>sum+entries.length-1,0);
+    const fanStep=Math.min(CARD_WIDTH*0.12,Math.max(0,(available-piles.reduce((sum,entries)=>sum+baseWidth(entries),0)-gaps(piles))/Math.max(1,fanSteps)));
+    const footprints = piles.map(entries => ({ ...entries[0], footprint: {
+      left: Math.max(...entries.map((entry,index)=>leftExtent(entry)-index*fanStep)),
+      right: Math.max(...entries.map((entry,index)=>rightExtent(entry)+index*fanStep)),
+    } }));
+    const packed = spreadFieldRow(footprints,left,SUPPORT_X0+CARD_WIDTH*4.5,CARD_WIDTH*0.14,CARD_WIDTH*0.22);
+    const pileIndex = piles.findIndex(entries=>entries.some(entry=>entry.instanceId===card.instanceId));
+    if (pileIndex >= 0) {
+      const index = piles[pileIndex].findIndex(entry=>entry.instanceId===card.instanceId);
+      return { x:packed.x[pileIndex]+index*fanStep,
+        y:CARD_THICKNESS/2+index*(CARD_THICKNESS+0.012),z:SUPPORT_Z+index*OVERLAP_Z };
+    }
+  }
   for (const type of [...groups.keys()].sort((a, b) => a.localeCompare(b))) {
     const list = groups.get(type) ?? [];
     const index = list.findIndex((entry) => entry.instanceId === card.instanceId);
-    if (index >= 0) return overlapped(x, SUPPORT_Z, index);
-    const span = CARD_WIDTH + Math.max(0, list.length - 1) * OVERLAP_X;
-    x += span + CARD_WIDTH * 0.22;
+    if (index >= 0) return {
+      x: layout.x[row.indexOf(card)]!,
+      y: CARD_THICKNESS / 2 + (layout.compressed ? index * (CARD_THICKNESS + 0.012) : 0),
+      z: SUPPORT_Z + (layout.compressed ? index * OVERLAP_Z : 0),
+    };
   }
-  return overlapped(x, SUPPORT_Z, 0);
+  return overlapped(SUPPORT_X0, SUPPORT_Z, 0);
+}
+
+const leftExtent = (card: FieldCard) => card.footprint?.left ?? CARD_WIDTH / 2;
+const rightExtent = (card: FieldCard) => card.footprint?.right ?? CARD_WIDTH / 2;
+
+/** Compress distances only after the full stacks and their preferred gaps no longer fit. */
+function spreadFieldRow(row: readonly FieldCard[], left: number, right: number, gap: number, typeGap = 0) {
+  const steps = row.slice(1).map((card, i) => {
+    const boundary = typeGap > 0 && card.primaryType !== row[i]!.primaryType;
+    return { boundary, width: rightExtent(row[i]!) + (boundary ? typeGap : gap) + leftExtent(card) };
+  });
+  const fixed = steps.filter(step => step.boundary).reduce((sum, step) => sum + step.width, 0);
+  const flexible = steps.filter(step => !step.boundary).reduce((sum, step) => sum + step.width, 0);
+  const available = right - left - (row.length ? leftExtent(row[0]!) + rightExtent(row[row.length - 1]!) : 0);
+  // Pack cards within a type first, preserving the visible break between types.
+  const fixedScale = fixed ? Math.min(1, Math.max(0, available) / fixed) : 1;
+  const scale = flexible ? Math.min(1, Math.max(0, available - fixed) / flexible) : 1;
+  let x = left + (row.length ? leftExtent(row[0]!) : 0);
+  return { compressed: scale < 1 || fixedScale < 1, x: row.map((_, i) => {
+    if (i) { const step = steps[i - 1]!; x += step.width * (step.boundary ? fixedScale : scale); }
+    return x;
+  }) };
 }
 
 function pilePosition(card: FieldCard, tableCards: readonly FieldCard[], region: FieldRegion, x: number, z: number): Vec3 {
@@ -561,6 +626,7 @@ function layoutCorners(): Vec3[] {
     { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: SUPPORT_Z },
     tableDivider().position,
     deckPosition(0, 8),
+    discardPosition(0, 1),
   ];
   for (const center of [...centers]) centers.push({ x: -center.x, y: center.y, z: -center.z });
   const corners: Vec3[] = [];

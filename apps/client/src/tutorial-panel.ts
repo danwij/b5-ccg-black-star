@@ -1,3 +1,4 @@
+import { tutorialTopics } from "./tutorial-topics";
 import { bindTouchTaps } from "./touch-tap";
 import type { TutorialView } from "@b5/protocol";
 import { placeTutorialPanel, type TutorialObstacles, type TutorialPlacement } from "./tutorial-panel-layout";
@@ -8,6 +9,7 @@ type Control = { id: string; label: string; x: number; y: number; w: number; h: 
 export class TutorialPanel {
   private readonly canvas = document.createElement("canvas");
   private view?: TutorialView;
+  private topic?: { group: number; lesson: number };
   private controls: Control[] = [];
   private busy = false;
   private collapsed = false;
@@ -52,7 +54,7 @@ export class TutorialPanel {
   show(view: TutorialView | undefined, busy = false, visible = true): void {
     if (!view) { this.dismissed = false; this.previousRevision = -1; }
     else if (view.revision < this.previousRevision) { this.dismissed = false; this.collapsed = false; }
-    if (view?.revision !== this.previousRevision) { this.scroll = 0; this.reading = false; this.placementKey = ""; }
+    if (view?.revision !== this.previousRevision) { this.scroll = 0; this.reading = false; this.topic = undefined; this.placementKey = ""; }
     if (view?.revision !== this.previousRevision || !visible) this.touch.cancel();
     this.previousRevision = view?.revision ?? -1;
     this.view = view; this.busy = busy;
@@ -69,50 +71,59 @@ export class TutorialPanel {
     if (line) result.push(line);
     return result;
   }
+  private displayedView(): TutorialView | undefined {
+    if (!this.view || !this.topic) return this.view;
+    const group = tutorialTopics[this.topic.group], lesson = group.lessons[this.topic.lesson];
+    return { ...this.view, title: `${group.title}: ${lesson.title}`, body: lesson.body,
+      cardRef: undefined, area: undefined, instruction: undefined, waitingForAction: false, complete: false,
+      action: this.topic.lesson < group.lessons.length - 1 ? "Next tip" : "Back to lesson" };
+  }
+
   private draw(): void {
     if (!this.view) return;
-    const waiting = Boolean(this.view.waitingForAction);
+    const view = this.displayedView()!;
+    const waiting = Boolean(view.waitingForAction);
     const touchLayout = window.innerWidth < 900;
     let width = Math.min(490, window.innerWidth - 24);
     const dpr = window.devicePixelRatio || 1;
     const ctx = this.canvas.getContext("2d")!;
     ctx.font = "15px Georgia";
-    this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
+    this.bodyLines = this.wrap(ctx, view.body, width - 32);
     if (touchLayout) ctx.font = "bold 17px Georgia";
-    let titles = this.wrap(ctx, this.view.title, width - 90);
+    let titles = this.wrap(ctx, view.title, width - 90);
     let titleHeight = Math.max(24, titles.length * 20);
     let bodyTop = 38 + titleHeight;
     ctx.font = "bold 14px sans-serif";
-    let instructionLines = this.wrap(ctx, this.view.instruction ?? "", width - 32);
+    let instructionLines = this.wrap(ctx, view.instruction ?? "", width - 32);
     let instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
-    const naturalHeight = bodyTop + this.bodyLines.length * 21 + 112 + instructionHeight;
+    const naturalHeight = bodyTop + this.bodyLines.length * 21 + 128 + instructionHeight;
     const preferredHeight = this.collapsed ? 48 : Math.min(naturalHeight, Math.max(260, window.innerHeight * (waiting ? 0.43 : 0.53)));
     this.preferred = { w: width, h: preferredHeight, minimumHeight: this.collapsed ? 48 : bodyTop + instructionHeight + 146 };
     const placement = this.findPlacement();
     if (!placement) {
       this.canvas.style.display = "none";
-      this.controls = [{ id: "advance", label: this.view.action, x: 0, y: 0, w: 0, h: 0, disabled: this.busy || waiting }];
-      if (this.view.cardRef) this.controls.push({ id: "inspect", label: "Open highlighted card", x: 0, y: 0, w: 0, h: 0 });
+      this.controls = [{ id: "advance", label: view.action, x: 0, y: 0, w: 0, h: 0, disabled: this.busy || waiting }];
+      if (view.cardRef) this.controls.push({ id: "inspect", label: "Open highlighted card", x: 0, y: 0, w: 0, h: 0 });
       return;
     }
     width = placement.w;
     // Placement may use a narrower card-free column. Reflow every text block
     // to its actual width so the required action remains visible.
     ctx.font = "15px Georgia";
-    this.bodyLines = this.wrap(ctx, this.view.body, width - 32);
+    this.bodyLines = this.wrap(ctx, view.body, width - 32);
     if (touchLayout) ctx.font = "bold 17px Georgia";
-    titles = this.wrap(ctx, this.view.title, width - 90);
+    titles = this.wrap(ctx, view.title, width - 90);
     titleHeight = Math.max(24, titles.length * 20);
     bodyTop = 38 + titleHeight;
     ctx.font = "bold 14px sans-serif";
-    const visibleInstruction = width < 350 && this.view.instruction
-      ? this.view.cardRef ? "Next: open the highlighted card and choose its enabled action." : this.view.instruction.split(" Minimize")[0] + " Hide this guide to reach the control."
-      : this.view.instruction ?? "";
+    const visibleInstruction = width < 350 && view.instruction
+      ? view.cardRef ? "Next: open the highlighted card and choose its enabled action." : view.instruction.split(" Minimize")[0] + " Hide this guide to reach the control."
+      : view.instruction ?? "";
     instructionLines = this.wrap(ctx, visibleInstruction, width - 32);
     instructionHeight = instructionLines.length ? instructionLines.length * 18 + 16 : 0;
     if (touchLayout) {
       ctx.font = "15px Georgia";
-      this.bodyLines = this.wrap(ctx, [this.view.body, this.view.instruction ? `Next: ${this.view.instruction}` : ""].filter(Boolean).join(" "), width - 32);
+      this.bodyLines = this.wrap(ctx, [view.body, view.instruction ? `Next: ${view.instruction}` : ""].filter(Boolean).join(" "), width - 32);
       instructionLines = []; instructionHeight = 0;
     }
     const height = placement.h, compact = this.collapsed || placement.compact;
@@ -125,12 +136,12 @@ export class TutorialPanel {
     ctx.fillStyle = "#102b32"; ctx.fillRect(0, 0, width, height);
     ctx.strokeStyle = "#cfb673"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, width - 2, height - 2);
     ctx.fillStyle = "#d4c391"; ctx.font = "bold 12px sans-serif";
-    ctx.fillText(compact ? (placement.compact && !this.collapsed ? (touchLayout ? "READ GUIDE" : "TUTORIAL") : "TUTORIAL · SHOW GUIDE") : touchLayout ? `LEARN · TYPES ${this.view.explainedTypes.length}/10` : `LEARN TO PLAY · CARD TYPES ${this.view.explainedTypes.length}/10`, 16, 24);
+    ctx.fillText(compact ? (placement.compact && !this.collapsed ? (touchLayout ? "READ GUIDE" : "TUTORIAL") : "TUTORIAL · SHOW GUIDE") : this.topic ? `TOPICS · ${this.topic.group + 1}/${tutorialTopics.length} · TIP ${this.topic.lesson + 1}/${tutorialTopics[this.topic.group].lessons.length}` : touchLayout ? `LEARN · TYPES ${view.explainedTypes.length}/10` : `LEARN TO PLAY · CARD TYPES ${view.explainedTypes.length}/10`, 16, 24);
     this.controls = [{ id: "collapse", label: this.collapsed ? "Show tutorial guide" : "Minimize tutorial guide", x: width - 62, y: touchLayout ? 4 : 6, w: 54, h: touchLayout ? 44 : 34 }];
     if (!compact) {
       ctx.font = "bold 17px Georgia"; ctx.fillStyle = "#fff1c9";
       titles.forEach((line, i) => ctx.fillText(line, 16, 48 + i * 20));
-      const bodyBottom = height - (touchLayout ? 120 : 104) - instructionHeight;
+      const bodyBottom = height - 120 - instructionHeight;
       this.maxScroll = Math.max(0, this.bodyLines.length * 21 - (bodyBottom - bodyTop));
       this.scroll = Math.min(this.scroll, this.maxScroll);
       ctx.save(); ctx.beginPath(); ctx.rect(16, bodyTop, width - 32, bodyBottom - bodyTop); ctx.clip();
@@ -141,16 +152,21 @@ export class TutorialPanel {
         ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#ffe3a1";
         instructionLines.forEach((line, i) => ctx.fillText(line, 16, bodyBottom + 20 + i * 18));
       }
-      if (this.maxScroll) this.controls.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓", x: touchLayout ? width / 2 + 4 : width - 138, y: height - (touchLayout ? 108 : 96), w: touchLayout ? width / 2 - 20 : 122, h: touchLayout ? 44 : 28 });
-      if (this.view.cardRef) this.controls.push({ id: "inspect", label: waiting ? "Open highlighted card" : "Inspect card", x: 16, y: height - (touchLayout ? 108 : 96), w: touchLayout ? width / 2 - 20 : waiting ? 180 : 120, h: touchLayout ? 44 : 32 });
-      this.controls.push({ id: "advance", label: this.busy ? "Working…" : this.view.complete ? "Close guide · explore" : this.view.action, x: 16, y: height - 56, w: width - 112, h: 44, disabled: this.busy || waiting });
-      this.controls.push({ id: "exit", label: "Exit", x: width - 86, y: height - 56, w: 70, h: 44 });
+      const tools: Array<{ id: string; label: string; disabled?: boolean }> = this.topic
+        ? [{ id: "topic-previous", label: "Previous topic", disabled: this.topic.group === 0 },
+          { id: "topic-next", label: "Next topic", disabled: this.topic.group === tutorialTopics.length - 1 }]
+        : [{ id: "topics", label: "Topics" }, ...(view.cardRef ? [{ id: "inspect", label: waiting ? "Open card" : "Inspect card" }] : [])];
+      if (this.maxScroll) tools.push({ id: "scroll", label: this.scroll >= this.maxScroll ? "Read from top ↑" : "Read more ↓" });
+      const toolWidth = (width - 32 - (tools.length - 1) * 8) / tools.length;
+      tools.forEach((tool, i) => this.controls.push({ ...tool, x: 16 + i * (toolWidth + 8), y: height - 108, w: toolWidth, h: 44 }));
+      this.controls.push({ id: "advance", label: this.topic ? view.action : this.busy ? "Working…" : view.complete ? "Minimize · explore" : view.action, x: 16, y: height - 56, w: width - 112, h: 44, disabled: !this.topic && (this.busy || waiting) });
+      this.controls.push({ id: this.topic ? "back-to-lesson" : "exit", label: this.topic ? "Back" : "Exit", x: width - 86, y: height - 56, w: 70, h: 44 });
     } else {
       this.controls[0] = { id: "collapse", label: "Show tutorial guide", x: 0, y: 0, w: width, h: 48 };
       if (placement.compact && !this.collapsed) {
         this.controls[0].w = width - 108;
-        this.controls.push({ id: waiting ? (this.view.cardRef ? "inspect" : "collapse") : "advance",
-          label: waiting ? (this.view.cardRef ? "Open card" : "Show guide") : "Continue",
+        this.controls.push({ id: waiting ? (view.cardRef ? "inspect" : "collapse") : "advance",
+          label: waiting ? (view.cardRef ? "Open card" : "Show guide") : "Continue",
           x: width - 104, y: touchLayout ? 2 : 4, w: 96, h: touchLayout ? 44 : 40, disabled: this.busy });
       }
     }
@@ -171,7 +187,7 @@ export class TutorialPanel {
 
   private findPlacement(): TutorialPlacement | null {
     if (!this.preferred) return null;
-    if (this.reading && window.innerWidth < 900) {
+    if (this.reading) {
       const w = Math.min(this.preferred.w, window.innerWidth - 24), h = Math.min(Math.max(260, this.preferred.h), window.innerHeight - 24);
       return this.placement = { x: (window.innerWidth - w) / 2, y: (window.innerHeight - h) / 2, w, h, compact: false };
     }
@@ -199,13 +215,24 @@ export class TutorialPanel {
   perform(id: string): void {
     const control = this.controls.find(c => c.id === id);
     if (!control || control.disabled) return;
-    if (id === "advance") {
-      if (this.view?.complete) { this.dismissed = true; this.canvas.style.display = "none"; }
+    if (id === "topics" || id === "topic-next" || id === "topic-previous" || id === "back-to-lesson" || (id === "advance" && this.topic)) {
+      if (id === "topics") this.topic = { group: 0, lesson: 0 };
+      else if (id === "back-to-lesson") this.topic = undefined;
+      else if (this.topic) {
+        if (id === "topic-next" || id === "topic-previous") this.topic = { group: this.topic.group + (id === "topic-next" ? 1 : -1), lesson: 0 };
+        else if (this.topic.lesson + 1 < tutorialTopics[this.topic.group].lessons.length) this.topic.lesson++;
+        else this.topic = undefined;
+      }
+      this.restoreFocus = this.topic ? "advance" : "topics";
+      this.reading = Boolean(this.topic); this.collapsed = false; this.scroll = 0;
+      this.placementKey = ""; this.touch.cancel(); this.draw();
+    } else if (id === "advance") {
+      if (this.view?.complete) { this.collapsed = true; this.draw(); }
       else this.handlers.advance();
     } else if (id === "inspect" && this.view?.cardRef) this.handlers.inspect(this.view.cardRef);
     else if (id === "exit") this.handlers.exit();
     else if (id === "collapse") {
-      if (window.innerWidth < 900 && (this.collapsed || this.placement?.compact) && !this.reading) { this.reading = true; this.collapsed = false; }
+      if ((this.collapsed || this.placement?.compact) && !this.reading) { this.reading = true; this.collapsed = false; }
       else { this.reading = false; this.collapsed = !this.collapsed; }
       this.placementKey = ""; this.draw();
     }
@@ -217,7 +244,8 @@ export class TutorialPanel {
     root.querySelectorAll("[data-tutorial]").forEach(el => el.remove());
     if (!this.view || this.dismissed || !this.visible) return;
     const group = document.createElement("section"); group.dataset.tutorial = "guide"; group.setAttribute("aria-label", "Tutorial guide");
-    const text = document.createElement("p"); text.textContent = `${this.view.title}. ${this.view.body} ${this.view.instruction ?? ""}`; group.append(text);
+    const view = this.displayedView()!;
+    const text = document.createElement("p"); text.textContent = `${view.title}. ${view.body} ${view.instruction ?? ""}`; group.append(text);
     for (const control of this.controls) {
       const button = document.createElement("button"); button.textContent = control.label; button.disabled = Boolean(control.disabled);
       button.dataset.tutorialAction = control.id;
@@ -226,10 +254,10 @@ export class TutorialPanel {
       group.append(button);
     }
     root.append(group);
-    const restore = focused || this.restoreFocus;
-    if (restore) {
+    if (focused || this.restoreFocus) for (const restore of [this.restoreFocus, focused, "advance"]) {
+      if (!restore) continue;
       const target = group.querySelector<HTMLButtonElement>(`[data-tutorial-action="${restore}"]`);
-      if (target && !target.disabled) { this.restoreFocus = ""; target.focus({ preventScroll: true }); }
+      if (target && !target.disabled) { this.restoreFocus = ""; target.focus({ preventScroll: true }); break; }
     }
   }
 

@@ -1,5 +1,9 @@
 import type { DeckList, MatchCommand, SeatObservation } from "@b5/rules-api";
 import type { ContextualCard } from "./contextual-decks.mjs";
+import type { CompactReplayFrame } from "./compact-replay";
+export { encodeReplayFrame, decodeReplayFrame, decodeReplayFrames, compactReplayState } from "./compact-replay";
+export type { CompactReplayFrame, ReplayCardResolver } from "./compact-replay";
+export type { ReplayMaintenanceStatus } from "./replay-maintenance";
 export type { ContextualCard } from "./contextual-decks.mjs";
 export { resolveContextualDeck, contextualDeckNotes } from "./contextual-decks.mjs";
 
@@ -19,12 +23,12 @@ export interface ReplayFrame {
 /** Portable analysis archive. Frames describe recorded views, not an executable save. */
 export interface ReplayExport {
   format: "b5-game-recording";
-  version: 1;
+  version: 2;
   exportedAt: string;
   partial: boolean;
   frameCount: number;
   summary: ReplaySummary;
-  frames: ReplayFrame[];
+  frames: CompactReplayFrame[];
 }
 
 export interface SessionToken {
@@ -81,12 +85,16 @@ export type VoiceSignalPayload =
   | { kind: "answer"; sdp: string }
   | { kind: "ice"; candidate: string; sdpMid: string | null; sdpMLineIndex: number | null };
 
+export const MAX_MULTIPLAYER_PLAYERS = 10;
+export const MULTIPLAYER_PLAYER_COUNTS = Object.freeze(Array.from({length:MAX_MULTIPLAYER_PLAYERS-1},(_,index)=>index+2));
+
 export type ClientMessage =
+  | { type: "configureLobby"; lobbyId: string; capacity?: number; addComputerRace?: string; addComputerDeckId?: string; removeComputerSeat?: string; updateComputerSeat?: string; humanDeckId?: string; computerDeckId?: string; computerPlayerId?: string }
   | { type: "createTutorial"; displayName: string }
   | { type: "advanceTutorial"; matchId: string; revision: number }
-  | { type: "authenticate"; token: string }
+  | { type: "authenticate"; token: string; restoreMatch?: boolean }
   | { type: "createPractice"; displayName: string; playerDeckId: string; computerDeckId: string; computerPlayerId?: string }
-  | { type: "createLobby"; displayName: string; race: string; designations?: string[]; practice?: boolean; privateRoom?: boolean }
+  | { type: "createLobby"; displayName: string; race: string; humanDeckId?: string; designations?: string[]; practice?: boolean; privateRoom?: boolean; capacity?: number }
   | {
       type: "createLab";
       displayName: string;
@@ -102,8 +110,8 @@ export type ClientMessage =
       }>;
     }
   | { type: "setLabSeat"; seatId: string }
-  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; designations?: string[] }
-  | { type: "submitDeck"; lobbyId: string; deck: DeckList }
+  | { type: "joinLobby"; lobbyId?: string; privateCode?: string; displayName: string; race: string; humanDeckId?: string; designations?: string[] }
+  | { type: "submitDeck"; lobbyId: string; deck?: DeckList }
   | { type: "acknowledge"; lobbyId: string }
   | { type: "selectOpening"; lobbyId: string; ambassadorId: string; otherIds: string[]; secondaryAmbassadorId?: string }
   | { type: "startMatch"; lobbyId: string }
@@ -151,6 +159,12 @@ export type ServerMessage =
   | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
 
 export interface LobbySeatView {
+  factionKey?: string;
+  factionLabel?: string;
+  humanDeckId?: string;
+  openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
+  computerDeckId?: string;
+  deckTitle?: string;
   seatId: string;
   displayName: string;
   race: string;
@@ -163,6 +177,11 @@ export interface LobbySeatView {
 }
 
 export interface LobbyView {
+  computerPlayers?: Array<{id:string;title:string}>;
+  computerDecks?: Array<{id:string;title:string;race:string;factionKey?:string;factionLabel?:string}>;
+  capacity?: number;
+  hostSeatId?: string;
+  rosterLocked?: boolean;
   lobbyId: string;
   status: "open" | "playing" | "finished";
   matchId: string | null;
@@ -194,4 +213,10 @@ export interface MatchRecord {
   snapshot: unknown;
   version: number;
   events: StoredEvent[];
+}
+
+/** Public lobby claims guide the picker; the gateway validates every selection again. */
+export function availableFactionDecks(lobby:LobbyView,exceptSeatId?:string) {
+ const occupied=new Set(lobby.seats.filter(seat=>seat.seatId!==exceptSeatId).map(seat=>seat.factionKey??seat.race));
+ return (lobby.computerDecks??[]).filter(deck=>!occupied.has(deck.factionKey??deck.race));
 }
