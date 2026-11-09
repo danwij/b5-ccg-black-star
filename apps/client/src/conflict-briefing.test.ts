@@ -43,8 +43,8 @@ describe("conflict side presentation", () => {
     expect(plaque.text.split("\n")[0]).toBe("Diplomacy");
     expect(plaque.text).toContain("Started by Human against Narn");
     expect(plaque.text).toContain("Support 4 · Opposition 1 · needs 1");
-    expect(plaque.text).toContain("Ongoing · not yet resolved");
-    expect(plaque.text).toContain("Current margin 3 · succeeding at current strength");
+    expect(plaque.tally).toBe("Support 4 \u00b7 Opposition 1");
+    expect(plaque.text).not.toContain("Current margin");
     expect(plaque.text).toContain("Ambassador supports Human (4)");
     expect(plaque.highlighted).toBe(true);
     expect(plaque.cardViewRef).toBe("war-card");
@@ -73,7 +73,7 @@ describe("conflict side presentation", () => {
     view.cards = [{ viewRef: "war-card", name: "Diplomacy", hidden: false, text: "Printed rules." }] as SeatObservation["cards"];
     view.hand = [];
     view.conflicts[0].briefing!.standing = { concealed: false, support: 4, opposition: 4, requiredMargin: 1 };
-    expect(conflictInspectionCard(view, "war-card")?.text).toContain("Current margin 0 · not succeeding");
+    expect(conflictInspectionCard(view, "war-card")?.text).toContain("Support 4 \u00b7 Opposition 4 \u00b7 needs 1");
     view.conflicts[0].briefing!.standing = { concealed: true };
     view.conflicts[0].briefing!.participants[0].amount = undefined;
     const text = conflictInspectionCard(view, "war-card")!.text!;

@@ -43,11 +43,14 @@ function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPos
       const attachments = state.cards.filter(entry => entry.attachedTo === host.instanceId && entry.zone === "table");
       const index = Math.max(0, attachments.findIndex(entry => entry.instanceId === id));
       const x=ATTACHMENT_STEP_X*(index+1),z=ATTACHMENT_STEP_Z*(index+1),angle=pose.rotation.y;
-      return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y+(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
+      return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y-(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
+  const footprints = cardFootprints(state.cards);
+  const raised = (pose: CardPose): CardPose => ({...pose, position: {...pose.position,
+    y: pose.position.y + (footprints.get(card.instanceId)?.layers ?? 0) * (CARD_THICKNESS + 0.02)}});
   if (card.zone === "table" && card.placementArea === "event")
-    return { position: { x: 2, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+    return raised({ position: { x: 2, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } });
   if (card.zone === "table" && card.placementArea === "conflict") {
     const row = state.cards.filter(entry => entry.zone === "table" && entry.placementArea === "conflict")
       .sort((left, right) => left.name.localeCompare(right.name) || left.instanceId.localeCompare(right.instanceId));
@@ -55,15 +58,14 @@ function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPos
     const span = 1.35;
     const origin = -((row.length - 1) * span) / 2;
     const center = conflictRowCenter();
-    return { position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } };
+    return raised({ position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } });
   }
   const seat = card.placementSeat ?? card.seat;
-  const footprints = cardFootprints(state.cards);
   const tableCards = state.cards.filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo)
     .map(entry => ({ ...entry, footprint: footprints.get(entry.instanceId) }));
-  return layoutPose({ zone: card.zone, order: card.order,
+  return raised(layoutPose({ zone: card.zone, order: card.order,
     handCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "hand").length,
     deckCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "deck").length,
     discardCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "discard").length,
-    seat, instanceId: card.instanceId, tableCards, camera });
+    seat, instanceId: card.instanceId, tableCards, camera }));
 }

@@ -1,4 +1,5 @@
 import { InspectionFaces } from "./inspection-faces";
+import { chaosTokenLabel } from "./chaos-token";
 import { InactiveFaceCache } from "./inactive-face-cache";
 import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
@@ -111,6 +112,7 @@ export interface TablePreviewHandlers {
 }
 
 export interface LiveTableView {
+  conflictBriefings?: ReadonlyMap<string, string>;
   turnPrompt?: TurnActionPrompt | null;
   boardChoiceActions?: PreviewAction[];
   presentation: MatchPresentation;
@@ -817,6 +819,9 @@ export class TablePreviewScreen {
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
+  private conflictHover: Rectangle | null = null;
+  private conflictHoverText: TextBlock | null = null;
+  private conflictHoverRect: PromptRect | null = null;
   private hoverCopy: TransformNode | null = null;
   private readonly hiddenPreviewSource = new Map<AbstractMesh, boolean>();
   private hoverCopyTween: { from: CardPose; to: CardPose; elapsed: number } | null = null;
@@ -1203,7 +1208,12 @@ export class TablePreviewScreen {
   getStatusText(): string {
     if (this.live) {
       const power = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);
-      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "");
+      const chaos = this.state?.cards.flatMap(card => {
+        if (card.zone !== "table") return [];
+        const label = chaosTokenLabel(this.live!.presentation.publicCards.get(card.instanceId));
+        return label ? [`${card.name}: ${label}`] : [];
+      }).join("\n");
+      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
     }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -1560,6 +1570,7 @@ export class TablePreviewScreen {
       }
     }
     this.requestInspectionFace(card);
+    this.showConflictHover(cardId);
     if (this.nameText) this.nameText.text = card.name;
   }
 
@@ -1609,6 +1620,8 @@ export class TablePreviewScreen {
   }
 
   private releaseHover(): void {
+    if (this.conflictHover) this.conflictHover.isVisible = false;
+    this.conflictHoverRect = null;
     if (!this.state?.inspectingId) this.cancelInspectionFace();
     this.restorePreviewSource();
     this.hoverCopy?.dispose();
@@ -2011,8 +2024,39 @@ export class TablePreviewScreen {
   }
 
   private pointerOverSidePreview(x: number, y: number, width: number, height: number): boolean {
+    if (this.conflictHover?.isVisible && this.conflictHoverRect && insideChrome(this.conflictHoverRect, x, y)) return true;
     return this.previewStyle === "side" && Boolean(this.sidePreview?.isVisible)
       && x >= width - 376 && x <= width - 18 && Math.abs(y - height / 2) <= 267.5;
+  }
+
+  private showConflictHover(ref: string): void {
+    const briefing = this.live?.conflictBriefings?.get(ref);
+    if (!briefing || !this.ui) return;
+    const board = this.chromeLayout().board;
+    const width = Math.min(330, Math.max(1, board.w - 24));
+    const lines = briefing.split("\n").reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / Math.max(1, (width - 40) / 8))), 0);
+    const height = Math.min(340, Math.max(1, board.h - 24), Math.max(48, lines * 20 + 28));
+    const rect = {x: board.x + 12, y: board.y + Math.max(12, (board.h - height) / 2), w: width, h: height};
+    if (!this.conflictHover) {
+      const panel = new Rectangle("conflict-hover");
+      panel.cornerRadius = 8; panel.background = "#0c1923"; panel.color = "#e7c27a"; panel.thickness = 2;
+      panel.zIndex = 40; panel.isPointerBlocker = true;
+      panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      const scroll = new ScrollViewer("conflict-hover-scroll");
+      scroll.width = "100%"; scroll.height = "100%"; scroll.thickness = 0; scroll.barSize = 12;
+      const text = new TextBlock("conflict-hover-text", "");
+      text.width = `${width - 36}px`; text.resizeToFit = true; text.textWrapping = true; text.fontSize = 15;
+      text.color = "#f7f3ea"; text.fontFamily = "Arial, sans-serif";
+      text.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; text.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      text.paddingLeft = "14px"; text.paddingRight = "14px"; text.paddingTop = "12px"; text.paddingBottom = "12px";
+      scroll.addControl(text); panel.addControl(scroll); this.ui.addControl(panel);
+      this.conflictHover = panel; this.conflictHoverText = text;
+    }
+    this.conflictHoverText!.text = briefing;
+    this.conflictHover.width = `${rect.w}px`; this.conflictHover.height = `${rect.h}px`;
+    this.conflictHover.leftInPixels = rect.x; this.conflictHover.topInPixels = rect.y;
+    this.conflictHover.isVisible = true; this.conflictHoverRect = rect;
   }
 
   private showSidePreview(card: { definitionId: string; instanceId: string }): void {

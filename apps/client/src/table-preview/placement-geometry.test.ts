@@ -72,13 +72,23 @@ describe("visual card placement", () => {
     const committed = snapMotion(playSelected(initial, "demo-0").state);
     expect(committed.cards.find(card => card.instanceId === "demo-3")?.attachedTo).toBe("demo-0");
     const camera = frameCamera("medium", 16 / 9), host = visualCardPose(committed, "demo-0", camera), attachment = visualCardPose(committed, "demo-3", camera);
-    expect(attachment.position.y).toBeGreaterThan(host.position.y);
+    expect(attachment.position.y).toBeLessThan(host.position.y);
+    expect(attachment.position.y).toBeGreaterThanOrEqual(0);
     expect(Math.abs(attachment.position.x - host.position.x)).toBeLessThan(0.5);
     expect(committed.placement).toBeUndefined();
   });
 });
 
 describe("attachment stack rotation",()=>{
+ it("keeps nested attachments below their hosts and above the table",()=>{
+  const initial=state(),[host,child,grandchild]=initial.cards;
+  for(const card of [host!,child!,grandchild!])card.zone="table";
+  child!.attachedTo=host!.instanceId;grandchild!.attachedTo=child!.instanceId;
+  const camera=frameCamera("medium",16/9),poses=[host!,child!,grandchild!].map(c=>visualCardPose(initial,c.instanceId,camera));
+  expect(poses[0]!.position.y).toBeGreaterThan(poses[1]!.position.y);
+  expect(poses[1]!.position.y).toBeGreaterThan(poses[2]!.position.y);
+  expect(poses[2]!.position.y).toBeGreaterThanOrEqual(0);
+ });
  it("turns every attached card and its fan offset with the parent on either side",()=>{
   for(const seat of ["player","opponent"] as const){
    const initial=state();const host=initial.cards[0]!;host.zone="table";host.seat=seat;

@@ -205,7 +205,7 @@ export function discardPosition(order: number, shown: number): Vec3 {
   const depth = Math.max(1, shown);
   const stacked = Math.max(depth - 1 - Math.max(0, order), 0);
   return {
-    x: deck.x + CARD_WIDTH * 1.2,
+    x: deck.x - CARD_WIDTH * 1.2,
     y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.008),
     z: deck.z,
   };
@@ -582,6 +582,7 @@ function layoutCorners(): Vec3[] {
     { x: SUPPORT_X0 + 4 * CARD_WIDTH, y: 0, z: SUPPORT_Z },
     tableDivider().position,
     deckPosition(0, 8),
+    discardPosition(0, 1),
   ];
   for (const center of [...centers]) centers.push({ x: -center.x, y: center.y, z: -center.z });
   const corners: Vec3[] = [];

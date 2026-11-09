@@ -3,6 +3,7 @@ import type { PublicCard, SeatObservation } from "@b5/rules-api";
 export interface ConflictPlaque {
   id: string;
   text: string;
+  tally: string;
   highlighted: boolean;
   cardViewRef?: string;
 }
@@ -20,25 +21,25 @@ export function conflictPlaques(observation: SeatObservation): ConflictPlaque[] 
     const named = conflict.tokenCard?.name ?? conflict.name ?? conflict.type;
     const type = conflict.tokenCard?.conflictToken?.type ?? (conflict.tokenCard?.conflictToken?.participationAbilities.join(" / ") || conflict.type);
     const title = conflict.faceDown ? "Face-down conflict" : named.toLowerCase() === type.toLowerCase() ? named : `${named} · ${type}`;
-    const lines = [title, `Started by ${factionName(observation, conflict.initiatorSeat)}${briefing?.targetLabel ? ` against ${briefing.targetLabel}` : ""}`, "Ongoing · not yet resolved"];
+    const lines = [title, `Started by ${factionName(observation, conflict.initiatorSeat)}${briefing?.targetLabel ? ` against ${briefing.targetLabel}` : ""}`];
     const standing = briefing?.standing;
+    const tallyStart = lines.length;
     if (!standing || standing.concealed) lines.push("Strength concealed");
     else if (standing.sides) {
       const entries = Object.entries(standing.sides);
       lines.push(entries.length ? entries.map(([seat, amount]) => `${factionName(observation, seat)} ${amount}`).join(" · ") : "No strength on any side yet");
     } else {
-      const margin = (standing.support ?? 0) - (standing.opposition ?? 0), required = standing.requiredMargin ?? 1;
       lines.push(`Support ${standing.support ?? 0} · Opposition ${standing.opposition ?? 0}${standing.requiredMargin !== undefined ? ` · needs ${standing.requiredMargin}` : ""}`);
-      lines.push(`Current margin ${margin} · ${margin >= required ? "succeeding" : "not succeeding"} at current strength`);
     }
+    const tally = lines.slice(tallyStart).join("\n");
     const participants = briefing?.participants ?? [];
     if (!participants.length) lines.push("No committed strength yet");
     for (const participant of participants) {
       const verb = participant.role === "oppose" ? "opposes" : participant.role === "attack" ? "attacks for" : participant.role === "leader" ? "leads for" : "supports";
       const amount = participant.amount !== undefined ? ` (${participant.amount})` : "";
-      lines.push(`${participant.name ?? "A hidden card"} ${verb} ${factionName(observation, participant.sideSeat)}${amount}`);
+      lines.push(`${participant.name ?? "A hidden card"} ${verb}${participant.role === "oppose" ? "" : ` ${factionName(observation, participant.sideSeat)}`}${amount}`);
     }
-    return { id: conflict.id, text: lines.join("\n"), highlighted: focus === conflict.id, cardViewRef: conflict.tokenCard?.viewRef ?? conflict.cardViewRef };
+    return { id: conflict.id, text: lines.join("\n"), tally: tally.replace(/ · needs [^\n]+$/, ""), highlighted: focus === conflict.id, cardViewRef: conflict.tokenCard?.viewRef ?? conflict.cardViewRef };
   });
 }
 

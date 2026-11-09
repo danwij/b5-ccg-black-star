@@ -162,8 +162,8 @@ describe("table preview poses", () => {
     expect(player.rotation.x).toBe(0);
     expect(player.position.y).toBeGreaterThan(under.position.y);
     expect(player.position.z).toBeCloseTo(deck.position.z);
-    expect(player.position.x).toBeGreaterThan(deck.position.x);
-    expect(player.position.x - deck.position.x).toBeGreaterThan(CARD_WIDTH * 0.9);
+    expect(player.position.x).toBeLessThan(deck.position.x);
+    expect(deck.position.x - player.position.x).toBeGreaterThan(CARD_WIDTH * 0.9);
     const opponent = layoutPose({ zone: "discard", order: 0, handCount: 0, deckCount: 1, discardCount: 1, seat: "opponent" });
     expect(opponent.position.z).toBeCloseTo(-player.position.z);
     expect(opponent.position.x).toBeCloseTo(player.position.x);

@@ -68,6 +68,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
       ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),
       ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)])),
+    conflictBriefings: new Map(conflicts.flatMap(conflict => conflict.cardViewRef ? [[conflict.cardViewRef, conflict.tally] as const] : [])),
     placements: livePlacements(observation),
     targetCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref))),
     onAction, onInspectCard: onCard, onCard: id => {

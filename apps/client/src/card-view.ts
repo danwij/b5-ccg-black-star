@@ -21,6 +21,7 @@ import { displayedAbilities } from "./card-abilities";
 import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
+import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -337,6 +338,17 @@ export async function composeCard(
     icon.y = (MARK_ANCHOR.y - 14) * scale;
     root.addChild(icon);
     markX += 30 * scale;
+  }
+  const chaos = chaosSymbolLayout(card.chaosTokens, Math.floor((COST_ANCHOR.x * scale - 36 * scale - markX) / (30 * scale)));
+  for (let i = 0; i < chaos.copies; i++) {
+    const icon = chaosSymbol(28 * scale);
+    icon.position.set(markX, (MARK_ANCHOR.y - 14) * scale);
+    root.addChild(icon); markX += 30 * scale;
+  }
+  if (chaos.total !== undefined) {
+    const count = new Text({text: `×${chaos.total}`, style: {fontFamily: "Arial, sans-serif", fontSize: 16 * scale, fontWeight: "700", fill: "#271333"}});
+    count.position.set(markX, (MARK_ANCHOR.y - 10) * scale);
+    root.addChild(count);
   }
 
   if (showCost) {

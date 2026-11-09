@@ -4049,8 +4049,11 @@ export class Engine {
     if(!conflict.preScoreContingenciesDone){conflict.preScoreContingenciesDone=true;if(Object.values(this.state.instances).some(card=>this.resolutionRevealEligible(card,conflict,"use-psi") || this.resolutionReactionEligible(card,conflict,"hostConflictResolving"))){this.openResponses("hostConflictResolving");return;}}
     if(this.promptIncomeVeto(conflict))return;
     this.scoreConflict(conflict);
+    const physical = this.state.instances[conflict.cardInstanceId ?? ""];
+    const conflictName = physical && !physical.faceDown ? this.def(physical).name : this.generatedConflictCard(conflict, null, false)?.name;
     conflict.status = "resolved";
-    this.log("public", `${conflict.type} conflict ${conflict.won ? "succeeds" : "fails"}.`);
+    const subject = conflict.type === "untyped" ? `Conflict${conflictName ? ` ${conflictName}` : ""}` : `${conflict.type} conflict`;
+    this.log("public", `${subject} ${conflict.won ? "succeeds" : "fails"}.`);
     // Shadow Assault (and similar) may open a reward choice during scoring.
     if (this.state.pending) return;
     this.continueResolvedConflict(conflict);

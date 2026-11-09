@@ -5270,6 +5270,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "group.half-damage-chars-in-int-conflict",
     group: {
       activated: {
+        validateTargets: true,
         rotate: true,
         target: "conflict",
         conflictType: "intrigue",

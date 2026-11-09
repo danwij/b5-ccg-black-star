@@ -3,6 +3,7 @@ import type { PublicCard } from "@b5/rules-api";
 import { cardImageUrl } from "./card-assets";
 import { matchCardFace } from "./public-card-face";
 import type { MoveCue } from "./move-playback";
+import { containImage } from "./image-fit";
 
 /** A canvas overlay shared by the 2D and 3D tables; DOM is an invisible semantic bridge. */
 export class MoveSubtitles {
@@ -90,7 +91,11 @@ export class MoveSubtitles {
         const img = new Image(); this.images.set(url, img); img.onload = () => this.draw(); img.src = url;
       }
       const img = url && this.images.get(url);
-      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, x + slot / 2 - 32, 8, 64, 88);
+      if (img && img.complete && img.naturalWidth) {
+        const width = Math.min(132, slot - 24);
+        const rect = containImage(img.naturalWidth, img.naturalHeight, {x: x + (slot - width) / 2, y: 8, w: width, h: 88});
+        ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
+      }
       ctx.fillStyle = "#ffffff"; ctx.font = "14px sans-serif"; ctx.textAlign = "center";
       ctx.fillText(card.name ?? "Card", x + slot / 2, 114, slot - 12);
     });

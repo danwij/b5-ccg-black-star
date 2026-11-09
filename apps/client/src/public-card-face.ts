@@ -85,6 +85,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
       shadow: card.marks.shadow,
       vorlon: card.marks.vorlon,
     },
+    chaosTokens: card.hidden ? undefined : card.chaos,
     boldText: card.conflictToken ? "Temporary conflict token." : "",
     rulesText: (card.conflictToken ? tokenFaceText(card) : card.text ?? "") + (card.effectCounters ? Object.entries(card.effectCounters).map(([name,count])=>`\n${titleCase(name)} tokens: ${count}`).join("") : "") + (card.acquiredTraits?.length ? `\nAcquired text: ${card.acquiredTraits.join(", ")}` : "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.protection ? `\nProtects: ${card.protection.targetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
     flavorText: "",
