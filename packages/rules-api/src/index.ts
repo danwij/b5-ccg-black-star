@@ -574,7 +574,26 @@ export interface DamageReadout {
   abilities: AbilityDamageLine[];
 }
 
+export interface DamageProtectionSource {
+  sourceRef?: string;
+  sourceName: string;
+  kind: "resistance" | "half" | "immunity" | "cap";
+  amount?: number;
+  active: boolean;
+  condition?: string;
+}
+export interface DamageProtectionReadout {
+  /** Current flat resistance across participation contexts, before attacker-specific exceptions. */
+  resistance: number;
+  conditional: boolean;
+  sources: DamageProtectionSource[];
+}
+
 export interface PublicCard {
+  /** Effective rules text is blanked; identity, stats and public status remain readable. */
+  textBlanked?: boolean;
+  /** Engine-derived, recipient-safe protection from attacks; never a printed mark. */
+  damageProtection?: DamageProtectionReadout;
   /** Effective public traits, including normalized roles and current suppression. */
   effectiveTraits?: string[];
   /** Publicly chosen protection link; hidden or departed target identities stay concealed. */

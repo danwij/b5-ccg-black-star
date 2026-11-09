@@ -59,7 +59,7 @@ function pawnTexture(): Texture {
 }
 
 /** Shared raster fabric across artwork and frame, with clear printed text backgrounds. */
-export function pawnOverlay(scale: number): Container {
+export function pawnOverlay(scale: number, sealOffsetY = 0): Container {
   const root = new Container();
   root.label = "pawn-compromised-overlay";
   root.eventMode = "none";
@@ -72,7 +72,7 @@ export function pawnOverlay(scale: number): Container {
 
   // Keep the state seal in the portrait, away from printed labels and abilities.
   const seal = new Graphics();
-  const cx = ART_WINDOW.x + ART_WINDOW.width - 29, cy = ART_WINDOW.y + 30;
+  const cx = ART_WINDOW.x + ART_WINDOW.width - 29, cy = ART_WINDOW.y + 30 + sealOffsetY;
   seal.circle(cx, cy, 20).fill({ color: 0x241135, alpha: 0.72 })
     .stroke({ color: 0xe8cbff, alpha: 0.9, width: 1.2 });
   seal.circle(cx, cy - 8, 5).fill({ color: 0xf2dfff, alpha: 0.95 });

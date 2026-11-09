@@ -3346,3 +3346,19 @@ The fourteen deck-priority printings use the original rules profile. Their exact
 - Optional partner restorations, scoped Dark Legacy play values and secondary aftermath destinations use serialized native choices. Their reviewed public state descriptors are explicit; private hands, deck order and private continuations are still excluded from public reconstruction.
 
 The card matrix routes every printing through all five layers, with explicit sampled counterpart types. Native and boundary fixtures are `phase4-deck-priority.test.ts` and `phase4-deck-priority-boundaries.test.ts`.
+
+## Live bestowed text and participant attack protection
+
+Match faces expose authoritative continuous trait grants alongside permanent acquired
+text, including Drakh Entire, home-assistant enhancements, Greed, Join the Corps
+and The Rangers. Printed catalog text stays unchanged. Counterintelligence's
+participant protection applies to incoming attacks on its controller's characters,
+requires live participation, and does not halve damage returned to an attacker.
+See [the source audit and regressions](live-card-text-and-damage.md).
+
+Controlled-character attack-resistance auras now use the actual attack conflict,
+not the first conflict in the match. Monks and Supplement Security suspend their
+protection while blanked and do not reduce return damage to an attacker. Healing
+survival forecasts pass their actual prospective conflict explicitly. The
+[Merchant investigation](merchant-damage-investigation.md) records the reproduced
+bug and the separate legitimate Safety in Numbers explanation.

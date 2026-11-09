@@ -45,7 +45,9 @@ it.each(["low", "medium", "high"] as const)("projects empty tutorial areas onto 
     }
     const agenda = screen.getTutorialAreaRects("agenda")[0];
     const support = screen.getTutorialAreaRects("support")[0];
-    expect(Math.abs(agenda.x-support.x)).toBeGreaterThan(20);
+    // Camera angle can align their left edges; the projected area centers must remain distinct.
+    expect(Math.hypot(agenda.x + agenda.w/2 - support.x - support.w/2,
+      agenda.y + agenda.h/2 - support.y - support.h/2)).toBeGreaterThan(20);
     expect(JSON.stringify(state)).toBe(before);
   } finally {scene.dispose();engine.dispose();}
 });

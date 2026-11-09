@@ -17,6 +17,8 @@ export interface TurnActionPrompt {
   contentKey?: string;
   compact?: boolean;
   startCollapsed?: boolean;
+  /** The local player has a routine action opportunity. */
+  attention?: boolean;
   label?: string;
   question?: string;
   source?: { viewRef: string; name: string };
@@ -59,8 +61,15 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
     contentKey: JSON.stringify([source, question, actions, commit]), compact,
-    startCollapsed: routine || boardFirst,
+    startCollapsed: routine || boardFirst, attention: routine,
     label, source, question, actions, ...(commit ? { commit } : {}) };
+}
+
+/** A slow gold pulse keeps the collapsed action control discoverable. */
+export function actionMenuAttentionStyle(elapsedMs: number, reducedMotion: boolean) {
+  const wave = reducedMotion ? 0.65 : (1 - Math.cos(elapsedMs * Math.PI / 900)) / 2;
+  const rgb = [Math.round(205 + wave * 50), Math.round(153 + wave * 66), Math.round(47 + wave * 82)];
+  return { color: `#${rgb.map(value => value.toString(16).padStart(2, "0")).join("")}`, width: 2.5 + wave * 1.5 };
 }
 
 /** Bound dense choices to the available board; both renderers use the same pages. */

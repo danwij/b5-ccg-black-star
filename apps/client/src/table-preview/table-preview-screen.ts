@@ -6,7 +6,7 @@ import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
-import { decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
@@ -189,6 +189,8 @@ export class TablePreviewScreen {
   private liveScorePanel: Rectangle | null = null;
   private liveActions: StackPanel | null = null;
   private turnPromptPanel: Rectangle | null = null;
+  private turnPromptAttention: Button | null = null;
+  private turnPromptPulse = 0;
   private turnPromptRect: PromptRect | null = null;
   private turnPromptKey = "";
   private turnPromptPageIndex = 0;
@@ -410,12 +412,13 @@ export class TablePreviewScreen {
     const status = this.statusWidgetRect();
     if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
-    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}` : "";
+    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}:${Boolean(prompt.attention)}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
     if (this.dialogueHover) this.releaseHover();
     this.promptPreviewRefs.clear();
     this.turnPromptPanel?.dispose(); this.turnPromptPanel = null;
+    this.turnPromptAttention = null;
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
@@ -429,6 +432,7 @@ export class TablePreviewScreen {
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       dock.addControl(button); this.turnPromptButtons.set("turn-prompt:show", button);
+      if (prompt.attention) { this.turnPromptAttention = button; this.pulseTurnPrompt(0); }
       this.ui.addControl(dock); this.turnPromptPanel = dock; this.turnPromptRect = rect;
       if (prompt.commit) {
         const commit = this.makeButton(`legal:${prompt.commit.id}`, prompt.commit.label);
@@ -2193,6 +2197,14 @@ export class TablePreviewScreen {
     if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
   }
 
+  private pulseTurnPrompt(dt: number): void {
+    if (!this.turnPromptAttention) return;
+    this.turnPromptPulse = (this.turnPromptPulse + Math.max(0, Math.min(dt, 100))) % 1800;
+    const style = actionMenuAttentionStyle(this.turnPromptPulse, this.state?.reducedMotion ?? false);
+    this.turnPromptAttention.color = style.color;
+    this.turnPromptAttention.thickness = style.width;
+  }
+
   private makeButton(id: string, label: string, selected = false): Button {
     const appearance = decisionActionAppearance({ id, label });
     const button = Button.CreateSimpleButton(id, appearance.label);
@@ -2252,6 +2264,7 @@ export class TablePreviewScreen {
     this.station?.update(dt, this.state.reducedMotion);
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
+    this.pulseTurnPrompt(dt);
     if (this.chromeLayout().compact) this.paintDestinations();
     this.layoutDamageBadges();
     this.updateInfluenceCounters();
@@ -3128,6 +3141,9 @@ export class TablePreviewScreen {
     const wanted = new Set<string>();
     for (const card of this.state.cards) {
       if (card.zone !== "table") continue;
+      // Screen-space labels otherwise render above an enlarged, unrelated card.
+      // The modal inspector supplies its own status; hover previews retain only their own.
+      if(this.state.inspectingId || this.hoverId && this.hoverId!==card.instanceId)continue;
       const readout = this.live.presentation.publicCards.get(card.instanceId)?.damageReadout;
       const host = this.hoverId === card.instanceId && this.hoverCopy ? this.hoverCopy : this.nodes.get(card.instanceId)?.root;
       if (!readout || !host) continue;

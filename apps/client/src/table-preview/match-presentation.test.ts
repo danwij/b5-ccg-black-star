@@ -24,6 +24,27 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it.each([false,true])("keeps Forced Impairment on its visible or concealed agenda rather than its old conflict position (hidden %s)",hidden=>{
+    const input=observation();
+    const agendaRef=hidden?"secret-agenda":"agenda";
+    input.cards.push(card(agendaRef,"other","agenda",{primaryType:"agenda",hidden}),card("forced","you","support",{primaryType:"conflict",attachedTo:agendaRef}));
+    input.conflicts=[{id:"old-conflict",cardViewRef:"forced",status:"resolved"}] as SeatObservation["conflicts"];
+    const view=matchPresentation(input,[]),child=view.state.cards.find(card=>card.instanceId==="forced")!;
+    expect(child.attachedTo).toBe(agendaRef);expect(child.placementArea).not.toBe("conflict");
+    const camera=frameCamera("medium",16/9),parentPose=visualCardPose(view.state,agendaRef,camera),childPose=visualCardPose(view.state,"forced",camera);
+    expect(Math.abs(parentPose.position.x-childPose.position.x)).toBeLessThan(0.4);
+    expect(Math.abs(parentPose.position.z-childPose.position.z)).toBeLessThan(0.4);
+    const again=matchPresentation(JSON.parse(JSON.stringify(input)),[]);
+    expect(visualCardPose(again.state,"forced",camera)).toEqual(childPose);
+  });
+  it("follows the host's displayed faction when browsing opponents, including enemy-controlled attachments",()=>{
+    const input=observation();
+    input.cards.push(card("agenda-third","third","agenda",{primaryType:"agenda"}),card("forced","you","support",{primaryType:"conflict",attachedTo:"agenda-third"}),card("enemy-attachment","third","support",{primaryType:"enhancement",attachedTo:"ambassador"}));
+    const normal=matchPresentation(input,[]);
+    expect(normal.state.cards.some(card=>card.instanceId==="forced")).toBe(false);
+    expect(normal.state.cards.some(card=>card.instanceId==="enemy-attachment")).toBe(true);
+    expect(matchPresentation(input,[],"third").state.cards.find(card=>card.instanceId==="forced")?.attachedTo).toBe("agenda-third");
+  });
   it("makes an announced off-board question source previewable without moving it onto the table", () => {
     const input=observation(),source=card("announced","you","discard");
     input.pending={decisionId:"question",chooserSeat:"you",youAreChooser:true,publicPrompt:"Choose",decision:{decisionId:"question",kind:"target",chooserSeat:"you",prompt:"Choose",optional:false,min:1,max:1,options:[],sourceCard:source}};

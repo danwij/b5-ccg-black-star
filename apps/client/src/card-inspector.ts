@@ -4,6 +4,8 @@ import { formatCardPlainText } from "./card-text-fit";
 import { composeCard } from "./card-view";
 import { damageLesson, damageLessonText } from "./damage-lesson";
 import type { MatchCardFace } from "./public-card-face";
+import { cardTextStrikes } from "./card-text-strike";
+import { protectionDetails } from "./damage-protection";
 
 export interface CardInspectorHandle {
   root: Container;
@@ -15,9 +17,9 @@ export interface CardInspectorHandle {
 export interface CardInspectorOptions {
   navigation?: { label: string; previous: () => void; next: () => void };
   actions?: Array<{ label: string; invoke: () => void }>;
-  /** Outer-panel header. Defaults to the card name. Catalog passes the printing edition. */
+  /** Optional catalog printing label; the card name appears on the face only. */
   headerText?: string;
-  /** Esc hint under the card. Catalog large view omits it. */
+  /** Legacy sizing preference; no Escape hint is rendered. */
   showUtilityRow?: boolean;
 }
 
@@ -34,7 +36,7 @@ export function enlargedCardSize(
 ): { cardW: number; cardH: number } {
   const showUtilityRow = options.showUtilityRow ?? false;
   const phone = width < 800;
-  const topChrome = 96 + (options.extraTop ?? 0);
+  const topChrome = 68 + (options.extraTop ?? 0);
   const bottomChrome = showUtilityRow ? 60 : 20;
   const margin = phone ? 12 : 24;
   const short = width < 1000 && width > height && height < 500;
@@ -61,20 +63,11 @@ export async function buildCardInspector(
   const landscape = actions.length > 0 && (width >= 1000 || (width > height && height < 500));
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
   const lessonBody = lesson ? damageLessonText(lesson) : "";
-  const lessonWrap = Math.max(160, Math.min(width - (phone ? 24 : 48) * 2, phone ? width - 48 : 488) - 32);
-  const lessonStyle = new TextStyle({
-    fill: card.damageReadout?.kind === "neutralized" ? "#ffb4a2" : "#ffe08a",
-    fontFamily: "Arial, Helvetica, sans-serif",
-    fontSize: 14,
-    fontWeight: "700",
-    wordWrap: true,
-    wordWrapWidth: lessonWrap,
-  });
-  const lessonHeight = lessonBody ? Math.ceil(CanvasTextMetrics.measureText(lesson!.title, lessonStyle).height) + 12 : 0;
-  const readable = Boolean(card.readableText || lessonBody);
-  const extraTop = lessonHeight + (lessonHeight && card.rulings?.length ? 44 : 0) + (readable ? 12 : 0);
-  const topChrome = 96 + extraTop;
-  const bottomChrome = showUtilityRow || options.navigation ? 60 : 20;
+  const protectionBody=card.damageProtection?protectionDetails(card.damageProtection):"";
+  const readable = Boolean(card.readableText || lessonBody || protectionBody || card.textBlanked);
+  const extraTop = options.headerText ? 36 : 0;
+  const topChrome = 68 + extraTop;
+  const bottomChrome = options.navigation ? 60 : 20;
   const margin = landscape || phone ? 12 : 24;
   // Keep the decision readable even when the card shrinks to fit a short viewport.
   const actionPanelW = landscape ? width - margin * 2 : Math.min(width - margin * 2, phone ? width - margin * 2 : 488);
@@ -99,7 +92,7 @@ export async function buildCardInspector(
     boldText: card.boldText,
     rulesText: card.readableText ?? card.rulesText,
     flavorText: card.flavorText,
-  }), lessonBody].filter(Boolean).join("\n\n");
+  }),card.textBlanked?"Text blanked: struck rules text is currently inactive.":"", lessonBody, protectionBody].filter(Boolean).join("\n\n");
 
   const root = new Container();
   root.eventMode = "static";
@@ -119,10 +112,10 @@ export async function buildCardInspector(
   root.addChild(panel);
 
   const close = new Container();
-  close.position.set(panelX + panelW - 52, panelY + 12);
-  close.addChild(new Graphics().roundRect(0, 0, 36, 32, 4).fill(0x3d5c49));
+  close.position.set(panelX + panelW - 60, panelY + 12 + extraTop);
+  close.addChild(new Graphics().roundRect(0, 0, 44, 44, 4).fill(0x3d5c49));
   // The cross and background share one touch target; decorative text must not intercept taps.
-  close.hitArea = new Rectangle(-4, -6, 44, 44);
+  close.hitArea = new Rectangle(0, 0, 44, 44);
   close.interactiveChildren = false;
   close.eventMode = "static";
   close.cursor = "pointer";
@@ -136,11 +129,12 @@ export async function buildCardInspector(
     style: { fill: "#f7f3ea", fontFamily: "Arial, sans-serif", fontSize: 16 },
   });
   closeLabel.anchor.set(0.5);
-  closeLabel.position.set(18, 16);
+  closeLabel.position.set(22, 22);
   close.addChild(closeLabel);
 
+  if(options.headerText){
   const title = new Text({
-    text: options.headerText ?? card.name,
+    text: options.headerText!,
     style: {
       fill: "#f4e7c5",
       fontFamily: "Georgia, serif",
@@ -154,14 +148,6 @@ export async function buildCardInspector(
   title.y = panelY + 14;
   root.addChild(title);
 
-  if (lessonBody) {
-    const lessonLabel = new Text({
-      text: lesson!.title,
-      style: lessonStyle,
-    });
-    lessonLabel.x = panelX + 16;
-    lessonLabel.y = panelY + 48;
-    root.addChild(lessonLabel);
   }
 
   const face = await composeCard(card, cardW, onRender);
@@ -217,9 +203,9 @@ export async function buildCardInspector(
         onRender?.();
       };
       const control = new Container();
-      control.addChild(new Graphics().roundRect(0, 0, w, readable ? 44 : 36, 4).fill(0x3d5c49));
-      const caption = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, fontFamily: "Arial" } });
-      caption.position.set(10, readable ? 13 : 9);
+      control.addChild(new Graphics().roundRect(0, 0, w, 44, 4).fill(0x3d5c49));
+      const caption = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: w < 160 ? 12 : 14, fontFamily: "Arial", wordWrap:true, wordWrapWidth:w-20 } });
+      caption.position.set(10, 13);
       control.addChild(caption);
       control.position.set(x, y);
       control.eventMode = "static";
@@ -254,7 +240,9 @@ export async function buildCardInspector(
         style: { fill: "#f7f3ea", fontSize: 16, fontFamily: "Arial", wordWrap: true, wordWrapWidth: panelW - 40 },
       });
       viewport.addChild(content);
-      const scroll = (amount: number) => { content.y = Math.max(Math.min(0, viewHeight - content.height), Math.min(0, content.y + amount)); };
+      const strikes=card.textBlanked && !ruling?cardTextStrikes(content,[card.blankedRulesText??card.rulesText],[card.name,typeLine(card),card.boldText.trim()].filter(Boolean).join("\n\n").length+2):undefined;
+      if(strikes)viewport.addChild(strikes);
+      const scroll = (amount: number) => { content.y = Math.max(Math.min(0, viewHeight - content.height), Math.min(0, content.y + amount));if(strikes)strikes.y=content.y; };
       viewport.eventMode = "static";
       viewport.on("wheel", event => { event.preventDefault(); event.stopPropagation(); scroll(-event.deltaY); onRender?.(); });
       let drag: { id: number; y: number } | undefined;
@@ -278,9 +266,10 @@ export async function buildCardInspector(
         button(overlay, "Next", panelX + panelW - 116, panelY + panelH - 52, 100, () => { page = (page + 1) % rulings.length; showRuling(); });
       }
     };
-    const readerWidth = readable && rulings.length ? (panelW - 40) / 2 : panelW - 32;
-    const readerY = lessonHeight ? panelY + 44 + lessonHeight : panelY + 54;
-    if (rulings.length) button(root, `Rulings (${rulings.length}) · open`, panelX + 16, readerY, readable ? readerWidth : 210, () => { page = 0; showRuling(); });
+    const controlsWidth = panelW - 84;
+    const readerWidth = readable && rulings.length ? (controlsWidth - 8) / 2 : controlsWidth;
+    const readerY = panelY + 12 + extraTop;
+    if (rulings.length) button(root, `Rulings (${rulings.length}) · open`, panelX + 16, readerY, readerWidth, () => { page = 0; showRuling(); });
     if (readable) button(root, "Read rules / status", panelX + 16 + (rulings.length ? readerWidth + 8 : 0), readerY, readerWidth, () => { page = -1; showRuling(); });
     // Keep the ruling panel above the card and its trigger.
     root.setChildIndex(overlay, root.children.length - 1);
@@ -308,17 +297,6 @@ export async function buildCardInspector(
     };
     window.addEventListener("keydown", keyboard, true);
     removeRulingKeyboard = () => window.removeEventListener("keydown", keyboard, true);
-  }
-
-  if (showUtilityRow && !options.navigation) {
-    const hint = new Text({
-      text: "Esc closes",
-      style: { fill: "#8a9688", fontFamily: "Georgia, serif", fontSize: 12 },
-    });
-    hint.anchor.set(1, 0.5);
-    hint.x = panelX + panelW - 16;
-    hint.y = face.y + cardH + 28;
-    root.addChild(hint);
   }
 
   let removeActionKeyboard = () => {};

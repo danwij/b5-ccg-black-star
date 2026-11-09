@@ -33,11 +33,17 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
     conflict.cardViewRef ? [conflict.cardViewRef] : []).concat(tokens.map(card => card.viewRef)));
   const visible = new Map([...observation.cards, ...observation.hand, ...tokens].map(card => [card.viewRef, card]));
+  const rootOf=(card:PublicCard):PublicCard=>{
+    const seen=new Set<string>();let root=card;
+    while(root.attachedTo && !seen.has(root.viewRef)){seen.add(root.viewRef);const parent=visible.get(root.attachedTo);if(!parent)break;root=parent;}
+    return root;
+  };
   const faces: OwnerCardFace[] = [];
   const cards: DemoCard[] = [];
   const publicCards = new Map<string, PublicCard>();
   for (const card of visible.values()) {
-    if (card.controllerSeat !== observation.recipient && card.controllerSeat !== other && !card.uncontrolledGlobal && !card.conflictToken && !conflictRefs.has(card.viewRef)
+    const root=rootOf(card);
+    if (root.controllerSeat !== observation.recipient && root.controllerSeat !== other && !root.uncontrolledGlobal && !root.conflictToken && !conflictRefs.has(root.viewRef)
       && !cardTargetOption(observation, card.viewRef)) continue;
     if (!["hand", "innerCircle", "support", "agenda"].includes(card.zone)) continue;
     if (card.zone === "hand" && card.controllerSeat !== observation.recipient) continue;
@@ -52,7 +58,7 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
       name: card.hidden ? "Face-down card" : card.name ?? "Card", zone, seat,
       order: cards.filter(entry => entry.zone === zone && entry.seat === seat).length,
       primaryType: face.primaryType, ambassador: observation.factions.some(faction => faction.ambassadorViewRef === card.viewRef),
-      attachedTo: card.attachedTo, rotated: card.rotated, placementArea: conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
+      attachedTo: card.attachedTo, rotated: card.rotated, placementArea: !card.attachedTo && conflictRefs.has(card.viewRef) ? "conflict" : card.zone === "support" ? "support" : undefined });
   }
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;

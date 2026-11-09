@@ -1,7 +1,7 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
-import { decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { SeatObservation } from "@b5/rules-api";
@@ -94,6 +94,7 @@ export class TableScreen {
   private currentPromptSource: { viewRef: string; name: string } | undefined;
   private turnPromptPageIndex = 0;
   private turnPromptVisible = false;
+  private turnAttentionFrame: number | null = null;
   private redraw: (() => void) | null = null;
   private readonly conflictPages = new Map<string, number>();
   private conflictControls: Array<{ id: string; label: string }> = [];
@@ -205,6 +206,7 @@ export class TableScreen {
     this.redraw = () => { void this.show(width, height, observation, status, social, lab, cardActionsOnCards, selectedOpponent); };
     this.chrome.removeChildren();
     this.faces.removeChildren();
+    this.stopTurnAttention();
     this.overlay.removeChildren();
     for (const child of this.resources.removeChildren()) child.destroy({children:true});
     const socialOpts: TableSocialLayoutOpts | null =
@@ -442,6 +444,7 @@ export class TableScreen {
   }
 
   private drawTurnPrompt(width: number, height: number, observation: SeatObservation, catalog: readonly OwnerCardFace[] = []): void {
+    this.stopTurnAttention();
     const prompt = turnActionPrompt(observation);
     this.currentPromptSource = prompt?.source;
     if (this.currentTurnPrompt !== prompt?.key) this.turnPromptPageIndex = 0;
@@ -454,6 +457,7 @@ export class TableScreen {
       const rect = this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
       const showWidth = prompt.commit ? rect.w - 108 : rect.w;
       this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
+      if (prompt.attention) this.drawTurnAttention({ ...rect, w: showWidth });
       const label = new Text({text: prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16}});
       label.anchor.set(0.5); label.position.set(rect.x + showWidth / 2, rect.y + rect.h / 2);
       this.overlay.addChild(label);
@@ -715,11 +719,34 @@ export class TableScreen {
   }
 
   dispose(): void {
+    this.stopTurnAttention();
     this.renderToken += 1;
     this.redraw = null;
     this.actionContext = ""; this.actionPage = 0;
     this.clearChatInput();
     this.root.destroy({ children: true });
+  }
+
+  private stopTurnAttention(): void {
+    if (this.turnAttentionFrame !== null) window.cancelAnimationFrame?.(this.turnAttentionFrame);
+    this.turnAttentionFrame = null;
+  }
+
+  private drawTurnAttention(rect: { x: number; y: number; w: number; h: number }): void {
+    const border = new Graphics();
+    border.eventMode = "none";
+    this.overlay.addChild(border);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const start = performance.now();
+    const draw = (now: number) => {
+      this.turnAttentionFrame = null;
+      if (this.root.destroyed || border.destroyed || border.parent !== this.overlay) return;
+      const style = actionMenuAttentionStyle(now - start, reduced);
+      border.clear().roundRect(rect.x + 2, rect.y + 2, rect.w - 4, rect.h - 4, 6).stroke({ color: style.color, width: style.width });
+      this.handlers.onRender?.();
+      if (!reduced && window.requestAnimationFrame) this.turnAttentionFrame = window.requestAnimationFrame(draw);
+    };
+    draw(start);
   }
 
   private clearChatInput(): void {

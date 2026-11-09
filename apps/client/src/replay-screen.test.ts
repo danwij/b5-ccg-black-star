@@ -45,7 +45,8 @@ it("opens a generated conflict token's full rules and standing from replay witho
   expect(card.text).toContain("Place a Pawn token on the target.");
   expect(card.text).toContain("Started by Player against Enemy character");
   expect(card.text).toContain("Support 7 · Opposition 4");
-  expect(card.text).toContain("Current margin 3");
+  expect(card.text).toContain("Support 7 · Opposition 4 · needs 1");
+  expect(card.text).not.toContain("Current margin");
 });
 
 it("passes the paused frame's visible attachment context to the inspector", () => {

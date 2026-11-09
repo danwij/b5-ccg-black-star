@@ -22,7 +22,9 @@ import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
 import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
+import { cardTextStrikes } from "./card-text-strike";
 import { pawnOverlay } from "./pawn-overlay";
+import { protectionBadge, PAWN_SEAL_OFFSET_WITH_PROTECTION } from "./damage-protection";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -142,7 +144,8 @@ export async function composeCard(
     else void attachArt();
   }
 
-  if (card.primaryType === "Character" && (card.pawnTokens ?? 0) > 0) root.addChild(pawnOverlay(scale));
+  if (card.primaryType === "Character" && (card.pawnTokens ?? 0) > 0) root.addChild(pawnOverlay(scale,card.damageProtection?PAWN_SEAL_OFFSET_WITH_PROTECTION:0));
+  if(card.damageProtection)root.addChild(protectionBadge(card.damageProtection,scale));
 
   const name = new Text({
     text: card.name,
@@ -331,6 +334,9 @@ export async function composeCard(
       }
     }
   }
+
+  // R1 Boldface: bold traits cannot be blanked. Strike only the effect text.
+  if(card.textBlanked && rulesNode)textLayer.addChild(cardTextStrikes(rulesNode,[card.blankedRulesText??card.rulesText]));
 
   let markX = MARK_ANCHOR.x * scale;
   for (const icon of markIcons) {

@@ -1,12 +1,17 @@
 import { frameFile, type OwnerCardFace } from "@b5/card-catalog/face";
-import type { DamageReadout, PublicCard } from "@b5/rules-api";
+import type { DamageReadout, DamageProtectionReadout, PublicCard } from "@b5/rules-api";
 import { displayedAbilities } from "./card-abilities";
+import { addedCardText } from "./added-card-text";
 
 /** Catalog face plus the match damage lesson, when this card is damaged or neutralized. */
 export interface MatchCardFace extends OwnerCardFace {
   /** Public Pawn state, used by the portrait overlay rather than printed rules. */
   pawnTokens?: number;
   damageReadout?: DamageReadout;
+  damageProtection?: DamageProtectionReadout;
+  textBlanked?: boolean;
+  /** Only this rule block is struck; live notes from other effects stay readable. */
+  blankedRulesText?: string;
   /** Conflict rules/status need readable text beyond the miniature printed face. */
   readableText?: string;
 }
@@ -41,12 +46,12 @@ function tokenFaceText(card: PublicCard): string {
 
 /** Keep effective public text/stats while resolving the exact printed artwork. */
 export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[], race: string | null = null): MatchCardFace {
-  const face = ownerFaceFromPublic(card, race);
-  if (card.hidden) return face;
+  if (card.hidden) return ownerFaceFromPublic(card, race);
   const sourceId = card.conflictToken?.sourceDefinitionId ?? card.definitionId;
   // Older recordings already name the public source in the token's text.
   const recordedSource = card.conflictToken && !sourceId ? /^Initiated by (.+)\.\r?\n/.exec(card.text ?? "")?.[1] : undefined;
   const source = catalog.find(entry => sourceId ? entry.id === sourceId || entry.definitionIds?.includes(sourceId) : recordedSource && entry.name === recordedSource);
+  const face = ownerFaceFromPublic(card, race, source?.boldText, source?.rulesText);
   if (!source) return face;
   return { ...source, ...face,
     subtype: card.conflictToken ? face.subtype : source.subtype,
@@ -56,7 +61,7 @@ export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[
     frameFile: frameFile(face.primaryType, card.conflictToken ? null : card.race ?? source.race),
     edition: source.edition, rarity: source.rarity,
     imageFile: source.imageFile, printingId: source.printingId,
-    rulesText: card.text === undefined ? source.rulesText : face.rulesText,
+    rulesText: face.rulesText,
   };
 }
 
@@ -64,7 +69,7 @@ export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[
  * Map an authorized public/hand card into the shared OwnerCardFace shape used by composeCard.
  * Search/catalog and the match table both render through the same face composer.
  */
-export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = null): MatchCardFace {
+export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = null, printedBoldText?: string, printedRulesText = ""): MatchCardFace {
   const primaryType = titleCase(card.primaryType) || "Character";
   const race =
     raceHint ??
@@ -89,6 +94,8 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
       leadership: card.abilities?.leadership,
     }, card.damageReadout),
     ...(card.damageReadout ? { damageReadout: card.damageReadout } : {}),
+    ...(!card.hidden && card.damageProtection ? { damageProtection: card.damageProtection } : {}),
+    ...(!card.hidden && card.textBlanked ? {textBlanked:true,blankedRulesText:(card.conflictToken?tokenFaceText(card):card.text??printedRulesText).trim()} : {}),
     marks: {
       conspiracy: card.marks.conspiracy,
       destiny: card.marks.destiny,
@@ -99,7 +106,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
     },
     chaosTokens: card.hidden ? undefined : card.chaos,
     boldText: card.conflictToken ? "Temporary conflict token." : "",
-    rulesText: (card.conflictToken ? tokenFaceText(card) : card.text ?? "") + cardTokenText(card) + (card.acquiredTraits?.length ? `\nAcquired text: ${card.acquiredTraits.join(", ")}` : "") + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.protection ? `\nProtects: ${card.protection.targetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
+    rulesText: (card.conflictToken ? tokenFaceText(card) : card.text ?? printedRulesText) + cardTokenText(card) + addedCardText(card, printedBoldText) + (card.chosenEffectRace ? `\nChosen race: ${card.chosenEffectRace}` : "") + (card.chosenAttackTargetLabel ? `\nStrife when attacking: ${card.chosenAttackTargetLabel}` : "") + (card.protection ? `\nProtects: ${card.protection.targetLabel}` : "") + (card.chaos !== undefined ? `\nChaos tokens: ${card.chaos}` : "") + (card.constructionTokens !== undefined ? `\nConstruction tokens: ${card.constructionTokens}` : ""),
     flavorText: "",
     imageFile: null,
     frameFile: frameFile(primaryType, primaryType === "Character" ? race : null),

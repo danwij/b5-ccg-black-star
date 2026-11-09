@@ -11,7 +11,7 @@ import type { SeatObservation } from "@b5/rules-api";
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
   const pixi = await original<typeof import("pixi.js")>();
-  return { ...pixi, CanvasTextMetrics: { measureText: vi.fn(() => ({ height: 32 })) }, Text: class extends pixi.Container {
+  return { ...pixi, CanvasTextMetrics: { measureText: vi.fn((text:string) => {const lines=text.split("\n"),lineWidths=lines.map(line=>line.length*7);return {height:32,lines,lineWidths,width:Math.max(0,...lineWidths),lineHeight:18,fontProperties:{ascent:12,descent:4,fontSize:16}};}) }, Text: class extends pixi.Container {
     text: string;
     style: { fontSize?: number };
     anchor = { set: vi.fn() };
@@ -26,7 +26,61 @@ vi.mock("pixi.js", async (original) => {
 vi.mock("./card-view", () => ({ composeCard: vi.fn(async () => new Container()) }));
 
 afterEach(() => vi.unstubAllGlobals());
+it.each([[1280,720,false],[390,844,false],[568,320,false],[390,844,true],[320,640,true]])("keeps Close beside the reader without repeating the name or Escape hint at %sx%s (rulings %s)",async(width,height,withRulings)=>{
+  const card={name:"Brakiri Merchant",primaryType:"Character",rulesText:"Printed rules",boldText:"",flavorText:"",damageProtection:{resistance:2,conditional:false,sources:[{sourceName:"Safety in Numbers",kind:"resistance",amount:2,active:true}]}} as MatchCardFace;
+  if(withRulings)card.rulings=[{id:"layout",kind:"clarification",text:"A ruling",ruleset:"published-original-v1",sourceTitle:"Rulebook",sourceUrl:"https://example.invalid/ruling",locator:"Boldface",rulingDate:null}];
+  const handle=await buildCardInspector(card,width,height,vi.fn());
+  try{
+    const nodes=(root:Container):Container[]=>[root,...root.children.flatMap(nodes)];
+    const text=nodes(handle.root).filter(node=>node instanceof Text) as Text[];
+    expect(text.some(node=>node.text===card.name || node.text==="Esc closes")).toBe(false);
+    const reader=nodes(handle.root).find(node=>node.children.some(child=>child instanceof Text && child.text==="Read rules / status"))!;
+    const close=nodes(handle.root).find(node=>node.children.some(child=>child instanceof Text && child.text==="✕"))!;
+    expect(close.y).toBe(reader.y);
+    expect(reader.x+reader.children[0].getLocalBounds().width+8).toBeLessThanOrEqual(close.x);
+    expect(close.children[0].getLocalBounds().height).toBe(44);
+    expect(close.x+44).toBeLessThanOrEqual(width-12);
+  }finally{handle.dispose();}
+});
+it.each([[1280,720],[390,844],[568,320]])("keeps preview text quiet and shows source details on demand at %sx%s",async(width,height)=>{
+  const card={name:"Brakiri Merchant",primaryType:"Character",rulesText:"",boldText:"",flavorText:"",damageProtection:{resistance:2,conditional:false,sources:[{sourceName:"Safety in Numbers",kind:"resistance",amount:2,active:true,condition:"When attacked while participating in a conflict"}]}} as MatchCardFace;
+  const handle=await buildCardInspector(card,width,height,vi.fn());
+  try{
+    expect(handle.plainText).toContain("Safety in Numbers: 2 resistance");
+    expect(handle.plainText).toContain("When attacked while participating in a conflict");
+    const descendants=(root:Container):Container[]=>[root,...root.children.flatMap(descendants)];
+    expect(descendants(handle.root).some(child=>child instanceof Text && child.text.includes("Damage resistance: 2"))).toBe(false);
+    const reader=descendants(handle.root).find(node=>node.children.some(child=>child instanceof Text && child.text==="Read rules / status"))!;
+    reader.emit("pointertap",new FederatedPointerEvent(new EventBoundary()));
+    expect(descendants(handle.root).some(child=>child instanceof Text && child.text.includes("Safety in Numbers: 2 resistance"))).toBe(true);
+    const face=await vi.mocked(composeCard).mock.results.at(-1)!.value;
+    const cardWidth=vi.mocked(composeCard).mock.lastCall![1];
+    expect(face.y+cardWidth*510/356).toBeLessThanOrEqual(height-12);
+  }finally{handle.dispose();}
+});
 beforeEach(() => vi.stubGlobal("window", {addEventListener: vi.fn(), removeEventListener: vi.fn()}));
+
+it.each([false,true])("animates only the minimized local action menu and cleans up its frame (reduced motion %s)", reduced => {
+  let callback: FrameRequestCallback | undefined;
+  const request = vi.fn((fn: FrameRequestCallback) => { callback=fn; return 7; });
+  const cancel = vi.fn(), render = vi.fn(), action = vi.fn();
+  vi.stubGlobal("window", {requestAnimationFrame:request,cancelAnimationFrame:cancel,matchMedia:()=>({matches:reduced})});
+  const screen = new TableScreen({onLeave:vi.fn(),onAction:action,onInspect:vi.fn(),onRender:render});
+  const input = {recipient:"you",version:1,cards:[],hand:[],legalActions:[{id:"pass",label:"Pass",explanation:""}],
+    pending:{decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{kind:"action",prompt:"Your action",options:[],min:1,max:1,optional:false}}} as unknown as SeatObservation;
+  const draw = () => Reflect.get(screen,"drawTurnPrompt").call(screen,390,844,input);
+  draw();
+  expect(screen.isTurnPromptVisible()).toBe(false);
+  expect(render).toHaveBeenCalled();
+  if(reduced) expect(request).not.toHaveBeenCalled();
+  else {expect(request).toHaveBeenCalledOnce(); callback!(performance.now()+900); expect(request).toHaveBeenCalledTimes(2);}
+  expect(action).not.toHaveBeenCalled();
+  input.pending!.youAreChooser=false;
+  draw();
+  if(!reduced)expect(cancel).toHaveBeenCalledWith(7);
+  expect(Reflect.get(screen,"turnAttentionFrame")).toBeNull();
+  screen.dispose();
+});
 
 it("keeps the 2D pending decision at the edge, refreshes prices and never submits on hide/show", () => {
   const onAction = vi.fn();
@@ -212,7 +266,7 @@ it("keeps wrapped conflict actions inside their buttons without overlapping navi
 it("keeps all actions in one list and scrolls keyboard focus to the chosen action", async () => {
   const invoke = vi.fn(), close = vi.fn();
   const handle = await buildCardInspector({ name: "Ambassador", primaryType: "Character", rulesText: "Rules", boldText: "Ambassador", flavorText: "" } as OwnerCardFace,
-    568, 320, close, vi.fn(), { actions: ["Build influence", "Heal", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
+    568, 320, close, vi.fn(), { actions: ["Build influence", "Heal", "Support", "Oppose", "Activate"].map(label => ({ label, invoke: () => invoke(label) })) });
   const layer = handle.root.children.at(-1) as Container;
   const tap = (label: string) => {
     const control = (layer.children[1] as Container).children.find(child => child instanceof Container && child.children.some(text => text instanceof Text && text.text === label))!;
@@ -220,7 +274,7 @@ it("keeps all actions in one list and scrolls keyboard focus to the chosen actio
   };
   tap("Build influence");
   expect(invoke).toHaveBeenLastCalledWith("Build influence");
-  handle.focusAction!(2);
+  handle.focusAction!(4);
   expect(layer.children[1].y).toBeLessThan(0);
   expect(invoke).toHaveBeenCalledTimes(1);
   tap("Activate");
@@ -286,4 +340,20 @@ it("redraws ruling navigation and scrolling with the app ticker stopped", async 
     handle.dispose();
   }
   expect(listeners.has("keydown")).toBe(false);
+});
+
+it("strikes blanked rules in the status reader without striking external protection",async()=>{
+  const card={name:"Blanked card",primaryType:"Character",boldText:"Trait.",rulesText:"Printed rule.\nPawn tokens: 1",blankedRulesText:"Printed rule.",flavorText:"Flavour remains readable.",textBlanked:true,damageProtection:{resistance:2,conditional:false,sources:[{sourceName:"Safety in Numbers",kind:"resistance",amount:2,active:true}]}} as MatchCardFace;
+  const handle=await buildCardInspector(card,390,720,vi.fn());
+  try{
+    const descendants=(root:Container):Container[]=>[root,...root.children.flatMap(descendants)];
+    expect(handle.plainText).toContain("Text blanked");expect(handle.plainText).toContain("Safety in Numbers: 2 resistance");
+    const reader=descendants(handle.root).find(node=>node.children.some(child=>child instanceof Text && child.text==="Read rules / status"))!;
+    reader.emit("pointertap",new FederatedPointerEvent(new EventBoundary()));
+    const lines=descendants(handle.root).find(node=>node.label==="blanked-text-strikethrough")!;
+    expect(lines).toBeDefined();expect(lines.eventMode).toBe("none");
+    const down=descendants(handle.root).find(node=>node.children.some(child=>child instanceof Text && child.text==="↓"))!;
+    down.emit("pointertap",new FederatedPointerEvent(new EventBoundary()));
+    expect(lines.y).toBeLessThan(0);
+  }finally{handle.dispose();}
 });

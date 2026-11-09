@@ -554,13 +554,17 @@ export function shadowWarThreshold(state:MatchState,catalog:Map<string,CardDefin
 }
 
 /** Live resistance counts Members, not every character with a Kha'Ri title. */
-export function tableCharacterResistance(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):number {
+export function tableCharacterResistance(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>,trace?:(source:CardInstance|undefined,amount:number,condition?:string)=>void):number {
   const def=catalog.get(card.definitionId)!;
   if(!["support","innerCircle"].includes(card.zone) || def.primaryType!=="character")return 0;
-  return councilAmbassadorPolicies(state,card,catalog).reduce((n,rule)=>n+(rule.resistance??0),0)+tableEnhancements(state,catalog).reduce((total,{effect})=>{
+  const council=councilAmbassadorPolicies(state,card,catalog).reduce((n,rule)=>n+(rule.resistance??0),0);
+  if(council && trace){const source=activeStatSources(state).find(source=>source.zone==="agenda" && source.controllerSeat===card.controllerSeat && !source.faceDown && !cardTextBlanked(state,source,catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.homeCouncil);trace(source,council,"Council ambassador protection");}
+  return council+tableEnhancements(state,catalog).reduce((total,{source,effect})=>{
     const members=effect.characterTraitAura?.resistMembers;
     if(!members || !hasCharacterTrait(card,def,members.trait,state,catalog))return total;
-    return total+Math.floor(Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,members.trait,state,catalog)).length/members.per);
+    const amount=Math.floor(Object.values(state.instances).filter(member=>["support","innerCircle"].includes(member.zone) && hasCharacterTrait(member,catalog.get(member.definitionId)!,members.trait,state,catalog)).length/members.per);
+    trace?.(source,amount,`From ${members.trait} characters in play`);
+    return total+amount;
   },0);
 }
 

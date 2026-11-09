@@ -28,6 +28,34 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("pulses the collapsed local action control in gold and stops on expansion or another player's turn", () => {
+    const f = setup();
+    f.live.turnPrompt = {key:"attention",compact:true,startCollapsed:true,attention:true,label:"Your action",actions:[{id:"pass",label:"Pass"}]};
+    f.sync();
+    const button = Reflect.get(f.view,"turnPromptButtons").get("turn-prompt:show");
+    const initial = [button.color, button.thickness];
+    for (let i=0;i<9;i++) Reflect.get(f.view,"pulseTurnPrompt").call(f.view,100);
+    expect([button.color, button.thickness]).not.toEqual(initial);
+    expect(button.thickness).toBeGreaterThan(2);
+    expect(button.textBlock.text).toBe("Your action");
+    expect(f.onAction).not.toHaveBeenCalled();
+    f.view.perform("turn-prompt:show");
+    expect(Reflect.get(f.view,"turnPromptAttention")).toBeNull();
+    f.live.turnPrompt = null; f.sync();
+    expect(Reflect.get(f.view,"turnPromptAttention")).toBeNull();
+  });
+
+  it("keeps the gold attention border steady with reduced motion", () => {
+    const f=setup();
+    Reflect.get(f.view,"state").reducedMotion=true;
+    f.live.turnPrompt={key:"still",startCollapsed:true,attention:true,label:"Your action",actions:[{id:"pass",label:"Pass"}]};
+    f.sync();
+    const button=Reflect.get(f.view,"turnPromptButtons").get("turn-prompt:show");
+    const before=[button.color,button.thickness];
+    for(let i=0;i<9;i++)Reflect.get(f.view,"pulseTurnPrompt").call(f.view,100);
+    expect([button.color,button.thickness]).toEqual(before);
+  });
+
   it("changes only button colours for selection and restores the unselected appearance", () => {
     const f=setup();
     f.live.turnPrompt={key:"selection-colour",contentKey:"off",actions:[{id:"pick",label:"Bester",selected:false}]};f.sync();
