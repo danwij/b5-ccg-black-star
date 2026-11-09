@@ -1,3 +1,4 @@
+import { MeasuredCardTextCache } from "./card-measured-text-fit";
 import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
 import {
   ABILITY_STACK,
@@ -20,6 +21,13 @@ import { displayedAbilities } from "./card-abilities";
 import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
+
+const measuredTextFits = new MeasuredCardTextCache();
+// Web fonts completing or failing can change real metrics even for identical text.
+if (typeof document !== "undefined" && document.fonts?.addEventListener) {
+  document.fonts.addEventListener("loadingdone", () => measuredTextFits.clear());
+  document.fonts.addEventListener("loadingerror", () => measuredTextFits.clear());
+}
 
 const ABILITY_ICONS = [
   ["diplomacy", "diplomacy.png"],
@@ -298,27 +306,12 @@ export async function composeCard(
     return textY - TEXT_AREA.y * scale;
   };
 
-  // Grow into spare room using real Pixi metrics, then shrink if the estimate overshot.
-  let usedHeight = layoutText();
-  while (usedHeight < textMaxHeight * 0.92 && (bodyFont < maxBody || flavorFont < maxFlavor)) {
-    const nextBody = Math.min(maxBody, bodyFont + 0.5 * scale);
-    const nextFlavor = Math.min(maxFlavor, flavorFont + 0.4 * scale);
-    if (nextBody === bodyFont && nextFlavor === flavorFont) break;
-    bodyFont = nextBody;
-    flavorFont = nextFlavor;
-    usedHeight = layoutText();
-    if (usedHeight > textMaxHeight) {
-      bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
-      flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
-      usedHeight = layoutText();
-      break;
-    }
-  }
-  while (usedHeight > textMaxHeight && (bodyFont > minBody || flavorFont > minFlavor)) {
-    if (bodyFont > minBody) bodyFont = Math.max(minBody, bodyFont - 0.5 * scale);
-    if (flavorFont > minFlavor) flavorFont = Math.max(minFlavor, flavorFont - 0.4 * scale);
-    usedHeight = layoutText();
-  }
+  measuredTextFits.fit(
+    JSON.stringify([card.boldText, card.rulesText, card.flavorText, textMaxWidth,
+      "Arial, Helvetica, sans-serif", "Georgia, Times New Roman, serif"]),
+    { body: bodyFont, flavor: flavorFont, minBody, minFlavor, maxBody, maxFlavor, scale, height: textMaxHeight },
+    (body, flavor) => { bodyFont = body; flavorFont = flavor; return layoutText(); },
+  );
 
   if (boldNode) textLayer.addChild(boldNode);
   if (rulesNode) textLayer.addChild(rulesNode);
