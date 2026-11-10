@@ -1,51 +1,67 @@
 import type { DemoCard } from "./demo-state";
-import { CARD_HEIGHT, CARD_WIDTH, viewPoint, type CameraFrame, type CardPose } from "./poses";
+import { CARD_HEIGHT, CARD_WIDTH, CARD_THICKNESS, projectNdc, tableDivider, viewPoint, type CameraFrame, type CardPose } from "./poses";
 
-/** Temporary presentation only; the acknowledged zones, attachments and order stay intact. */
+/** Spread selectable board cards on their own side; hands and piles stay put. */
 export function targetingLayout(cards: readonly DemoCard[], refs: ReadonlySet<string> | undefined,
   camera: CameraFrame, left = -0.92, right = 0.94): Map<string, CardPose> {
   const poses = new Map<string, CardPose>();
-  const targets = cards.filter(card => refs?.has(card.instanceId) && card.definitionId !== "hidden" && card.zone !== "deck");
-  if (!targets.length) return poses;
-  const top = 0.58, bottom = -0.5;
-  const depth = camera.radius * 0.34;
-  const dimensions = (card: DemoCard) => card.rotated ? [CARD_HEIGHT, CARD_WIDTH] : [CARD_WIDTH, CARD_HEIGHT];
-  let columns = 1, size = 0;
-  for (let cols = 1; cols <= targets.length; cols++) {
-    const rows = Math.ceil(targets.length / cols);
-    const candidate = Math.min(...targets.map(card => {
-      const [w, h] = dimensions(card);
-      return Math.min((right - left) / cols * 0.88 * depth * camera.tanX / w,
-        (top - bottom) / rows * 0.86 * depth * camera.tanY / h,
-        0.64 * depth * camera.tanY / h);
-    }));
-    if (candidate > size) { size = candidate; columns = cols; }
-  }
-  const pose = (card: DemoCard, x: number, y: number, scale: number, atDepth = depth): CardPose => {
-    // Preserve the visible exhausted quarter-turn in the camera-facing card plane.
-    const roll = card.rotated ? Math.PI / 2 : 0, beta = camera.beta;
-    return { position: viewPoint(camera, x, y, atDepth), scale, rotation: {
-      x: Math.asin(Math.sin(beta) * Math.cos(roll)),
-      y: Math.atan2(Math.sin(roll), Math.cos(beta) * Math.cos(roll)),
-      z: Math.atan2(Math.sin(beta) * Math.sin(roll), Math.cos(beta)),
-    } };
+  const publicTable = cards.filter(card => card.zone === "table" && card.definitionId !== "hidden");
+  const divider = projectNdc(tableDivider().position, camera).y;
+  const height = CARD_THICKNESS + 0.025;
+  // Intersect a screen ray with the tabletop, preserving its perspective.
+  const positionAt = (x: number, y: number) => {
+    const ray = viewPoint(camera, x, y, 1);
+    const depth = (height - camera.position.y) / (ray.y - camera.position.y);
+    return viewPoint(camera, x, y, depth);
   };
-  const rows = Math.ceil(targets.length / columns);
-  targets.forEach((card, index) => {
-    const row = Math.floor(index / columns), rowCount = Math.min(columns, targets.length - row * columns);
-    const x = (left + right) / 2 + (index % columns - (rowCount - 1) / 2) * (right - left) / columns;
-    const y = top - (row + 0.5) * (top - bottom) / rows;
-    poses.set(card.instanceId, pose(card, x, y, size));
-  });
-  // Keep other public table cards inspectable in a compact shelf above the targets.
-  // Hands and hidden cards retain their usual presentation and privacy.
-  const context = cards.filter(card => card.zone === "table" && card.definitionId !== "hidden" && !refs?.has(card.instanceId));
-  const contextDepth = depth * 1.3;
-  context.forEach((card, index) => {
-    const [w, h] = dimensions(card);
-    const scale = Math.min(0.14 * contextDepth * camera.tanX / w, 0.14 * contextDepth * camera.tanY / h);
-    const pitch = Math.min(0.17, (right - left - 0.16) / Math.max(1, context.length - 1));
-    poses.set(card.instanceId, pose(card, (left + right) / 2 + (index - (context.length - 1) / 2) * pitch, 0.79, scale, contextDepth - index * 0.0001));
-  });
+  const fit = (card: DemoCard, x: number, y: number, width: number, height: number): CardPose => {
+    const position = positionAt(x, y);
+    const angle = ((card.placementSeat ?? card.seat) === "opponent" ? Math.PI : 0) + (card.rotated ? Math.PI / 2 : 0);
+    const fits = (scale: number) => [-1, 1].every(a => [-1, 1].every(b => {
+      const dx = a * CARD_WIDTH / 2 * scale, dz = b * CARD_HEIGHT / 2 * scale;
+      const point = projectNdc({ x: position.x + dx * Math.cos(angle) + dz * Math.sin(angle),
+        y: position.y, z: position.z - dx * Math.sin(angle) + dz * Math.cos(angle) }, camera);
+      return Math.abs(point.x - x) <= width * 0.44 && Math.abs(point.y - y) <= height * 0.43;
+    }));
+    let lo = 0, hi = 8;
+    for (let step = 0; step < 20; step++) {
+      const mid = (lo + hi) / 2;
+      if (fits(mid)) lo = mid; else hi = mid;
+    }
+    return { position, rotation: { x: 0, y: angle, z: 0 }, scale: lo };
+  };
+  const grid = (entries: DemoCard[], bottom: number, top: number) => {
+    if (!entries.length) return;
+    let best: CardPose[] = [], bestSize = -1;
+    for (let columns = 1; columns <= entries.length; columns++) {
+      const rows = Math.ceil(entries.length / columns);
+      const candidates = entries.map((card, index) => {
+        const row = Math.floor(index / columns), count = Math.min(columns, entries.length - row * columns);
+        const x = (left + right) / 2 + (index % columns - (count - 1) / 2) * (right - left) / columns;
+        const y = top - (row + 0.5) * (top - bottom) / rows;
+        return fit(card, x, y, (right - left) / columns, (top - bottom) / rows);
+      });
+      const size = Math.min(...candidates.map(pose => pose.scale!));
+      if (size > bestSize) { bestSize = size; best = candidates; }
+    }
+    entries.forEach((card, index) => poses.set(card.instanceId, { ...best[index]!, scale: bestSize }));
+  };
+  for (const seat of ["player", "opponent"] as const) {
+    const own = publicTable.filter(card => (card.placementSeat ?? card.seat) === seat);
+    const targets = own.filter(card => refs?.has(card.instanceId));
+    if (!targets.length) continue;
+    const context = own.filter(card => !refs?.has(card.instanceId));
+    const bottom = seat === "player" ? -0.5 : divider + 0.06;
+    const top = seat === "player" ? divider - 0.06 : 0.76;
+    const shelf = context.length ? (top - bottom) * 0.22 : 0;
+    // Context stays along this owner's outside edge; targets get most of the field.
+    if (seat === "player") {
+      grid(context, bottom, bottom + shelf);
+      grid(targets, bottom + shelf, top);
+    } else {
+      grid(targets, bottom, top - shelf);
+      grid(context, top - shelf, top);
+    }
+  }
   return poses;
 }
