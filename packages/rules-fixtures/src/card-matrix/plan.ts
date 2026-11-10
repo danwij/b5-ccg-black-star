@@ -374,6 +374,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(["owner:986","owner:1008","owner:1034"].includes(card.id))return ["character","fleet"];
   if(["owner:256","owner:261"].includes(card.id))return ["character","fleet","location"];
   if(["owner:108","owner:1242"].includes(card.id))return ["character","fleet"];
+  if(["owner:336","owner:1105"].includes(card.id))return ["character","fleet","location"];
+  if(card.id==="owner:542")return ["character","fleet"];
+  if(card.id==="owner:1044")return ["character","conflict"];
   if(["owner:520","owner:1291","owner:1529"].includes(card.id))return ["fleet","character"];
   if(["owner:6","owner:7","owner:8"].includes(card.id))return ["event","conflict","aftermath","enhancement","contingency"];
   if(card.id==="owner:2")return ["character","conflict"];
@@ -1243,6 +1246,9 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.conflict?.pairTarget)keys.add(`flag:factionPair:${behavior.conflict.pairTarget}`);
   if(behavior.conflict?.racialTreaty)keys.add(`flag:racialTreaty:${behavior.conflict.racialTreaty}`);
   if(behavior.id==="event.competing-interests"||behavior.id==="event.conflicting-desires")keys.add("flag:elderMarkPressure");
+  if(behavior.agenda?.elderPower)keys.add("flag:elderInfluencePower");
+  if(behavior.agenda?.unpurgeableAmbassadorMarks)keys.add("flag:unpurgeableAmbassadorMarks");
+  if(behavior.agenda?.activatedChoices?.some(choice=>choice.cancelWarOrCardConflict))keys.add("flag:elderConflictCancel");
   if(behavior.id==="conflict.attack-the-shadows"||behavior.id==="conflict.resist-the-vorlons")keys.add("flag:anyAbilityElderConflict");
   if(behavior.conflict?.supportBabylonHalf)keys.add("flag:halfBabylonSupport");
   if(behavior.aftermath?.warSurrender)keys.add("flag:warSurrender");

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 462,
+  "blockedCount": 458,
   "assessedBlockedCount": 24,
-  "unreviewedCount": 438,
+  "unreviewedCount": 434,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -1379,7 +1379,7 @@
         }
       ],
       "capability": "Uncontrolled fixed-opposition global challenges, suspended trade and sponsor rating, paid directed race tensions, ordinary multiside agenda declaration and additional draw/discard conflicts",
-      "evidence": "docs/table-politics-five.md; R1 Conflict pp11â€“12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9",
+      "evidence": "docs/table-politics-five.md; R1 Conflict pp11–12, Agendas p17, Global pp16/36; R2:p20:e2,p47:e5/e6,p50:e6,p90:e9",
       "gap": "Complete: 43 native, five MatchSession and 50 exact-printing matrix checks pass. Final full regression: 27,750 tests across 329 files, all 18,875 matrix cases, zero failures/skips. Typecheck clean; two default-deck tests pass. Actual Draw-boundary and Civil War single-faction targeting regressions retained. Exact-five immutable audit passes. Pool 1087 enabled /629 blocked /13 overlay-linked. No unfinished work remains; stop this invocation after these five.",
       "acceptance": "Ordinary versus additional declaration capacity, uncontrolled targets, original entry discard, directed race pairs/current fleet prices, supported-player choices/tied leaders, complete-ten reward margins, arbitrary private hand discards, snapshots, source teardown, all five matrix layers and full regression.",
       "blockedCount": 0
@@ -6353,6 +6353,45 @@
       "blockedCount": 0
     },
     {
+      "id": "cosmic-power-agendas-four",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:336",
+          "name": "Defend the Races",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "You cannot have any Shadow or Vorlon Marks and you must have at least 3 Destiny Marks to sponsor this agenda.  Count Babylon 5's influence minus the average of Shadow and Vorlon influence as power. Each turn you may lose 2 influence to increase Babylon 5's influence by +1. Your faction cannot gain Shadow or Vorlon Marks."
+        },
+        {
+          "id": "owner:542",
+          "name": "Forced Evolution",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Requires 5 Shadow marks. Count the Shadow's influence minus the Vorlon's influence as power. You may transfer 1 influence per turn to the Shadows. Rotate agenda and apply target fleet's influence cost to neutralize 1 fleet with Military less than Shadow influence; purge 1 Shadow Mark from your faction."
+        },
+        {
+          "id": "owner:1044",
+          "name": "Order Above All",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "Requires 5 Vorlon Marks.  Count the Vorlon's influence minus the Shadow's influence as power.  You may transfer 1 influence per turn to the Vorlons.  Rotate and purge Vorlon Mark from your faction to cancel one war conflict or one conflict card. Any combination of players may apply influence equal to Vorlon influence to negate this effect."
+        },
+        {
+          "id": "owner:1105",
+          "name": "Playing Both Sides",
+          "type": "agenda",
+          "coverage": "enabled",
+          "effectiveText": "You cannot have any Shadow or Vorlon Marks when you sponsor this agenda.  Your ambassador gains both a Shadow and a Vorlon Mark.  These Marks cannot be purged.  You cannot gain any more marks of either type.  Count the lower of Shadow or Vorlon influence minus half the higher as power.  You may transfer 1 influence per turn to either the Shadows or Vorlons."
+        }
+      ],
+      "capability": "Shadow, Vorlon, and Babylon influence agendas with transfer, neutralization, cancellation, and unpurgeable ambassador marks",
+      "evidence": "docs/cosmic-power-agendas-four.md; spec fraction rounding; R2:p5:e6,p5:e10,p85:e2,p89:e4,p89:e12",
+      "gap": "COMPLETE: owner:336 Defend the Races, owner:542 Forced Evolution, owner:1044 Order Above All, and owner:1105 Playing Both Sides enabled. Power may be negative, and averages and halves round up. Defend the Races requires three Destiny Marks and no Shadow or Vorlon Mark, and that faction cannot gain either. Forced Evolution transfers one influence to the Shadows once per turn and neutralizes one defined-cost fleet whose Military is below Shadow influence. Order Above All cancels one war conflict or conflict card unless the players apply the current Vorlon influence. Playing Both Sides bestows one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark; Ulkesh leaves one Vorlon Mark when the agenda departs. Review follow-up fixes printed-mark entry bans, undiscounted fleet neutralization, and active-grant retention without Sheridan doubling. Distinct matrix layers exercise sampled counterparts; see docs/cosmic-power-agendas-four.md and cosmic-power-regressions.test.ts for coverage and current validation evidence. Pool 1258 enabled / 458 blocked / 13 overlay-linked.",
+      "acceptance": "Negative influence formulas round averages and halves up. Defend the Races requires three Destiny Marks and no Shadow or Vorlon Mark, and its faction cannot gain either. Forced Evolution neutralizes one defined-cost fleet whose Military is below Shadow influence. Order Above All cancels one war conflict or conflict card unless the table applies current Vorlon influence. Playing Both Sides bestows one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark, and Ulkesh leaves one Vorlon Mark when the agenda departs.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -7063,12 +7102,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:336",
-      "name": "Defend the Races",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:337",
       "name": "Defense Treaty",
       "type": "conflict",
@@ -7390,12 +7423,6 @@
       "id": "owner:541",
       "name": "Forced Down",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:542",
-      "name": "Forced Evolution",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8221,12 +8248,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1044",
-      "name": "Order Above All",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1046",
       "name": "Organelle Transfer",
       "type": "enhancement",
@@ -8308,12 +8329,6 @@
       "id": "owner:1102",
       "name": "Planet-wide Unrest",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1105",
-      "name": "Playing Both Sides",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {

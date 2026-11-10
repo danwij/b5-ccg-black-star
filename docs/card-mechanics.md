@@ -3332,6 +3332,10 @@ Neutrality Treaty, Non-Aggression Pact, and Officer Exchange extend the Alliance
 
 Competing Interests and Conflicting Desires rotate every ready character the actor controls who has the named mark, then ban that seat from playing any other card that requires the mark this turn. Every faction then purges half the actor's mark total, rounded up, or every mark it has if that is fewer. Neutralized characters keep their marks in the count and are not rotated. Attack the Shadows and Resist the Vorlons cannot be opened while the actor has that mark. They target another faction that has the mark, and any of the five abilities may support or oppose. A win transfers one influence, purges up to two marks, and returns the conflict to hand. A loss costs one power and one influence and gives one influence to the Shadows or the Vorlons. See `docs/elder-mark-pressure-four.md`.
 
+## Cosmic influence agendas
+
+Defend the Races, Forced Evolution, Order Above All, and Playing Both Sides count Shadow, Vorlon, and Babylon 5 influence as power. A negative result stays negative, and an average or a half rounds up. Each transfer lowers the faction's influence rating and raises the chosen cosmic influence once per turn. Defend the Races also spends two influence to raise Babylon 5. Forced Evolution pays a fleet's printed cost, rotates, and neutralizes a fleet whose Military is below Shadow influence. Order Above All rotates and purges a Vorlon Mark to cancel a war conflict or a conflict card unless the table applies the current Vorlon influence. Playing Both Sides puts one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark on the ambassador and stops either mark from being gained again. See `docs/cosmic-power-agendas-four.md`.
+
 ## Deck strategy card mechanisms
 
 The fourteen deck-priority printings use the original rules profile. Their exact text bindings and source references are in `packages/card-catalog/src/deck-priority-bindings.ts`; the source decisions, card clauses and validation evidence are in `docs/deck-priority-card-rulings.json`.

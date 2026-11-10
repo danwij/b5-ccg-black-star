@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 462 blocked printings; 24 assessed; 438 unreviewed. 173 work packages cover the assessed sample. These are not 173 missing engine primitives.
+Current generated pool: 458 blocked printings; 24 assessed; 434 unreviewed. 174 work packages cover the assessed sample. These are not 174 missing engine primitives.
 
 ## How to use
 
@@ -3095,6 +3095,25 @@ Existing code to inspect: docs/elder-mark-pressure-four.md; R1 marks; R2:p20:e7,
 Remaining assessment/work: COMPLETE: owner:256 Competing Interests, owner:261 Conflicting Desires, owner:108 Attack the Shadows, and owner:1242 Resist the Vorlons enabled. Ready marked characters rotate; neutralized marks still count and those characters do not rotate. The acting seat cannot play another card that requires that mark this turn. Every faction purges half the actor's marks, rounded up, or fewer if that is all it has. The conflicts stay closed while the actor has the mark, accept any of the five abilities, transfer one influence and purge up to two marks on a win, and cost one power, one influence, and one Shadow or Vorlon influence on a loss. Focused batch: 94 tests passed in 14.0s. Full validation: typecheck passed, 5 deck-library tests passed, 34887 Vitest tests passed and 3 failed outside this batch (coordinated-fire scores and a Non-Aligned sponsor choice). Pool 1254 enabled / 462 blocked / 13 overlay-linked.
 
 Acceptance focus: Ready marked characters rotate and neutralized marks still count; the actor cannot play another card that requires the mark this turn; every faction purges half the actor's marks rounded up, or fewer if that is all it has; the conflicts cannot be opened with the actor's own marks, accept any of the five abilities, transfer influence and purge up to two marks on a win, and cost power, influence, and Shadow or Vorlon influence on a loss.
+
+### cosmic-power-agendas-four
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Shadow, Vorlon, and Babylon influence agendas with transfer, neutralization, cancellation, and unpurgeable ambassador marks.
+
+Cards:
+
+- Defend the Races (owner:336; agenda; enabled)
+- Forced Evolution (owner:542; agenda; enabled)
+- Order Above All (owner:1044; agenda; enabled)
+- Playing Both Sides (owner:1105; agenda; enabled)
+
+Existing code to inspect: docs/cosmic-power-agendas-four.md; spec fraction rounding; R2:p5:e6,p5:e10,p85:e2,p89:e4,p89:e12.
+
+Remaining assessment/work: COMPLETE: owner:336 Defend the Races, owner:542 Forced Evolution, owner:1044 Order Above All, and owner:1105 Playing Both Sides enabled. Power may be negative, and averages and halves round up. Defend the Races requires three Destiny Marks and no Shadow or Vorlon Mark, and that faction cannot gain either. Forced Evolution transfers one influence to the Shadows once per turn and neutralizes one defined-cost fleet whose Military is below Shadow influence. Order Above All cancels one war conflict or conflict card unless the players apply the current Vorlon influence. Playing Both Sides bestows one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark; Ulkesh leaves one Vorlon Mark when the agenda departs. Review follow-up fixes printed-mark entry bans, undiscounted fleet neutralization, and active-grant retention without Sheridan doubling. Distinct matrix layers exercise sampled counterparts; see docs/cosmic-power-agendas-four.md and cosmic-power-regressions.test.ts for coverage and current validation evidence. Pool 1258 enabled / 458 blocked / 13 overlay-linked.
+
+Acceptance focus: Negative influence formulas round averages and halves up. Defend the Races requires three Destiny Marks and no Shadow or Vorlon Mark, and its faction cannot gain either. Forced Evolution neutralizes one defined-cost fleet whose Military is below Shadow influence. Order Above All cancels one war conflict or conflict card unless the table applies current Vorlon influence. Playing Both Sides bestows one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark, and Ulkesh leaves one Vorlon Mark when the agenda departs.
 
 ### crusade-aftermath-draw
 

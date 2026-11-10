@@ -17378,7 +17378,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You cannot have any Shadow or Vorlon Marks and you must have at least 3 Destiny Marks to sponsor this agenda.  Count Babylon 5's influence minus the average of Shadow and Vorlon influence as power. Each turn you may lose 2 influence to increase Babylon 5's influence by +1. Your faction cannot gain Shadow or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.defend-the-races"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defend_the_races.webp"
@@ -17395,9 +17397,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 336 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28020,7 +28022,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 5 Shadow marks. Count the Shadow's influence minus the Vorlon's influence as power. You may transfer 1 influence per turn to the Shadows. Rotate agenda and apply target fleet's influence cost to neutralize 1 fleet with Military less than Shadow influence; purge 1 Shadow Mark from your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.forced-evolution"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forced_evolution.webp"
@@ -28037,9 +28041,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 542 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54171,7 +54175,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 5 Vorlon Marks.  Count the Vorlon's influence minus the Shadow's influence as power.  You may transfer 1 influence per turn to the Vorlons.  Rotate and purge Vorlon Mark from your faction to cancel one war conflict or one conflict card. Any combination of players may apply influence equal to Vorlon influence to negate this effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.order-above-all"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "order_above_all.webp"
@@ -54188,9 +54194,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 1044 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57305,7 +57311,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You cannot have any Shadow or Vorlon Marks when you sponsor this agenda.  Your ambassador gains both a Shadow and a Vorlon Mark.  These Marks cannot be purged.  You cannot gain any more marks of either type.  Count the lower of Shadow or Vorlon influence minus half the higher as power.  You may transfer 1 influence per turn to either the Shadows or Vorlons."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.playing-both-sides"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "playing_both_sides.webp"
@@ -57322,9 +57330,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 1105 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-09T11:49:52.245Z
+Generated: 2026-11-10T14:24:04.834Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1254 |
-| Blocked | 462 |
+| Enabled | 1258 |
+| Blocked | 458 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -17,8 +17,8 @@ Generated: 2026-11-09T11:49:52.245Z
 - **event**: 96
 - **enhancement**: 74
 - **character**: 60
-- **agenda**: 37
 - **aftermath**: 35
+- **agenda**: 33
 - **contingency**: 22
 - **location**: 11
 - **group**: 10
@@ -26,15 +26,15 @@ Generated: 2026-11-09T11:49:52.245Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 154
-- **activated-rotate**: 131
-- **marks**: 116
+- **influence-economy**: 150
+- **activated-rotate**: 129
+- **marks**: 112
 - **conflict-declare**: 111
-- **sponsorship-replace**: 104
+- **sponsorship-replace**: 102
 - **damage-attack**: 79
 - **aftermath-targeting**: 67
 - **enhancement-attach**: 66
-- **agenda**: 55
+- **agenda**: 51
 - **vote-isa-war-civil**: 44
 - **search-shuffle**: 36
 - **contingency**: 31
@@ -43,7 +43,7 @@ Generated: 2026-11-09T11:49:52.245Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 462
+- **needs-manual-worksheet**: 458
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -87,13 +87,11 @@ Generated: 2026-11-09T11:49:52.245Z
 | agenda | Challenge Psi Corps | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps, agenda] wave=politics |
 | agenda | Chosen of God | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Come Join Us | — | Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked |
-| agenda | Defend the Races | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Eye of the Storm | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked |
 | agenda | Eyes and Ears | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked |
 | agenda | Feast of Strife | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, ac |
 | agenda | Foment Discord | — | Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked |
 | agenda | Force Majeure | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
-| agenda | Forced Evolution | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Forging Alliances | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Full Mobilization | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wav |
 | agenda | Gather Rebels | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach |
@@ -109,9 +107,7 @@ Generated: 2026-11-09T11:49:52.245Z
 | agenda | Meddling with Others | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Media Mogul | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach |
 | agenda | Onslaught | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked |
-| agenda | Order Above All | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked |
 | agenda | Our Own People First | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach |
-| agenda | Playing Both Sides | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-a |
 | agenda | Power Supreme | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked |
 | agenda | Search for a Home | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blo |
 | agenda | Seeds of Destruction | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate, agenda] wave=replace-at |
@@ -129,5 +125,9 @@ Generated: 2026-11-09T11:49:52.245Z
 | character | Brakiri Priest | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Brother Theo | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Byron | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps] wave=politics |
+| character | Captain Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach |
+| character | Captain Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, search-shuffle, contingency] wave=blocked |
+| character | Citizen G'Kar | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil] wave=poli |
+| character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 
-_Full blocked set: 462 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 458 definitions in owner-pool.json with coverage blocked._

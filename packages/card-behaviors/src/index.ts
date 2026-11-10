@@ -302,6 +302,8 @@ export type EffectOp =
   | { op: "gainShadowInfluence"; amount: number }
   | { op: "gainVorlonInfluence"; amount: number }
   | { op: "gainBabylonInfluence"; amount: number }
+  /** Order Above All: cancel one initiated war conflict or conflict card unless the table pays current Vorlon influence. */
+  | { op: "cancelWarOrCardConflict" }
   /** Unrest change; `who` selects actor vs conflict/aftermath target (default: target if present, else actor). */
   | { op: "adjustUnrest"; amount: number; who?: "actor" | "target"; race?: string; record?:boolean }
   | { op: "loseShadowInfluence"; amount: number }
@@ -849,6 +851,8 @@ export interface ActivatedBehavior {
   contingencyInspectionTeeps?: boolean;
   requireFactionEnhancement?: boolean;
   oncePerTurn?: boolean;
+  /** Choices that share this prefix spend one once-per-turn use together. */
+  oncePerTurnGroup?: string;
   loseInfluenceCost?:number;
   raiseTensionRace?:string;
   targetParticipantUsing?:AbilityName;
@@ -939,6 +943,11 @@ export interface ActivatedBehavior {
   requireTargetDiscardNamed?: string[];
   /** Pay the target's printed cost as influence (Doctor Sheridan discard-location sponsor). */
   payTargetPrintedCost?: boolean;
+  /** Forced Evolution: current Military must be strictly less than Shadow influence, and the printed cost must be defined. */
+  militaryBelowShadowInfluence?: boolean;
+  requireDefinedPrintedCost?: boolean;
+  /** Order Above All offers a war conflict or conflict card after its costs are paid. */
+  cancelWarOrCardConflict?: boolean;
   /** Menu label when this ability is one of several `activatedChoices`. */
   label?: string;
   /** Stable id when this ability is one of several `activatedChoices`. */
@@ -2492,6 +2501,15 @@ export interface AgendaBehavior {
   babylonPowerAfterPrewarTwenty?: boolean;
   victoryAllFactionMarkAndHighestInfluence?: MarkName;
   forbidSponsorFactionMark?: MarkName;
+  forbidSponsorFactionMarks?: MarkName[];
+  sponsorMarksRequired?: { mark: MarkName; amount: number };
+  /** Shadow/Vorlon/Babylon influence counted as power. Fractions round up; a negative result stays negative. */
+  elderPower?: "shadow-minus-vorlon" | "vorlon-minus-shadow" | "babylon-minus-average" | "lower-minus-half-higher";
+  forbidGainingMarks?: MarkName[];
+  /** Ambassador marks bestowed by this agenda cannot be spent by a purge. */
+  unpurgeableAmbassadorMarks?: boolean;
+  /** Leaving play while Ulkesh blocks Vorlon purges leaves one Vorlon mark on the ambassador. */
+  retainVorlonMarkIfUlkesh?: boolean;
   innerCircleAbilityBonus?: {ability:AbilityName;amount:number};
   powerPerCharacterWithMark?: MarkName;
   initiatedWinAmbassadorMark?: MarkName;
@@ -2614,6 +2632,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.vorlon-order",enhancement:{global:true,sponsorMarksRequired:{mark:"vorlon",amount:7},nameNonShadowEventOnSponsor:true}}),
   behavior({id:"aftermath.disarray",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-ambassador",simpleAmbassadorTarget:true,validateTargetEntries:true,remainsInPlay:true,disruptHostFactionAgenda:true,ops:[]}}),
   behavior({id:"character.refa-home-ambassador",character:{startingHomeFaction:true}}),
+  behavior({id:"agenda.defend-the-races",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMarksRequired:{mark:"destiny",amount:3},forbidSponsorFactionMarks:["shadow","vorlon"],forbidGainingMarks:["shadow","vorlon"],elderPower:"babylon-minus-average",activated:{rotate:false,allowRotated:true,oncePerTurn:true,loseInfluenceCost:2,target:"none",validateTargets:true,ops:[{op:"gainBabylonInfluence",amount:1}]}}}),
+  behavior({id:"agenda.forced-evolution",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMarksRequired:{mark:"shadow",amount:5},elderPower:"shadow-minus-vorlon",activatedChoices:[{choiceId:"transfer-shadow",label:"Transfer 1 influence to the Shadows",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainShadowInfluence",amount:1}]},{choiceId:"neutralize",label:"Rotate, pay a fleet's cost, and neutralize it",rotate:true,target:"fleet",fleetTargetAnyFaction:true,militaryBelowShadowInfluence:true,requireDefinedPrintedCost:true,payTargetPrintedCost:true,payTargetPrintedCostWithoutDiscount:true,purgeFactionMarkCost:{mark:"shadow",amount:1},validateTargets:true,ops:[{op:"neutralizeTarget"}]}]}}),
+  behavior({id:"agenda.order-above-all",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMarksRequired:{mark:"vorlon",amount:5},elderPower:"vorlon-minus-shadow",activatedChoices:[{choiceId:"transfer-vorlon",label:"Transfer 1 influence to the Vorlons",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainVorlonInfluence",amount:1}]},{choiceId:"cancel",label:"Rotate and purge a Vorlon Mark to cancel a conflict",rotate:true,oncePerTurn:true,target:"none",purgeFactionMarkCost:{mark:"vorlon",amount:1},validateTargets:true,cancelWarOrCardConflict:true,ops:[{op:"cancelWarOrCardConflict"}]}]}}),
+  behavior({id:"agenda.playing-both-sides",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,forbidSponsorFactionMarks:["shadow","vorlon"],ambassadorMarks:{shadow:1,vorlon:1},unpurgeableAmbassadorMarks:true,forbidGainingMarks:["shadow","vorlon"],retainVorlonMarkIfUlkesh:true,elderPower:"lower-minus-half-higher",activatedChoices:[{choiceId:"transfer-shadow",label:"Transfer 1 influence to the Shadows",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainShadowInfluence",amount:1}]},{choiceId:"transfer-vorlon",label:"Transfer 1 influence to the Vorlons",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainVorlonInfluence",amount:1}]}]}}),
   behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 

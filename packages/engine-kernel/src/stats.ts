@@ -1511,6 +1511,10 @@ export function powerOf(
     }
     if (agenda?.powerFromHighestOwnTension) sourcePower += Math.max(0, ...Object.entries(state.tensions).filter(([key]) => key.startsWith(`${entry.race}->`) || key.startsWith(`${entry.factionId}->`)).map(([,value]) => value));
     if(agenda?.powerFromTensionToward)sourcePower+=state.tensions[tensionKey(entry.race,agenda.powerFromTensionToward)]??2;
+    if(agenda?.elderPower==="shadow-minus-vorlon")sourcePower+=state.shadowInfluence-state.vorlonInfluence;
+    if(agenda?.elderPower==="vorlon-minus-shadow")sourcePower+=state.vorlonInfluence-state.shadowInfluence;
+    if(agenda?.elderPower==="babylon-minus-average")sourcePower+=effectiveBabylonInfluence(state,catalog)-Math.ceil((state.shadowInfluence+state.vorlonInfluence)/2);
+    if(agenda?.elderPower==="lower-minus-half-higher"){const low=Math.min(state.shadowInfluence,state.vorlonInfluence),high=Math.max(state.shadowInfluence,state.vorlonInfluence);sourcePower+=low-Math.ceil(high/2);}
     if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;
     if(readyTotal && readyTotal.per>0){
