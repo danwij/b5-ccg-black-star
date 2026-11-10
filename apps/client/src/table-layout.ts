@@ -338,11 +338,10 @@ export function layoutMatchTable(
     ? observation.pending.decision.prompt
     : null;
   const promptText = sidePrompt
-    ?? (observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection" ? observation.pending.decision.prompt :
-    arrangement === "multi-pending"
-      ? `Multi-seat table (${otherFactions.length} opponents) — provisional dock; dual-band layout is for 2-player.`
-      : observation.pending?.youAreChooser
-        ? observation.pending.publicPrompt
+    ?? (observation.pending?.youAreChooser
+      ? observation.pending.decision?.kind === "hand-inspection" ? observation.pending.decision.prompt : observation.pending.publicPrompt
+      : arrangement === "multi-pending"
+        ? `Multi-seat table (${otherFactions.length} opponents) — provisional dock; dual-band layout is for 2-player.`
         : `${observation.phase} · turn ${observation.turn}${observation.activeSeat === you ? " · your action" : ""}`);
   const prompt = {
     x: phone ? margin : Math.round(width / 2 - 220),

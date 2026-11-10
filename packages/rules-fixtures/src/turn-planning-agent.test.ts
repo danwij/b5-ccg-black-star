@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Engine, TurnPlanningAgent, LegalPassAgent, runSeatAgents, createComputerPlayer, BUILTIN_COMPUTER_PLAYERS, DEFAULT_PLAYER_ID, reconstructPublicState } from "@b5/engine-kernel";
 import { TurnPlanningAgent as BeforeOptimization } from "../../engine-kernel/src/player-versions/turn-planning-0.67.1/turn-planning-agent";
+import { TurnPlanningAgent as OptimizedPlanner } from "../../engine-kernel/src/player-versions/turn-planning-0.67.2/turn-planning-agent";
 import { reconstructPlanningState } from "../../engine-kernel/src/public-state-reconstruction";
 import { HUMAN, NARN, startAction, factionOf, must, play } from "./helpers";
 import { injectCard } from "./card-matrix/inject";
@@ -10,6 +11,11 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import previousPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.0/provenance.json";
 import unoptimizedPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.1/provenance.json";
+import optimizedPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.67.2/provenance.json";
+import conflictPlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.68.0/provenance.json";
+import deadlinePlannerProvenance from "../../engine-kernel/src/player-versions/turn-planning-0.68.1/provenance.json";
+import {HeuristicAgent} from "@b5/engine-kernel";
+import {withPlanningDeadline,PlanningDeadlineExceeded} from "../../engine-kernel/src/planning-deadline";
 
 function setup() {
   const e = startAction(), catalog = e["deps"].catalog;
@@ -42,12 +48,85 @@ function setup() {
 }
 
 describe("whole-turn computer planning", () => {
+  it("preserves the 0.68.1 source and descriptor",()=>{
+    for(const [file,hash]of Object.entries(deadlinePlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.68.1/${file}`)).digest("hex")).toBe(hash);
+    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.1")!;
+    expect(player).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.68.1",title:"Turn planner · 0.68.1",description:"Preserves useful conflict plans with cooperative decision deadlines and faster participation previews. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.1",calibration:"experimental"});
+    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.68.1");
+  });
+  it("preserves the 0.68.0 planner and saved descriptor",()=>{
+    for(const [file,hash]of Object.entries(conflictPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.68.0/${file}`)).digest("hex")).toBe(hash);
+    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.0")!;
+    expect(player).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.68.0",title:"Turn planner · 0.68.0",description:"Explores rewarding conflicts before development, reserves search work across candidates, and diagnoses incomplete plans. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.0",calibration:"experimental"});
+    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.68.0");
+  });
+  it("charges initial ranking against the original decision deadline",async()=>{
+    const s=setup(),input=s.input({maxSteps:192,deadlineMs:1000}),before=s.e.snapshot();
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0),rank=HeuristicAgent.prototype.rank;
+    const spy=vi.spyOn(HeuristicAgent.prototype,"rank").mockImplementation(function(this:HeuristicAgent,input){const ranked=rank.call(this,input);clock.mockReturnValue(700);return ranked;});
+    try{
+      const answer=await s.agent.decide(input);
+      expect(answer.command.args.optionIds).toEqual(["decline"]);
+      expect(s.agent.inspectPlan().diagnostics?.status).toBe("deadline");
+      expect(s.agent.inspectPlan().diagnostics?.attempts).toHaveLength(0);
+      expect(s.agent.inspectPlan().lastDecision?.elapsedMs).toBe(700);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(s.e.snapshot()).toEqual(before);
+    }finally{spy.mockRestore();clock.mockRestore();}
+  });
+  it("keeps a verified conflict prefix when later ranking exhausts the deadline",async()=>{
+    const s=setup(),input=s.input({maxSteps:192,deadlineMs:1000}),before=s.e.snapshot();
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0),rank=HeuristicAgent.prototype.rank;
+    const spy=vi.spyOn(HeuristicAgent.prototype,"rank").mockImplementation(function(this:HeuristicAgent,input){
+      const ranked=rank.call(this,input);
+      if(input.observation.cards.some(c=>c.viewRef===s.supporter.id&&c.rotated))clock.mockReturnValue(700);
+      return ranked;
+    });
+    try{
+      const answer=await s.agent.decide(input);
+      expect(answer.command.args.optionIds).toEqual([`declare:${s.source.id}`]);
+      expect(s.agent.inspectPlan().plan?.certifiedPrefix).toBe(true);
+      expect(s.e.snapshot()).toEqual(before);
+    }finally{spy.mockRestore();clock.mockRestore();}
+  });
+  it("answers mandatory choices legally when the decision deadline expires",async()=>{
+    const s=setup();s.e.state.phase="action";s.e.state.pending=null;s.e.state.cursor=s.e["turnOrder"]().indexOf(HUMAN);s.e["promptAction"](false);
+    must(play(s.e,HUMAN,`sponsor:${s.recruit.id}`));
+    const input=s.input({maxSteps:192,deadlineMs:1000});expect(input.decision.kind).toBe("sponsor-pick");
+    const clock=vi.spyOn(performance,"now").mockReturnValue(0),rank=HeuristicAgent.prototype.rank;
+    const spy=vi.spyOn(HeuristicAgent.prototype,"rank").mockImplementation(function(this:HeuristicAgent,input){const ranked=rank.call(this,input);clock.mockReturnValue(960);return ranked;});
+    let answer;
+    try{
+      answer=await s.agent.decide(input);
+      expect(s.agent.inspectPlan().lastDecision?.path).toBe("deadline-fallback");
+      const selected=answer.command.args.optionIds as string[];
+      expect(selected).toHaveLength(1);expect(input.decision.options.some(o=>o.id===selected[0])).toBe(true);
+      expect(selected).not.toContain("pass");
+    }finally{spy.mockRestore();clock.mockRestore();}
+    must(s.e.apply(HUMAN,{...answer!.command,matchId:s.e.state.matchId,commandId:"mandatory-deadline-answer"}));
+    expect(s.recruit.zone).toBe("support");
+  });
+  it("cancels expensive native menus without mutating authority or leaking cancellation",()=>{
+    const s=setup(),before=s.e.snapshot(),definition=s.e["def"].bind(s.e),clock=vi.spyOn(performance,"now").mockReturnValue(0);
+    let reads=0;
+    const spy=vi.spyOn(s.e as any,"def").mockImplementation((card:any)=>{if(++reads===4)clock.mockReturnValue(11);return definition(card);});
+    try{expect(()=>withPlanningDeadline(10,()=>s.e["actionOptions"](HUMAN))).toThrow(PlanningDeadlineExceeded);}
+    finally{spy.mockRestore();clock.mockRestore();}
+    expect(s.e.snapshot()).toEqual(before);
+    expect(()=>s.e["actionOptions"](HUMAN)).not.toThrow();
+  });
+  it("preserves the 0.67.2 source and the recorded game's saved descriptor hash",()=>{
+    for(const [file,hash]of Object.entries(optimizedPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.2/${file}`)).digest("hex")).toBe(hash);
+    const player=BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.2")!;
+    expect(createHash("sha256").update(JSON.stringify(player)).digest("hex")).toBe("914c57faadbae2a03c64b2feff8a26edaa38eb9827367d859e987597a2113f89");
+    expect(createComputerPlayer(player,setup().catalog.values()).agentVersion).toBe("0.67.2");
+  });
   it("returns the same command and complete plan with fewer repeated projections",async()=>{
     const s=setup(),input=s.input(),snapshot=s.e.snapshot();
     const clock=vi.spyOn(performance,"now").mockReturnValue(0);
     const project=vi.spyOn(Engine.prototype as any,"projectView");
     try {
-      const before=new BeforeOptimization(s.catalog.values()),after=new TurnPlanningAgent(s.catalog.values());
+      const before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
       project.mockClear();const first=await before.decide(structuredClone(input)),beforeReads=project.mock.calls.length;
       project.mockClear();const second=await after.decide(structuredClone(input)),afterReads=project.mock.calls.length;
       expect(second).toEqual(first);expect(after.inspectPlan()).toEqual(before.inspectPlan());
@@ -68,13 +147,13 @@ describe("whole-turn computer planning", () => {
     s.e.state.version++;s.e.state.pending=null;s.e["promptConflict"]();
     const input=s.input(),clock=vi.spyOn(performance,"now").mockReturnValue(0);
     try {
-      const before=new BeforeOptimization(s.catalog.values()),after=new TurnPlanningAgent(s.catalog.values());
+      const before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
       expect(await after.decide(structuredClone(input))).toEqual(await before.decide(structuredClone(input)));
       expect(after.inspectPlan()).toEqual(before.inspectPlan());
     } finally {clock.mockRestore();}
   });
   it("does not reuse read results across native commands or an intervening modifier",async()=>{
-    const s=setup(),before=new BeforeOptimization(s.catalog.values()),after=new TurnPlanningAgent(s.catalog.values());
+    const s=setup(),before=new BeforeOptimization(s.catalog.values()),after=new OptimizedPlanner(s.catalog.values());
     const clock=vi.spyOn(performance,"now").mockReturnValue(0);
     try {
       for(let n=0;n<8 && s.e.state.pending;n++){
@@ -104,7 +183,7 @@ describe("whole-turn computer planning", () => {
   it("preserves the original 0.67.0 source and saved player descriptor",()=>{
     for(const [file,hash] of Object.entries(previousPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.0/${file}`)).digest("hex")).toBe(hash);
     expect(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.67.0",title:"Turn planner · 0.67.0",description:"Plans conflict support and development together, then checks priorities at every opportunity and revises after board changes. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.67.0",calibration:"experimental"});
-    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.67.2");
+    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.68.2");
   });
   it("supports normally when the character has a separate unused draw ability", async () => {
     const s=setup();s.e["moveZone"](s.recruit,"discard");

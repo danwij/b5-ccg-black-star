@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ArcRotateCamera, Matrix, MeshBuilder, NullEngine, Scene, TransformNode, Vector3 } from "@babylonjs/core";
 import { targetingLayout } from "./targeting-layout";
-import { CARD_HEIGHT, CARD_WIDTH, frameCamera, projectNdc } from "./poses";
+import { CARD_HEIGHT, CARD_WIDTH, frameCamera, projectNdc, tableDivider } from "./poses";
 import { createDemoState, type DemoCard } from "./demo-state";
 import { pickCardMesh } from "./card-picking";
 import { TablePreviewScreen } from "./table-preview-screen";
@@ -27,7 +27,7 @@ describe("card targeting layout", () => {
         const refs = new Set(cards.slice(0, count).map(card => card.instanceId));
         const right = aspect > 1 ? 0.4 : 0.94;
         const poses = targetingLayout(cards, refs, frame, -0.5, right);
-        const meshes = cards.map(card => {
+        const meshes = cards.filter(card => poses.has(card.instanceId)).map(card => {
           const root = new TransformNode(card.instanceId, scene), pose = poses.get(card.instanceId)!;
           root.position.set(pose.position.x, pose.position.y, pose.position.z);
           root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
@@ -44,7 +44,16 @@ describe("card targeting layout", () => {
           const box = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
             bottom: Math.min(...points.map(p => p.y)), top: Math.max(...points.map(p => p.y)) };
           expect(box.left).toBeGreaterThan(-0.5); expect(box.right).toBeLessThan(right);
-          expect(box.bottom).toBeGreaterThan(-0.5); expect(box.top).toBeLessThan(0.58);
+          expect(box.bottom).toBeGreaterThan(-0.5); expect(box.top).toBeLessThan(0.76);
+          const divider = projectNdc(tableDivider().position, frame).y;
+          if (card.seat === "player") {
+            expect(box.top).toBeLessThan(divider);
+            expect(root.position.z).toBeGreaterThan(0);
+          } else {
+            expect(box.bottom).toBeGreaterThan(divider);
+            expect(root.position.z).toBeLessThan(0);
+          }
+          expect(root.rotation.x).toBe(0); expect(root.rotation.z).toBe(0);
           const center = Vector3.Project(root.position, Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()));
           expect(pickCardMesh(scene, center.x, center.y)?.metadata.cardId).toBe(card.instanceId);
           return box;
@@ -52,9 +61,31 @@ describe("card targeting layout", () => {
         boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => {
           expect(a.right <= b.left || b.right <= a.left || a.top <= b.bottom || b.top <= a.bottom).toBe(true);
         }));
-        for (const card of cards.slice(count)) expect(projectNdc(poses.get(card.instanceId)!.position, frame).y).toBeCloseTo(0.79);
+        for (const card of cards.slice(count)) {
+          const pose = poses.get(card.instanceId);
+          if (!pose) continue;
+          const divider = projectNdc(tableDivider().position, frame).y;
+          expect(card.seat === "player" ? projectNdc(pose.position, frame).y < divider : projectNdc(pose.position, frame).y > divider).toBe(true);
+        }
       } finally { scene.dispose(); engine.dispose(); }
     }
+  });
+
+  it("keeps discard choices in hand and does not rearrange the board for them", () => {
+    const frame = frameCamera("medium", 1.6);
+    const hand = { ...card(2), zone: "hand" as const };
+    const discard = { ...card(3), zone: "discard" as const };
+    expect(targetingLayout([card(0), card(1), hand, discard], new Set([hand.instanceId, discard.instanceId]), frame).size).toBe(0);
+    const poses = targetingLayout([card(0), hand, discard], new Set(["card-0", hand.instanceId, discard.instanceId]), frame);
+    expect([...poses.keys()]).toEqual(["card-0"]);
+  });
+
+  it("uses the field seat for attached and foreign cards", () => {
+    const foreign = { ...card(0), placementSeat: "opponent" as const };
+    const frame = frameCamera("medium", 1.6);
+    const pose = targetingLayout([foreign], new Set([foreign.instanceId]), frame).get(foreign.instanceId)!;
+    expect(pose.position.z).toBeLessThan(0);
+    expect(pose.rotation.y).toBe(Math.PI);
   });
 
   it("leaves hidden cards private and returns to the committed layout when targeting ends", () => {
@@ -71,6 +102,10 @@ describe("card targeting layout", () => {
     expect(poseOf(target.instanceId)).not.toEqual(base);
     const cache = Reflect.get(screen, "targetPoses").call(screen);
     expect(Reflect.get(screen, "targetPoses").call(screen)).toBe(cache);
+    const hand = state.cards.find(card => card.zone === "hand")!;
+    Reflect.set(screen, "live", { targetCardRefs: new Set([hand.instanceId]) });
+    expect(poseOf(hand.instanceId)).toEqual(visualCardPose(state, hand.instanceId, frame));
+    expect(poseOf(target.instanceId)).toEqual(base);
     Reflect.set(screen, "live", { targetCardRefs: new Set() });
     expect(poseOf(target.instanceId)).toEqual(base);
     expect(state.cards).toEqual(original);

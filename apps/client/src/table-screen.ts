@@ -255,6 +255,26 @@ export class TableScreen {
     const catalog = social?.catalog ?? [];
     const speaking = social?.speakingSeats ?? new Set<string>();
 
+    const prompt = new Graphics();
+    prompt.roundRect(layout.prompt.x, layout.prompt.y, layout.prompt.w, layout.prompt.h, 8).fill({ color: 0x1a2420, alpha: 0.92 });
+    this.chrome.addChild(prompt);
+    const finished = observation.status === "finished";
+    const promptBody = finished
+      ? matchResult(observation)!.announcement
+      : observation.pending?.youAreChooser || layout.arrangement === "multi-pending"
+        ? layout.prompt.text
+        : status || layout.prompt.text;
+    const promptText = new Text({
+      text: expandedDecision ? "" : promptBody,
+      style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: layout.prompt.w - 20 },
+    });
+    promptText.x = layout.prompt.x + 12;
+    promptText.y = layout.prompt.y + 14;
+    this.chrome.addChild(promptText);
+
+    // Paint decision feedback before any portrait or card artwork awaits.
+    this.handlers.onRender?.();
+
     await this.drawSeatPanel(layout.ownSeat, 0x24352c, observation, observation.recipient, catalog, speaking.has(observation.recipient), token);
     for (const lane of layout.opponents) {
       await this.drawSeatPanel(lane.seat, 0x1b2a22, observation, lane.seatId, catalog, speaking.has(lane.seatId), token);
@@ -327,25 +347,8 @@ export class TableScreen {
       }
     }
 
-    const prompt = new Graphics();
-    prompt.roundRect(layout.prompt.x, layout.prompt.y, layout.prompt.w, layout.prompt.h, 8).fill({ color: 0x1a2420, alpha: 0.92 });
-    this.chrome.addChild(prompt);
-    const finished = observation.status === "finished";
-    const sideQuestion = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.conflictId);
-    const promptBody = finished
-      ? matchResult(observation)!.announcement
-      : sideQuestion || layout.arrangement === "multi-pending" ||
-          (observation.pending?.youAreChooser && (["hand-inspection", "hand-discard"].includes(observation.pending.decision?.kind ?? "") ||
-            observation.pending.decision?.min !== 1 || observation.pending.decision?.max !== 1))
-        ? layout.prompt.text
-        : status || layout.prompt.text;
-    const promptText = new Text({
-      text: expandedDecision ? "" : promptBody,
-      style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: 14, wordWrap: true, wordWrapWidth: layout.prompt.w - 20 },
-    });
-    promptText.x = layout.prompt.x + 12;
-    promptText.y = layout.prompt.y + 14;
-    this.chrome.addChild(promptText);
+    // Preserve the original final layering above the conflict panels.
+    this.chrome.addChild(prompt, promptText);
 
     const leave = layout.hits.find((hit) => hit.id === "menu:home");
     if (leave) {

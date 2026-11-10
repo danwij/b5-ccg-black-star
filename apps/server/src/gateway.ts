@@ -12,6 +12,7 @@ import { summarizeMechanic } from "@b5/card-catalog/mechanic";
 import { Engine, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
 import type { DecisionAgent } from "@b5/rules-api";
 import { ComputerPlayerRegistry } from "./computer-players";
+import { recordComputerDiagnostics } from "./computer-diagnostics";
 import type { ClientMessage, LobbyView, ServerMessage } from "@b5/protocol";
 import type { DeckList, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_FORMAT } from "@b5/rules-variants";
@@ -774,26 +775,41 @@ export class GameGateway {
       if (!pending) return;
       const seat = lobby.seats.find((entry) => entry.seatId === pending.chooserSeat);
       if (!seat || seat.controller !== "computer") return;
-      const observation = engine.project(seat.seatId);
       let agent = this.computerAgents.get(seat);
       if (!agent) {
         agent = seat.computerPolicy === "heuristic" ? this.computerPlayers.create(seat.computerPlayerId ?? BASELINE_PLAYER_ID, catalogMap().values(), seat.computerPlayerHash) : new LegalPassAgent();
         this.computerAgents.set(seat, agent);
       }
+      const observationStarted=performance.now();
+      const observed=agent.agentType==="turn-planning"?engine.observeWithPlanningState(seat.seatId):undefined;
+      const observation=observed?.observation??engine.project(seat.seatId);
+      const observationElapsedMs=performance.now()-observationStarted;
+      const decisionStarted=performance.now();
       const decision = await agent.decide(structuredClone({
         observation,
-        planningState: agent.agentType === "turn-planning" ? engine.exportPublicReconstruction(seat.seatId) : undefined,
+        planningState: observed?.planningState,
         decision: observation.pending?.decision ?? null,
         rememberedEvents: observation.log,
         budget: { maxSteps: agent.agentType === "turn-planning" ? 192 : 10, deadlineMs: 1000 },
       }));
-      const current = engine.project(seat.seatId);
-      if (current.version !== observation.version || current.pending?.decisionId !== observation.pending?.decisionId) continue;
+      const decisionElapsedMs=performance.now()-decisionStarted;
+      const current = engine.decisionStamp();
+      if (current.version !== observation.version || current.decisionId !== observation.pending?.decisionId) continue;
+      const applyStarted=performance.now();
       const result = engine.apply(seat.seatId, {
         ...decision.command,
         commandId: `computer-${engine.state.version}-${guard}`,
         matchId: engine.state.matchId,
       });
+      const applyElapsedMs=performance.now()-applyStarted;
+      if(process.env.B5_COMPUTER_DIAGNOSTICS_DIR){
+        try{
+          await recordComputerDiagnostics(process.env.B5_COMPUTER_DIAGNOSTICS_DIR,{matchId:engine.state.matchId,seat:seat.seatId,policy:seat.computerPlayerId,
+            version:observation.version,decisionId:observation.pending?.decisionId,turn:observation.turn,kind:observation.pending?.decision?.kind,
+            selected:decision.command.args.optionIds,commandKind:decision.command.kind,elapsedMs:decisionElapsedMs,observationElapsedMs,applyElapsedMs,accepted:result.ok,
+            inspection:"inspectDiagnostics" in agent&&typeof agent.inspectDiagnostics==="function"?agent.inspectDiagnostics():undefined});
+        }catch(error){console.warn("Computer diagnostics could not be written:",String(error));}
+      }
       if (!result.ok) throw new Error(`Computer decision rejected: ${result.error?.message ?? "Unknown error"}. Reconnect to retry.`);
       await this.persist(lobby);
       this.publish?.(this.projections(lobby));

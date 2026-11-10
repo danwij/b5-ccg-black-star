@@ -24,6 +24,7 @@
     "smoke:computer:multiplayer": "tsx tools/import/src/computer-player-multiplayer.ts",
     "smoke:computer": "tsx tools/import/src/computer-player-smoke.ts",
     "diagnose:computer": "tsx tools/import/src/computer-player-diagnostics.ts",
+    "evaluate:planner": "tsx tools/import/src/evaluate-turn-planner.ts",
     "seed:decks": "node tools/default-decks/library.mjs",
     "test:decks": "node --test tools/default-decks/library.test.mjs",
     "test": "vitest run",

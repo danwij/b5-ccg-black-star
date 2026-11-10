@@ -49,6 +49,7 @@ export class MatchSession {
       observation.pending?.youAreChooser ? observation.pending.publicPrompt : `${observation.phase} · turn ${observation.turn}`);
   });
   private readonly choiceSelection = new ChoiceSelection();
+  private pendingChoiceCommandId: string | undefined;
   token = "";
   lobby: LobbyView | null = null;
   observation: SeatObservation | null = null;
@@ -257,17 +258,20 @@ export class MatchSession {
     if (!decision) return;
     const optionIds = this.choiceSelection.choose(this.observation, optionId);
     if (!optionIds) { this.listeners.onObservation?.(this.observation); return; }
+    const commandId = crypto.randomUUID();
+    this.pendingChoiceCommandId = commandId;
+    // Publish intent locally before waiting for native apply, persistence or bots.
+    this.listeners.onObservation?.(this.observation);
     this.send({
       type: "submitCommand",
       command: {
         matchId: this.lobby.matchId,
-        commandId: crypto.randomUUID(),
+        commandId,
         expectedVersion: this.observation.version,
         kind: "submitChoice",
         args: { decisionId: decision.decisionId, optionIds },
       },
     });
-    if (decision.min !== 1 || decision.max !== 1) this.listeners.onObservation?.(this.observation);
   }
 
   choiceObservation(): SeatObservation | null {
@@ -378,6 +382,15 @@ export class MatchSession {
 
   private onMessage(message: ServerMessage): void {
     if (this.disposed || this.reconnectRejected) return;
+    if (message.type === "commandResult" && message.commandId === this.pendingChoiceCommandId) {
+      this.pendingChoiceCommandId = undefined;
+      if (!message.ok) {
+        this.choiceSelection.retry();
+        this.listeners.onError?.(message.error ?? "The selection was rejected. Please try again.");
+        if (this.observation) this.listeners.onObservation?.(this.observation);
+      }
+      return;
+    }
     if (message.type === "error") {
       this.tutorialBusy = false;
       this.choiceSelection.retry();
@@ -458,7 +471,8 @@ export class MatchSession {
           (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
       this.tutorial = message.tutorial;
       this.tutorialBusy = false;
-      this.choiceSelection.retry();
+      // Same-version snapshots cannot unlock a command still awaiting authority.
+      // ChoiceSelection resets itself when recipient/version/decision changes.
       if (message.observation.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
       else if (this.lobby?.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, this.lobby.matchId);
       // Lessons have their own revision and may change without a rules command.
