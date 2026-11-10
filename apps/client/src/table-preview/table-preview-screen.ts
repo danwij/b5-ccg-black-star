@@ -1,3 +1,4 @@
+import { freezeStaticTableMaterial } from "./static-material";
 import { InspectionFaces } from "./inspection-faces";
 import { cardAttachments } from "../card-attachments";
 import { chaosTokenLabel } from "./chaos-token";
@@ -405,7 +406,7 @@ export class TablePreviewScreen {
       this.liveScorePanel.width = `${width}px`;
     }
     if (!this.liveActions || !this.liveStatus) {
-      this.syncTransport(); this.syncDiscardBrowser(); this.syncTurnPrompt(); this.paintFocus();
+      this.syncTransport(); this.syncDiscardBrowser(); this.fitControlPanel(); this.paintFocus();
       return;
     }
     for (const child of [...this.liveActions.children]) child.dispose();
@@ -1594,11 +1595,11 @@ export class TablePreviewScreen {
     material.diffuseTexture = markings;
     material.emissiveColor = new Color3(0.04, 0.06, 0.09);
     material.specularColor = new Color3(0.03, 0.04, 0.05);
-    ground.material = material;
+    ground.material = freezeStaticTableMaterial(material);
     // Separate raised markings stay in front of the opaque system bodies.
     // Match the former 8px border at 72..952 on the 1024px board texture.
     const borderWidth = 24 * 880 / 1024, borderDepth = 20 * 880 / 1024;
-    const borderMaterial = unlitColor("table-border", scene, new Color3(44 / 255, 69 / 255, 92 / 255));
+    const borderMaterial = freezeStaticTableMaterial(unlitColor("table-border", scene, new Color3(44 / 255, 69 / 255, 92 / 255)));
     for (const side of [-1, 1]) {
       const horizontal = MeshBuilder.CreateBox(`table-border-horizontal-${side}`,
         { width: borderWidth + 24 * 8 / 1024, height: 0.002, depth: 20 * 8 / 1024 }, scene);
@@ -1616,7 +1617,7 @@ export class TablePreviewScreen {
     const divider = tableDivider();
     const mesh = MeshBuilder.CreateBox("table-divider", { width: divider.width, height: 0.02, depth: divider.depth }, scene);
     mesh.position.set(divider.position.x, divider.position.y, divider.position.z);
-    mesh.material = unlitColor("table-divider", scene, new Color3(0.32, 0.45, 0.58));
+    mesh.material = freezeStaticTableMaterial(unlitColor("table-divider", scene, new Color3(0.32, 0.45, 0.58)));
     mesh.isPickable = false;
     mesh.receiveShadows = false;
   }
@@ -1804,6 +1805,7 @@ export class TablePreviewScreen {
     backMat.backFaceCulling = true;
     }
 
+    freezeStaticTableMaterial(edgeMat); freezeStaticTableMaterial(outlineMat); freezeStaticTableMaterial(backMat);
     const fronts = this.frontMaterials;
     for (const card of state.cards) {
       let front = card.definitionId === "hidden" ? backMat : fronts.get(card.definitionId);
@@ -1829,7 +1831,7 @@ export class TablePreviewScreen {
         front.disableLighting = true;
         front.specularColor = Color3.Black();
         front.backFaceCulling = true;
-        fronts.set(card.definitionId, front);
+        fronts.set(card.definitionId, freezeStaticTableMaterial(front));
       }
       const existing = this.nodes.get(card.instanceId);
       if (existing) existing.front.material = front;
@@ -2733,7 +2735,7 @@ export class TablePreviewScreen {
   }
 
   private fitControlPanel(): void {
-    if (!this.controlPanel) return;
+    if (!this.controlPanel) { this.fitStatusWidget(); this.syncTurnPrompt(); return; }
     const layout = this.chromeLayout(), { panel, compact, headerHeight } = layout;
     this.controlPanel.width = `${panel.w}px`; this.controlPanel.height = `${panel.h}px`;
     this.controlPanel.left = `${panel.x}px`;
@@ -2803,6 +2805,13 @@ export class TablePreviewScreen {
     if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
     if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
+    this.fitStatusWidget();
+    this.syncTurnPrompt();
+  }
+
+  /** Public table information stays laid out when the optional command menu is absent. */
+  private fitStatusWidget(): void {
+    const compact = this.chromeLayout().compact;
     if (this.statusWidget && this.state) {
       const table = this.statusWidget.panel;
       const oldSize = `${table.widthInPixels}:${table.heightInPixels}`;
@@ -2817,7 +2826,6 @@ export class TablePreviewScreen {
       table.scaleX = table.scaleY = scale;
       if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
     }
-    this.syncTurnPrompt();
   }
 
   private addPhoneTensionTable(stack: StackPanel): void {

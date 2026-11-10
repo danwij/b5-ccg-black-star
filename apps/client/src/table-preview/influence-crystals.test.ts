@@ -1,11 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { ArcRotateCamera, Mesh, MeshBuilder, NullEngine, Scene, Vector3 } from "@babylonjs/core";
+import { ArcRotateCamera, InstancedMesh, Mesh, MeshBuilder, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { InfluenceCrystals, crystalColumnSlot, crystalLabel, crystalSlots, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
 import { frameCamera, projectNdc } from "./poses";
 
 const value: CrystalInfluence = { seatId: "you", name: "You", seat: "player", rating: 10, available: 10, applied: 0, temporary: 0 };
 
 describe("board influence memory crystals", () => {
+  it("shares the exact crystal geometry across bounded material sources and cleans up every instance", () => {
+    const engine = new NullEngine(), scene = new Scene(engine);
+    const crystals = new InfluenceCrystals(scene, "full", false);
+    try {
+      crystals.sync([{...value,available:7,applied:3,temporary:2}],false);
+      const tokens = [...Reflect.get(crystals,"tokens").values()] as Array<{mesh:InstancedMesh}>;
+      expect(tokens).toHaveLength(12);
+      expect(tokens.every(t=>t.mesh instanceof InstancedMesh&&!t.mesh.isPickable)).toBe(true);
+      expect(scene.geometries).toHaveLength(1);
+      expect(new Set(tokens.map(t=>t.mesh.sourceMesh.geometry)).size).toBe(1);
+      expect(Reflect.get(crystals,"sources").size).toBe(3);
+      expect([...Reflect.get(crystals,"sources").values()].every((m:Mesh)=>!m.isVisible&&!m.isPickable)).toBe(true);
+      for(let i=0;i<8;i++)crystals.sync([{...value,available:i%2?6:7,applied:i%2?4:3,temporary:2}],false);
+      expect(Reflect.get(crystals,"sources").size).toBe(3);
+      crystals.dispose();expect(scene.meshes).toHaveLength(0);expect(scene.geometries).toHaveLength(0);
+    } finally {scene.dispose();engine.dispose();}
+  });
+
+  it("preserves in-flight movement while other crystals change material", () => {
+    const engine = new NullEngine(), scene = new Scene(engine);
+    const crystals = new InfluenceCrystals(scene,"full",false);
+    try {
+      const start={...value,temporary:2};crystals.sync([start],false);
+      crystals.sync([{...start,available:12,rating:12}],false);crystals.update(125,false);
+      const token=Reflect.get(crystals,"tokens").get("you:temporary:0"),position=token.mesh.position.clone();
+      const from=token.from.clone(),target=token.target.clone(),elapsed=token.elapsed;
+      crystals.sync([{...start,available:9,applied:3,rating:12}],false);
+      expect(token.mesh.position.equals(position)).toBe(true);expect(token.from.equals(from)).toBe(true);
+      expect(token.target.equals(target)).toBe(true);expect(token.elapsed).toBe(elapsed);
+      crystals.update(125,false);expect(token.elapsed).toBe(250);
+    }finally{crystals.dispose();scene.dispose();engine.dispose();}
+  });
+
   it("shows authoritative power and signed reasons, with an honest fallback for old snapshots", () => {
     const current = {...value,power:9,powerBreakdown:[{label:"Influence rating",amount:10},{label:"Payoff: previous action",amount:-1}]};
     expect(crystalLabel(current)).toContain("Power: 9");
@@ -86,13 +119,13 @@ describe("board influence memory crystals", () => {
     const crystals = new InfluenceCrystals(scene, "reduced", false);
     try {
       crystals.sync([value], false);
-      const positions = scene.meshes.map(mesh => mesh.position.clone());
+      const positions = new Map(scene.meshes.filter(mesh=>mesh.name.startsWith("memory-crystal:")).map(mesh=>[mesh.name,mesh.position.clone()]));
       const token = scene.getMeshByName("memory-crystal:you:0")!;
       const initial = token.position.clone();
       const spent = { ...value, available: 7, applied: 3 };
       crystals.sync([spent], false);
       expect(token.position.equals(initial)).toBe(true);
-      expect(token.material!.name).toBe("memory-crystal-spent");
+      expect(scene.getMeshByName("memory-crystal:you:0")!.material!.name).toBe("memory-crystal-spent");
       crystals.update(250, false);
       expect(token.position.equals(initial)).toBe(true);
       crystals.sync([spent], false);
@@ -100,11 +133,13 @@ describe("board influence memory crystals", () => {
       expect(token.position.subtract(crystalSlots(spent)[0]!.position).length()).toBeLessThan(0.00001);
       crystals.sync([value], false);
       crystals.update(500, false);
-      expect(scene.getMeshByName("memory-crystal:you:0")).toBe(token);
+      const current = scene.getMeshByName("memory-crystal:you:0")!;
+      expect(current.position.equals(initial)).toBe(true);
       expect(token.position.subtract(initial).length()).toBeLessThan(0.00001);
-      expect(token.material!.name).toBe("memory-crystal-lit");
-      expect(scene.meshes).toHaveLength(10);
-      expect(scene.meshes.every((mesh, index) => mesh.position.equals(positions[index]!))).toBe(true);
+      expect(current.material!.name).toBe("memory-crystal-lit");
+      const visible = scene.meshes.filter(mesh=>mesh.name.startsWith("memory-crystal:"));
+      expect(visible).toHaveLength(10);
+      expect(visible.every(mesh => mesh.position.equals(positions.get(mesh.name)!))).toBe(true);
     } finally { crystals.dispose(); scene.dispose(); engine.dispose(); }
   });
 
@@ -132,11 +167,11 @@ describe("board influence memory crystals", () => {
       crystals.sync([value], false);
       const changed = { ...value, available: 3, applied: 2, rating: 5 };
       crystals.sync([changed], true);
-      expect(scene.meshes).toHaveLength(5);
+      expect(scene.meshes.filter(mesh=>mesh.name.startsWith("memory-crystal:"))).toHaveLength(5);
       expect(scene.getMeshByName("memory-crystal:you:0")!.position.equals(crystalSlots(changed)[0]!.position)).toBe(true);
       crystals.sync([{ ...changed, seatId: "opponent", seat: "opponent" }], true);
       expect(scene.getMeshByName("memory-crystal:you:0")).toBeNull();
-      expect(scene.meshes).toHaveLength(5);
+      expect(scene.meshes.filter(mesh=>mesh.name.startsWith("memory-crystal:"))).toHaveLength(5);
       crystals.dispose();
       expect(scene.meshes).toHaveLength(0);
     } finally { scene.dispose(); engine.dispose(); }

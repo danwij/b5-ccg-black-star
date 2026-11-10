@@ -1,4 +1,4 @@
-import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, type Scene } from "@babylonjs/core";
+import { Color3, DynamicTexture, Mesh, MeshBuilder, StandardMaterial, TransformNode, Vector3, type InstancedMesh, type Scene } from "@babylonjs/core";
 import { CARD_HEIGHT, projectNdc, viewPoint, type CameraFrame } from "./poses";
 
 export function crystalColumnSlot(seat: "player" | "opponent", camera: CameraFrame, width: number, height: number) {
@@ -65,7 +65,8 @@ export class InfluenceCrystals {
       .flatMap(([id, group]) => [group.root, ...(this.labels.has(id) ? [this.labels.get(id)!.mesh] : [])]);
   }
   private readonly roots = new Map<string, { root: TransformNode; seat: "player" | "opponent" }>();
-  private readonly tokens = new Map<string, { mesh: Mesh; from: Vector3; target: Vector3; elapsed: number }>();
+  private readonly tokens = new Map<string, { mesh: InstancedMesh; from: Vector3; target: Vector3; elapsed: number }>();
+  private readonly sources = new Map<StandardMaterial, Mesh>();
   private readonly labels = new Map<string, { mesh: Mesh; texture: DynamicTexture; value: string; pixelWidth: number }>();
   private readonly bright: StandardMaterial;
   private readonly dim: StandardMaterial;
@@ -102,10 +103,10 @@ export class InfluenceCrystals {
       group.seat = value.seat;
       for (const slot of crystalSlots(value)) {
         keep.add(slot.id);
+        const material = slot.spent ? this.dim : slot.temporary ? this.temporary : this.bright;
         let token = this.tokens.get(slot.id);
         if (!token) {
-          const mesh = MeshBuilder.CreatePolyhedron(`memory-crystal:${slot.id}`, { type: 1, sizeX: 0.065, sizeY: 0.19, sizeZ: 0.06, flat: true }, this.scene);
-          mesh.isPickable = false;
+          const mesh = this.crystalInstance(slot.id, material);
           mesh.parent = group.root;
           mesh.rotation.set(0.3, 0, 0.12);
           mesh.position.copyFrom(slot.position);
@@ -115,7 +116,15 @@ export class InfluenceCrystals {
         if (!token.target.equals(slot.position)) {
           token.from.copyFrom(token.mesh.position); token.target.copyFrom(slot.position); token.elapsed = 0;
         }
-        token.mesh.material = slot.spent ? this.dim : slot.temporary ? this.temporary : this.bright;
+        if (token.mesh.material !== material) {
+          // Instances inherit their source material. Retarget without restarting
+          // the token's movement or changing its displayed transform.
+          const previous = token.mesh, mesh = this.crystalInstance(slot.id, material);
+          mesh.parent = previous.parent;
+          mesh.position.copyFrom(previous.position); mesh.rotation.copyFrom(previous.rotation);
+          mesh.scaling.copyFrom(previous.scaling);
+          previous.dispose(); token.mesh = mesh;
+        }
         if (!this.initialized || reducedMotion) { token.mesh.position.copyFrom(token.target); token.elapsed = 500; }
       }
       if (this.showLabels) this.syncLabel(value);
@@ -130,6 +139,21 @@ export class InfluenceCrystals {
       group.root.dispose(); this.roots.delete(id);
     }
     this.initialized = true;
+  }
+
+  private crystalInstance(id: string, material: StandardMaterial): InstancedMesh {
+    let source = this.sources.get(material);
+    if (!source) {
+      const shared = this.sources.values().next().value;
+      source = shared ? shared.clone(`crystal-source:${material.name}`, null, true)! :
+        MeshBuilder.CreatePolyhedron(`crystal-source:${material.name}`,
+          { type: 1, sizeX: 0.065, sizeY: 0.19, sizeZ: 0.06, flat: true }, this.scene);
+      source.material = material; source.isVisible = false; source.isPickable = false;
+      this.sources.set(material, source);
+    }
+    const mesh = source.createInstance(`memory-crystal:${id}`);
+    mesh.isPickable = false;
+    return mesh;
   }
 
   update(dt: number, reducedMotion: boolean): void {
@@ -271,6 +295,8 @@ export class InfluenceCrystals {
     for (const token of this.tokens.values()) token.mesh.dispose();
     for (const label of this.labels.values()) { label.texture.dispose(); label.mesh.dispose(false, true); }
     this.tokens.clear(); this.labels.clear();
+    for (const source of this.sources.values()) source.dispose();
+    this.sources.clear();
     for (const group of this.roots.values()) group.root.dispose();
     this.roots.clear();
     this.bright.dispose(); this.dim.dispose(); this.temporary.dispose();
