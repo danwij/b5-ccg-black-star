@@ -245,6 +245,11 @@ export class TablePreviewScreen {
   private cardTemplates: Record<"edge" | "plane" | "outline", import("@babylonjs/core").Mesh> | null = null;
   private liveUpdateToken = 0;
   private lastRenderedFrameAt = 0;
+  private damageLayoutRevision = 0;
+  private damageLayoutCache?: {
+    revision: number; state: DemoState; live: LiveTableView; hover: string | null;
+    width: number; height: number;
+  };
 
   static async createLive(canvas: HTMLCanvasElement, handlers: TablePreviewHandlers, live: LiveTableView, quality: TableGraphics, signal?: AbortSignal): Promise<TablePreviewScreen> {
     const screen = new TablePreviewScreen(canvas, handlers);
@@ -2404,6 +2409,7 @@ export class TablePreviewScreen {
     const nodes = this.nodes.get(instanceId);
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
+    this.damageLayoutRevision++;
     this.shadowMap?.resetRefreshCounter();
     nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
     nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
@@ -2446,6 +2452,7 @@ export class TablePreviewScreen {
     const camera = this.camera;
     if (!camera) return;
     this.shadowMap?.resetRefreshCounter();
+    this.damageLayoutRevision++;
     const frame = this.cameraFrame;
     camera.target.copyFromFloats(frame.target.x, frame.target.y, frame.target.z);
     camera.alpha = frame.alpha;
@@ -3163,6 +3170,15 @@ export class TablePreviewScreen {
   /** Readable impairment on each damaged card. The badge follows hover enlargement. */
   private layoutDamageBadges(): void {
     if (!this.ui || !this.state || !this.live) return;
+    const width = this.canvas.clientWidth, height = this.canvas.clientHeight;
+    const cached = this.damageLayoutCache;
+    // Resting cards keep exactly the same projected bounds and damage text.
+    // Hover outlines pulse and hover copies move, so lay them out every frame.
+    if (!this.hoverId && cached && cached.revision === this.damageLayoutRevision
+      && cached.state === this.state && cached.live === this.live && cached.hover === this.hoverId
+      && cached.width === width && cached.height === height) return;
+    this.damageLayoutCache = { revision: this.damageLayoutRevision, state: this.state, live: this.live,
+      hover: this.hoverId, width, height };
     const wanted = new Set<string>();
     for (const card of this.state.cards) {
       if (card.zone !== "table") continue;
@@ -3224,6 +3240,7 @@ export class TablePreviewScreen {
   }
 
   private clearDamagePlates(): void {
+    this.damageLayoutCache = undefined;
     for (const entry of this.damagePlates.values()) entry.plate.dispose();
     this.damagePlates.clear();
   }
