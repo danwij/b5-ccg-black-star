@@ -34,7 +34,7 @@ describe("home menu responsive bounds", () => {
  it("regular users see only allowed features and account navigation", () => {
   const screen = new HomeScreen();
   screen.show(1024, 900, "", true, "Full 3D", "user");
-  expect(screen.hits.map(hit => hit.id)).toEqual(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog", "menu:logout"]);
+  expect(screen.hits.map(hit => hit.id)).toEqual(["menu:reconnect", "menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog", "menu:settings", "menu:logout"]);
   screen.dispose();
 });
 
@@ -44,6 +44,24 @@ it("keeps every admin menu feature reachable through paging", () => {
     screen.page = page; screen.show(320,568,"",true,"Full 3D","admin");
     for (const hit of screen.hits) seen.add(hit.id);
   }
-  for (const action of ["users","logout","replay","preview","lab","graphics"]) expect(seen.has(`menu:${action}`)).toBe(true);
+  for (const action of ["users","logout","replay","preview","lab","settings"]) expect(seen.has(`menu:${action}`)).toBe(true);
+  screen.dispose();
+});
+
+
+it.each(["admin", "user"] as const)("opens settings with role-appropriate preferences for %s", role => {
+  const screen = new HomeScreen();
+  screen.show(1280, 800, "", false, "Full 3D", role);
+  expect(screen.hits.some(hit => hit.id === "menu:graphics")).toBe(false);
+  const settings = screen.hits.find(hit => hit.id === "menu:settings")!;
+  expect(screen.hit(settings.x + 1, settings.y + 1)).toBe("settings");
+  screen.show(320, 568, "", true, "Reduced 3D", role, true, true);
+  expect(screen.hits.map(hit => hit.id)).toEqual(role === "admin"
+    ? ["menu:graphics", "menu:commands", "menu:back"] : ["menu:graphics", "menu:back"]);
+  expect(screen.hits[0].label).toBe("Graphics: Reduced 3D");
+  for (const hit of screen.hits) {
+    expect(hit.y + hit.h).toBeLessThanOrEqual(568);
+    expect(screen.hit(hit.x + 1, hit.y + 1)).toBe(hit.id.slice(5));
+  }
   screen.dispose();
 });

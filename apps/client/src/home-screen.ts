@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "pixi.js";
 import { hitTest, type HitBox } from "./layout";
 
-export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more";
+export type HomeAction = "tutorial" | "practice" | "catalog" | "lab" | "preview" | "host" | "join" | "reconnect" | "graphics" | "replay" | "users" | "logout" | "more" | "settings" | "commands" | "back";
 
 /**
  * Canvas home: practice, private 2-player room, catalog, and reconnect.
@@ -11,7 +11,7 @@ export class HomeScreen {
   hits: HitBox[] = [];
   page = 0;
 
-  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin"): void {
+  show(width: number, height: number, status = "", canReconnect = false, graphics = "Full 3D", role: "admin" | "user" = "admin", settings = false, commands = false): void {
     this.root.removeChildren();
     const phone = width < 900;
     const panelW = phone ? width - 48 : 420;
@@ -21,7 +21,7 @@ export class HomeScreen {
     let y = shortPhone ? 16 : phone ? 48 : 64;
 
     const title = new Text({
-      text: "Babylon 5 CCG",
+      text: settings ? "Settings" : "Babylon 5 CCG",
       style: { fill: "#f4e7c5", fontFamily: "Georgia, serif", fontSize: phone ? 28 : 36 },
     });
     title.x = x;
@@ -30,7 +30,7 @@ export class HomeScreen {
     y += shortPhone ? 40 : 48;
 
     const blurb = new Text({
-      text: role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
+      text: settings ? "Preferences are saved on this device." : role === "user" ? "Choose how to play." : "Choose how to play. 3D Table Preview is a visual demo.",
       style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: shortPhone ? 14 : 16, wordWrap: true, wordWrapWidth: panelW },
     });
     blurb.x = x;
@@ -47,14 +47,18 @@ export class HomeScreen {
       { id: "menu:catalog", label: "Card catalog" },
       { id: "menu:lab", label: "Mechanic lab" },
       { id: "menu:preview", label: "3D Table Preview" },
-      { id: "menu:graphics", label: `Graphics: ${graphics}` },
+      { id: "menu:settings", label: "Settings" },
     ];
     if (role === "user") {
-      const allowed = new Set(["menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog"]);
+      const allowed = new Set(["menu:tutorial", "menu:practice", "menu:host", "menu:join", "menu:catalog", "menu:settings"]);
       for (let i = entries.length - 1; i >= 0; i--) if (!allowed.has(entries[i].id)) entries.splice(i, 1);
     } else entries.push({ id: "menu:users", label: "Administration" });
     entries.push({ id: "menu:logout", label: "Log out" });
-    if (canReconnect) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
+    if (settings) entries.splice(0, entries.length,
+      { id: "menu:graphics", label: `Graphics: ${graphics}` },
+      ...(role === "admin" ? [{ id: "menu:commands", label: `Match command menu: ${commands ? "On" : "Off"}` }] : []),
+      { id: "menu:back", label: "Back to main menu" });
+    if (canReconnect && !settings) entries.unshift({ id: "menu:reconnect", label: "Reconnect to match" });
     const columns = landscapePhone ? 2 : 1;
     const maxRows = Math.max(2, Math.floor((height - y - 16) / (phone ? 48 : 56)));
     const capacity = columns * maxRows;
@@ -102,6 +106,9 @@ export class HomeScreen {
 
   hit(x: number, y: number): HomeAction | null {
     const box = hitTest(this.hits, x, y);
+    if (box?.id === "menu:settings") return "settings";
+    if (box?.id === "menu:commands") return "commands";
+    if (box?.id === "menu:back") return "back";
     if (box?.id === "menu:more") return "more";
     if (box?.id === "menu:users") return "users";
     if (box?.id === "menu:logout") return "logout";

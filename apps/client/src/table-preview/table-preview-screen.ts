@@ -107,6 +107,7 @@ import {
 } from "./poses";
 
 export interface TablePreviewHandlers {
+  showCommandMenu?: boolean;
   onExit: () => void;
   onAccessibility: () => void;
   onContextLost: () => void;
@@ -114,6 +115,8 @@ export interface TablePreviewHandlers {
 }
 
 export interface LiveTableView {
+  /** Created only with the admin command-menu preference enabled. */
+  showCommandMenu?: boolean;
   /** Authorized cards across all seats, including attachments outside the focused board. */
   attachmentCards?: readonly import("@b5/rules-api").PublicCard[];
   conflictBriefings?: ReadonlyMap<string, string>;
@@ -385,8 +388,9 @@ export class TablePreviewScreen {
   }
 
   private syncLiveControls(): void {
-    if (!this.live || !this.liveActions || !this.liveStatus) return;
-    this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
+    if (!this.live) return;
+    this.syncControlPanel();
+    if (this.liveStatus) this.liveStatus.text = this.live.summary ?? this.live.status.split("\n\n").slice(0, 2).join("\n");
     if (this.liveScores && this.liveScorePanel) {
       const prompt = this.live.turnPrompt ? undefined : this.live.decisionFocus?.prompt;
       const resources = this.allPlayerValues();
@@ -399,6 +403,10 @@ export class TablePreviewScreen {
       const lines = text.split("\n").reduce((count, line) => count + Math.max(1, Math.ceil(line.length / charsPerLine)), 0);
       this.liveScorePanel.height = `${24 + lines * 24}px`;
       this.liveScorePanel.width = `${width}px`;
+    }
+    if (!this.liveActions || !this.liveStatus) {
+      this.syncTransport(); this.syncDiscardBrowser(); this.syncTurnPrompt(); this.paintFocus();
+      return;
     }
     for (const child of [...this.liveActions.children]) child.dispose();
     this.buttons.clear();
@@ -751,6 +759,7 @@ export class TablePreviewScreen {
   private syncTransport(): void {
     const transport = this.live?.transport;
     if (!transport || !this.transportSlider || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext) return;
+    this.syncControlPanel();
     this.fitControlPanel();
     this.layoutTransport();
     this.applyViewport();
@@ -1092,6 +1101,7 @@ export class TablePreviewScreen {
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
     if(this.ui)fitGuiResolution(this.ui,width,height,this.engine.getRenderWidth());
+    this.syncControlPanel();
     this.fitControlPanel();
     this.layoutTransport();
     this.state = snapMotion(this.state);
@@ -1229,7 +1239,7 @@ export class TablePreviewScreen {
           { id: "more", label: "More table controls", disabled: false },
           { id: "cancel-selection", label: "Cancel selection", disabled: !this.state?.selectedId },
           ...this.state!.cards.filter(card => !this.hidesFace(card) && card.zone !== "deck" && !card.instanceId.startsWith("discard-pile:")).map(card => ({ id: `inspect:${card.instanceId}`, label: `Inspect ${card.name}`, disabled: false })),
-        ] : [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }]),
+        ] : this.commandMenuVisible() ? [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }] : []),
         { id: "camera", label: `Camera: ${CAMERA_LABEL[this.requireState().camera]}`, disabled: false },
         ...[...(this.live.placements ?? [])].map(([id]) => ({ id: `select:${id}`, label: `Choose destination: ${this.state?.cards.find(card => card.instanceId === id)?.name ?? "Card"}`, disabled: false })),
         ...(this.live.placements?.get(this.state?.selectedId ?? "") ?? []).map(entry => ({ id: `target:${entry.target.id}`, label: entry.target.label, disabled: false })),
@@ -1248,7 +1258,7 @@ export class TablePreviewScreen {
     const state = this.requireState();
     const gate = actionAvailability(state);
     const actions: PreviewAction[] = [
-      ...(!this.chromeLayout().compact ? [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }] : []),
+      ...(this.commandMenuVisible() && !this.chromeLayout().compact ? [{ id: "drawer", label: this.drawerExpanded ? "Hide menu" : "Show menu", disabled: false }] : []),
       ...(this.chromeLayout().compact ? [
         { id: "drawer", label: "Actions", disabled: false },
           { id: "hand", label: `Hand (${this.phoneHand().length})`, disabled: false },
@@ -1343,6 +1353,7 @@ export class TablePreviewScreen {
       this.syncLiveControls(); this.handlers.onAccessibility(); return;
     }
     if (id === "drawer" || id === "hand" || id === "more") {
+      if (!this.controlsAvailable()) return;
       if (id === "drawer" && !this.chromeLayout().compact) { this.setDrawer(!this.drawerExpanded); return; }
       const sheet = id === "drawer" ? "actions" : id;
       this.setPhoneSheet(sheet, !(this.drawerExpanded && this.phoneSheet === sheet)); return;
@@ -1769,7 +1780,7 @@ export class TablePreviewScreen {
   private restoreHoverName(): void {
     if (!this.nameText || !this.state) return;
     const selected = this.state.cards.find((card) => card.instanceId === this.state?.selectedId);
-    this.nameText.text = selected ? selected.name : "No card selected";
+    if (this.nameText) this.nameText.text = selected ? selected.name : "No card selected";
   }
 
   private clearHover(): void {
@@ -1885,26 +1896,20 @@ export class TablePreviewScreen {
     return { root, outline, pickable: [edge, front, back], edge, front, back };
   }
 
-  private buildGui(scene: Scene): void {
-    const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
-    this.statusWidget = new TableStatusWidget();
-    ui.addControl(this.statusWidget.panel);
-    this.ui = ui;
-    fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
+  private controlsMode: "phone" | "command" | null = null;
 
-    for (const [key, anchor] of this.influenceAnchors) {
-      const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
-      this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
-      this.influenceCounters.get(key)!.mesh.renderingGroupId = 1;
-      // The information column shares depth with foreground cards; hovered and
-      // inspected cards retain their separate overlay layer.
-      for (const mesh of (anchor.parent as TransformNode).getChildMeshes()) mesh.renderingGroupId = 1;
-      const bounds = (anchor.parent as TransformNode).getHierarchyBoundingVectors();
-      this.influenceModelWidths.set(key, bounds.max.x - bounds.min.x);
-    }
-    this.layoutInfluenceColumn();
+  private buildCommandMenu(ui: AdvancedDynamicTexture): StackPanel | null {
+    if (!this.commandMenuVisible()) return null;
+    return this.buildControls(ui, false);
+  }
 
-    const panel = new Rectangle("controls");
+  private buildPhoneControls(ui: AdvancedDynamicTexture): StackPanel | null {
+    if ((this.canvas.clientWidth || 1280) >= 900) return null;
+    return this.buildControls(ui, true);
+  }
+
+  private buildControls(ui: AdvancedDynamicTexture, phone: boolean): StackPanel {
+    const panel = new Rectangle(phone ? "phone-controls" : "controls");
     this.controlPanel = panel;
     panel.width = "280px";
     panel.height = "100%";
@@ -1917,6 +1922,7 @@ export class TablePreviewScreen {
     panel.clipChildren = true;
     panel.clipContent = true;
     ui.addControl(panel);
+    if (!phone) {
     const tab = Button.CreateSimpleButton("menu-tab", "›");
     tab.color = "#f7f3ea"; tab.background = "#1a3348"; tab.fontSize = 24;
     tab.thickness = 1; tab.cornerRadius = 5; tab.zIndex = 31; tab.isPointerBlocker = true;
@@ -1924,6 +1930,7 @@ export class TablePreviewScreen {
     tab.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     tab.onPointerClickObservable.add(() => this.perform("drawer"));
     ui.addControl(tab); this.menuTab = tab;
+    }
     const drawer = Button.CreateSimpleButton("phone-actions", "Show actions");
     drawer.height = "52px"; drawer.width = "100%"; drawer.thickness = 0;
     drawer.color = "#f7f3ea"; drawer.background = "#1a3348"; drawer.fontSize = 16;
@@ -1971,6 +1978,61 @@ export class TablePreviewScreen {
     stack.paddingBottom = "16px";
     scroller.addControl(stack);
 
+    return stack;
+  }
+
+  private syncControlPanel(): StackPanel | null {
+    if (!this.ui) return null;
+    const mode = (this.canvas.clientWidth || 1280) < 900 ? "phone" : this.commandMenuVisible() ? "command" : null;
+    if (mode === this.controlsMode) return this.controlStack;
+    this.controlPanel?.dispose(); this.menuTab?.dispose(); this.phoneHud?.dispose();
+    this.controlPanel = null; this.menuTab = null; this.phoneHud = null; this.phoneHudText = null;
+    this.controlStack = null; this.controlScroll = null; this.liveActions = null; this.liveStatus = null; this.liveChat = null;
+    this.drawerButton = null; this.handButton = null; this.moreButton = null; this.handScroll = null; this.handStack = null;
+    this.buttons.clear(); this.phoneButtons.clear(); this.handButtons.clear(); this.phoneResourceLabels.clear();
+    this.handKey = ""; this.drawerExpanded = false; this.controlsMode = mode;
+    const stack = mode === "phone" ? this.buildPhoneControls(this.ui) : mode === "command" ? this.buildCommandMenu(this.ui) : null;
+    if (this.live && stack) {
+        this.liveStatus = bodyText("match-status", 14, 100);
+        this.liveStatus.resizeToFit = true;
+        this.liveStatus.paddingTop = "4px";
+        this.liveStatus.paddingBottom = "12px";
+        stack.addControl(this.liveStatus);
+        this.liveActions = new StackPanel("match-actions");
+        stack.addControl(this.liveActions);
+        if (this.live.chat) {
+          const input = new InputText("chat-draft", this.live.chat.draft);
+          input.width = "240px"; input.height = "44px"; input.color = "white";
+          input.background = "#253646"; input.placeholderText = "Chat message";
+          input.onTextChangedObservable.add(() => this.live?.chat?.onDraft(input.text));
+          input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
+          stack.addControl(input); this.liveChat = input;
+        }
+    }
+    return stack;
+  }
+
+  private buildGui(scene: Scene): void {
+    const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
+    this.statusWidget = new TableStatusWidget();
+    ui.addControl(this.statusWidget.panel);
+    this.ui = ui;
+    fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
+
+    for (const [key, anchor] of this.influenceAnchors) {
+      const color = key === "shadowInfluence" ? "#ef6767" : key === "vorlonInfluence" ? "#76dc8e" : "#e8c66a";
+      this.influenceCounters.set(key, new InfluenceCounter(key, scene, anchor, color));
+      this.influenceCounters.get(key)!.mesh.renderingGroupId = 1;
+      // The information column shares depth with foreground cards; hovered and
+      // inspected cards retain their separate overlay layer.
+      for (const mesh of (anchor.parent as TransformNode).getChildMeshes()) mesh.renderingGroupId = 1;
+      const bounds = (anchor.parent as TransformNode).getHierarchyBoundingVectors();
+      this.influenceModelWidths.set(key, bounds.max.x - bounds.min.x);
+    }
+    this.layoutInfluenceColumn();
+
+    const stack = this.syncControlPanel();
+
     if (this.live) {
       const scores = new Rectangle("board-influence-scores");
       scores.height = "92px";
@@ -1993,49 +2055,37 @@ export class TablePreviewScreen {
       ui.addControl(scores);
       this.liveScores = scoreText;
       this.liveScorePanel = scores;
-      this.liveStatus = bodyText("match-status", 14, 100);
-      this.liveStatus.resizeToFit = true;
-      this.liveStatus.paddingTop = "4px";
-      this.liveStatus.paddingBottom = "12px";
-      stack.addControl(this.liveStatus);
-      this.liveActions = new StackPanel("match-actions");
-      stack.addControl(this.liveActions);
-      if (this.live.chat) {
-        const input = new InputText("chat-draft", this.live.chat.draft);
-        input.width = "240px"; input.height = "44px"; input.color = "white";
-        input.background = "#253646"; input.placeholderText = "Chat message";
-        input.onTextChangedObservable.add(() => this.live?.chat?.onDraft(input.text));
-        input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
-        stack.addControl(input); this.liveChat = input;
-      }
       this.buildReplayTransport(ui);
       this.syncLiveControls();
       this.buildSidePreview(ui);
       return;
     }
 
-    this.nameText = bodyText("selected-name", 18, 52);
-    this.countText = bodyText("counts", 15, 52);
-    stack.addControl(this.nameText);
-    stack.addControl(this.countText);
-    if (this.previewDeckTitles) {
-      const sources = bodyText("deck-sources", 14, 112);
-      sources.text = `Your deck: ${this.previewDeckTitles[0]}\nOpponent: ${this.previewDeckTitles[1]}`;
-      stack.addControl(sources);
+    if (stack) {
+      this.nameText = bodyText("selected-name", 18, 52);
+      this.countText = bodyText("counts", 15, 52);
+      stack.addControl(this.nameText);
+      stack.addControl(this.countText);
+      if (this.previewDeckTitles) {
+        const sources = bodyText("deck-sources", 14, 112);
+        sources.text = `Your deck: ${this.previewDeckTitles[0]}\nOpponent: ${this.previewDeckTitles[1]}`;
+        stack.addControl(sources);
+      }
+      const help = bodyText("hand-help", 14, 76);
+      help.height = "112px";
+      help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
+      stack.addControl(help);
+      for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "influence", "style", "text-outline", "text-texture", "back"]) {
+        const button = this.makeButton(id, id);
+        this.buttons.set(id, button);
+        stack.addControl(button);
+      }
+      this.compactActions = new StackPanel("compact-actions"); stack.addControl(this.compactActions);
+      this.reasonText = bodyText("reason", 15, 72);
+      this.reasonText.color = "#e7c27a";
+      stack.addControl(this.reasonText);
+
     }
-    const help = bodyText("hand-help", 14, 76);
-    help.height = "112px";
-    help.text = "Select to show destinations\nDrop or tap a highlighted target\nEscape cancels a drag\nPlacement demo: no turn timing, payments or card effects";
-    stack.addControl(help);
-    for (const id of ["draw", "play", "inspect", "reset", "camera", "motion", "stars", "influence", "style", "text-outline", "text-texture", "back"]) {
-      const button = this.makeButton(id, id);
-      this.buttons.set(id, button);
-      stack.addControl(button);
-    }
-    this.compactActions = new StackPanel("compact-actions"); stack.addControl(this.compactActions);
-    this.reasonText = bodyText("reason", 15, 72);
-    this.reasonText.color = "#e7c27a";
-    stack.addControl(this.reasonText);
 
     const inspect = new Rectangle("inspect-panel");
     inspect.width = "340px";
@@ -2496,10 +2546,23 @@ export class TablePreviewScreen {
     } else camera.viewport = new Viewport(0, 0, 1, 1);
   }
 
+  private controlsAvailable(): boolean {
+    return (this.canvas.clientWidth || 1280) < 900 || this.commandMenuVisible();
+  }
+
+  private commandMenuVisible(): boolean {
+    return this.live ? this.live.showCommandMenu === true : this.handlers.showCommandMenu === true;
+  }
+
   private chromeLayout() {
-    return tableChromeLayout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800,
-      this.drawerExpanded, this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,
+    const layout = tableChromeLayout(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800,
+      this.controlsAvailable() && this.drawerExpanded, this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,
       this.resourceHud().height, this.phoneSheet === "hand");
+    if (!this.controlsAvailable()) {
+      layout.board = { x: 0, y: 0, w: this.canvas.clientWidth || 1280,
+        h: (this.canvas.clientHeight || 800) - (this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0) };
+    }
+    return layout;
   }
 
   private resourceHud() {
@@ -2512,10 +2575,11 @@ export class TablePreviewScreen {
     const status = this.statusWidgetRect();
     if (status && insideChrome(status, x, y)) return true;
     const layout = this.chromeLayout();
-    return insideChrome(layout.panel, x, y) || !layout.compact && insideChrome(layout.tab, x, y);
+    return this.controlsAvailable() && (insideChrome(layout.panel, x, y) || !layout.compact && insideChrome(layout.tab, x, y));
   }
 
   private setDrawer(expanded: boolean): void {
+    if (!this.controlsAvailable()) return;
     if (this.drawerExpanded === expanded) return;
     this.drawerExpanded = expanded; this.touchInput?.cancel(); this.touchEpoch++;
     this.fitControlPanel();
@@ -2539,6 +2603,7 @@ export class TablePreviewScreen {
   }
 
   private setPhoneSheet(sheet: PhoneSheet, expanded = true): void {
+    if (!this.controlsAvailable()) return;
     const changed = this.phoneSheet !== sheet;
     this.phoneSheet = sheet;
     if (changed && this.controlScroll) this.controlScroll.verticalBar.value = 0;
@@ -2554,7 +2619,7 @@ export class TablePreviewScreen {
   getControlScreenRects(): Array<{x: number; y: number; w: number; h: number}> {
     const layout = this.chromeLayout();
     const status = this.statusWidgetRect();
-    return [...(layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : [...(this.drawerExpanded ? [layout.panel] : []), layout.tab]),
+    return [...(!this.controlsAvailable() ? [] : layout.compact ? [layout.panel, {x:0,y:0,w:layout.panel.w,h:this.resourceHud().height}] : this.commandMenuVisible() ? [...(this.drawerExpanded ? [layout.panel] : []), layout.tab] : []),
       ...(status ? [status] : []), ...(this.turnPromptRect ? [this.turnPromptRect] : [])];
   }
 
@@ -2672,10 +2737,10 @@ export class TablePreviewScreen {
     const layout = this.chromeLayout(), { panel, compact, headerHeight } = layout;
     this.controlPanel.width = `${panel.w}px`; this.controlPanel.height = `${panel.h}px`;
     this.controlPanel.left = `${panel.x}px`;
-    this.controlPanel.isVisible = compact || this.drawerExpanded;
+    this.controlPanel.isVisible = compact || this.commandMenuVisible() && this.drawerExpanded;
     this.controlPanel.top = `${panel.y}px`;
     if (this.menuTab) {
-      this.menuTab.isVisible = !compact;
+      this.menuTab.isVisible = !compact && this.commandMenuVisible();
       this.menuTab.leftInPixels = layout.tab.x; this.menuTab.topInPixels = layout.tab.y;
       this.menuTab.widthInPixels = layout.tab.w; this.menuTab.heightInPixels = layout.tab.h;
       if (this.menuTab.textBlock) this.menuTab.textBlock.text = this.drawerExpanded ? "‹" : "›";
@@ -2785,7 +2850,7 @@ export class TablePreviewScreen {
       return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
     }
     for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
-    if (!this.chromeLayout().compact && this.guiContains(this.menuTab, event)) return "drawer";
+    if (!this.chromeLayout().compact && this.commandMenuVisible() && this.guiContains(this.menuTab, event)) return "drawer";
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
     if (this.overControls(p.x, p.y)) {
       if (this.chromeLayout().compact) {
@@ -2924,18 +2989,20 @@ export class TablePreviewScreen {
     if (this.live) { this.refreshPlacement(); this.updateInfluenceCounters(); this.syncLiveControls(); return; }
     this.refreshPlacement();
     const state = this.state;
-    if (!state || !this.nameText || !this.countText || !this.reasonText || !this.inspectPanel || !this.inspectText) return;
+    if (!state || !this.inspectPanel || !this.inspectText) return;
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
     const counts = zoneCounts(state);
     const opponent = zoneCounts(state, "opponent");
-    this.nameText.text = selected ? selected.name : "No card selected";
+    if (this.nameText) this.nameText.text = selected ? selected.name : "No card selected";
     this.updateInfluenceCounters();
+    if (this.countText) {
     this.countText.text = `Deck ${counts.deck}   Hand ${counts.hand}   Table ${counts.table}\nOpponent hand ${opponent.hand}   table ${opponent.table}`;
     if (this.chromeLayout().compact) {
       this.countText.text += `\nBabylon 5 ${state.babylon5Influence} · Vorlon ${state.vorlonInfluence} · Shadow ${state.shadowInfluence}`;
       this.countText.height = "76px";
     } else this.countText.height = "52px";
-    this.reasonText.text = this.textOutlineError || standingReason(state);
+    }
+    if (this.reasonText) this.reasonText.text = this.textOutlineError || standingReason(state);
     for (const action of this.getActions()) {
       const button = this.buttons.get(action.id);
       if (!button) continue;

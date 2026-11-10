@@ -11,6 +11,7 @@ import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
 import { hitPreviewGate, renderPreviewGate } from "./table-preview/preview-gate";
 import { CatalogScreen } from "./catalog-screen";
+import { commandMenuAllowed, loadCommandMenu, saveCommandMenu } from "./command-menu";
 import { HomeScreen } from "./home-screen";
 import { LobbyScreen } from "./lobby-screen";
 import { playerResources, resourceDescription } from "./player-resources";
@@ -38,7 +39,7 @@ import { TutorialHighlight } from "./tutorial-highlight";
 import { ReplayScreen } from "./replay-screen";
 import type { ComputerPlayerSummary, PracticeDeckSummary } from "@b5/protocol";
 
-type AppMode = "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
+type AppMode = "settings" | "home" | "practice" | "catalog" | "lab" | "lobby" | "table" | "preview" | "replay";
 
 interface PreviewScreen {
   resize(width: number, height: number): void;
@@ -102,6 +103,7 @@ const resultOverlay = new MatchResultOverlay(() => {
   void refresh().then(() => a11y.querySelector<HTMLButtonElement>("button")?.focus());
 }, leaveMatch);
 let graphics = loadTableGraphics();
+let commandMenu = loadCommandMenu();
 let liveTable: TablePreviewScreen | null = null;
 let liveLoading = false;
 let liveAbort: AbortController | null = null;
@@ -576,6 +578,7 @@ async function openPreview(): Promise<void> {
     const { createTablePreview } = await import("./table-preview/table-preview-screen");
     if (token !== previewToken) return;
     const screen = await createTablePreview(previewCanvas, catalog, {
+      showCommandMenu: commandMenuAllowed(account.role, commandMenu),
       onExit: () => {
         void closePreview();
       },
@@ -629,10 +632,10 @@ async function refresh(): Promise<void> {
     await replayScreen.show(width, height); return;
   }
 
-  if (mode === "home") {
+  if (mode === "home" || mode === "settings") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role);
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu);
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
@@ -721,6 +724,7 @@ async function refresh(): Promise<void> {
         humans: session.lobby?.seats.filter(seat => seat.controller === "human").map(seat => ({ seatId: seat.seatId, displayName: seat.displayName })) ?? [], catalog,
       }, session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
       opponentSeat, performLiveAction, inspectMatchCard, text => { chatDraft = text.slice(0, 280); });
+      view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
       const generation = liveGeneration;
       const update = ++liveRefresh;
@@ -978,6 +982,11 @@ function bindSessionListeners(): MatchSession {
 
 function performHome(action: string): void {
   if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
+  if (action === "settings") { home.page = 0; void setMode("settings"); return; }
+  if (action === "back") { home.page = 0; void setMode("home"); return; }
+  if (action === "commands" && mode === "settings" && account.role === "admin") {
+    commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
+  }
   if (action === "more") { home.page++; void refresh(); return; }
     if (action === "practice") void startPractice();
     if (action === "tutorial") void startTutorial();
@@ -1172,7 +1181,7 @@ function activateCanvasPointer(event: PointerEvent): void {
     labScreen.handlePointer(point.x, point.y);
     return;
   }
-  if (mode === "home") {
+  if (mode === "home" || mode === "settings") {
     const action = home.hit(point.x, point.y);
     if (action) performHome(action);
     return;
@@ -1207,7 +1216,7 @@ const canvasTouch = bindTouchTaps(canvas, {
   },
   target: event => {
     const { x, y } = pointerToLocal(event);
-    const id = mode === "home" ? home.hit(x, y) : mode === "lobby" ? lobby.hit(x, y)
+    const id = (mode === "home" || mode === "settings") ? home.hit(x, y) : mode === "lobby" ? lobby.hit(x, y)
       : mode === "practice" ? practiceSetup.touchTarget(x, y) : mode === "lab" ? labScreen.touchTarget(x, y)
       : mode === "replay" ? replayScreen.touchTarget(x,y)
       : mode === "preview" || mode === "table" && liveLoading ? hitPreviewGate(previewGateHits, x, y)
@@ -1294,6 +1303,7 @@ window.addEventListener("keydown", (event) => {
     else if (event.key === "Escape") void closePreview();
     return;
   }
+  if (mode === "settings" && event.key === "Escape") { home.page = 0; void setMode("home"); }
   if (mode === "catalog") catalogScreen.handleKey(event);
   if (mode === "lab") labScreen.handleKey(event);
 });
