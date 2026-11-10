@@ -1,3 +1,4 @@
+import { freezeWorldMatrices, thawWorldMatrices } from "./stationary-transforms";
 import { freezeStaticTableMaterial } from "./static-material";
 import { InspectionFaces } from "./inspection-faces";
 import { cardAttachments } from "../card-attachments";
@@ -286,7 +287,7 @@ export class TablePreviewScreen {
     panel.background="#102018";panel.color="#f5cf72";panel.thickness=2;panel.cornerRadius=8;panel.zIndex=40;panel.isPointerBlocker=true;
     const text=bodyText("choice-submission-text",16,48);text.text=prompt;text.textWrapping=true;text.widthInPixels=panel.widthInPixels-24;
     panel.addControl(text);this.ui.addControl(panel);this.choiceSubmissionPanel=panel;
-    for(const [id,nodes] of this.nodes){nodes.outline.setEnabled(refs.has(id));if(refs.has(id))nodes.outline.scaling.setAll(1.08);}
+    for(const [id,nodes] of this.nodes){thawWorldMatrices([nodes.outline]);nodes.outline.setEnabled(refs.has(id));if(refs.has(id))nodes.outline.scaling.setAll(1.08);freezeWorldMatrices([nodes.outline]);}
     this.handlers.onAccessibility();
   }
 
@@ -1048,7 +1049,7 @@ export class TablePreviewScreen {
         this.hoveredDestination = !this.overControls(x, y) && !this.pointerOverSidePreview(x, y, bounds.width, bounds.height) ? this.pickDestination(x, y) : null;
         this.canvas.style.cursor = this.hoveredDestination ? "copy" : "no-drop";
         this.paintDestinations();
-        this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame));
+        this.applyPose(this.drag.id, handDragPose(x / bounds.width * 2 - 1, 1 - y / bounds.height * 2, this.poseOf(this.drag.id), this.cameraFrame), true);
       }
       return;
     }
@@ -1596,6 +1597,7 @@ export class TablePreviewScreen {
     material.emissiveColor = new Color3(0.04, 0.06, 0.09);
     material.specularColor = new Color3(0.03, 0.04, 0.05);
     ground.material = freezeStaticTableMaterial(material);
+    freezeWorldMatrices([ground]);
     // Separate raised markings stay in front of the opaque system bodies.
     // Match the former 8px border at 72..952 on the 1024px board texture.
     const borderWidth = 24 * 880 / 1024, borderDepth = 20 * 880 / 1024;
@@ -1609,6 +1611,7 @@ export class TablePreviewScreen {
       vertical.position.set(side * borderWidth / 2, 0.001, 0);
       for (const line of [horizontal, vertical]) {
         line.material = borderMaterial; line.isPickable = false; line.receiveShadows = false;
+        freezeWorldMatrices([line]);
       }
     }
   }
@@ -1620,6 +1623,7 @@ export class TablePreviewScreen {
     mesh.material = freezeStaticTableMaterial(unlitColor("table-divider", scene, new Color3(0.32, 0.45, 0.58)));
     mesh.isPickable = false;
     mesh.receiveShadows = false;
+    freezeWorldMatrices([mesh]);
   }
 
   private pointerOverChrome(): boolean {
@@ -1652,6 +1656,7 @@ export class TablePreviewScreen {
       // must not replace the hit region with a moving, overlapping neighbor.
       this.hoverCopy = this.nodes.get(cardId)!.root.clone(`preview-${cardId}`, null);
       if (this.hoverCopy) {
+        thawWorldMatrices([this.hoverCopy, ...this.hoverCopy.getChildMeshes()]);
         for (const mesh of this.hoverCopy.getChildMeshes()) {
           mesh.isPickable = false;
           mesh.metadata = null;
@@ -2275,6 +2280,7 @@ export class TablePreviewScreen {
     if (!nodes) return;
     const wave = this.state.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.borderPulse / 520);
     const grow = 0.964 + wave * 0.008;
+    thawWorldMatrices([nodes.outline]);
     nodes.outline.scaling.set(grow, grow, 1);
     if (this.sidePreview) this.sidePreview.color = wave > 0.5 ? "#f0dc9a" : "#e4c98a";
   }
@@ -2332,7 +2338,7 @@ export class TablePreviewScreen {
       const duration = motionDuration(this.state.motion.kind, this.state.reducedMotion);
       const t = duration <= 0 ? 1 : Math.min(1, this.elapsed / duration);
       const pose = sampleCardMotion(this.state.motion.kind, this.motionFrom, this.poseOf(this.state.motion.cardId), t);
-      this.applyPose(this.state.motion.cardId, pose);
+      this.applyPose(this.state.motion.cardId, pose, t < 1);
       if (t >= 1) {
         this.state = snapMotion(this.state);
         this.motionFrom = null;
@@ -2377,7 +2383,7 @@ export class TablePreviewScreen {
       if (this.state.motion?.cardId === id) continue;
       tween.elapsed += step;
       const t = Math.min(1, tween.elapsed / 150);
-      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t), t < 1);
       if (t >= 1) finished.push(id);
     }
     for (const id of finished) this.hoverTweens.delete(id);
@@ -2387,7 +2393,7 @@ export class TablePreviewScreen {
     for (const [id, tween] of this.liveTweens) {
       tween.elapsed += step;
       const t = Math.min(1, tween.elapsed / 450);
-      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t));
+      this.applyPose(id, sampleHoverMotion(tween.from, tween.to, t), t < 1);
       if (t >= 1) this.liveTweens.delete(id);
     }
   }
@@ -2457,10 +2463,12 @@ export class TablePreviewScreen {
     return pose;
   }
 
-  private applyPose(instanceId: string, pose: CardPose): void {
+  private applyPose(instanceId: string, pose: CardPose, moving = false): void {
     const nodes = this.nodes.get(instanceId);
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
+    const transforms = [nodes.root, ...nodes.pickable, nodes.outline];
+    thawWorldMatrices(transforms);
     this.damageLayoutRevision++;
     this.shadowMap?.resetRefreshCounter();
     nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
@@ -2491,6 +2499,7 @@ export class TablePreviewScreen {
       rotation: { ...pose.rotation },
       scale: pose.scale ?? 1,
     });
+    if (!moving) freezeWorldMatrices(previewed ? transforms.filter(node => node !== nodes.outline) : transforms);
   }
 
   private framedCamera(preset: DemoState["camera"]): CameraFrame {
