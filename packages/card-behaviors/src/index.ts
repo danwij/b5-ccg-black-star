@@ -645,7 +645,7 @@ export interface EventBehavior {
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
   chooseInfluence?: "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
-  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery";
+  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
@@ -656,6 +656,10 @@ export interface EventBehavior {
   hiddenPressures?: boolean;
   /** Racial Command: for the rest of this turn, any player may pay 5 and participate with a supporting character of their race. */
   racialCommand?: boolean;
+  /** Solo Flight: rotate a character and apply one current ability, or half Psi, as opposition. */
+  soloFlight?: boolean;
+  /** Anti-Psi Training: pay one influence per player, then characters may rotate for +2 opposition without participating. */
+  antiPsiTraining?: boolean;
   chooseDoomDestinyConversion?: boolean;
   ambassadorDestinyConversion?: boolean;
   requireTargetMarksAll?: MarkName[];
@@ -668,7 +672,7 @@ export interface EventBehavior {
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
   rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
-  conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" | "techno-mages" };
+  conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" | "techno-mages" | "rotated-ability" };
   targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
   rotateControlledTrait?: string;
@@ -928,6 +932,8 @@ export interface ActivatedBehavior {
   discardSelf?: boolean;
   /** The Upper Hand: discard this enhancement and participate with its ready host as if the actor controlled that host. */
   directHostParticipation?: boolean;
+  /** Brakiri Priest: discard a Non-Aligned character card and apply one printed ability that card could have used. */
+  brakiriStrength?: boolean;
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
   printedPayment?: { ability: AbilityName; amount: number };
   target:
@@ -2648,6 +2654,9 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.hidden-pressures",event:{influenceCost:5,target:"character",recordEffects:true,hiddenPressures:true,ops:[]}}),
   behavior({id:"event.racial-command",event:{influenceCost:1,target:"none",recordEffects:true,racialCommand:true,ops:[]}}),
   behavior({id:"conflict.the-upper-hand",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,otherController:true},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Character"]}]},enhancement:{attachTo:"character",activated:{requireConvertedType:"enhancement",rotate:false,discardSelf:true,directHostParticipation:true,target:"conflict",validateTargets:true,ops:[]}}}),
+  behavior({id:"event.solo-flight",event:{influenceCost:0,target:"conflict",recordEffects:true,soloFlight:true,rotateControlledCharacter:{},conflictStrength:{mode:"oppose",amount:"rotated-ability"},ops:[]}}),
+  behavior({id:"event.anti-psi-training",event:{influenceCost:0,target:"conflict",conflictType:"psi",recordEffects:true,antiPsiTraining:true,effectTextCost:"player-count",ops:[]}}),
+  behavior({id:"character.brakiri-priest",character:{activated:{rotate:true,target:"none",validateTargets:true,brakiriStrength:true,ops:[]}}}),
   behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 

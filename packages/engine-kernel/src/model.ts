@@ -724,6 +724,12 @@ export interface EventPlayRecord {
   operationIds: string[];
   irreversibleReason?: string;
   reversed: boolean;
+  /** Anti-Psi Training remembers the Psi conflict that later rotations strengthen. */
+  targetConflictId?: string;
+  /** Solo Flight returned to hand after another hand card was discarded. */
+  recycledToHand?: boolean;
+  /** Private identity of this play's return; a later return must survive an older reversal. */
+  recycledHandKey?: string;
 }
 
 export interface ChoiceOption {

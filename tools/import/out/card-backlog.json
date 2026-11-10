@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 454,
+  "blockedCount": 451,
   "assessedBlockedCount": 23,
-  "unreviewedCount": 431,
+  "unreviewedCount": 428,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6431,6 +6431,38 @@
       "blockedCount": 0
     },
     {
+      "id": "applied-opposition-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1375",
+          "name": "Solo Flight",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Rotate a character you control to apply opposition to a conflict equal to his Diplomacy, Intrigue, Leadership.  or half his Psi.  When you play this event you may discard a card from your hand to return this event to your hand."
+        },
+        {
+          "id": "owner:80",
+          "name": "Anti-Psi Training",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Apply influence equal to the number of players in the game. Target a Psi Conflict. For the rest of this turn, any character may rotate as an action to apply +2 opposition to the target, even if he has no Psi. (This does not cause him to become a participant.)"
+        },
+        {
+          "id": "owner:166",
+          "name": "Brakiri Priest",
+          "type": "character",
+          "coverage": "enabled",
+          "effectiveText": "Rotate Brakiri Priest and discard a Non-Aligned Character card from your hand to apply support or opposition to any conflict in play. The amount of extra support or opposition is equal to the discarded character card's (printed) rating in any one ability you choose which that character could have used in the conflict if he were in play. You may not use this ability if any version of that character is in play."
+        }
+      ],
+      "capability": "Apply conflict strength without creating a participant",
+      "evidence": "docs/applied-opposition-three.md; R1 conflict resolution and fractions; R2 Not Meant to Be, 30 July 1999",
+      "gap": "COMPLETE: owner:1375 Solo Flight, owner:80 Anti-Psi Training, and owner:166 Brakiri Priest. Each adds a conflict-strength adjustment and creates no commitment. Solo Flight uses one current ability or half Psi, rounded up, and may discard a hand card to return to hand. Anti-Psi Training costs one influence per player and opens a same-turn rotate-for-+2 window on one Psi conflict. Brakiri Priest discards a Non-Aligned character card that is not in play and applies one printed usable ability. Focused batch: 83 tests passed in 13.3s. Full validation: typecheck passed, 6 deck-library tests passed, 35714 Vitest tests passed and 5 failed outside this batch (table-preview touch and inspection). Pool 1265 enabled / 451 blocked / 13 overlay-linked.",
+      "acceptance": "Solo Flight offers Diplomacy, Intrigue, Leadership, or half Psi; zero rotates and records nothing; the optional discard returns the event, and reversal restores the discarded card while the rotator stays rotated. Anti-Psi Training rejects a non-Psi or multi-side conflict, lets a Psi 0 character add +2 without a commitment, and reversal removes the +2 and refunds the player-count cost. Brakiri Priest uses the printed rating, rejects Military-only conflicts, Human cards, and a personality already in play, and offers both support and opposition.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -6761,12 +6793,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:80",
-      "name": "Anti-Psi Training",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:81",
       "name": "Anti-Telepath Virus",
       "type": "conflict",
@@ -6860,12 +6886,6 @@
       "id": "owner:153",
       "name": "Blow the Jump Gate",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:166",
-      "name": "Brakiri Priest",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8768,12 +8788,6 @@
       "id": "owner:1374",
       "name": "Soldier of Darkness",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1375",
-      "name": "Solo Flight",
-      "type": "event",
       "category": "unreviewed"
     },
     {

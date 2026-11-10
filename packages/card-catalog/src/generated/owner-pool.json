@@ -4166,7 +4166,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply influence equal to the number of players in the game. Target a Psi Conflict. For the rest of this turn, any character may rotate as an action to apply +2 opposition to the target, even if he has no Psi. (This does not cause him to become a participant.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.anti-psi-training"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "anti-psi_training.webp"
@@ -4183,9 +4185,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 80 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8648,7 +8650,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Brakiri Priest and discard a Non-Aligned Character card from your hand to apply support or opposition to any conflict in play. The amount of extra support or opposition is equal to the discarded character card's (printed) rating in any one ability you choose which that character could have used in the conflict if he were in play. You may not use this ability if any version of that character is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.brakiri-priest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brakiri_priest.webp"
@@ -8665,9 +8669,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 166 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71372,7 +71376,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character you control to apply opposition to a conflict equal to his Diplomacy, Intrigue, Leadership.  or half his Psi.  When you play this event you may discard a card from your hand to return this event to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.solo-flight"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "solo_flight.webp"
@@ -71389,9 +71395,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1375 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

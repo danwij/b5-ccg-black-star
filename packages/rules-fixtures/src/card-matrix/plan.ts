@@ -378,6 +378,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(card.id==="owner:542")return ["character","fleet"];
   if(card.id==="owner:1044")return ["character","conflict"];
   if(["owner:4","owner:637","owner:1185","owner:1514"].includes(card.id))return ["character","conflict"];
+  if(["owner:1375","owner:80","owner:166"].includes(card.id))return ["character","conflict"];
   if(["owner:520","owner:1291","owner:1529"].includes(card.id))return ["fleet","character"];
   if(["owner:6","owner:7","owner:8"].includes(card.id))return ["event","conflict","aftermath","enhancement","contingency"];
   if(card.id==="owner:2")return ["character","conflict"];
@@ -1252,6 +1253,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.agenda?.activatedChoices?.some(choice=>choice.cancelWarOrCardConflict))keys.add("flag:elderConflictCancel");
   if(behavior.id==="conflict.attack-the-shadows"||behavior.id==="conflict.resist-the-vorlons")keys.add("flag:anyAbilityElderConflict");
   if(behavior.event?.callForHelp||behavior.event?.hiddenPressures||behavior.event?.racialCommand||behavior.enhancement?.activated?.directHostParticipation)keys.add("flag:directedParticipation");
+  if(behavior.event?.soloFlight||behavior.event?.antiPsiTraining||behavior.character?.activated?.brakiriStrength)keys.add("flag:appliedOpposition");
   if(behavior.conflict?.supportBabylonHalf)keys.add("flag:halfBabylonSupport");
   if(behavior.aftermath?.warSurrender)keys.add("flag:warSurrender");
   if(behavior.conflict?.targetlessMilitary)keys.add("flag:targetlessMilitary");

@@ -7,6 +7,7 @@ import {diplomaticRefs,probeDiplomaticState} from "../diplomatic-states-fixtures
 import {elderMarkRefs,probeElderMarkPressure} from "../elder-mark-pressure-fixtures";
 import {cosmicRefs,probeCosmicCore,probeCosmicMechanism,probeCosmicProperty,probeCosmicTypeInteraction} from "../cosmic-power-agendas-fixtures";
 import {directedRefs,probeDirectedCore,probeDirectedMechanism,probeDirectedProperty,probeDirectedTypeInteraction} from "../directed-participation-fixtures";
+import {oppositionRefs,probeOppositionCore,probeOppositionMechanism,probeOppositionProperty,probeOppositionTypeInteraction} from "../applied-opposition-fixtures";
 import {requestedRefs,probeRequested} from "../requested-five-fixtures";
 import {serviceRefs,probeService} from "../replacement-services-fixtures";
 import {emperorIds,probeEmperor} from "../emperor-mollari-fixtures";
@@ -412,6 +413,7 @@ export function probeCore(plan: CardTestPlan): void {
   if(elderMarkRefs[plan.card.id]){probeElderMarkPressure(plan.card);return;}
   if(cosmicRefs[plan.card.id]){probeCosmicCore(plan.card);return;}
   if(directedRefs[plan.card.id]){probeDirectedCore(plan.card);return;}
+  if(oppositionRefs[plan.card.id]){probeOppositionCore(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}
@@ -573,6 +575,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(elderMarkRefs[plan.card.id]){probeElderMarkPressure(plan.card);return;}
   if(cosmicRefs[plan.card.id]){probeCosmicMechanism(plan.card);return;}
   if(directedRefs[plan.card.id]){probeDirectedMechanism(plan.card);return;}
+  if(oppositionRefs[plan.card.id]){probeOppositionMechanism(plan.card);return;}
   if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
@@ -2715,6 +2718,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(elderMarkRefs[plan.card.id]){probeElderMarkPressure(plan.card,counterpart,interactType);return;}
   if(cosmicRefs[plan.card.id]){probeCosmicTypeInteraction(plan.card,counterpart,interactType);return;}
   if(directedRefs[plan.card.id]){probeDirectedTypeInteraction(plan.card,counterpart,interactType);return;}
+  if(oppositionRefs[plan.card.id]){probeOppositionTypeInteraction(plan.card,counterpart,interactType);return;}
   if(resolutionAftermathRefs[plan.card.id]){probeResolutionAftermath(plan.card,counterpart);return;}
   if(plan.card.id==="owner:280"){probeCoordinated(counterpart);return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card,counterpart);return;}
@@ -3158,6 +3162,7 @@ export function probeProperty(plan: CardTestPlan): void {
   if(elderMarkRefs[plan.card.id]){probeElderMarkPressure(plan.card);return;}
   if(cosmicRefs[plan.card.id]){probeCosmicProperty(plan.card);return;}
   if(directedRefs[plan.card.id]){probeDirectedProperty(plan.card);return;}
+  if(oppositionRefs[plan.card.id]){probeOppositionProperty(plan.card);return;}
   if(plan.card.id==="owner:280"){probeCoordinated();return;}
   if(drakhCompletionRefs[plan.card.id]){probeDrakhCompletion(plan.card);return;}
   if(psiRefs[plan.card.id]){probePsi(plan.card);return;}

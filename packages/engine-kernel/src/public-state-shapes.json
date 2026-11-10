@@ -3520,8 +3520,11 @@
           "array": "scalar"
         },
         "irreversibleReason": "scalar",
-        "reversed": "scalar"
-      }
+        "reversed": "scalar",
+        "targetConflictId": "scalar",
+        "recycledToHand": "scalar"
+      },
+      "omitted": ["recycledHandKey"]
     },
     "Record136": {
       "fields": {
@@ -8186,7 +8189,10 @@
       "marksRequired": "public",
       "operationIds": "public",
       "irreversibleReason": "public",
-      "reversed": "public"
+      "reversed": "public",
+      "targetConflictId": "public",
+      "recycledToHand": "public",
+      "recycledHandKey": "boundary"
     },
     "AftermathPlayRecord": {
       "id": "public",

@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 454 blocked printings; 23 assessed; 431 unreviewed. 175 work packages cover the assessed sample. These are not 175 missing engine primitives.
+Current generated pool: 451 blocked printings; 23 assessed; 428 unreviewed. 176 work packages cover the assessed sample. These are not 176 missing engine primitives.
 
 ## How to use
 
@@ -3133,6 +3133,24 @@ Existing code to inspect: docs/directed-participation-four.md; R1 participation 
 Remaining assessment/work: COMPLETE: owner:4 A Call For Help, owner:637 Hidden Pressures, owner:1185 Racial Command, and owner:1514 The Upper Hand. The director chooses the participation and the character remains in its owner's faction. A Call For Help uses the unique fewest Inner Circle and ignores race and faction gates. Hidden Pressures changes an existing commitment. Racial Command is a same-turn 5-influence action. The Upper Hand converts on a win and is discarded to direct its ready host. Review fixes preserve directed permissions and reversal receipts through chained choices, restrict rotation costs to in-play characters, and bypass only race/faction admission gates. The matrix exercises actual counterpart cards and same-engine snapshot/replay invariants; current validation evidence is in docs/directed-participation-four.md. Pool 1262 enabled / 454 blocked / 13 overlay-linked.
 
 Acceptance focus: Unique fewest Inner Circle, including a tie with no target; race and faction gates ignored only by A Call For Help; support still counts for the character's controller. Hidden Pressures requires a rotated participant and a strictly higher ready character. Racial Command spends 5, rotates a supporting character of the actor's race, and ends when the event is reversed or the turn ends. The Upper Hand attaches only after a win and the host must be ready.
+
+### applied-opposition-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Apply conflict strength without creating a participant.
+
+Cards:
+
+- Solo Flight (owner:1375; event; enabled)
+- Anti-Psi Training (owner:80; event; enabled)
+- Brakiri Priest (owner:166; character; enabled)
+
+Existing code to inspect: docs/applied-opposition-three.md; R1 conflict resolution and fractions; R2 Not Meant to Be, 30 July 1999.
+
+Remaining assessment/work: COMPLETE: owner:1375 Solo Flight, owner:80 Anti-Psi Training, and owner:166 Brakiri Priest. Each adds a conflict-strength adjustment and creates no commitment. Solo Flight uses one current ability or half Psi, rounded up, and may discard a hand card to return to hand. Anti-Psi Training costs one influence per player and opens a same-turn rotate-for-+2 window on one Psi conflict. Brakiri Priest discards a Non-Aligned character card that is not in play and applies one printed usable ability. Focused batch: 83 tests passed in 13.3s. Full validation: typecheck passed, 6 deck-library tests passed, 35714 Vitest tests passed and 5 failed outside this batch (table-preview touch and inspection). Pool 1265 enabled / 451 blocked / 13 overlay-linked.
+
+Acceptance focus: Solo Flight offers Diplomacy, Intrigue, Leadership, or half Psi; zero rotates and records nothing; the optional discard returns the event, and reversal restores the discarded card while the rotator stays rotated. Anti-Psi Training rejects a non-Psi or multi-side conflict, lets a Psi 0 character add +2 without a commitment, and reversal removes the +2 and refunds the player-count cost. Brakiri Priest uses the printed rating, rejects Military-only conflicts, Human cards, and a personality already in play, and offers both support and opposition.
 
 ### crusade-aftermath-draw
 
