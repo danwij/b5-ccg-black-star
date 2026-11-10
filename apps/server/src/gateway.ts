@@ -355,6 +355,12 @@ export class GameGateway {
         version: result.version,
       });
       await this.persist(lobby);
+      // A durable command receipt must not wait for the subsequent computer batch.
+      // Headless callers without a streaming publisher still receive it in direct.
+      if (this.publish) {
+        const receipt = direct.pop()!;
+        this.publish([{ token: session.token, message: receipt }]);
+      }
     } else if (message.type === "requestSnapshot" || message.type === "spectate") {
       let lobby = [...this.lobbies.values()].find((entry) => entry.matchId === message.matchId);
       if (!lobby) {
@@ -771,6 +777,9 @@ export class GameGateway {
     if (!engine) return;
     if (engine.state.tutorial && engine.state.tutorial.stage !== "complete") return;
     for (let guard = 0; guard < 1024; guard += 1) {
+      // Let committed receipts and recipient projections reach the socket before
+      // starting another synchronous search/apply cycle. Read authority afterwards.
+      await new Promise<void>(resolve => setImmediate(resolve));
       const pending = engine.state.pending;
       if (!pending) return;
       const seat = lobby.seats.find((entry) => entry.seatId === pending.chooserSeat);
@@ -813,7 +822,6 @@ export class GameGateway {
       if (!result.ok) throw new Error(`Computer decision rejected: ${result.error?.message ?? "Unknown error"}. Reconnect to retry.`);
       await this.persist(lobby);
       this.publish?.(this.projections(lobby));
-      if (guard % 32 === 31) await new Promise<void>(resolve => setImmediate(resolve));
     }
     if (lobby.seats.some(seat => seat.controller === "computer" && seat.seatId === engine.state.pending?.chooserSeat))
       throw new Error("Computer reached its decision limit. Reconnect to continue.");

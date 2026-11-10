@@ -27,3 +27,14 @@ describe("immutable ability permissions and participation choices",()=>{
  it("does not reuse a parent scope for a different state",()=>{const s=setup(),original=s.e.state;s.c.chosenParticipationAbilities=["diplomacy"];s.e["withParticipationReadScope"](()=>{const outer=s.e["participationReadScope"];expect(s.e["abilityUseAllowed"](s.source,"diplomacy","support",s.c)).toBe(true);s.e.state=structuredClone(original);s.e.state.conflicts[0].chosenParticipationAbilities=["psi"];try{s.e["withParticipationReadScope"](()=>expect(s.e["abilityUseAllowed"](s.e.state.instances[s.source.id],"diplomacy","support",s.e.state.conflicts[0])).toBe(false));expect(s.e["participationReadScope"]).toBe(outer);}finally{s.e.state=original;}expect(s.e["abilityUseAllowed"](s.source,"diplomacy","support",s.c)).toBe(true);});expect(s.e["participationReadScope"]).toBeUndefined();});
  it.each(["abilityUseAllowedUncached","contextualParticipationOptionsUncached"] as const)("releases the scope when %s throws",method=>{const s=setup(),spy=vi.spyOn(s.e as any,method).mockImplementation(()=>{throw Error("read failed");});try{expect(()=>s.e["withParticipationReadScope"](()=>method==="abilityUseAllowedUncached"?s.e["abilityUseAllowed"](s.source,"diplomacy","support",s.c):s.e["contextualParticipationOptions"](s.source,s.c,"support"))).toThrow("read failed");expect(s.e["participationReadScope"]).toBeUndefined();}finally{spy.mockRestore();}measure(s);});
 });
+
+
+it("shares leading restrictions only within a read and refreshes after rotation and removal",()=>{
+ const s=setup(),definition=[...catalogMap().values()].find(d=>getBehavior(d.behaviorRefsByRuleset[s.e.state.manifest.rulesetId])?.aftermath?.hostFactionLeadRequiresHighestReadyLeadership)!;
+ const restriction=injectCard(s.e,HUMAN,definition,"support");restriction.attachedTo=s.source.id;
+ const peer=injectCard(s.e,HUMAN,{...s.e["deps"].catalog.get("fixture.human.diplomat")!,id:"read-leading-peer",identityKey:"read-leading-peer",printedAbilities:{leadership:10},behaviorRefsByRuleset:{}},"support");peer.rotated=false;
+ const original=s.e["chainOfCommandBlocksLeadUncached"].bind(s.e),spy=vi.spyOn(s.e as any,"chainOfCommandBlocksLeadUncached");
+ try{for(const rotated of [false,true]){peer.rotated=rotated;const expected=original(s.source);spy.mockClear();s.e["withParticipationReadScope"](()=>{expect(s.e["chainOfCommandBlocksLead"](s.source)).toBe(expected);expect(s.e["chainOfCommandBlocksLead"](s.source)).toBe(expected);});expect(spy).toHaveBeenCalledTimes(1);}
+  restriction.zone="discard";expect(s.e["chainOfCommandBlocksLead"](s.source)).toBe(false);expect(s.e["participationReadScope"]).toBeUndefined();
+ }finally{spy.mockRestore();}
+});

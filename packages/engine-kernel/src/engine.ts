@@ -193,7 +193,7 @@ type ActionOpportunitySelection={leadRef?:string;targetRef?:string;destinationFa
 type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSeat:string;source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean};
 
 export class Engine {
-  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>;abilities?:Map<CardInstance,Map<ConflictState,number[]>>;permissions?:Map<CardInstance,Map<ConflictState|undefined,Map<number,boolean>>>;options?:Map<CardInstance,Map<ConflictState,[Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?,Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?]>>;attackBases?:Map<CardInstance,Map<AbilityName,{outgoing:number;bonus:number}>>;opposedElderSupport?:boolean};
+  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>;abilities?:Map<CardInstance,Map<ConflictState,number[]>>;permissions?:Map<CardInstance,Map<ConflictState|undefined,Map<number,boolean>>>;options?:Map<CardInstance,Map<ConflictState,[Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?,Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?]>>;attackBases?:Map<CardInstance,Map<AbilityName,{outgoing:number;bonus:number}>>;leadBlocks?:Map<CardInstance,boolean>;opposedElderSupport?:boolean};
 
   /** A synchronous forecast read only; never retained across native actions. */
   private withParticipationReadScope<T>(read:()=>T):T{
@@ -9570,7 +9570,7 @@ export class Engine {
     // Reserve packet identities locally so legality, power and resistance can
     // share one strictly read-only stat scope. Commit the native counter after it.
     let nextSerial=this.state.nextSerial;
-    const measured=withProjectionStatCache(this.state,this.deps.catalog,()=>{
+    const measured=this.withParticipationReadScope(()=>withProjectionStatCache(this.state,this.deps.catalog,()=>{
       const conflicts=this.state.conflicts.filter(c=>c.status==="initiated"&&!c.faceDown&&!c.multiSide).slice(0,8);
       const margins=conflicts.flatMap(c=>{if(excludedMargins?.has(c.id))return [];const strength=this.publicConflictStrength(c);if(!strength)return [];const people:Array<{ref:string;seatId:string;role:string;strength:number}>=[];const capacities=activeFactions(this.state).map(f=>{const opts=this.participationOptions(f.seatId,c,false);for(const o of opts){const [role,ref]=o.id.split(":");people.push({ref,seatId:f.seatId,role,strength:o.participationStrength??0});}return {seatId:f.seatId,support:opts.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:opts.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};});return [{conflictId:c.id,margin:strength.support-strength.opposition,capacities,people}];});
       const recruits=recruitments?this.hand(actor).filter(c=>this.def(c).primaryType==="character").slice(0,8).map(c=>{const seat=faction(this.state,actor),costs=this.sponsorshipSponsors(seat,c).flatMap(s=>{const cost=this.sponsorCost(seat,this.def(c),undefined,s.id);return typeof cost==="number"&&this.sponsorAffordable(seat,c,s,cost)?[this.sponsorPayable(seat,this.def(c),cost)+this.hostRotateInfluenceCost(s)]:[];});const cost=this.sponsorCost(seat,this.def(c),undefined,"faction");if(this.factionMaySponsor(seat,c)&&typeof cost==="number"&&this.sponsorPayable(seat,this.def(c),cost)<=spendable(seat))costs.push(this.sponsorPayable(seat,this.def(c),cost));return {cardRef:c.id,cost:costs.length?Math.min(...costs):undefined};}):[];
@@ -9586,7 +9586,7 @@ export class Engine {
       const features=activeFactions(this.state).map(f=>({seatId:f.seatId,power:powerOf(f,this.state,this.deps.catalog),blocked:this.standardVictoryBlocked(f)}));
       const threats=pairs.map(({key,attacker,target,amount,ability})=>{const proposal=this.attackDamageProposal(attacker,target,amount,ability,true,false,`damage-${nextSerial++}`),damage=this.attackPacketAmount(proposal,target,attacker);return {key,attackerRef:attacker.id,targetRef:target.id,seatId:target.controllerSeat,damage,neutralized:damage>0&&target.normalDamage+damage>=this.neutralizationThreshold(target)};});
       return {features,margins,recruits,threats,assets:controlled(this.state,actor).filter(c=>this.inPlay(c)).map(c=>({ref:c.id,damage:c.normalDamage,neutralized:c.neutralized}))};
-    });
+    }));
     this.state.nextSerial=nextSerial;
     return measured;
   }
@@ -22608,6 +22608,14 @@ export class Engine {
 
   /** Chain of Command: ready higher-Leadership characters in the host faction block leading. */
   private chainOfCommandBlocksLead(character: CardInstance): boolean {
+    const scope=this.participationReadScope?.state===this.state?this.participationReadScope:undefined;
+    const cached=scope?.leadBlocks?.get(character);if(cached!==undefined)return cached;
+    const blocked=this.chainOfCommandBlocksLeadUncached(character);
+    if(scope)(scope.leadBlocks??=new Map()).set(character,blocked);
+    return blocked;
+  }
+
+  private chainOfCommandBlocksLeadUncached(character: CardInstance): boolean {
     const seatId = character.controllerSeat;
     const active = Object.values(this.state.instances).some((card) => {
       if (card.neutralized || (card.zone !== "support" && card.zone !== "innerCircle")) return false;
