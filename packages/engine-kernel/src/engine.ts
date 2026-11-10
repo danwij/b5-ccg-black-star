@@ -193,7 +193,7 @@ type ActionOpportunitySelection={leadRef?:string;targetRef?:string;destinationFa
 type StrengthParticipationPlan={conflictId:string;role:"support"|"oppose";sideSeat:string;source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean};
 
 export class Engine {
-  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>;abilities?:Map<CardInstance,Map<ConflictState,number[]>>;permissions?:Map<CardInstance,Map<ConflictState|undefined,Map<number,boolean>>>;options?:Map<CardInstance,Map<ConflictState,[Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?,Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?]>>;attackBases?:Map<CardInstance,Map<AbilityName,{outgoing:number;bonus:number}>>;leadBlocks?:Map<CardInstance,boolean>;opposedElderSupport?:boolean};
+  private participationReadScope?:{state:MatchState;text:Map<CardInstance,Map<ConflictState,[boolean?,boolean?]>>;entries:Map<ConflictState,Commitment[]>;abilities?:Map<CardInstance,Map<ConflictState,number[]>>;permissions?:Map<CardInstance,Map<ConflictState|undefined,Map<number,boolean>>>;options?:Map<CardInstance,Map<ConflictState,[Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?,Array<{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}>?]>>;attackBases?:Map<CardInstance,Map<AbilityName,{outgoing:number;bonus:number}>>;leadBlocks?:Map<CardInstance,boolean>;leadRestrictedSeats?:Set<string>;opposedElderSupport?:boolean};
 
   /** A synchronous forecast read only; never retained across native actions. */
   private withParticipationReadScope<T>(read:()=>T):T{
@@ -14873,7 +14873,7 @@ export class Engine {
   }
 
   private alytLegal(character:CardInstance,fleet:CardInstance,sustain=false):boolean {
-    return this.inPlay(character) && this.def(character).primaryType==="character" && !character.neutralized && (sustain || !character.rotated && character.neutralizedAtTurn!==this.state.turn) && !this.hostCannotLeadFleets(character) && !this.chainOfCommandBlocksLead(character) && this.liveHostEnhancements(character).some(c=>this.behavior(c)?.enhancement?.alyt) && this.inPlay(fleet) && this.def(fleet).primaryType==="fleet" && this.race(fleet)==="Minbari" && !fleet.neutralized && this.fleetLeaderAllowed(character,fleet) && leadersForFleet(this.state,fleet.id).some(c=>c.id!==character.id && this.race(c)==="Minbari" && !c.neutralized) && !this.state.conflicts.some(c=>c.status==="initiated" && c.commitments.some(e=>e.instanceId===fleet.id) && (this.activeParticipationEffects().some(e=>e.kind==="global-entry-ban") || !this.participationTextAllows(character,c,true)));
+    return this.inPlay(fleet) && this.def(fleet).primaryType==="fleet" && this.race(fleet)==="Minbari" && !fleet.neutralized && this.inPlay(character) && this.def(character).primaryType==="character" && !character.neutralized && (sustain || !character.rotated && character.neutralizedAtTurn!==this.state.turn) && !this.hostCannotLeadFleets(character) && !this.chainOfCommandBlocksLead(character) && this.liveHostEnhancements(character).some(c=>this.behavior(c)?.enhancement?.alyt) && this.fleetLeaderAllowed(character,fleet) && leadersForFleet(this.state,fleet.id).some(c=>c.id!==character.id && this.race(c)==="Minbari" && !c.neutralized) && !this.state.conflicts.some(c=>c.status==="initiated" && c.commitments.some(e=>e.instanceId===fleet.id) && (this.activeParticipationEffects().some(e=>e.kind==="global-entry-ban") || !this.participationTextAllows(character,c,true)));
   }
   private lead(actor: string, characterId: string, fleetId: string,alyt=false): void {
     const character = this.state.instances[characterId];
@@ -18594,7 +18594,7 @@ export class Engine {
       if(mark)add(Object.values(this.state.instances).filter(leader=>this.inPlay(leader) && !leader.neutralized && ledFleetIds(this.state,leader).includes(card.id)).reduce((sum,leader)=>sum+this.markTotal(leader,mark),0),card);
     }
     if(wasAttacked)for(const conflict of this.state.conflicts)add(this.dangerousGameBonus(card,conflict),this.state.instances[conflict.cardInstanceId??""],"While opposing Dangerous Game");
-    const participating=this.state.conflicts.some(conflict=>conflict.status!=="canceled" && this.conflictIsBabylon4(conflict) && conflict.commitments.some(c=>c.instanceId===card.id && (c.entryGeneration===undefined || c.entryGeneration===card.entryGeneration) && actionActive(this.state,c.cardActionId)));
+    const participating=this.state.conflicts.some(conflict=>conflict.status!=="canceled" && conflict.commitments.some(c=>c.instanceId===card.id && (c.entryGeneration===undefined || c.entryGeneration===card.entryGeneration) && actionActive(this.state,c.cardActionId)) && this.conflictIsBabylon4(conflict));
     if(participating)for(const source of Object.values(this.state.instances)){
       if(source.attachedTo!==card.id || !this.inPlay(source) || this.hostTextBlanked(source) || !this.behavior(source)?.enhancement?.hostResistPerFactionCopyInBabylon4)continue;
       add(Object.values(this.state.instances).filter(copy=>this.inPlay(copy) && this.def(copy).identityKey===this.def(source).identityKey && copy.attachedTo && this.state.instances[copy.attachedTo] && this.inPlay(this.state.instances[copy.attachedTo]) && this.state.instances[copy.attachedTo].controllerSeat===card.controllerSeat).length,source);
@@ -18602,7 +18602,7 @@ export class Engine {
     return result;
   }
 
-  private supportAffinitySources(card:CardInstance){return [card,...Object.values(this.state.instances).filter(c=>this.def(card).primaryType==="fleet" && ledFleetIds(this.state,c).includes(card.id))].filter(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.character?.supportAffinity);}
+  private supportAffinitySources(card:CardInstance){return [card,...(this.def(card).primaryType==="fleet"?Object.values(this.state.instances).filter(c=>ledFleetIds(this.state,c).includes(card.id)):[])].filter(source=>this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.character?.supportAffinity);}
   private supportAffinityApplies(card:CardInstance,source:CardInstance,conflict:ConflictState):boolean{
     const spec=this.behavior(source)!.character!.supportAffinity!;
     return ["initiated","resolved"].includes(conflict.status) && conflict.commitments.some(c=>c.instanceId===card.id && c.role==="support" && (c.entryGeneration===undefined || c.entryGeneration===card.entryGeneration) && actionActive(this.state,c.cardActionId)) && (this.conflictTraits(conflict).some(t=>t.toLowerCase().includes(spec.trait.toLowerCase())) || spec.isaInitiator && this.state.isa.exists && this.state.isa.members.includes(conflict.initiatorSeat));
@@ -22672,7 +22672,7 @@ export class Engine {
   }
 
   private hostCannotLeadFleets(character: CardInstance): boolean {
-    return Object.values(this.state.instances).some((card) => {
+    return attachedCards(this.state,character.id).some((card) => {
       if (card.attachedTo !== character.id) return false;
       if (card.neutralized || (card.zone !== "support" && card.zone !== "innerCircle")) return false;
       return Boolean(this.behavior(card)?.enhancement?.hostCannotLeadFleets);
@@ -22690,12 +22690,19 @@ export class Engine {
 
   private chainOfCommandBlocksLeadUncached(character: CardInstance): boolean {
     const seatId = character.controllerSeat;
-    const active = Object.values(this.state.instances).some((card) => {
-      if (card.neutralized || (card.zone !== "support" && card.zone !== "innerCircle")) return false;
-      if (!this.behavior(card)?.aftermath?.hostFactionLeadRequiresHighestReadyLeadership) return false;
-      const host = card.attachedTo ? this.state.instances[card.attachedTo] : undefined;
-      return Boolean(host && host.controllerSeat === seatId);
-    });
+    const scope=this.participationReadScope?.state===this.state?this.participationReadScope:undefined;
+    // Whether a faction has a leading restriction is shared by every character
+    // in this immutable read. The higher-Leadership comparison stays card-specific.
+    const restricted=scope?.leadRestrictedSeats??new Set<string>();
+    if(!scope?.leadRestrictedSeats){
+      for(const card of Object.values(this.state.instances)){
+        if(card.neutralized || (card.zone!=="support" && card.zone!=="innerCircle"))continue;
+        const host=card.attachedTo?this.state.instances[card.attachedTo]:undefined;
+        if(host && !restricted.has(host.controllerSeat) && this.behavior(card)?.aftermath?.hostFactionLeadRequiresHighestReadyLeadership)restricted.add(host.controllerSeat);
+      }
+      if(scope)scope.leadRestrictedSeats=restricted;
+    }
+    const active=restricted.has(seatId);
     if (!active) return false;
     const myLead = currentAbility(this.state, character, this.def(character), "leadership", this.deps.catalog);
     return Object.values(this.state.instances).some((other) => {
