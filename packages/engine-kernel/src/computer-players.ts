@@ -1,4 +1,7 @@
+import { TurnPlanningAgent as PreviousDeadlinePlanner } from "./player-versions/turn-planning-0.68.1/turn-planning-agent";
+import { TurnPlanningAgent as PreviousConflictPlanner } from "./player-versions/turn-planning-0.68.0/turn-planning-agent";
 import { TurnPlanningAgent } from "./turn-planning-agent";
+import { TurnPlanningAgent as PreviousOptimizedPlanner } from "./player-versions/turn-planning-0.67.2/turn-planning-agent";
 import { TurnPlanningAgent as UnoptimizedTurnPlanner } from "./player-versions/turn-planning-0.67.1/turn-planning-agent";
 import { TurnPlanningAgent as PreviousTurnPlanner } from "./player-versions/turn-planning-0.67.0/turn-planning-agent";
 import { HeuristicAgent } from "./heuristic-agent";
@@ -7,11 +10,11 @@ import { HeuristicAgent as Baseline } from "./player-versions/heuristic-0.65.0/h
 import { LearnedActionAgent, validateActionModel, type ActionModel } from "./learned-player";
 import baselineProvenance from "./player-versions/heuristic-0.65.0/provenance.json";
 
-export const DEFAULT_PLAYER_ID = "turn-planning-0.67.2";
+export const DEFAULT_PLAYER_ID = "turn-planning-0.68.2";
 export const BASELINE_PLAYER_ID = "heuristic-0.65.0";
 export interface ComputerPlayerDefinition {
   schema: "b5.computer-player.v1"; id: string; title: string; description: string;
-  policy: "turn-planning-0.67.2" | "turn-planning-0.67.1" | "turn-planning-0.67.0" | "heuristic-0.66.0" | "heuristic-0.65.0" | "relaxed-0.65.0" | "learned-action-v1";
+  policy: "turn-planning-0.68.2" | "turn-planning-0.68.1" | "turn-planning-0.68.0" | "turn-planning-0.67.2" | "turn-planning-0.67.1" | "turn-planning-0.67.0" | "heuristic-0.66.0" | "heuristic-0.65.0" | "relaxed-0.65.0" | "learned-action-v1";
   /** Experimental styles are never automatically presented as calibrated difficulty levels. */
   calibration: "baseline" | "experimental" | "evaluated";
   model?: ActionModel;
@@ -35,17 +38,26 @@ export const BUILTIN_COMPUTER_PLAYERS: readonly ComputerPlayerDefinition[] = [{
   schema: "b5.computer-player.v1", id: "turn-planning-0.67.1", title: "Turn planner · 0.67.1",
   description: "Prioritizes native winning plans and separates participation from unused draw abilities. Experimental; difficulty is not calibrated.", policy: "turn-planning-0.67.1", calibration: "experimental",
 }, {
-  schema: "b5.computer-player.v1", id: DEFAULT_PLAYER_ID, title: "Turn planner · 0.67.2",
-  description: "Plans conflict support and recruitment together, prioritizes winning plans, and rechecks priorities at every opportunity. Experimental; difficulty is not calibrated.", policy: DEFAULT_PLAYER_ID, calibration: "experimental",
+  schema: "b5.computer-player.v1", id: "turn-planning-0.67.2", title: "Turn planner · 0.67.2",
+  description: "Plans conflict support and recruitment together, prioritizes winning plans, and rechecks priorities at every opportunity. Experimental; difficulty is not calibrated.", policy: "turn-planning-0.67.2", calibration: "experimental",
+}, {
+  schema:"b5.computer-player.v1",id:"turn-planning-0.68.0",title:"Turn planner · 0.68.0",
+  description:"Explores rewarding conflicts before development, reserves search work across candidates, and diagnoses incomplete plans. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.0",calibration:"experimental",
+}, {
+  schema:"b5.computer-player.v1",id:"turn-planning-0.68.1",title:"Turn planner · 0.68.1",
+  description:"Preserves useful conflict plans with cooperative decision deadlines and faster participation previews. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.68.1",calibration:"experimental",
+}, {
+  schema:"b5.computer-player.v1",id:DEFAULT_PLAYER_ID,title:"Turn planner · 0.68.2",
+  description:"Certifies useful support before unrelated development and explores public declaration choices within cooperative deadlines. Experimental; difficulty is not calibrated.",policy:DEFAULT_PLAYER_ID,calibration:"experimental",
 }];
 export function validateComputerPlayer(value: ComputerPlayerDefinition): ComputerPlayerDefinition {
   if (value.schema !== "b5.computer-player.v1" || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(value.id) || !value.title?.trim() || !value.description?.trim() || !["baseline", "experimental", "evaluated"].includes(value.calibration)) throw new Error("Invalid computer player definition.");
-  if (value.policy === DEFAULT_PLAYER_ID || value.policy === "turn-planning-0.67.1" || value.policy === "turn-planning-0.67.0" || value.policy === "heuristic-0.66.0" || value.policy === BASELINE_PLAYER_ID || value.policy === "relaxed-0.65.0") { if (value.model) throw new Error("Built-in heuristic policies cannot contain a model."); }
+  if (value.policy === DEFAULT_PLAYER_ID || value.policy === "turn-planning-0.68.1" || value.policy === "turn-planning-0.68.0" || value.policy === "turn-planning-0.67.2" || value.policy === "turn-planning-0.67.1" || value.policy === "turn-planning-0.67.0" || value.policy === "heuristic-0.66.0" || value.policy === BASELINE_PLAYER_ID || value.policy === "relaxed-0.65.0") { if (value.model) throw new Error("Built-in heuristic policies cannot contain a model."); }
   else if (value.policy === "learned-action-v1" && value.model) validateActionModel(value.model);
   else throw new Error("Unsupported computer player policy.");
   return structuredClone(value);
 }
 export function createComputerPlayer(value: ComputerPlayerDefinition, definitions: Iterable<CardDefinition>): DecisionAgent {
   const checked = validateComputerPlayer(value);
-  return checked.policy === DEFAULT_PLAYER_ID ? new TurnPlanningAgent(definitions) : checked.policy === "turn-planning-0.67.1" ? new UnoptimizedTurnPlanner(definitions) : checked.policy === "turn-planning-0.67.0" ? new PreviousTurnPlanner(definitions) : checked.policy === "heuristic-0.66.0" ? new HeuristicAgent(definitions) : checked.policy === BASELINE_PLAYER_ID ? new Baseline(definitions) : new LearnedActionAgent(definitions, { model: checked.model, exploration: checked.policy === "relaxed-0.65.0" ? 0.25 : 0 });
+  return checked.policy === DEFAULT_PLAYER_ID ? new TurnPlanningAgent(definitions) : checked.policy === "turn-planning-0.68.1" ? new PreviousDeadlinePlanner(definitions) : checked.policy === "turn-planning-0.68.0" ? new PreviousConflictPlanner(definitions) : checked.policy === "turn-planning-0.67.2" ? new PreviousOptimizedPlanner(definitions) : checked.policy === "turn-planning-0.67.1" ? new UnoptimizedTurnPlanner(definitions) : checked.policy === "turn-planning-0.67.0" ? new PreviousTurnPlanner(definitions) : checked.policy === "heuristic-0.66.0" ? new HeuristicAgent(definitions) : checked.policy === BASELINE_PLAYER_ID ? new Baseline(definitions) : new LearnedActionAgent(definitions, { model: checked.model, exploration: checked.policy === "relaxed-0.65.0" ? 0.25 : 0 });
 }

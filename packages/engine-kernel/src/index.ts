@@ -4,7 +4,7 @@ export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, 
 export type { AgentRunReport } from "./agents";
 export { HeuristicAgent } from "./heuristic-agent";
 export { TurnPlanningAgent } from "./turn-planning-agent";
-export type { TurnPlan, TurnPlanStep } from "./turn-planning-sandbox";
+export type { TurnPlan, TurnPlanStep, TurnSearchDiagnostics } from "./turn-planning-sandbox";
 export { DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, BUILTIN_COMPUTER_PLAYERS, validateComputerPlayer, createComputerPlayer } from "./computer-players";
 export type { ComputerPlayerDefinition } from "./computer-players";
 export { LearnedActionAgent, PLAYER_FEATURES, PLAYER_FEATURE_SCHEMA, predictAction, validateActionModel, actionCandidates } from "./learned-player";

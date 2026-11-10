@@ -1,3 +1,4 @@
+import { checkPlanningDeadline } from "./planning-deadline";
 import {reconcileRestrictedInfluence,restrictedRestored,developmentSpendable,applyDevelopmentInfluence} from "./stats";
 import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledge";
 import { cloneMatchData } from "./clone-match-data";
@@ -341,6 +342,14 @@ export class Engine {
   }
 
   exportPublicReconstruction(recipient:string) { return capturePublicState(this,recipient,this.deps.catalog); }
+  /** One synchronous recipient read; packet redaction reuses this native view.
+   * No derived cache or engine-owned DTO crosses an await or a command. */
+  observeWithPlanningState(recipient:string) {
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>{
+      const observation=this.project(recipient);
+      return {observation,planningState:capturePublicState(this,recipient,this.deps.catalog,observation)};
+    });
+  }
 
   exportPlanningState(recipient: string) { return exportPublicHealing(this, recipient, this.deps.catalog); }
 
@@ -17405,8 +17414,7 @@ export class Engine {
     const filter = card.halfDamageAbilityFilterUntilEot;
     const permanentHalf = Boolean(this.behavior(card)?.fleet?.halfDamageWhenAttacked);
     let enhancementHalf = false;
-    for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
+    for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const enhancement = this.behavior(attached)?.enhancement;
       if (!enhancement?.hostHalfDamageWhenAttacked) continue;
@@ -17436,8 +17444,7 @@ export class Engine {
     if(trace)for(const source of attachedCards(this.state,card.id)){if(!this.inPlay(source) || source.neutralized || this.hostTextBlanked(source))continue;const trait=this.behavior(source)?.enhancement?.hostAttackResistPerInnerCircleTrait;if(trait)trace(source,controlled(this.state,card.controllerSeat,"innerCircle").filter(member=>this.def(member).primaryType==="character" && !this.hostTextBlanked(member) && hasCharacterTrait(member,this.def(member),trait,this.state,this.deps.catalog)).length);}
     remaining = Math.max(0, remaining - badgeResist - tableCharacterResistance(this.state,card,this.deps.catalog,trace));
     remaining = Math.max(0, remaining - permanentResist - measure(this.characterAttackModifier(card, opponent, attackAbility, !wasAttacked, "resist"),card,"Against the specified attacker or ability"));
-    for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
+    for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const resist = this.behavior(attached)?.aftermath?.hostAttackDamageResist ?? 0;
       remaining = Math.max(0, remaining - measure(resist,attached));
@@ -17445,16 +17452,14 @@ export class Engine {
     const perEnhancement = this.behavior(card)?.fleet?.attackDamageResistPerEnhancement ?? 0;
     if (perEnhancement > 0) {
       let enhancementCount = 0;
-      for (const attached of Object.values(this.state.instances)) {
-        if (attached.attachedTo !== card.id) continue;
+      for (const attached of attachedCards(this.state,card.id)) {
         if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
         if (this.def(attached).primaryType !== "enhancement") continue;
         enhancementCount += 1;
       }
       remaining = Math.max(0, remaining - measure(perEnhancement * enhancementCount,card,"From attached enhancements"));
     }
-    for (const attached of Object.values(this.state.instances)) {
-      if (attached.attachedTo !== card.id) continue;
+    for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const reduction = this.behavior(attached)?.enhancement?.hostAttackDamageReduction ?? 0;
       remaining = Math.max(0, remaining - measure(reduction,attached));
@@ -18562,13 +18567,16 @@ export class Engine {
 
   private monkAttackDamageResist(card: CardInstance, conflictId: string | undefined = this.state.attackContext?.outsideConflict ? undefined : this.state.attackContext?.conflictId, wasAttacked = true, trace?:ResistanceTrace): number {
     if (this.def(card).primaryType !== "character") return 0;
-    let total = 0;
+    let total = 0, senator:boolean|undefined;
     const activeConflictType = this.state.conflicts.find(
       (entry) => entry.id === conflictId && (entry.status === "initiated" || entry.status === "resolved"),
     )?.type;
     for (const source of Object.values(this.state.instances)) {
       if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle")) continue;
-      if (!this.hostTextBlanked(source) && hasCharacterTrait(card, this.def(card), "Senator",this.state,this.deps.catalog)){const amount=this.behavior(source)?.group?.senatorAttackDamageResist ?? 0;total+=amount;trace?.(source,amount,"Protects Senators");}
+      // Target traits cannot change while this read-only resistance query runs.
+      // Evaluate lazily at the original first-use point, once per query rather
+      // than once for every potential resistance source. Keep trace entries.
+      if (!this.hostTextBlanked(source) && (senator??=hasCharacterTrait(card, this.def(card), "Senator",this.state,this.deps.catalog))){const amount=this.behavior(source)?.group?.senatorAttackDamageResist ?? 0;total+=amount;trace?.(source,amount,"Protects Senators");}
       if (source.controllerSeat !== card.controllerSeat) continue;
       if (!wasAttacked || this.hostTextBlanked(source)) continue;
       const aura =
@@ -18850,7 +18858,7 @@ export class Engine {
         const query=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(base));query.replacementPlanningActor=actor;query.state.pending=null;
         const c=query.state.conflicts.find(c=>c.id===plan.conflictId)!,before=query.publicConflictStrength(c);if(!before)continue;
         // Each before/after capacity pass is read-only; payment and effects stay outside.
-        const capacity=()=>withProjectionStatCache(query.state,this.deps.catalog,()=>activeFactions(query.state).map(f=>{const options=query.participationOptions(f.seatId,c);return {seatId:f.seatId,support:options.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:options.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};}));
+        const capacity=()=>withProjectionStatCache(query.state,this.deps.catalog,()=>activeFactions(query.state).map(f=>{const options=query.participationOptions(f.seatId,c,false);return {seatId:f.seatId,support:options.filter(o=>o.id.startsWith("support:")).reduce((n,o)=>n+(o.participationStrength??0),0),oppose:options.filter(o=>o.id.startsWith("oppose:")).reduce((n,o)=>n+(o.participationStrength??0),0)};}));
         const beforeCapacity=capacity(),rotationBefore=plan.rotationRef?{damage:query.state.instances[plan.rotationRef].normalDamage,blocked:query.standardVictoryBlocked(faction(query.state,actor))}:undefined;if(applyInfluence(faction(query.state,actor),cost))continue;
         if(plan.rotationRef)query.rotateCard(query.state.instances[plan.rotationRef]);
         query.applyOps(actor,query.state.instances[source.id],rule!.event!.ops,[plan.targetRef,...(obey?[plan.conflictId]:[])]);query.moveZone(query.state.instances[source.id],"discard");
@@ -23923,6 +23931,7 @@ export class Engine {
   private race(card: CardInstance): string | null { return effectiveRace(card, this.def(card),this.state,this.deps.catalog); }
 
   private def(card: CardInstance): CardDefinition {
+    checkPlanningDeadline();
     const definition = this.deps.catalog.get(card.definitionId);
     if (!definition) throw new Error(`Missing definition ${card.definitionId}.`);
     const group=getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.personalityGroup;

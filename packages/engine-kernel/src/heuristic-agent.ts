@@ -1,3 +1,4 @@
+import { checkPlanningDeadline } from "./planning-deadline";
 import {deckKnowledgeFor,drawPairProbabilities} from "./deck-knowledge";
 import { resolveComputerProfile, weightOption, type ComputerProfile } from "./computer-profile";
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
@@ -116,6 +117,7 @@ export class HeuristicAgent implements DecisionAgent {
   }
 
   rank(input: Input): ScoredAgentOption[] {
+    checkPlanningDeadline();
     const view = input.observation, decision = view.pending?.decision;
     if (view.manifest.rulesetId !== "published-original-v1") throw new Error("Heuristic player supports published-original-v1 only.");
     if (!decision || decision.chooserSeat !== view.recipient || decision.decisionId !== input.decision?.decisionId) throw new Error("No current authorized heuristic decision.");
@@ -839,6 +841,7 @@ export class HeuristicAgent implements DecisionAgent {
     })();
     const purchaseImprovements=new Map<string,Array<{cardRef:string;benefit:number}>>();
     const ranked = decision.options.map((option): ScoredAgentOption => {
+      checkPlanningDeadline();
       const [action, ref, conflictId] = option.id.split(":");
       const card = cardByRef.get(ref), behavior = this.behavior(card);
       const result = (score: number, reason: string, factors?: Record<string, number>, coverage?:"modeled"|"unmodeled"): ScoredAgentOption => ({ id: option.id, score, reason, ...(factors ? { factors } : {}),...(coverage?{coverage}: {}) });
@@ -1633,8 +1636,10 @@ export class HeuristicAgent implements DecisionAgent {
     return weighted.sort((a, b) => b.score - a.score || decision.options.findIndex(option => option.id === a.id) - decision.options.findIndex(option => option.id === b.id));
   }
 
-  async decide(input: Input) {
-    const ranked = this.rank(input), decision = input.observation.pending!.decision!;
+  async decide(input: Input) { return this.choose(input); }
+
+  choose(input: Input, ranked = this.rank(input)) {
+    const decision = input.observation.pending!.decision!;
     if(decision.min===2&&decision.max===2&&decision.options.some(o=>o.coordinatedFire?.length)){
       const plans=[...new Map(decision.options.flatMap(o=>o.coordinatedFire??[]).map(p=>[JSON.stringify([p.selectionRefs,p.targetRef,p.conflictId]),p])).values()];
       const options=plans.map((plan,index)=>({id:String(index),label:"Joint attack plan",coordinatedFire:[plan]})),synthetic={...decision,min:1,max:1,options};
@@ -1672,7 +1677,7 @@ export class HeuristicAgent implements DecisionAgent {
       if (decision.min > 0 && (decision.handFilteringBottom || decision.cardSearch?.stage === "select" || decision.options.some(option => option.deckPriority||option.actionOpportunity||option.coordinatedFire?.length||option.currencyAftermath||option.abilityAftermath||option.elderDevelopment?.length||option.ambassadorOffer||option.characterOpportunity||option.economyProtection?.length||option.handFiltering?.length||option.assetOpportunity?.length||option.eventOpportunity||option.contextualControl?.length || option.damageAllocation || option.nextConflictPlan || option.fixedSupport?.length || option.aftermathDevelopment?.length || option.development || option.developmentChoices?.length || option.recoveryChoices?.length || option.retrievalChoices?.length || option.eventRetrieval?.length || option.participationTactics?.length || option.eyeDevelopment?.length || option.shadowStrike?.length || option.markDevelopmentChoices?.length || option.markSearch)) &&
           !decision.options.some(option => ["pass", "decline", "none", "abstain"].includes(option.id)))
         return decisionCommand(input.observation, ranked.slice(0, decision.min).map(option => option.id));
-      return this.fallback.decide(input);
+      return this.fallback.choose(input);
     }
     const count = Math.max(decision.min, Math.min(decision.max, positive.length));
     return decisionCommand(input.observation, ranked.slice(0, count).map(option => option.id));

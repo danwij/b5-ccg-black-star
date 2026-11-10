@@ -1,3 +1,4 @@
+import { checkPlanningDeadline } from "./planning-deadline";
 /** Deep isolation for plain match/observation DTOs, preserving aliases, holes and undefined.
  * Exotic values fall back to the platform clone for the entire graph. No state is shared.
  * Match DTOs contain enumerable data properties, never accessor-backed application objects.
@@ -6,6 +7,7 @@ export function cloneMatchData<T>(value: T): T {
   const seen = new WeakMap<object, object>();
   const unsupported = {};
   const copy = (input: any): any => {
+    checkPlanningDeadline();
     if (typeof input === "function" || typeof input === "symbol") throw unsupported;
     if (input === null || typeof input !== "object") return input;
     const previous = seen.get(input);

@@ -24,7 +24,14 @@ export class ChoiceSelection {
   view(observation: SeatObservation): SelectionView {
     this.sync(observation);
     const pending = observation.pending, decision = pending?.decision;
-    if (!pending?.youAreChooser || !decision || (decision.min === 1 && decision.max === 1)) return observation;
+    if (!pending?.youAreChooser || !decision) return observation;
+    if (decision.min === 1 && decision.max === 1) {
+      if (!this.submitted) return observation;
+      const label = decision.options.find(option => this.selected.has(option.id))?.label;
+      const prompt = label ? `Submitting: ${label}…` : "Submitting selection…";
+      return { ...observation, localSelectedOptionIds: [...this.selected], legalActions: [],
+        pending: { ...pending, publicPrompt: prompt, decision: { ...decision, prompt, options: [] } } };
+    }
     const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id }));
     if (!this.submitted && this.selected.size >= decision.min && this.selected.size <= decision.max)
       options.unshift({ id: CONFIRM, label: decision.kind === "discard" || decision.kind === "hand-discard"
@@ -41,7 +48,12 @@ export class ChoiceSelection {
     this.sync(observation);
     const decision = observation.pending?.decision;
     if (!observation.pending?.youAreChooser || !decision || this.submitted) return;
-    if (decision.min === 1 && decision.max === 1) return decision.options.some(option => option.id === optionId) ? [optionId] : undefined;
+    if (decision.min === 1 && decision.max === 1) {
+      if (!decision.options.some(option => option.id === optionId)) return;
+      this.selected = new Set([optionId]);
+      this.submitted = true;
+      return [optionId];
+    }
     if (optionId === CONFIRM) {
       if (this.selected.size < decision.min || this.selected.size > decision.max) return;
       this.submitted = true;

@@ -1,14 +1,16 @@
+import { withPlanningDeadline, isPlanningDeadline } from "./planning-deadline";
+import { LegalPassAgent } from "./agents";
 import type { CardDefinition, DecisionAgent } from "@b5/rules-api";
 import { HeuristicAgent } from "./heuristic-agent";
 import { decisionCommand } from "./agents";
-import { packetGenerations, planTurn, turnBoardKey, turnRuleKey, type TurnPlan, type TurnPlanStep } from "./turn-planning-sandbox";
+import { packetGenerations, planTurn, turnBoardKey, turnRuleKey, type TurnPlan, type TurnPlanStep, turnSearchDiagnostics, type TurnSearchDiagnostics } from "./turn-planning-sandbox";
 
 type Input = Parameters<DecisionAgent["decide"]>[0];
 
 /** A revisable visible-resource turn plan, with a cheap priority check at every decision. */
 export class TurnPlanningAgent implements DecisionAgent {
   agentType = "turn-planning";
-  agentVersion = "0.67.2";
+  agentVersion = "0.68.2";
   private readonly definitions: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   private plan?: TurnPlan;
@@ -16,11 +18,21 @@ export class TurnPlanningAgent implements DecisionAgent {
   private revisions = 0;
   private priorityChecks = 0;
   private failures: string[] = [];
+  private diagnostics?: TurnSearchDiagnostics;
+  private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
   constructor(definitions: Iterable<CardDefinition>) {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);
   }
-  inspectPlan() { return { plan: structuredClone(this.plan), revisions: this.revisions, priorityChecks: this.priorityChecks, failures: [...this.failures] }; }
+  inspectPlan() { return { plan: structuredClone(this.plan), revisions: this.revisions, priorityChecks: this.priorityChecks, failures: [...this.failures], diagnostics:structuredClone(this.diagnostics), lastDecision:structuredClone(this.lastDecision) }; }
+  /** Bounded telemetry: omit the full board/rule fingerprints on cached steps. */
+  inspectDiagnostics() {
+    const p=this.plan;
+    return {revisions:this.revisions,priorityChecks:this.priorityChecks,failures:[...this.failures],diagnostics:structuredClone(this.diagnostics),lastDecision:structuredClone(this.lastDecision),
+      plan:p&&{createdVersion:p.createdVersion,declaration:p.declaration,score:p.score,winning:p.winning,complete:p.complete,certifiedPrefix:p.certifiedPrefix,
+        continuationBoundary:p.continuationBoundary,expansions:p.expansions,supporters:structuredClone(p.supporters),sponsorships:structuredClone(p.sponsorships),
+        nextSteps:p.steps.map(s=>({kind:s.kind,optionIds:[...s.optionIds]}))}};
+  }
   private resolve(step: TurnPlanStep, input: Input): string[] | undefined {
     const options = input.decision?.options ?? [], conflicts = input.observation.conflicts;
     const ids = step.optionIds.map(id => {
@@ -34,22 +46,30 @@ export class TurnPlanningAgent implements DecisionAgent {
     return ids.every(id=>options.some(o=>o.id === id)) ? ids : undefined;
   }
   async decide(input: Input) {
+    const started=performance.now(), budgetMs=Math.max(0,input.budget.deadlineMs);
+    const returnDeadline=started+Math.max(0,budgetMs-Math.min(50,budgetMs*.1));
+    const searchDeadline=Math.min(returnDeadline,started+Math.min(750,budgetMs*.65));
+    const work=<T>(read:()=>T):T=>withPlanningDeadline(returnDeadline,read);
     const view = input.observation, decision = input.decision;
+    const report = <T extends Awaited<ReturnType<DecisionAgent["decide"]>>>(answer:T,path:string):T => {
+      this.lastDecision={version:view.version,kind:decision?.kind,selected:structuredClone(answer.command.args.optionIds),path,elapsedMs:performance.now()-started,budgetMs};return answer;
+    };
     // Ranking validates the current authorized decision and catches newly urgent
     // opportunities even when no visible card has moved since the last round.
-    const ranked = this.fallback.rank(input);
+    try {
+    const ranked = work(()=>this.fallback.rank(input));
     this.priorityChecks++;
     if (view.version <= this.lastVersion || this.plan && (this.plan.turn !== view.turn || this.plan.recipient !== view.recipient || this.plan.manifestHash !== view.manifest.manifestHash)) this.plan = undefined;
     this.lastVersion = view.version;
-    if (!decision) return this.fallback.decide(input);
+    if (!decision) return report(work(()=>this.fallback.choose(input,ranked)),"fallback");
     if (decision.kind === "action" && view.legalActions.some(a=>a.id.startsWith("anytime-free:sponsor:"))) {
-      const free = await this.fallback.decide(input);
-      if (free.command.kind !== "submitChoice") { this.plan = undefined; return free; }
+      const free = work(()=>this.fallback.choose(input,ranked));
+      if (free.command.kind !== "submitChoice") { this.plan = undefined; return report(free,"free-entry"); }
     }
     const packet = input.planningState;
     const bound = packet && packet.binding.recipient === view.recipient && packet.binding.version === view.version && packet.binding.decisionId === decision.decisionId && packet.binding.manifestHash === view.manifest.manifestHash;
-    const key = bound && turnBoardKey(view,packetGenerations(packet));
-    const rules = bound && turnRuleKey(packet);
+    const key = bound && work(()=>turnBoardKey(view,packetGenerations(packet)));
+    const rules = bound && work(()=>turnRuleKey(packet));
     let step = this.plan?.steps[0], ids = step && this.resolve(step,input);
     const urgent = ranked.find(option => {
       if (option.score <= 0) return false;
@@ -65,24 +85,31 @@ export class TurnPlanningAgent implements DecisionAgent {
     // a stale schedule. Ordinary recruitment must still pass the shared plan.
     if (decision.kind === "action" && urgent && urgent.id !== ids?.[0] && (urgent.id.startsWith("oppose:") || urgent.score >= Math.max(180,plannedScore+35))) {
       this.plan = undefined;
-      return decisionCommand(view,urgent.id);
+      return report(decisionCommand(view,urgent.id),"priority");
     }
     if (!step || step.kind !== decision.kind || !ids || !key || key !== step.expectedBoard || rules !== step.expectedRules) {
       this.plan = undefined;
       if (["declare","action"].includes(decision.kind)) {
         this.revisions++;
         this.failures = [];
-        this.plan = await planTurn(input,this.definitions,this.fallback,this.failures,ranked);
+        this.diagnostics=turnSearchDiagnostics(input);
+        this.plan = await planTurn(input,this.definitions,this.fallback,this.failures,ranked,this.diagnostics,searchDeadline);
       }
       step = this.plan?.steps[0]; ids = step && this.resolve(step,input);
     }
     if (step && step.kind === decision.kind && ids) {
       this.plan!.steps.shift();
-      return decisionCommand(view,ids);
+      return report(decisionCommand(view,ids),"plan");
     }
     // An incomplete declaration search must preserve the card. Mandatory and
     // unmodeled choices retain the existing complete legal-choice controller.
-    if (decision.kind === "declare" && decision.options.some(o=>o.id === "decline")) return decisionCommand(view,"decline");
-    return this.fallback.decide(input);
+    if (decision.kind === "declare" && decision.options.some(o=>o.id === "decline")) return report(decisionCommand(view,"decline"),"unverified-declaration");
+    return report(work(()=>this.fallback.choose(input,ranked)),"fallback");
+    } catch(error) {
+      if(!isPlanningDeadline(error))throw error;
+      this.plan=undefined;this.failures=[String(error)];
+      this.diagnostics=turnSearchDiagnostics(input);this.diagnostics.status="decision-deadline";this.diagnostics.elapsedMs=performance.now()-started;
+      return report(new LegalPassAgent().choose(input),"deadline-fallback");
+    }
   }
 }

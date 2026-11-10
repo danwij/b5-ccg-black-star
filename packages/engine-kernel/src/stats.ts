@@ -1,3 +1,4 @@
+import { checkPlanningDeadline } from "./planning-deadline";
 import { contextualMarkTotal } from "./contextual-marks";
 import {conflictCanChangeBabylon} from "./conflict-outcomes";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
@@ -1367,6 +1368,7 @@ export function effectiveBabylonInfluence(state: MatchState, catalog: Map<string
 }
 
 export function currentAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>): number {
+  checkPlanningDeadline();
   // Reuse blanking checks only within this synchronous read; never across mutations.
   if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => currentAbility(state, card, definition, ability, catalog));
   if (card.neutralized || card.zeroed) return 0;

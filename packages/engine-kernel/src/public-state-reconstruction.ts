@@ -59,8 +59,12 @@ function projectRecord(value:unknown,shape:Shape,path:string,redact:Redactor,cla
   return result;
 }
 
-export function capturePublicState(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>):PublicStateReconstruction {
-  const view=engine.project(recipient,false),state=engine.state;
+/** An existing view is accepted only from a synchronous native engine reader.
+ * Never pass a client-supplied projection to this internal engine API. */
+export function capturePublicState(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>,nativeView?:SeatObservation):PublicStateReconstruction {
+  const view=nativeView??engine.project(recipient,false),state=engine.state;
+  if(view.recipient!==recipient||view.version!==state.version||view.manifest.manifestHash!==state.manifest.manifestHash||
+    (view.pending?.decisionId??null)!==(state.pending?.decisionId??null))throw new Error("Stale or incompatible native reconstruction view.");
   if(!state.factions.some(f=>f.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
   const visible=new Set([...view.cards,...view.hand].filter(c=>!c.hidden && c.definitionId).map(c=>c.viewRef));
   const hidden=Object.values(state.instances).filter(c=>!visible.has(c.id));

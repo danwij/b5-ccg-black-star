@@ -7,6 +7,8 @@ import { composeCard } from "./card-view";
 import type { MatchCardFace } from "./public-card-face";
 import { TableScreen } from "./table-screen";
 import type { SeatObservation } from "@b5/rules-api";
+import { selectionSetup, beginSelection } from "../../../packages/rules-fixtures/src/event-selection-fixtures";
+import { HUMAN, must } from "../../../packages/rules-fixtures/src/helpers";
 
 // Keep real Pixi containers/events; text measurement and artwork require a browser.
 vi.mock("pixi.js", async (original) => {
@@ -59,6 +61,26 @@ it.each([[1280,720],[390,844],[568,320]])("keeps preview text quiet and shows so
   }finally{handle.dispose();}
 });
 beforeEach(() => vi.stubGlobal("window", {addEventListener: vi.fn(), removeEventListener: vi.fn()}));
+
+it("paints pending selection feedback before waiting for portrait artwork", async () => {
+  const s = selectionSetup("owner:106"); must(beginSelection(s));
+  const observation = s.engine.project(HUMAN);
+  observation.pending!.publicPrompt = "Submitting: selected target…";
+  observation.pending!.decision!.prompt = observation.pending!.publicPrompt;
+  observation.pending!.decision!.options = []; observation.legalActions = [];
+  const paint = vi.fn(), screen = new TableScreen({ onLeave() {}, onAction() {}, onInspect() {}, onRender: paint });
+  let release!: () => void;
+  const artwork = new Promise<void>(resolve => { release = resolve; });
+  let first = true;
+  Reflect.set(screen, "drawSeatPanel", () => { if (first) { first = false; return artwork; } return Promise.resolve(); });
+  const shown = screen.show(1280, 720, observation, "Old status");
+  expect(paint).toHaveBeenCalled();
+  const nodes = (root: Container): Container[] => [root, ...root.children.flatMap(nodes)];
+  expect(nodes(screen.root).some(node => node instanceof Text && node.text === "Submitting: selected target…")).toBe(true);
+  // Invalidate this redraw before releasing the simulated slow artwork.
+  Reflect.set(screen, "renderToken", Reflect.get(screen, "renderToken") + 1);
+  release(); await shown; screen.dispose();
+});
 
 it.each([false,true])("animates only the minimized local action menu and cleans up its frame (reduced motion %s)", reduced => {
   let callback: FrameRequestCallback | undefined;

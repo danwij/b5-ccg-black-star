@@ -1,0 +1,13 @@
+{
+  "schema": "b5.preserved-policy.v1",
+  "agentVersion": "0.67.2",
+  "savedAt": "2026-11-10",
+  "originalFiles": {
+    "turn-planning-agent.ts": "0522a5614a3e9f702965ff7d3cde85ad7334ce7608a99b50fbcb68b97df4a931",
+    "turn-planning-sandbox.ts": "62fef623f86907af047000b682d0b52ca4e8f31364fce43e9a92c826aa86811d"
+  },
+  "files": {
+    "turn-planning-agent.ts": "e04f18fac1dbbc86d68708bd8930f27a816cece1e3d337e9ec46e74051d82bb2",
+    "turn-planning-sandbox.ts": "e0d555658709ac79801b836a6defd55f8684b3417b976722a65d7629ec932039"
+  }
+}
