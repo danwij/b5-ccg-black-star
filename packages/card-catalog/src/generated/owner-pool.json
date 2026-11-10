@@ -228,7 +228,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the player who has the single fewest characters in his Inner Circle. You may immediately rotate one of those characters to support or oppose a conflict however you wish, regardless of restrictions on which race or faction may participate in that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-call-for-help"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_call_for_help.webp"
@@ -245,9 +247,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 4 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33003,7 +33005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character who rotated to support or oppose a conflict. Rotate a character you control whose highest ability is greater than the highest ability of the target character. You now decide how the target character supports or opposes the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hidden-pressures"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hidden_pressures.webp"
@@ -33020,9 +33024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 637 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61465,7 +61469,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For the rest of the turn, any player may apply 5 influence as an action and rotate any supporting character of their race to cause that character to support or oppose a conflict (as if they controlled the character)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.racial-command"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "racial_command.webp"
@@ -61482,9 +61488,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1185 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78540,7 +78546,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character in another faction.  If successful, this card becomes an enhancement on the target character.  You may discard this enhancement (as an action) while the character is ready to cause the character to support or oppose a conflict as if he were your character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.the-upper-hand"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_upper_hand.webp"
@@ -78557,9 +78565,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1514 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 458,
-  "assessedBlockedCount": 24,
-  "unreviewedCount": 434,
+  "blockedCount": 454,
+  "assessedBlockedCount": 23,
+  "unreviewedCount": 431,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6392,6 +6392,45 @@
       "blockedCount": 0
     },
     {
+      "id": "directed-participation-four",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:4",
+          "name": "A Call For Help",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target the player who has the single fewest characters in his Inner Circle. You may immediately rotate one of those characters to support or oppose a conflict however you wish, regardless of restrictions on which race or faction may participate in that conflict."
+        },
+        {
+          "id": "owner:637",
+          "name": "Hidden Pressures",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "Target a supporting character who rotated to support or oppose a conflict. Rotate a character you control whose highest ability is greater than the highest ability of the target character. You now decide how the target character supports or opposes the conflict."
+        },
+        {
+          "id": "owner:1185",
+          "name": "Racial Command",
+          "type": "event",
+          "coverage": "enabled",
+          "effectiveText": "For the rest of the turn, any player may apply 5 influence as an action and rotate any supporting character of their race to cause that character to support or oppose a conflict (as if they controlled the character)."
+        },
+        {
+          "id": "owner:1514",
+          "name": "The Upper Hand",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a character in another faction.  If successful, this card becomes an enhancement on the target character.  You may discard this enhancement (as an action) while the character is ready to cause the character to support or oppose a conflict as if he were your character."
+        }
+      ],
+      "capability": "Direct a character to support or oppose without changing its controller",
+      "evidence": "docs/directed-participation-four.md; R1 participation and Controller glossary",
+      "gap": "COMPLETE: owner:4 A Call For Help, owner:637 Hidden Pressures, owner:1185 Racial Command, and owner:1514 The Upper Hand. The director chooses the participation and the character remains in its owner's faction. A Call For Help uses the unique fewest Inner Circle and ignores race and faction gates. Hidden Pressures changes an existing commitment. Racial Command is a same-turn 5-influence action. The Upper Hand converts on a win and is discarded to direct its ready host. Review fixes preserve directed permissions and reversal receipts through chained choices, restrict rotation costs to in-play characters, and bypass only race/faction admission gates. The matrix exercises actual counterpart cards and same-engine snapshot/replay invariants; current validation evidence is in docs/directed-participation-four.md. Pool 1262 enabled / 454 blocked / 13 overlay-linked.",
+      "acceptance": "Unique fewest Inner Circle, including a tie with no target; race and faction gates ignored only by A Call For Help; support still counts for the character's controller. Hidden Pressures requires a rotated participant and a strictly higher ready character. Racial Command spends 5, rotates a supporting character of the actor's race, and ends when the event is reversed or the turn ends. The Upper Hand attaches only after a win and the host must be ready.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -6534,20 +6573,12 @@
     {
       "id": "forced-participation",
       "category": "extension-needed",
-      "cards": [
-        {
-          "id": "owner:4",
-          "name": "A Call For Help",
-          "type": "event",
-          "coverage": "blocked",
-          "effectiveText": "Target the player who has the single fewest characters in his Inner Circle. You may immediately rotate one of those characters to support or oppose a conflict however you wish, regardless of restrictions on which race or faction may participate in that conflict."
-        }
-      ],
+      "cards": [],
       "capability": "Choose another faction's character for immediate participation",
-      "evidence": "contextual participation choices; conflict role validation",
-      "gap": "Unique minimum Inner Circle faction, actor-controlled choice and explicit race/faction restriction bypass.",
+      "evidence": "docs/directed-participation-four.md; contextual participation choices; conflict role validation",
+      "gap": "A Call For Help moved to directed-participation-four with Hidden Pressures, Racial Command, and The Upper Hand. This planning entry has no remaining printings.",
       "acceptance": "Tie rejects target; rotate selected character, choose support/opposition and preserve all non-waived restrictions.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "aftermath-fleet-entry",
@@ -7582,12 +7613,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:637",
-      "name": "Hidden Pressures",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:640",
       "name": "High Level Connections",
       "type": "group",
@@ -8470,12 +8495,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1185",
-      "name": "Racial Command",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1186",
       "name": "Racial Cooperation",
       "type": "enhancement",
@@ -8959,12 +8978,6 @@
       "id": "owner:1512",
       "name": "The Trap Is Sprung",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1514",
-      "name": "The Upper Hand",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

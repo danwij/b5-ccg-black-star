@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-10T14:24:04.834Z
+Generated: 2026-11-10T16:42:15.538Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1258 |
-| Blocked | 458 |
+| Enabled | 1262 |
+| Blocked | 454 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 111
-- **event**: 96
+- **conflict**: 110
+- **event**: 93
 - **enhancement**: 74
 - **character**: 60
 - **aftermath**: 35
@@ -26,14 +26,14 @@ Generated: 2026-11-10T14:24:04.834Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 150
-- **activated-rotate**: 129
+- **influence-economy**: 149
+- **activated-rotate**: 126
 - **marks**: 112
-- **conflict-declare**: 111
+- **conflict-declare**: 110
 - **sponsorship-replace**: 102
 - **damage-attack**: 79
 - **aftermath-targeting**: 67
-- **enhancement-attach**: 66
+- **enhancement-attach**: 65
 - **agenda**: 51
 - **vote-isa-war-civil**: 44
 - **search-shuffle**: 36
@@ -43,7 +43,7 @@ Generated: 2026-11-10T14:24:04.834Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 458
+- **needs-manual-worksheet**: 454
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-10T14:24:04.834Z
 | character | Citizen G'Kar | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil] wave=poli |
 | character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 
-_Full blocked set: 458 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 454 definitions in owner-pool.json with coverage blocked._

@@ -650,6 +650,12 @@ export interface EventBehavior {
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
   chooseParticipantRole?: boolean;
+  /** A Call For Help: optional immediate participation by the unique fewest Inner Circle, ignoring race and faction gates. */
+  callForHelp?: boolean;
+  /** Hidden Pressures: rotate a higher-ability character and choose the target's existing support or opposition. */
+  hiddenPressures?: boolean;
+  /** Racial Command: for the rest of this turn, any player may pay 5 and participate with a supporting character of their race. */
+  racialCommand?: boolean;
   chooseDoomDestinyConversion?: boolean;
   ambassadorDestinyConversion?: boolean;
   requireTargetMarksAll?: MarkName[];
@@ -920,6 +926,8 @@ export interface ActivatedBehavior {
   targetRaceDiscount?: {foreign:number;war:number};
   /** Discard this card as part of activating (Nightwatch Agent). */
   discardSelf?: boolean;
+  /** The Upper Hand: discard this enhancement and participate with its ready host as if the actor controlled that host. */
+  directHostParticipation?: boolean;
   /** Payment: reduce printed ability by amount (D03 Non-Aligned payments). */
   printedPayment?: { ability: AbilityName; amount: number };
   target:
@@ -2636,6 +2644,10 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.forced-evolution",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMarksRequired:{mark:"shadow",amount:5},elderPower:"shadow-minus-vorlon",activatedChoices:[{choiceId:"transfer-shadow",label:"Transfer 1 influence to the Shadows",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainShadowInfluence",amount:1}]},{choiceId:"neutralize",label:"Rotate, pay a fleet's cost, and neutralize it",rotate:true,target:"fleet",fleetTargetAnyFaction:true,militaryBelowShadowInfluence:true,requireDefinedPrintedCost:true,payTargetPrintedCost:true,payTargetPrintedCostWithoutDiscount:true,purgeFactionMarkCost:{mark:"shadow",amount:1},validateTargets:true,ops:[{op:"neutralizeTarget"}]}]}}),
   behavior({id:"agenda.order-above-all",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMarksRequired:{mark:"vorlon",amount:5},elderPower:"vorlon-minus-shadow",activatedChoices:[{choiceId:"transfer-vorlon",label:"Transfer 1 influence to the Vorlons",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainVorlonInfluence",amount:1}]},{choiceId:"cancel",label:"Rotate and purge a Vorlon Mark to cancel a conflict",rotate:true,oncePerTurn:true,target:"none",purgeFactionMarkCost:{mark:"vorlon",amount:1},validateTargets:true,cancelWarOrCardConflict:true,ops:[{op:"cancelWarOrCardConflict"}]}]}}),
   behavior({id:"agenda.playing-both-sides",symbolicMarks:true,agenda:{hidden:false,major:false,blocksStandardVictory:false,forbidSponsorFactionMarks:["shadow","vorlon"],ambassadorMarks:{shadow:1,vorlon:1},unpurgeableAmbassadorMarks:true,forbidGainingMarks:["shadow","vorlon"],retainVorlonMarkIfUlkesh:true,elderPower:"lower-minus-half-higher",activatedChoices:[{choiceId:"transfer-shadow",label:"Transfer 1 influence to the Shadows",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainShadowInfluence",amount:1}]},{choiceId:"transfer-vorlon",label:"Transfer 1 influence to the Vorlons",rotate:false,allowRotated:true,oncePerTurn:true,oncePerTurnGroup:"transfer",loseInfluenceCost:1,target:"none",validateTargets:true,ops:[{op:"gainVorlonInfluence",amount:1}]}]}}),
+  behavior({id:"event.a-call-for-help",event:{influenceCost:1,target:"faction",allowSelfFactionTarget:true,recordEffects:true,callForHelp:true,ops:[]}}),
+  behavior({id:"event.hidden-pressures",event:{influenceCost:5,target:"character",recordEffects:true,hiddenPressures:true,ops:[]}}),
+  behavior({id:"event.racial-command",event:{influenceCost:1,target:"none",recordEffects:true,racialCommand:true,ops:[]}}),
+  behavior({id:"conflict.the-upper-hand",conflict:{discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,otherController:true},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Character"]}]},enhancement:{attachTo:"character",activated:{requireConvertedType:"enhancement",rotate:false,discardSelf:true,directHostParticipation:true,target:"conflict",validateTargets:true,ops:[]}}}),
   behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 

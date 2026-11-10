@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 458 blocked printings; 24 assessed; 434 unreviewed. 174 work packages cover the assessed sample. These are not 174 missing engine primitives.
+Current generated pool: 454 blocked printings; 23 assessed; 431 unreviewed. 175 work packages cover the assessed sample. These are not 175 missing engine primitives.
 
 ## How to use
 
@@ -3115,6 +3115,25 @@ Remaining assessment/work: COMPLETE: owner:336 Defend the Races, owner:542 Force
 
 Acceptance focus: Negative influence formulas round averages and halves up. Defend the Races requires three Destiny Marks and no Shadow or Vorlon Mark, and its faction cannot gain either. Forced Evolution neutralizes one defined-cost fleet whose Military is below Shadow influence. Order Above All cancels one war conflict or conflict card unless the table applies current Vorlon influence. Playing Both Sides bestows one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark, and Ulkesh leaves one Vorlon Mark when the agenda departs.
 
+### directed-participation-four
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Direct a character to support or oppose without changing its controller.
+
+Cards:
+
+- A Call For Help (owner:4; event; enabled)
+- Hidden Pressures (owner:637; event; enabled)
+- Racial Command (owner:1185; event; enabled)
+- The Upper Hand (owner:1514; conflict; enabled)
+
+Existing code to inspect: docs/directed-participation-four.md; R1 participation and Controller glossary.
+
+Remaining assessment/work: COMPLETE: owner:4 A Call For Help, owner:637 Hidden Pressures, owner:1185 Racial Command, and owner:1514 The Upper Hand. The director chooses the participation and the character remains in its owner's faction. A Call For Help uses the unique fewest Inner Circle and ignores race and faction gates. Hidden Pressures changes an existing commitment. Racial Command is a same-turn 5-influence action. The Upper Hand converts on a win and is discarded to direct its ready host. Review fixes preserve directed permissions and reversal receipts through chained choices, restrict rotation costs to in-play characters, and bypass only race/faction admission gates. The matrix exercises actual counterpart cards and same-engine snapshot/replay invariants; current validation evidence is in docs/directed-participation-four.md. Pool 1262 enabled / 454 blocked / 13 overlay-linked.
+
+Acceptance focus: Unique fewest Inner Circle, including a tie with no target; race and faction gates ignored only by A Call For Help; support still counts for the character's controller. Hidden Pressures requires a rotated participant and a strictly higher ready character. Racial Command spends 5, rotates a supporting character of the actor's race, and ends when the event is reversed or the turn ends. The Upper Hand attaches only after a win and the host must be ready.
+
 ### crusade-aftermath-draw
 
 Classification: extension-needed. Currently blocked: 0.
@@ -3231,17 +3250,16 @@ Acceptance focus: Other-player gain, all faction thresholds, version identities,
 
 ### forced-participation
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Choose another faction's character for immediate participation.
 
 Cards:
 
-- A Call For Help (owner:4; event; blocked)
 
-Existing code to inspect: contextual participation choices; conflict role validation.
+Existing code to inspect: docs/directed-participation-four.md; contextual participation choices; conflict role validation.
 
-Remaining assessment/work: Unique minimum Inner Circle faction, actor-controlled choice and explicit race/faction restriction bypass.
+Remaining assessment/work: A Call For Help moved to directed-participation-four with Hidden Pressures, Racial Command, and The Upper Hand. This planning entry has no remaining printings.
 
 Acceptance focus: Tie rejects target; rotate selected character, choose support/opposition and preserve all non-waived restrictions.
 

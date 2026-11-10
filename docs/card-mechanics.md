@@ -3336,6 +3336,10 @@ Competing Interests and Conflicting Desires rotate every ready character the act
 
 Defend the Races, Forced Evolution, Order Above All, and Playing Both Sides count Shadow, Vorlon, and Babylon 5 influence as power. A negative result stays negative, and an average or a half rounds up. Each transfer lowers the faction's influence rating and raises the chosen cosmic influence once per turn. Defend the Races also spends two influence to raise Babylon 5. Forced Evolution pays a fleet's printed cost, rotates, and neutralizes a fleet whose Military is below Shadow influence. Order Above All rotates and purges a Vorlon Mark to cancel a war conflict or a conflict card unless the table applies the current Vorlon influence. Playing Both Sides puts one unpurgeable Shadow Mark and one unpurgeable Vorlon Mark on the ambassador and stops either mark from being gained again. See `docs/cosmic-power-agendas-four.md`.
 
+## Directed participation
+
+A Call For Help, Hidden Pressures, Racial Command, and The Upper Hand let one player choose how a character supports or opposes a conflict. The character's controller does not change, and the character does not join the directing player's faction. A Call For Help rotates an Inner Circle character of the single player with the fewest and ignores race and faction gates; the support or opposition still counts for that character's controller. Hidden Pressures rotates a higher-ability character and changes an existing participant's side. Racial Command opens a same-turn action: any player may apply 5 influence and rotate a supporting character of that player's race. The Upper Hand becomes an enhancement on a won conflict and can be discarded to direct its ready host. See `docs/directed-participation-four.md`.
+
 ## Deck strategy card mechanisms
 
 The fourteen deck-priority printings use the original rules profile. Their exact text bindings and source references are in `packages/card-catalog/src/deck-priority-bindings.ts`; the source decisions, card clauses and validation evidence are in `docs/deck-priority-card-rulings.json`.
