@@ -17,6 +17,8 @@ import { matchResult } from "./match-result";
 export type MatchSessionListener = {
   onLobby?: (lobby: LobbyView) => void;
   onObservation?: (observation: SeatObservation) => void;
+  /** Return true when a canvas has painted pending intent without a board rebuild. */
+  onChoiceSubmitted?: (observation: SeatObservation, optionIds: readonly string[]) => boolean;
   onReconnectUnavailable?: () => void;
   onMoveCue?: (cue: MoveCue | null) => void;
   onError?: (message: string) => void;
@@ -261,7 +263,8 @@ export class MatchSession {
     const commandId = crypto.randomUUID();
     this.pendingChoiceCommandId = commandId;
     // Publish intent locally before waiting for native apply, persistence or bots.
-    this.listeners.onObservation?.(this.observation);
+    if (!this.listeners.onChoiceSubmitted?.(this.choiceSelection.view(this.observation), optionIds))
+      this.listeners.onObservation?.(this.observation);
     this.send({
       type: "submitCommand",
       command: {

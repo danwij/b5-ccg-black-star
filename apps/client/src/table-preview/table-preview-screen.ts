@@ -258,11 +258,35 @@ export class TablePreviewScreen {
     finally { signal?.removeEventListener("abort", abort); }
   }
 
+  private choiceSubmissionPrompt = "";
+  private choiceSubmissionPanel: Rectangle | null = null;
+  private choiceSubmissionRefs: ReadonlySet<string> | null = null;
+
+  /** A local receipt, kept on-screen until the next authoritative redraw. */
+  showChoiceSubmission(prompt: string, refs: ReadonlySet<string>): void {
+    if (!this.ui || !this.state) return;
+    this.choiceSubmissionPanel?.dispose();
+    this.choiceSubmissionRefs = refs;
+    this.choiceSubmissionPrompt = prompt;
+    if (this.live) this.live = {...this.live,boardChoiceActions:[],placements:new Map(),turnPrompt:undefined};
+    this.turnPromptPanel?.dispose();this.turnPromptPanel=null;this.turnPromptRect=null;this.turnPromptButtons.clear();this.turnPromptKey="";
+    const panel = new Rectangle("choice-submission");
+    panel.widthInPixels = Math.min(480, Math.max(1, (this.canvas.clientWidth || 1280) - 24));panel.heightInPixels=64;
+    panel.horizontalAlignment=Control.HORIZONTAL_ALIGNMENT_LEFT;panel.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+    panel.leftInPixels=12;panel.topInPixels=Math.max(this.chromeLayout().board.y,this.resourceHud().height)+12;
+    panel.background="#102018";panel.color="#f5cf72";panel.thickness=2;panel.cornerRadius=8;panel.zIndex=40;panel.isPointerBlocker=true;
+    const text=bodyText("choice-submission-text",16,48);text.text=prompt;text.textWrapping=true;text.widthInPixels=panel.widthInPixels-24;
+    panel.addControl(text);this.ui.addControl(panel);this.choiceSubmissionPanel=panel;
+    for(const [id,nodes] of this.nodes){nodes.outline.setEnabled(refs.has(id));if(refs.has(id))nodes.outline.scaling.setAll(1.08);}
+    this.handlers.onAccessibility();
+  }
+
   async updateLive(live: LiveTableView): Promise<void> {
     if (this.closing || !this.scene || !this.state) return;
     this.touchInput?.cancel(); this.touchEpoch++;
     this.cancelDrag();
     this.clearDestinations();
+    this.choiceSubmissionPanel?.dispose();this.choiceSubmissionPanel=null;this.choiceSubmissionRefs=null;this.choiceSubmissionPrompt="";
     this.live = live;
     const token = ++this.liveUpdateToken;
     this.dismissHover();
@@ -403,6 +427,7 @@ export class TablePreviewScreen {
   }
 
   private syncTurnPrompt(): void {
+    if (this.choiceSubmissionRefs) return;
     const prompt = this.live?.turnPrompt;
     const visible = prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
     const collapsed = prompt?.key === this.dismissedTurnPrompt || Boolean(prompt?.startCollapsed && prompt.key !== this.expandedTurnPrompt);
@@ -1262,7 +1287,7 @@ export class TablePreviewScreen {
         const label = chaosTokenLabel(this.live!.presentation.publicCards.get(card.instanceId));
         return label ? [`${card.name}: ${label}`] : [];
       }).join("\n");
-      return this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
+      return (this.choiceSubmissionPrompt ? this.choiceSubmissionPrompt + "\n" : "") + this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
     }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -2395,7 +2420,7 @@ export class TablePreviewScreen {
     const focus = this.live?.decisionFocus;
     const focusing = Boolean(focus && focus.refs.size);
     const eligible = Boolean(focus?.refs.has(instanceId));
-    nodes.outline.setEnabled(focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
+    nodes.outline.setEnabled(this.choiceSubmissionRefs ? this.choiceSubmissionRefs.has(instanceId) : focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
     if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
     // Target eligibility is communicated by outlines, never by making physical
     // cards translucent: overlapping front/back faces otherwise bleed through.

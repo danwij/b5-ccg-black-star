@@ -2,7 +2,12 @@ import type { SeatObservation } from "@b5/rules-api";
 
 const TOGGLE = "local:selection:toggle:";
 const CONFIRM = "local:selection:confirm";
-type SelectionView = SeatObservation & { localSelectedOptionIds?: readonly string[] };
+export type ChoiceSubmission = { prompt: string; optionIds: readonly string[] };
+type SelectionView = SeatObservation & { localSelectedOptionIds?: readonly string[]; localSubmission?: ChoiceSubmission };
+/** Local intent only. Authority still arrives through the next server projection. */
+export function choiceSubmission(observation: SeatObservation): ChoiceSubmission | undefined {
+  return (observation as SelectionView).localSubmission;
+}
 /** Presentation-only state; never included in a submitted rules command. */
 export function choiceIsSelected(observation: SeatObservation, id: string): boolean {
   return (observation as SelectionView).localSelectedOptionIds?.includes(id.replace(/^local:selection:toggle:/, "")) ?? false;
@@ -29,7 +34,7 @@ export class ChoiceSelection {
       if (!this.submitted) return observation;
       const label = decision.options.find(option => this.selected.has(option.id))?.label;
       const prompt = label ? `Submitting: ${label}…` : "Submitting selection…";
-      return { ...observation, localSelectedOptionIds: [...this.selected], legalActions: [],
+      return { ...observation, localSelectedOptionIds: [...this.selected], localSubmission: { prompt, optionIds: [...this.selected] }, legalActions: [],
         pending: { ...pending, publicPrompt: prompt, decision: { ...decision, prompt, options: [] } } };
     }
     const options = this.submitted ? [] : decision.options.map(option => ({ ...option, id: TOGGLE + option.id }));
@@ -39,7 +44,7 @@ export class ChoiceSelection {
         : `Confirm ${this.selected.size} selection${this.selected.size === 1 ? "" : "s"}` });
     const count = decision.min === decision.max ? `${decision.min}` : `${decision.min}–${decision.max}`;
     const publicPrompt = this.submitted ? "Submitting selection…" : `Choose ${count} · ${this.selected.size} selected`;
-    return { ...observation, localSelectedOptionIds: [...this.selected], pending: { ...pending, publicPrompt, decision: { ...decision, prompt: `${decision.prompt}\n${publicPrompt}`, options } },
+    return { ...observation, localSelectedOptionIds: [...this.selected], ...(this.submitted ? {localSubmission: {prompt: publicPrompt, optionIds: [...this.selected]}} : {}), pending: { ...pending, publicPrompt, decision: { ...decision, prompt: `${decision.prompt}\n${publicPrompt}`, options } },
       legalActions: [...options.map(option => ({ ...option, explanation: option.label })),...observation.legalActions.filter(action=>action.id.startsWith("anytime-discard:") || action.id.startsWith("anytime-free:"))] };
   }
 

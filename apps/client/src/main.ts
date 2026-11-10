@@ -3,6 +3,7 @@ import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
+import { choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
 import { conflictInspectionCard } from "./conflict-briefing";
 import { Application, Container } from "pixi.js";
@@ -746,6 +747,8 @@ async function refresh(): Promise<void> {
           if (update !== liveRefresh) { void refresh(); return; }
         } else await liveTable.updateLive(view);
         if (generation !== liveGeneration || update !== liveRefresh) return;
+        const submission = choiceSubmission(choiceObservation);
+        if (submission) paintChoiceSubmission(choiceObservation, submission.optionIds);
         setPreviewVisible(!inspectFace); syncLiveA11y(); paint();
       } catch {
         if (generation !== liveGeneration) return;
@@ -906,8 +909,27 @@ async function setMode(next: AppMode): Promise<void> {
   await refresh();
 }
 
+/** Paint only local intent; retain the acknowledged card positions until authority advances. */
+function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly string[]): boolean {
+  const submission = choiceSubmission(observation), authority = session?.observation;
+  if (!submission || !authority || mode !== "table" || inspectFace) return false;
+  const refs = new Set([...authority.cards, ...authority.hand].filter(card => {
+    const option = cardTargetOption(authority, card.viewRef);
+    return option !== null && option !== undefined && optionIds.includes(option);
+  }).map(card => card.viewRef));
+  boardTargetChoice = null;
+  if (liveTable) liveTable.showChoiceSubmission(submission.prompt, refs);
+  else if (table) table.showChoiceSubmission(submission.prompt, refs);
+  else return false;
+  const receipt = a11y.querySelector("[data-choice-submission]") ?? document.createElement("span");
+  receipt.setAttribute("data-choice-submission", "");receipt.setAttribute("role", "status");receipt.setAttribute("aria-live", "polite");
+  receipt.textContent = submission.prompt;if (!receipt.parentElement) a11y.prepend(receipt);
+  return true;
+}
+
 function bindSessionListeners(): MatchSession {
   return new MatchSession({
+    onChoiceSubmitted: paintChoiceSubmission,
     onReconnectUnavailable: () => {
       statusMessage = "Your previous match has finished. Start a new match.";
       disposeSession();
@@ -929,6 +951,8 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onObservation: (observation) => {
+      const choice = session?.choiceObservation(), submission = choice && choiceSubmission(choice);
+      if (choice && submission && paintChoiceSubmission(choice, submission.optionIds)) return;
       boardTargetChoice = null;
       // Read-only inspection remains open while public updates arrive.
       resultOverlay.show(matchResult(observation));

@@ -62,6 +62,23 @@ export type TableLabView = {
  * Legal card options highlight and can be chosen by tap; non-card options stay as action buttons.
  */
 export class TableScreen {
+  /** Draw pending intent over the current table, without awaiting art or re-layout. */
+  showChoiceSubmission(prompt: string, refs: ReadonlySet<string>): void {
+    if (!this.layout) return;
+    this.stopTurnAttention();
+    this.overlay.removeChildren();
+    this.hits = this.hits.filter(hit => hit.kind !== "action" && !hit.id.startsWith("card:") && !hit.id.startsWith("turn-prompt:"));
+    const placed = [...this.layout.ownHand, ...this.layout.ownBoard, ...this.layout.opponents.flatMap(lane => lane.board)];
+    for (const entry of placed) if (refs.has(entry.card.viewRef))
+      this.overlay.addChild(new Graphics().roundRect(entry.x - 4, entry.y - 4, entry.w + 8, entry.h + 8, 6).stroke({width:4,color:0xf5cf72}));
+    const width = Math.min(480, Math.max(1, this.viewportWidth - 24)), x = 12, y = this.resourcesBottom + 12;
+    this.overlay.addChild(new Graphics().roundRect(x, y, width, 64, 8).fill(0x102018).stroke({width:2,color:0xf5cf72}));
+    const text = new Text({text:prompt,style:{fill:"#fff0b8",fontSize:16,wordWrap:true,wordWrapWidth:width-24}});
+    text.position.set(x+12,y+12);this.overlay.addChild(text);
+    this.handlers.onRender?.();
+  }
+
+  private viewportWidth = 0;
   readonly root = new Container();
   hits: TableHitBox[] = [];
   private layout: TableLayoutModel | null = null;
@@ -199,6 +216,7 @@ export class TableScreen {
     cardActionsOnCards = false,
     selectedOpponent?: string,
   ): Promise<void> {
+    this.viewportWidth = width;
     const token = ++this.renderToken;
     this.clearPromptPreview();
     const context = observation.recipient + ":" + (observation.pending?.decisionId ?? observation.version);

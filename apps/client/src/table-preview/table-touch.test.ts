@@ -213,3 +213,22 @@ describe("3D touch and responsive chrome", () => {
   });
 
 });
+
+
+it("paints a visible receipt and selected outline without rebuilding acknowledged 3D cards", () => {
+  const f=setup(1280,720),controls: Rectangle[]=[];
+  const authority=Reflect.get(f.view,"state"),cards=authority.cards;
+  const outline={setEnabled:vi.fn(),scaling:{setAll:vi.fn()}},other={setEnabled:vi.fn(),scaling:{setAll:vi.fn()}};
+  Reflect.set(f.view,"ui",{addControl:(control:Rectangle)=>controls.push(control)});
+  Reflect.set(f.view,"nodes",new Map([["hand",{outline}],["other",{outline:other}]]));
+  Reflect.set(f.view,"resourceHud",()=>({height:100}));
+  const rebuild=vi.fn();Reflect.set(f.view,"buildCards",rebuild);
+  f.view.showChoiceSubmission("Submitting: Character...",new Set(["hand"]));
+  expect(rebuild).not.toHaveBeenCalled();expect(Reflect.get(f.view,"state")).toBe(authority);expect(authority.cards).toBe(cards);
+  expect(controls[0].name).toBe("choice-submission");expect(controls[0].isVisible).toBe(true);
+  expect((controls[0].children[0] as TextBlock).text).toBe("Submitting: Character...");
+  expect(controls[0].leftInPixels).toBeGreaterThanOrEqual(0);expect(controls[0].leftInPixels+controls[0].widthInPixels).toBeLessThanOrEqual(1280);
+  expect(outline.setEnabled).toHaveBeenCalledWith(true);expect(other.setEnabled).toHaveBeenCalledWith(false);
+  expect(Reflect.get(f.view,"live").boardChoiceActions).toEqual([]);expect(Reflect.get(f.view,"live").placements.size).toBe(0);
+  controls.forEach(control=>control.dispose());
+});

@@ -379,3 +379,19 @@ it("strikes blanked rules in the status reader without striking external protect
     expect(lines.y).toBeLessThan(0);
   }finally{handle.dispose();}
 });
+
+
+it("shows a local 2D receipt over the existing board while artwork is still pending", async () => {
+  const s=selectionSetup("owner:106");must(beginSelection(s));const observation=s.engine.project(HUMAN);
+  const screen=new TableScreen({onLeave(){},onAction(){},onInspect(){},onRender(){}});
+  let release!:()=>void;const delayed=new Promise<void>(resolve=>{release=resolve;});let first=true;
+  Reflect.set(screen,"drawSeatPanel",()=>{if(first){first=false;return delayed;}return Promise.resolve();});
+  const rendering=screen.show(390,844,observation,"");const layout=Reflect.get(screen,"layout"),before=vi.mocked(composeCard).mock.calls.length;
+  screen.showChoiceSubmission("Submitting: selected target...",new Set([s.first.id]));
+  const panel=Reflect.get(screen,"overlay").children.at(-2).getLocalBounds();
+  expect(panel.x).toBeGreaterThanOrEqual(0);expect(panel.x+panel.width).toBeLessThanOrEqual(390);
+  expect(Reflect.get(screen,"layout")).toBe(layout);expect(vi.mocked(composeCard).mock.calls.length).toBe(before);
+  expect(screen.hits.every(hit=>hit.kind!=="action"&&!hit.id.startsWith("card:"))).toBe(true);
+  expect(Reflect.get(screen,"overlay").children.some((node:Text)=>node.text==="Submitting: selected target...")).toBe(true);
+  Reflect.set(screen,"renderToken",Reflect.get(screen,"renderToken")+1);release();await rendering;screen.dispose();
+});
