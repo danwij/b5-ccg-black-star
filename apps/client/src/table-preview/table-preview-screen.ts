@@ -1,3 +1,4 @@
+import {CardSurfaceBatches} from "./card-surface-batches";
 import { freezeWorldMatrices, thawWorldMatrices } from "./stationary-transforms";
 import { freezeStaticTableMaterial } from "./static-material";
 import { InspectionFaces } from "./inspection-faces";
@@ -922,6 +923,7 @@ export class TablePreviewScreen {
   private previewTensionRaces: string[] = [];
   private readonly displayed = new Map<string, CardPose>();
   private readonly nodes = new Map<string, CardNodes>();
+  private cardSurfaceBatches?: CardSurfaceBatches;
   private readonly buttons = new Map<string, Button>();
   private inspectPanel: Rectangle | null = null;
   private inspectScroll: ScrollViewer | null = null;
@@ -1196,6 +1198,7 @@ export class TablePreviewScreen {
     this.influenceCounters.clear();
     this.statusWidget = null;
     this.scene?.dispose();
+    this.cardSurfaceBatches = undefined;
     this.cardTemplates = null;
     this.shadowMap = null;
     this.influenceAnchors.clear();
@@ -1696,7 +1699,9 @@ export class TablePreviewScreen {
       const base = this.poseOf(cardId);
       // The source remains still and remains the only pickable card. Enlargement
       // must not replace the hit region with a moving, overlapping neighbor.
-      this.hoverCopy = this.nodes.get(cardId)!.root.clone(`preview-${cardId}`, null);
+      this.hoverCopy = this.cardSurfaceBatches
+        ? this.cardSurfaceBatches.clone(this.nodes.get(cardId)!.root, `preview-${cardId}`)
+        : this.nodes.get(cardId)!.root.clone(`preview-${cardId}`, null);
       if (this.hoverCopy) {
         thawWorldMatrices([this.hoverCopy, ...this.hoverCopy.getChildMeshes()]);
         for (const mesh of this.hoverCopy.getChildMeshes()) {
@@ -1887,7 +1892,7 @@ export class TablePreviewScreen {
   }
 
   /** Geometry is immutable; each card still owns its transforms, material and picking identity. */
-  private cardMesh(scene: Scene, kind: "edge" | "plane" | "outline", name: string) {
+  private cardTemplate(scene: Scene, kind: "edge" | "plane" | "outline"): Mesh {
     if (!this.cardTemplates) {
       this.cardTemplates = {
         edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene),
@@ -1896,8 +1901,12 @@ export class TablePreviewScreen {
       };
       for (const mesh of Object.values(this.cardTemplates)) { mesh.setEnabled(false); mesh.isPickable = false; }
     }
+    return this.cardTemplates[kind];
+  }
+
+  private cardMesh(scene: Scene, kind: "edge" | "plane" | "outline", name: string) {
     const mesh = new Mesh(name, scene);
-    this.cardTemplates[kind].geometry!.applyToMesh(mesh);
+    this.cardTemplate(scene, kind).geometry!.applyToMesh(mesh);
     mesh.setEnabled(true); mesh.isPickable = kind !== "outline";
     return mesh;
   }
@@ -1912,9 +1921,11 @@ export class TablePreviewScreen {
     shadows: ShadowGenerator | null,
   ): CardNodes {
     const root = new TransformNode(cardId, scene);
-    const edge = this.cardMesh(scene, "edge", `${cardId}-edge`);
+    this.cardSurfaceBatches ??= new CardSurfaceBatches(scene, kind => this.cardTemplate(scene, kind));
+    const group = this.state?.cards.find(card => card.instanceId === cardId)?.seat === "opponent" ? 0 : 1;
+    const edge = this.cardSurfaceBatches.make("edge", `${cardId}-edge`, edgeMat, group);
     edge.parent = root;
-    edge.material = edgeMat;
+
     edge.metadata = { cardId };
     edge.receiveShadows = false;
     shadows?.addShadowCaster(edge, false);
@@ -1927,11 +1938,11 @@ export class TablePreviewScreen {
     front.material = frontMat;
     front.metadata = { cardId };
 
-    const back = this.cardMesh(scene, "plane", `${cardId}-back`);
+    const back = this.cardSurfaceBatches.make("back", `${cardId}-back`, backMat, group);
     back.parent = root;
     back.rotation.x = -Math.PI / 2;
     back.position.y = -CARD_THICKNESS / 2 - 0.004;
-    back.material = backMat;
+
     back.metadata = { cardId };
 
     const outline = this.cardMesh(scene, "outline", `${cardId}-outline`);
@@ -2518,6 +2529,16 @@ export class TablePreviewScreen {
     const nodes = this.nodes.get(instanceId);
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
+    const surfaceGroup = this.state.inspectingId === instanceId || this.live?.targetCardRefs?.has(instanceId) ? 2 : card.seat === "opponent" ? 0 : 1;
+    if (this.cardSurfaceBatches) {
+      if (nodes.edge.renderingGroupId !== surfaceGroup) {
+        this.shadows?.removeShadowCaster(nodes.edge);
+        nodes.edge = this.cardSurfaceBatches.group(nodes.edge, surfaceGroup);
+        this.shadows?.addShadowCaster(nodes.edge, false);
+      }
+      nodes.back = this.cardSurfaceBatches.group(nodes.back, surfaceGroup);
+      nodes.pickable = [nodes.edge, nodes.front, nodes.back];
+    }
     const transforms = [nodes.root, ...nodes.pickable, nodes.outline];
     const size = pose.scale ?? 1;
     // Live observations also revisit unchanged cards. Preserve their settled
