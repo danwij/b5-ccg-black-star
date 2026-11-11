@@ -80,6 +80,10 @@ export type EffectOp =
   | {op:"recoverSelectedCards";from:"deck"|"discard";entries:Array<{id:string;generation:number}>}
   | {op:"compareDiplomacyOpposition";amount:number}
   | {op:"adjustAllTensions";amount:number;towardRace?:string}
+  /** Condemn Deportations: +1 incoming tension toward the conflict's target race, then one influence loss if any was already 5. */
+  | {op:"raiseIncomingTensions"}
+  /** Punitive Sanctions: non-attack damage to the target's fleets and locations, plus one per active Free Trade state. */
+  | {op:"damageControlledFleetsAndLocations";base:number;perFreeTrade:number}
   | {op:"shuffleDeck";who:"actor"|"target"}
   | {op:"reduceConflictCharacterContribution";amount:number}
   /** Entry-local acquired bold text; independent of the granting source after resolution. */
@@ -1944,6 +1948,10 @@ export interface ConflictBehavior {
     printedRaceMatchActor?: boolean;
     /** Terrorist Strike: controlling faction's race must match the initiator's race. */
     sameRaceController?: boolean;
+    /** Attack Outpost: a homeworld is not a legal location. */
+    nonHomeworld?: boolean;
+    /** Attack Outpost: tension toward the location's controller. */
+    minTension?: number;
   };
   /** Forget Something? / Diplomatic Intrusion: target an agenda. */
   targetAgenda?: { otherController?: boolean; requireNonMajor?: boolean; requireHidden?:boolean };
@@ -1973,6 +1981,8 @@ export interface ConflictBehavior {
     otherRace?: boolean;
     /** Loss of Support: target unrest must be at least this high. */
     minTension?: number;
+    /** Punitive Sanctions measures tension toward that faction, including a same-race faction. */
+    tensionBasis?: "faction";
     minUnrest?: number;
     /** Attack the Underlings / Resist Control: target faction must possess these marks. */
     requireFactionMarks?: { mark: MarkName; amount: number };
@@ -2029,6 +2039,11 @@ export interface ConflictBehavior {
   participationRequireActorRaceFleets?: boolean;
   /** With an Iron Fist: set the initiator's unrest to this value on declare. */
   onInitiateSetUnrest?: number;
+  /**
+   * Attack Outpost: when the location is chosen, raise both tensions by 1.
+   * If either was already 5, enter war before the increase.
+   */
+  onInitiateMutualTensionWar?: boolean;
   /** With an Iron Fist: on win, reduce unrest by floor(margin / per). */
   reduceUnrestPerWinMargin?: number;
   /**
@@ -2657,6 +2672,9 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.solo-flight",event:{influenceCost:0,target:"conflict",recordEffects:true,soloFlight:true,rotateControlledCharacter:{},conflictStrength:{mode:"oppose",amount:"rotated-ability"},ops:[]}}),
   behavior({id:"event.anti-psi-training",event:{influenceCost:0,target:"conflict",conflictType:"psi",recordEffects:true,antiPsiTraining:true,effectTextCost:"player-count",ops:[]}}),
   behavior({id:"character.brakiri-priest",character:{activated:{rotate:true,target:"none",validateTargets:true,brakiriStrength:true,ops:[]}}}),
+  behavior({id:"conflict.attack-outpost",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetLocation:{otherController:true,nonHomeworld:true,minTension:3},onInitiateMutualTensionWar:true,onWin:[{op:"discardTarget"}]}}),
+  behavior({id:"conflict.condemn-deportations",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},onWin:[{op:"raiseIncomingTensions"}]}}),
+  behavior({id:"conflict.punitive-sanctions",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,minTension:3,tensionBasis:"faction"},onWin:[{op:"damageControlledFleetsAndLocations",base:1,perFreeTrade:1}],winMarginOps:{atLeast:5,ops:[{op:"loseInfluence",amount:1}]}}}),
   behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 

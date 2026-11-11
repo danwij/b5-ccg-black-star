@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 451 blocked printings; 23 assessed; 428 unreviewed. 176 work packages cover the assessed sample. These are not 176 missing engine primitives.
+Current generated pool: 448 blocked printings; 23 assessed; 425 unreviewed. 177 work packages cover the assessed sample. These are not 177 missing engine primitives.
 
 ## How to use
 
@@ -3151,6 +3151,24 @@ Existing code to inspect: docs/applied-opposition-three.md; R1 conflict resoluti
 Remaining assessment/work: COMPLETE: owner:1375 Solo Flight, owner:80 Anti-Psi Training, and owner:166 Brakiri Priest. Each adds a conflict-strength adjustment and creates no commitment. Solo Flight uses one current ability or half Psi, rounded up, and may discard a hand card to return to hand. Anti-Psi Training costs one influence per player and opens a same-turn rotate-for-+2 window on one Psi conflict. Brakiri Priest discards a Non-Aligned character card that is not in play and applies one printed usable ability. Focused batch: 83 tests passed in 13.3s. Full validation: typecheck passed, 6 deck-library tests passed, 35714 Vitest tests passed and 5 failed outside this batch (table-preview touch and inspection). Pool 1265 enabled / 451 blocked / 13 overlay-linked.
 
 Acceptance focus: Solo Flight offers Diplomacy, Intrigue, Leadership, or half Psi; zero rotates and records nothing; the optional discard returns the event, and reversal restores the discarded card while the rotator stays rotated. Anti-Psi Training rejects a non-Psi or multi-side conflict, lets a Psi 0 character add +2 without a commitment, and reversal removes the +2 and refunds the player-count cost. Brakiri Priest uses the printed rating, rejects Military-only conflicts, Human cards, and a personality already in play, and offers both support and opposition.
+
+### tension-conflicts-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Tension-gated conflicts that raise tension, enter war, damage fleets and locations, or cost influence.
+
+Cards:
+
+- Attack Outpost (owner:107; conflict; enabled)
+- Condemn Deportations (owner:260; conflict; enabled)
+- Punitive Sanctions (owner:1170; conflict; enabled)
+
+Existing code to inspect: docs/tension-conflicts-three.md; R1 tension clamp and war; existing declareWar and dealDamage.
+
+Remaining assessment/work: COMPLETE: owner:107 Attack Outpost, owner:260 Condemn Deportations, and owner:1170 Punitive Sanctions. Attack Outpost requires tension 3 toward a non-homeworld location, raises both tensions when the location is chosen, and enters war only when one tension was already 5. Success discards the location. Condemn Deportations raises incoming tension on a win and costs influence only when a race was already at 5. Punitive Sanctions damages non-neutralized fleets and locations, including rotated assets, counting one active Free Trade treaty once, and costs influence at a margin of 5. Reviewed regressions cover civil-war endpoints, same-race targeting, saved location choices, target entry lifetimes, and exact unrest/war reversal receipts. Focused and full validation evidence is recorded in docs/tension-conflicts-three.md. Owner pool 1268 enabled, 448 blocked, 13 overlay-linked.
+
+Acceptance focus: A homeworld and tension below 3 are illegal. Reaching 5 does not start a war or cost Condemn influence. An empty-conflict discard reverses the tension change and the war this declaration added. A neutralized fleet takes no Punitive damage, and a margin below 5 costs no influence.
 
 ### crusade-aftermath-draw
 

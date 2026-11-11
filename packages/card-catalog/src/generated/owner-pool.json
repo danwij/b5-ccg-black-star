@@ -5573,7 +5573,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction's non-homeworld location.  You must have a tension toward that faction of 3 or more.  Tensions between your two factions increase by 1.  If either tension was already 5, you enter a state of War.  If successful, discard the target location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.attack-outpost"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attack_outpost.webp"
@@ -5590,9 +5592,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 107 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13506,7 +13508,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race.  If this conflict is successful, the tensions of all races toward the target race increase by 1.  If any race was already at 5 tension toward the target race when this tension increase occurred, each faction of the target race loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.condemn-deportations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "condemn_deportations.webp"
@@ -13523,9 +13527,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 260 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60715,7 +60719,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player with whom you have a tension of 3 or more. If successful, all fleets and locations controlled by the target take 1 damage, plus 1 additional damage for each State of Free Trade the target is in. If successful by 5 or more, the target loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.punitive-sanctions"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "punitive_sanctions.webp"
@@ -60732,9 +60738,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1170 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

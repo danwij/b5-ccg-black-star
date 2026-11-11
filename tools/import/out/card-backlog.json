@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 451,
+  "blockedCount": 448,
   "assessedBlockedCount": 23,
-  "unreviewedCount": 428,
+  "unreviewedCount": 425,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6463,6 +6463,38 @@
       "blockedCount": 0
     },
     {
+      "id": "tension-conflicts-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:107",
+          "name": "Attack Outpost",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another faction's non-homeworld location.  You must have a tension toward that faction of 3 or more.  Tensions between your two factions increase by 1.  If either tension was already 5, you enter a state of War.  If successful, discard the target location."
+        },
+        {
+          "id": "owner:260",
+          "name": "Condemn Deportations",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target another race.  If this conflict is successful, the tensions of all races toward the target race increase by 1.  If any race was already at 5 tension toward the target race when this tension increase occurred, each faction of the target race loses 1 influence."
+        },
+        {
+          "id": "owner:1170",
+          "name": "Punitive Sanctions",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target a player with whom you have a tension of 3 or more. If successful, all fleets and locations controlled by the target take 1 damage, plus 1 additional damage for each State of Free Trade the target is in. If successful by 5 or more, the target loses 1 influence."
+        }
+      ],
+      "capability": "Tension-gated conflicts that raise tension, enter war, damage fleets and locations, or cost influence",
+      "evidence": "docs/tension-conflicts-three.md; R1 tension clamp and war; existing declareWar and dealDamage",
+      "gap": "COMPLETE: owner:107 Attack Outpost, owner:260 Condemn Deportations, and owner:1170 Punitive Sanctions. Attack Outpost requires tension 3 toward a non-homeworld location, raises both tensions when the location is chosen, and enters war only when one tension was already 5. Success discards the location. Condemn Deportations raises incoming tension on a win and costs influence only when a race was already at 5. Punitive Sanctions damages non-neutralized fleets and locations, including rotated assets, counting one active Free Trade treaty once, and costs influence at a margin of 5. Reviewed regressions cover civil-war endpoints, same-race targeting, saved location choices, target entry lifetimes, and exact unrest/war reversal receipts. Focused and full validation evidence is recorded in docs/tension-conflicts-three.md. Owner pool 1268 enabled, 448 blocked, 13 overlay-linked.",
+      "acceptance": "A homeworld and tension below 3 are illegal. Reaching 5 does not start a war or cost Condemn influence. An empty-conflict discard reverses the tension change and the war this declaration added. A neutralized fleet takes no Punitive damage, and a margin below 5 costs no influence.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -6829,12 +6861,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:107",
-      "name": "Attack Outpost",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:118",
       "name": "Backroom Dealing",
       "type": "enhancement",
@@ -7035,12 +7061,6 @@
     {
       "id": "owner:257",
       "name": "Complete Support",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:260",
-      "name": "Condemn Deportations",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -8470,12 +8490,6 @@
       "id": "owner:1163",
       "name": "Psychopath",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1170",
-      "name": "Punitive Sanctions",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

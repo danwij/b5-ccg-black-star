@@ -3162,6 +3162,15 @@
               },
               {
                 "ref": "Record118"
+              },
+              {
+                "ref": "Record118a"
+              },
+              {
+                "ref": "Record118b"
+              },
+              {
+                "ref": "Record118c"
               }
             ]
           }
@@ -3182,6 +3191,30 @@
         "kind": "scalar",
         "seatId": "scalar",
         "amount": "scalar"
+      }
+    },
+    "Record118a": {
+      "fields": {
+        "kind": "scalar",
+        "key": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record118b": {
+      "fields": {
+        "kind": "scalar",
+        "relationId": "scalar",
+        "parties": {
+          "array": "scalar"
+          },
+          "duringCivilWar": "scalar",
+          "civilWarRacesAtCreation": {"array": "scalar"}
+      }
+    },
+    "Record118c": {
+      "fields": {
+        "kind": "scalar",
+        "race": "scalar"
       }
     },
     "Record119": {
@@ -4395,6 +4428,15 @@
               },
               {
                 "ref": "Record118"
+              },
+              {
+                "ref": "Record118a"
+              },
+              {
+                "ref": "Record118b"
+              },
+              {
+                "ref": "Record118c"
               }
             ]
           }
@@ -4509,6 +4551,7 @@
         "initiationAutomaticSupport": "scalar",
         "rebellionTargetGeneration": "scalar",
         "targetLocationId": "scalar",
+        "targetLocationGeneration": "scalar",
         "targetFactionSeat": "scalar",
         "targetCardId": "scalar",
         "commitments": {
@@ -8073,6 +8116,7 @@
       "initiationAutomaticSupport": "public",
       "rebellionTargetGeneration": "public",
       "targetLocationId": "public",
+      "targetLocationGeneration": "public",
       "targetFactionSeat": "public",
       "targetCardId": "public",
       "commitments": "public",

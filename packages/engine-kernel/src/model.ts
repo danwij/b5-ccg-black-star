@@ -432,7 +432,7 @@ export interface ConflictState {
   initiationInfluenceCost?:number;
   generatedByEvent?:boolean;
   controlRevision?:number;
-  initiationOperations?:Array<{kind:"mark";targetId:string;generation:number;mark:MarkName;amount:number}|{kind:"unrest";seatId:string;amount:number}>;
+  initiationOperations?:Array<{kind:"mark";targetId:string;generation:number;mark:MarkName;amount:number}|{kind:"unrest";seatId:string;amount:number}|{kind:"tension";key:string;amount:number}|{kind:"war";relationId:string;parties:string[];duringCivilWar?:boolean;civilWarRacesAtCreation?:string[]}|{kind:"civilWar";race:string}>;
   resolveLast?:boolean;
   attackPreludeGrants?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
   attackedReductions?:Array<{amount:number;seatId:string;turn:number;cardActionId?:string}>;
@@ -485,6 +485,7 @@ export interface ConflictState {
   initiationAutomaticSupport?: number;
   rebellionTargetGeneration?:number;
   targetLocationId: string | null;
+  targetLocationGeneration?: number;
   targetFactionSeat: string | null;
   /** Optional card instance targeted by the conflict (characters, fleets, etc.). */
   targetCardId: string | null;

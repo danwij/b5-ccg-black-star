@@ -112,7 +112,10 @@ export function agendaPowerAllowed(state:MatchState,seatId:string,definition:Car
 }
 
 export function factionTension(state:MatchState,from:FactionState,to:FactionState):number {
-  const same=from.race===to.race;return state.tensions[tensionKey(same?from.factionId:from.race,same?to.factionId:to.race)]??2;
+  const same=from.race===to.race;
+  const left=same || state.civilWarRaces.includes(from.race)?from.factionId:from.race;
+  const right=same || state.civilWarRaces.includes(to.race)?to.factionId:to.race;
+  return state.tensions[tensionKey(left,right)]??state.tensions[tensionKey(from.race,to.race)]??2;
 }
 export function tensionRaceCount(state:MatchState,seat:FactionState,mutual:boolean):number {
   return new Set(state.factions.filter(other=>!other.eliminated && other.seatId!==seat.seatId && factionTension(state,other,seat)===1 && (!mutual || factionTension(state,seat,other)===1)).map(other=>other.race)).size;

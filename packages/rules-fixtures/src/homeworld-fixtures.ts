@@ -23,7 +23,14 @@ export function homeworldConflict(s: ReturnType<typeof homeworldSetup>, definiti
   conflict.commitments = []; conflict.initiationAutomaticSupport = 20;
   conflict.multiSide = behavior.multiSide; conflict.rewardMargin = behavior.rewardMargin;
   conflict.war = behavior.war;
-  if (behavior.targetFaction) conflict.targetFactionSeat = NARN;
+  if (behavior.targetFaction) {
+    conflict.targetFactionSeat = NARN;
+    const need = behavior.targetFaction.requireFactionMarks;
+    if (need) {
+      const ambassador = s.engine.state.instances[factionOf(s.engine, NARN).ambassadorInstanceId!];
+      ambassador.marks[need.mark] = (ambassador.marks[need.mark] ?? 0) + need.amount;
+    }
+  }
   if (behavior.targetAgenda) {
     const agendaDefinition=[...catalogMap().values()].find(card=>card.primaryType==="agenda" && !getBehavior(card.behaviorRefsByRuleset["published-original-v1"])?.agenda?.major)!;
     const agenda=injectCard(s.engine,NARN,agendaDefinition,"agenda");agenda.faceDown=false;conflict.targetCardId=agenda.id;

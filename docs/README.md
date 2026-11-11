@@ -11,3 +11,5 @@
 Product rules and milestones live in `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md` at the repo root.
 
 Primary historical rules text for adjudication: [`rule_books/`](../rule_books/README.md) (`1. B5r13.md` = R1, `2. Enginechanges.md` = RE).
+
+Planned multiplayer format: [Same-race team play](same-race-team-play-plan.md) covers game mechanics, team setup, in-match UI, persistence and the implementation sequence. It is a planning draft, not an enabled rules preset.

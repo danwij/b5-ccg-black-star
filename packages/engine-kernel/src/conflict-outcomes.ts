@@ -50,9 +50,10 @@ export function conflictCanRaiseTensions(conflict:ResultConflict&{war?:boolean})
  if(conflict.declarationBlankedAtReveal)return false;
  if(conflict.war)return true;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
- if(behavior?.racialFleetSkirmish || behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension)return true;
- return conflictResultOps(conflict).some(op=>{
-  if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace")return op.amount>0;
+  if(behavior?.racialFleetSkirmish || behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension || behavior?.onInitiateMutualTensionWar)return true;
+  return conflictResultOps(conflict).some(op=>{
+  if(op.op==="raiseIncomingTensions")return true;
+  if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace"||op.op==="adjustAllTensions")return op.amount>0;
   if(op.op==="councilVote")return [...op.spec.pass,...op.spec.fail,...(op.spec.always??[])].some(outcome=>outcome.kind==="tensions"&&outcome.amount>0);
   return false;
  });
