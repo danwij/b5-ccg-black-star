@@ -110,6 +110,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [136,290,696,1633].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.` :
     [327,482,1006,1103,1395].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.` :
     [520,1291,1529].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/united-fleets-three.md; phase4-united-fleets.test.ts; united-fleet-choice.test.ts; five-layer matrix; R1 sponsorship/leadership/attacks; R2:p29:e11,p42:e6-e7,p43:e12,p103:e6-e8,p119:e7,p124:e7-e9,p129:e11.` :
     [6,7,8].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/crusade-variants-three.md; phase4-crusade-variants.test.ts; crusade-variants-choice.test.ts; five-layer matrix; D04; spec §9.7; C39/C45.` :

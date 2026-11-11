@@ -131,6 +131,8 @@ export interface CardInstance {
   actionDutyOffered?:Record<string,number>;
   agendaQualificationReadyRound?:number;
   drawUpkeepTurn?:number;
+  /** Vorlon Dreams: receipt of the once-per-turn payment use, not an ongoing discount. */
+  turnSponsorDiscount?: { turn: number; generation: number; amount: number };
   replacementTreatmentPending?:boolean;
   rowRevision?:number;
   discardedFromPlay?:boolean;
@@ -1161,6 +1163,8 @@ export interface MatchState {
   labViewSeat?: string | null;
   /** Short mechanic line shown on the lab table. */
   labNote?: string;
+  vorlonDreamPayment?: {subjectId:string;subjectGeneration:number;sourceId:string;sourceGeneration:number;holderId?:string;holderGeneration?:number;turn:number;action:"sponsor"|"promote"};
+  mediaPermissions?: Array<{cardId:string;cardGeneration:number;actionCardId:string;actionCardGeneration:number;conflictId:string;actor:string;action:string}>;
 }
 
 export function tensionKey(from: string, to: string): string {

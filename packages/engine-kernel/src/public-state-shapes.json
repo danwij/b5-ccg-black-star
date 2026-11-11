@@ -1497,7 +1497,9 @@
         "attackInterruptions",
         "pawnAction",
         "freeCharacterEntries",
-        "tutorial"
+        "tutorial",
+        "mediaPermissions",
+        "vorlonDreamPayment"
       ]
     },
     "Record1": {
@@ -2102,6 +2104,9 @@
         },
         "agendaQualificationReadyRound": "scalar",
         "drawUpkeepTurn": "scalar",
+        "turnSponsorDiscount": {
+          "ref": "Record514"
+        },
         "replacementTreatmentPending": "scalar",
         "rowRevision": "scalar",
         "discardedFromPlay": "scalar",
@@ -7657,6 +7662,13 @@
         "actorSeat": "scalar"
       }
     },
+    "Record514": {
+      "fields": {
+        "turn": "scalar",
+        "generation": "scalar",
+        "amount": "scalar"
+      }
+    },
     "OngoingPromotion": {
       "fields": {
         "sourceGeneration": "scalar",
@@ -7869,7 +7881,9 @@
       "deckObservations": "boundary",
       "presidentialCoupPlayed": "public",
       "airRestorationOffers": "public",
-      "tutorial": "boundary"
+      "tutorial": "boundary",
+      "mediaPermissions": "private",
+      "vorlonDreamPayment": "private"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -7887,6 +7901,7 @@
       "actionDutyOffered": "public",
       "agendaQualificationReadyRound": "public",
       "drawUpkeepTurn": "public",
+      "turnSponsorDiscount": "public",
       "replacementTreatmentPending": "public",
       "rowRevision": "public",
       "discardedFromPlay": "public",

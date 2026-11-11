@@ -1010,6 +1010,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     addType(into, "fleet");
     addType(into, "character");
   }
+  if (behavior.enhancement?.sponsorshipDiscount?.perRotatedInnerCircle || behavior.enhancement?.sponsorshipDiscount?.mediaTraitAmount) for (const type of ["character","fleet","location","enhancement","agenda","group"] as const) addType(into,type);
   if (behavior.conflict) {
     addType(into, "character");
     addType(into, "fleet");

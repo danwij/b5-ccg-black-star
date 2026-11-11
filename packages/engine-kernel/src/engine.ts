@@ -1253,6 +1253,8 @@ export class Engine {
     if (pending.resume.flow === "discard-command-order") {this.finishDiscardCommandOrder(actor,pending,optionIds[0]);return;}
     if (pending.resume.flow === "damage-command-protection") {this.finishDamageCommandProtection(actor,pending,optionIds[0]);return;}
     if (pending.resume.flow === "damage-protection") { this.finishDamageProtection(actor, pending, optionIds[0]); return; }
+    if (pending.resume.flow === "media-participation") { this.finishMediaPermission(actor, optionIds[0], pending); return; }
+    if (pending.resume.flow === "vorlon-dream-mark") { this.finishVorlonDreamChoice(actor, optionIds[0], pending); return; }
     if (pending.resume.flow === "participation-ability") {
       const card = this.state.instances[String(pending.resume.instanceId)];
       if (!card || card.entryGeneration !== pending.resume.generation) throw new Error("That participant entry changed.");
@@ -3559,6 +3561,8 @@ export class Engine {
   }
 
   private promptAction(mercenary: boolean): void {
+    this.state.mediaPermissions = undefined;
+    this.state.vorlonDreamPayment = undefined;
     const seats = this.turnOrder();
     if (seats.length === 0) return this.finishMatchNoPlayers();
     if (!mercenary && seats.every((seatId) => this.state.passMarks.includes(seatId)) && this.state.passMarks.length > 0) {
@@ -4049,6 +4053,8 @@ export class Engine {
   private afterAction(actor: string, substantive: boolean): void {
     if (this.state.pending) return;
     if (this.state.responseQueue.length > 0) return;
+    this.state.mediaPermissions = undefined;
+    this.state.vorlonDreamPayment = undefined;
     for(const card of Object.values(this.state.instances)){delete card.shadowPlay;delete card.vorlonPlay;}
     while(this.state.airRestorationOffers?.length){const offer=this.state.airRestorationOffers.shift()!,seat=this.state.factions.find(f=>f.seatId===offer.recipient && !f.eliminated);if(offer.turn!==this.state.turn || !seat || seat.appliedInfluence===0)continue;this.prompt(this.choice({ questionSourceId: offer.sourceId,chooserSeat:seat.seatId,kind:"list",optional:true,visibility:"public",prompt:"Something in the Air: restore 1 applied influence?",publicPrompt:`${seat.displayName} may restore 1 influence.`,options:[{id:"restore",label:"Restore 1 influence"},{id:"decline",label:"Decline"}],min:1,max:1,resume:{flow:"air-restore",turn:this.state.turn,actionActor:actor,substantive}}));return;}
     if(this.state.coordinatedAttack && !this.state.attackContext){this.continueCoordinatedAttack();return;}
@@ -6746,7 +6752,8 @@ export class Engine {
     const base = action === "promote" ? this.promotionCost(seat, card,sponsorId) : this.sponsorCost(seat, this.def(card), card.sponsorshipHostId, sponsorId);
     if (base === "illegal") return base;
     const affirm = card.sponsorActionMode === "affirm-alliance" ? this.ambassadorDiplomacyDiscount(seat) : 0;
-    return Math.max(0, base - affirm - uses.length * 2 - this.selectedLocationSponsorSaving(card,sponsorId));
+    const blackMarket = action === "sponsor" && card.sponsorActionMode === "affirm-alliance" ? this.sponsorshipDiscountSources(seat.seatId).reduce((sum,source)=>sum+(this.behavior(source)?.enhancement?.sponsorshipDiscount?.perRotatedInnerCircle??0),0) : 0;
+    return Math.max(0, base - affirm - blackMarket - uses.length * 2 - this.selectedLocationSponsorSaving(card,sponsorId));
   }
 
   private rotateForSponsorship(card: CardInstance, action: "sponsor" | "promote"): number {
@@ -6846,8 +6853,9 @@ export class Engine {
     const priced = (card: CardInstance, action: "sponsor" | "promote") => {
       card.sponsorActionMode = mode;
       const cost = this.characterActionCost(seat, card, action, undefined, []);
+      const optionalVorlon=mode==="affirm-alliance"?this.vorlonDreamPotential(seat,card,action):0;
       delete card.sponsorActionMode;
-      return typeof cost === "number" && spendable(seat) >= (action === "promote" || mode === "seductive" ? cost : this.sponsorPayable(seat, this.def(card), cost));
+      return typeof cost === "number" && spendable(seat) >= (action === "promote" || mode === "seductive" ? Math.max(0,cost-optionalVorlon) : this.sponsorPayable(seat, this.def(card), Math.max(0,cost-optionalVorlon)));
     };
     for (const card of this.hand(actor)) {
       if (this.def(card).primaryType !== "character") continue;
@@ -7127,7 +7135,7 @@ export class Engine {
       const spec = this.behavior(source)?.character?.optionalSponsorDiscount;
       return spec?.race === this.def(card).printedRace && spec.actions.includes(action);
     }).length;
-    return affirm + uses.length * 2 + 2 * Math.min(extra, Math.max(0, this.acolyteDiscards(seat.seatId, card, card.sponsorActionEventId).length - uses.length));
+    return this.vorlonDreamPotential(seat,card,action) + affirm + uses.length * 2 + 2 * Math.min(extra, Math.max(0, this.acolyteDiscards(seat.seatId, card, card.sponsorActionEventId).length - uses.length));
   }
 
   private finishSponsor(actor: string, instanceId: string, sponsorId: string, destinationSeat = actor, acolytePhase: "ask" | "apply" = "ask"): void {
@@ -7156,6 +7164,7 @@ export class Engine {
     if (hostId && (!this.state.instances[hostId] || this.state.instances[hostId].entryGeneration !== card.sponsorshipHostGeneration || !this.enhancementAttachmentLegal(card, this.state.instances[hostId]))) throw new Error("The chosen enhancement host changed.");
     if(!freeEntry && this.offerLocationSponsorDiscount(actor,card,sponsor,destinationSeat))return;
     if (!freeEntry && acolytePhase === "ask" && this.offerAcolyte(actor, instanceId, sponsorId, destinationSeat, "sponsor", "ask", this.state.acolyteUses ?? [])) return;
+    if (!freeEntry && this.offerVorlonDreamPayment(actor,card,factionSponsor?"faction":sponsorId,destinationSeat,"sponsor")) return;
     const uses = freeEntry?[]:this.state.acolyteUses ?? [];
     const cost = freeEntry ? this.unrestPlaySurcharge(actor)+this.shadowCardSurcharge(seat,definition)+this.sponsorTextApplication(definition) : this.characterActionCost(seat, card, "sponsor", factionSponsor ? "faction" : sponsorId, uses);
     if (cost === "illegal") throw new Error("That card's cost is undefined or the race restriction fails.");
@@ -7167,6 +7176,7 @@ export class Engine {
     const paymentError = applyInfluence(seat, payable+investment);
     if (paymentError) throw new Error(paymentError);
     const ordinaryApplied = seat.appliedInfluence - appliedBefore, temporaryApplied = temporaryBefore - seat.temporaryInfluence;
+    if(!freeEntry)this.consumeVorlonDreamPayment(actor,card,"sponsor");
     const acolytePayment = this.applyAcolyteUses(actor, "sponsor", uses);
     if(card.sponsorshipLocationUse?.id)this.rotateCard(this.state.instances[card.sponsorshipLocationUse.id],actor);
     let restrictedUsed=Math.min(this.characterSponsorAllowance(seat,definition),Math.max(0,cost-(card.alternatePrice?0:seat.sponsorDiscount)-this.sponsorTextApplication(definition)));
@@ -14990,11 +15000,13 @@ export class Engine {
     if(!card.promotionFleetChoice && promotionFleets.length){card.promotionFleetChoice={turn:this.state.turn,subjectGeneration:card.entryGeneration};const undiscounted=this.promotionCost(seat,card,sponsorId);delete card.promotionFleetChoice;this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Optionally rotate a fleet to reduce this promotion cost.",publicPrompt:`${this.name(actor)} is choosing a promotion discount.`,options:[...(developmentSpendable(seat)>=Math.max(0,undiscounted-this.optionalSponsorSavings(seat,card,"promote"))?[{id:"decline",label:`Do not rotate a fleet (before other optional discounts: ${undiscounted})`}]:[]),...promotionFleets.map(f=>({id:f.id,label:`Rotate ${this.def(f).name}: -${this.behavior(f)!.fleet!.promotionRotationDiscount!.amount} promotion cost`}))],min:1,max:1,resume:{flow:"promotion-fleet-discount",sourceId:card.id,generation:card.entryGeneration,sponsorId,sponsorGeneration:sponsor?.entryGeneration,acolytePhase,turn:this.state.turn,entries:Object.fromEntries(promotionFleets.map(f=>[f.id,f.entryGeneration]))}}));return;}
     if (acolytePhase === "ask" && card && this.offerAcolyte(actor, instanceId, sponsorId, actor, "promote", "ask", this.state.acolyteUses ?? [])) return;
     const uses = this.state.acolyteUses ?? [];
+    if(this.offerVorlonDreamPayment(actor,card,sponsorId,actor,"promote"))return;
     const cost = this.characterActionCost(seat, card, "promote", sponsorId, uses);
     if (cost === "illegal") throw new Error("That promotion cost is undefined.");
     const appliedBefore = seat.appliedInfluence, temporaryBefore = seat.temporaryInfluence;
     const paymentError = applyDevelopmentInfluence(seat, cost);
     if (paymentError) throw new Error(paymentError);
+    this.consumeVorlonDreamPayment(actor,card,"promote");
     if (eventMode !== "seductive" && !card.alternatePrice) this.consumeNextSponsorDiscount(actor);
     const acolytePayment = this.applyAcolyteUses(actor, "promote", uses);
     const promotionFleet=card.promotionFleetChoice?.id?this.state.instances[card.promotionFleetChoice.id]:undefined;if(promotionFleet){if(!this.promotionFleetCandidates(actor,card).some(c=>c.id===promotionFleet.id && c.entryGeneration===card.promotionFleetChoice!.generation))throw new Error("That promotion discount fleet changed.");this.rotateCard(promotionFleet,actor);beginCardAction(this.state,promotionFleet,"promotion-discount");}delete card.promotionFleetChoice;
@@ -15152,6 +15164,7 @@ export class Engine {
     const character = this.state.instances[characterId];
     const fleet = this.state.instances[fleetId];
     if(alyt){if(!character || !fleet || character.controllerSeat!==actor || !this.alytLegal(character,fleet))throw new Error("Alyt needs a Warrior Caste character and an already Minbari-led Minbari fleet.");}else this.assertLeadershipLegal(actor, character, fleet);
+    for (const conflict of this.state.conflicts.filter(entry => entry.status === "initiated" && entry.commitments.some(commitment => commitment.instanceId === fleet.id))) if (this.requestMediaPermission(actor,character,conflict,`${alyt?"alyt":"lead"}:${character.id}:${fleet.id}`,"lead")) return;
     if(!alyt && fleet && character && fleet.controllerSeat!==actor){
       this.prompt(this.choice({ questionSourceId: this.state.relations.find(relation => relation.kind === "officer-exchange" && relation.parties.includes(actor) && relation.parties.includes(fleet.controllerSeat) && diplomaticStateActive(this.state, relation))?.questionSourceId,chooserSeat:fleet.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:`${this.name(actor)} asks to lead ${this.def(fleet).name} with ${this.def(character).name}.`,publicPrompt:`${this.name(fleet.controllerSeat)} is deciding an Officer Exchange leadership request.`,options:[{id:"permit",label:`Permit ${this.def(character).name} to lead ${this.def(fleet).name}`},{id:"decline",label:"Refuse"}],min:1,max:1,resume:{flow:"officer-exchange-lead",characterId:character.id,fleetId:fleet.id,characterGeneration:character.entryGeneration,fleetGeneration:fleet.entryGeneration}}));
       return;
@@ -15558,6 +15571,7 @@ export class Engine {
     const grant = this.participationGrant;
     const roleName = role === "support" ? "support" : "oppose";
     if (!card || !conflict || (grant ? actor !== grant.director || card.controllerSeat !== grant.ownerSeat : card.controllerSeat !== actor) || !this.canParticipate(card, conflict, roleName, grant?.director ?? card.controllerSeat)) throw new Error("That participation is not legal.");
+    if (this.requestMediaPermission(actor, card, conflict, option, "participate")) return;
     const permissions = this.contextualParticipationOptions(card, conflict, role === "support" ? "support" : "oppose");
     const key = (permission: { source: AbilityName; as: AbilityName; half?: boolean; highest?:boolean }) => `${permission.as}:${permission.source}:${permission.half ? "half" : "full"}${permission.highest?":highest":""}`;
     if (selectedPermission && !permissions.some(permission => key(permission) === key(selectedPermission)) && !(permissions.length===0 && currentAbility(this.state,card,this.def(card),selectedPermission.source,this.deps.catalog)>0 && (key(selectedPermission)===key(this.participationAbility(card,conflict,role==="support"?"support":"oppose")) || !selectedPermission.half && !selectedPermission.highest && selectedPermission.as===conflict.type && this.conversionSources(card,selectedPermission.as).includes(selectedPermission.source)))) throw new Error("That participation ability is no longer legal.");
@@ -15709,6 +15723,7 @@ export class Engine {
     if (!attacker || (attacker.controllerSeat !== actor && !(this.state.pawnAction?.actor===actor && this.state.pawnAction.targetId===attacker.id && this.state.pawnAction.generation===attacker.entryGeneration && this.state.pawnAction.controller===attacker.controllerSeat && this.pawnLive(actor,attacker))) || !target || !((outside && this.interruptionAttackAllowed(attacker,target)) || (outside ? this.outsideAttackTargets(attacker,special,granted,actor) : conflict ? this.attackTargets(attacker, conflict,actor,this.coordinatedRegistration(attacker,target)) : []).some(entry=>entry.id===target.id))) {
       throw new Error("That attack is not legal.");
     }
+    if (conflict && !outside && this.requestMediaPermission(actor, attacker, conflict, option, "attack")) return;
     const specialAbilities=special?this.specialAttackAbilities(attacker,target,granted):[];
     if(specialAbilities.length>1 && !selectedEffective){
       this.prompt(this.choice({ questionSourceId: attacker.id,chooserSeat:target.controllerSeat,kind:"list",optional:false,visibility:"public",prompt:"Choose the target's highest ability for this special attack.",publicPrompt:`${this.name(target.controllerSeat)} is choosing a tied highest ability.`,options:specialAbilities.map(ability=>({id:ability,label:ability})),min:1,max:1,resume:{flow:"special-attack-ability",action:option,attackerSeat:actor,attackerId:attacker.id,attackerGeneration:attacker.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration}}));return;
@@ -18920,6 +18935,139 @@ export class Engine {
     return this.state.tensions[tensionKey(seat.race,ranked[0][0])]??2;
   }
 
+  private sponsorshipDiscountSources(seatId: string): CardInstance[] {
+    return Object.values(this.state.instances).filter(source => this.inPlay(source) && !source.faceDown && !source.neutralized && !this.hostTextBlanked(source) && source.convertedCardType === "enhancement" && this.factionEnhancementTargets(source).includes(seatId) && this.behavior(source)?.enhancement?.sponsorshipDiscount);
+  }
+  private mediaCharacter(card: CardInstance): boolean {
+    return this.def(card).primaryType === "character" && this.effectiveBoldTraits(card).some(trait => /\bmedia\b/i.test(trait));
+  }
+  private mediaPermissionSource(seatId: string): CardInstance | undefined {
+    return this.sponsorshipDiscountSources(seatId).find(source => this.behavior(source)?.enhancement?.sponsorshipDiscount?.mediaParticipationPermission);
+  }
+  private requestMediaPermission(actor: string, card: CardInstance, conflict: ConflictState, action: string, kind: "participate" | "attack" | "lead"): boolean {
+    if (actor === conflict.initiatorSeat || !this.mediaPermissionSource(conflict.initiatorSeat)) return false;
+    const candidates = [card, ...(this.def(card).primaryType === "fleet" ? leadersForFleet(this.state,card.id) : [])];
+    const media = candidates.find(candidate => this.mediaCharacter(candidate) && !(this.state.mediaPermissions ?? []).some(permit => permit.cardId === candidate.id && permit.cardGeneration === candidate.entryGeneration && permit.actionCardId === card.id && permit.actionCardGeneration === card.entryGeneration && permit.conflictId === conflict.id && permit.action === action && permit.actor === actor));
+    if (!media) return false;
+    const source = this.mediaPermissionSource(conflict.initiatorSeat)!;
+    const fleet = kind === "lead" ? this.state.instances[action.split(":")[2]] : undefined;
+    this.prompt(this.choice({ questionSourceId: source.id, chooserSeat: conflict.initiatorSeat, kind: "list", optional: false, visibility: "public", prompt: `Allow ${this.def(media).name} to participate in your conflict?`, publicPrompt: `${this.name(conflict.initiatorSeat)} is deciding whether a Media character may participate.`, options: [{ id: "allow", label: "Allow participation" }, { id: "deny", label: "Deny participation" }], min: 1, max: 1, resume: { flow: "media-participation", action, actor, kind, sourceId: source.id, generation: source.entryGeneration, cardId: media.id, cardGeneration: media.entryGeneration, actionCardId:card.id, actionCardGeneration:card.entryGeneration, fleetId:fleet?.id, fleetGeneration:fleet?.entryGeneration, conflictId: conflict.id } }));
+    return true;
+  }
+  private finishMediaPermission(actor: string, option: string, pending: PendingChoice): void {
+    const card = this.state.instances[String(pending.resume.cardId)], actionCard = this.state.instances[String(pending.resume.actionCardId)];
+    const conflict = this.state.conflicts.find(entry => entry.id === pending.resume.conflictId && entry.status === "initiated");
+    const source = this.state.instances[String(pending.resume.sourceId)];
+    const fleet = this.state.instances[String(pending.resume.fleetId)];
+    if (!card || card.entryGeneration !== pending.resume.cardGeneration || !actionCard || actionCard.entryGeneration !== pending.resume.actionCardGeneration || !conflict || conflict.initiatorSeat !== actor || pending.resume.fleetId && (!fleet || fleet.entryGeneration !== pending.resume.fleetGeneration)) throw new Error("That participation changed.");
+    const active = !!source && this.mediaPermissionSource(conflict.initiatorSeat)?.id === source.id && source.entryGeneration === pending.resume.generation;
+    if (option === "deny" && active) {
+      this.log("public", `${this.def(card).name} is not permitted to participate.`);
+      this.promptAction(false);
+      return;
+    }
+    (this.state.mediaPermissions ??= []).push({ cardId:card.id,cardGeneration:card.entryGeneration,actionCardId:actionCard.id,actionCardGeneration:actionCard.entryGeneration,conflictId:conflict.id,actor:String(pending.resume.actor),action:String(pending.resume.action) });
+    if (pending.resume.kind === "attack") this.attack(String(pending.resume.actor), String(pending.resume.action));
+    else if (pending.resume.kind === "lead") this.lead(String(pending.resume.actor),actionCard.id,fleet!.id,String(pending.resume.action).startsWith("alyt:"));
+    else this.participate(String(pending.resume.actor), String(pending.resume.action));
+  }
+  private vorlonMarkHolders(seatId: string): CardInstance[] {
+    if(this.purgeMarkBlocked("vorlon"))return [];
+    return controlled(this.state, seatId).filter(card => this.inPlay(card) && ["character", "fleet", "location"].includes(this.def(card).primaryType) && this.purgeableMarkTotal(card, "vorlon") > 0);
+  }
+  private vorlonDreamLegal(seatId: string, source: CardInstance): boolean {
+    if (!this.behavior(source)?.enhancement?.sponsorshipDiscount?.vorlonMarkPurge || !this.inPlay(source) || source.neutralized || this.hostTextBlanked(source) || source.convertedCardType !== "enhancement" || source.enhancedFactionSeat !== seatId) return false;
+    const used = source.turnSponsorDiscount;
+    if (used && used.turn === this.state.turn && used.generation === source.entryGeneration) return false;
+    return this.vorlonMarkHolders(seatId).length > 0;
+  }
+  private vorlonDreamPotential(seat: FactionState, card: CardInstance, action: "sponsor" | "promote"): number {
+    if (card.alternatePrice || card.sponsorActionMode === "seductive" || !this.otherRace(seat,this.def(card),card)) return 0;
+    const frame=this.state.vorlonDreamPayment;
+    if (frame && frame.subjectId===card.id && frame.subjectGeneration===card.entryGeneration && frame.action===action) return 0;
+    return this.sponsorshipDiscountSources(seat.seatId).some(source=>this.vorlonDreamLegal(seat.seatId,source)) ? Math.max(0,this.factionMarkTotal(seat,"vorlon")-1) : 0;
+  }
+  private offerVorlonDreamPayment(actor:string,card:CardInstance,sponsorId:string,destination:string,action:"sponsor"|"promote"):boolean {
+    const seat=faction(this.state,actor),frame=this.state.vorlonDreamPayment;
+    if(frame && frame.subjectId===card.id && frame.subjectGeneration===card.entryGeneration && frame.action===action)return false;
+    if(card.alternatePrice || card.sponsorActionMode==="seductive" || !this.otherRace(seat,this.def(card),card))return false;
+    const source=this.sponsorshipDiscountSources(actor).find(entry=>this.vorlonDreamLegal(actor,entry));
+    if(!source)return false;
+    const holders=this.vorlonMarkHolders(actor),sponsor=this.state.instances[sponsorId];
+    const cost=this.characterActionCost(seat,card,action,sponsorId,this.state.acolyteUses??[]);
+    if(cost==="illegal")throw new Error("That character payment is unavailable.");
+    const payable=action==="sponsor"?this.sponsorPayable(seat,this.def(card),cost):cost;
+    const available=action==="sponsor"?spendable(seat):developmentSpendable(seat);
+    const amount=Math.max(0,this.factionMarkTotal(seat,"vorlon")-1);
+    this.prompt(this.choice({questionSourceId:source.id,chooserSeat:actor,kind:"list",optional:false,visibility:"chooser",prompt:"Purge one Vorlon Mark to reduce this character's cost, or pay without Vorlon Dreams.",publicPrompt:`${this.name(actor)} is choosing a character cost reduction.`,options:[...(available>=payable?[{id:"decline",label:"Do not use Vorlon Dreams"}]:[]),...holders.filter(()=>available>=Math.max(0,payable-amount)).map(holder=>({id:holder.id,label:`Purge a mark from ${this.def(holder).name}: reduce this cost by ${amount}`}))],min:1,max:1,resume:{flow:"vorlon-dream-mark",actor,turn:this.state.turn,sourceId:source.id,generation:source.entryGeneration,subjectId:card.id,subjectGeneration:card.entryGeneration,action,sponsorId,sponsorGeneration:sponsor?.entryGeneration,destination,holders:Object.fromEntries(holders.map(holder=>[holder.id,holder.entryGeneration]))}}));
+    return true;
+  }
+  private finishVorlonDreamChoice(actor:string,holderId:string,pending:PendingChoice):void {
+    const source=this.state.instances[String(pending.resume.sourceId)],card=this.state.instances[String(pending.resume.subjectId)],holder=this.state.instances[holderId],sponsor=this.state.instances[String(pending.resume.sponsorId)];
+    if(actor!==pending.resume.actor || this.state.turn!==pending.resume.turn || !source || source.entryGeneration!==pending.resume.generation || !this.vorlonDreamLegal(actor,source) || !card || card.entryGeneration!==pending.resume.subjectGeneration || pending.resume.sponsorGeneration!==undefined && (!sponsor || sponsor.entryGeneration!==pending.resume.sponsorGeneration) || holderId!=="decline" && (!holder || holder.entryGeneration!==(pending.resume.holders as Record<string,number>)[holderId] || !this.vorlonMarkHolders(actor).some(entry=>entry.id===holder.id)))throw new Error("That Vorlon Dreams payment changed.");
+    this.state.vorlonDreamPayment={subjectId:card.id,subjectGeneration:card.entryGeneration,sourceId:source.id,sourceGeneration:source.entryGeneration,holderId:holderId==="decline"?undefined:holder.id,holderGeneration:holder?.entryGeneration,turn:this.state.turn,action:pending.resume.action as "sponsor"|"promote"};
+    if(pending.resume.action==="promote")this.finishPromote(actor,card.id,String(pending.resume.sponsorId),"apply");
+    else this.finishSponsor(actor,card.id,String(pending.resume.sponsorId),String(pending.resume.destination),"apply");
+  }
+  private vorlonDreamPaymentSaving(seat:FactionState,card:CardInstance,action:"sponsor"|"promote"):number {
+    const frame=this.state.vorlonDreamPayment,source=frame&&this.state.instances[frame.sourceId],holder=frame?.holderId&&this.state.instances[frame.holderId];
+    if(!frame || frame.subjectId!==card.id || frame.subjectGeneration!==card.entryGeneration || frame.turn!==this.state.turn || frame.action!==action || !frame.holderId)return 0;
+    if(!source || source.entryGeneration!==frame.sourceGeneration || !this.vorlonDreamLegal(seat.seatId,source) || !holder || holder.entryGeneration!==frame.holderGeneration || !this.vorlonMarkHolders(seat.seatId).some(entry=>entry.id===holder.id))throw new Error("That Vorlon Dreams cost changed.");
+    return Math.max(0,this.factionMarkTotal(seat,"vorlon")-1);
+  }
+  private consumeVorlonDreamPayment(actor:string,card:CardInstance,action:"sponsor"|"promote"):void {
+    const frame=this.state.vorlonDreamPayment;
+    if(!frame || frame.subjectId!==card.id || frame.subjectGeneration!==card.entryGeneration || frame.action!==action || !frame.holderId)return;
+    const amount=this.vorlonDreamPaymentSaving(faction(this.state,actor),card,action),source=this.state.instances[frame.sourceId];
+    const recording=this.recordingEventEffects,conflict=this.conflictRewardContextId,aftermath=this.aftermathPlayContextId;
+    this.recordingEventEffects=false;this.conflictRewardContextId=null;this.aftermathPlayContextId=null;
+    try{this.applyOps(actor,source,[{op:"purgeMark",mark:"vorlon",amount:1}],[frame.holderId]);}
+    finally{this.recordingEventEffects=recording;this.conflictRewardContextId=conflict;this.aftermathPlayContextId=aftermath;}
+    source.turnSponsorDiscount={turn:this.state.turn,generation:source.entryGeneration,amount};
+    this.state.vorlonDreamPayment=undefined;
+  }
+  private cardHasMedia(definition: CardDefinition, card?: CardInstance): boolean {
+    return (card ? this.effectiveBoldTraits(card) : definition.boldTraits).some(trait => /\bmedia\b/i.test(trait));
+  }
+  private otherRace(seat: FactionState, definition: CardDefinition, card?: CardInstance): string | undefined {
+    if ((card ? this.def(card).primaryType : definition.primaryType) !== "character") return undefined;
+    const race = card ? this.race(card) : definition.printedRace;
+    if (!race || race === "Neutral" || race === seat.race || (race === "Drakh" && seat.drakh)) return undefined;
+    return race;
+  }
+  private raceUnrest(race: string): number {
+    const values = activeFactions(this.state).filter(entry => entry.race === race || (race === "Drakh" && entry.drakh)).map(entry => entry.unrest);
+    return values.length ? Math.max(...values) : 0;
+  }
+  private rotatingInnerCircleCount(seat: FactionState, definition: CardDefinition, sponsorId?: string): number {
+    const ids = new Set<string>();
+    if (sponsorId && sponsorId !== "faction") {
+      const sponsor = this.state.instances[sponsorId];
+      if (sponsor && sponsor.zone === "innerCircle" && !sponsor.rotated && sponsor.controllerSeat === seat.seatId && !this.namedSponsorDiscount(sponsor, definition)) ids.add(sponsor.id);
+    }
+    for (const use of this.state.acolyteUses ?? []) {
+      const source = this.state.instances[use.sourceId];
+      if (source && source.zone === "innerCircle" && source.entryGeneration === use.sourceGeneration && source.controllerSeat === seat.seatId) ids.add(source.id);
+    }
+    return ids.size;
+  }
+  private appliedSponsorshipDiscount(seat: FactionState, definition: CardDefinition, card: CardInstance | undefined, sponsorId: string | undefined, promotion: boolean): number {
+    const subject = card ?? this.hand(seat.seatId).find(entry => entry.definitionId === definition.id);
+    let total = 0;
+    for (const source of this.sponsorshipDiscountSources(seat.seatId)) {
+      const spec = this.behavior(source)!.enhancement!.sponsorshipDiscount!;
+      if (!promotion && spec.perRotatedInnerCircle) total += spec.perRotatedInnerCircle * this.rotatingInnerCircleCount(seat, definition, sponsorId);
+      if (!promotion && spec.otherRaceUnrest) {
+        const race = this.otherRace(seat, definition, subject);
+        if (race) total += this.raceUnrest(race);
+      }
+      if (!promotion && spec.mediaTraitAmount && this.cardHasMedia(definition, subject)) total += spec.mediaTraitAmount;
+
+    }
+    const frame=this.state.vorlonDreamPayment,paidSubject=card ?? (frame && this.state.instances[frame.subjectId]);
+    if(paidSubject && paidSubject.definitionId===definition.id)total+=this.vorlonDreamPaymentSaving(seat,paidSubject,promotion?"promote":"sponsor");
+    return total;
+  }
   private sponsorshipRace(seat:FactionState,definition:CardDefinition):string|null{
     return seat.psiCorps && getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character?.psiCorpsFactionIdentity?"Human":definition.printedRace;
   }
@@ -19078,7 +19226,7 @@ export class Engine {
     const typed = (seat.typedSponsorshipDiscounts ?? []).filter(grant => grant.turn === this.state.turn && this.typedSponsorshipMatches(definition, grant)).reduce((sum, grant) => sum + grant.amount, 0);
     const drakeSaving=babylon5Fleet(definition)?Math.max(0,...this.legalSponsors(seat,"sponsor").filter(source=>(!sponsorId||source.id===sponsorId)&&this.inPlay(source)&&!this.hostTextBlanked(source)).map(source=>Math.max(0,(this.behavior(source)?.character?.babylonSponsorSavingPerRemainingChaos??0)-source.chaos))):0;
     const construction = this.constructionSources(seat.seatId, definition).reduce((sum, source) => sum + (source.constructionTokens ?? 0) * this.behavior(source)!.constructionDiscount!.amount, 0);
-    return typeof cost==="number" ? Math.max(0,cost-drakeSaving-locationDiscount-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId)-additionalAssistantDiscount-this.nextSponsorDiscount(seat.seatId)-this.sourceEnhancementDiscount(seat,definition,sponsorId)-this.absentRaceSponsorDiscount(seat,definition,sponsorId))+this.sponsorTextApplication(definition) : cost;
+    return typeof cost==="number" ? Math.max(0,cost-drakeSaving-locationDiscount-(seat.bankedSponsorshipDiscount ?? 0)-typed-construction-this.assistantSponsorshipDiscount(seat, sponsorId)-additionalAssistantDiscount-this.nextSponsorDiscount(seat.seatId)-this.sourceEnhancementDiscount(seat,definition,sponsorId)-this.absentRaceSponsorDiscount(seat,definition,sponsorId)-this.appliedSponsorshipDiscount(seat,definition,undefined,sponsorId,false))+this.sponsorTextApplication(definition) : cost;
   }
 
   private typedSponsorshipMatches(definition: CardDefinition, grant: {trait?:string;race?:string}): boolean {
@@ -19587,7 +19735,7 @@ export class Engine {
     const ambassadorPayer=card.sponsorActionMode==="affirm-alliance"?this.ambassadorCard(seat):undefined;
     const candidates=card.sponsorActionMode==="affirm-alliance"?(ambassadorPayer?[ambassadorPayer]:[]):sponsorId?[this.state.instances[sponsorId]].filter((c):c is CardInstance=>!!c):this.legalSponsors(seat,"promote");
     const saving=hasCharacterTrait(card,definition,"Psi Corps",this.state,this.deps.catalog)?Math.max(0,...candidates.filter(source=>source.controllerSeat===seat.seatId && this.behavior(source)?.character?.promoteCorpsDiscountPerInnerCirclePsiCop && !this.hostTextBlanked(source)).map(()=>controlled(this.state,seat.seatId,"innerCircle").filter(c=>hasCharacterTrait(c,this.def(c),"Psi Cop",this.state,this.deps.catalog)).length)):0;
-    return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card),card) - this.nextSponsorDiscount(seat.seatId)-saving-this.promotionFleetSaving(seat.seatId,card));
+    return Math.max(0, cost + this.factionCostDelta(seat, definition, true, this.race(card),card) - this.nextSponsorDiscount(seat.seatId)-saving-this.promotionFleetSaving(seat.seatId,card) - this.appliedSponsorshipDiscount(seat, definition, card, sponsorId, true));
   }
 
   private freePromotionLocations(actor:string,card:CardInstance):CardInstance[]{

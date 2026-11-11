@@ -7086,7 +7086,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Doom Mark.  If successful, this card becomes a faction enhancement which reduces the cost for you to bring out any card by 1 for each Inner Circle character you rotate when playing the card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.black-market"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_market.webp"
@@ -7103,9 +7105,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.black-market; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15044,7 +15046,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you win the conflict by 5 or more, this conflict becomes a faction enhancement for you which, when you sponsor a character loyal to a race beside your own, reduces the character's cost by his race's unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.court-the-rebellious"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "court_the_rebellious.webp"
@@ -15061,9 +15065,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.court-the-rebellious; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36033,7 +36037,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Conspiracy Marks. If successful, this card becomes a Faction Enhancement for you that reduces your cost to sponsor Media cards by 2 and prevents Media characters from participating in conflicts you initiate without your permission."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.information-control"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "information_control.webp"
@@ -36050,9 +36056,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.information-control; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84829,7 +84835,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Vorlon Marks to initiate.  If successful, this card becomes a faction enhancement for you.  Once per turn, this enhancement allows you to purge a Vorlon Mark to reduce your cost to sponsor or promote characters of other races by an amount equal to your remaining Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.vorlon-dreams"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_dreams.webp"
@@ -84846,9 +84854,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.vorlon-dreams; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

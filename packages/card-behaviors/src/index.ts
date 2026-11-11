@@ -1618,6 +1618,22 @@ export interface EnhancementBehavior {
   requireHostRace?: string;
   requireSponsorRace?: string;
   hostFirstStrikeWhenLedByHigherLeadership?: boolean;
+  /**
+   * Faction-enhancement sponsorship discounts from a successful conflict.
+   * Amounts are derived at payment and end when the enhancement is blanked or leaves play.
+   */
+  sponsorshipDiscount?: {
+    /** One per Inner Circle character this sponsorship will rotate, including chosen assistants. */
+    perRotatedInnerCircle?: number;
+    /** Sponsor a character of another real race: subtract that race's unrest. */
+    otherRaceUnrest?: boolean;
+    /** Sponsor a card with the Media bold trait. */
+    mediaTraitAmount?: number;
+    /** Media characters need the initiating faction's permission to participate. */
+    mediaParticipationPermission?: boolean;
+    /** Once per turn, purge one Vorlon mark as part of one character sponsorship or promotion payment. */
+    vorlonMarkPurge?: boolean;
+  };
   /** Live faction/global sponsorship and promotion cost modifier. */
   factionCost?: {
     scope: "target" | "global";
@@ -7147,6 +7163,61 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
     },
     enhancement: { raceFleetDamage: 1 },
+  }),
+  behavior({
+    id: "conflict.black-market",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onInitiateAmbassadorMarks: { mark: "doom", amount: 1 },
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { sponsorshipDiscount: { perRotatedInnerCircle: 1 } },
+  }),
+  behavior({
+    id: "conflict.court-the-rebellious",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"], minimumMargin: 5 }],
+    },
+    enhancement: { sponsorshipDiscount: { otherRaceUnrest: true } },
+  }),
+  behavior({
+    id: "conflict.information-control",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireFactionMarks: { mark: "conspiracy", amount: 2 },
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { sponsorshipDiscount: { mediaTraitAmount: 2, mediaParticipationPermission: true } },
+  }),
+  behavior({
+    id: "conflict.vorlon-dreams",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireFactionMarks: { mark: "vorlon", amount: 4 },
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { sponsorshipDiscount: { vorlonMarkPurge: true } },
   }),
   behavior({
     id: "conflict.hate-crime",

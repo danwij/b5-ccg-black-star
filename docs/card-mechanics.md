@@ -404,6 +404,10 @@ Resolved decisions in [`decisions.ts`](../packages/rules-original/src/decisions.
 4. Add normal / illegal / **interaction** fixtures per [card-testing.md](card-testing.md) and `.cursor/rules/b5-card-implementation-tests.mdc`.
 5. Set coverage `enabled`; keep blocked entries honest if still unsupported ([blocked-cards.md](blocked-cards.md)).
 
+## Faction sponsorship discounts (four owner printings)
+
+Black Market, Court the Rebellious, Information Control and Vorlon Dreams use the existing conflict conversion and mark requirements. Common sponsorship quotes apply their modifiers after base admission, including The Rangers' alternate fleet admission. Black Market counts actual Inner Circle rotations, including Affirm Alliance and selected assistants. Court the Rebellious uses the highest unrest of active factions of the character's race, following the owner's 2026-11-11 decision. Information Control applies the Media discount to any sponsorable type and saves entry-bound permission across character, fleet-leader and ability-choice continuations. Vorlon Dreams offers one optional purge during one character sponsorship or promotion payment; its usage receipt grants no continuing discount. Mark prohibition, affordability, entry generations and source activity are rechecked before the cost commits. See [faction-sponsorship-discounts-four.md](faction-sponsorship-discounts-four.md).
+
 ## Commands
 
 | Command | Purpose |

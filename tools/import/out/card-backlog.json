@@ -2,10 +2,49 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 436,
+  "blockedCount": 432,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 414,
+  "unreviewedCount": 410,
   "tasks": [
+    {
+      "id": "faction-sponsorship-discounts-four",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:136",
+          "name": "Black Market",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Your ambassador gains a Doom Mark.  If successful, this card becomes a faction enhancement which reduces the cost for you to bring out any card by 1 for each Inner Circle character you rotate when playing the card."
+        },
+        {
+          "id": "owner:290",
+          "name": "Court the Rebellious",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If you win the conflict by 5 or more, this conflict becomes a faction enhancement for you which, when you sponsor a character loyal to a race beside your own, reduces the character's cost by his race's unrest."
+        },
+        {
+          "id": "owner:696",
+          "name": "Information Control",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 2 Conspiracy Marks. If successful, this card becomes a Faction Enhancement for you that reduces your cost to sponsor Media cards by 2 and prevents Media characters from participating in conflicts you initiate without your permission."
+        },
+        {
+          "id": "owner:1633",
+          "name": "Vorlon Dreams",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 4 Vorlon Marks to initiate.  If successful, this card becomes a faction enhancement for you.  Once per turn, this enhancement allows you to purge a Vorlon Mark to reduce your cost to sponsor or promote characters of other races by an amount equal to your remaining Vorlon Marks."
+        }
+      ],
+      "capability": "Successful Intrigue conflicts that become faction enhancements and change sponsorship or promotion cost",
+      "evidence": "docs/faction-sponsorship-discounts-four.md; R1 costs, unrest, participation and marks",
+      "gap": "COMPLETE: exact four 136/290/696/1633 enabled. Focused batch 84 passed. Final unfiltered gate: typecheck 25.6s, 6 deck-library tests, Vitest 36157 passed /686 files, zero failures. Pool 1284 enabled /432 blocked /13 overlay-linked. See docs/faction-sponsorship-discounts-four.md. No unfinished work in this batch; no commit.",
+      "acceptance": "Exact four printings. Every cost, permission and purge clause. Legal and illegal neighbors, sampled type costs, snapshots and source lifetime. No second batch.",
+      "blockedCount": 0
+    },
     {
       "id": "requested-conflicts-and-agendas-five",
       "category": "extension-needed",
@@ -6995,12 +7034,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:136",
-      "name": "Black Market",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:142",
       "name": "Black Rose Killer",
       "type": "aftermath",
@@ -7225,12 +7258,6 @@
     {
       "id": "owner:289",
       "name": "Coup de Grace",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:290",
-      "name": "Court the Rebellious",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7862,12 +7889,6 @@
       "id": "owner:692",
       "name": "Infiltrate and Exploit",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:696",
-      "name": "Information Control",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -9218,12 +9239,6 @@
       "id": "owner:1616",
       "name": "Valen's War",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1633",
-      "name": "Vorlon Dreams",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

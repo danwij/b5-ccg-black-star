@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 436 blocked printings; 22 assessed; 414 unreviewed. 180 work packages cover the assessed sample. These are not 180 missing engine primitives.
+Current generated pool: 432 blocked printings; 22 assessed; 410 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -26,6 +26,25 @@ Counts are candidate coverage, not promised unlocks. A package may contain sever
 This order uses reuse and bounded scope within the sample, not a claim about the highest-yield mechanisms across the whole pool. Next, expand by matching text in these families, then reassess priority using fully reviewed dependencies.
 
 ## Work packages
+
+### faction-sponsorship-discounts-four
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Successful Intrigue conflicts that become faction enhancements and change sponsorship or promotion cost.
+
+Cards:
+
+- Black Market (owner:136; conflict; enabled)
+- Court the Rebellious (owner:290; conflict; enabled)
+- Information Control (owner:696; conflict; enabled)
+- Vorlon Dreams (owner:1633; conflict; enabled)
+
+Existing code to inspect: docs/faction-sponsorship-discounts-four.md; R1 costs, unrest, participation and marks.
+
+Remaining assessment/work: COMPLETE: exact four 136/290/696/1633 enabled. Focused batch 84 passed. Final unfiltered gate: typecheck 25.6s, 6 deck-library tests, Vitest 36157 passed /686 files, zero failures. Pool 1284 enabled /432 blocked /13 overlay-linked. See docs/faction-sponsorship-discounts-four.md. No unfinished work in this batch; no commit.
+
+Acceptance focus: Exact four printings. Every cost, permission and purge clause. Legal and illegal neighbors, sampled type costs, snapshots and source lifetime. No second batch.
 
 ### requested-conflicts-and-agendas-five
 
