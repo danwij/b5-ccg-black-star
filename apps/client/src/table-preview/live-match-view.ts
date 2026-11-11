@@ -79,3 +79,30 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
       else onCard(id);
     }, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
 }
+
+/** Per-owner cache of immutable observation presentations; fresh callbacks on every draw. */
+export function createLiveMatchView(): typeof liveMatchView & { clear(): void } {
+  let generation: SeatObservation | undefined;
+  let catalogGeneration: readonly OwnerCardFace[] | undefined;
+  const views = new Map<string, LiveTableView>();
+  const clear = () => { generation = undefined; catalogGeneration = undefined; views.clear(); };
+  const render: typeof liveMatchView = (observation, catalog, status, quality, social, lab, opponentSeat, onAction, onCard, onDraft) => {
+    if (generation !== observation || catalogGeneration !== catalog) {
+      views.clear(); generation = observation; catalogGeneration = catalog;
+    }
+    // Social content and local status can change without a new authoritative observation.
+    const key = JSON.stringify([opponentSeat, status, quality, lab, social.enabled ?
+      [social.channel, social.messages, social.draft, social.micMuted, social.voiceStatus, social.humans] : false]);
+    let view = views.get(key);
+    if (!view) {
+      view = liveMatchView(observation, catalog, status, quality, social, lab, opponentSeat, onAction, onCard, onDraft);
+      if (views.size >= 16) views.delete(views.keys().next().value!);
+      views.set(key, view);
+    }
+    return { ...view, onAction, onInspectCard: onCard, onCard: id => {
+      const option = cardTargetOption(observation, id);
+      if (option) onAction(`legal:${option}`); else onCard(id);
+    }, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
+  };
+  return Object.assign(render, { clear });
+}

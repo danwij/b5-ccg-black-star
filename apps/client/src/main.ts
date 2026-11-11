@@ -31,7 +31,7 @@ import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
 import { MultiplayerHud } from "./multiplayer-hud";
-import { liveMatchView } from "./table-preview/live-match-view";
+import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
 import { TutorialPanel } from "./tutorial-panel";
@@ -52,6 +52,7 @@ interface PreviewScreen {
   perform(id: string): void;
 }
 
+const liveMatchView = createLiveMatchView();
 const canvasEl = document.querySelector<HTMLCanvasElement>("#table");
 const previewCanvasEl = document.querySelector<HTMLCanvasElement>("#table-preview");
 const a11yEl = document.querySelector<HTMLDivElement>("#a11y");
@@ -436,6 +437,7 @@ function queueSocialPaint(): void {
 
 let gameMenuOpen = false;
 function leaveMatch(): void {
+  liveMatchView.clear();
   if (gameMenuOpen) return;
   if (session?.observation && session.observation.status !== "finished") {
     const current = session;
