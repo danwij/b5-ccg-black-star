@@ -2718,6 +2718,9 @@ function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): stri
     if (body === stripIdentityPrefix(normalizeText("Reveal when the character attacks if he is not the target of a Weapon enhancement.  The character inflicts +2 additional damage on his target."))) return "contingency.improvised-weapon";
     if (body === stripIdentityPrefix(normalizeText("Play on teep. Reveal when this teep is attacked using an ability other than Psi. The attacker gains a Doom Mark.  The attacker also takes extra damage equal to half this teep's Psi."))) return "contingency.telepathic-revenge";
     if (body === stripIdentityPrefix(normalizeText("Reveal when one of your characters is attacked by a character whose race has a tension toward your race of 2 or less. Neither character suffers damage from the attack."))) return "contingency.why-are-you-hitting-me";
+    if (body === stripIdentityPrefix(normalizeText("Reveal when the target is attacked. The attacker's controller must discard 1 card from his hand for every Destiny Mark attached to the target (or his entire hand, whichever is less)."))) return "contingency.how-dare-you";
+    if (body === stripIdentityPrefix(normalizeText("Play on a non-neutral character. Reveal when a supporting character loyal to the same race as the target character attacks this character. Discard the attacking character after the attack is resolved."))) return "contingency.judgement";
+    if (body === stripIdentityPrefix(normalizeText("If a character you control supported another player's conflict this turn, reveal when the target of this contingency attacks one of the initiator's characters in the same conflict. Your attacker takes half damage during the attack, and gains your choice of either a Conspiracy Mark, Strife Mark, or Destiny Mark."))) return "contingency.double-cross";
 
     if (
       /^reveal after the character is attacked and neutralized\.?\s*the character gains a strife marks?\.?$/i.test(body)

@@ -828,7 +828,7 @@ export interface PublicHealingExport {
     actionControls:Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
     participationEffects:Array<{id:string;kind:string;turn:number;sourceSeat:string;triggerActionId?:string;consumed?:boolean;targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean}>;
     turnRules:Array<{id:string;kind:string;sourceId:string;startTurn:number;endTurn:number;race?:string;passedSeats:string[];observedPlays?:number;targetId?:string;targetGeneration?:number;actorSeat?:string;targetSeat?:string;cardActionId?:string;fromRace?:string;sponsoredAbilityReductions?:Array<{id:string;generation:number;amounts:Partial<Record<AbilityName,number>>}>}>;
-    participationHistory:Array<{sourceId:string;generation:number;turn:number;conflictId:string}>;
+    participationHistory:Array<{sourceId:string;generation:number;turn:number;conflictId:string;supported?:boolean}>;
     actionBans:Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
     conflictVictories:Array<{conflictId:string;seatId:string;turn:number}>;
     lastChanceSequence:Record<string,number>; actionOrdinal:Record<string,number>;actionChances:Record<string,{turn:number;count:number}>;

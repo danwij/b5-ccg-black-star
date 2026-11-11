@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 442 blocked printings; 22 assessed; 420 unreviewed. 178 work packages cover the assessed sample. These are not 178 missing engine primitives.
+Current generated pool: 439 blocked printings; 22 assessed; 417 unreviewed. 179 work packages cover the assessed sample. These are not 179 missing engine primitives.
 
 ## How to use
 
@@ -3386,6 +3386,24 @@ Existing code to inspect: scheduledInfluence; temporary influence cleanup; locat
 Remaining assessment/work: Extend applicable grants without duplicating remaining balance or extending twice; restrict location opposition to self-targeted conflicts.
 
 Acceptance focus: Multiple grants, partial spending, source departure/control change, non-temporary income and saved expiry state.
+
+### attack-reveal-three
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Attack-window contingencies for Destiny discards, same-race supporting attackers, and half return damage with a mark.
+
+Cards:
+
+- How Dare You? (owner:657; contingency; enabled)
+- Judgement (owner:739; contingency; enabled)
+- Double-cross (owner:399; contingency; enabled)
+
+Existing code to inspect: docs/attack-reveal-three.md; R1 Neutral is not a race; R1 supporting characters; existing pre-attack and post-attack reveal window; simultaneous discard order.
+
+Remaining assessment/work: COMPLETE: owner:657 How Dare You?, owner:739 Judgement, and owner:399 Double-cross enabled. How Dare You discards the lesser of the host's Destiny Marks and the attacker's hand before damage. Judgement discards a supporting same-race attacker after the exchange. Double-cross halves the attacker's damage, rounded up, and applies the chosen mark after that exchange. Focused batch: 53 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 35986 Vitest tests passed and 6 failed in the existing table-preview suite. Pool 1277 enabled / 439 blocked / 13 overlay-linked.
+
+Acceptance focus: How Dare You discards one card per Destiny Mark or the whole hand, whichever is less, and zero marks discard nothing. Judgement attaches only to a loyal race and discards a supporting same-race attacker after the exchange. Double-cross requires a support commitment and an attack on the initiator's character, halves the attacker's damage rounded up, and applies the chosen mark after that exchange.
 
 ## Completion gate and maintenance
 

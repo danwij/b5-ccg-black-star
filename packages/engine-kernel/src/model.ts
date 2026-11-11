@@ -954,7 +954,7 @@ export interface MatchState {
   sourceActions?: CardActionRecord[];
   actionGrants?: ActionGrant[];
   actionControls?: Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
-  participationHistory?: Array<{sourceId:string;generation:number;turn:number;conflictId:string}>;
+  participationHistory?: Array<{sourceId:string;generation:number;turn:number;conflictId:string;supported?:boolean}>;
   actionBans?: Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
 
   conflictPolicies?: ConflictPolicyEffect[];
@@ -1112,6 +1112,13 @@ export interface MatchState {
     discardSpecialAttacker?: boolean;
     outsideConflict?: boolean; attackerGeneration?:number; targetGeneration?:number; attackAbility?:AbilityName; sourceAbility?:AbilityName;
     preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;
+    /** Double-cross: the attacker suffers half of this exchange's return damage, rounded up. */
+    halveAttackerDamage?: boolean;
+    discardAttackerAfterAttack?: boolean;
+    deferredAttackerMarkSource?:string;
+    deferredAttackerMarkActor?:string;
+    /** Chosen during the pre-attack reveal and applied after this exchange, so it does not change the same damage. */
+    deferredAttackerMark?: "conspiracy" | "strife" | "destiny";
   } | null;
   /** Tension/unrest changes available to reverse (ISN / Nightwatch). */
   changeLog: DirectedChangeRecord[];

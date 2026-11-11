@@ -2450,6 +2450,14 @@ export interface ContingencyBehavior {
   requireAttackAbilityNotPsi?: boolean;
   requireAttackerRaceTensionAtMost?: number;
   requireHostWithoutWeapon?: boolean;
+  /** Host must be loyal to a race. Neutral is not a race. */
+  requireHostLoyalRace?: boolean;
+  /**
+   * How Dare You discards from the attacker's hand before damage.
+   * Judgement discards a same-race supporting attacker after the exchange.
+   * Double-cross halves the attacker's incoming damage, then adds one chosen mark.
+   */
+  attackFollowup?: "destiny-discard" | "discard-supporting-attacker" | "half-damage-mark";
   trigger: ContingencyTrigger;
   requiresConflictCard: boolean;
   /** Legal host type when placing face-down (R1: subtype / race restrictions). */
@@ -3878,6 +3886,18 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "contingency.telepathic-revenge",
     contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", requireHostTeep: true, requireAttackAbilityNotPsi: true,
       ops: [{ op: "modifyPendingAttack", effect: "telepathicRevenge" }] },
+  }),
+  behavior({
+    id: "contingency.how-dare-you",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", attackFollowup: "destiny-discard", ops: [] },
+  }),
+  behavior({
+    id: "contingency.judgement",
+    contingency: { trigger: "hostAboutToBeAttacked", requiresConflictCard: false, attachTo: "character", requireHostLoyalRace: true, attackFollowup: "discard-supporting-attacker", ops: [] },
+  }),
+  behavior({
+    id: "contingency.double-cross",
+    contingency: { trigger: "hostAboutToAttack", requiresConflictCard: false, attachTo: "character", attackFollowup: "half-damage-mark", ops: [] },
   }),
   behavior({
     id: "contingency.hard-lessons",

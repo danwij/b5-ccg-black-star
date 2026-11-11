@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 442,
+  "blockedCount": 439,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 420,
+  "unreviewedCount": 417,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6789,6 +6789,38 @@
       "gap": "Extend applicable grants without duplicating remaining balance or extending twice; restrict location opposition to self-targeted conflicts.",
       "acceptance": "Multiple grants, partial spending, source departure/control change, non-temporary income and saved expiry state.",
       "blockedCount": 1
+    },
+    {
+      "id": "attack-reveal-three",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:657",
+          "name": "How Dare You?",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Reveal when the target is attacked. The attacker's controller must discard 1 card from his hand for every Destiny Mark attached to the target (or his entire hand, whichever is less)."
+        },
+        {
+          "id": "owner:739",
+          "name": "Judgement",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "Play on a non-neutral character. Reveal when a supporting character loyal to the same race as the target character attacks this character. Discard the attacking character after the attack is resolved."
+        },
+        {
+          "id": "owner:399",
+          "name": "Double-cross",
+          "type": "contingency",
+          "coverage": "enabled",
+          "effectiveText": "If a character you control supported another player's conflict this turn, reveal when the target of this contingency attacks one of the initiator's characters in the same conflict. Your attacker takes half damage during the attack, and gains your choice of either a Conspiracy Mark, Strife Mark, or Destiny Mark."
+        }
+      ],
+      "capability": "Attack-window contingencies for Destiny discards, same-race supporting attackers, and half return damage with a mark",
+      "evidence": "docs/attack-reveal-three.md; R1 Neutral is not a race; R1 supporting characters; existing pre-attack and post-attack reveal window; simultaneous discard order",
+      "gap": "COMPLETE: owner:657 How Dare You?, owner:739 Judgement, and owner:399 Double-cross enabled. How Dare You discards the lesser of the host's Destiny Marks and the attacker's hand before damage. Judgement discards a supporting same-race attacker after the exchange. Double-cross halves the attacker's damage, rounded up, and applies the chosen mark after that exchange. Focused batch: 53 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 35986 Vitest tests passed and 6 failed in the existing table-preview suite. Pool 1277 enabled / 439 blocked / 13 overlay-linked.",
+      "acceptance": "How Dare You discards one card per Destiny Mark or the whole hand, whichever is less, and zero marks discard nothing. Judgement attaches only to a loyal race and discards a supporting same-race attacker after the exchange. Double-cross requires a support commitment and an attack on the initiator's character, halves the attacker's damage rounded up, and applies the chosen mark after that exchange.",
+      "blockedCount": 0
     }
   ],
   "unreviewed": [
@@ -7339,12 +7371,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:399",
-      "name": "Double-cross",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:407",
       "name": "Drakh Mothership",
       "type": "fleet",
@@ -7741,12 +7767,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:657",
-      "name": "How Dare You?",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:658",
       "name": "How to Succeed in Business",
       "type": "event",
@@ -7894,12 +7914,6 @@
       "id": "owner:737",
       "name": "Jonathan Harris",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:739",
-      "name": "Judgement",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {

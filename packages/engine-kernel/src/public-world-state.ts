@@ -28,7 +28,7 @@ export function exportPublicWorld(state:MatchState, recruitIdentities:readonly s
     turnRules:(state.turnRules??[]).map(r=>({id:r.id,kind:r.kind,sourceId:r.sourceId,startTurn:r.startTurn,endTurn:r.endTurn,race:r.race,passedSeats:[...r.passedSeats],
       observedPlays:r.observedPlays,targetId:r.targetId,targetGeneration:r.targetGeneration,actorSeat:r.actorSeat,targetSeat:r.targetSeat,cardActionId:r.cardActionId,fromRace:r.fromRace,
       sponsoredAbilityReductions:r.sponsoredAbilityReductions?.map(e=>({id:e.id,generation:e.generation,amounts:{...e.amounts}}))})),
-    participationHistory:(state.participationHistory??[]).map(h=>({sourceId:h.sourceId,generation:h.generation,turn:h.turn,conflictId:h.conflictId})),
+    participationHistory:(state.participationHistory??[]).map(h=>({sourceId:h.sourceId,generation:h.generation,turn:h.turn,conflictId:h.conflictId,...(h.supported?{supported:true}:{})})),
     actionBans:(state.actionBans??[]).map(h=>({id:h.id,sourceId:h.sourceId,generation:h.generation,turn:h.turn,key:h.key})),
     conflictVictories:(state.conflictVictories??[]).map(h=>({conflictId:h.conflictId,seatId:h.seatId,turn:h.turn})),
     lastChanceSequence:{...state.lastChanceSequence},actionOrdinal:{...state.actionOrdinal},actionChances:Object.fromEntries(Object.entries(state.actionChances??{}).map(([seat,h])=>[seat,{turn:h.turn,count:h.count}]))});
@@ -68,7 +68,7 @@ export function publicWorldProblem(state:MatchState):string|undefined {
     ["actionGrants",state.actionGrants??[],["actionId","targetId","generation","turn","kind","sustainActionId","amount","ability","seatId"]],
     ["actionControls",state.actionControls??[],["actionId","targetId","generation","turn","priorSeat","seat","appliedSeat"]],
     ["participationEffects",state.participationEffects??[],["id","kind","turn","sourceSeat","triggerActionId","consumed","targetId","generation","conflictId","ability","actionId","active"]],
-    ["participationHistory",state.participationHistory??[],["sourceId","generation","turn","conflictId"]],
+    ["participationHistory",state.participationHistory??[],["sourceId","generation","turn","conflictId","supported"]],
     ["actionBans",state.actionBans??[],["id","sourceId","generation","turn","key"]],
     ["conflictVictories",state.conflictVictories??[],["conflictId","seatId","turn"]],
     ["actionChances",Object.values(state.actionChances??{}),["turn","count"]],

@@ -20643,7 +20643,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If a character you control supported another player's conflict this turn, reveal when the target of this contingency attacks one of the initiator's characters in the same conflict. Your attacker takes half damage during the attack, and gains your choice of either a Conspiracy Mark, Strife Mark, or Destiny Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.double-cross"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "double-cross.webp"
@@ -20660,9 +20662,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, contingency] wave=blocked",
+    "coverageNote": "Owner printing 399 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34027,7 +34029,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the target is attacked. The attacker's controller must discard 1 card from his hand for every Destiny Mark attached to the target (or his entire hand, whichever is less)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.how-dare-you"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "how_dare_you.webp"
@@ -34044,9 +34048,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, contingency] wave=blocked",
+    "coverageNote": "Owner printing 657 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38264,7 +38268,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a non-neutral character. Reveal when a supporting character loyal to the same race as the target character attacks this character. Discard the attacking character after the attack is resolved."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.judgement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "judgement.webp"
@@ -38281,9 +38287,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 739 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

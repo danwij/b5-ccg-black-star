@@ -3390,3 +3390,7 @@ protection while blanked and do not reduce return damage to an attacker. Healing
 survival forecasts pass their actual prospective conflict explicitly. The
 [Merchant investigation](merchant-damage-investigation.md) records the reproduced
 bug and the separate legitimate Safety in Numbers explanation.
+
+## Attack reveal contingencies
+
+How Dare You?, Judgement, and Double-cross reveal in the existing attack window. How Dare You? discards the lesser of the host's Destiny Marks and the attacker's hand before damage. Judgement discards a supporting same-race attacker after the exchange and cannot attach to a Neutral character. Double-cross halves the damage the attacker suffers, rounded up, and applies the revealer's chosen Conspiracy, Strife, or Destiny mark after that exchange. Judgement reveals before damage and queues the original attacker's discard after the exchange. Double-cross retains a public per-entry support history across withdrawal, binds saved choices to the attack, and uses shared mark permissions and acquisition for its deferred mark. See [attack-reveal-three.md](attack-reveal-three.md).

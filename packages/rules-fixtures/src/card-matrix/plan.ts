@@ -1226,6 +1226,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.character?.normalSponsorBy)keys.add("flag:normalSponsorBy");
   if(behavior.character?.markPerOtherControlledTrait)keys.add("flag:countedTraitMark");
   if(behavior.character?.freePromotionByLocation)keys.add("flag:locationPaidPromotion");
+  if(behavior.contingency?.attackFollowup)keys.add("flag:attackFollowup:"+behavior.contingency.attackFollowup);
   if(behavior.contingency?.actionReveal)keys.add("flag:contingencyAction:"+behavior.contingency.actionReveal);
   if(behavior.contingency?.damageResponse)keys.add("flag:damageContingency:"+behavior.contingency.damageResponse);
   if(behavior.conflict?.verdict)keys.add("flag:conflictVerdict:"+behavior.conflict.verdict);

@@ -2052,7 +2052,8 @@
         "sourceId": "scalar",
         "generation": "scalar",
         "turn": "scalar",
-        "conflictId": "scalar"
+        "conflictId": "scalar",
+        "supported": "scalar"
       }
     },
     "Record51": {
@@ -3901,9 +3902,14 @@
         "attackBonus": "scalar",
         "entrap": "scalar",
         "revenge": "scalar",
+        "halveAttackerDamage": "scalar",
+        "deferredAttackerMark": "scalar",
         "interruptDeclined": {
           "array": "scalar"
-        }
+        },
+        "discardAttackerAfterAttack": "scalar",
+        "deferredAttackerMarkSource": "scalar",
+        "deferredAttackerMarkActor": "scalar"
       }
     },
     "DirectedChangeRecord": {

@@ -965,6 +965,7 @@ export class Engine {
   }
 
   private resolveOption(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    if(pending.resume.flow==="attack-hand-discard" || pending.resume.flow==="attack-mark-choice"){this.finishAttackRevealChoice(actor,pending,optionIds);return;}
     if(pending.resume.flow==="united-fleet"){this.finishUnitedFleet(actor,pending,optionIds);return;}
     if(pending.resume.flow==="crusade-pile"){
       const error=this.selectOpening(actor,{ambassadorId:pending.resume.ambassadorId,otherIds:pending.resume.otherIds,crusadeId:pending.resume.crusadeId,secondaryAmbassadorId:pending.resume.secondaryAmbassadorId,pileIds:optionIds});
@@ -8666,8 +8667,7 @@ export class Engine {
     if (!target || target.entryGeneration !== receipt.generation || !target.rotated) throw new Error("That ready target changed.");
     // Migrate pre-ledger/legacy participation before adding the guard.
     for (const conflict of this.state.conflicts) if (conflict.commitments.some(entry => entry.instanceId === target.id && (entry.entryGeneration === undefined || entry.entryGeneration === target.entryGeneration))) {
-      if (!(this.state.participationHistory ?? []).some(entry => entry.sourceId === target.id && entry.generation === target.entryGeneration && entry.turn === this.state.turn && entry.conflictId === conflict.id))
-        (this.state.participationHistory ??= []).push({sourceId:target.id,generation:target.entryGeneration,turn:this.state.turn,conflictId:conflict.id});
+      this.noteParticipationHistory(conflict,target);
     }
     let action = latestCardAction(this.state,target);
     if (!action) {
@@ -10359,7 +10359,7 @@ export class Engine {
       // reconstruction. Rebuild only the simple, public return boundary from
       // public histories and commitments; never copy an opaque native frame.
       if(returnRef){
-        const frame=this.state.coordinatedAttack,conflict=frame&&base.conflicts.find(c=>c.id===frame.conflictId&&!c.faceDown),allowed=new Set(["priorCommitments","historyId","attackerRace","targetRace","targetType","attackerGeneration","targetGeneration","attackerId","targetId","conflictId","actor","attackOption","forceHalfOnTarget","returnSource"]);
+        const frame=this.state.coordinatedAttack,conflict=frame&&base.conflicts.find(c=>c.id===frame.conflictId&&!c.faceDown),allowed=new Set(["priorCommitments","historyId","attackerRace","targetRace","targetType","attackerGeneration","targetGeneration","attackerId","targetId","conflictId","actor","attackOption","forceHalfOnTarget","returnSource","halveAttackerDamage","deferredAttackerMark"]);
         if(!frame||frame.phase!=="pre"||frame.stage!=="prelude"||frame.returnId||frame.contexts.length!==2||!conflict||!base.instances[frame.sourceId]||frame.attackers.some(a=>!base.instances[a.id]||base.instances[a.id].faceDown)||!base.instances[frame.targetId]||frame.contexts.some(c=>Object.keys(c).some(k=>!allowed.has(k))||c.forceHalfOnTarget))return;
         const contexts:NonNullable<MatchState["coordinatedAttack"]>["contexts"]=[];
         for(const [index,ref] of frame.attackers.entries()){
@@ -11444,7 +11444,7 @@ export class Engine {
       if(op.op==="conflictBenefit"){const conflict=this.state.conflicts.find(c=>c.id===this.conflictRewardContextId);if(!conflict)throw new Error("Conflict benefit context is missing.");if(op.kind==="aid"){const race=conflict.targetRace??(conflict.targetFactionSeat?faction(this.state,conflict.targetFactionSeat).race:undefined);this.applyOps(actor,source,[{op:"gainBabylonInfluence",amount:2}],[]);for(const seat of activeFactions(this.state))if(seat.race===race)this.applyOps(seat.seatId,source,[{op:"gainInfluence",amount:1}],[]);}else this.promptConflictBenefit(actor,source,conflict,op.kind);continue;}
       if(op.op==="aftermathBenefit"){const conflict=this.state.conflicts.find(c=>c.id===op.conflictId),payer=this.state.instances[op.payerId];if(!conflict || !payer || !this.benefitPayers(actor,op.kind).some(c=>c.id===payer.id))throw new Error("That aftermath payment changed.");if(op.kind==="opportunity"){const recipient=this.mostOpposition(conflict);if(!recipient)throw new Error("No unique opposition provider remains.");this.rotateCard(payer,actor);const sender=faction(this.state,conflict.initiatorSeat);if(sender.influenceRating>3 && !this.activeTurnRules("block-transfers").length){const applied=sender.appliedInfluence,before=faction(this.state,recipient).influenceRating;const error=this.transferRating(sender,faction(this.state,recipient),1);if(error)throw new Error(error);this.recordBenefit({kind:"loseInfluence",seatId:sender.seatId,amount:1,ordinaryApplied:applied-sender.appliedInfluence});const gained=faction(this.state,recipient).influenceRating-before;if(gained)this.recordBenefit({kind:"gainInfluence",seatId:recipient,amount:gained,sourceInstanceId:source.id,effectTurn:this.state.turn});}}else{const ambassador=this.ambassadorCard(faction(this.state,actor));if(!ambassador || !Number.isInteger(op.amount) || op.amount<0 || !this.canRotateCard(ambassador,actor) || !this.searchCostCharacterReady(actor,ambassador) || op.amount>Math.min(2,this.purgeMarkBlocked("destiny")?0:this.markTotal(ambassador,"destiny")))throw new Error("That ambassador payment changed.");this.rotateCard(ambassador,actor);this.rotateCard(payer,actor);if(op.amount)this.applyOps(actor,source,[{op:"purgeMark",mark:"destiny",amount:op.amount}],[ambassador.id]);source.aftermathInfluenceAmount=op.amount;this.applyOps(actor,source,[{op:"addMark",mark:"doom",amount:1}],[ambassador.id]);}continue;}
       if(op.op==="supplyWithoutParticipation" || op.op==="halfNextFleetSupport"){const target=this.state.instances[targets[0]],conflict=this.state.conflicts.find(c=>c.id===targets[0]);if(op.op==="supplyWithoutParticipation" && (!target || !this.inPlay(target) || this.def(target).primaryType!=="character") || op.op==="halfNextFleetSupport" && (!conflict || !this.eyesConflictLegal(conflict)))throw new Error("That participation effect target changed.");const id=`participation-control-${this.state.nextSerial++}`;(this.state.participationEffects??=[]).push({id,kind:op.op==="supplyWithoutParticipation"?"supply-only":"next-fleet-half",turn:this.state.turn,sourceSeat:actor,...(target?{targetId:target.id,generation:target.entryGeneration}:{conflictId:conflict!.id}),actionId:this.ongoingActionId(source)});this.recordBenefit({kind:"participationEffect",seatId:actor,amount:1,ruleEffectId:id});continue;}
-      if(op.op==="afterAttackParticipation"){const choice=source.selectedParticipation,target=this.state.instances[targets[0]],h=this.state.attackHistory?.find(h=>h.id===choice?.historyId),conflict=this.state.conflicts.find(c=>c.id===h?.conflictId);if(!choice || !target || !h || !conflict || !this.afterAttackChoices(actor,target.id).some(c=>c.historyId===choice.historyId && c.role===choice.role))throw new Error("That attack participation changed.");const wasParticipant=conflict.commitments.some(e=>e.instanceId===target.id),existingEntries=new Set(conflict.commitments);const prior=conflict.commitments.filter(e=>e.instanceId===target.id && e.role==="attack").map(entry=>({conflictId:conflict.id,entry:structuredClone(entry)})),id=`participation-change-${this.state.nextSerial++}`;conflict.commitments=conflict.commitments.filter(e=>e.instanceId!==target.id || e.role!=="attack");conflict.commitments.push({attackedDuringConflict:true,participationChangeId:id,instanceId:target.id,entryGeneration:target.entryGeneration,seatId:actor,sideSeat:choice.sideSeat,role:choice.role,sourceAbility:h.sourceAbility!,asAbility:h.asAbility!});if(!wasParticipant)this.applyParticipationEntry(conflict,target,false);else conflict.commitments.find(e=>e.participationChangeId===id)!.cardActionId=latestCardAction(this.state,target)?.id;this.joinFleetLeaders(conflict,target);for(const entry of conflict.commitments)if(!existingEntries.has(entry))entry.participationChangeId=id;this.recordBenefit({kind:"participationWithdrawal",seatId:actor,amount:1,targetInstanceId:target.id,targetEntryGeneration:target.entryGeneration,effectTurn:this.state.turn,withdrawnCommitments:prior,addedParticipationId:id});delete source.selectedParticipation;continue;}
+      if(op.op==="afterAttackParticipation"){const choice=source.selectedParticipation,target=this.state.instances[targets[0]],h=this.state.attackHistory?.find(h=>h.id===choice?.historyId),conflict=this.state.conflicts.find(c=>c.id===h?.conflictId);if(!choice || !target || !h || !conflict || !this.afterAttackChoices(actor,target.id).some(c=>c.historyId===choice.historyId && c.role===choice.role))throw new Error("That attack participation changed.");const wasParticipant=conflict.commitments.some(e=>e.instanceId===target.id),existingEntries=new Set(conflict.commitments);const prior=conflict.commitments.filter(e=>e.instanceId===target.id && e.role==="attack").map(entry=>({conflictId:conflict.id,entry:structuredClone(entry)})),id=`participation-change-${this.state.nextSerial++}`;conflict.commitments=conflict.commitments.filter(e=>e.instanceId!==target.id || e.role!=="attack");conflict.commitments.push({attackedDuringConflict:true,participationChangeId:id,instanceId:target.id,entryGeneration:target.entryGeneration,seatId:actor,sideSeat:choice.sideSeat,role:choice.role,sourceAbility:h.sourceAbility!,asAbility:h.asAbility!});if(!wasParticipant)this.applyParticipationEntry(conflict,target,false);else conflict.commitments.find(e=>e.participationChangeId===id)!.cardActionId=latestCardAction(this.state,target)?.id;this.noteParticipationHistory(conflict,target);this.joinFleetLeaders(conflict,target);for(const entry of conflict.commitments)if(!existingEntries.has(entry))entry.participationChangeId=id;this.recordBenefit({kind:"participationWithdrawal",seatId:actor,amount:1,targetInstanceId:target.id,targetEntryGeneration:target.entryGeneration,effectTurn:this.state.turn,withdrawnCommitments:prior,addedParticipationId:id});delete source.selectedParticipation;continue;}
       if(op.op==="withdrawParticipation"){
         const target=this.state.instances[targets[0]];
         if(!target || (!op.anyController && target.controllerSeat!==actor) || this.def(target).primaryType!==(op.fleet?"fleet":"character") || !this.inPlay(target))throw new Error("Choose an eligible card in play.");
@@ -15590,6 +15590,13 @@ export class Engine {
     while(this.state.entryRetaliations?.length){const r=this.state.entryRetaliations[0],p=this.entryPolicies("retaliation").find(p=>p.id===r.policyId),targets=p?this.retaliationTargets(r):[];if(!targets.length){this.state.entryRetaliations.shift();continue;}const priorPending=this.state.pending;this.prompt(this.choice({ questionSourceId: p?.source.id,chooserSeat:r.actor,kind:"target",optional:false,visibility:"public",prompt:"Choose an Inner Circle character loyal to the attacker's race to suffer 2 damage.",publicPrompt:`${this.name(r.actor)} chooses a retaliation target.`,options:targets.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"entry-retaliation",policyId:r.policyId,key:r.key,priorPending,generations:Object.fromEntries(targets.map(c=>[c.id,c.entryGeneration]))}}));return true;}return false;
   }
 
+  private noteParticipationHistory(conflict:ConflictState,joining:CardInstance):void{
+    const ledger=this.state.participationHistory??=[];
+    let entry=ledger.find(entry=>entry.sourceId===joining.id && entry.generation===joining.entryGeneration && entry.turn===this.state.turn && entry.conflictId===conflict.id);
+    if(!entry){entry={sourceId:joining.id,generation:joining.entryGeneration,turn:this.state.turn,conflictId:conflict.id};ledger.push(entry);}
+    if(conflict.commitments.some(commitment=>commitment.instanceId===joining.id && commitment.role==="support" && (commitment.entryGeneration===undefined || commitment.entryGeneration===joining.entryGeneration)))entry.supported=true;
+  }
+
   private applyParticipationEntry(conflict: ConflictState, joining: CardInstance, rotated: boolean,rotationRole?:"support"|"oppose"|"attack"|"leader"): void {
     if(rotated && this.state.phase==="action" && !conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.participationChaos && joining.controllerSeat===conflict.initiatorSeat && this.race(joining)==="Drakh" && ["character","fleet"].includes(this.def(joining).primaryType) && conflict.participationChaosRotations?.[joining.id]!==joining.rotationSequence){(conflict.participationChaosRotations??={})[joining.id]=joining.rotationSequence??0;joining.chaos++;}
     if(rotated && rotationRole==="support" && this.def(joining).primaryType==="fleet" && conflict.commitments.some(e=>e.instanceId===joining.id && e.role==="support")){for(const effect of this.activeParticipationEffects())if(effect.kind==="next-fleet-half" && effect.conflictId===conflict.id && !effect.consumed){effect.consumed=true;effect.targetId=joining.id;effect.generation=joining.entryGeneration;effect.triggerActionId=latestCardAction(this.state,joining)?.id;}}
@@ -15602,8 +15609,7 @@ export class Engine {
     }
     const action = latestCardAction(this.state,joining);
     if (action) for(const entry of conflict.commitments.filter(entry=>entry.instanceId===joining.id && !entry.cardActionId)) entry.cardActionId=action.id;
-    if (!(this.state.participationHistory ?? []).some(entry => entry.sourceId === joining.id && entry.generation === joining.entryGeneration && entry.turn === this.state.turn && entry.conflictId === conflict.id))
-      (this.state.participationHistory ??= []).push({sourceId:joining.id,generation:joining.entryGeneration,turn:this.state.turn,conflictId:conflict.id});
+    this.noteParticipationHistory(conflict,joining);
     for (const entry of conflict.commitments.filter(entry => entry.instanceId === joining.id && entry.entryGeneration === undefined)) entry.entryGeneration = joining.entryGeneration;
     if(this.def(joining).primaryType==="fleet")for(const entry of conflict.commitments.filter(entry=>entry.instanceId===joining.id && ["support","oppose"].includes(entry.role))){const role=entry.role as "support"|"oppose";if(!(conflict.fleetRoleEntries??=[]).some(ref=>ref.id===joining.id && ref.generation===joining.entryGeneration && ref.role===role && ref.cardActionId===entry.cardActionId))conflict.fleetRoleEntries.push({id:joining.id,generation:joining.entryGeneration,role,cardActionId:entry.cardActionId});}
     if (this.def(joining).primaryType === "fleet" && conflict.commitments.some(entry => entry.instanceId === joining.id && entry.role === "support")) (conflict.fleetSupportEntries ??= []).push({ id: joining.id, generation: joining.entryGeneration });
@@ -15988,7 +15994,7 @@ export class Engine {
     if (stage !== "finish" && !attacker.neutralized && !target.neutralized && this.inPlay(attacker) && this.inPlay(target)) {
       const initial = strengths();
       const hitTarget = () => this.attackDamageProposal(attacker, target, reaction?.preventDamage ? 0 : initial.attack, attackAbility, true, forceHalfOnTarget);
-      const hitAttacker = () => this.attackDamageProposal(target, attacker, initial.returned, attackAbility, false, false);
+      const hitAttacker = () => this.attackDamageProposal(target, attacker, initial.returned, attackAbility, false, Boolean(reaction?.halveAttackerDamage));
       const attackerFirst = this.appliesFirstStrike(attacker, target, false), targetFirst = this.appliesFirstStrike(target, attacker, true);
       let proposals: DamageProposal[], nextStage: AttackDamageStage = "finish";
       if (stage === "return-from-target") proposals = [hitAttacker()];
@@ -16019,6 +16025,8 @@ export class Engine {
     if(outside && context?.discardSpecialAttacker)this.removeInstance(attacker,"discard");
     this.noteChance(actor, true);
     this.state.attackContext = {...context, attackerId: attacker.id, targetId: target.id, conflictId: conflict?.id ?? "outside", ...(outside?{outsideConflict:true}:{}) };
+    this.applyDeferredAttackerMark();
+    this.applyDeferredAttackerDiscard();
     if (this.anyContingencyMatches("postAttack")) {
       this.defer(actor, true);
       this.openResponses("postAttack");
@@ -16529,6 +16537,7 @@ export class Engine {
       if(behavior.requireHostAbility && currentAbility(this.state,host,this.def(host),behavior.requireHostAbility.ability,this.deps.catalog)<behavior.requireHostAbility.minimum)return false;
       if (behavior.requireHostAmbassador && host.id !== ambassadorId) return false;
       if (behavior.requireHostRace && this.race(host)!==behavior.requireHostRace)return false;
+      if (behavior.requireHostLoyalRace) { const loyal = this.race(host); if (!loyal || loyal === "Neutral") return false; }
       if(behavior.resolutionEffect==="use-psi" && !this.isTeep(host))return false;
       if (behavior.requireHostTeep && (this.def(host).printedAbilities.psi ?? 0) <= 0) return false;
       if (behavior.requireHostTrait) {
@@ -16593,6 +16602,9 @@ export class Engine {
       if (behavior.requireHostWithoutWeapon && Object.values(this.state.instances).some((entry) =>
         entry.attachedTo === hostId && (entry.zone === "support" || entry.zone === "innerCircle") &&
         this.def(entry).primaryType === "enhancement" && this.def(entry).boldTraits.some((trait) => /^weapon\.?$/i.test(trait)))) return false;
+      if (behavior.attackFollowup && (this.hostTextBlanked(card) || !card.faceDown)) return false;
+      if (behavior.attackFollowup === "half-damage-mark" && !this.doubleCrossLegal(card)) return false;
+      if (behavior.attackFollowup === "discard-supporting-attacker" && !this.judgementAttacker()) return false;
       return true;
     }
     if (trigger === "postAttack") {
@@ -16604,7 +16616,10 @@ export class Engine {
         const from=ctx.attackerRace!==undefined?ctx.attackerRace:attacker?this.race(attacker):null,to=ctx.targetRace!==undefined?ctx.targetRace:target?this.race(target):null;
         return Boolean(attacker && target && card.attachedTo===ctx.attackerId && this.inPlay(attacker) && (ctx.attackerGeneration===undefined || attacker.entryGeneration===ctx.attackerGeneration) && (ctx.targetType??this.def(target).primaryType)==="character" && from && from!=="Neutral" && to && to!=="Neutral" && from!==to);
       }
-      if (behavior.trigger === "hostAttacked" && card.attachedTo === ctx.targetId) return true;
+      if (behavior.trigger === "hostAttacked" && card.attachedTo === ctx.targetId) {
+        if (behavior.attackFollowup === "discard-supporting-attacker") return !this.hostTextBlanked(card) && card.faceDown && !!this.judgementAttacker();
+        return true;
+      }
       if (behavior.trigger === "hostAttackedAndNeutralized" && card.attachedTo === ctx.targetId) {
         if (!target?.neutralized) return false;
         if (behavior.requireAttackerNotNeutralized && attacker?.neutralized) return false;
@@ -17121,6 +17136,7 @@ export class Engine {
       const targets = this.contingencyRevealTargets(behavior, hostId);
       this.applyOps(actor, card, behavior?.ops ?? [], targets);
       this.log("public", `${this.name(actor)} reveals ${this.def(card).name}.`);
+      if (this.continueAttackFollowup(actor, card, behavior, trigger)) return;
     }
     if (option.startsWith("reveal:")) {
       this.promptResponse(trigger);
@@ -17131,6 +17147,128 @@ export class Engine {
       this.finishResponseWindow(trigger);
       return;
     }
+    this.promptResponse(trigger);
+  }
+
+  private judgementAttacker(): CardInstance | undefined {
+    const ctx = this.state.attackContext;
+    const attacker = ctx ? this.state.instances[ctx.attackerId] : undefined;
+    const host = ctx ? this.state.instances[ctx.targetId] : undefined;
+    if (!ctx || !attacker || !host || !this.inPlay(attacker) || !this.inPlay(host)) return undefined;
+    if (attacker.entryGeneration !== ctx.attackerGeneration || host.entryGeneration !== ctx.targetGeneration) return undefined;
+    if (this.def(attacker).primaryType !== "character" || attacker.zone !== "support") return undefined;
+    const hostRace = this.race(host), attackerRace = this.race(attacker);
+    if (!hostRace || hostRace === "Neutral" || attackerRace !== hostRace) return undefined;
+    return attacker;
+  }
+
+  private doubleCrossLegal(card: CardInstance): boolean {
+    const ctx = this.state.attackContext;
+    const conflict = ctx ? this.state.conflicts.find(entry => entry.id === ctx.conflictId) : undefined;
+    const attacker = ctx ? this.state.instances[ctx.attackerId] : undefined;
+    const target = ctx ? this.state.instances[ctx.targetId] : undefined;
+    if (!ctx || !conflict || conflict.status !== "initiated" || conflict.initiatorSeat === card.controllerSeat || card.attachedTo !== ctx.attackerId) return false;
+    if (!attacker || !target || !this.inPlay(attacker) || !this.inPlay(target) || attacker.entryGeneration !== ctx.attackerGeneration || target.entryGeneration !== ctx.targetGeneration) return false;
+    if (this.def(target).primaryType !== "character" || target.controllerSeat !== conflict.initiatorSeat) return false;
+    const historical=(this.state.participationHistory??[]).filter(entry=>entry.supported && entry.turn===this.state.turn && entry.conflictId===conflict.id).map(entry=>({instanceId:entry.sourceId,entryGeneration:entry.generation}));
+    return [...conflict.commitments.filter(entry=>entry.role==="support"),...historical].some(entry=>{
+      const supporter=this.state.instances[entry.instanceId];
+      return !!supporter && supporter.controllerSeat===card.controllerSeat && this.def(supporter).primaryType==="character" && this.inPlay(supporter) && (entry.entryGeneration===undefined || supporter.entryGeneration===entry.entryGeneration);
+    });
+  }
+
+  private applyDeferredAttackerMark(): void {
+    const ctx=this.state.attackContext,mark=ctx?.deferredAttackerMark;
+    if(!ctx || !mark)return;
+    delete ctx.deferredAttackerMark;
+    const attacker=this.state.instances[ctx.attackerId],source=this.state.instances[ctx.deferredAttackerMarkSource??ctx.attackerId];
+    if(attacker && source && attacker.entryGeneration===ctx.attackerGeneration && this.inPlay(attacker))this.applyOps(ctx.deferredAttackerMarkActor??attacker.controllerSeat,source,[{op:"addMark",mark,amount:1}],[attacker.id]);
+    delete ctx.deferredAttackerMarkSource;delete ctx.deferredAttackerMarkActor;
+  }
+
+  private applyDeferredAttackerDiscard(): void {
+    const ctx=this.state.attackContext;if(!ctx?.discardAttackerAfterAttack)return;
+    delete ctx.discardAttackerAfterAttack;
+    const attacker=this.state.instances[ctx.attackerId];
+    if(attacker && attacker.entryGeneration===ctx.attackerGeneration && this.inPlay(attacker)){
+      this.removeInstance(attacker,"discard");
+      this.log("public",`${this.def(attacker).name} is discarded.`);
+    }
+  }
+
+  private discardAttackerHand(controller: string, ids: string[]): void {
+    const selected = ids.map(id => this.state.instances[id]);
+    this.withDiscardBatch(() => {
+      for (const card of selected) {
+        this.removeInstance(card, "discard");
+        card.faceDown = false;
+      }
+    });
+    this.log("public", `${this.name(controller)} discards ${ids.length} card${ids.length === 1 ? "" : "s"}.`);
+  }
+
+  private continueAttackFollowup(actor: string, card: CardInstance, behavior: ContingencyBehavior | undefined, trigger: string): boolean {
+    const followup = behavior?.attackFollowup;
+    if (!followup) return false;
+    const ctx = this.state.attackContext;
+    if (!ctx) throw new Error("That attack changed.");
+    if (followup === "discard-supporting-attacker") {
+      const attacker = this.judgementAttacker();
+      if (!attacker) throw new Error("That supporting character changed.");
+      ctx.discardAttackerAfterAttack = true;
+      return false;
+    }
+    if (followup === "half-damage-mark") {
+      ctx.halveAttackerDamage = true;
+      const attacker=this.state.instances[ctx.attackerId];
+      const options=(["conspiracy","strife","destiny"] as const).filter(mark=>this.markGainAllowed(attacker,mark) && this.markCompatible(faction(this.state,attacker.controllerSeat),mark)).map(mark=>({id:mark,label:mark[0].toUpperCase()+mark.slice(1)}));
+      if(!options.length)return false;
+      this.prompt(this.choice({ questionSourceId: card.id, chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+        prompt: "Choose the mark your attacker gains.", publicPrompt: `${this.name(actor)} is choosing a mark.`,
+        options,
+        min: 1, max: 1, resume: { flow: "attack-mark-choice", trigger, sourceId: card.id, historyId:ctx.historyId, conflictId:ctx.conflictId, targetId:ctx.targetId, targetGeneration:ctx.targetGeneration, attackerId: ctx.attackerId, attackerGeneration: ctx.attackerGeneration } }));
+      return true;
+    }
+    const host = this.state.instances[ctx.targetId];
+    const attacker = this.state.instances[ctx.attackerId];
+    if (!host || !attacker || host.entryGeneration !== ctx.targetGeneration || attacker.entryGeneration !== ctx.attackerGeneration) throw new Error("That attack changed.");
+    const hand = this.hand(attacker.controllerSeat);
+    const amount = Math.min(this.markTotal(host, "destiny"), hand.length);
+    if (amount <= 0) return false;
+    if (amount >= hand.length) { this.discardAttackerHand(attacker.controllerSeat, hand.map(entry => entry.id)); return false; }
+    this.prompt(this.choice({ questionSourceId: card.id, chooserSeat: attacker.controllerSeat, kind: "list", optional: false, visibility: "chooser",
+      prompt: `Discard ${amount} cards.`, publicPrompt: `${this.name(attacker.controllerSeat)} is discarding cards.`,
+      options: hand.map(entry => ({ id: entry.id, label: this.def(entry).name })), min: amount, max: amount,
+      resume: { flow: "attack-hand-discard", trigger, sourceId: card.id, historyId:ctx.historyId, conflictId:ctx.conflictId, targetId:ctx.targetId, targetGeneration:ctx.targetGeneration, attackerId:ctx.attackerId, attackerGeneration:ctx.attackerGeneration, controller: attacker.controllerSeat, amount, entries: hand.map(entry => ({ id: entry.id, generation: entry.entryGeneration, key: entry.secretKey })) } }));
+    return true;
+  }
+
+  private finishAttackRevealChoice(actor: string, pending: PendingChoice, optionIds: string[]): void {
+    const trigger = String(pending.resume.trigger ?? "");
+    const ctx = this.state.attackContext;
+    if (!ctx || ctx.historyId!==pending.resume.historyId || ctx.conflictId!==pending.resume.conflictId || ctx.attackerId!==pending.resume.attackerId || ctx.attackerGeneration!==pending.resume.attackerGeneration || ctx.targetId!==pending.resume.targetId || ctx.targetGeneration!==pending.resume.targetGeneration) throw new Error("That attack changed.");
+    if (pending.resume.flow === "attack-mark-choice") {
+      const mark = optionIds[0];
+      if (actor !== pending.chooserSeat || optionIds.length !== 1 || (mark !== "conspiracy" && mark !== "strife" && mark !== "destiny")) throw new Error("Choose one mark.");
+      const attacker = this.state.instances[String(pending.resume.attackerId)];
+      const target=this.state.instances[ctx.targetId];
+      if (!attacker || !target || !this.inPlay(attacker) || !this.inPlay(target) || target.entryGeneration!==ctx.targetGeneration || attacker.entryGeneration !== pending.resume.attackerGeneration || attacker.id !== ctx.attackerId || !this.markGainAllowed(attacker,mark) || !this.markCompatible(faction(this.state,attacker.controllerSeat),mark)) throw new Error("That attacker or mark changed.");
+      ctx.deferredAttackerMark = mark;
+      ctx.deferredAttackerMarkSource=String(pending.resume.sourceId);ctx.deferredAttackerMarkActor=actor;
+      this.promptResponse(trigger);
+      return;
+    }
+    const amount = Number(pending.resume.amount);
+    const entries = pending.resume.entries as Array<{ id: string; generation: number; key: string }>;
+    const controller = String(pending.resume.controller ?? "");
+    if (actor !== controller || optionIds.length !== amount || new Set(optionIds).size !== optionIds.length) throw new Error("Discard the required cards.");
+    const selected = optionIds.map(id => {
+      const card = this.state.instances[id];
+      const saved = entries.find(entry => entry.id === id);
+      if (!card || !saved || card.zone !== "hand" || card.ownerSeat !== controller || card.entryGeneration !== saved.generation || card.secretKey !== saved.key) throw new Error("That hand changed.");
+      return card;
+    });
+    this.discardAttackerHand(controller, selected.map(card => card.id));
     this.promptResponse(trigger);
   }
 
