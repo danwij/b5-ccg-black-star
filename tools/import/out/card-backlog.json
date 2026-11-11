@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 432,
+  "blockedCount": 427,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 410,
+  "unreviewedCount": 405,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7574,12 +7574,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:510",
-      "name": "Fireball",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
@@ -7964,12 +7958,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:742",
-      "name": "Junk Food",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:743",
       "name": "Juphar Trkider",
       "type": "character",
@@ -7985,12 +7973,6 @@
       "id": "owner:749",
       "name": "Kevin Sprach",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:753",
-      "name": "Kill Them All",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8972,12 +8954,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1443",
-      "name": "Tactical Nuke",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1446",
       "name": "Taking Sides",
       "type": "aftermath",
@@ -9023,12 +8999,6 @@
       "id": "owner:1471",
       "name": "Terrorist Bombings",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1477",
-      "name": "The Chosen Ones",
-      "type": "event",
       "category": "unreviewed"
     },
     {

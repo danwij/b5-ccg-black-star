@@ -583,6 +583,8 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  /** Reviewed direct-damage events; selections use the serialized event payment flow. */
+  damageEvent?: "fireball" | "junk-food" | "tactical-nuke" | "kill-them-all" | "chosen-ones";
   medicalAssistance?:boolean;
   casualtyTreatment?:CasualtyTreatmentKind;
   politicalIntervention?:"armistice"|"truce"|"popular-war"|"skip-ready";
@@ -648,7 +650,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
+  chooseInfluence?: "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
   effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -2753,6 +2755,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"event.fireball",event:{damageEvent:"fireball",influenceCost:0,target:"character",chooseInfluence:"fireball",recordEffects:true,ops:[]}}),
+  behavior({id:"event.junk-food",event:{damageEvent:"junk-food",staysUntilEndOfTurn:true,influenceCost:1,target:"character",recordEffects:true,ops:[]}}),
+  behavior({id:"event.tactical-nuke",event:{damageEvent:"tactical-nuke",influenceCost:5,target:"fleet",forbidActorRace:"Minbari",recordEffects:true,ops:[]}}),
+  behavior({id:"event.kill-them-all",event:{damageEvent:"kill-them-all",influenceCost:0,target:"fleet",rotateControlledCharacter:{},rotationSelectionOnly:true,recordEffects:true,ops:[]}}),
+  behavior({id:"event.chosen-ones",event:{damageEvent:"chosen-ones",influenceCost:5,target:"character",forbidActorRace:"Narn",rotateControlledCharacter:{},rotationSelectionOnly:true,recordEffects:true,ops:[]}}),
   behavior({id:"event.brevari",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Centauri",damageRace:"Narn",nonzeroOnly:true}]}}),
   behavior({id:"event.flarn",event:{influenceCost:5,target:"character",recordEffects:true,ops:[{op:"raceDrink",boostRace:"Minbari",damageRace:"Narn",additionalDamageRace:"Centauri",humanRotate:true}]}}),
   behavior({id:"event.power-play",event:{influenceCost:0,target:"controlled-character",racialChoice:"power-play",recordEffects:true,ops:[{op:"racialEvent",kind:"power-play"}]}}),

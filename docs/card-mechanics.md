@@ -3402,3 +3402,10 @@ How Dare You?, Judgement, and Double-cross reveal in the existing attack window.
 ## Faction aura conflicts
 
 Establish Base, Vorlon Protection, and Technological Espionage become faction enhancements when they succeed. Establish Base charges Babylon 5 two influence if a fleet attack occurred in that conflict, then gives your fleets +1 Military and another +1 while a Military conflict targets you. Vorlon Protection requires five Vorlon Marks and adds Military to your locations equal to half the Vorlon's Influence, rounded up. Technological Espionage names one active faction race, adds 1 damage when your cards fight fleets of that race in either direction, allows one enhancement per race, and gains 1 influence for a win by 10 or more. See [faction-aura-conflicts.md](faction-aura-conflicts.md).
+
+
+## Direct damage events
+
+`EventBehavior.damageEvent` implements Fireball, Junk Food, Tactical Nuke, Kill Them All and The Chosen Ones. Target generation and submission share `damageEventTargetLegal`; sacrifice choices reuse the event payment continuation with entry generations. Fireball's affordable integer payment is capped by effective Techno-mage text on controlled characters and fleets and revalidated before commit. All direct damage goes through `dealDamage` without attack resistance or Strife. Human Junk Food snapshots all tied current highest abilities for its turn bonus and stays in play until end of turn; non-Human damage branches discard immediately.
+
+Sacrificing a fleet discards all its leaders in the same discard batch, retaining the existing owner ordering decision. Reversible discard receipts preserve cleared leadership fields; reversal detaches an old leader if the sacrificed fleet has since reentered. The Chosen Ones compares printed Psi, neutralizes the chosen loyal non-ambassador teep through direct-neutralization receipts, and discards the victim reversibly unless its current loyalty is Neutral. Removal from the game makes the event irreversible (R2:p2:e2, 1999-12-22). See [damage-events-five.md](damage-events-five.md) for sources and validation.

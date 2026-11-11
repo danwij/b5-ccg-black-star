@@ -26414,7 +26414,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character controlled by another player. Apply any amount of influence when you play this event, up to the number of Techno-mage characters and/or fleets in your faction. Inflict one point of damage to the target for each point of influence you applied."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.fireball"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fireball.webp"
@@ -26431,9 +26433,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 510 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38430,7 +38432,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character. The effects of this event depend on the character's race or species: Human: Gain +3 to highest ability (abilities, if tied) until end of turn. Pak'ma'ra: Take 2 points of damage. Non-Aligned except Pak'ma'ra, and all other races: Take 1 point of damage.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.junk-food"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "junk_food.webp"
@@ -38447,9 +38451,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 742 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39037,7 +39041,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet that is participating in a War Conflict you initiated or in a conflict targeting you, and choose one of your fleets that is not being led by your ambassador. Apply damage to the target equal to twice the current Military of your chosen fleet, then discard your chosen fleet and all of its leaders."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.kill-them-all"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kill_them_all.webp"
@@ -39054,9 +39060,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 753 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74920,7 +74926,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be played by a Minbari player. Your ambassador must be leading a fleet that is participating in a conflict. Target another player's fleet participating in that same conflict. Apply damage equal to your ambassador's Leadership plus 3 to the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.tactical-nuke"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tactical_nuke.webp"
@@ -74937,9 +74945,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1443 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76689,7 +76697,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Narn players cannot play this event. Neutralize a non-ambassador teep you control who is loyal to your race and target a non-ambassador teep, not loyal to your race, who has a lower printed Psi than your teep. Remove the target from the game if he is Neutral, or discard him otherwise."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.chosen-ones"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_chosen_ones.webp"
@@ -76706,9 +76716,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1477 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

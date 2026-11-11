@@ -1070,6 +1070,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.enhancement?.hostMarkWhileParticipatingUsing || behavior.enhancement?.hostAbilityWhenFactionTargeted) addType(into, "conflict");
   if (behavior.enhancement?.forbidOwnLocationRotationAtUnrest !== undefined) addType(into, "location");
   if (behavior.event?.rotateControlledCharacter) addType(into, "character");
+  if(behavior.event?.damageEvent==="fireball")addType(into,"fleet");
+  if(behavior.event?.damageEvent==="tactical-nuke")addType(into,"character");
   if (behavior.character?.sponsorNamedWithoutRotation) addType(into, "character");
   if (behavior.character?.onFirstWeaponGainStrife || behavior.character?.cannotGainMarks) { addType(into, "enhancement"); addType(into, "event"); }
   if (behavior.character?.doubleContributionWhileSupportingTraitAtResolution) { addType(into, "conflict"); addType(into, "character"); addType(into, "agenda"); }
