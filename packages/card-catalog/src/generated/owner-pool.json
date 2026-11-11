@@ -53479,7 +53479,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This location's Military opposes each conflict targeting this location.  Any player with 2 Vorlon Marks may sponsor this location at normal cost.  The location does not join any player's faction, it is under the control of the Vorlons and, if conquered, is discarded.  All Vorlon Fleets in play gain a Strife Mark"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.observation-post"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "observation_post.webp"
@@ -53496,9 +53498,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1030 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70610,7 +70612,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This location's Military opposes each conflict targeting this location.  Any player may sponsor this location at normal cost.  The location does not join any player's faction, and, if conquered, is discarded.  The Shadows require +5 influence more than usual to begin the Shadow War.  The Vorlons require +5 Influence more than usual to begin the Shadow War."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.sigma-957"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sigma_957.webp"
@@ -70627,9 +70631,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 1360 enabled via Phase-4 wave politics; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70966,7 +70970,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Your ambassador gains a Doom Mark.  Any player may rotate Sleeping Z'ha'dum to cause the Shadows to gain +1 influence whenever a card is played which provides or requires Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.sleeping-zhadum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sleeping_z'ha'dum.webp"
@@ -70983,9 +70989,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1367 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85224,7 +85230,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unless specifically permitted, no effect can target Vorlon Space.  Any player with 3 Vorlon Marks may sponsor this location at normal cost.  The location does not join any player's faction, it is under the control of the Vorlons.  Rotate Vorlon Space to cause the Vorlons to gain +1 Influence when a card is played which provides or requires Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.vorlon-space"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_space.webp"
@@ -85241,9 +85249,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 1641 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -89312,7 +89320,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unless specifically permitted, no effect can target Z'ha'dum Awakened.  If any player has Sleeping Z'ha'dum in play, he must discard his entire hand.  Discard Sleeping Z'ha'dum;  it cannot ever (re)enter play.  This location may be sponsored by any player for 10 Influence if there are at least 2 Shadow Marks in play.  This location is not part of any player's faction, it is under the control of the Shadows.  The Shadows gain +1 Influence each Ready round.  Any player can purge a Shadow Mark to return one Shadow Ship in his discard pile to his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.zhadum-awakened"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "z'ha'dum_awakened.webp"
@@ -89329,9 +89339,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 1732 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

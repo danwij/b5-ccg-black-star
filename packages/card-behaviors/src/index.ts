@@ -2598,6 +2598,30 @@ export interface LocationBehavior {
   discardIfCaptured?: boolean;
   /** While controller has Free Trade, add this to effective influence rating. */
   controllerInfluenceWhileFreeTrade?: number;
+  /** Sponsor only when the acting faction has these marks. */
+  sponsorMarksRequired?: { mark: MarkName; amount: number };
+  /** Sponsor only when this many marks are already in play, on any faction. */
+  sponsorMinMarksInPlay?: { mark: MarkName; amount: number };
+  /** Enters outside every faction. The sponsor remains the discard owner. */
+  uncontrolled?: boolean;
+  /** Military automatically opposes a conflict that targets this location, and that commitment can be attacked. */
+  autoOpposeWhenTargeted?: boolean;
+  /** No effect can target this location unless that effect specifically permits it. */
+  effectUntargetable?: boolean;
+  /** Each in-play fleet of this race has one extra Strife Mark while this location is in play. */
+  fleetStrifeWhileInPlay?: string;
+  /** Added to the influence both sides need to begin the Shadow War. */
+  shadowWarThresholdAdjustment?: number;
+  /** While rotated, a card that provides or requires this mark gives that side one influence. */
+  elderPlayInfluence?: "shadow" | "vorlon";
+  /** One influence for this side at the start of each Ready round. */
+  readyElderInfluence?: "shadow" | "vorlon";
+  /** The sponsor's ambassador gains this mark when the location enters. */
+  onEntryAmbassadorMark?: MarkName;
+  /** Each in-play location of this name is discarded, and its identity can be banned. */
+  replaceNamedLocation?: { name: string; discardControllerHand: boolean; banReentry: boolean };
+  /** Any player may purge one mark to return one named card from that player's discard to hand. */
+  purgeMarkReturnNamed?: { mark: MarkName; name: string };
 }
 
 export interface Behavior {
@@ -3567,6 +3591,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "location.melat", location: { characterSponsorDiscount: { amount: 1, usableWhileCaptured: true } } }),
   behavior({ id: "location.minbari-protectorate", location: { characterSponsorDiscount: { amount: 2, unlessRaceAmbassadorInPlay: true } } }),
   behavior({ id: "location.proxima-iii", location: { promotionDiscount: 2 } }),
+  behavior({ id: "location.observation-post", location: { uncontrolled: true, autoOpposeWhenTargeted: true, discardIfCaptured: true, fleetStrifeWhileInPlay: "Vorlon", sponsorMarksRequired: { mark: "vorlon", amount: 2 } } }),
+  behavior({ id: "location.sigma-957", location: { uncontrolled: true, autoOpposeWhenTargeted: true, discardIfCaptured: true, shadowWarThresholdAdjustment: 5 } }),
+  behavior({ id: "location.vorlon-space", location: { uncontrolled: true, effectUntargetable: true, elderPlayInfluence: "vorlon", sponsorMarksRequired: { mark: "vorlon", amount: 3 }, activated: { rotate: true, anyPlayer: true, target: "none", label: "Rotate so a Vorlon-mark card gives the Vorlons 1 influence", ops: [] } } }),
+  behavior({ id: "location.zhadum-awakened", location: { uncontrolled: true, effectUntargetable: true, readyElderInfluence: "shadow", sponsorMinMarksInPlay: { mark: "shadow", amount: 2 }, replaceNamedLocation: { name: "Sleeping Z'ha'dum", discardControllerHand: true, banReentry: true }, purgeMarkReturnNamed: { mark: "shadow", name: "Shadow Ship" }, activated: { rotate: false, allowRotated: true, anyPlayer: true, target: "none", validateTargets: true, label: "Purge a Shadow Mark and return a Shadow Ship", ops: [] } } }),
+  behavior({ id: "location.sleeping-zhadum", location: { elderPlayInfluence: "shadow", onEntryAmbassadorMark: "doom", activated: { rotate: true, anyPlayer: true, target: "none", label: "Rotate so a Shadow-mark card gives the Shadows 1 influence", ops: [] } } }),
   behavior({ id: "group.nest-of-vipers", group: { promotionIgnoreInnerCircleTrait: "Nightwatch" } }),
   behavior({ id: "group.rangers-surveillance", group: { sponsorMarksRequired: { mark: "vorlon", amount: 1 }, initiativeInfluenceBonus: 10 } }),
   behavior({ id: "group.commercial-telepaths", group: { activated: { rotate: true, target: "character", validateTargets: true, sustainedBoost: { kind: "ability", ability: "diplomacy", targetHalfPsi: true, exclusiveTargetKey: "commercial-telepaths", whileRotated: true }, ops: [] } } }),

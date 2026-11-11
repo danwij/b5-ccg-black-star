@@ -96,7 +96,12 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
   const otherMark=countedMark?.mark===mark && Object.values(state.instances).filter(card=>card.id!==host.id && card.controllerSeat===host.controllerSeat && ["support","innerCircle"].includes(card.zone) && hasCharacterTrait(card,catalog.get(card.definitionId)!,countedMark.trait,state,catalog)).length>=countedMark.minimum?countedMark.amount:0;
   const ambassadorAgendaMarks=state.factions.some(seat=>seat.seatId===host.controllerSeat && seat.ambassadorInstanceId===host.id)?activeAgendaPolicies(state,host.controllerSeat,catalog).reduce((n,e)=>n+(e.ambassadorMarks?.[mark]??0),0):0;
   const agendaStrife=mark==="strife" && ["character","fleet"].includes(definition.primaryType) ? activeAgendaPolicies(state,host.controllerSeat,catalog).reduce((n,p)=>n+(p.allCharactersAndFleetsStrife??0),0):0;
-  return agendaStrife + otherMark + ambassadorAgendaMarks + councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + blankingAttachments(state, host.id).reduce((sum, source) => {
+  const locationStrife=mark==="strife" && definition.primaryType==="fleet" && !host.faceDown ? Object.values(state.instances).filter(source=>{
+    if(!["support","innerCircle"].includes(source.zone) || source.faceDown || source.neutralized)return false;
+    const race=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.fleetStrifeWhileInPlay;
+    return Boolean(race && race===effectiveRace(host,definition,state,catalog) && !cardTextBlanked(state,source,catalog));
+  }).length : 0;
+  return locationStrife + agendaStrife + otherMark + ambassadorAgendaMarks + councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + blankingAttachments(state, host.id).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const enhancement=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
     const typeMark=enhancement?.hostMarkWhileConflictType;
@@ -554,7 +559,11 @@ export function activeFreeTrade(state:MatchState,relation:Pick<MatchState["relat
 }
 
 export function shadowWarThreshold(state:MatchState,catalog:Map<string,CardDefinition>):number {
-  return 20+tableEnhancements(state,catalog).reduce((sum,{effect})=>sum+(effect.shadowWarThresholdAdjustment??0)+(effect.shadowWarThresholdPerBabylon ? Math.floor(effectiveBabylonInfluence(state,catalog)/effect.shadowWarThresholdPerBabylon) : 0),0);
+  const locations=Object.values(state.instances).reduce((sum,card)=>{
+    if(!["support","innerCircle"].includes(card.zone) || card.faceDown || card.neutralized || cardTextBlanked(state,card,catalog))return sum;
+    return sum+(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.shadowWarThresholdAdjustment??0);
+  },0);
+  return 20+locations+tableEnhancements(state,catalog).reduce((sum,{effect})=>sum+(effect.shadowWarThresholdAdjustment??0)+(effect.shadowWarThresholdPerBabylon ? Math.floor(effectiveBabylonInfluence(state,catalog)/effect.shadowWarThresholdPerBabylon) : 0),0);
 }
 
 /** Live resistance counts Members, not every character with a Kha'Ri title. */

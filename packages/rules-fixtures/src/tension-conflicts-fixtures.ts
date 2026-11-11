@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { getBehavior } from "@b5/card-behaviors";
 import type { CardDefinition, CardType } from "@b5/rules-api";
 import type { CardInstance, Engine } from "@b5/engine-kernel";
 import { tensionKey } from "../../engine-kernel/src/model";
@@ -222,7 +223,8 @@ export function probeTensionTypeInteraction(card: CardDefinition, peer: CardDefi
     location.faceDown = false;
     location.neutralized = false;
     const homeworld=peer.boldTraits.some(trait=>/homeworld/i.test(trait)) || /homeworld/i.test(peer.name);
-    if (homeworld) {
+    const locationBehavior=getBehavior(peer.behaviorRefsByRuleset[RULESET])?.location;
+    if (homeworld || locationBehavior?.effectUntargetable) {
       expect(() => declareTension(engine, card.id)).toThrow(/no legal location/i);
       expect(location.zone).toBe("support");
       return;
@@ -233,7 +235,9 @@ export function probeTensionTypeInteraction(card: CardDefinition, peer: CardDefi
     expect(engine.state.tensions[directed(engine, HUMAN, NARN)]).toBe(4);
     expect(engine.state.tensions[directed(engine, NARN, HUMAN)]).toBe(4);
     score(engine,declared,6);
-    expect(engine.state.instances[location.id].zone).toBe("discard");
+    const outfights = Boolean(locationBehavior?.autoOpposeWhenTargeted) && (peer.printedAbilities.military ?? 0) >= 6;
+    expect(engine.state.instances[location.id].zone).toBe(outfights ? "support" : "discard");
+    if (outfights) expect(findConflict(engine, declared).won).toBe(false);
     return;
   }
   const subject = injectCard(engine, NARN, peer, "support");

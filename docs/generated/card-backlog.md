@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 448 blocked printings; 23 assessed; 425 unreviewed. 177 work packages cover the assessed sample. These are not 177 missing engine primitives.
+Current generated pool: 443 blocked printings; 23 assessed; 420 unreviewed. 178 work packages cover the assessed sample. These are not 178 missing engine primitives.
 
 ## How to use
 
@@ -3169,6 +3169,26 @@ Existing code to inspect: docs/tension-conflicts-three.md; R1 tension clamp and 
 Remaining assessment/work: COMPLETE: owner:107 Attack Outpost, owner:260 Condemn Deportations, and owner:1170 Punitive Sanctions. Attack Outpost requires tension 3 toward a non-homeworld location, raises both tensions when the location is chosen, and enters war only when one tension was already 5. Success discards the location. Condemn Deportations raises incoming tension on a win and costs influence only when a race was already at 5. Punitive Sanctions damages non-neutralized fleets and locations, including rotated assets, counting one active Free Trade treaty once, and costs influence at a margin of 5. Reviewed regressions cover civil-war endpoints, same-race targeting, saved location choices, target entry lifetimes, and exact unrest/war reversal receipts. Focused and full validation evidence is recorded in docs/tension-conflicts-three.md. Owner pool 1268 enabled, 448 blocked, 13 overlay-linked.
 
 Acceptance focus: A homeworld and tension below 3 are illegal. Reaching 5 does not start a war or cost Condemn influence. An empty-conflict discard reverses the tension change and the war this declaration added. A neutralized fleet takes no Punitive damage, and a margin below 5 costs no influence.
+
+### cosmic-locations-five
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Uncontrolled First One locations, automatic military opposition, mark sponsorship, and elder influence.
+
+Cards:
+
+- Observation Post (owner:1030; location; enabled)
+- Sigma 957 (owner:1360; location; enabled)
+- Vorlon Space (owner:1641; location; enabled)
+- Z'ha'dum Awakened (owner:1732; location; enabled)
+- Sleeping Z'ha'dum (owner:1367; location; enabled)
+
+Existing code to inspect: docs/cosmic-locations-five.md; R2:p84:e7; existing capture discard, shadow-war threshold, and mark gates.
+
+Remaining assessment/work: COMPLETE: owner:1030 Observation Post, owner:1360 Sigma 957, owner:1641 Vorlon Space, owner:1732 Z'ha'dum Awakened, and owner:1367 Sleeping Z'ha'dum. Observation Post and Sigma oppose with one Military commitment and are discarded when captured. Vorlon Space and Awakened are effect-untargetable and join no faction. A rotated location grants one influence for a card that provides or requires the matching marks; Techno-mage damage and Contact rotation still require the mark. Awakened discards the Sleeping Z'ha'dum controller's hand, bans that location, grants Ready influence, and returns one Shadow Ship for one purged Shadow Mark. A new match starts with an empty observed-play list so a snapshot taken before observation does not skip it. Focused batch 101/101; full gate typecheck and deck-library passed, vitest 35874 passed and 6 failed, all in the existing table-preview suite. Owner pool 1273 enabled, 443 blocked, 13 overlay-linked. See docs/cosmic-locations-five.md.
+
+Acceptance focus: Mark gates reject short sponsorship. Observation Post and Sigma oppose with current Military and are discarded when captured. Vorlon Space and Z'ha'dum Awakened cannot be targeted. A rotated location grants one influence for a providing or requiring card. Awakened bans Sleeping Z'ha'dum after discarding that hand, grants Ready influence, and returns one Shadow Ship for one purged Shadow Mark.
 
 ### crusade-aftermath-draw
 

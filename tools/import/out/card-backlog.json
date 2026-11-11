@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 448,
+  "blockedCount": 443,
   "assessedBlockedCount": 23,
-  "unreviewedCount": 425,
+  "unreviewedCount": 420,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6495,6 +6495,52 @@
       "blockedCount": 0
     },
     {
+      "id": "cosmic-locations-five",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:1030",
+          "name": "Observation Post",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "This location's Military opposes each conflict targeting this location.  Any player with 2 Vorlon Marks may sponsor this location at normal cost.  The location does not join any player's faction, it is under the control of the Vorlons and, if conquered, is discarded.  All Vorlon Fleets in play gain a Strife Mark"
+        },
+        {
+          "id": "owner:1360",
+          "name": "Sigma 957",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "This location's Military opposes each conflict targeting this location.  Any player may sponsor this location at normal cost.  The location does not join any player's faction, and, if conquered, is discarded.  The Shadows require +5 influence more than usual to begin the Shadow War.  The Vorlons require +5 Influence more than usual to begin the Shadow War."
+        },
+        {
+          "id": "owner:1641",
+          "name": "Vorlon Space",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Unless specifically permitted, no effect can target Vorlon Space.  Any player with 3 Vorlon Marks may sponsor this location at normal cost.  The location does not join any player's faction, it is under the control of the Vorlons.  Rotate Vorlon Space to cause the Vorlons to gain +1 Influence when a card is played which provides or requires Vorlon Marks."
+        },
+        {
+          "id": "owner:1732",
+          "name": "Z'ha'dum Awakened",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Unless specifically permitted, no effect can target Z'ha'dum Awakened.  If any player has Sleeping Z'ha'dum in play, he must discard his entire hand.  Discard Sleeping Z'ha'dum;  it cannot ever (re)enter play.  This location may be sponsored by any player for 10 Influence if there are at least 2 Shadow Marks in play.  This location is not part of any player's faction, it is under the control of the Shadows.  The Shadows gain +1 Influence each Ready round.  Any player can purge a Shadow Mark to return one Shadow Ship in his discard pile to his hand."
+        },
+        {
+          "id": "owner:1367",
+          "name": "Sleeping Z'ha'dum",
+          "type": "location",
+          "coverage": "enabled",
+          "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Your ambassador gains a Doom Mark.  Any player may rotate Sleeping Z'ha'dum to cause the Shadows to gain +1 influence whenever a card is played which provides or requires Shadow Marks."
+        }
+      ],
+      "capability": "Uncontrolled First One locations, automatic military opposition, mark sponsorship, and elder influence",
+      "evidence": "docs/cosmic-locations-five.md; R2:p84:e7; existing capture discard, shadow-war threshold, and mark gates",
+      "gap": "COMPLETE: owner:1030 Observation Post, owner:1360 Sigma 957, owner:1641 Vorlon Space, owner:1732 Z'ha'dum Awakened, and owner:1367 Sleeping Z'ha'dum. Observation Post and Sigma oppose with one Military commitment and are discarded when captured. Vorlon Space and Awakened are effect-untargetable and join no faction. A rotated location grants one influence for a card that provides or requires the matching marks; Techno-mage damage and Contact rotation still require the mark. Awakened discards the Sleeping Z'ha'dum controller's hand, bans that location, grants Ready influence, and returns one Shadow Ship for one purged Shadow Mark. A new match starts with an empty observed-play list so a snapshot taken before observation does not skip it. Focused batch 101/101; full gate typecheck and deck-library passed, vitest 35874 passed and 6 failed, all in the existing table-preview suite. Owner pool 1273 enabled, 443 blocked, 13 overlay-linked. See docs/cosmic-locations-five.md.",
+      "acceptance": "Mark gates reject short sponsorship. Observation Post and Sigma oppose with current Military and are discarded when captured. Vorlon Space and Z'ha'dum Awakened cannot be targeted. A rotated location grants one influence for a providing or requiring card. Awakened bans Sleeping Z'ha'dum after discarding that hand, grants Ready influence, and returns one Shadow Ship for one purged Shadow Mark.",
+      "blockedCount": 0
+    },
+    {
       "id": "crusade-aftermath-draw",
       "category": "extension-needed",
       "cards": [
@@ -8271,12 +8317,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1030",
-      "name": "Observation Post",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1031",
       "name": "Observers",
       "type": "group",
@@ -8769,12 +8809,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1360",
-      "name": "Sigma 957",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1361",
       "name": "Signs and Portents",
       "type": "contingency",
@@ -8784,12 +8818,6 @@
       "id": "owner:1366",
       "name": "Sleeper Personality",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1367",
-      "name": "Sleeping Z'ha'dum",
-      "type": "location",
       "category": "unreviewed"
     },
     {
@@ -9189,12 +9217,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1641",
-      "name": "Vorlon Space",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1652",
       "name": "War Crimes Trial",
       "type": "conflict",
@@ -9282,12 +9304,6 @@
       "id": "owner:1719",
       "name": "You Three Are One",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1732",
-      "name": "Z'ha'dum Awakened",
-      "type": "location",
       "category": "unreviewed"
     },
     {
