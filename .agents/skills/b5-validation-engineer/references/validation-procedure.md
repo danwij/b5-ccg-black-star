@@ -6,6 +6,19 @@ Read the actual applicable rule or reviewed decision, then write a small state/c
 
 For a fixed bug, demonstrate the fixture fails on the old implementation where feasible. If historical evidence is ambiguous, record the uncertainty instead of mutating the source profile to fit a test.
 
+## Completion evidence for a changed card mechanism
+
+Choose cases from the actual mechanism and its dependencies:
+
+1. State the independent legal result and nearest illegal neighbor before using the subject's validator. Identify the cost policy and the exact permission gates being changed.
+2. Complete a material legal use through native commands. Serialize/resume relevant chained choices with their permission and generation data intact. Keep direct helper checks as supplementary evidence.
+3. For ongoing actions or reversible effects, test cancellation, any repeat ban, reversal of cancellation, and a later replacement/entry when applicable. Assert actual paid costs and clamped deltas.
+4. Exercise the actual sampled peer and assert final quantities and zones. Reject a probe that passes merely because an action failed or no participant was created.
+5. Mutate and replay the same engine for property evidence, checking meaningful invariants and both seat views. An untouched snapshot paired with gameplay on another engine proves nothing about that gameplay.
+6. For new or substantially changed probe families, verify focused probes detect a suppressed effect and a rejected known-legal path. Preserve each mutation result separately, restore the original source exactly, and run the normal final gate on the restored candidate.
+
+Use [card-testing.md](../../../../docs/card-testing.md) for matrix and mutation-check details and [worked examples](../../../../docs/card-implementation-examples.md) for source-linked cases from the reviewed batches. These are conditional completion checks, not a requirement to apply every example to every card.
+
 ## Layer the evidence
 
 | Layer | Evidence |

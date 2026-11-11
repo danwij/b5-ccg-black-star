@@ -13,6 +13,12 @@ For each material rule change, write the intended scenario and a nearby scenario
 
 Use source-backed examples from the specification's acceptance section as starting points, not proof they were implemented. Tag tests by rule/decision/card ID, profile and source version. If a source is unresolved, do not manufacture a passing oracle; track that coverage as blocked.
 
+For a new or changed mechanism, require a legal use through authoritative commands and all applicable choices; internal helper tests supplement that evidence. Do not disable protection, permissions, or continuations in the only test claiming to cover that path.
+
+Matrix expectations must come from the reviewed rule and printing, not the subject's legality helper. A sampled peer must be the actual target, host, participant, payer, or affected source. A legal-path failure is a test failure; assert the final cost, quantity, zone, and participation outcome as applicable. Property tests must change and replay the same engine they snapshot.
+
+When adding or substantially rewriting a probe family, use focused mutation checks to show that the affected probes fail if the subject effect is suppressed or a known-legal path rejects. Do this in an editable validation workspace, retain the evidence, and verify the original source is restored before the final gate. Do not multiply this check across unchanged printings or rerun the whole suite per mutation. See [card-testing.md](../../../docs/card-testing.md) and the [worked examples](../../../docs/card-implementation-examples.md).
+
 ## Exercise boundaries
 
 Check simultaneous damage, dynamic conflict totals, nonparticipant opposition, undefined costs, entry/replacement identities, aftermath roles, severe healing, sustain gaps, reversal history, hidden agendas and simultaneous victory. Test each new choice with serialization/restart before it is called complete.

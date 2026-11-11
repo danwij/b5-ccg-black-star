@@ -19,4 +19,6 @@ When implementing or enabling any card mechanic:
 7. After triage/enablement changes, regenerate the owner pool **and** the blocked-card inventory (`npm run triage:cards`). Keep `docs/blocked-cards.md` / `docs/generated/blocked-cards.md` accurate.
 8. Update `docs/card-mechanics.md` when you add a new shared combat or economy hook.
 
+For affected mechanisms, also apply the completion requirements in `docs/card-testing.md`: identify shared engine paths and narrowly scoped exceptions; preserve grants and entry generations across choices; bind ongoing effects to their actions and granting events; record actual deltas and specific lifetimes for reversal. Matrix probes must use independent expectations, exercise the actual sampled peer, complete legal paths with final effect/cost assertions, and mutate/replay the same engine for property evidence. Validate new or substantially rewritten probe families with focused effect-suppression and known-legal-rejection mutations in an editable workspace, restoring the source before the final gate. Worked cases are in `docs/card-implementation-examples.md`.
+
 Validation intent matches `.cursor/skills/b5-card-engineer` and `.cursor/skills/b5-validation-engineer`: discriminating tests, source-backed oracles, no weakening asserts to green a fixture.

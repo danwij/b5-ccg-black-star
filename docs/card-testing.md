@@ -20,6 +20,19 @@ Counterpart sampling: `sampleCounterparts` in `card-matrix/counterparts.ts`
 
 Run: `npx vitest run packages/rules-fixtures/src/card-matrix`
 
+### Behavioral requirements for a passing layer
+
+Layer registration establishes that a probe exists. The following requirements establish whether its assertions provide useful evidence:
+
+- **Independent oracle:** derive expected legality and quantities from reviewed wording and the printing. Do not ask the subject's validator whether a case is legal and then assert the command agrees. Shared stat calculations may support the fixture, but the subject-specific permission decision being tested cannot supply its own expected answer.
+- **Real sampled interaction:** use the sampled printing as the actual target, host, participant, payer, or affected source. Injecting it into an irrelevant zone and running a standard scenario elsewhere does not exercise that pairing.
+- **Complete legal path:** a case expected to be legal must complete its commands and applicable choices. An arbitrary rejection is a failure, not an alternative passing branch. Assert actual payments, strength/damage/mark quantities, final zones, and participation status where relevant. A zero-quantity use can be legal; assert its cost and other effects explicitly.
+- **Discriminating illegal neighbor:** justify rejection independently, assert it, and verify no incidental payment, rotation, or zone change. Do not infer the expected rejection from the implementation under test.
+- **Same-engine property:** change the engine that was snapshotted, check invariants on the resulting state, restore, and replay that scenario. Compare settled recipient views or deterministic state, using stable command IDs when command receipts are part of the assertion.
+- **Native command evidence:** each new or changed mechanism needs a material legal use through authoritative commands and its applicable choices. Direct scoring, private helper calls, synthetic state, or bypass flags can isolate a unit check, but cannot be the only evidence for a command, permission, protection, or continuation path.
+
+Use the relevant [worked card-batch examples](card-implementation-examples.md). Existing examples demonstrate particular failure modes; a linked regression file is not a claim that every path in that mechanism is covered.
+
 ### Type-interaction expansion (sampled)
 
 `interactionTypesFor` reads the card’s behavior (event/aftermath/activated targets, fleet-AOE ops, attach hosts, cannot-attack flags, etc.) and lists `CardType`s.
@@ -47,11 +60,33 @@ Vanilla bodies (no behavior ref) declare **no** cross-type expansion; they still
 
 ## Authoring workflow (when enabling a card)
 
-1. **Mechanism first** — Prefer a shared EffectOp / flag; the matrix mechanism probe should hit that path (or extend `probeMechanism` for a new op family).
+1. **Mechanism first** — Name the existing engine helpers for the card's changed entry/zone, mark, payment, ability-permission, targeting, political-endpoint, and receipt mechanisms as applicable. Prefer those shared paths; extend a helper with distinguishing tests when the sourced rule needs it. The matrix mechanism probe must hit the affected path (or extend `probeMechanism` for a new op family).
 2. **Illegal neighbor** — Wrong target type must not match; covered in mechanism + type-interaction eligibility.
 3. **Composition** — Keep named combat compositions in `phase4-combat.test.ts` for pipeline stacking (Strife × half damage, armor × resist, leader ≠ fleet participant). The per-card matrix does not replace those.
 4. **Spot** — Owner-pool mapping stays `enabled` with a resolving behavior id (matrix enforces this).
 5. **Type sample** — If the new text targets or modifies another type, ensure `interactionTypesFor` lists that type so the matrix includes sampled counterparts; add a discriminating pairwise in combat/primitives fixtures when a ruling needs a sharper oracle than the sample.
+
+For the mechanisms being changed, also establish these contracts before enablement:
+
+- **Permission exceptions:** identify exactly which gates are waived and which remain. Pair the new permission with an unrelated prohibition that must still apply.
+- **Chained choices:** preserve actor/controller/admission semantics, the permission grant, source/target generations, and the owner of later action/event receipts. Serialize/resume at the relevant boundaries; verify temporary grants do not alter ordinary cached legality.
+- **Ongoing actions:** create and associate the acting card's action record before applying its ongoing effect. Event-granted actions may need both a character-action dependency and granting-event receipts. Exercise cancellation, the matching repeat ban, and reversal of cancellation when supported.
+- **Reversible lifetimes:** record actual deltas after limits and the specific entry, hand return, or relation affected. Test caps and a later use/replacement when relevant. An older reversal must not erase the newer state or replay unrelated entry effects.
+- **Political targeting:** when wording concerns races/factions, use the edition's current political endpoints consistently in target generation, submission validation, and effect recipients. Add unsplit/split cases when civil war affects that mechanism.
+
+These are conditional requirements for affected mechanisms, not a full cross-product for each vanilla printing. Reuse shared mechanism evidence and keep card-specific exceptions discriminating.
+
+### Checking that a new probe can detect a bug
+
+For a new or substantially rewritten probe family, perform focused mutation checks on representative legal uses:
+
+1. Use an editable validation workspace under the experiment-storage instructions. Establish that the unmodified focused probes pass and retain the candidate source hashes.
+2. Suppress the relevant subject effect without changing the test assertions. Run the affected probes and verify their quantity/zone assertions fail. A failure only in an unrelated core probe does not validate a type-interaction probe.
+3. In a separate, clearly labeled run, make a known-legal subject path reject. Verify the relevant probe fails rather than taking a permissive rejection branch. Use a positive case for a family that also tests rejection.
+4. Retain the mutation, run configuration, source hashes, and intended failing assertion names with each result. Import, syntax, collection, or unrelated failures do not demonstrate sensitivity to the intended defect.
+5. Restore the original candidate source exactly and verify its hashes, rerun the affected focused checks, then run the normal final gate once the candidate is stable.
+
+Do not mutate production sources, frozen runtimes, shared dependency trees, or an active validation run. Do not run the entire owner-pool suite for each mutation or repeat unchanged family checks for every printing. Mutation checks complement source-backed expectations; they cannot establish the correct rule on their own.
 
 ## Named pairwise / ruling cases
 
@@ -63,7 +98,7 @@ Still write focused fixtures when sources or dependency analysis say two texts i
 - Generated listing (by reason): [generated/blocked-cards.md](generated/blocked-cards.md)
 - Regenerated by `npm run triage:cards`
 
-Enabled count alone is not coverage. The matrix fails if an enabled card skips a layer or if a type interaction is declared without a probe path for a new op family.
+Enabled count alone is not coverage. Registration checks fail if an enabled card skips a layer or a declared type interaction has no probe path. Authors and reviewers must also establish the behavioral requirements above; the presence of a probe and a large passing count do not establish the quality of its assertions.
 
 ## Faster batch validation without reducing coverage
 
@@ -101,9 +136,12 @@ suite**, including all matrix shards and relevant regressions. It clears inherit
 subject filters and enforces at least the normal five-counterpart sample. It
 retains an explicit exhaustive-sweep request. A separate complete matrix run
 immediately before this gate is redundant. After a failure, iterate on focused
-checks, then rerun the final gate after fixes. Do not claim completion while the
-final gate fails or has not run. Required card/source decisions and generation
-checks remain part of the batch workflow.
+checks, then rerun the final gate after fixes. Do not claim full validation when
+the final gate fails or has not run. If remaining failures are proven unchanged
+and outside the batch, report the bounded card results separately from the failed
+full gate, retaining the baseline/source comparison evidence. Do not weaken or
+disable those tests. Required card/source decisions and generation checks remain
+part of the batch workflow.
 
 Both commands retain Vitest JSON and a `summary.json` under ignored
 `.test-results/<timestamp>-<mode>-<pid>/`. The summary records total wall time,

@@ -22,6 +22,15 @@ Use these to design tests against common plausible mistakes. Resolve expected re
 
 ## Continuation fixtures
 
+The [worked card-batch examples](../../../../docs/card-implementation-examples.md) connect these traps to existing regression fixtures:
+
+- A participation exception bypasses a race gate but must preserve participant caps and required traits.
+- A foreign-character grant must survive conversion and side choices without changing the controller or leaking into ordinary legality caches.
+- An event can grant a character action whose ongoing strength depends on both the action and the granting event.
+- A return to hand needs its own lifetime identity when the same event can be played again.
+- A capped unrest increase can apply zero; restoring a canceled civil-war declaration must preserve exact relation identities and a later replacement war.
+- Printed race and the current political endpoint differ during civil war; target lists, submitted choices, and effect recipients must agree.
+
 Snapshot/restart before optional reveal, after paid cost but before nested target choice, during chair-selected voting, between two aftermath opportunities, before mercenary action, and before a source-removal cascade. Check parent/child frame IDs, decision ownership, previous choices and remaining eligible handlers.
 
 ## Optimization equivalence
