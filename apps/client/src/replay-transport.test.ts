@@ -13,7 +13,9 @@ describe("replay film bar", () => {
       expect(control.x + control.w).toBeLessThanOrEqual(width);
       expect(control.y + control.h).toBeLessThanOrEqual(height);
     }
-    const controls = [layout.play,layout.previous,layout.next,layout.slider];
+    const controls = [layout.back,layout.play,layout.previous,layout.next,layout.slider];
+    expect(layout.back).toEqual({x:12,y:12,w:104,h:48});
+    expect(transportControl(layout, 20, 20)).toBe("archive");
     for (let i=0;i<controls.length;i++) for (const b of controls.slice(i+1)) {
       const a=controls[i]; expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
     }

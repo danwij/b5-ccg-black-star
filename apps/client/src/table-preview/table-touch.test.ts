@@ -19,7 +19,7 @@ function setup(width = 390, height = 844) {
   const state = createDemoState([]);
   state.cards = [{ instanceId: "hand", definitionId: "face", name: "Character", primaryType: "Character", ambassador: false, seat: "player", zone: "hand", order: 0 }];
   const onAction = vi.fn(), onCard = vi.fn();
-  Object.assign(view, { state, scene: {}, pickDestination: () => null, live: { presentation: { publicCards: new Map(), crystalInfluence: [] }, actions: [], onAction, onCard,
+  Object.assign(view, { state, scene: {}, pickDestination: () => null, live: { showCommandMenu: true, presentation: { publicCards: new Map(), crystalInfluence: [] }, actions: [], onAction, onCard,
     placements: new Map([["hand", [{ actionId: "sponsor:hand", target: { id: "support", kind: "zone", label: "Support" } }]]]) } });
   vi.mocked(pickCardMesh).mockReturnValue({ metadata: { cardId: "hand" } } as never);
   Reflect.get(view, "installTouchInput").call(view);
@@ -218,7 +218,7 @@ describe("3D touch and responsive chrome", () => {
 it("paints a visible receipt and selected outline without rebuilding acknowledged 3D cards", () => {
   const f=setup(1280,720),controls: Rectangle[]=[];
   const authority=Reflect.get(f.view,"state"),cards=authority.cards;
-  const outline={setEnabled:vi.fn(),scaling:{setAll:vi.fn()}},other={setEnabled:vi.fn(),scaling:{setAll:vi.fn()}};
+  const outline={setEnabled:vi.fn(),scaling:{setAll:vi.fn()},freezeWorldMatrix:vi.fn()},other={setEnabled:vi.fn(),scaling:{setAll:vi.fn()},freezeWorldMatrix:vi.fn()};
   Reflect.set(f.view,"ui",{addControl:(control:Rectangle)=>controls.push(control)});
   Reflect.set(f.view,"nodes",new Map([["hand",{outline}],["other",{outline:other}]]));
   Reflect.set(f.view,"resourceHud",()=>({height:100}));

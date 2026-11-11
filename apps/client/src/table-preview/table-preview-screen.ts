@@ -52,7 +52,7 @@ import {
 } from "@babylonjs/gui";
 import type { DiscardPileView } from "../discard-pile";
 import { discardCardLabel, discardPileNote } from "../discard-pile";
-import { layoutReplayTransport, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
+import { layoutReplayTransport, REPLAY_HEADER_HEIGHT, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
 import { resourceHudLayout } from "../player-resources";
 import { fitGuiResolution } from "./gui-resolution";
 import { pickCardMesh } from "./card-picking";
@@ -238,6 +238,7 @@ export class TablePreviewScreen {
   private transportBar: Rectangle | null = null;
   private transportCaptionBack: Rectangle | null = null;
   private transportCaption: TextBlock | null = null;
+  private transportBack: Button | null = null;
   private transportPlay: Button | null = null;
   private transportPrevious: Button | null = null;
   private transportNext: Button | null = null;
@@ -252,7 +253,7 @@ export class TablePreviewScreen {
   private lastRenderedFrameAt = 0;
   private damageLayoutRevision = 0;
   private damageLayoutCache?: {
-    revision: number; state: DemoState; live: LiveTableView; hover: string | null;
+    revision: number; state: DemoState; live: LiveTableView; hover: string | null; inspecting: string | null;
     width: number; height: number;
   };
 
@@ -680,6 +681,9 @@ export class TablePreviewScreen {
     caption.isHitTestVisible = false;
     captionBack.addControl(caption);
     this.transportCaption = caption;
+    const back = this.transportButton("archive", "← Back");
+    back.zIndex = 32; back.isPointerBlocker = true;
+    ui.addControl(back); this.transportBack = back;
     const play = this.transportButton("play", "Play");
     const previous = this.transportButton("step-previous", "Prev");
     const next = this.transportButton("step-next", "Next");
@@ -752,6 +756,7 @@ export class TablePreviewScreen {
     bar.width = `${layout.bar.w}px`;
     bar.height = `${layout.bar.h}px`;
     if (this.transportCaptionBack) place(this.transportCaptionBack, layout.caption, { x: 0, y: 0 });
+    if (this.transportBack) place(this.transportBack, layout.back, { x: 0, y: 0 });
     place(this.transportPlay, layout.play, layout.bar);
     place(this.transportPrevious, layout.previous, layout.bar);
     place(this.transportNext, layout.next, layout.bar);
@@ -931,6 +936,7 @@ export class TablePreviewScreen {
   private readonly onCanvasDown = (event: PointerEvent) => {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
+    if (this.guiContains(this.transportBack, event)) return;
     if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) { this.setPhoneSheet("actions"); return; }
     if (this.pointerInTransport(p.y, p.height) || this.overControls(p.x, p.y) || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     if (this.overPowerDetails(p.x, p.y)) return;
@@ -2577,11 +2583,20 @@ export class TablePreviewScreen {
   }
 
   private resourceHud() {
-    return resourceHudLayout(this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,
+    const width = this.canvas.clientWidth || 1280;
+    const replay = Boolean(this.live?.transport) && width < 900;
+    const header = replay && width < 480 ? REPLAY_HEADER_HEIGHT : 0;
+    const inset = replay && width >= 480 ? 128 : 0;
+    const resources = resourceHudLayout(width - inset,(this.canvas.clientHeight || 800) - header,
       this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues().length>5?this.crystalValues():this.allPlayerValues());
+    // Landscape screens share the top row so navigation does not consume the board.
+    if (inset) return { ...resources, height: Math.max(REPLAY_HEADER_HEIGHT, resources.height - resources.footer) + resources.footer,
+      cells: resources.cells.map(cell => ({ ...cell, x: cell.x + inset })) };
+    return header ? { ...resources, height: resources.height + header, cells: resources.cells.map(cell => ({ ...cell, y: cell.y + header })) } : resources;
   }
 
   private overControls(x: number, y: number): boolean {
+    if (this.live?.transport && insideChrome(layoutReplayTransport(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800).back, x, y)) return true;
     if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
     const status = this.statusWidgetRect();
     if (status && insideChrome(status, x, y)) return true;
@@ -2866,6 +2881,7 @@ export class TablePreviewScreen {
       if (this.guiContains(this.buttons.get("close") ?? null, event)) return "action:close";
       return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
     }
+    if (this.guiContains(this.transportBack, event)) return "action:archive";
     for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
     if (!this.chromeLayout().compact && this.commandMenuVisible() && this.guiContains(this.menuTab, event)) return "drawer";
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
@@ -3074,6 +3090,10 @@ export class TablePreviewScreen {
   }
 
   private paintFocus(): void {
+    if (this.transportBack) {
+      this.transportBack.thickness = this.focused === "archive" ? 3 : 1;
+      this.transportBack.color = this.focused === "archive" ? "#f4e7c5" : "#8aa0b4";
+    }
     if (this.sideAttachments) {
       this.sideAttachments.thickness = this.focused === "preview:attachments" ? 3 : 1;
       this.sideAttachments.color = this.focused === "preview:attachments" ? "#f4e7c5" : "#f7f3ea";
@@ -3260,9 +3280,10 @@ export class TablePreviewScreen {
     // Hover outlines pulse and hover copies move, so lay them out every frame.
     if (!this.hoverId && cached && cached.revision === this.damageLayoutRevision
       && cached.state === this.state && cached.live === this.live && cached.hover === this.hoverId
+      && cached.inspecting === this.state.inspectingId
       && cached.width === width && cached.height === height) return;
     this.damageLayoutCache = { revision: this.damageLayoutRevision, state: this.state, live: this.live,
-      hover: this.hoverId, width, height };
+      hover: this.hoverId, inspecting: this.state.inspectingId, width, height };
     const wanted = new Set<string>();
     for (const card of this.state.cards) {
       if (card.zone !== "table") continue;

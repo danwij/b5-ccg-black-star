@@ -143,6 +143,11 @@ it("keeps 2D slider drags continuous and stops seeking on cancellation",()=>{
   f.screen.pointerUp();perform.mockClear();f.screen.pointerMove(x,y);expect(perform).not.toHaveBeenCalled();
   expect(f.screen.touchEnabled(layout.play.x,layout.play.y)).toBe(true);
   f.screen.pointer(4,layout.bar.y+4);expect(perform).not.toHaveBeenCalled();
+  expect(f.screen.touchTarget(20,20)).toBe("archive");
+  f.screen.pointer(20,20);expect(perform).toHaveBeenLastCalledWith("archive");
+  const table=Reflect.get(f.screen,"table");
+  f.screen.pointer(200,20);expect(table.handlePointer).not.toHaveBeenCalled();
+  f.screen.pointer(200,100);expect(table.handlePointer).toHaveBeenLastCalledWith(200,28);
 });
 it("paginates by every rendered recording, including rows reached by scrolling",()=>{
   const f=fixture(),list=vi.fn();Reflect.set(f.screen,"list",list);f.screen.perform("next");

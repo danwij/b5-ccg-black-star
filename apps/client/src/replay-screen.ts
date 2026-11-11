@@ -9,7 +9,7 @@ import { liveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import type { TableGraphics } from "./table-graphics";
 import { openingSequence, ReplayFrameCache, ReplayPlayback } from "./replay-playback";
-import { layoutReplayTransport, replayTransportHeight, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
+import { layoutReplayTransport, REPLAY_HEADER_HEIGHT, replayTransportHeight, sequenceFromSlider, thumbCenter, transportControl, type ReplayTransportLayout } from "./replay-transport";
 import { replayArchiveLayout } from "./replay-archive-layout";
 import { playerResources, resourceDescription } from "./player-resources";
 import { conflictInspectionCard, conflictPlaques } from "./conflict-briefing";
@@ -49,6 +49,7 @@ export class ReplayScreen {
   private seekTimer: ReturnType<typeof setTimeout> | null = null;
   private seekGeneration = 0;
   private draggingSlider = false;
+  private backButton: Graphics | null = null;
   private transportLayout: ReplayTransportLayout | null = null;
   private listBody: Container | null = null;
   private listBounds: { x: number; y: number; w: number; h: number } | null = null;
@@ -74,7 +75,7 @@ export class ReplayScreen {
   }
   private stopTable(): void {
     this.playback?.pause(); this.generation++;
-    this.cancelQueuedSeek(); this.cache.clear(); this.gameId = null; this.draggingSlider = false; this.transportLayout = null;
+    this.cancelQueuedSeek(); this.cache.clear(); this.gameId = null; this.draggingSlider = false; this.transportLayout = null; this.backButton = null;
     if (this.timer) clearInterval(this.timer); this.timer = null;
     this.abort?.abort(); this.abort = null;
     this.live?.dispose(); this.live = null; this.visible3d(false);
@@ -84,7 +85,7 @@ export class ReplayScreen {
   private controls(): Array<{ id: string; label: string; disabled: boolean }> {
     const p = this.playback!;
     return [
-      { id: "archive", label: "Recorded games", disabled: false },
+      { id: "archive", label: "Back to recorded games", disabled: false },
       { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "export", label: "Export game (JSON)", disabled: false },
       { id: "compact", label: "Clean up recording", disabled: this.summary?.status !== "finished" },
@@ -114,6 +115,7 @@ export class ReplayScreen {
     this.drawFinished = new Promise(resolve => { finish = resolve; });
     try {
       for (const child of this.root.removeChildren()) if (child !== this.table.root) child.destroy({ children: true });
+      this.backButton = null;
       this.hits = []; this.rowHits = []; this.listBody = null; this.listBounds = null; this.a11y.replaceChildren();
       if (!this.playback || this.browsingCards) { this.showList(); return; }
       const p = this.playback, observation = p.frame.observation;
@@ -154,7 +156,8 @@ export class ReplayScreen {
       } else {
         this.visible3d(false); this.transportLayout = null; this.root.addChild(this.table.root);
         // The film bar owns the bottom strip, so the near hand stays above it.
-        await this.table.show(width, Math.max(1, height - replayTransportHeight(width)), { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
+        this.table.root.y = REPLAY_HEADER_HEIGHT;
+        await this.table.show(width, Math.max(1, height - replayTransportHeight(width) - REPLAY_HEADER_HEIGHT), { ...viewObservation, legalActions: this.controls().filter(a => !a.disabled)
           .map(action => ({ id: action.id, label: action.label, explanation: "Replay viewer control" })) }, this.status());
         this.drawTransport();
         this.syncA11y();
@@ -169,7 +172,11 @@ export class ReplayScreen {
     for (const action of this.live?.getActions() ?? this.controls()) {
       const button = document.createElement("button"); button.textContent = action.label; button.disabled = action.disabled;
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
-      button.addEventListener("focus", () => this.live?.focusAction(action.id)); this.a11y.append(button);
+      button.addEventListener("focus", () => {
+        this.live?.focusAction(action.id);
+        if (action.id === "archive") this.paintBackFocus(true);
+      });
+      button.addEventListener("blur", () => { if (action.id === "archive") this.paintBackFocus(false); }); this.a11y.append(button);
     }
     if (!this.live) {
       for (const control of this.table.getConflictControls()) {
@@ -215,6 +222,13 @@ export class ReplayScreen {
     range.addEventListener("input", () => this.perform(`seek:${range.value}`));
     this.a11y.append(range);
   }
+  private paintBackFocus(focused: boolean): void {
+    if (!this.backButton || !this.transportLayout) return;
+    const rect = this.transportLayout.back;
+    this.backButton.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
+      .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
+    this.paint();
+  }
   private drawTransport(): void {
     const transport = this.transportState();
     if (!transport) { this.transportLayout = null; return; }
@@ -228,6 +242,10 @@ export class ReplayScreen {
       const text = new Text({ text: label, style: { fill: enabled ? "#f7f3ea" : "#8a938c", fontSize: 15 } });
       text.position.set(rect.x + 10, rect.y + 14); this.root.addChild(text);
     };
+    this.root.addChild(new Graphics().rect(0, 0, this.width, REPLAY_HEADER_HEIGHT).fill(0x102018));
+    this.backButton = new Graphics(); this.root.addChild(this.backButton); this.paintBackFocus(false);
+    const backLabel = new Text({ text: "← Back", style: { fill: "#f7f3ea", fontSize: 15 } });
+    backLabel.position.set(layout.back.x + 12, layout.back.y + 14); this.root.addChild(backLabel);
     button(layout.play, transport.ended ? "Ended" : transport.paused ? "Play" : "Pause", !transport.ended);
     button(layout.previous, "Prev", transport.sequence > 0);
     button(layout.next, "Next", !transport.ended);
@@ -381,7 +399,7 @@ export class ReplayScreen {
       if (action) { this.perform(action); return; }
     }
     if (!this.playback || this.browsingCards) { const hit = this.listHit(x,y); if (hit) this.perform(hit.id); }
-    else if (!this.live) this.table.handlePointer(x, y);
+    else if (!this.live && y >= REPLAY_HEADER_HEIGHT) this.table.handlePointer(x, y - REPLAY_HEADER_HEIGHT);
   }
   pointerMove(x: number, y: number): void {
     if (!this.draggingSlider || !this.playback || !this.transportLayout || this.live) return;
@@ -404,7 +422,8 @@ export class ReplayScreen {
   touchTarget(x: number, y: number): string | null {
     if (!this.playback || this.browsingCards) return this.listHit(x,y)?.id ?? null;
     const control = this.transportLayout && transportControl(this.transportLayout,x,y);
-    return control ? `transport:${this.playback.frame.sequence}:${control}` : this.table.touchTarget(x,y);
+    if (control === "archive") return "archive";
+    return control ? `transport:${this.playback.frame.sequence}:${control}` : y < REPLAY_HEADER_HEIGHT ? null : this.table.touchTarget(x,y - REPLAY_HEADER_HEIGHT);
   }
   scrollAt(x: number, y: number, delta: number): boolean {
     const bounds = this.listBounds;

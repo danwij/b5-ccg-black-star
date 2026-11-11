@@ -1,7 +1,7 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { ArcRotateCamera, NullEngine, Scene, Vector3 } from "@babylonjs/core";
 import { TablePreviewScreen } from "./table-preview-screen";
-import { replayTransportHeight } from "../replay-transport";
+import { layoutReplayTransport, REPLAY_HEADER_HEIGHT, replayTransportHeight } from "../replay-transport";
 
 it.each([[320,568],[568,320],[768,1024],[1024,768],[1280,800]])("keeps replay GUI picking at full viewport size at %sx%s",(width,height)=>{
   const engine=new NullEngine(),scene=new Scene(engine);
@@ -17,6 +17,17 @@ it.each([[320,568],[568,320],[768,1024],[1024,768],[1280,800]])("keeps replay GU
     expect(gui.viewport).toMatchObject({x:0,y:0,width:1,height:1});
     expect(Reflect.get(view,"pointerInTransport").call(view,height-replayTransportHeight(width),height)).toBe(true);
     expect(Reflect.get(view,"pointerInTransport").call(view,height-replayTransportHeight(width)-1,height)).toBe(false);
+    const actions=vi.fn(),controls: Array<import("@babylonjs/gui").Control>=[];
+    Reflect.get(view,"live").onAction=actions;
+    Reflect.get(view,"buildReplayTransport").call(view,{addControl(control:import("@babylonjs/gui").Control){controls.push(control);}});
+    expect(Reflect.get(view,"overControls").call(view,20,20)).toBe(true);
+    const back=Reflect.get(view,"transportBack"),rect=layoutReplayTransport(width,height).back;
+    expect([back.leftInPixels,back.topInPixels,back.widthInPixels,back.heightInPixels]).toEqual([rect.x,rect.y,rect.w,rect.h]);
+    back.onPointerClickObservable.notifyObservers({});expect(actions).toHaveBeenCalledExactlyOnceWith("archive");
+    view.focusAction("archive");expect(back.thickness).toBe(3);
+    view.focusAction(null);expect(back.thickness).toBe(1);
+    if(width<900) expect(Reflect.get(view,"resourceHud").call(view).height).toBeGreaterThanOrEqual(REPLAY_HEADER_HEIGHT);
+    for(const control of controls)control.dispose();
     const layout=Reflect.get(view,"chromeLayout").call(view);expect(layout.panel.y+layout.panel.h).toBe(height-replayTransportHeight(width));
     if(width>=900){
       expect(camera.viewport.y).toBeCloseTo(100/height);

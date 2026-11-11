@@ -1,5 +1,6 @@
 /** Bottom film bar. Visible controls stay on the canvas; this is only their geometry. */
 export const REPLAY_TRANSPORT_HEIGHT = 100;
+export const REPLAY_HEADER_HEIGHT = 72;
 
 export function replayTransportHeight(width: number): number {
   return width < 480 ? 156 : REPLAY_TRANSPORT_HEIGHT;
@@ -8,6 +9,7 @@ export function replayTransportHeight(width: number): number {
 export interface TransportRect { x: number; y: number; w: number; h: number }
 
 export interface ReplayTransportLayout {
+  back: TransportRect;
   bar: TransportRect;
   caption: TransportRect;
   play: TransportRect;
@@ -16,7 +18,7 @@ export interface ReplayTransportLayout {
   slider: TransportRect;
 }
 
-export type TransportControl = "play" | "step-previous" | "step-next" | "slider" | "bar";
+export type TransportControl = "archive" | "play" | "step-previous" | "step-next" | "slider" | "bar";
 
 export interface ReplayTransportState {
   sequence: number;
@@ -45,6 +47,7 @@ export function layoutReplayTransport(width: number, height: number): ReplayTran
   const slider = stacked ? { x: pad, y: rowY + 56, w: width - pad * 2, h: controlH }
     : { x: sliderX, y: rowY, w: Math.max(44, next.x - gap - sliderX), h: controlH };
   return {
+    back: { x: pad, y: pad, w: 104, h: 48 },
     bar: { x: 0, y: barY, w: Math.max(0, width), h: barHeight },
     caption: { x: pad, y: barY + 6, w: Math.max(0, width - pad * 2), h: 28 },
     play, previous, next, slider,
@@ -69,6 +72,7 @@ function contains(rect: TransportRect, x: number, y: number): boolean {
 
 /** Clicks on the bar never fall through to cards underneath. */
 export function transportControl(layout: ReplayTransportLayout, x: number, y: number): TransportControl | null {
+  if (contains(layout.back, x, y)) return "archive";
   if (contains(layout.play, x, y)) return "play";
   if (contains(layout.previous, x, y)) return "step-previous";
   if (contains(layout.next, x, y)) return "step-next";

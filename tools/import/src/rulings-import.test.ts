@@ -37,4 +37,4 @@ it("reimports without duplicates, records source gaps, and preserves card rows",
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-}, 15000);
+});
