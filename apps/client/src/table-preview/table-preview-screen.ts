@@ -2474,13 +2474,22 @@ export class TablePreviewScreen {
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
     const transforms = [nodes.root, ...nodes.pickable, nodes.outline];
-    thawWorldMatrices(transforms);
-    this.damageLayoutRevision++;
-    this.shadowMap?.resetRefreshCounter();
-    nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
-    nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
     const size = pose.scale ?? 1;
-    nodes.root.scaling.set(size, size, size);
+    // Live observations also revisit unchanged cards. Preserve their settled
+    // matrices and shadow map while still refreshing all interaction styling.
+    const settled = !moving && nodes.root.isWorldMatrixFrozen
+      && nodes.pickable.every(mesh => mesh.isWorldMatrixFrozen)
+      && nodes.root.position.equalsToFloats(pose.position.x, pose.position.y, pose.position.z)
+      && nodes.root.rotation.equalsToFloats(pose.rotation.x, pose.rotation.y, pose.rotation.z)
+      && nodes.root.scaling.equalsToFloats(size, size, size);
+    if (!settled) {
+      thawWorldMatrices(transforms);
+      this.damageLayoutRevision++;
+      this.shadowMap?.resetRefreshCounter();
+      nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
+      nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
+      nodes.root.scaling.set(size, size, size);
+    }
     // Opponent cards share scene depth with the elevated station and ships.
     // Inspection and hover copies render above those models; own cards keep
     // their foreground layer in front of the background scene.
@@ -2493,14 +2502,21 @@ export class TablePreviewScreen {
     const focusing = Boolean(focus && focus.refs.size);
     const eligible = Boolean(focus?.refs.has(instanceId));
     nodes.outline.setEnabled(this.choiceSubmissionRefs ? this.choiceSubmissionRefs.has(instanceId) : focusing ? eligible : selected || previewed || Boolean(this.live?.legalCardRefs?.has(instanceId)));
-    if (!previewed) nodes.outline.scaling.setAll(eligible ? 1.06 : 1);
+    if (!previewed) {
+      const outlineScale = eligible ? 1.06 : 1;
+      if (!nodes.outline.scaling.equalsToFloats(outlineScale, outlineScale, outlineScale)) {
+        thawWorldMatrices([nodes.outline]);
+        nodes.outline.scaling.setAll(outlineScale);
+        this.damageLayoutRevision++;
+      }
+    } else thawWorldMatrices([nodes.outline]);
     // Target eligibility is communicated by outlines, never by making physical
     // cards translucent: overlapping front/back faces otherwise bleed through.
     // Preserve inspection and hit testing for ineligible and exhausted cards.
     for (const mesh of nodes.pickable) mesh.visibility = 1;
     const pickable = !this.state.motion;
     for (const mesh of nodes.pickable) mesh.isPickable = pickable;
-    this.displayed.set(instanceId, {
+    if (!settled) this.displayed.set(instanceId, {
       position: { ...pose.position },
       rotation: { ...pose.rotation },
       scale: pose.scale ?? 1,

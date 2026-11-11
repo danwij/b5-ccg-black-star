@@ -1,0 +1,46 @@
+# Pointer picking and incremental card updates
+
+Experiment dated 2026-11-11, baseline `9d29aea0`. Implemented only the incremental settled-card update change; automatic pointer picking remains unchanged. Evidence is retained in `.b5-experiments/picking-card-updates-20261111/`, including the editable validation workspace, source manifests, production bundles/source maps, CPU profiles, phase timings, memory samples and raw results. Preserve its dependency-store reference and `.b5-runtime-store` together.
+
+## Changes under test
+
+- Tested disabling Babylon's automatic pointer-move mesh picking; rejected after corrected measurements. The board already performs explicit card, crystal and destination picks; fullscreen GUI events remain enabled. The installed Babylon 9.32.0 uses lazy picking, but actual event-path measurements still found extra engine picks. This follows the [official pointer-move optimization](https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene/#not-picking-the-scene-on-pointer-move).
+- Reuse an unchanged card's frozen world matrices and displayed pose. Always refresh outline eligibility, selection, rendering group, opacity and hit testing. Moving cards still thaw; new poses still invalidate shadows. Outline scale changes thaw only that outline before updating it. No persistent per-card cache or alternate card lifecycle was introduced.
+
+Card meshes and face materials were already reused. This change avoids redundant settled-pose updates; it does not claim to eliminate the cost of constructing newly visible opponents' cards. Departed or newly concealed cards still follow the existing immediate withdrawal path.
+
+## Method
+
+Created the editable workspace with `npm run experiment:workspace -- .b5-experiments/picking-card-updates-20261111/validation --assets`. Original workspace provenance and dependency verification are in `validation/validation-workspace.json`; relevant source, fixture/catalog and lockfile hashes are in `provenance.json`.
+
+The real production-minified `TablePreviewScreen`, fullscreen Babylon GUI, HUD and live-view model render a seeded turn-18 stress fixture: ten factions, 259 public observation cards, 40 attachments and ten conflicts. This is a synthetic dense observation, not a naturally played match. Full visuals, warm artwork, seed 11, Chromium 157, Babylon 9.32.0, Windows, RTX 5070 Ti, 1280 x 676 render size, DPR 1. Device details are embedded in each result. There were no measurements on a physical slow computer.
+
+Each capture alternates baseline/candidate ABBA then BAAB in the same warmed scene. The original `applyPose` method is compiled from the retained baseline source and substituted only by the experiment harness. Production source contains no benchmark toggles. Pointer mode independently toggles `skipPointerMovePicking`.
+
+Pointer workload: four DOM-dispatched mouse moves per animation frame through the normal registered Babylon, fullscreen GUI and board listeners; 30 warmup and 180 measured frames per block. Three captures provide 8,640 measured events per alternative. This measures handler work, not physical mouse-to-display latency.
+
+Update workloads: actual `updateLive` calls on an unchanged board and repeated opponent switches, with six warmup and 36 measured updates per block and two animation frames between updates. Two captures provide 288 updates and 576 CPU-frame samples per alternative per workload.
+
+All timing captures ran sequentially without overlapping builds, tests or other captures. JS Self-Profiling stayed enabled (requested 5 ms, browser-clamped 16 ms), alongside GPU timers, long tasks, visibility changes and resource checkpoints. `analyze.py` produces pooled distributions and per-run results in `analysis.json`. Original results are preserved. Timing comparisons do not include networking, server rules execution or bot simulation.
+
+## Measured results
+
+- Corrected pointer dispatch mean: **0.373 → 0.363 ms/event (2.5% lower, only 0.009 ms/event)**. p50/p95/p99 stayed approximately **0.2/1.4/1.7 ms**. Individual means changed by **−3.8%, −5.3%, +1.7%**; one repeat regressed. CPU frame means were **3.043 → 3.122 ms**, not an improvement. The flag is not implemented because the end-to-end benefit was too small and inconsistent.
+- Automatic pointer-move picks: **6,168 → 0** across the three corrected comparisons. Each alternative retained the same **9,684 explicit scene picks**. The removed engine path averaged about **0.030 ms/call**, but the alternate input path also has overhead. Removing calls alone did not establish a worthwhile overall gain.
+- Unchanged-board update completion mean: **6.022 → 5.516 ms, 8.4% lower**. Synchronous local update feedback **4.498 → 4.036 ms**. Completion p50/p95/p99 **5.9/6.9/7.8 → 5.4/6.1/8.5 ms**; the p99 did not improve.
+- CPU frame work during unchanged-board updates: **1.834 → 1.641 ms, 10.5% lower**; p50/p95/p99 **1.9/2.5/2.9 → 1.6/2.1/2.6 ms**.
+- Opponent-switch completion mean: **14.797 → 14.439 ms, 2.4% lower**; p50/p95/p99 **12.8/31.7/38.7 → 12.2/32.9/37.4 ms**. The p95 did not improve. CPU frame work during switches **3.971 → 3.714 ms, 6.5% lower**. The new opponent's mesh/material work remains a larger cost.
+
+Both update captures improved mean completion and CPU frame work in both workloads. The evidence supports the incremental repeated-update optimization. It does not establish an additive whole-game FPS gain. GPU timings and raw heap/resource samples are retained; no universal GPU or retained-memory improvement is claimed.
+
+## Validation and limits
+
+The production-profile build and full typecheck pass. The final implementation exactly matches the candidate module compiled in `matrix-dist`; `final-source-map-verification.json` checks the source content. Later builds add only experiment input/QA changes and the rejected pointer toggle. The final dependency-verified regression batch passes **76 tests in 20 files**, including owner:280/owner:566 card-matrix probes, settled-transform reuse, movement/rotation/scale changes, outline eligibility, opacity/pickability, shadows, viewports, menus, damage layout and inspection textures. Logs and test timing reports remain in the experiment.
+
+Final board comparisons cover camera presets, movement samples, eligibility, pickability and resize. All geometry/appearance comparisons match. Strict framebuffer comparisons retain differences of at most **32 channels by 1 color level**; some unchanged baseline repeat renders also vary by 1 level. Full-resolution preview validation covers 40 attachment poses, 768 x 1100 inspection textures, cancellation/cache bounds and 18 damage-layout comparisons. The final selected-build preview suite passes all **71 checks**, including exact damage-layout pixels; an earlier run retained two one-level pixel differences. The separate pose matrix is not bit-identical in every case.
+
+Corrected input and card-lifecycle acceptance passes all **28 checks**: fullscreen GUI hover/click with either picking mode, manual card hover, retained shared meshes, rotation, conceal/reveal, attachment moves, removal/restoration, latest-update precedence and geometry parity. The final incremental-only follow profile completed 90 switches, 32 overlay transitions and idle sampling without errors, background events or observation changes. All five valid paired timing captures and the final follow run finalized CPU profiles; no missing or partial profiles. Three excluded pointer captures also retain their complete profiles. The input fixture uses pointermove button=-1, matching normal mouse movement. The first three pointer captures and two earlier input-QA runs used button=0; Babylon interpreted those moves as button-state changes. Those pointer timings are explicitly excluded in `analysis.json`, with their original profiles and results preserved. They do not support the final conclusion. The initial pose fixture also needed symmetric state restoration between alternatives; final geometry comparisons use the corrected setup. Source maps are checked against the retained original and candidate TypeScript. Resolution, artwork, font/text detail, geometry, materials, lighting, shadow settings, animation durations, authoritative rules and observation visibility are unchanged.
+
+To reproduce, create a fresh validation workspace/results directory, use the corrected harness/configuration and selected implementation from `final-source` (not the superseded original pointer harness), and retain the original `baseline-table-preview-screen.ts` from the validation workspace. Copy only the required fixture/catalog inputs, then run `npm run build --workspace @b5/client -- --config vite.production-profile.config.ts` with `PROFILE_BUILD=matrix`. Serve with the retained `serve-production-profile.mjs`, `PROFILE_SERVE=matrix` and a free `PROFILE_PORT`. Open `/canvas-profile.html?label=<fresh-label>&paired=picking` or `paired=updates`. Preserve the originals; do not reuse their result directory.
+
+Rollback is limited to the settled-pose guard/outline thaw changes in `table-preview-screen.ts`, and the incremental regression test. Future card geometry mutations must continue to use the existing thaw/apply/freeze lifecycle. No new cache invalidation framework or resource pool needs maintenance.
