@@ -23859,7 +23859,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If any fleet attacks occur this conflict, Babylon 5 loses 2 influence.  If successful, this conflict becomes a faction enhancement for you. While in play, your fleets gain +1 Military, and gain additional +1 Military while you are the target of a Military conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.establish-base"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "establish_base.webp"
@@ -23876,9 +23878,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 460 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75547,7 +75549,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one race.  If successful, this card becomes a faction enhancement for you.  This enhancement causes each of your races to inflict +1 damage when attacking or being attacked by fleets of the target race.  You may have one Technological Espionage enhancement for each race.  In addition, if you win by 10 or more, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.technological-espionage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "technological_espionage.webp"
@@ -75564,9 +75568,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1455 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85034,7 +85038,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 5 Vorlon Marks to initiate.  If successful, this conflict becomes a faction enhancement.  This adds military to each of your locations equal to half the Vorlon's Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.vorlon-protection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_protection.webp"
@@ -85051,9 +85057,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1637 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

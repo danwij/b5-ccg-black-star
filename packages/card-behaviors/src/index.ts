@@ -1504,6 +1504,10 @@ export interface EnhancementBehavior {
   wonWarTargetLoss?:number;
   drawUpkeepCost?:number;
   hostAbilityFloor?:{ability:AbilityName;value:number};
+  /** Faction enhancement: Military for each controlled fleet or location. Half Vorlon influence rounds up. */
+  factionMilitaryAura?: { recipients: "fleet" | "location"; amount?: number; halfVorlonInfluence?: boolean; extraWhileMilitaryTarget?: number };
+  /** Faction enhancement: +damage when your card attacks or is attacked by a fleet of the stored race. */
+  raceFleetDamage?: number;
   hostDiplomacyPerCouncilYes?:boolean;
   nonzeroAbilityBonus?:number;
   activatedChoices?:ActivatedBehavior[];
@@ -2081,6 +2085,12 @@ export interface ConflictBehavior {
   loseBabylonInfluencePerWinMargin?: number;
   /** On All Fronts: Shadow influence gains 1 per this many points of win margin. */
   gainShadowInfluencePerWinMargin?: number;
+  /** Establish Base: Babylon 5 loses this much when any fleet attack occurred, win or loss. */
+  babylonLossIfFleetAttack?: number;
+  /** Technological Espionage: the initiator chooses one race in play. */
+  targetAnyRace?: boolean;
+  /** One converted copy for each stored race, not one copy for the faction. */
+  onePerDesignatedRace?: boolean;
 }
 
 export interface EnhancementOpenControlByPurge {
@@ -7092,6 +7102,51 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
       discardConflictTargetIfWonBy: 5,
       bonusGainInfluenceIfWonBy: 10,
     },
+  }),
+  behavior({
+    id: "conflict.establish-base",
+    conflict: {
+      conflictType: "military",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetlessMilitary: true,
+      babylonLossIfFleetAttack: 2,
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { factionMilitaryAura: { recipients: "fleet", amount: 1, extraWhileMilitaryTarget: 1 } },
+  }),
+  behavior({
+    id: "conflict.vorlon-protection",
+    conflict: {
+      conflictType: "diplomacy",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      requireFactionMarks: { mark: "vorlon", amount: 5 },
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { factionMilitaryAura: { recipients: "location", halfVorlonInfluence: true } },
+  }),
+  behavior({
+    id: "conflict.technological-espionage",
+    conflict: {
+      conflictType: "intrigue",
+      resolveFirst: false,
+      rewardMargin: null,
+      multiSide: false,
+      war: false,
+      automaticOpposition: 0,
+      targetAnyRace: true,
+      onePerDesignatedRace: true,
+      bonusGainInfluenceIfWonBy: 10,
+      onWin: [{ op: "convertConflict", cardType: "enhancement", target: "faction", subtypes: ["Faction"] }],
+    },
+    enhancement: { raceFleetDamage: 1 },
   }),
   behavior({
     id: "conflict.hate-crime",

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 439,
+  "blockedCount": 436,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 417,
+  "unreviewedCount": 414,
   "tasks": [
     {
       "id": "requested-conflicts-and-agendas-five",
@@ -6821,6 +6821,38 @@
       "gap": "COMPLETE: owner:657 How Dare You?, owner:739 Judgement, and owner:399 Double-cross enabled. How Dare You discards the lesser of the host's Destiny Marks and the attacker's hand before damage. Judgement discards a supporting same-race attacker after the exchange. Double-cross halves the attacker's damage, rounded up, and applies the chosen mark after that exchange. Focused batch: 53 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 35986 Vitest tests passed and 6 failed in the existing table-preview suite. Pool 1277 enabled / 439 blocked / 13 overlay-linked.",
       "acceptance": "How Dare You discards one card per Destiny Mark or the whole hand, whichever is less, and zero marks discard nothing. Judgement attaches only to a loyal race and discards a supporting same-race attacker after the exchange. Double-cross requires a support commitment and an attack on the initiator's character, halves the attacker's damage rounded up, and applies the chosen mark after that exchange.",
       "blockedCount": 0
+    },
+    {
+      "id": "faction-aura-conflicts",
+      "category": "extension-needed",
+      "cards": [
+        {
+          "id": "owner:460",
+          "name": "Establish Base",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "If any fleet attacks occur this conflict, Babylon 5 loses 2 influence.  If successful, this conflict becomes a faction enhancement for you. While in play, your fleets gain +1 Military, and gain additional +1 Military while you are the target of a Military conflict."
+        },
+        {
+          "id": "owner:1455",
+          "name": "Technological Espionage",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Target one race.  If successful, this card becomes a faction enhancement for you.  This enhancement causes each of your races to inflict +1 damage when attacking or being attacked by fleets of the target race.  You may have one Technological Espionage enhancement for each race.  In addition, if you win by 10 or more, gain +1 influence."
+        },
+        {
+          "id": "owner:1637",
+          "name": "Vorlon Protection",
+          "type": "conflict",
+          "coverage": "enabled",
+          "effectiveText": "Requires 5 Vorlon Marks to initiate.  If successful, this conflict becomes a faction enhancement.  This adds military to each of your locations equal to half the Vorlon's Influence."
+        }
+      ],
+      "capability": "Conflicts that become faction enhancements granting fleet Military, location Military, or race-specific fleet damage",
+      "evidence": "docs/faction-aura-conflicts.md; R1 conflict resolution and faction enhancements; spec fractions round up; R2:p134:e5 belongs to an existing Vorlon Mark, Ulkesh, and Search For A Home",
+      "gap": "COMPLETE: owner:460 Establish Base, owner:1455 Technological Espionage, and owner:1637 Vorlon Protection enabled. Establish Base charges Babylon 5 after a fleet attack in that conflict and adds Military to your fleets. Vorlon Protection requires five Vorlon Marks and adds half the Vorlon Influence, rounded up, to your locations. Technological Espionage names one race, adds 1 damage against that race's fleets in either direction, allows one enhancement per race, and gains 1 influence at a margin of 10. Focused batch: 70 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 36071 Vitest tests passed. Pool 1280 enabled / 436 blocked / 13 overlay-linked.",
+      "acceptance": "Establish Base charges Babylon 5 on a fleet attack in that conflict and adds Military to your fleets, with a second point while a Military conflict targets you. Vorlon Protection requires five Vorlon Marks and adds half the Vorlon Influence, rounded up, to your locations. Technological Espionage names one active faction race, adds 1 damage against fleets of that race in either direction, allows one enhancement per race, and gains 1 influence for a margin of 10 or more.",
+      "blockedCount": 0
     }
   ],
   "unreviewed": [
@@ -7409,12 +7441,6 @@
     {
       "id": "owner:458",
       "name": "Errand of Mercy",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:460",
-      "name": "Establish Base",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -8949,12 +8975,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1455",
-      "name": "Technological Espionage",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1458",
       "name": "Telepath Colony",
       "type": "agenda",
@@ -9209,12 +9229,6 @@
     {
       "id": "owner:1636",
       "name": "Vorlon Planet Killer",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1637",
-      "name": "Vorlon Protection",
       "type": "conflict",
       "category": "unreviewed"
     },

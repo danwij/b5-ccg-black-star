@@ -758,6 +758,14 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   }
 
   if(definition.primaryType==="character")total-=(state.characterPenalties??[]).filter(p=>p.turn===state.turn && p.seatId===card.controllerSeat).reduce((sum,p)=>sum+p.amount,0);
+  if(ability==="military" && !blocksIncrease && !card.uncontrolledGlobal && !card.neutralized && !card.faceDown && ["support","innerCircle"].includes(card.zone) && (definition.primaryType==="fleet" || definition.primaryType==="location")){
+    for(const {source,effect} of tableEnhancements(state,catalog)){
+      const aura=effect.factionMilitaryAura;
+      if(!aura || source.convertedCardType!=="enhancement" || aura.recipients!==definition.primaryType || !factionEnhancementSeats(state,source,{textActive:entry=>!cardTextBlanked(state,entry,catalog),identity:entry=>catalog.get(entry.definitionId)?.identityKey??entry.definitionId}).includes(card.controllerSeat))continue;
+      const extra=aura.extraWhileMilitaryTarget && state.conflicts.some(conflict=>conflict.type==="military" && conflict.status==="initiated" && (conflictTargetsSeat(state,conflict,card.controllerSeat) || conflict.pairTargets?.includes(card.controllerSeat)))?aura.extraWhileMilitaryTarget:0;
+      total+=(aura.halfVorlonInfluence?Math.ceil(state.vorlonInfluence/2):(aura.amount??0))+extra;
+    }
+  }
 
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)) {
     for(const {effect} of tableEnhancements(state,catalog)) {

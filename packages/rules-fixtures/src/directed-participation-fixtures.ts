@@ -123,8 +123,10 @@ export function playCallForHelp(engine: Engine, conflict: ConflictState, role: "
 
 export function supportConflict(engine: Engine, seat: string, card: CardInstance, conflict: ConflictState): void {
   must(chooseAction(engine, seat, `support:${card.id}:${conflict.id}`));
+  finishParticipationChoices(engine, seat);
+  const liveConflict = engine.state.conflicts.find(entry => entry.id === conflict.id) ?? conflict;
   expect(live(engine, card.id).rotated).toBe(true);
-  expect(commitmentFor(conflict, card.id)?.role).toBe("support");
+  expect(commitmentFor(liveConflict, card.id)?.role).toBe("support");
 }
 
 export function playHiddenPressures(engine: Engine, target: CardInstance, role: "support" | "oppose", rotator: CardInstance): void {

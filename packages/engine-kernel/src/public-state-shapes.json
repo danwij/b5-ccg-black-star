@@ -2237,6 +2237,7 @@
           }
         },
         "enhancedFactionSeat": "scalar",
+        "designatedRace": "scalar",
         "purgedPrintedMarks": {
           "ref": "Record81"
         },
@@ -3349,6 +3350,7 @@
           "ref": "Record47"
         },
         "enhancedFactionSeat": "scalar",
+        "designatedRace": "scalar",
         "combatRestrictions": {
           "array": {
             "ref": "Record84"
@@ -7954,6 +7956,7 @@
       "sustainedAbility": "public",
       "combatRestrictions": "public",
       "enhancedFactionSeat": "public",
+      "designatedRace": "public",
       "purgedPrintedMarks": "public",
       "ignoreNormalDamageUntilEot": "public",
       "id": "public",

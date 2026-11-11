@@ -212,6 +212,8 @@ export interface CardInstance {
   combatRestrictions?: Array<{ protectedSeat?:string;id: string; kind: CombatRestriction; generation: number; untilTurn: number; cardActionId?: string }>;
   /** Faction enhancement target, independent of controller. */
   enhancedFactionSeat?: string;
+  /** Race chosen when a conflict such as Technological Espionage is declared. */
+  designatedRace?: string;
   purgedPrintedMarks?: Partial<Record<MarkName, number>>;
   ignoreNormalDamageUntilEot?: boolean;
   id: string;
@@ -621,7 +623,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "ongoingPromotion" | "aftermathOrigin" | "teamPlayerDiscount" | "designatedPlayer" | "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
+  discardedEnhancement?: Pick<CardInstance, "ongoingPromotion" | "aftermathOrigin" | "teamPlayerDiscount" | "designatedPlayer" | "designatedRace" | "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
   attachmentMove?:{from:string;fromGeneration:number;to:string;toGeneration:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;

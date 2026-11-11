@@ -1013,7 +1013,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior.conflict) {
     addType(into, "character");
     addType(into, "fleet");
-    if (behavior.conflict.targetLocation) addType(into, "location");
+    if (behavior.conflict.targetLocation || behavior.enhancement?.factionMilitaryAura?.recipients === "location") addType(into, "location");
+    if (behavior.enhancement?.factionMilitaryAura?.recipients === "fleet" || behavior.enhancement?.raceFleetDamage) addType(into, "fleet");
     if (behavior.conflict.targetFleet) addType(into, "fleet");
     if (behavior.conflict.targetCharacter) addType(into, "character");
     if (behavior.conflict.targetAgenda || behavior.conflict.targetFaction?.requireMajorAgenda) addType(into, "agenda");
@@ -1230,6 +1231,10 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.contingency?.actionReveal)keys.add("flag:contingencyAction:"+behavior.contingency.actionReveal);
   if(behavior.contingency?.damageResponse)keys.add("flag:damageContingency:"+behavior.contingency.damageResponse);
   if(behavior.conflict?.verdict)keys.add("flag:conflictVerdict:"+behavior.conflict.verdict);
+  if(behavior.conflict?.babylonLossIfFleetAttack)keys.add("flag:babylonLossIfFleetAttack");
+  if(behavior.conflict?.targetAnyRace)keys.add("flag:targetAnyRace");
+  if(behavior.enhancement?.factionMilitaryAura)keys.add("flag:factionMilitaryAura:"+behavior.enhancement.factionMilitaryAura.recipients);
+  if(behavior.enhancement?.raceFleetDamage)keys.add("flag:raceFleetDamage");
   if(behavior.conflict?.targetHighestBaseAbility)keys.add("flag:targetHighestBaseAbility");
   if(behavior.conflict?.oncePerPlayerGame)keys.add("flag:conflictOncePerPlayerGame");
   if(behavior.contingency?.resolutionReaction)keys.add("flag:contingencyReaction:"+behavior.contingency.resolutionReaction);

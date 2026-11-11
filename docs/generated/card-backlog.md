@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 439 blocked printings; 22 assessed; 417 unreviewed. 179 work packages cover the assessed sample. These are not 179 missing engine primitives.
+Current generated pool: 436 blocked printings; 22 assessed; 414 unreviewed. 180 work packages cover the assessed sample. These are not 180 missing engine primitives.
 
 ## How to use
 
@@ -3404,6 +3404,24 @@ Existing code to inspect: docs/attack-reveal-three.md; R1 Neutral is not a race;
 Remaining assessment/work: COMPLETE: owner:657 How Dare You?, owner:739 Judgement, and owner:399 Double-cross enabled. How Dare You discards the lesser of the host's Destiny Marks and the attacker's hand before damage. Judgement discards a supporting same-race attacker after the exchange. Double-cross halves the attacker's damage, rounded up, and applies the chosen mark after that exchange. Focused batch: 53 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 35986 Vitest tests passed and 6 failed in the existing table-preview suite. Pool 1277 enabled / 439 blocked / 13 overlay-linked.
 
 Acceptance focus: How Dare You discards one card per Destiny Mark or the whole hand, whichever is less, and zero marks discard nothing. Judgement attaches only to a loyal race and discards a supporting same-race attacker after the exchange. Double-cross requires a support commitment and an attack on the initiator's character, halves the attacker's damage rounded up, and applies the chosen mark after that exchange.
+
+### faction-aura-conflicts
+
+Classification: extension-needed. Currently blocked: 0.
+
+Capability: Conflicts that become faction enhancements granting fleet Military, location Military, or race-specific fleet damage.
+
+Cards:
+
+- Establish Base (owner:460; conflict; enabled)
+- Technological Espionage (owner:1455; conflict; enabled)
+- Vorlon Protection (owner:1637; conflict; enabled)
+
+Existing code to inspect: docs/faction-aura-conflicts.md; R1 conflict resolution and faction enhancements; spec fractions round up; R2:p134:e5 belongs to an existing Vorlon Mark, Ulkesh, and Search For A Home.
+
+Remaining assessment/work: COMPLETE: owner:460 Establish Base, owner:1455 Technological Espionage, and owner:1637 Vorlon Protection enabled. Establish Base charges Babylon 5 after a fleet attack in that conflict and adds Military to your fleets. Vorlon Protection requires five Vorlon Marks and adds half the Vorlon Influence, rounded up, to your locations. Technological Espionage names one race, adds 1 damage against that race's fleets in either direction, allows one enhancement per race, and gains 1 influence at a margin of 10. Focused batch: 70 tests passed. Full validation: typecheck passed, 6 deck-library tests passed, 36071 Vitest tests passed. Pool 1280 enabled / 436 blocked / 13 overlay-linked.
+
+Acceptance focus: Establish Base charges Babylon 5 on a fleet attack in that conflict and adds Military to your fleets, with a second point while a Military conflict targets you. Vorlon Protection requires five Vorlon Marks and adds half the Vorlon Influence, rounded up, to your locations. Technological Espionage names one active faction race, adds 1 damage against fleets of that race in either direction, allows one enhancement per race, and gains 1 influence for a margin of 10 or more.
 
 ## Completion gate and maintenance
 
