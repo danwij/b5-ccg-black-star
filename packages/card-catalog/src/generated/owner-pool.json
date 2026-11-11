@@ -86840,7 +86840,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When you play a non-agenda card, you may play it as if Vorlon Influence was equal to the number of Vorlon Marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.we-have-always-been-here"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_have_always_been_here.webp"
@@ -86857,9 +86859,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked",
+    "coverageNote": "Owner printing 1673 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

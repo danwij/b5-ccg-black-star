@@ -2364,7 +2364,18 @@
           "fields": {
             "generation": "scalar",
             "turn": "scalar",
-            "value": "scalar"
+            "value": "scalar",
+            "grantId": "scalar",
+            "grantGeneration": "scalar"
+          }
+        },
+        "vorlonPlay": {
+          "fields": {
+            "generation": "scalar",
+            "turn": "scalar",
+            "value": "scalar",
+            "grantId": "scalar",
+            "grantGeneration": "scalar"
           }
         },
         "teamPlayerDiscount": {
@@ -3206,9 +3217,11 @@
         "relationId": "scalar",
         "parties": {
           "array": "scalar"
-          },
-          "duringCivilWar": "scalar",
-          "civilWarRacesAtCreation": {"array": "scalar"}
+        },
+        "duringCivilWar": "scalar",
+        "civilWarRacesAtCreation": {
+          "array": "scalar"
+        }
       }
     },
     "Record118c": {
@@ -3377,7 +3390,18 @@
           "fields": {
             "generation": "scalar",
             "turn": "scalar",
-            "value": "scalar"
+            "value": "scalar",
+            "grantId": "scalar",
+            "grantGeneration": "scalar"
+          }
+        },
+        "vorlonPlay": {
+          "fields": {
+            "generation": "scalar",
+            "turn": "scalar",
+            "value": "scalar",
+            "grantId": "scalar",
+            "grantGeneration": "scalar"
           }
         },
         "teamPlayerDiscount": {
@@ -3557,7 +3581,9 @@
         "targetConflictId": "scalar",
         "recycledToHand": "scalar"
       },
-      "omitted": ["recycledHandKey"]
+      "omitted": [
+        "recycledHandKey"
+      ]
     },
     "Record136": {
       "fields": {
@@ -7988,6 +8014,7 @@
       "providedHostMarksState": "public",
       "ongoingPromotion": "public",
       "shadowPlay": "public",
+      "vorlonPlay": "public",
       "teamPlayerDiscount": "public",
       "designatedPlayer": "public",
       "aftermathOrigin": "public"

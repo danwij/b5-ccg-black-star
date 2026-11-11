@@ -1425,6 +1425,7 @@ export interface EnhancementBehavior {
   somethingInAir?:boolean;
   presidentialCoup?: boolean;
   darkLegacy?: boolean;
+  vorlonLegacy?: boolean;
   leagueSpokesbeing?: boolean;
   alyt?: boolean;
   personalProtectionConflictType?: string;
@@ -4026,6 +4027,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }),
   behavior({id:"enhancement.security-training",enhancement:{attachTo:"character",personalProtection:true,personalProtectionConflictType:"intrigue"}}),
   behavior({id:"enhancement.dark-legacy",enhancement:{targetFaction:true,targetSelfFaction:true,darkLegacy:true}}),
+  behavior({id:"enhancement.we-have-always-been-here",enhancement:{targetFaction:true,targetSelfFaction:true,vorlonLegacy:true}}),
   behavior({id:"enhancement.presidential-coup",enhancement:{global:true,presidentialCoup:true,sponsorMarksRequired:{mark:"shadow",amount:3}}}),
   behavior({id:"enhancement.team-player",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",teamPlayer:true}}),
   behavior({id:"enhancement.something-in-the-air",enhancement:{attachTo:"character",requireHostAmbassador:true,somethingInAir:true,onSponsored:[{op:"drawCards",amount:1}]}}),

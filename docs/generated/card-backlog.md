@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 443 blocked printings; 23 assessed; 420 unreviewed. 178 work packages cover the assessed sample. These are not 178 missing engine primitives.
+Current generated pool: 442 blocked printings; 22 assessed; 420 unreviewed. 178 work packages cover the assessed sample. These are not 178 missing engine primitives.
 
 ## How to use
 
@@ -2617,18 +2617,18 @@ Acceptance focus: Public race choices, concurrent per-race copies, recipient gen
 
 ### as-if-elder-play-context
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Optional non-agenda play context substituting faction mark counts for elder influence.
 
 Cards:
 
 - Dark Legacy (owner:311; enhancement; enabled)
-- We Have Always Been Here (owner:1673; enhancement; blocked)
+- We Have Always Been Here (owner:1673; enhancement; enabled)
 
-Existing code to inspect: Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12.
+Existing code to inspect: docs/elder-mirrors-two.md; Dark Legacy and We Have Always Been Here owner text; R2:p27:e13, p137:e11-e12.
 
-Remaining assessment/work: Both remain blocked. A complete implementation needs a serialized optional context for requirements and effects through all nested card-play choices. Values may be higher or lower than actual influence; never mutate actual elder influence or start the Shadow War from a play-permission substitution.
+Remaining assessment/work: COMPLETE: owner:311 Dark Legacy was already enabled. owner:1673 We Have Always Been Here now stores a Vorlon choice beside it. The value may be higher or lower than the global pool and does not change that pool, the faction marks, or the Shadow War. Agendas, blanked copies, Over the Brink, and cards that do not mention Vorlon influence do not substitute. Focused command file 5 passed, client choice passed, and the card's matrix shard passed 16 tests. Full gate typecheck and deck-library passed; vitest 35917 passed and 6 failed, all in the existing table-preview suite. Owner pool 1274 enabled, 442 blocked, 13 overlay-linked. See docs/elder-mirrors-two.md.
 
 Acceptance focus: Actual versus substituted choice; non-agenda scope; both higher and lower values; no reverse mark substitution; Over the Brink; nested choices, source departure and replay.
 

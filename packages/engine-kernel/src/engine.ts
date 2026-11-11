@@ -1093,10 +1093,13 @@ export class Engine {
       this.finishActivate(actor,source.id,moved.id,undefined,host.id);return;
     }
     if(pending.resume.flow==="dark-legacy"){
-      const source=this.state.instances[String(pending.resume.sourceId)],entry=pending.resume;
-      if(!source || source.entryGeneration!==entry.generation || this.state.turn!==entry.turn || !this.darkLegacyAvailable(actor,source))throw new Error("That Dark Legacy play changed.");
-      if(!["global","marks"].includes(optionIds[0]))throw new Error("Choose a Shadow influence value.");
-      source.shadowPlay={generation:source.entryGeneration,turn:this.state.turn,value:optionIds[0]==="marks"?this.factionMarkTotal(faction(this.state,actor),"shadow"):this.state.shadowInfluence};
+      const source=this.state.instances[String(pending.resume.sourceId)],entry=pending.resume,side=entry.side==="vorlon"?"vorlon":"shadow";
+      if(!source || source.entryGeneration!==entry.generation || this.state.turn!==entry.turn || !this.legacySideAvailable(actor,source,side))throw new Error("That Dark Legacy play changed.");
+      if(entry.grantId && !this.legacySources(actor,side).some(grant=>grant.id===entry.grantId && grant.entryGeneration===entry.grantGeneration))throw new Error("That influence substitution grant changed.");
+      if(!["global","marks"].includes(optionIds[0]))throw new Error(side==="shadow"?"Choose a Shadow influence value.":"Choose a Vorlon influence value.");
+      const chosen={...(optionIds[0]==="marks" && entry.grantId?{grantId:String(entry.grantId),grantGeneration:Number(entry.grantGeneration)}:{}),generation:source.entryGeneration,turn:this.state.turn,value:optionIds[0]==="marks"?this.factionMarkTotal(faction(this.state,actor),side):side==="shadow"?this.state.shadowInfluence:this.state.vorlonInfluence};
+      if(side==="shadow")source.shadowPlay=chosen;else source.vorlonPlay=chosen;
+      if(this.prepareDarkLegacy(actor,source,entry.kind as "action"|"conflict"|"play"|"sponsor"|"aftermath",String(entry.option),Boolean(entry.mercenary)))return;
       if(entry.kind==="conflict")this.resolveDeclare(actor,String(entry.option));else if(entry.kind==="aftermath")this.resolveAftermath(actor,String(entry.option));else if(entry.kind==="play")this.beginPlay(actor,source.id);else if(entry.kind==="sponsor"){const args=JSON.parse(String(entry.option)) as [string,string|undefined,string|undefined];this.beginSponsor(actor,...args);}else this.resolveAction(actor,String(entry.option),Boolean(entry.mercenary));return;
     }
     if(pending.resume.flow==="peace-tension-pair"){this.finishPeaceTension(actor,pending,optionIds[0]);return;}
@@ -2776,7 +2779,7 @@ export class Engine {
           (sum, seatId) => sum + faction(this.state, seatId).influenceRating,
           0,
         );
-        const threshold = 2 * (this.playShadowInfluence(actor,card) + this.state.vorlonInfluence);
+        const threshold = 2 * (this.playShadowInfluence(actor,card) + this.playVorlonInfluence(actor,card));
         if (combined < threshold) {
           throw new Error("ISA influence must be at least twice combined Shadow and Vorlon influence.");
         }
@@ -2814,7 +2817,7 @@ export class Engine {
       if (behavior.conflict.automaticOppositionFrom === "shadowInfluence") {
         partial.automaticOpposition = this.playShadowInfluence(actor,card);
       } else if (behavior.conflict.automaticOppositionFrom === "maxShadowVorlon") {
-        partial.automaticOpposition = Math.max(this.playShadowInfluence(actor,card), this.state.vorlonInfluence);
+        partial.automaticOpposition = Math.max(this.playShadowInfluence(actor,card), this.playVorlonInfluence(actor,card));
       }
       const initiationOperations:NonNullable<ConflictState["initiationOperations"]>=[];
       if (behavior.conflict.onInitiateAmbassadorMarks) {
@@ -3385,7 +3388,11 @@ export class Engine {
     conflict.resolveLast=effect.resolveLast;
     conflict.rewardMargin=effect.rewardMargin;
     conflict.multiSide=effect.multiSide;
-    conflict.automaticOpposition=effect.automaticOpposition;
+    // Numeric effects are determined at reveal too; the template's zero is only a default.
+    if(effect.automaticOppositionFrom==="shadowInfluence")conflict.automaticOpposition=this.playShadowInfluence(conflict.initiatorSeat,card);
+    else if(effect.automaticOppositionFrom==="maxShadowVorlon")conflict.automaticOpposition=Math.max(this.playShadowInfluence(conflict.initiatorSeat,card),this.playVorlonInfluence(conflict.initiatorSeat,card));
+    // Target-mark opposition was already quoted by the native target continuation.
+    else if(!effect.automaticOppositionFromTargetFactionMarks)conflict.automaticOpposition=effect.automaticOpposition;
   }
 
   private revealConflicts(): void {
@@ -3819,9 +3826,49 @@ export class Engine {
     return this.actionOptions(seatId, true).filter((option) => option.id !== "bid" && !option.id.startsWith("bid:"));
   }
 
-  private darkLegacyAvailable(actor:string,card:CardInstance):boolean{return this.def(card).primaryType!=="agenda" && /shadow\s+influence/i.test(this.def(card).effectiveTextByRuleset[this.state.manifest.rulesetId]??this.def(card).printedText) && controlled(this.state,actor).some(c=>this.inPlay(c) && !this.hostTextBlanked(c) && this.behavior(c)?.enhancement?.darkLegacy && this.factionEnhancementTargets(c).includes(actor));}
-  private playShadowInfluence(actor:string,card:CardInstance,preview=false):number {if(this.def(card).primaryType==="agenda")return this.state.shadowInfluence;const selected=card.shadowPlay;if(selected?.generation===card.entryGeneration && selected.turn===this.state.turn)return selected.value;return preview && this.darkLegacyAvailable(actor,card)?Math.max(this.state.shadowInfluence,this.factionMarkTotal(faction(this.state,actor),"shadow")):this.state.shadowInfluence;}
-  private prepareDarkLegacy(actor:string,card:CardInstance|undefined,kind:"action"|"conflict"|"play"|"sponsor"|"aftermath",option:string,mercenary=false):boolean {if(!card || card.ownerSeat!==actor || card.zone!=="hand" || !this.darkLegacyAvailable(actor,card) || card.shadowPlay?.generation===card.entryGeneration && card.shadowPlay.turn===this.state.turn)return false;this.prompt(this.choice({ questionSourceId: controlled(this.state, actor).find(source => this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.darkLegacy && this.factionEnhancementTargets(source).includes(actor))?.id,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose Shadow influence for this non-agenda play.",publicPrompt:`${this.name(actor)} may use Dark Legacy.`,options:[{id:"global",label:`Use global Shadow influence (${this.state.shadowInfluence})`},{id:"marks",label:`Use your faction's Shadow Marks (${this.factionMarkTotal(faction(this.state,actor),"shadow")})`}],min:1,max:1,resume:{flow:"dark-legacy",sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,kind,option,mercenary}}));return true;}
+  private legacySources(actor:string,side:"shadow"|"vorlon"):CardInstance[]{
+    return controlled(this.state,actor).filter(source=>this.inPlay(source) && !source.faceDown && !this.hostTextBlanked(source) && (side==="shadow"?this.behavior(source)?.enhancement?.darkLegacy:this.behavior(source)?.enhancement?.vorlonLegacy) && this.factionEnhancementTargets(source).includes(actor));
+  }
+  private legacySideAvailable(actor:string,card:CardInstance,side:"shadow"|"vorlon"):boolean{
+    if(this.def(card).primaryType==="agenda")return false;
+    const effect=this.behavior(card),pattern=side==="shadow"?/shadow\s+influence/i:/vorlon(?:'s)?\s+influence/i;
+    // Stasis expresses this requirement as "The Vorlons must have at least 10 influence".
+    const typedReference=side==="vorlon" && effect?.enhancement?.sponsorMinimumVorlonInfluence!==undefined;
+    return (typedReference || pattern.test(this.def(card).effectiveTextByRuleset[this.state.manifest.rulesetId]??this.def(card).printedText)) && this.legacySources(actor,side).length>0;
+  }
+  private darkLegacyAvailable(actor:string,card:CardInstance):boolean{return this.legacySideAvailable(actor,card,"shadow");}
+  private selectedLegacyInfluence(actor:string,card:CardInstance,side:"shadow"|"vorlon"):number|undefined{
+    const selected=side==="shadow"?card.shadowPlay:card.vorlonPlay;
+    if(this.def(card).primaryType==="agenda" || selected?.generation!==card.entryGeneration || selected.turn!==this.state.turn)return undefined;
+    if(selected.grantId && !this.legacySources(actor,side).some(grant=>grant.id===selected.grantId && grant.entryGeneration===selected.grantGeneration))throw new Error("That influence substitution grant changed.");
+    return selected.value;
+  }
+  private substitutedInfluenceFloor(actor:string,card:CardInstance,side:"shadow"|"vorlon"):number{
+    const selected=this.selectedLegacyInfluence(actor,card,side);if(selected!==undefined)return selected;
+    const global=side==="shadow"?this.state.shadowInfluence:this.state.vorlonInfluence;
+    return this.legacySideAvailable(actor,card,side)?Math.min(global,this.factionMarkTotal(faction(this.state,actor),side)):global;
+  }
+  private playVorlonInfluence(actor:string,card:CardInstance,preview=false):number{
+    const selected=this.selectedLegacyInfluence(actor,card,"vorlon");if(selected!==undefined)return selected;
+    return preview && this.legacySideAvailable(actor,card,"vorlon")?Math.max(this.state.vorlonInfluence,this.factionMarkTotal(faction(this.state,actor),"vorlon")):this.state.vorlonInfluence;
+  }
+  private playShadowInfluence(actor:string,card:CardInstance,preview=false):number{
+    const selected=this.selectedLegacyInfluence(actor,card,"shadow");if(selected!==undefined)return selected;
+    return preview && this.darkLegacyAvailable(actor,card)?Math.max(this.state.shadowInfluence,this.factionMarkTotal(faction(this.state,actor),"shadow")):this.state.shadowInfluence;
+  }
+  private prepareDarkLegacy(actor:string,card:CardInstance|undefined,kind:"action"|"conflict"|"play"|"sponsor"|"aftermath",option:string,mercenary=false):boolean {
+    if(!card || card.ownerSeat!==actor || card.zone!=="hand")return false;
+    for(const side of ["shadow","vorlon"] as const){
+      const chosen=this.selectedLegacyInfluence(actor,card,side);
+      if(chosen!==undefined)continue;
+      if(!this.legacySideAvailable(actor,card,side))continue;
+      const label=side==="shadow"?"Shadow":"Vorlon",global=side==="shadow"?this.state.shadowInfluence:this.state.vorlonInfluence,marks=this.factionMarkTotal(faction(this.state,actor),side);
+      const source=this.legacySources(actor,side)[0];
+      this.prompt(this.choice({questionSourceId:source?.id,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose ${label} influence for this non-agenda play.`,publicPrompt:`${this.name(actor)} may use ${label==="Shadow"?"Dark Legacy":"We Have Always Been Here"}.`,options:[{id:"global",label:`Use global ${label} influence (${global})`},{id:"marks",label:`Use your faction's ${label} Marks (${marks})`}],min:1,max:1,resume:{flow:"dark-legacy",side,grantId:source.id,grantGeneration:source.entryGeneration,sourceId:card.id,generation:card.entryGeneration,turn:this.state.turn,kind,option,mercenary}}));
+      return true;
+    }
+    return false;
+  }
   private resolveAction(actor: string, option: string, mercenary: boolean): void {
     if((option.startsWith("sponsor:") || option.startsWith("play:")) && this.prepareDarkLegacy(actor,this.state.instances[option.slice(option.indexOf(":")+1)],"action",option,mercenary))return;
     if(mercenary && option.startsWith("play:") && this.behavior(this.state.instances[option.slice(5)])?.event?.immediateConflictDeclaration)throw new Error("Secret Strike cannot be played as a mercenary action.");
@@ -3966,7 +4013,7 @@ export class Engine {
   private afterAction(actor: string, substantive: boolean): void {
     if (this.state.pending) return;
     if (this.state.responseQueue.length > 0) return;
-    for(const card of Object.values(this.state.instances))delete card.shadowPlay;
+    for(const card of Object.values(this.state.instances)){delete card.shadowPlay;delete card.vorlonPlay;}
     while(this.state.airRestorationOffers?.length){const offer=this.state.airRestorationOffers.shift()!,seat=this.state.factions.find(f=>f.seatId===offer.recipient && !f.eliminated);if(offer.turn!==this.state.turn || !seat || seat.appliedInfluence===0)continue;this.prompt(this.choice({ questionSourceId: offer.sourceId,chooserSeat:seat.seatId,kind:"list",optional:true,visibility:"public",prompt:"Something in the Air: restore 1 applied influence?",publicPrompt:`${seat.displayName} may restore 1 influence.`,options:[{id:"restore",label:"Restore 1 influence"},{id:"decline",label:"Decline"}],min:1,max:1,resume:{flow:"air-restore",turn:this.state.turn,actionActor:actor,substantive}}));return;}
     if(this.state.coordinatedAttack && !this.state.attackContext){this.continueCoordinatedAttack();return;}
     if(this.state.attackInterruptions?.length && !this.state.attackContext){this.resumeInterruptedAttack();return;}
@@ -5531,7 +5578,7 @@ export class Engine {
   }
 
   private advanceAftermathRound(): void {
-    for(const card of Object.values(this.state.instances))delete card.shadowPlay;
+    for(const card of Object.values(this.state.instances)){delete card.shadowPlay;delete card.vorlonPlay;}
     // A public planning world stops before the next player's opportunity.
     // Mandatory effect choices are returned before reaching this boundary.
     if(this.replacementPlanningActor)return;
@@ -7858,7 +7905,7 @@ export class Engine {
       if (this.targetsFor(actor, "outside").length === 0) return false;
     }
     if (behavior.requireInfluenceAboveShadowVorlon) {
-      if (faction(this.state, actor).influenceRating <= (this.darkLegacyAvailable(actor,card)?Math.min(this.state.shadowInfluence,this.factionMarkTotal(faction(this.state,actor),"shadow")):this.state.shadowInfluence) + this.state.vorlonInfluence) {
+      if (faction(this.state, actor).influenceRating <= this.substitutedInfluenceFloor(actor,card,"shadow") + this.substitutedInfluenceFloor(actor,card,"vorlon")) {
         return false;
       }
     }
@@ -9492,7 +9539,7 @@ export class Engine {
       }
     }
     if (behavior.event.requireInfluenceAboveShadowVorlon) {
-      if (seat.influenceRating <= this.playShadowInfluence(actor,card) + this.state.vorlonInfluence) {
+      if (seat.influenceRating <= this.playShadowInfluence(actor,card) + this.playVorlonInfluence(actor,card)) {
         throw new Error("Your influence must exceed combined Shadow and Vorlon influence.");
       }
     }
@@ -9551,7 +9598,7 @@ export class Engine {
         this.moveZone(discarded, "discard"); discarded.faceDown = false; discarded.controllerSeat = discarded.ownerSeat;
         this.recordBenefit({ kind: "handDiscard", seatId: actor, amount: 1, targetInstanceId: discarded.id, targetEntryGeneration: discarded.entryGeneration });
       }
-      if (behavior.event.conflictStrength && strengthChoice) this.applyOps(actor, card, [{ op: "conflictStrength", role: strengthChoice.role, sideSeat: strengthChoice.sideSeat, amount: this.eventStrengthAmount(actor, behavior.event, rotationCostId, variableAmount, strengthChoice.ability) }], targets);
+      if (behavior.event.conflictStrength && strengthChoice) this.applyOps(actor, card, [{ op: "conflictStrength", role: strengthChoice.role, sideSeat: strengthChoice.sideSeat, amount: this.eventStrengthAmount(actor, behavior.event, rotationCostId, variableAmount, strengthChoice.ability, card) }], targets);
       if(behavior.event.targetPrintedMilitaryPayment){const amount=Math.floor(Math.max(0,(this.def(this.state.instances[targetId!]).printedAbilities.military??0)+(this.state.instances[targetId!].printedDelta.military??0))/5);this.applyOps(actor,card,[{op:"gainInfluence",amount}],[]);}
       if(behavior.event.chooseInfluence==="restore-services"){const id=`restricted-restoration-${this.state.nextSerial++}`;seat.appliedInfluence-=variableAmount!;(seat.restrictedRestorations??=[]).push({id,sourceId:card.id,sourceGeneration:card.entryGeneration,remaining:variableAmount!,turn:this.state.turn});this.recordBenefit({kind:"restrictedRestoration",seatId:actor,amount:variableAmount!,ruleEffectId:id});}
       if(behavior.event.chooseInfluence==="hire-raiders"){this.applyOps(actor,card,[{op:"dealDamage",amount:variableAmount!,attack:false}],[targetId!]);this.applyOps(actor,card,[{op:"addMark",mark:"doom",amount:1}],[rotationCostId!]);}
@@ -11439,8 +11486,8 @@ export class Engine {
       }
       if(op.op==="conditionalElderPlayBans"){
         const kinds:import("@b5/card-behaviors").TurnRuleKind[]=[];
-        if(this.effectiveBabylonInfluence()>this.state.shadowInfluence)kinds.push("ban-shadow-plays");
-        if(this.effectiveBabylonInfluence()>this.state.vorlonInfluence)kinds.push("ban-vorlon-plays");
+        if(this.effectiveBabylonInfluence()>this.playShadowInfluence(actor,source))kinds.push("ban-shadow-plays");
+        if(this.effectiveBabylonInfluence()>this.playVorlonInfluence(actor,source))kinds.push("ban-vorlon-plays");
         this.applyOps(actor,source,kinds.map(kind=>({op:"turnRule",kind})),[]);continue;
       }
       if (op.op === "turnRule") {
@@ -12940,7 +12987,7 @@ export class Engine {
       } else if (op.op === "discardTopOfDeck") {
         const amount =
           op.amount === "shadowPlusVorlon"
-            ? this.playShadowInfluence(actor,source) + this.state.vorlonInfluence
+            ? this.playShadowInfluence(actor,source) + this.playVorlonInfluence(actor,source)
             : op.amount;
         const order = this.state.deckOrder[actor] ?? [];
         const take = Math.min(amount, order.length);
@@ -17107,9 +17154,9 @@ export class Engine {
   private eventStrengthConflictLegal(event: NonNullable<Behavior["event"]>, conflict: ConflictState): boolean {
     return conflict.status === "initiated" && (!event.conflictType || conflict.type === event.conflictType) && !(conflict.multiSide && event.conflictStrength?.mode === "oppose");
   }
-  private eventStrengthAmount(actor: string, event: NonNullable<Behavior["event"]>, rotationCostId: string | undefined, variableAmount: number | undefined, ability: string | undefined): number {
+  private eventStrengthAmount(actor: string, event: NonNullable<Behavior["event"]>, rotationCostId: string | undefined, variableAmount: number | undefined, ability: string | undefined, card?: CardInstance): number {
     const amount = event.conflictStrength?.amount;
-    if (amount === "vorlon-influence") return this.state.vorlonInfluence;
+    if (amount === "vorlon-influence") return card ? this.playVorlonInfluence(actor, card) : this.state.vorlonInfluence;
     if (amount === "paid-half") return Math.floor((variableAmount ?? 0) / 2);
     if (amount === "techno-mages") return 3 * controlled(this.state, actor).filter(card => this.inPlay(card) && ["character", "fleet"].includes(this.def(card).primaryType) && this.effectiveBoldTraits(card).some(trait => /\bTechno-mage\b/i.test(trait))).length;
     if (amount === "rotated-ability") {
@@ -18454,7 +18501,7 @@ export class Engine {
     if((this.state.sponsorshipIdentityBans??[]).some(ban=>ban.seatId===seat.seatId && ban.identityKey===definition.identityKey && ban.turn===this.state.turn))return false;
     if(this.behavior(card)?.character?.soulHunter && Object.values(this.state.instances).some(source=>this.inPlay(source) && this.def(source).primaryType==="aftermath" && this.behavior(source)?.aftermath?.globalSoulHunterSponsorBan && !this.hostTextBlanked(source)))return false;
     if(definition.primaryType==="character" && this.foreignCharacterBarred(seat.seatId,card))return false;
-    const vorlonMinimum=this.behavior(card)?.enhancement?.sponsorMinimumVorlonInfluence;if(vorlonMinimum!==undefined && this.state.vorlonInfluence<vorlonMinimum)return false;
+    const vorlonMinimum=this.behavior(card)?.enhancement?.sponsorMinimumVorlonInfluence;if(vorlonMinimum!==undefined && this.playVorlonInfluence(seat.seatId,card,true)<vorlonMinimum)return false;
     const minimum=this.behavior(card)?.enhancement?.allPlayersMinimumInfluence;if(minimum!==undefined && activeFactions(this.state).some(player=>effectiveInfluenceRating(this.state,player,this.deps.catalog)<minimum))return false;
     const sponsorTraitBan=this.behavior(card)?.character?.sponsorForbidFactionTraits;
     if(sponsorTraitBan?.some(trait=>controlled(this.state,seat.seatId).some(c=>this.inPlay(c) && hasCharacterTrait(c,this.def(c),trait,this.state,this.deps.catalog))))return false;
@@ -21246,6 +21293,7 @@ export class Engine {
     card.readySkips = undefined;
     card.attackDamageResistUntilEot = 0;
     if(card.shadowPlay?.generation===card.entryGeneration && card.shadowPlay.turn===this.state.turn)card.shadowPlay.generation++;
+    if(card.vorlonPlay?.generation===card.entryGeneration && card.vorlonPlay.turn===this.state.turn)card.vorlonPlay.generation++;
     card.entryGeneration += 1;
     card.acquiredTraits=undefined;
     card.consultantDeployment=undefined;

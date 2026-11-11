@@ -202,7 +202,8 @@ export interface CardInstance {
   namedEvent?:string;
   teamPlayerDiscount?:{generation:number;hostId:string;hostGeneration:number;turn:number;amount:number};
   designatedPlayer?:{generation:number;seatId:string};
-  shadowPlay?:{generation:number;turn:number;value:number};
+  shadowPlay?:{generation:number;turn:number;value:number;grantId?:string;grantGeneration?:number};
+  vorlonPlay?:{generation:number;turn:number;value:number;grantId?:string;grantGeneration?:number};
   protectedCharacter?:{id:string;generation:number;hostGeneration:number};
   ongoingPromotion?:{sourceGeneration:number;hostId:string;hostGeneration:number;controllerSeat:string;active:boolean};
   aftermathOrigin?:{generation:number;actor:string;conflict:ConflictState};

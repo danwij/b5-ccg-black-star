@@ -577,6 +577,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(card.id==="owner:1644")return ["character","fleet","enhancement","conflict"];
   if(card.id==="owner:790")return [];
   if(["owner:1333","owner:1334","owner:1335","owner:1632","owner:1642"].includes(card.id))return ["fleet","character","enhancement",...(["owner:1334","owner:1632"].includes(card.id)?["location" as const]:[]),...(["owner:1335","owner:1642"].includes(card.id)?["conflict" as const]:[])];
+  if(card.id==="owner:1673")return ["event","conflict","enhancement"];
   if(["owner:601","owner:1058","owner:1536","owner:1603"].includes(card.id))return ["character"];
   if(card.id==="owner:1001")return ["agenda"];
   if(card.id==="owner:74" || card.id==="owner:145")return ["event"];
@@ -1264,6 +1265,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.event?.soloFlight||behavior.event?.antiPsiTraining||behavior.character?.activated?.brakiriStrength)keys.add("flag:appliedOpposition");
   if(behavior.conflict?.onInitiateMutualTensionWar||behavior.conflict?.onWin?.some(op=>op.op==="raiseIncomingTensions"||op.op==="damageControlledFleetsAndLocations"))keys.add("flag:tensionConflict");
   if(behavior.location?.uncontrolled||behavior.location?.autoOpposeWhenTargeted||behavior.location?.effectUntargetable||behavior.location?.elderPlayInfluence||behavior.location?.readyElderInfluence)keys.add("flag:cosmicLocation");
+  if(behavior.enhancement?.vorlonLegacy)keys.add("flag:vorlonLegacy");
   if(behavior.conflict?.supportBabylonHalf)keys.add("flag:halfBabylonSupport");
   if(behavior.aftermath?.warSurrender)keys.add("flag:warSurrender");
   if(behavior.conflict?.targetlessMilitary)keys.add("flag:targetlessMilitary");

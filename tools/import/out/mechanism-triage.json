@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11T08:44:15.504Z",
+  "generatedAt": "2026-11-11T11:02:19.922Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -25,15 +25,15 @@
     "activated": 439,
     "simple-events": 262,
     "conflict-aftermath": 410,
-    "replace-attach": 296,
-    "blocked": 237,
+    "replace-attach": 297,
+    "blocked": 236,
     "politics": 38,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1273,
-    "needs-review": 455,
+    "covered": 1274,
+    "needs-review": 454,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1273,
-    "blockedCount": 443,
+    "enabledCount": 1274,
+    "blockedCount": 442,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -31572,12 +31572,12 @@
         "marks",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
-      "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "suggestedWave": "replace-attach",
+      "proposedBehaviorId": "enhancement.we-have-always-been-here",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 1674,
