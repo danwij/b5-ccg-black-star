@@ -12,7 +12,7 @@ import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlaceme
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
-import { placementPose, placementTargetGeometry, visualCardPose } from "./placement-geometry";
+import { createVisualCardPoseResolver, placementPose, placementTargetGeometry, visualCardPose } from "./placement-geometry";
 import type { MatchPresentation } from "./match-presentation";
 import type { LivePlacement } from "./live-placement";
 import { InfluenceCrystals, powerCalculationText, type CrystalInfluence } from "./influence-crystals";
@@ -411,35 +411,69 @@ export class TablePreviewScreen {
       this.syncTransport(); this.syncDiscardBrowser(); this.fitControlPanel(); this.paintFocus();
       return;
     }
-    for (const child of [...this.liveActions.children]) child.dispose();
-    this.buttons.clear();
     const compact = this.chromeLayout().compact;
     this.liveStatus.isVisible = !compact;
-    if (compact) {
-      const prompt = bodyText("phone-decision", 15, 48); prompt.resizeToFit = true;
-      prompt.width = `${(this.canvas.clientWidth || 390) - 32}px`;
-      prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
-      this.liveActions.addControl(prompt);
-      if (this.phoneSheet === "more") this.addPhoneTensionTable(this.liveActions);
-    }
     const actions = compact ? this.visiblePhoneActions() : this.getActions().filter(action => action.id !== "drawer" && !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close");
-    for (const action of actions) {
-      const button = this.makeButton(action.id, action.label);
-      button.isEnabled = !action.disabled;
-      button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
-      if (button.textBlock) button.textBlock.textWrapping = true;
-      this.buttons.set(action.id, button); this.liveActions.addControl(button);
-    }
-    const details = bodyText("match-details", 14, 100);
-    details.text = !compact || this.phoneSheet === "more" ? this.live.status.split("\n\n").slice(2).join("\n\n") : "Tap Hand to inspect a card and choose an enabled action.";
-    details.resizeToFit = true;
-    this.liveActions.addControl(details);
+    this.syncActionControls(actions, compact);
     if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.syncTransport();
     this.fitControlPanel();
     this.syncDiscardBrowser();
     this.syncTurnPrompt();
     this.paintFocus();
+  }
+
+  private liveActionControls?: { panel: StackPanel; compact: boolean; prompt?: TextBlock;
+    details: TextBlock; labels: Map<string, string>; order: Control[] };
+
+  private syncActionControls(actions: readonly PreviewAction[], compact: boolean): void {
+    const panel = this.liveActions;
+    if (!panel || !this.live) return;
+    // The More sheet embeds a dynamic tension table; retain its existing rebuild.
+    const rebuild = compact && this.phoneSheet === "more";
+    let controls = this.liveActionControls;
+    if (rebuild || !controls || controls.panel !== panel || controls.compact !== compact) {
+      for (const child of [...panel.children]) child.dispose();
+      this.buttons.clear();
+      const prompt = compact ? bodyText("phone-decision", 15, 48) : undefined;
+      if (prompt) { prompt.resizeToFit = true; panel.addControl(prompt); }
+      const details = bodyText("match-details", 14, 100); details.resizeToFit = true;
+      controls = { panel, compact, prompt, details, labels: new Map(), order: [] };
+      this.liveActionControls = rebuild ? undefined : controls;
+      if (rebuild) this.addPhoneTensionTable(panel);
+    }
+    if (controls.prompt) {
+      controls.prompt.width = `${(this.canvas.clientWidth || 390) - 32}px`;
+      controls.prompt.text = this.phoneSheet === "actions" ? this.currentDecision() : "Table controls and public information";
+    }
+    const wanted = new Set(actions.map(action => action.id));
+    for (const [id, button] of this.buttons) if (!wanted.has(id)) {
+      button.dispose(); this.buttons.delete(id); controls.labels.delete(id);
+    }
+    const buttons = actions.map(action => {
+      let button = this.buttons.get(action.id);
+      // A changed label can change decision styling. Recreate that button only.
+      if (!button || controls!.labels.get(action.id) !== action.label) {
+        button?.dispose(); button = this.makeButton(action.id, action.label);
+        this.buttons.set(action.id, button); controls!.labels.set(action.id, action.label);
+      }
+      button.isEnabled = !action.disabled;
+      button.height = `${Math.max(44, Math.ceil(action.label.length / 25) * 20 + 16)}px`;
+      if (button.textBlock) button.textBlock.textWrapping = true;
+      return button;
+    });
+    controls.details.text = !compact || this.phoneSheet === "more" ? this.live.status.split("\n\n").slice(2).join("\n\n") : "Tap Hand to inspect a card and choose an enabled action.";
+    if (rebuild) {
+      for (const button of buttons) panel.addControl(button);
+      panel.addControl(controls.details);
+    } else {
+      const order: Control[] = [...(controls.prompt ? [controls.prompt] : []), ...buttons, controls.details];
+      if (order.length !== controls.order.length || order.some((control, i) => control !== controls!.order[i])) {
+        for (const child of [...panel.children]) panel.removeControl(child);
+        for (const child of order) panel.addControl(child);
+        controls.order = order;
+      }
+    }
   }
 
   private syncTurnPrompt(): void {
@@ -1153,6 +1187,8 @@ export class TablePreviewScreen {
     this.discardBrowserSeat = null;
     this.discardBrowserKey = "";
     this.discardBrowser = null;
+    this.cardLayoutCache = undefined;
+    this.liveActionControls = undefined;
     this.ui?.dispose();
     this.influenceCrystals?.dispose();
     this.influenceCrystals = null;
@@ -2002,6 +2038,7 @@ export class TablePreviewScreen {
     this.controlPanel = null; this.menuTab = null; this.phoneHud = null; this.phoneHudText = null;
     this.controlStack = null; this.controlScroll = null; this.liveActions = null; this.liveStatus = null; this.liveChat = null;
     this.drawerButton = null; this.handButton = null; this.moreButton = null; this.handScroll = null; this.handStack = null;
+    this.liveActionControls = undefined;
     this.buttons.clear(); this.phoneButtons.clear(); this.handButtons.clear(); this.phoneResourceLabels.clear();
     this.handKey = ""; this.drawerExpanded = false; this.controlsMode = mode;
     const stack = mode === "phone" ? this.buildPhoneControls(this.ui) : mode === "command" ? this.buildCommandMenu(this.ui) : null;
@@ -2458,15 +2495,23 @@ export class TablePreviewScreen {
     return poses;
   }
 
+  private cardLayoutCache?: { cards: readonly DemoCard[]; camera: CameraFrame;
+    byId: Map<string, DemoCard>; resolve?: (id: string) => CardPose };
+
   private poseOf(instanceId: string): CardPose {
     const state = this.requireState();
-    const card = state.cards.find((entry) => entry.instanceId === instanceId);
+    let layout = this.cardLayoutCache;
+    if (!layout || layout.cards !== state.cards || layout.camera !== this.cameraFrame) {
+      layout = this.cardLayoutCache = { cards: state.cards, camera: this.cameraFrame,
+        byId: new Map(state.cards.map(card => [card.instanceId, card])) };
+    }
+    const card = layout.byId.get(instanceId);
     if (!card) return { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
     if (state.inspectingId === instanceId) return inspectPose(this.cameraFrame);
     const targetPose = this.targetPoses().get(instanceId);
     if (targetPose) return targetPose;
-    const pose = visualCardPose(state, instanceId, this.cameraFrame);
-    return pose;
+    layout.resolve ??= createVisualCardPoseResolver(state.cards, this.cameraFrame);
+    return layout.resolve(instanceId);
   }
 
   private applyPose(instanceId: string, pose: CardPose, moving = false): void {

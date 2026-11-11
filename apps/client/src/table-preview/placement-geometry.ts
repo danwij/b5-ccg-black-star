@@ -29,43 +29,66 @@ export function placementTargetGeometry(state: DemoState, source: DemoCard, targ
 
 /** Placement and committed poses share geometry, so the highlighted area is the landing point. */
 export function visualCardPose(state: DemoState, id: string, camera: CameraFrame): CardPose {
-  const pose = unrotatedCardPose(state, id, camera);
-  const card = state.cards.find(entry => entry.instanceId === id)!;
-  return card.rotated ? {...pose, rotation:{...pose.rotation,y:pose.rotation.y+Math.PI/2}} : pose;
+  return createVisualCardPoseResolver(state.cards, camera)(id);
 }
 
-function unrotatedCardPose(state:DemoState,id:string,camera:CameraFrame):CardPose {
-  const card = state.cards.find(entry => entry.instanceId === id)!;
+/** One board generation shares footprints, seat lists and resolved host poses. */
+export function createVisualCardPoseResolver(cards: readonly DemoCard[], camera: CameraFrame): (id: string) => CardPose {
+  const byId = new Map(cards.map(card => [card.instanceId, card]));
+  const footprints = cardFootprints(cards);
+  const attachments = new Map<string, DemoCard[]>();
+  const counts = new Map<string, number>();
+  for (const card of cards) {
+    const key = `${card.seat}:${card.zone}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (card.zone === "table" && card.attachedTo) {
+      const list = attachments.get(card.attachedTo) ?? [];
+      list.push(card); attachments.set(card.attachedTo, list);
+    }
+  }
+  const tableBySeat = new Map(["player", "opponent"].map(seat => [seat, cards
+    .filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo)
+    .map(entry => ({ ...entry, footprint: footprints.get(entry.instanceId) }))]));
+  const conflicts = cards.filter(entry => entry.zone === "table" && entry.placementArea === "conflict")
+    .sort((left, right) => left.name.localeCompare(right.name) || left.instanceId.localeCompare(right.instanceId));
+  const poses = new Map<string, CardPose>();
+  const resolve = (id: string): CardPose => {
+    const cached = poses.get(id);
+    if (cached) return cached;
+    const card = byId.get(id)!;
+    const pose = unrotated(card);
+    const result = card.rotated ? {...pose, rotation:{...pose.rotation,y:pose.rotation.y+Math.PI/2}} : pose;
+    poses.set(id, result);
+    return result;
+  };
+  const unrotated = (card: DemoCard): CardPose => {
   if (card.zone === "table" && card.attachedTo) {
-    const host = state.cards.find(entry => entry.instanceId === card.attachedTo && entry.zone === "table");
-    if (host) {
-      const pose = visualCardPose(state, host.instanceId, camera);
-      const attachments = state.cards.filter(entry => entry.attachedTo === host.instanceId && entry.zone === "table");
-      const index = Math.max(0, attachments.findIndex(entry => entry.instanceId === id));
+    const host = byId.get(card.attachedTo);
+    if (host?.zone === "table") {
+      const pose = resolve(host.instanceId);
+      const index = Math.max(0, attachments.get(host.instanceId)!.findIndex(entry => entry.instanceId === card.instanceId));
       const x=ATTACHMENT_STEP_X*(index+1),z=ATTACHMENT_STEP_Z*(index+1),angle=pose.rotation.y;
       return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y-(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
-  const footprints = cardFootprints(state.cards);
   const raised = (pose: CardPose): CardPose => ({...pose, position: {...pose.position,
     y: pose.position.y + (footprints.get(card.instanceId)?.layers ?? 0) * (CARD_THICKNESS + 0.02)}});
   if (card.zone === "table" && card.placementArea === "event")
     return raised({ position: { x: 2, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } });
   if (card.zone === "table" && card.placementArea === "conflict") {
-    const row = state.cards.filter(entry => entry.zone === "table" && entry.placementArea === "conflict")
-      .sort((left, right) => left.name.localeCompare(right.name) || left.instanceId.localeCompare(right.instanceId));
-    const index = Math.max(0, row.findIndex(entry => entry.instanceId === id));
+    const index = Math.max(0, conflicts.findIndex(entry => entry.instanceId === card.instanceId));
     const span = 1.35;
-    const origin = -((row.length - 1) * span) / 2;
+    const origin = -((conflicts.length - 1) * span) / 2;
     const center = conflictRowCenter();
     return raised({ position: { x: center.x + origin + index * span, y: CARD_THICKNESS, z: center.z }, rotation: { x: 0, y: 0, z: 0 } });
   }
   const seat = card.placementSeat ?? card.seat;
-  const tableCards = state.cards.filter(entry => entry.zone === "table" && entry.placementArea !== "conflict" && (entry.placementSeat ?? entry.seat) === seat && !entry.attachedTo)
-    .map(entry => ({ ...entry, footprint: footprints.get(entry.instanceId) }));
+  const tableCards = tableBySeat.get(seat)!;
   return raised(layoutPose({ zone: card.zone, order: card.order,
-    handCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "hand").length,
-    deckCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "deck").length,
-    discardCount: state.cards.filter(entry => entry.seat === card.seat && entry.zone === "discard").length,
+    handCount: counts.get(`${card.seat}:hand`) ?? 0,
+    deckCount: counts.get(`${card.seat}:deck`) ?? 0,
+    discardCount: counts.get(`${card.seat}:discard`) ?? 0,
     seat, instanceId: card.instanceId, tableCards, camera }));
+  };
+  return resolve;
 }
