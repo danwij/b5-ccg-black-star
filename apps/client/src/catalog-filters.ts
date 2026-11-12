@@ -1,6 +1,7 @@
 import type { AbilityKind, OwnerCardFace } from "@b5/card-catalog/face";
 
 export type FilterPanelId =
+  | "rulesImplementation"
   | "types"
   | "subtypes"
   | "marks"
@@ -22,6 +23,7 @@ export interface CatalogFilterState {
   races: Set<string>;
   editions: Set<string>;
   rarity: Set<string>;
+  rulesImplementation: Set<string>;
   costMin: string;
   costMax: string;
   diplomacyMin: string;
@@ -38,6 +40,7 @@ export interface CatalogFilterState {
 }
 
 export const FILTER_PANEL_LABELS: Record<FilterPanelId, string> = {
+  rulesImplementation: "Rules implementation",
   types: "Type",
   subtypes: "SubTypes",
   marks: "Mark",
@@ -53,6 +56,7 @@ export const FILTER_PANEL_LABELS: Record<FilterPanelId, string> = {
 };
 
 export const FILTER_PANEL_ORDER: readonly FilterPanelId[] = [
+  "rulesImplementation",
   "types",
   "subtypes",
   "marks",
@@ -84,6 +88,7 @@ export function emptyFilterState(): CatalogFilterState {
     races: new Set(),
     editions: new Set(),
     rarity: new Set(),
+    rulesImplementation: new Set(),
     costMin: "",
     costMax: "",
     diplomacyMin: "",
@@ -108,6 +113,8 @@ export interface ValueRange {
 export type RangeKey = "cost" | "diplomacy" | "intrigue" | "psi" | "leadership" | "military";
 
 export interface CatalogFilterOptions {
+  /** Present only for administrators in the card catalogue. */
+  rulesImplementation?: string[];
   types: string[];
   subtypes: string[];
   marks: string[];
@@ -132,6 +139,7 @@ const DEFAULT_RANGES: Record<RangeKey, ValueRange> = {
 export function collectFilterOptions(
   catalog: readonly OwnerCardFace[],
   abilityRanges: Record<RangeKey, ValueRange> = DEFAULT_RANGES,
+  isAdmin = false,
 ): CatalogFilterOptions {
   const types = new Set<string>();
   const subtypes = new Set<string>();
@@ -146,6 +154,7 @@ export function collectFilterOptions(
     if (card.rarity) rarity.add(card.rarity);
   }
   return {
+    ...(isAdmin ? { rulesImplementation: ["Implemented", "Not implemented"] } : {}),
     types: [...types].sort(),
     subtypes: [...subtypes].sort((a, b) => (a === "(None)" ? -1 : b === "(None)" ? 1 : a.localeCompare(b))),
     marks: MARK_KEYS.map((key) => key[0].toUpperCase() + key.slice(1)),
@@ -195,6 +204,8 @@ export function panelIsActive(
   ranges: Record<RangeKey, ValueRange> = DEFAULT_RANGES,
 ): boolean {
   switch (panel) {
+    case "rulesImplementation":
+      return state.rulesImplementation.size > 0;
     case "types":
       return state.types.size > 0;
     case "subtypes":
@@ -219,6 +230,7 @@ export function panelIsActive(
 }
 
 export function cardMatchesFilters(card: OwnerCardFace, state: CatalogFilterState): boolean {
+  if (!inSetOrEmpty(state.rulesImplementation, card.rulesImplemented ? "Implemented" : "Not implemented")) return false;
   const query = state.query.trim().toLowerCase();
   if (query) {
     // Search name, type line, and rules/bold text — not flavor/quote text.

@@ -89,6 +89,21 @@ it("requires authentication on every data endpoint and denies regular users all 
   expect((await session.json() as any).token).toBe(player.gameToken); expect(session.headers.get("cache-control")).toBe("no-store");
   const codes = await request("/auth/codes", { cookie: cookie(admin) }); expect(codes.status).toBe(200); await codes.arrayBuffer();
 });
+it("projects accurate rules implementation status only in the admin catalogue", async () => {
+  const cards = await (await request("/catalog", { cookie: cookie(admin) })).json() as Array<{ id: string; rulesImplemented: boolean }>;
+  expect(cards.length).toBeGreaterThan(0);
+  expect(cards.every(card => typeof card.rulesImplemented === "boolean")).toBe(true);
+  for (const implemented of [true, false]) {
+    const card = cards.find(card => card.rulesImplemented === implemented);
+    expect(card).toBeDefined();
+    const mechanic = await (await request(`/lab/mechanic?id=${encodeURIComponent(card!.id)}`, { cookie: cookie(admin) })).json() as { placeable: boolean };
+    expect(mechanic.placeable).toBe(implemented);
+  }
+  const playerCards = await (await request("/catalog", { cookie: cookie(player) })).json() as Array<Record<string, unknown>>;
+  expect(playerCards).toHaveLength(cards.length);
+  expect(playerCards.every(card => !("rulesImplemented" in card))).toBe(true);
+});
+
 it("keeps only the application shell, static assets and minimal health public, and prevents static path traversal", async () => {
   expect(await (await request("/health")).json()).toEqual({ ok: true });
   for (const path of ["/", "/login", "/signup", "/assets/app.js"]) { const result = await request(path); expect(result.status, path).toBe(200); await result.arrayBuffer(); }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { cardMatchesFilters, collectFilterOptions, emptyFilterState, panelIsActive } from "./catalog-filters";
+import { applyFilterHit } from "./filter-ui";
 
 function face(partial: Partial<OwnerCardFace>): OwnerCardFace {
   return {
@@ -27,6 +28,29 @@ function face(partial: Partial<OwnerCardFace>): OwnerCardFace {
 }
 
 describe("catalog filters", () => {
+  it("filters implemented rules in combination with existing filters and clears the selection", () => {
+    const cards = [face({ rulesImplemented: true }), face({ rulesImplemented: false }),
+      face({ primaryType: "Event", rulesImplemented: true })];
+    let state = emptyFilterState();
+    expect(cards.filter(card => cardMatchesFilters(card, state))).toHaveLength(3);
+    state.types.add("Character");
+    state = applyFilterHit(state, "set:rulesImplementation:Implemented");
+    expect(panelIsActive(state, "rulesImplementation")).toBe(true);
+    expect(cards.filter(card => cardMatchesFilters(card, state))).toEqual([cards[0]]);
+    state = applyFilterHit(state, "set:rulesImplementation:Not implemented");
+    expect(cards.filter(card => cardMatchesFilters(card, state))).toEqual(cards.slice(0, 2));
+    state = applyFilterHit(state, "set:rulesImplementation:Implemented");
+    expect(cards.filter(card => cardMatchesFilters(card, state))).toEqual([cards[1]]);
+    state = applyFilterHit(state, "clear");
+    expect(panelIsActive(state, "rulesImplementation")).toBe(false);
+    expect(cards.filter(card => cardMatchesFilters(card, state))).toHaveLength(3);
+  });
+
+  it("offers rules implementation only for the admin catalogue", () => {
+    expect(collectFilterOptions([]).rulesImplementation).toBeUndefined();
+    expect(collectFilterOptions([], undefined, true).rulesImplementation).toEqual(["Implemented", "Not implemented"]);
+  });
+
   it("filters by type, race, mark and text", () => {
     const state = emptyFilterState();
     state.types.add("Character");

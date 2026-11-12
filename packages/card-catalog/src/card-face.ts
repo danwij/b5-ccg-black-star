@@ -104,6 +104,8 @@ export interface CardRuling {
 }
 
 export interface OwnerCardFace {
+  /** Admin catalogue projection: enabled rules with a resolvable behavior (or a vanilla body). */
+  rulesImplemented?: boolean;
   /** Match-only counters, distinct from rules marks and printed traits. */
   chaosTokens?: number;
   /** Exact rules-definition aliases for this printing's artwork. */

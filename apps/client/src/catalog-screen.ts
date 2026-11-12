@@ -93,8 +93,9 @@ export class CatalogScreen {
     private readonly catalog: OwnerCardFace[],
     abilityRanges: import("./catalog-filters").CatalogFilterOptions["abilityRanges"],
     private readonly handlers: CatalogScreenHandlers,
+    isAdmin = false,
   ) {
-    this.filterOptions = collectFilterOptions(catalog, abilityRanges);
+    this.filterOptions = collectFilterOptions(catalog, abilityRanges, isAdmin);
     this.overlay.zIndex = 1000;
     this.search = document.createElement("input");
     this.search.type = "text";
@@ -752,24 +753,31 @@ export class CatalogScreen {
     };
     button("Close filters", () => this.toggleFilters());
     button("Apply filters", () => this.runSearch());
-    for (const hit of ui.hits) {
+    this.appendFilterAccessibility(ui.hits);
+    this.handlers.onRender();
+  }
+
+  private appendFilterAccessibility(hits: readonly FilterHit[]): void {
+    for (const hit of hits) {
       if (hit.id.startsWith("range:")) continue;
       const [kind, panel, ...value] = hit.id.split(":");
       const label = kind === "set" ? `${FILTER_PANEL_LABELS[panel as FilterPanelId] ?? panel}: ${value.join(":")}`
         : kind === "open" ? `Add ${FILTER_PANEL_LABELS[panel as FilterPanelId]} filter`
         : kind === "close" ? `Close ${FILTER_PANEL_LABELS[panel as FilterPanelId]} filter` : "Clear filters";
-      const control = button(label, () => {
+      const control = document.createElement("button");
+      control.textContent = label;
+      control.addEventListener("click", () => {
         this.filters = applyFilterHit(this.filters, hit.id, this.filterOptions.abilityRanges);
         if (kind === "open") this.filterFocusPanel = panel as FilterPanelId;
         if (kind === "clear") this.filterScroll = 0;
         void this.render();
       });
+      this.a11y.append(control);
       if (kind === "set") {
-        const selected = this.filters[panel as "types" | "subtypes" | "marks" | "races" | "editions" | "rarity"];
+        const selected = this.filters[panel as "types" | "subtypes" | "marks" | "races" | "editions" | "rarity" | "rulesImplementation"];
         control.setAttribute("aria-pressed", String(selected.has(value.join(":"))));
       }
     }
-    this.handlers.onRender();
   }
 
   private async render(): Promise<void> {
@@ -912,6 +920,7 @@ export class CatalogScreen {
     searchBtn.textContent = "Search";
     searchBtn.addEventListener("click", () => this.runSearch());
     this.a11y.append(searchBtn);
+    if (!phone) this.appendFilterAccessibility(this.filterHits);
     if (phone) {
       const filters = document.createElement("button"); filters.textContent = "Filters";
       filters.addEventListener("click", () => this.toggleFilters()); this.a11y.append(filters);

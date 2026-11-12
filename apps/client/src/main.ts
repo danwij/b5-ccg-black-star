@@ -294,7 +294,7 @@ let socialPaintQueued = false;
 const catalogScreen = new CatalogScreen(app, a11y, catalog, abilityRanges, {
   onLeave: () => void setMode("home"),
   onRender: () => app.render(),
-});
+}, account.role === "admin");
 catalogScreen.attachOverlay(app.stage);
 const labScreen = new MechanicLabScreen(app, a11y, catalog, {
   onLeave: () => void setMode("home"),

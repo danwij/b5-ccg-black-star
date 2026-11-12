@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { basename, dirname, extname, join, normalize, relative, isAbsolute, sep } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
-import { summarizeMechanic } from "@b5/card-catalog/mechanic";
+import { summarizeMechanic, resolveLabCard, placeableReason } from "@b5/card-catalog/mechanic";
 import { WebSocketServer } from "ws";
 import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
@@ -24,6 +24,10 @@ const artworkAliases = new Map<string, string[]>();
 for (const definition of catalogMap().values()) for (const printing of definition.printingIds)
   artworkAliases.set(printing, [...(artworkAliases.get(printing) ?? []), definition.id]);
 const ownerCards = ownerCatalog.cards.map(card => ({ ...card, definitionIds: artworkAliases.get(card.id) }));
+const adminOwnerCards = ownerCards.map(card => ({
+  ...card,
+  rulesImplemented: placeableReason(resolveLabCard(card.id).playable).placeable,
+}));
 const matchDbPath = process.env.MATCH_DB_PATH ?? join(root, "matches.sqlite");
 const clientDist = process.env.CLIENT_DIST ?? join(root, "apps/client/dist");
 const store = new SqliteMatchStore(matchDbPath);
@@ -177,8 +181,8 @@ const server = createServer((request, response) => {
     return;
   }
   if (request.url === "/catalog") {
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify(ownerCards));
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(account!.role === "admin" ? adminOwnerCards : ownerCards));
     return;
   }
   if (request.url === "/catalog/ranges") {

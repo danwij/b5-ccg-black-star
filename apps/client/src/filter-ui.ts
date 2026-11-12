@@ -183,6 +183,7 @@ export function buildFilterUi(
     y += 18;
 
     for (const panel of FILTER_PANEL_ORDER) {
+      if (panel === "rulesImplementation" && !options.rulesImplementation) continue;
       if (state.openPanels.has(panel)) continue;
       const active = panelIsActive(state, panel, options.abilityRanges);
       const row = new Graphics();
@@ -203,10 +204,13 @@ export function buildFilterUi(
   };
   const openPanels = () => {
     for (const panel of FILTER_PANEL_ORDER) {
+      if (panel === "rulesImplementation" && !options.rulesImplementation) continue;
       if (!state.openPanels.has(panel)) continue;
       panelOffsets[panel] = y;
       y += heading(content, hits, FILTER_PANEL_LABELS[panel], y, panel, touch);
-      if (panel === "types") {
+      if (panel === "rulesImplementation") {
+        for (const value of options.rulesImplementation ?? []) y += checkbox(content, hits, 8, y, state.rulesImplementation.has(value), value, `set:rulesImplementation:${value}`, touch) + 4;
+      } else if (panel === "types") {
         for (const value of options.types) y += checkbox(content, hits, 8, y, state.types.has(value), value, `set:types:${value}`, touch) + 4;
       } else if (panel === "subtypes") {
         for (const value of options.subtypes) y += checkbox(content, hits, 8, y, state.subtypes.has(value), value, `set:subtypes:${value}`, touch) + 4;
@@ -305,7 +309,7 @@ export function applyFilterHit(
   if (hitId.startsWith("set:")) {
     const [, key, ...rest] = hitId.split(":");
     const value = rest.join(":");
-    const setKey = key as "types" | "subtypes" | "marks" | "races" | "editions" | "rarity";
+    const setKey = key as "types" | "subtypes" | "marks" | "races" | "editions" | "rarity" | "rulesImplementation";
     const next = new Set(state[setKey]);
     if (next.has(value)) next.delete(value);
     else next.add(value);
