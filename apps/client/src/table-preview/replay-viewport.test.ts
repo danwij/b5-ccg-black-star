@@ -24,6 +24,11 @@ it.each([[320,568],[568,320],[768,1024],[1024,768],[1280,800]])("keeps replay GU
     const back=Reflect.get(view,"transportBack"),rect=layoutReplayTransport(width,height).back;
     expect([back.leftInPixels,back.topInPixels,back.widthInPixels,back.heightInPixels]).toEqual([rect.x,rect.y,rect.w,rect.h]);
     back.onPointerClickObservable.notifyObservers({});expect(actions).toHaveBeenCalledExactlyOnceWith("archive");
+    const perspective=Reflect.get(view,"transportPerspective"),perspectiveRect=layoutReplayTransport(width,height).perspective;
+    expect([perspective.leftInPixels,perspective.topInPixels,perspective.widthInPixels,perspective.heightInPixels]).toEqual([perspectiveRect.x,perspectiveRect.y,perspectiveRect.w,perspectiveRect.h]);
+    expect(Reflect.get(view,"overControls").call(view,perspectiveRect.x+4,perspectiveRect.y+4)).toBe(true);
+    actions.mockClear();perspective.onPointerClickObservable.notifyObservers({});expect(actions).toHaveBeenCalledExactlyOnceWith("perspective");
+    view.focusAction("perspective");expect(perspective.thickness).toBe(3);
     view.focusAction("archive");expect(back.thickness).toBe(3);
     view.focusAction(null);expect(back.thickness).toBe(1);
     if(width<900) expect(Reflect.get(view,"resourceHud").call(view).height).toBeGreaterThanOrEqual(REPLAY_HEADER_HEIGHT);

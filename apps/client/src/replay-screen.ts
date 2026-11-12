@@ -13,6 +13,7 @@ import { layoutReplayTransport, REPLAY_HEADER_HEIGHT, replayTransportHeight, seq
 import { replayArchiveLayout } from "./replay-archive-layout";
 import { playerResources, resourceDescription } from "./player-resources";
 import { conflictInspectionCard, conflictPlaques } from "./conflict-briefing";
+import { replayPerspective } from "./replay-perspective";
 
 async function get<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -35,6 +36,9 @@ export class ReplayScreen {
   private generation = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private browsingCards = false;
+  private browsingPerspective = false;
+  private perspective: string | undefined;
+  private restorePerspectiveFocus = false;
   private cardPage = 0;
   private handSeat: string | null = null;
   private opponent: string | undefined;
@@ -50,6 +54,7 @@ export class ReplayScreen {
   private seekGeneration = 0;
   private draggingSlider = false;
   private backButton: Graphics | null = null;
+  private perspectiveButton: Graphics | null = null;
   private transportLayout: ReplayTransportLayout | null = null;
   private listBody: Container | null = null;
   private listBounds: { x: number; y: number; w: number; h: number } | null = null;
@@ -65,7 +70,7 @@ export class ReplayScreen {
   }
   async activate(): Promise<void> { this.active = true; await this.list(); }
   private async list(): Promise<void> {
-    this.stopTable(); this.summary = null; this.playback = null; this.browsingCards = false;
+    this.stopTable(); this.summary = null; this.playback = null; this.browsingCards = false; this.browsingPerspective = false;
     this.listScroll = 0;
     const generation = this.generation;
     try { this.games = await get(`/replays?offset=${this.offset}`); this.message = this.games.length ? "" : "No recorded games yet."; }
@@ -82,10 +87,16 @@ export class ReplayScreen {
   }
   deactivate(): void { this.active = false; this.stopTable(); }
   pause(): void { this.playback?.pause(); }
+  private observation() { return replayPerspective(this.playback!.frame.observation, this.perspective); }
+  private perspectiveLabel(): string {
+    const observation = this.observation();
+    return `Perspective: ${observation.factions.find(seat => seat.seatId === observation.recipient)?.displayName ?? observation.recipient} ▾`;
+  }
   private controls(): Array<{ id: string; label: string; disabled: boolean }> {
     const p = this.playback!;
     return [
       { id: "archive", label: "Back to recorded games", disabled: false },
+      { id: "perspective", label: this.perspectiveLabel(), disabled: false },
       { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "export", label: "Export game (JSON)", disabled: false },
       { id: "compact", label: "Clean up recording", disabled: this.summary?.status !== "finished" },
@@ -95,8 +106,8 @@ export class ReplayScreen {
       }] : []),
       ...p.frame.observation.factions.map(seat => ({ id: `hand:${seat.seatId}`,
         label: `Inspect hand: ${seat.displayName}`, disabled: false })),
-      ...p.frame.observation.factions.filter(seat => seat.seatId !== p.frame.observation.recipient).map(seat => ({
-        id: `opponent:${seat.seatId}`, label: `View opponent: ${seat.displayName}`, disabled: false })),
+      ...p.frame.observation.factions.filter(seat => seat.seatId !== this.observation().recipient).map(seat => ({
+        id: `opponent:${seat.seatId}`, label: `Opponent shown: ${seat.displayName}${seat.seatId === this.opponent ? " ✓" : ""}`, disabled: false })),
     ];
   }
   private status(): string {
@@ -115,10 +126,10 @@ export class ReplayScreen {
     this.drawFinished = new Promise(resolve => { finish = resolve; });
     try {
       for (const child of this.root.removeChildren()) if (child !== this.table.root) child.destroy({ children: true });
-      this.backButton = null;
+      this.backButton = null; this.perspectiveButton = null;
       this.hits = []; this.rowHits = []; this.listBody = null; this.listBounds = null; this.a11y.replaceChildren();
-      if (!this.playback || this.browsingCards) { this.showList(); return; }
-      const p = this.playback, observation = p.frame.observation;
+      if (!this.playback || this.browsingCards || this.browsingPerspective) { this.showList(); return; }
+      const observation = this.observation();
       // Never expose stored choices as interactive game commands.
       const viewObservation = { ...observation, legalActions: [], pending: null };
       if (this.graphics() !== "2d" && !this.fallback) {
@@ -166,17 +177,20 @@ export class ReplayScreen {
     } finally { this.drawing = false; finish(); }
   }
   private syncA11y(): void {
-    if (!this.playback || this.browsingCards) return;
+    if (!this.playback || this.browsingCards || this.browsingPerspective) return;
     this.a11y.replaceChildren();
-    const note = document.createElement("div"); note.textContent = `${this.status()}\n${playerResources(this.playback.frame.observation).map(resourceDescription).join("\n")}`; this.a11y.append(note);
+    const note = document.createElement("div"); note.setAttribute("aria-live", "polite");
+    note.textContent = `${this.perspectiveLabel()}\n${this.status()}\n${playerResources(this.observation()).map(resourceDescription).join("\n")}`; this.a11y.append(note);
     for (const action of this.live?.getActions() ?? this.controls()) {
       const button = document.createElement("button"); button.textContent = action.label; button.disabled = action.disabled;
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
       button.addEventListener("focus", () => {
         this.live?.focusAction(action.id);
         if (action.id === "archive") this.paintBackFocus(true);
+        if (action.id === "perspective") this.paintPerspectiveFocus(true);
       });
-      button.addEventListener("blur", () => { if (action.id === "archive") this.paintBackFocus(false); }); this.a11y.append(button);
+      button.addEventListener("blur", () => { if (action.id === "archive") this.paintBackFocus(false); if (action.id === "perspective") this.paintPerspectiveFocus(false); }); this.a11y.append(button);
+      if (action.id === "perspective" && this.restorePerspectiveFocus) { this.restorePerspectiveFocus = false; button.focus(); }
     }
     if (!this.live) {
       for (const control of this.table.getConflictControls()) {
@@ -203,7 +217,7 @@ export class ReplayScreen {
     if (!this.playback) return undefined;
     const playback = this.playback;
     return { sequence: playback.frame.sequence, lastSequence: playback.lastSequence, paused: playback.paused,
-      ended: playback.ended, caption: this.status().split("\n")[0] ?? "" };
+      ended: playback.ended, caption: this.status().split("\n")[0] ?? "", perspectiveLabel: this.perspectiveLabel() };
   }
   private appendTransportA11y(): void {
     const transport = this.transportState();
@@ -229,6 +243,13 @@ export class ReplayScreen {
       .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
     this.paint();
   }
+  private paintPerspectiveFocus(focused: boolean): void {
+    if (!this.perspectiveButton || !this.transportLayout) return;
+    const rect = this.transportLayout.perspective;
+    this.perspectiveButton.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
+      .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
+    this.paint();
+  }
   private drawTransport(): void {
     const transport = this.transportState();
     if (!transport) { this.transportLayout = null; return; }
@@ -246,6 +267,11 @@ export class ReplayScreen {
     this.backButton = new Graphics(); this.root.addChild(this.backButton); this.paintBackFocus(false);
     const backLabel = new Text({ text: "← Back", style: { fill: "#f7f3ea", fontSize: 15 } });
     backLabel.position.set(layout.back.x + 12, layout.back.y + 14); this.root.addChild(backLabel);
+    this.perspectiveButton = new Graphics(); this.root.addChild(this.perspectiveButton); this.paintPerspectiveFocus(false);
+    const perspectiveLabel = new Text({ text: this.perspectiveLabel(), style: { fill: "#f7f3ea", fontSize: 14, wordWrap: true, wordWrapWidth: layout.perspective.w - 16, breakWords: true } });
+    perspectiveLabel.position.set(layout.perspective.x + 8, layout.perspective.y + 5); this.root.addChild(perspectiveLabel);
+    const mask = new Graphics().rect(layout.perspective.x, layout.perspective.y, layout.perspective.w, layout.perspective.h).fill(0xffffff);
+    this.root.addChild(mask); perspectiveLabel.mask = mask;
     button(layout.play, transport.ended ? "Ended" : transport.paused ? "Play" : "Pause", !transport.ended);
     button(layout.previous, "Prev", transport.sequence > 0);
     button(layout.next, "Next", !transport.ended);
@@ -258,15 +284,16 @@ export class ReplayScreen {
     const cards = this.browsingCards ? [...new Map([...this.playback!.frame.observation.cards,
       ...this.playback!.frame.observation.hand].map(card => [card.viewRef, card])).values()]
       .filter(card => !this.handSeat || card.ownerSeat === this.handSeat && card.zone === "hand") : [];
-    const rows = this.browsingCards ? cards.map(card => ({ id: `inspect:${card.viewRef}`,
+    const rows = this.browsingPerspective ? this.observation().factions.map(seat => ({ id: `perspective:${seat.seatId}`,
+      label: `${seat.seatId === this.observation().recipient ? "✓ " : ""}${seat.displayName} · ${seat.race}` })) : this.browsingCards ? cards.map(card => ({ id: `inspect:${card.viewRef}`,
       label: `${this.summary!.players.find(p => p.seatId === card.ownerSeat)?.name ?? card.ownerSeat} · ${card.zone} · ${card.name}` }))
       : this.games.map(game => ({ id: `game:${game.id}`, label: `Game UUID: ${game.id}\n${new Date(game.startedAt).toLocaleString()} · ${game.hasHuman ? "Human involved" : "Bots only"} · ${game.status} · ${game.lastSequence} actions\n${game.players.map(p => `${p.name}: ${p.deckName}`).join(" · ")}` }));
-    const rowStep = this.browsingCards ? 82 : 110;
+    const rowStep = this.browsingCards || this.browsingPerspective ? 82 : 110;
     const capacity = this.rowsPerPage();
-    if (this.browsingCards) this.cardPage = Math.min(this.cardPage, Math.max(0, Math.ceil(cards.length / capacity) - 1));
-    const page = this.browsingCards ? this.cardPage : 0;
-    const layout = replayArchiveLayout(this.width,this.height,this.browsingCards);
-    const title = new Text({ text: this.browsingCards ? `${this.handSeat ? "Hand" : "All cards"} · ${layout.compact ? "paused" : "playback paused"}` : "Recorded games", style: { fill: "#f4e7c5", fontSize: 26 } });
+    if (this.browsingCards || this.browsingPerspective) this.cardPage = Math.min(this.cardPage, Math.max(0, Math.ceil(rows.length / capacity) - 1));
+    const page = this.browsingCards || this.browsingPerspective ? this.cardPage : 0;
+    const layout = replayArchiveLayout(this.width,this.height,this.browsingCards || this.browsingPerspective);
+    const title = new Text({ text: this.browsingPerspective ? "Choose perspective" : this.browsingCards ? `${this.handSeat ? "Hand" : "All cards"} · ${layout.compact ? "paused" : "playback paused"}` : "Recorded games", style: { fill: "#f4e7c5", fontSize: 26 } });
     title.position.set(24, 16); this.root.addChild(title);
     const add = (id: string, label: string, x: number, y: number, w: number, h: number, parent = this.root, row = false) => {
       const text = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, wordWrap: true, wordWrapWidth: w - 20, breakWords: true } });
@@ -278,9 +305,13 @@ export class ReplayScreen {
       const mask = new Graphics().rect(x, y, w, h).fill(0xffffff); parent.addChild(mask); text.mask = mask;
       const button = document.createElement("button"); button.textContent = label;
       button.addEventListener("click", () => this.perform(id)); this.a11y.append(button);
+      button.addEventListener("focus", () => { bg.stroke({ color: 0xf4e7c5, width: 3 }); this.paint(); });
+      button.addEventListener("blur", () => { bg.clear().roundRect(x, y, w, h, 6).fill(0x3d5c49); this.paint(); });
+      if (this.browsingPerspective && id === `perspective:${this.observation().recipient}`) button.focus();
       return h;
     };
-    const navigation = [[this.browsingCards ? "board" : "home",this.browsingCards ? "Board" : "Home"],["previous","Previous"],["next","Next"],["reload","Refresh"]];
+    const viewing = this.browsingCards || this.browsingPerspective;
+    const navigation = [[viewing ? "board" : "home",viewing ? "Board" : "Home"],["previous","Previous"],["next","Next"],[this.browsingPerspective ? "board" : "reload",this.browsingPerspective ? "Cancel" : "Refresh"]];
     layout.buttons.forEach((rect,index) => add(navigation[index][0],navigation[index][1],rect.x,rect.y,rect.w,rect.h));
     let parent = this.root, y = layout.body.y;
     if (layout.compact) {
@@ -289,18 +320,19 @@ export class ReplayScreen {
       this.root.addChild(mask); parent.mask = mask;
     }
     rows.slice(page * capacity, (page + 1) * capacity).forEach(row => { y += add(row.id,row.label,24,y,this.width-48,rowStep-8,parent,true)+8; });
-    const note = new Text({ text: this.message, style: { fill: "#d1d9c8", fontSize: 14, wordWrap: layout.compact, wordWrapWidth: this.width-48, breakWords: true } });
+    const hint = this.browsingPerspective ? "Changes your seat view. All recorded cards remain available to inspect." : this.message;
+    const note = new Text({ text: hint, style: { fill: "#d1d9c8", fontSize: 14, wordWrap: true, wordWrapWidth: this.width-48, breakWords: true } });
     note.position.set(24,layout.compact ? y + 8 : this.height-45); parent.addChild(note);
     if (layout.compact) {
-      this.listMaxScroll = Math.max(0,y + (this.message ? note.height+16 : 0)-layout.body.y-layout.body.h);
+      this.listMaxScroll = Math.max(0,y + (hint ? note.height+16 : 0)-layout.body.y-layout.body.h);
       this.listScroll = Math.min(this.listScroll,this.listMaxScroll); parent.y = -this.listScroll;
     }
     // API pagination follows the visible page size, so short windows never lose rows.
-    if (!this.browsingCards) this.visibleCount = Math.min(capacity, rows.length);
+    if (!viewing) this.visibleCount = Math.min(capacity, rows.length);
     this.paint();
   }
   private visibleCount = 1;
-  private rowsPerPage(): number { return Math.max(1, Math.floor((this.height - 190) / (this.browsingCards ? 82 : 110))); }
+  private rowsPerPage(): number { return Math.max(1, Math.floor((this.height - 190) / (this.browsingCards || this.browsingPerspective ? 82 : 110))); }
   perform(id: string): void {
     if (id === "home") { this.deactivate(); this.leave(); return; }
     if (id === "archive") { void this.list(); return; }
@@ -341,7 +373,7 @@ export class ReplayScreen {
     }
     if (id === "next" || id === "previous") {
       this.listScroll = 0;
-      if (this.browsingCards) this.cardPage = Math.max(0, this.cardPage + (id === "next" ? 1 : -1));
+      if (this.browsingCards || this.browsingPerspective) this.cardPage = Math.max(0, this.cardPage + (id === "next" ? 1 : -1));
       else { this.offset = Math.max(0, this.offset + (id === "next" ? this.visibleCount || 1 : -this.rowsPerPage())); void this.list(); return; }
     } else if (id.startsWith("game:")) { void this.open(id.slice(5)); return; }
     else if (id.startsWith("inspect:")) { this.inspectRef(id.slice(8)); return; }
@@ -352,7 +384,17 @@ export class ReplayScreen {
     else if (id === "cards" || id.startsWith("hand:")) {
       this.pause(); this.browsingCards = true; this.cardPage = 0; this.listScroll = 0; this.handSeat = id === "cards" ? null : id.slice(5);
     }
-    else if (id === "board") this.browsingCards = false;
+    else if (id === "perspective" && this.playback) {
+      this.cancelQueuedSeek(); this.pause(); this.browsingPerspective = true; this.cardPage = 0; this.listScroll = 0;
+    }
+    else if (id.startsWith("perspective:") && this.playback) {
+      const seat = id.slice("perspective:".length);
+      if (!this.playback.frame.observation.factions.some(faction => faction.seatId === seat)) return;
+      this.cancelQueuedSeek(); this.pause(); this.perspective = seat; this.browsingPerspective = false;
+      this.restorePerspectiveFocus = true;
+      if (!this.opponent || this.opponent === seat) this.opponent = this.playback.frame.observation.factions.find(faction => faction.seatId !== seat)?.seatId;
+    }
+    else if (id === "board") { this.restorePerspectiveFocus = this.browsingPerspective; this.browsingCards = false; this.browsingPerspective = false; }
     else if (id.startsWith("opponent:")) this.opponent = id.slice(9);
     void this.show(this.width, this.height);
   }
@@ -366,7 +408,7 @@ export class ReplayScreen {
       const opening = await this.loadOpening(id, summary.lastSequence, generation);
       if (!this.active || generation !== this.generation) return;
       this.summary = summary;
-      this.message = ""; this.opponent = undefined; this.fallback = false;
+      this.message = ""; this.perspective = opening.observation.recipient; this.opponent = undefined; this.fallback = false; this.browsingPerspective = false;
       this.playback = new ReplayPlayback(opening, summary.lastSequence,
         after => this.loadFrame(after),
         async () => { await this.show(this.width, this.height); });
@@ -376,7 +418,7 @@ export class ReplayScreen {
     } catch (error) { if (!this.active || generation !== this.generation) return; this.message = String(error); this.playback = null; await this.show(this.width, this.height); }
   }
   private async advance(manual = false): Promise<void> {
-    if (this.drawing || this.browsingCards || !this.playback) return;
+    if (this.drawing || this.browsingCards || this.browsingPerspective || !this.playback) return;
     try { await this.playback.advance(manual); }
     catch (error) { this.pause(); this.message = String(error); await this.show(this.width, this.height); }
   }
@@ -385,7 +427,7 @@ export class ReplayScreen {
     if (card) { this.pause(); this.inspect(card, this.playback!.frame.observation.cards); }
   }
   pointer(x: number, y: number): void {
-    if (this.playback && !this.browsingCards && this.transportLayout && !this.live) {
+    if (this.playback && !this.browsingCards && !this.browsingPerspective && this.transportLayout && !this.live) {
       const action = transportControl(this.transportLayout, x, y);
       if (action === "slider") {
         this.draggingSlider = true;
@@ -398,7 +440,7 @@ export class ReplayScreen {
       if (action === "step-previous" && this.playback.frame.sequence <= 0) return;
       if (action) { this.perform(action); return; }
     }
-    if (!this.playback || this.browsingCards) { const hit = this.listHit(x,y); if (hit) this.perform(hit.id); }
+    if (!this.playback || this.browsingCards || this.browsingPerspective) { const hit = this.listHit(x,y); if (hit) this.perform(hit.id); }
     else if (!this.live && y >= REPLAY_HEADER_HEIGHT) this.table.handlePointer(x, y - REPLAY_HEADER_HEIGHT);
   }
   pointerMove(x: number, y: number): void {
@@ -416,13 +458,13 @@ export class ReplayScreen {
   touchEnabled(x: number, y: number): boolean {
     // A slider owns its complete gesture, even when the finger leaves its track.
     if (this.draggingSlider) return false;
-    if (!this.playback || this.browsingCards) return true;
+    if (!this.playback || this.browsingCards || this.browsingPerspective) return true;
     return !this.live && (!this.transportLayout || transportControl(this.transportLayout,x,y) !== "slider");
   }
   touchTarget(x: number, y: number): string | null {
-    if (!this.playback || this.browsingCards) return this.listHit(x,y)?.id ?? null;
+    if (!this.playback || this.browsingCards || this.browsingPerspective) return this.listHit(x,y)?.id ?? null;
     const control = this.transportLayout && transportControl(this.transportLayout,x,y);
-    if (control === "archive") return "archive";
+    if (control === "archive" || control === "perspective") return control;
     return control ? `transport:${this.playback.frame.sequence}:${control}` : y < REPLAY_HEADER_HEIGHT ? null : this.table.touchTarget(x,y - REPLAY_HEADER_HEIGHT);
   }
   scrollAt(x: number, y: number, delta: number): boolean {
@@ -434,16 +476,16 @@ export class ReplayScreen {
   key(event: KeyboardEvent): void {
     const target = event.target;
     if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "BUTTON")) {
-      if (event.key === "Escape") this.perform(this.browsingCards ? "board" : "archive");
+      if (event.key === "Escape") this.perform(this.browsingCards || this.browsingPerspective ? "board" : "archive");
       return;
     }
-    if (event.key === "Escape") { this.perform(this.browsingCards ? "board" : "archive"); return; }
-    if (!this.browsingCards && this.playback) {
+    if (event.key === "Escape") { this.perform(this.browsingCards || this.browsingPerspective ? "board" : "archive"); return; }
+    if (!this.browsingCards && !this.browsingPerspective && this.playback) {
       if (event.key === " " || event.key === "Spacebar") { event.preventDefault(); this.perform("play"); return; }
       if (event.key === "ArrowLeft") { event.preventDefault(); this.perform("step-previous"); return; }
       if (event.key === "ArrowRight") { event.preventDefault(); this.perform("step-next"); return; }
     }
-    this.live?.handleKey(event);
+    if (!this.browsingCards && !this.browsingPerspective) this.live?.handleKey(event);
   }
   private cancelQueuedSeek(): void {
     if (this.seekTimer) clearTimeout(this.seekTimer);
@@ -462,8 +504,9 @@ export class ReplayScreen {
   }
   private async seekTo(sequence: number): Promise<void> {
     if (!this.playback) return;
+    const generation = this.seekGeneration;
     if (this.drawing) await this.drawFinished;
-    if (!this.active || !this.playback) return;
+    if (!this.active || !this.playback || generation !== this.seekGeneration) return;
     try { await this.playback.seek(sequence); }
     catch (error) { this.pause(); this.message = String(error); await this.show(this.width, this.height); }
   }

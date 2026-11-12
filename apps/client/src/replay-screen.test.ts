@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { Container } from "pixi.js";
-import type { ReplaySummary } from "@b5/protocol";
+import type { ReplayFrame, ReplaySummary } from "@b5/protocol";
+import { ReplayPlayback } from "./replay-playback";
 import { ReplayScreen } from "./replay-screen";
 import { replayArchiveLayout } from "./replay-archive-layout";
 import { layoutReplayTransport } from "./replay-transport";
@@ -13,11 +14,11 @@ vi.mock("pixi.js",async original=>{
     get height(){return this.options.text.split("\n").reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.length/Math.max(1,(this.options.style.wordWrapWidth??10000)/7)))*18,0);}
   }};
 });
-vi.mock("./table-screen",()=>({TableScreen:class {root=new Container();touchTarget=()=>"card:example";handlePointer=vi.fn();}}));
+vi.mock("./table-screen",()=>({TableScreen:class {root=new Container();touchTarget=()=>"card:example";handlePointer=vi.fn();show=vi.fn();getConflictControls=()=>[];discardBrowserSeat=()=>null;}}));
 
 function fixture(width=320,height=568) {
   const elements:unknown[]=[];
-  vi.stubGlobal("document",{createElement:()=>({textContent:"",addEventListener:vi.fn()})});
+  vi.stubGlobal("document",{createElement:()=>({textContent:"",addEventListener:vi.fn(),setAttribute:vi.fn(),focus:vi.fn()})});
   const a11y={replaceChildren(){elements.length=0;},append(...items:unknown[]){elements.push(...items);}} as unknown as HTMLElement;
   const screen=new ReplayScreen([],{} as HTMLCanvasElement,a11y,()=>"2d",vi.fn(),vi.fn(),vi.fn(),vi.fn());
   const games=Array.from({length:8},(_,i)=>({id:`game-${i}`,startedAt:"2026-11-07T10:00:00Z",status:"finished",hasHuman:true,lastSequence:237,
@@ -146,10 +147,39 @@ it("keeps 2D slider drags continuous and stops seeking on cancellation",()=>{
   expect(f.screen.touchTarget(20,20)).toBe("archive");
   f.screen.pointer(20,20);expect(perform).toHaveBeenLastCalledWith("archive");
   const table=Reflect.get(f.screen,"table");
-  f.screen.pointer(200,20);expect(table.handlePointer).not.toHaveBeenCalled();
+  f.screen.pointer(200,20);expect(perform).toHaveBeenLastCalledWith("perspective");expect(table.handlePointer).not.toHaveBeenCalled();
   f.screen.pointer(200,100);expect(table.handlePointer).toHaveBeenLastCalledWith(200,28);
 });
 it("paginates by every rendered recording, including rows reached by scrolling",()=>{
   const f=fixture(),list=vi.fn();Reflect.set(f.screen,"list",list);f.screen.perform("next");
   expect(Reflect.get(f.screen,"offset")).toBe(3);expect(Reflect.get(f.screen,"listScroll")).toBe(0);expect(list).toHaveBeenCalledOnce();
+});
+
+it("keeps the current action when switching perspective, ignores a pending advance and retains the seat after seeking", async () => {
+  const {screen}=fixture();
+  const observation={recipient:"a",hand:[],cards:[],conflicts:[],factions:[{seatId:"a",displayName:"Alice",race:"Human"},{seatId:"b",displayName:"Bob",race:"Narn"},{seatId:"c",displayName:"Carol",race:"Minbari"}]};
+  const frame={sequence:12,observation} as unknown as ReplayFrame;
+  let finishLoad!:(frame:ReplayFrame)=>void;
+  const load=vi.fn(()=>new Promise<ReplayFrame>(resolve=>{finishLoad=resolve;}));
+  const playback=new ReplayPlayback(frame,30,load,async()=>{await screen.show(320,568);});
+  Object.assign(screen,{playback,opponent:"b",summary:{id:"test",startedAt:"2026-11-07T10:00:00Z",status:"finished",players:[]}});
+  playback.play();const advance=playback.advance(true);
+  screen.perform("perspective");
+  await vi.waitFor(()=>expect(Reflect.get(screen,"browsingPerspective")).toBe(true));
+  expect(screen.touchEnabled(40,220)).toBe(true);
+  const bob=Reflect.get(screen,"rowHits").find((hit:{id:string})=>hit.id==="perspective:b");
+  expect(screen.touchTarget(bob.x+10,bob.y+10)).toBe("perspective:b");
+  screen.perform("perspective:b");
+  await vi.waitFor(()=>expect(Reflect.get(screen,"drawing")).toBe(false));
+  expect(playback.paused).toBe(true);expect(playback.frame).toBe(frame);
+  expect(Reflect.get(screen,"opponent")).toBe("a");
+  const table=Reflect.get(screen,"table");
+  expect(table.show.mock.calls.at(-1)[2].recipient).toBe("b");
+  expect(Reflect.get(screen,"transportState").call(screen)).toMatchObject({sequence:12,perspectiveLabel:"Perspective: Bob ▾"});
+  finishLoad({...frame,sequence:13});await advance;expect(playback.frame.sequence).toBe(12);
+  const seek=playback.seek(8);finishLoad({...frame,sequence:8});await seek;
+  expect(table.show.mock.calls.at(-1)[2].recipient).toBe("b");expect(playback.frame.sequence).toBe(8);
+  screen.perform("opponent:c");await screen.show(320,568);
+  expect(Reflect.get(screen,"observation").call(screen).recipient).toBe("b");
+  screen.perform("perspective:unknown");expect(Reflect.get(screen,"perspective")).toBe("b");
 });

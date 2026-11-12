@@ -6,16 +6,17 @@ describe("replay film bar", () => {
     const layout = layoutReplayTransport(width, height);
     expect(layout.bar.y + layout.bar.h).toBe(height);
     expect(layout.bar.h).toBe(replayTransportHeight(width));
-    for (const control of [layout.play, layout.previous, layout.next, layout.slider]) {
+    for (const control of [layout.perspective, layout.play, layout.previous, layout.next, layout.slider]) {
       expect(control.w).toBeGreaterThanOrEqual(44);
       expect(control.h).toBeGreaterThanOrEqual(44);
       expect(control.x).toBeGreaterThanOrEqual(0);
       expect(control.x + control.w).toBeLessThanOrEqual(width);
       expect(control.y + control.h).toBeLessThanOrEqual(height);
     }
-    const controls = [layout.back,layout.play,layout.previous,layout.next,layout.slider];
+    const controls = [layout.back,layout.perspective,layout.play,layout.previous,layout.next,layout.slider];
     expect(layout.back).toEqual({x:12,y:12,w:104,h:48});
     expect(transportControl(layout, 20, 20)).toBe("archive");
+    expect(transportControl(layout, layout.perspective.x + 4, layout.perspective.y + 4)).toBe("perspective");
     for (let i=0;i<controls.length;i++) for (const b of controls.slice(i+1)) {
       const a=controls[i]; expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
     }

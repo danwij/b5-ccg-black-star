@@ -240,6 +240,7 @@ export class TablePreviewScreen {
   private transportCaptionBack: Rectangle | null = null;
   private transportCaption: TextBlock | null = null;
   private transportBack: Button | null = null;
+  private transportPerspective: Button | null = null;
   private transportPlay: Button | null = null;
   private transportPrevious: Button | null = null;
   private transportNext: Button | null = null;
@@ -719,6 +720,10 @@ export class TablePreviewScreen {
     const back = this.transportButton("archive", "← Back");
     back.zIndex = 32; back.isPointerBlocker = true;
     ui.addControl(back); this.transportBack = back;
+    const perspective = this.transportButton("perspective", this.live.transport.perspectiveLabel ?? "Perspective");
+    perspective.zIndex = 32; perspective.isPointerBlocker = true;
+    if (perspective.textBlock) { perspective.textBlock.textWrapping = true; perspective.textBlock.fontSize = 14; }
+    ui.addControl(perspective); this.transportPerspective = perspective;
     const play = this.transportButton("play", "Play");
     const previous = this.transportButton("step-previous", "Prev");
     const next = this.transportButton("step-next", "Next");
@@ -792,6 +797,7 @@ export class TablePreviewScreen {
     bar.height = `${layout.bar.h}px`;
     if (this.transportCaptionBack) place(this.transportCaptionBack, layout.caption, { x: 0, y: 0 });
     if (this.transportBack) place(this.transportBack, layout.back, { x: 0, y: 0 });
+    if (this.transportPerspective) place(this.transportPerspective, layout.perspective, { x: 0, y: 0 });
     place(this.transportPlay, layout.play, layout.bar);
     place(this.transportPrevious, layout.previous, layout.bar);
     place(this.transportNext, layout.next, layout.bar);
@@ -801,6 +807,7 @@ export class TablePreviewScreen {
   private syncTransport(): void {
     const transport = this.live?.transport;
     if (!transport || !this.transportSlider || !this.transportCaption || !this.transportPlay || !this.transportPrevious || !this.transportNext) return;
+    if (this.transportPerspective?.textBlock) this.transportPerspective.textBlock.text = transport.perspectiveLabel ?? "Perspective";
     this.syncControlPanel();
     this.fitControlPanel();
     this.layoutTransport();
@@ -972,7 +979,7 @@ export class TablePreviewScreen {
   private readonly onCanvasDown = (event: PointerEvent) => {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
-    if (this.guiContains(this.transportBack, event)) return;
+    if (this.guiContains(this.transportBack, event) || this.guiContains(this.transportPerspective, event)) return;
     if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) { this.setPhoneSheet("actions"); return; }
     if (this.pointerInTransport(p.y, p.height) || this.overControls(p.x, p.y) || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     if (this.overPowerDetails(p.x, p.y)) return;
@@ -2667,18 +2674,17 @@ export class TablePreviewScreen {
   private resourceHud() {
     const width = this.canvas.clientWidth || 1280;
     const replay = Boolean(this.live?.transport) && width < 900;
-    const header = replay && width < 480 ? REPLAY_HEADER_HEIGHT : 0;
-    const inset = replay && width >= 480 ? 128 : 0;
-    const resources = resourceHudLayout(width - inset,(this.canvas.clientHeight || 800) - header,
+    const header = replay ? REPLAY_HEADER_HEIGHT : 0;
+    const resources = resourceHudLayout(width,(this.canvas.clientHeight || 800) - header,
       this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0,this.allPlayerValues().length>5?this.crystalValues():this.allPlayerValues());
-    // Landscape screens share the top row so navigation does not consume the board.
-    if (inset) return { ...resources, height: Math.max(REPLAY_HEADER_HEIGHT, resources.height - resources.footer) + resources.footer,
-      cells: resources.cells.map(cell => ({ ...cell, x: cell.x + inset })) };
     return header ? { ...resources, height: resources.height + header, cells: resources.cells.map(cell => ({ ...cell, y: cell.y + header })) } : resources;
   }
 
   private overControls(x: number, y: number): boolean {
-    if (this.live?.transport && insideChrome(layoutReplayTransport(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800).back, x, y)) return true;
+    if (this.live?.transport) {
+      const transport = layoutReplayTransport(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800);
+      if (insideChrome(transport.back, x, y) || insideChrome(transport.perspective, x, y)) return true;
+    }
     if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
     const status = this.statusWidgetRect();
     if (status && insideChrome(status, x, y)) return true;
@@ -2964,6 +2970,7 @@ export class TablePreviewScreen {
       return this.guiContains(this.buttons.get("inspect-play") ?? null, event) ? "action:inspect-play" : null;
     }
     if (this.guiContains(this.transportBack, event)) return "action:archive";
+    if (this.guiContains(this.transportPerspective, event)) return "action:perspective";
     for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
     if (!this.chromeLayout().compact && this.commandMenuVisible() && this.guiContains(this.menuTab, event)) return "drawer";
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
@@ -3172,6 +3179,10 @@ export class TablePreviewScreen {
   }
 
   private paintFocus(): void {
+    if (this.transportPerspective) {
+      this.transportPerspective.thickness = this.focused === "perspective" ? 3 : 1;
+      this.transportPerspective.color = this.focused === "perspective" ? "#f4e7c5" : "#8aa0b4";
+    }
     if (this.transportBack) {
       this.transportBack.thickness = this.focused === "archive" ? 3 : 1;
       this.transportBack.color = this.focused === "archive" ? "#f4e7c5" : "#8aa0b4";
