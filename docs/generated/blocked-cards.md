@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-11T19:21:20.257Z
+Generated: 2026-11-12T06:43:36.381Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1289 |
-| Blocked | 427 |
+| Enabled | 1294 |
+| Blocked | 422 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **conflict**: 100
-- **event**: 86
+- **event**: 81
 - **enhancement**: 73
 - **character**: 59
 - **aftermath**: 35
@@ -26,24 +26,24 @@ Generated: 2026-11-11T19:21:20.257Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 142
+- **influence-economy**: 140
 - **activated-rotate**: 120
-- **marks**: 101
+- **marks**: 100
 - **conflict-declare**: 100
 - **sponsorship-replace**: 96
-- **damage-attack**: 71
+- **damage-attack**: 70
 - **aftermath-targeting**: 67
 - **enhancement-attach**: 58
 - **agenda**: 50
 - **vote-isa-war-civil**: 42
 - **search-shuffle**: 36
 - **contingency**: 28
-- **complex-unclassified**: 23
-- **psi-corps**: 5
+- **complex-unclassified**: 22
+- **psi-corps**: 4
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 427
+- **needs-manual-worksheet**: 422
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-11T19:21:20.257Z
 | character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Delenn | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 
-_Full blocked set: 427 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 422 definitions in owner-pool.json with coverage blocked._

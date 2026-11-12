@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 427,
+  "blockedCount": 422,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 405,
+  "unreviewedCount": 400,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6914,12 +6914,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:25",
-      "name": "Above it All",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:28",
       "name": "Accommodations",
       "type": "event",
@@ -7024,12 +7018,6 @@
     {
       "id": "owner:123",
       "name": "Battle Momentum",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:130",
-      "name": "Between You & The Abyss",
       "type": "event",
       "category": "unreviewed"
     },
@@ -8744,12 +8732,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1268",
-      "name": "Sacrifice Play",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1273",
       "name": "Sanctity of The Mind",
       "type": "event",
@@ -9086,12 +9068,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1541",
-      "name": "To Fight Legends",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1545",
       "name": "Toast to Victory",
       "type": "aftermath",
@@ -9191,12 +9167,6 @@
       "id": "owner:1605",
       "name": "Unsung Hero",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1612",
-      "name": "VIP Involvement",
-      "type": "event",
       "category": "unreviewed"
     },
     {

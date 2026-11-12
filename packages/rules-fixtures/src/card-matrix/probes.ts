@@ -1,3 +1,4 @@
+import {participationEventIds,probeParticipationEvent,probeParticipationProperty} from "../participation-events-five-fixtures";
 import {damageEventIds,probeDamageEvent,probeDamageProperty} from "../damage-events-five-fixtures";
 import {priorityIds,probeDeckPriority} from "../deck-priority-fixtures";
 import {resolutionAftermathRefs,probeResolutionAftermath} from "../resolution-aftermath-fixtures";
@@ -472,6 +473,7 @@ export function probeCore(plan: CardTestPlan): void {
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}
   if(aftermathControlIds.includes(plan.card.id)){probeControl(plan.card);return;}
+  if(participationEventIds.includes(plan.card.id)){probeParticipationEvent(plan.card);return;}
   if(damageEventIds.includes(plan.card.id)){probeDamageEvent(plan.card);return;}
   if(racialIds.includes(plan.card.id)){probeRacial(plan.card);return;}
   if(boundaryIds.includes(plan.card.id)){probeBoundary(plan.card);return;}
@@ -643,6 +645,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}
   if(aftermathControlIds.includes(plan.card.id)){probeControl(plan.card);return;}
+  if(participationEventIds.includes(plan.card.id)){probeParticipationEvent(plan.card);return;}
   if(damageEventIds.includes(plan.card.id)){probeDamageEvent(plan.card);return;}
   if(racialIds.includes(plan.card.id)){probeRacial(plan.card);return;}
   if(boundaryIds.includes(plan.card.id)){probeBoundary(plan.card);return;}
@@ -2793,6 +2796,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card,counterpart);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card,counterpart);return;}
   if(aftermathControlIds.includes(plan.card.id)){probeControl(plan.card,counterpart);return;}
+  if(participationEventIds.includes(plan.card.id)){probeParticipationEvent(plan.card,counterpart);return;}
   if(damageEventIds.includes(plan.card.id)){probeDamageEvent(plan.card,counterpart);return;}
   if(racialIds.includes(plan.card.id)){probeRacial(plan.card,counterpart);return;}
   if(boundaryIds.includes(plan.card.id)){probeBoundary(plan.card,counterpart);return;}
@@ -3242,6 +3246,7 @@ export function probeProperty(plan: CardTestPlan): void {
   if(corporateIds.includes(plan.card.id)){probeCorporate(plan.card);return;}
   if(allegianceIds.includes(plan.card.id)){probeAllegiance(plan.card);return;}
   if(aftermathControlIds.includes(plan.card.id)){probeControl(plan.card);return;}
+  if(participationEventIds.includes(plan.card.id)){probeParticipationProperty(plan.card);return;}
   if(damageEventIds.includes(plan.card.id)){probeDamageProperty(plan.card);return;}
   if(racialIds.includes(plan.card.id)){probeRacial(plan.card);return;}
   if(boundaryIds.includes(plan.card.id)){probeBoundary(plan.card);return;}

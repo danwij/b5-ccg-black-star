@@ -47,7 +47,7 @@ export type CouncilVoteAction =
   | { kind:"actorInfluence"|"targetInfluence"; amount:number };
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
-export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts";
+export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type EffectOp =
   | {op:"aftermathResolution";kind:"better-place"|"alone"|"pundits";conflictId:string;payments:Array<{id:string;generation:number}>}
@@ -583,6 +583,7 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  participationEvent?: "above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
   /** Reviewed direct-damage events; selections use the serialized event payment flow. */
   damageEvent?: "fireball" | "junk-food" | "tactical-nuke" | "kill-them-all" | "chosen-ones";
   medicalAssistance?:boolean;
@@ -641,7 +642,7 @@ export interface EventBehavior {
   requireTargetPositivePsi?: boolean;
   rotationSourceDifferentFromTarget?: boolean;
   /** Public, simultaneous selections; costs remain separate from event effects. */
-  selection?: "coordinated-fire" | "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments" | "cheat-fate" | "ambassador-offers";
+  selection?: "above-it-all" | "coordinated-fire" | "same-conflict-fleets" | "newly-sponsored" | "severe-damage" | "weapons" | "diplomatic-adjustments" | "cheat-fate" | "ambassador-offers";
   readyAction?: ReadyActionSpec;
   rotateControlledLocation?: boolean;
   chooseSpecies?: boolean;
@@ -651,7 +652,7 @@ export interface EventBehavior {
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
   chooseInfluence?: "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
-  effectTextCost?: "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
+  effectTextCost?: "nightwatch-corps" | "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
@@ -2755,6 +2756,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"event.above-it-all",event:{participationEvent:"above-it-all",selection:"above-it-all",influenceCost:0,target:"none",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
+  behavior({id:"event.between-you-and-the-abyss",event:{participationEvent:"abyss",effectTextCost:"nightwatch-corps",influenceCost:0,target:"none",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
+  behavior({id:"event.sacrifice-play",event:{participationEvent:"sacrifice-play",influenceCost:1,target:"character",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
+  behavior({id:"event.to-fight-legends",event:{participationEvent:"fight-legends",influenceCost:0,target:"controlled-character",purgeMarkCost:"destiny",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
+  behavior({id:"event.vip-involvement",event:{participationEvent:"vip",influenceCost:9,target:"conflict",requireOpposableConflict:true,staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
   behavior({id:"event.fireball",event:{damageEvent:"fireball",influenceCost:0,target:"character",chooseInfluence:"fireball",recordEffects:true,ops:[]}}),
   behavior({id:"event.junk-food",event:{damageEvent:"junk-food",staysUntilEndOfTurn:true,influenceCost:1,target:"character",recordEffects:true,ops:[]}}),
   behavior({id:"event.tactical-nuke",event:{damageEvent:"tactical-nuke",influenceCost:5,target:"fleet",forbidActorRace:"Minbari",recordEffects:true,ops:[]}}),

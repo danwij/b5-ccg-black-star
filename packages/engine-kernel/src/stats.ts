@@ -1070,6 +1070,14 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       total+=best;
     }
   }
+  // R2:p12:e12: tied highest abilities receive no Abyss bonus.
+  const abyssGuard=`abyss:${card.id}`;
+  if(!blocksIncrease && state.participationPolicies?.some(p=>p.kind==="abyss" && p.turn===state.turn && p.actorSeat===card.controllerSeat && actionActive(state,p.cardActionId)) && definition.primaryType==="character" && !checkingTargets?.has(abyssGuard) && ["Nightwatch","Psi Corps"].some(t=>hasCharacterTrait(card,definition,t,state,catalog)) && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && c.commitments.some(e=>e.instanceId===card.id && (e.entryGeneration===undefined || e.entryGeneration===card.entryGeneration) && actionActive(state,e.cardActionId) && (e.role!=="leader" || ledFleetIds(state,card).some(id=>c.commitments.some(f=>f.instanceId===id)))))){
+    const copies=(state.participationPolicies??[]).filter(p=>p.kind==="abyss" && p.turn===state.turn && p.actorSeat===card.controllerSeat && actionActive(state,p.cardActionId)).length;
+    if(copies){const check=new Set(checkingTargets);check.add(abyssGuard);const values=ABILITIES.map(key=>({key,value:preDamageAbility(state,card,definition,key,catalog,check)})),best=Math.max(...values.map(v=>v.value)),leaders=values.filter(v=>v.value===best);
+      if(leaders.length===1 && leaders[0].key===ability)total+=copies*Object.values(state.instances).filter(c=>c.zone==="innerCircle" && c.controllerSeat===card.controllerSeat && hasCharacterTrait(c,catalog.get(c.definitionId)!,"Nightwatch",state,catalog)).length;
+    }
+  }
   if(!blocksIncrease && ["support","innerCircle"].includes(card.zone) && ability==="military" && definition.primaryType==="fleet")for(const source of activeStatSources(state)){
     if(source.rotated || source.neutralized || (source.zone!=="support" && source.zone!=="innerCircle") || cardTextBlanked(state,source,catalog))continue;
     const aura=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.fleet?.readyFleetAura;
@@ -1413,10 +1421,14 @@ export function currentAbility(state: MatchState, card: CardInstance, definition
   let total = Math.max(0, preDamageAbility(state, card, definition, ability, catalog) - (ignoresDamage ? 0 : card.normalDamage));
   const doubled = behavior?.character?.doubleAbilityWhile;
 
-  const blocksIncrease = Boolean(doubled?.ability === ability && blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing));
+  const blocksIncrease = Boolean((doubled?.ability===ability || ability==="leadership" && state.participationPolicies?.some(p=>p.kind==="fight-legends" && p.turn===state.turn && p.targetId===card.id && p.generation===card.entryGeneration)) && blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing));
   if (!blocksIncrease && doubled?.ability === ability && !cardTextBlanked(state, card, catalog) &&
       ((doubled.attacked && state.attackContext?.targetId === card.id) ||
        (doubled.opposingConflictType && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === doubled.opposingConflictType && conflict.commitments.some(entry => entry.instanceId === card.id && entry.role === "oppose" && (entry.entryGeneration === undefined || entry.entryGeneration === card.entryGeneration)))))) total *= 2;
+  if(!blocksIncrease && ability==="leadership" && state.attackContext){
+    const ctx=state.attackContext,led=ledFleetIds(state,card),otherId=led.includes(ctx.attackerId)?ctx.targetId:led.includes(ctx.targetId)?ctx.attackerId:undefined,other=otherId?state.instances[otherId]:undefined;
+    if(other && catalog.get(other.definitionId)?.primaryType==="fleet" && ["Shadow","Vorlon"].includes(effectiveRace(other,catalog.get(other.definitionId)!,state,catalog)??""))for(const p of state.participationPolicies??[])if(p.kind==="fight-legends" && p.turn===state.turn && p.targetId===card.id && p.generation===card.entryGeneration && actionActive(state,p.cardActionId))total*=2;
+  }
   return total;
 }
 

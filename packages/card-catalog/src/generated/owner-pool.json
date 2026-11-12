@@ -1288,7 +1288,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply any amount of influence, and for each influence you apply target one of your characters who is supporting you in a conflict in which any player may be supported. At resolution of that conflict, each of those characters applies +3 additional support."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.above-it-all"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "above_it_all.webp"
@@ -1305,9 +1307,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 25 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6771,7 +6773,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 2 influence for each Nightwatch and Psi Corps character in your faction. All Nightwatch and Psi Corps characters in your faction gain +1 to their highest ability for each Nightwatch character in your Inner Circle while participating in a conflict. (This effect expires at the end of the turn.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.between-you-and-the-abyss"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "between_you_&_the_abyss.webp"
@@ -6788,9 +6792,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, psi-corps] wave=politics",
+    "coverageNote": "Owner printing 130 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65830,7 +65834,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant limited non-ambassador character leading a fleet. Double the target's Leadership for the rest of the turn. After the conflict resolves, neutralize the character, and the character suffers severe damage equal to his printed Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.sacrifice-play"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sacrifice_play.webp"
@@ -65847,9 +65853,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1268 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79981,7 +79987,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters. Purge a Destiny Mark from that character.  Double the character's Leadership while a fleet he is leading is attacking or being attacked by Shadow or Vorlon fleets this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.to-fight-legends"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "to_fight_legends.webp"
@@ -79998,9 +80006,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Owner printing 1541 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83675,7 +83683,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an opposable conflict with no participation restrictions in which there are 3 or more characters supporting the conflict who are Grey Council Members, Senators, Generals, Lords, Ministers, Kha'Ri characters, and/or Species Ambassadors. Each unneutralized character supporting the conflict that has any of these titles applies +5 support during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.vip-involvement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vip_involvement.webp"
@@ -83692,9 +83702,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1612 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
