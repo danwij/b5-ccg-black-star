@@ -3414,3 +3414,8 @@ Sacrificing a fleet discards all its leaders in the same discard batch, retainin
 ## Participation events
 
 `EventBehavior.participationEvent` implements Above it All, Between You & The Abyss, Sacrifice Play, To Fight Legends and VIP Involvement. Existing participation-policy receipts carry conflict, controller, turn and entry identity. Above it All and VIP add resolution support rather than abilities. Abyss uses the unique highest ability and counts dual-trait characters once for its effect-text payment. Sacrifice Play snapshots its sequential Leadership doubling and binds post-resolution neutralization/severe damage to the originating event. To Fight Legends purges the target’s Destiny and doubles Leadership only in the qualifying fleet attack context, in either direction. Shared title/role helpers implement VIP’s Lord/Lady and Prime Minister distinctions and preserve Species Ambassadors under Councilor Na’Far. See [participation-events-five.md](participation-events-five.md) for the complete source review, behavior worksheets and validation.
+
+
+## Conflict resolution rewards
+
+The reviewed resolution package implements Arrest Dissidents, Complete Support, Handy Dandy Micro Helper, Make Them Angry and Stop Hostilities. It distinguishes support-row characters from conflict supporters, scopes the racial Diplomacy bonus to the current resolution, freezes delayed influence at end of turn, records capped political deltas, and uses native war-pair targeting and Babylon 5 voting. See [conflict-resolution-five.md](conflict-resolution-five.md) for source decisions, complete behavior worksheets and validation evidence.

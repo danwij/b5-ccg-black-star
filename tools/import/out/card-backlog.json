@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 422,
+  "blockedCount": 417,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 400,
+  "unreviewedCount": 395,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6986,12 +6986,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:89",
-      "name": "Arrest Dissidents",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:99",
       "name": "At Any Cost",
       "type": "event",
@@ -7186,12 +7180,6 @@
     {
       "id": "owner:255",
       "name": "Compensation",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:257",
-      "name": "Complete Support",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7730,12 +7718,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:617",
-      "name": "Handy Dandy Micro Helper",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:627",
       "name": "Heavy Resistance",
       "type": "enhancement",
@@ -8123,12 +8105,6 @@
       "id": "owner:857",
       "name": "Major Lianna Kemmer",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:858",
-      "name": "Make Them Angry",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8867,12 +8843,6 @@
       "id": "owner:1397",
       "name": "Steal Babylon 4",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1405",
-      "name": "Stop Hostilities",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

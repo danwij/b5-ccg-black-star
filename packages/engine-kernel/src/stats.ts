@@ -1070,6 +1070,10 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       total+=best;
     }
   }
+  if(!blocksIncrease && ability==="diplomacy" && definition.primaryType==="character" && state.phase==="resolution"){
+    const conflict=state.conflicts.find(c=>c.id===state.resolvingConflictId && !c.completeSupportFinished && !c.declarationBlankedAtReveal && c.status!=="canceled" && getBehavior(c.behaviorId)?.conflict?.resolutionPackage==="complete-support");
+    if(conflict && ["support","innerCircle"].includes(card.zone) && effectiveRace(card,definition,state,catalog)===state.factions.find(f=>f.seatId===conflict.initiatorSeat)?.race)total+=1;
+  }
   // R2:p12:e12: tied highest abilities receive no Abyss bonus.
   const abyssGuard=`abyss:${card.id}`;
   if(!blocksIncrease && state.participationPolicies?.some(p=>p.kind==="abyss" && p.turn===state.turn && p.actorSeat===card.controllerSeat && actionActive(state,p.cardActionId)) && definition.primaryType==="character" && !checkingTargets?.has(abyssGuard) && ["Nightwatch","Psi Corps"].some(t=>hasCharacterTrait(card,definition,t,state,catalog)) && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && c.commitments.some(e=>e.instanceId===card.id && (e.entryGeneration===undefined || e.entryGeneration===card.entryGeneration) && actionActive(state,e.cardActionId) && (e.role!=="leader" || ledFleetIds(state,card).some(id=>c.commitments.some(f=>f.instanceId===id)))))){

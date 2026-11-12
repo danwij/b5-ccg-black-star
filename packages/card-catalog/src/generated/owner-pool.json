@@ -4638,7 +4638,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Fleets of your race apply double Military during resolution. For each 20 by which this conflict succeeds, discard one supporting character of your race (controlled by any faction)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.arrest-dissidents"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "arrest_dissidents.webp"
@@ -4655,9 +4657,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 89 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13358,7 +13360,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each character of your race gains +1 Diplomacy while this conflict is being resolved.  If this conflict succeeds by at least five times your unrest, alter one of your tensions to any level you desire."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.complete-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "complete_support.webp"
@@ -13375,9 +13379,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 257 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31996,7 +32000,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Diplomacy and Intrigue may be used in this conflict. Any player may be supported in this conflict. The player with the most support may apply additional influence next turn equal to his influence rating at the end of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.micro-helper"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "handy_dandy_micro_helper.webp"
@@ -32013,9 +32019,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 617 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44534,7 +44540,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one race (in play). If successful, you may increase the unrest of any number of factions of the target race by 1 each. If successful, you may also increase the race's tension(s) toward any number of other race(s) you choose by 1 each."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.make-angry"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "make_them_angry.webp"
@@ -44551,9 +44559,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 858 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72985,7 +72993,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two players at war.  If this conflict succeeds, hold a Babylon 5 vote.  If the vote passes, and if each player's influence is lower than Babylon 5's, the war ends.  If the conflict succeeds by 10 or more, the players' tensions toward each other drop by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.stop-hostilities"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "stop_hostilities.webp"
@@ -73002,9 +73012,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1405 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

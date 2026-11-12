@@ -29,6 +29,7 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"endTargetWarUnderBabylon"}
   | {kind:"militaryOpposition";amount:"babylon"|number;perYes?:boolean;stationLossOnSuccess?:boolean}
   | {kind:"recognizeLocation"}
   | {kind:"yesVoterAllowance";perYes:number}
@@ -1871,6 +1872,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  resolutionPackage?: "arrest-dissidents"|"complete-support"|"micro-helper"|"make-angry"|"stop-hostilities";
   limitedStrike?:boolean;
   gunboatDiplomacy?:boolean;
   knowledgePowerChoice?:boolean;
@@ -2756,6 +2758,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"conflict.arrest-dissidents",conflict:{resolutionPackage:"arrest-dissidents",conflictType:"military",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,targetlessMilitary:true,onWin:[]}}),
+  behavior({id:"conflict.complete-support",conflict:{resolutionPackage:"complete-support",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,onWin:[]}}),
+  behavior({id:"conflict.micro-helper",conflict:{resolutionPackage:"micro-helper",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,allowAlternateParticipation:["diplomacy","intrigue"],chooseAlternateParticipation:true,onWin:[]}}),
+  behavior({id:"conflict.make-angry",conflict:{resolutionPackage:"make-angry",conflictType:"psi",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,targetAnyRace:true,onWin:[]}}),
+  behavior({id:"conflict.stop-hostilities",conflict:{resolutionPackage:"stop-hostilities",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,pairTarget:"war",onWin:[]}}),
   behavior({id:"event.above-it-all",event:{participationEvent:"above-it-all",selection:"above-it-all",influenceCost:0,target:"none",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
   behavior({id:"event.between-you-and-the-abyss",event:{participationEvent:"abyss",effectTextCost:"nightwatch-corps",influenceCost:0,target:"none",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),
   behavior({id:"event.sacrifice-play",event:{participationEvent:"sacrifice-play",influenceCost:1,target:"character",staysUntilEndOfTurn:true,recordEffects:true,ops:[]}}),

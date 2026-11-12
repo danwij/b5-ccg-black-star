@@ -344,7 +344,7 @@ export interface FactionState {
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
   diplomaticRatingBonus?:number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -390,6 +390,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  stopHostilitiesTensionsDone?:boolean;
+  completeSupportFinished?:boolean;
   /** Frozen provenance for display-only generated conflict cards, including after source departure. */
   generatedSource?: { definitionId: string; public: boolean; enhancedLocation?: { definitionId: string; public: boolean } };
   /** Pundits affects aftermath eligibility only, never the actual reward. */

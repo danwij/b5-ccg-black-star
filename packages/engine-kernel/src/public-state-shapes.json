@@ -4374,7 +4374,8 @@
         "markAtActivation": "scalar",
         "sourceId": "scalar",
         "sourceGeneration": "scalar",
-        "suspended": "scalar"
+        "suspended": "scalar",
+        "ratingAtEndTurn": "scalar"
       }
     },
     "Record183": {
@@ -4662,7 +4663,9 @@
           }
         },
         "irreversibleEffectReason": "scalar",
-        "generatedSource": "boundary"
+        "generatedSource": "boundary",
+        "stopHostilitiesTensionsDone": "scalar",
+        "completeSupportFinished": "scalar"
       }
     },
     "Record185": {
@@ -8200,7 +8203,9 @@
       "requestedRewardDone": "public",
       "aftermathOutcome": "public",
       "irreversibleEffectReason": "public",
-      "generatedSource": "boundary"
+      "generatedSource": "boundary",
+      "stopHostilitiesTensionsDone": "public",
+      "completeSupportFinished": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

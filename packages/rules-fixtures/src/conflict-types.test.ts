@@ -10,6 +10,7 @@ const printedTypes: Record<string, string> = {
 // These printings have no fixed ability subtype. Their card text defines participation.
 const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
   ["owner:108", { conflictType: "untyped", chooseAlternateParticipation: true }], // Attack the Shadows: any ability.
+  ["owner:617", { conflictType: "untyped", chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue"], multiSide: true, chooseSupportedSide: true }], // Handy Dandy Micro Helper: printed Diplomacy or Intrigue.
   ["owner:1182", { targetHighestBaseAbility: true }], // Question Authority: target controller selects highest base type.
   ["owner:1242", { conflictType: "untyped", chooseAlternateParticipation: true }], // Resist the Vorlons: any ability.
   ["owner:1679", { conflictType: "special", singleHighestParticipation: true }], // Well of Forever: single highest ability.
