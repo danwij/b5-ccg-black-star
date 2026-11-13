@@ -253,6 +253,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   // Satisfy the actual sampled printing's admission rules before claiming a legal payment.
   // Psi Corps quota also governs Star Chamber and Nobody Can Stop Us.
   sponsor.marks.conspiracy=Math.max(2,sponsor.marks.conspiracy??0);
+  if(peer.id==="owner:1573")sponsor.marks.vorlon=Math.max(1,sponsor.marks.vorlon??0); // Ulkesh needs an already-marked destination faction.
   if(peer.id==="owner:1001")factionOf(engine,NARN).unrest=4; // No Alternatives: unrest 4 or 5.
   if(peer.id==="owner:1502"){humanSeat(engine).homeFaction=true;sponsor.definitionId="owner:1692";} // Clark, a Home Faction Ambassador.
   if(peer.id==="owner:1012")for(const [suffix,definitionId] of [["drazi","fixture.na.drazi"],["vree","fixture.na.vree"]]){

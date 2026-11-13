@@ -804,6 +804,7 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  specialistAction?:"alwyn"|"justin"|"darkness"|"suarez";
   deckService?: "species-promotion" | "species-draw" | "promotion-buyout" | "unity-opposition" | "reprogram";
   powerBroker?: boolean;
   minimumTargetPsi?: number;
@@ -1047,6 +1048,9 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  demoteAboveUnrestOne?:boolean;
+  forbidLostAftermathsOnOwnConflicts?:boolean;
+  destinyOnBabylon4Win?:boolean;
   entryPurgeFactionMark?: MarkName;
   forbidFactionMarkGain?: MarkName;
   interruptOwnedCharacterAttack?:boolean;
@@ -1104,7 +1108,7 @@ export interface CharacterBehavior {
   lossPerSponsoredRace?: {race:string;ability:AbilityName;amount:number};
   participationDamage?: number;
   discardDamage?: {race:string;amount:number};
-  retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency"|"psi-bonus-event";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
+  retrievalAction?: {from:"deck"|"discard";filter:"babylon-fleet"|"named"|"home-defense-fleet"|"contingency"|"psi-bonus-event"|"babylon4-text";name?:string;selection:"first"|"choose";discardSource?:boolean;discardHandType?:CardType;influence?:number;loseInfluence?:number;attachAmbassador?:boolean};
   restoreRaceTurnStats?: string;
   normalSponsorWithBabylonFleet?: boolean;
   promotionDiscountWithRacialLocation?: {race:string;amount:number;nonHomeworld:boolean};
@@ -2759,6 +2763,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"character.alwyn",character:{demoteAboveUnrestOne:true,activated:{specialistAction:"alwyn",rotate:true,target:"fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),
+  behavior({id:"character.justin",character:{sponsorMarksRequired:{mark:"shadow",amount:8},forbidLostAftermathsOnOwnConflicts:true,activated:{specialistAction:"justin",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.master-darkness",maxControlledCopies:1,character:{activated:{specialistAction:"darkness",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.nug-ulg",character:{destinyOnBabylon4Win:true,retrievalAction:{from:"deck",filter:"babylon4-text",selection:"first"}}}),
+  behavior({id:"character.suarez",character:{activated:{specialistAction:"suarez",rotate:true,target:"group",validateTargets:true,ops:[]}}}),
   behavior({id:"conflict.campaign-support",conflict:{rankedResolution:"campaign",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.forced-down",conflict:{rankedResolution:"forced-down",conflictType:"military",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],targetlessMilitary:true}}),
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),

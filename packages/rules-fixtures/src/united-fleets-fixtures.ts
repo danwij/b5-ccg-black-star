@@ -185,10 +185,11 @@ export function probeUnitedFleet(card: CardDefinition, peer?: CardDefinition, in
     }
   }
   if (peer && interactType === "character" && card.id === "owner:1291") {
+    // Sponsor while unmarked; a later marked character does not repeat the fleet entry gate.
+    sponsorUnited(table, [left.id, right.id]);
     const sample = injectCard(table.engine, HUMAN, peer, "support");
     sample.faceDown = false;
     sample.printedDelta = { ...(sample.printedDelta ?? {}), diplomacy: 6, leadership: -100 };
-    sponsorUnited(table, [left.id, right.id]);
     if (sample.id !== factionOf(table.engine, HUMAN).ambassadorInstanceId) {
       expect(table.engine["fleetLeaderAdmissionAllowed"](sample, refresh(table))).toBe(false);
     }

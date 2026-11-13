@@ -1225,6 +1225,8 @@ export function printedAftermathBehavior(state: MatchState, catalog: Map<string,
   return result;
 }
 
+export function activeGroupSuppressions(state:MatchState,card:CardInstance){return (card.groupSuppressions??[]).filter(effect=>card.rotated && effect.generation===card.entryGeneration && effect.rotationSequence===(card.rotationSequence??0) && actionActive(state,effect.actionId));}
+
 export function cardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   const scope = projectionBlanking.get(state);
   if (!scope || scope.catalog !== catalog) return uncachedCardTextBlanked(state, card, catalog);
@@ -1388,6 +1390,7 @@ function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog:
   if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked)return false;
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
+  if(activeGroupSuppressions(state,card).length)return true;
   if(card.zone==="agenda" && blankingAttachments(state,state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId).some(source=>["support","innerCircle"].includes(source.zone) && source.attachedTo===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.disruptHostFactionAgenda && !cardTextBlanked(state,source,catalog)))return true;
   if(card.neutralized && card.neutralizationBlanking?.some(effect=>effect.generation===card.entryGeneration && effect.sequence===card.neutralizedAtSequence))return true;
   if(declarationBlanks(state,card,catalog))return true;

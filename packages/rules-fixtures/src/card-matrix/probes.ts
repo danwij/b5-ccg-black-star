@@ -1,3 +1,4 @@
+import {specialistIds,probeSpecialist,probeSpecialistProperty} from "../specialist-characters-five-fixtures";
 import {rankedIds,probeRanked,probeRankedProperty} from "../ranked-conflicts-five-fixtures";
 import {resolutionIds as conflictResolutionIds,probeResolution as probeConflictResolution,probeResolutionProperty as probeConflictResolutionProperty} from "../conflict-resolution-five-fixtures";
 import {participationEventIds,probeParticipationEvent,probeParticipationProperty} from "../participation-events-five-fixtures";
@@ -416,6 +417,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(specialistIds.includes(plan.card.id)){probeSpecialist(plan.card);return;}
   if(rankedIds.includes(plan.card.id)){probeRanked(plan.card);return;}
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}
@@ -588,6 +590,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(specialistIds.includes(plan.card.id)){probeSpecialist(plan.card);return;}
   if(rankedIds.includes(plan.card.id)){probeRanked(plan.card);return;}
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}
@@ -2741,6 +2744,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(specialistIds.includes(plan.card.id)){probeSpecialist(plan.card,counterpart);return;}
   if(rankedIds.includes(plan.card.id)){probeRanked(plan.card,counterpart);return;}
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card,counterpart,interactType);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card,counterpart,interactType);return;}
@@ -3195,6 +3199,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(specialistIds.includes(plan.card.id)){probeSpecialistProperty(plan.card);return;}
   if(rankedIds.includes(plan.card.id)){probeRankedProperty(plan.card);return;}
   if(crusadeRefs[plan.card.id]){probeCrusade(plan.card);return;}
   if(unitedFleetRefs[plan.card.id]){probeUnitedFleet(plan.card);return;}

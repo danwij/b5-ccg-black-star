@@ -2408,6 +2408,18 @@
               "ref": "ConflictState"
             }
           }
+        },
+        "alwynAbility": "scalar",
+        "groupSuppressions": {
+          "array": {
+            "fields": {
+              "id": "scalar",
+              "generation": "scalar",
+              "rotationSequence": "scalar",
+              "actionId": "scalar",
+              "readyCost": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -4666,7 +4678,10 @@
         "generatedSource": "boundary",
         "stopHostilitiesTensionsDone": "scalar",
         "completeSupportFinished": "scalar",
-        "rankedResolutionDone": "scalar"
+        "rankedResolutionDone": "scalar",
+        "specialistMarkOffers": {
+          "array": "scalar"
+        }
       }
     },
     "Record185": {
@@ -8045,7 +8060,9 @@
       "vorlonPlay": "public",
       "teamPlayerDiscount": "public",
       "designatedPlayer": "public",
-      "aftermathOrigin": "public"
+      "aftermathOrigin": "public",
+      "alwynAbility": "public",
+      "groupSuppressions": "public"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",
@@ -8207,7 +8224,8 @@
       "generatedSource": "boundary",
       "stopHostilitiesTensionsDone": "public",
       "completeSupportFinished": "public",
-      "rankedResolutionDone": "public"
+      "rankedResolutionDone": "public",
+      "specialistMarkOffers": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

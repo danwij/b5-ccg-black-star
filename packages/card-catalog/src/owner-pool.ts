@@ -110,6 +110,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [66,744,880,1026,1416].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/specialist-characters-five.md; phase4-specialist-characters-five.test.ts; five-layer matrix; R1 actions, damage, marks, Ready and source lifetimes; R2:p58:e7-e8,p115:e8-e11,p78:e6,p53:e4,p23:e11.` :
     [191,541,961,1471,1683].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.` :
     [136,290,696,1633].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.` :
     [327,482,1006,1103,1395].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/inspection-conflicts-five.md; phase4-inspection-conflicts.test.ts; inspection-conflict-choice.test.ts; five-layer matrix; R1 conflict resolution, hidden agendas and contingencies; R2:p40:e1,p89:e2,p113:e12,p114:e1.` :

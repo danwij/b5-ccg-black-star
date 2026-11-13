@@ -113,6 +113,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  alwynAbility?:AbilityName;
+  groupSuppressions?:Array<{id:string;generation:number;rotationSequence:number;actionId?:string;readyCost:number}>;
   providedHostMarksState?:{sourceGeneration:number;hostId:string;hostGeneration:number;active:boolean;marks:Partial<Record<MarkName,number>>};
   publicDeclarationKey?:string;
   sortieConflictId?:string;
@@ -390,6 +392,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  specialistMarkOffers?:string[];
   rankedResolutionDone?:boolean;
   stopHostilitiesTensionsDone?:boolean;
   completeSupportFinished?:boolean;

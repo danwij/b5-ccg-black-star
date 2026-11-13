@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 412,
+  "blockedCount": 407,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 390,
+  "unreviewedCount": 385,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6944,12 +6944,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:66",
-      "name": "Alwyn",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:69",
       "name": "Ambassador Kosh",
       "type": "character",
@@ -7922,12 +7916,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:744",
-      "name": "Justin",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:749",
       "name": "Kevin Sprach",
       "type": "character",
@@ -8150,12 +8138,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:880",
-      "name": "Master of Darkness",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:888",
       "name": "Meddling With the Unknown",
       "type": "contingency",
@@ -8297,12 +8279,6 @@
       "id": "owner:1025",
       "name": "Nuclear Bluff",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1026",
-      "name": "Nug/Ulg",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8843,12 +8819,6 @@
       "id": "owner:1414",
       "name": "Strike at the Heart",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1416",
-      "name": "Suarez Cil'tlakh",
-      "type": "character",
       "category": "unreviewed"
     },
     {
