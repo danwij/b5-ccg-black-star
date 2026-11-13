@@ -4,6 +4,7 @@ import { checkPlanningDeadline } from "./planning-deadline";
 import {reconcileRestrictedInfluence,restrictedRestored,developmentSpendable,applyDevelopmentInfluence} from "./stats";
 import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledge";
 import { cloneMatchData } from "./clone-match-data";
+import { cloneCommandCheckpoint } from "./command-checkpoint";
 import { capturePublicState, replacementPlanningState, type ReconstructionVisibility } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
 import { damageReadout } from "./damage-readout";
@@ -651,8 +652,7 @@ export class Engine {
     // Receipt records are append-only transport history: commands replace dictionary
     // entries, never mutate a prior result. Keep a separate dictionary for rollback.
     // Public snapshot/restore boundaries still deep-clone the entire state.
-    const backup = cloneMatchData({...this.state, receipts: {}});
-    backup.receipts = {...this.state.receipts};
+    const backup = cloneCommandCheckpoint(this.state);
     const fail = (code: string, message: string): CommandResult => {
       this.state = backup;
       const result: CommandResult = { ok: false, commandId: command.commandId, version: this.state.version, error: { code, message }, events: [] };
