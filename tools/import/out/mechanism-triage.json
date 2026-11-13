@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13T12:55:30.806Z",
+  "generatedAt": "2026-11-13T14:14:48.233Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -32,8 +32,8 @@
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1324,
-    "needs-review": 404,
+    "covered": 1329,
+    "needs-review": 399,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1324,
-    "blockedCount": 392,
+    "enabledCount": 1329,
+    "blockedCount": 387,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   },
@@ -4262,12 +4262,12 @@
         "psi-corps",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "politics",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.challenge-psi-corps",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 223,
@@ -10066,12 +10066,12 @@
       "buckets": [
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "blocked",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.foment-discord",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 532,
@@ -10161,12 +10161,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.force-majeure",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 537,
@@ -11678,12 +11678,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.hand-of-valen",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 617,
@@ -16801,12 +16801,12 @@
         "sponsorship-replace",
         "agenda"
       ],
-      "primitiveCoverage": "needs-review",
+      "primitiveCoverage": "covered",
       "decisionGates": [],
       "suggestedWave": "replace-attach",
-      "proposedBehaviorId": null,
+      "proposedBehaviorId": "agenda.media-mogul",
       "overlayLinked": false,
-      "notes": "Needs manual behavior worksheet."
+      "notes": "Heuristic match to existing primitives; still requires enablement review."
     },
     {
       "printingId": 892,

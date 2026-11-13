@@ -11576,7 +11576,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While this is your agenda, immediately discard any Psi Corps cards you control. Your cost to sponsor and promote teeps is reduced by 2. Every teep you control gains 1 point of damage resistance for each teep in your Inner Circle. This damage resistance is usable only when attacking or being attacked by teeps. Count each 10 Psi you have from ready characters you control as +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.challenge-psi-corps"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "challenge_psi_corps.webp"
@@ -11593,9 +11595,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: agenda.challenge-psi-corps; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27508,7 +27510,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "At resolution, apply opposition to all conflicts equal to all conflicts equal to the initator's unrest times 5. This effect is not cumulative with other copies of Foment Discord. Each time a conflict initiated by another player fails, place a Discord Token on this card. Discard 5 Discord Tokens from this card to reduce any player's power by 1 or increase his Unrest by 1. If your Unrest is 1, you have at least 15 power, and all other players have an Unrest of 5, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.foment-discord"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "foment_discord.webp"
@@ -27525,9 +27529,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.foment-discord; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27758,7 +27762,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least 20 power to sponsor this agenda.  If the sum of your fleet's Military is at least double and at least 20 more than the combined fleet Military of all other factions, and you win a war conflict initiated while this agenda is in play, you score a Major Victory that turn.  Your Expeditionary Fleet may support or oppose Diplomacy conflicts."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.force-majeure"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "force_majeure.webp"
@@ -27775,9 +27781,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.force-majeure; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31966,7 +31972,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor and promote Ranger characters at 2 less cost. Ranger groups you control cannot be discarded. All Ranger characters you control with a printed 0 Leadership gain a printed Leadership of 1. Ranger characters you control gain +1 to each of their non-zero abilities."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.hand-of-valen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hand_of_valen.webp"
@@ -31983,9 +31991,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.hand-of-valen; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46292,7 +46300,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor and promote media characters and groups at 2 less cost. Your Media groups cannot be discarded. Your faction is immune to the effects of Suppress the Media. Your Media characters gain +1 to all non-zero abilities. Count each 2 ready Media characters in your Inner Circle as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.media-mogul"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "media_mogul.webp"
@@ -46309,9 +46319,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.media-mogul; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

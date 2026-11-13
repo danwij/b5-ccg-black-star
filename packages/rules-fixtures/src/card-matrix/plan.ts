@@ -368,6 +368,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:222")return ["character","group","enhancement","fleet","agenda","location"];
+  if(card.id==="owner:616")return ["character","group"];
+  if(card.id==="owner:891")return ["character","group","conflict"];
+  if(card.id==="owner:536")return ["fleet","conflict"];
+  if(card.id==="owner:531")return ["conflict"];
   if(card.id==="owner:185")return ["character","conflict"];
   if(card.id==="owner:497")return ["character","fleet","conflict"];
   if(card.id==="owner:540")return ["fleet","conflict"];
@@ -1114,7 +1119,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
     typesFromOps(behavior.agenda.onReveal, into);
   }
 
-  // Do not expand against the card's own type solely because it is that type —
+  // Do not expand against the card's own type solely because it is that type â€”
   // only when the mechanic targets or modifies peers of that type.
   return [...into].sort();
 }

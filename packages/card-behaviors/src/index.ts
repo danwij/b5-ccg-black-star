@@ -2538,6 +2538,16 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  factionRecruitDiscount?:{amount:number;types:Array<"character"|"group">;trait?:string;teep?:boolean};
+  protectedGroupTrait?:string;
+  characterTraitNonzeroBonus?:{trait:string;amount:number};
+  rangerPrintedLeadership?:number;
+  discardPsiCorps?:boolean;
+  teepResistancePerInnerCircleTeep?:boolean;
+  immuneSuppressMedia?:boolean;
+  powerPerReadyInnerCircleTrait?:{trait:string;per:number};
+  forceMajeure?:boolean;
+  fomentDiscord?:boolean;
   safetyInNumbers?:{ambassadorTrait:string};
   secretMasters?:boolean;
   allCharactersAndFleetsStrife?:number;
@@ -2770,6 +2780,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.attack-outpost",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetLocation:{otherController:true,nonHomeworld:true,minTension:3},onInitiateMutualTensionWar:true,onWin:[{op:"discardTarget"}]}}),
   behavior({id:"conflict.condemn-deportations",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,otherRace:true,raceWide:true},onWin:[{op:"raiseIncomingTensions"}]}}),
   behavior({id:"conflict.punitive-sanctions",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetFaction:{otherFaction:true,minTension:3,tensionBasis:"faction"},onWin:[{op:"damageControlledFleetsAndLocations",base:1,perFreeTrade:1}],winMarginOps:{atLeast:5,ops:[{op:"loseInfluence",amount:1}]}}}),
+  behavior({id:"agenda.challenge-psi-corps",agenda:{hidden:false,major:false,blocksStandardVictory:false,discardPsiCorps:true,factionRecruitDiscount:{amount:2,types:["character"],teep:true},teepResistancePerInnerCircleTeep:true,powerPerReadyCharacterAbilityTotal:{ability:"psi",per:10}}}),
+  behavior({id:"agenda.hand-of-valen",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionRecruitDiscount:{amount:2,types:["character"],trait:"Ranger"},protectedGroupTrait:"Ranger",rangerPrintedLeadership:1,characterTraitNonzeroBonus:{trait:"Ranger",amount:1}}}),
+  behavior({id:"agenda.media-mogul",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionRecruitDiscount:{amount:2,types:["character","group"],trait:"Media"},protectedGroupTrait:"Media",characterTraitNonzeroBonus:{trait:"Media",amount:1},immuneSuppressMedia:true,powerPerReadyInnerCircleTrait:{trait:"Media",per:2}}}),
+  behavior({id:"agenda.force-majeure",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumPower:20,forceMajeure:true}}),
+  behavior({id:"agenda.foment-discord",agenda:{hidden:false,major:false,blocksStandardVictory:false,fomentDiscord:true,activatedChoices:[{choiceId:"power",label:"Spend five Discord Tokens to reduce a player's power",rotate:false,allowRotated:true,target:"faction",allowSelfFactionTarget:true,counterPayment:{counter:"discord",amount:5},validateTargets:true,ops:[{op:"powerBonus",who:"target",amount:-1}]},{choiceId:"unrest",label:"Spend five Discord Tokens to increase a player's unrest",rotate:false,allowRotated:true,target:"faction",allowSelfFactionTarget:true,counterPayment:{counter:"discord",amount:5},validateTargets:true,ops:[{op:"adjustUnrest",amount:1}]}]}}),
   behavior({id:"agenda.rise-of-the-republic",agenda:{hidden:false,major:false,blocksStandardVictory:false,controlledFleetMilitary:1,powerFromHighestOwnTension:true,activated:{rotate:false,allowRotated:true,oncePerTurn:true,target:"none",validateTargets:true,pickOwnTensionRace:true,rotateAbilityCost:{ability:"diplomacy",amount:15},ops:[{op:"adjustTensionFromTargetRace",amount:1}]}}}),
   behavior({id:"agenda.transcendence",agenda:{hidden:false,major:true,blocksStandardVictory:true,sponsorMinimumInfluence:20,powerFromFactionMarks:["destiny","shadow","vorlon"],ignoreInfluenceOnlyPower:true,victoryUniqueHighestPower:true,activated:{rotate:true,target:"any-in-play",targetNonIrrevocableEnhancement:true,validateTargets:true,ops:[{op:"discardEnhancementReversibly"}]}}}),
 

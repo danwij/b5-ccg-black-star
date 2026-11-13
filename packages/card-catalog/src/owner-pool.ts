@@ -110,6 +110,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [222,616,891,536,531].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.` :
     [185,497,540,1645,1639].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.` :
     [697,699,721,1024,1115].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.` :
     [586,759,1063,1091,1711].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.` :

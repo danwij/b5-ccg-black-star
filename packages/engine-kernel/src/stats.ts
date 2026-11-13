@@ -666,6 +666,13 @@ export function markedSupporterOppositionBonus(state:MatchState,card:CardInstanc
   return total;
 }
 
+/** The printed layer includes reviewed agenda changes, before ordinary bonuses. */
+export function effectivePrintedAbility(card:CardInstance,definition:CardDefinition,ability:AbilityName,state?:MatchState,catalog?:Map<string,CardDefinition>):number {
+  let value=Math.max(0,(definition.printedAbilities[ability]??0)+(card.printedDelta[ability]??0));
+  if(state && catalog && ability==="leadership" && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone) && hasCharacterTrait(card,definition,"Ranger",state,catalog))for(const policy of activeAgendaPolicies(state,card.controllerSeat,catalog))value=Math.max(value,policy.rangerPrintedLeadership??0);
+  return value;
+}
+
 export function baseAbility(
   card: CardInstance,
   definition: CardDefinition,
@@ -674,7 +681,7 @@ export function baseAbility(
   catalog?:Map<string,CardDefinition>,
 ): number {
   if (card.zeroed) return 0;
-  const printed = (definition.printedAbilities[ability] ?? 0) + (card.printedDelta[ability] ?? 0);
+  const printed = effectivePrintedAbility(card,definition,ability,state,catalog);
   const continuousAmount = (mod: CardInstance["continuous"][number]): number => {
     const scaled =
       mod.perMark && mod.perMarkAmount
@@ -1101,6 +1108,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=effect.hostPsiOpposingCorpsFaction;
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
+  if(!blocksIncrease && total>0 && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone))for(const policy of activeAgendaPolicies(state,card.controllerSeat,catalog)){const bonus=policy.characterTraitNonzeroBonus;if(bonus && hasCharacterTrait(card,definition,bonus.trait,state,catalog))total+=bonus.amount;}
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
   if(!blocksIncrease)for(const policy of state.participationPolicies??[]){
@@ -1558,6 +1566,8 @@ export function powerOf(
     if(agenda?.elderPower==="babylon-minus-average")sourcePower+=effectiveBabylonInfluence(state,catalog)-Math.ceil((state.shadowInfluence+state.vorlonInfluence)/2);
     if(agenda?.elderPower==="lower-minus-half-higher"){const low=Math.min(state.shadowInfluence,state.vorlonInfluence),high=Math.max(state.shadowInfluence,state.vorlonInfluence);sourcePower+=low-Math.ceil(high/2);}
     if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
+    const readyTrait=agenda?.powerPerReadyInnerCircleTrait;
+    if(readyTrait)sourcePower+=Math.floor(controlled(state,entry.seatId,"innerCircle").filter(card=>!card.rotated && !card.neutralized && hasCharacterTrait(card,catalog.get(card.definitionId)!,readyTrait.trait,state,catalog)).length/readyTrait.per);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;
     if(readyTotal && readyTotal.per>0){
       const amount=controlled(state,entry.seatId).filter(card=>(card.zone==="support" || card.zone==="innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType==="character").reduce((sum,card)=>sum+currentAbility(state,card,catalog.get(card.definitionId)!,readyTotal.ability,catalog),0);

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 392,
+  "blockedCount": 387,
   "assessedBlockedCount": 19,
-  "unreviewedCount": 373,
+  "unreviewedCount": 368,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7094,12 +7094,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:222",
-      "name": "Challenge Psi Corps",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:224",
       "name": "Change of Heart",
       "type": "event",
@@ -7544,18 +7538,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:531",
-      "name": "Foment Discord",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:536",
-      "name": "Force Majeure",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:538",
       "name": "Force Them Back",
       "type": "conflict",
@@ -7673,12 +7655,6 @@
       "id": "owner:606",
       "name": "Growing Distrust",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:616",
-      "name": "Hand of Valen",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -8110,12 +8086,6 @@
     {
       "id": "owner:889",
       "name": "Meddling with Others",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:891",
-      "name": "Media Mogul",
       "type": "agenda",
       "category": "unreviewed"
     },

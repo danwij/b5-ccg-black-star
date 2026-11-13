@@ -3452,3 +3452,5 @@ fixes the effective ability at use; subsequent damage and ability-specific boost
 remain live. Intrinsic Ready healing shares the existing serialized healing queue.
 Forced Commitment checks distinct supporting fleets before war rewards, including
 the ordinary uncontested-war shortcut; its upkeep uses the existing Draw payment.
+
+Five agenda policies (Challenge Psi Corps, Hand of Valen, Media Mogul, Force Majeure, Foment Discord): see [the behavior worksheets and evidence](agenda-policy-five.md). Shared recruitment discounts, printed Leadership, trait bonuses, discard protection, ready power, resolution opposition and agenda victory use existing command and snapshot flows.
