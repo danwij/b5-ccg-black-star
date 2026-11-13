@@ -390,6 +390,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  rankedResolutionDone?:boolean;
   stopHostilitiesTensionsDone?:boolean;
   completeSupportFinished?:boolean;
   /** Frozen provenance for display-only generated conflict cards, including after source departure. */
@@ -539,7 +540,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -634,6 +635,7 @@ export interface OperationRecord {
   zoneChange?: "promote" | "discard";
   restoredHostGeneration?: number;
   retrievalHandKey?: string;
+  cardReturn?: {before:CardInstance;afterGeneration:number;afterZone:CardInstance["zone"];handKey:string;children:CardInstance[];links:MatchState["grantLinks"]};
   removedRelation?:MatchState["relations"][number];
   ruleEffectId?: string;
   repairRemoval?: boolean;

@@ -1872,6 +1872,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  rankedResolution?: "campaign"|"forced-down"|"feeder"|"bombings"|"wheel";
   resolutionPackage?: "arrest-dissidents"|"complete-support"|"micro-helper"|"make-angry"|"stop-hostilities";
   limitedStrike?:boolean;
   gunboatDiplomacy?:boolean;
@@ -2758,6 +2759,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"conflict.campaign-support",conflict:{rankedResolution:"campaign",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
+  behavior({id:"conflict.forced-down",conflict:{rankedResolution:"forced-down",conflictType:"military",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],targetlessMilitary:true}}),
+  behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
+  behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
+  behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
   behavior({id:"conflict.arrest-dissidents",conflict:{resolutionPackage:"arrest-dissidents",conflictType:"military",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,targetlessMilitary:true,onWin:[]}}),
   behavior({id:"conflict.complete-support",conflict:{resolutionPackage:"complete-support",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,onWin:[]}}),
   behavior({id:"conflict.micro-helper",conflict:{resolutionPackage:"micro-helper",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,allowAlternateParticipation:["diplomacy","intrigue"],chooseAlternateParticipation:true,onWin:[]}}),

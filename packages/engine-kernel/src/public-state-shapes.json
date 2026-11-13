@@ -4665,7 +4665,8 @@
         "irreversibleEffectReason": "scalar",
         "generatedSource": "boundary",
         "stopHostilitiesTensionsDone": "scalar",
-        "completeSupportFinished": "scalar"
+        "completeSupportFinished": "scalar",
+        "rankedResolutionDone": "scalar"
       }
     },
     "Record185": {
@@ -8205,7 +8206,8 @@
       "irreversibleEffectReason": "public",
       "generatedSource": "boundary",
       "stopHostilitiesTensionsDone": "public",
-      "completeSupportFinished": "public"
+      "completeSupportFinished": "public",
+      "rankedResolutionDone": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",
@@ -8270,7 +8272,8 @@
       "createsPsi": "public",
       "sponsorActionReceipt": "public",
       "aftermathOutcomeBefore": "public",
-      "restrictedApplied": "public"
+      "restrictedApplied": "public",
+      "cardReturn": "boundary"
     },
     "EventPlayRecord": {
       "prevented": "public",

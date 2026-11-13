@@ -3419,3 +3419,10 @@ Sacrificing a fleet discards all its leaders in the same discard batch, retainin
 ## Conflict resolution rewards
 
 The reviewed resolution package implements Arrest Dissidents, Complete Support, Handy Dandy Micro Helper, Make Them Angry and Stop Hostilities. It distinguishes support-row characters from conflict supporters, scopes the racial Diplomacy bonus to the current resolution, freezes delayed influence at end of turn, records capped political deltas, and uses native war-pair targeting and Babylon 5 voting. See [conflict-resolution-five.md](conflict-resolution-five.md) for source decisions, complete behavior worksheets and validation evidence.
+
+
+## Ranked multi-side conflicts
+
+`ConflictBehavior.rankedResolution` applies Campaign for Support, Forced Down, Na’Ka’Leen Feeder, Terrorist Bombings and Wheel of Fire after authoritative scoring, independently of whether the initiator won. Every active faction has a side, including zero support. Native choices retain recipient entry generations and row identities. The shared participation validator rejects opposition in a multi-side conflict. Wheel adds only the unused current abilities of actual supporting characters at resolution; leaders and supplied strength do not receive that addition.
+
+Campaign uses restricted next-turn character-sponsorship allowances, including its homeworld bonus. Feeder uses a private, lifetime-bound return receipt to restore only the original returned entry and eligible attached children; private return keys stay outside public reconstruction. Native damage, neutralization, demotion, discard ordering and operation reversal remain authoritative. See [ranked-conflicts-five.md](ranked-conflicts-five.md) for the source review and validation.

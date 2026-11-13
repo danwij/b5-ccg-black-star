@@ -9945,7 +9945,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict.  Whichever player generates the highest total gains an influence bonus on his next turn equal to the amount by which he exceeded the next highest total. This influence may only be applied to sponsor a new character, and it does not count towards power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.campaign-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "campaign_for_support.webp"
@@ -9962,9 +9964,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.campaign-support; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28000,7 +28002,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict. Whichever player has the single most support gains +1 influence and must, if possible, neutralize one supporting (row) character (of his choice) controlled by the player with the least support (or one controlled by each player with the least support if there is a tie)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.forced-down"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forced_down.webp"
@@ -28017,9 +28021,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.forced-down; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49861,7 +49865,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict.  Whichever player generates the lowest total must return one supporting character to his hand, or demote an Inner Circle character. If there is a tie for the lowest total, all tied players must do so."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.feeder"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "na'ka'leen_feeder.webp"
@@ -49878,9 +49884,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.feeder; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76403,7 +76409,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict.  The ambassadors belonging to the players with the two lowest generated totals take damage equal to the difference between their individual total and the highest individual total.  If there is a tie for second lowest total, all tied players' ambassadors also take damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.terrorist-bombings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "terrorist_bombings.webp"
@@ -76420,9 +76428,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.terrorist-bombings; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87410,7 +87418,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ability may be used in this conflict. Any faction may be supported in this conflict. At resolution, for each participant character who supported this conflict, add his current abilities he did not use in this conflict to the support from the ability he did use. The player with the highest total may neutralize one location in play of his choice, including Z'ha'dum Awakened or Vorlon Space."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.wheel-fire"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wheel_of_fire.webp"
@@ -87427,9 +87437,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.wheel-fire; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 417,
+  "blockedCount": 412,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 395,
+  "unreviewedCount": 390,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7088,12 +7088,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:191",
-      "name": "Campaign for Support",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:198",
       "name": "Captain Sheridan",
       "type": "character",
@@ -7583,12 +7577,6 @@
       "id": "owner:540",
       "name": "Forced Commitment",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:541",
-      "name": "Forced Down",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8249,12 +8237,6 @@
       "id": "owner:958",
       "name": "N'Grath",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:961",
-      "name": "Na'Ka'Leen Feeder",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8948,12 +8930,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1471",
-      "name": "Terrorist Bombings",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1478",
       "name": "The Circle is Joined",
       "type": "event",
@@ -9191,12 +9167,6 @@
       "id": "owner:1678",
       "name": "We'll Take Over",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1683",
-      "name": "Wheel of Fire",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

@@ -1,19 +1,19 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-12T08:39:21.938Z
+Generated: 2026-11-13T05:54:19.777Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1299 |
-| Blocked | 417 |
+| Enabled | 1304 |
+| Blocked | 412 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 95
+- **conflict**: 90
 - **event**: 81
 - **enhancement**: 73
 - **character**: 59
@@ -29,9 +29,9 @@ Generated: 2026-11-12T08:39:21.938Z
 - **influence-economy**: 139
 - **activated-rotate**: 120
 - **marks**: 100
-- **sponsorship-replace**: 96
-- **conflict-declare**: 95
-- **damage-attack**: 70
+- **sponsorship-replace**: 95
+- **conflict-declare**: 90
+- **damage-attack**: 69
 - **aftermath-targeting**: 67
 - **enhancement-attach**: 58
 - **agenda**: 50
@@ -43,7 +43,7 @@ Generated: 2026-11-12T08:39:21.938Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 417
+- **needs-manual-worksheet**: 412
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-12T08:39:21.938Z
 | character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Delenn | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 
-_Full blocked set: 417 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 412 definitions in owner-pool.json with coverage blocked._

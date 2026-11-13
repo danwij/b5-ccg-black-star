@@ -53,7 +53,9 @@ export function probeParticipationEvent(definition:CardDefinition,peer?:CardDefi
  }
  participationPrepare(s);
  const leadership=participationRating(s),diplomacy=participationRating(s,s.character.id,"diplomacy"),paid=s.seat.appliedInfluence;
+ const phase=s.engine.state.phase;if(id==="owner:1612")s.engine.state.phase="resolution";
  const before=s.conflict.commitments.find(e=>e.instanceId===s.character.id)?participationContribution(s):0;
+ s.engine.state.phase=phase;
  participationPlay(s);
  const delta=s.seat.appliedInfluence-paid;
  expect(delta).toBe(id==="owner:25"||id==="owner:1268"?1:id==="owner:130"?4:id==="owner:1612"?9:0);
