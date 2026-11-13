@@ -110,6 +110,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [586,759,1063,1091,1711].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.` :
     [66,744,880,1026,1416].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/specialist-characters-five.md; phase4-specialist-characters-five.test.ts; five-layer matrix; R1 actions, damage, marks, Ready and source lifetimes; R2:p58:e7-e8,p115:e8-e11,p78:e6,p53:e4,p23:e11.` :
     [191,541,961,1471,1683].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/ranked-conflicts-five.md; phase4-ranked-conflicts-five.test.ts; five-layer matrix; R1 multi-side resolution, temporary influence, Supporting Characters and normal damage; R2:p121:e1,p138:e10.` :
     [136,290,696,1633].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-sponsorship-discounts-four.md; phase4-sponsorship-discounts.test.ts; sponsorship-discount-choice.test.ts; five-layer matrix; R1 costs, unrest, participation and marks.` :

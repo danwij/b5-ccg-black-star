@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 407,
+  "blockedCount": 402,
   "assessedBlockedCount": 22,
-  "unreviewedCount": 385,
+  "unreviewedCount": 380,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7652,12 +7652,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:586",
-      "name": "Gerontocracy",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:589",
       "name": "Giant Fusion Bomb",
       "type": "conflict",
@@ -7919,12 +7913,6 @@
       "id": "owner:749",
       "name": "Kevin Sprach",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:759",
-      "name": "Knowledge of Shadows",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8354,12 +8342,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1063",
-      "name": "Pak'ma'ra's Hump",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1069",
       "name": "Partnership for Peace",
       "type": "conflict",
@@ -8381,12 +8363,6 @@
       "id": "owner:1083",
       "name": "Personal Crusade",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1091",
-      "name": "Pestilence, Famine, Death",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -9173,12 +9149,6 @@
       "id": "owner:1708",
       "name": "Wushmeshkeshlep Fo",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1711",
-      "name": "Yellow Journalism",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

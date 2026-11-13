@@ -3431,3 +3431,8 @@ Campaign uses restricted next-turn character-sponsorship allowances, including i
 ## Specialist character actions
 
 Alwyn, Justin, Master of Darkness, Nug/Ulg and Suarez Cil'tlakh use typed specialist actions and the existing mark, influence, damage, search and Ready pipelines. Group suppression records bind a target entry/rotation to an action; cancellation and reversal share that dependency. Babylon 4 rewards retain per-conflict source offers and serializable participant choices. See [sources, behavior worksheets and validation](specialist-characters-five.md).
+
+
+## Ability services and classified event searches
+
+Gerontocracy uses live species counts and permanent non-printed modifiers. Pak'ma'ra's Hump reuses host-bound sponsorship allowances and sustained aid. Yellow Journalism grants one exceptional Diplomacy participation or restores spent influence by rotating Media. Knowledge of Shadows uses reviewed direct-modifier printings; Pestilence, Famine, Death searches Wife text or snapshots Londo-family marks. Filtered searches retain entry generations and optional selected-card revelation. See [sources, worksheets and validation](ability-services-five.md).

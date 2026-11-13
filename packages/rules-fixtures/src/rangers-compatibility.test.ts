@@ -1,0 +1,12 @@
+import {cardIrrevocable} from "../../engine-kernel/src/stats";
+import {it,expect} from "vitest";
+import {OWNER_POOL} from "@b5/card-catalog";
+import {probeSponsorshipDiscountType} from "./sponsorship-discount-fixtures";
+import {probeGrowth} from "./character-growth-five-fixtures";
+import {probePlayControls,setup,cast,HUMAN,NARN,LEAGUE,must,play,chooseAction,injectCard} from "./play-controls-five-fixtures";
+const card=(id:string)=>OWNER_POOL.find(c=>c.id===id)!;
+for(const id of ["owner:696","owner:136"])it(`${id} sponsors The Rangers into a two-member ISA with the exact printed discounted payment`,()=>probeSponsorshipDiscountType(card(id),card("owner:1505"),"enhancement"));
+it("Lord Mollari transfers three Shadow Marks while an opposing global Rangers enhancement remains unattached",()=>probeGrowth(card("owner:825"),card("owner:1505")));
+it("Tenuous Control excludes The Rangers as a Global target",()=>probePlayControls(card("owner:1468"),card("owner:1505")));
+it("The Rangers is not irrevocable below three ISA members, but is still an invalid Global target for Tenuous Control",()=>{const s=setup("owner:1468"),target=injectCard(s.engine,NARN,card("owner:1505"),"support");target.uncontrolledGlobal=true;s.engine.state.isa={...s.engine.state.isa,exists:true,founderSeat:HUMAN,members:[HUMAN,NARN]};expect(cardIrrevocable(s.engine.state,target,s.catalog)).toBe(false);expect(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`).ok).toBe(false);expect(s.seat.appliedInfluence).toBe(0);});
+it("Tenuous Control cannot natively target The Rangers with three ISA members",()=>{const s=setup("owner:1468"),target=injectCard(s.engine,NARN,card("owner:1505"),"support");target.uncontrolledGlobal=true;s.engine.state.isa={...s.engine.state.isa,exists:true,founderSeat:HUMAN,members:[HUMAN,NARN,LEAGUE]};expect(cardIrrevocable(s.engine.state,target,s.catalog)).toBe(true);expect(s.engine["foreignEnhancementTarget"](HUMAN,target)).toBe(false);expect(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`).ok).toBe(false);expect(s.subject.zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(0);});

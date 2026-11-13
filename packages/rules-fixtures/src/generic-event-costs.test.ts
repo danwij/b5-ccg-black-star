@@ -85,6 +85,6 @@ describe("printed event costs survive shared behavior compilation",()=>{
     for(const card of events){const ref=card.behaviorRefsByRuleset["published-original-v1"]!;
       if(genericEventBehavior(ref.split("@cost=")[0]!))expect(getBehavior(ref)?.event?.influenceCost,card.name).toBe(card.printedCost);
     }
-    expect(events).toHaveLength(272);
+    expect(events).toHaveLength(274); // Includes Knowledge of Shadows and Pestilence, Famine, Death.
   });
 });

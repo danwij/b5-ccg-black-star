@@ -30385,7 +30385,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must apply influence equal to the number of Hyach cards in play to sponsor this Enhancement. Rotate this card to place a number of Wisdom Tokens on it equal to the number of Hyach characters in play. As an action, remove 5 Wisdom tokens and target a Hyach character to give the target +1 Diplomacy, Intrigue, or Leadership (permanently)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.gerontocracy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gerontocracy.webp"
@@ -30402,9 +30404,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.gerontocracy; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39323,7 +39325,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to play.  Go through your deck and select 1 event card of your choice which directly modifies Military or Leadership.  Show it to your opponent, then put it in your hand.  Shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.knowledge-of-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "knowledge_of_shadows.webp"
@@ -39340,9 +39344,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.knowledge-of-shadows; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55209,7 +55213,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Pak'ma'ra Character with no printed ability above 5. Rotate this enhancement to give the target +1 Diplomacy, Intrigue, and Leadership while this card remains rotated.  Or rotate this enhancement to allow the target, later this turn, to apply 1 influence less than usual when sponsoring a card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.pakmaras-hump"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pak'ma'ra's_hump.webp"
@@ -55226,9 +55232,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.pakmaras-hump; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56643,7 +56649,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Go through your deck and take into your hand the first card you find with \"Wife of Londo\" in its game text. Or target a Wife of Londo; the target gains +1 to each of her non-zero abilities for each Destiny Mark attached to any version of Londo Mollari in play (for the rest of this turn)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.pestilence-famine-death"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pestilence,_famine,_death.webp"
@@ -56660,9 +56668,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.pestilence-famine-death; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88893,7 +88901,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate this enhancement and target a Media character to allow that character to participate in one conflict this turn using Diplomacy, no matter which ability would normally be appropriate. As an action, rotate a Media character you control to restore 1 point of spent influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.yellow-journalism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "yellow_journalism.webp"
@@ -88910,9 +88920,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.yellow-journalism; docs/ability-services-five.md; phase4-ability-services-five.test.ts; five-layer matrix; R1 actions, search, sustain, modifiers and sponsorship; R2:p46:e6-e7,p59:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

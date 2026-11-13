@@ -4,7 +4,8 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
 
 /** Reviewed predicates for a filtered main-deck search. */
-export type DeckSearchFilter = "ranger-text" | "shadow-requirement" | "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
+export {directMilitaryLeadershipEvent} from "./ability-search";
+export type DeckSearchFilter = "military-leadership-event" | "wife-text" | "ranger-text" | "shadow-requirement" | "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
 
@@ -48,7 +49,7 @@ export type CouncilVoteAction =
   | { kind:"actorInfluence"|"targetInfluence"; amount:number };
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
-export type ParticipationPolicyKind = "leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
+export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type EffectOp =
   | {op:"aftermathResolution";kind:"better-place"|"alone"|"pundits";conflictId:string;payments:Array<{id:string;generation:number}>}
@@ -270,7 +271,9 @@ export type EffectOp =
   | { op: "grantCombatRestriction"; restriction: CombatRestriction; recipients?: "selected" | "controlled-destiny-characters" | "target-faction-diplomats" }
   | { op: "searchDeck"; count: number }
   | { op: "conscriptFirstOwnRace" }
-  | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number }
+  | { op: "filteredDeckSearch"; filter: DeckSearchFilter; selection: "first" | "choose"; count: number; reveal?:boolean }
+  | {op:"addWisdomTokens"}
+  | {op:"wifeDestinyBoost"}
   | { op: "callVote" }
   | { op: "foundIsa" }
   | { op: "joinIsa" }
@@ -584,6 +587,7 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  requireTargetTrait?:string;
   participationEvent?: "above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
   /** Reviewed direct-damage events; selections use the serialized event payment flow. */
   damageEvent?: "fireball" | "junk-food" | "tactical-nuke" | "kill-them-all" | "chosen-ones";
@@ -804,6 +808,8 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  requireTargetSpecies?:string;
+  rotateTargetCost?:boolean;
   specialistAction?:"alwyn"|"justin"|"darkness"|"suarez";
   deckService?: "species-promotion" | "species-draw" | "promotion-buyout" | "unity-opposition" | "reprogram";
   powerBroker?: boolean;
@@ -1429,6 +1435,9 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  sponsorCountSpecies?:string;
+  hostEntrySpecies?:string;
+  hostEntryMaxPrinted?:number;
   teamPlayer?:boolean;
   somethingInAir?:boolean;
   presidentialCoup?: boolean;
@@ -2763,6 +2772,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"enhancement.gerontocracy",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorCountSpecies:"Hyach",activatedChoices:[{choiceId:"wisdom",label:"Rotate to collect Wisdom Tokens",rotate:true,target:"none",ops:[{op:"addWisdomTokens"}]},...(["diplomacy","intrigue","leadership"] as const).map(ability=>({choiceId:ability,label:`Spend 5 Wisdom: permanently give +1 ${ability}`,rotate:false,allowRotated:true,target:"character" as const,requireTargetSpecies:"Hyach",counterPayment:{counter:"wisdom",amount:5},validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:1,until:"permanent" as const}]}))]}}),
+  behavior({id:"enhancement.pakmaras-hump",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostEntrySpecies:"Pak'ma'ra",hostEntryMaxPrinted:5,activatedChoices:[{choiceId:"abilities",label:"Give the host +1 Diplomacy, Intrigue and Leadership while rotated",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,sustainedBoost:{kind:"all",amount:1,abilityAmounts:{diplomacy:1,intrigue:1,leadership:1,psi:0},whileRotated:true,worksWhileNeutralized:true},ops:[]},{choiceId:"discount",label:"The host may sponsor a card for 1 less this turn",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,targetSponsorshipAllowance:1,ops:[]}]}}),
+  behavior({id:"enhancement.yellow-journalism",enhancement:{targetFaction:true,targetSelfFaction:true,activatedChoices:[{choiceId:"diplomacy",label:"A Media character may use Diplomacy in one conflict this turn",rotate:true,target:"character",requireTargetTrait:"Media",validateTargets:true,ops:[{op:"participationPolicy",kind:"media-diplomacy",oneConflict:true}]},{choiceId:"restore",label:"Rotate one of your Media characters to restore 1 spent influence",rotate:false,allowRotated:true,target:"controlled-character",requireTargetTrait:"Media",requireReadyTarget:true,rotateTargetCost:true,validateTargets:true,ops:[{op:"restoreAppliedInfluence",amount:1}]}]}}),
+  behavior({id:"event.knowledge-of-shadows",event:{influenceCost:1,target:"none",marksRequired:1,requireFactionMarks:{mark:"shadow",amount:1},ops:[{op:"filteredDeckSearch",filter:"military-leadership-event",selection:"choose",count:1,reveal:true}]}}),
+  behavior({id:"event.pestilence-famine-death",event:{influenceCost:3,target:"none",ops:[],modes:[{id:"search",label:"Retrieve the first card with Wife of Londo in its text",event:{influenceCost:3,target:"none",ops:[{op:"filteredDeckSearch",filter:"wife-text",selection:"first",count:1}]}},{id:"boost",label:"Boost a Wife of Londo for this turn",event:{influenceCost:3,target:"character",requireTargetTrait:"Wife of Londo",recordEffects:true,ops:[{op:"wifeDestinyBoost"}]}}]}}),
   behavior({id:"character.alwyn",character:{demoteAboveUnrestOne:true,activated:{specialistAction:"alwyn",rotate:true,target:"fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),
   behavior({id:"character.justin",character:{sponsorMarksRequired:{mark:"shadow",amount:8},forbidLostAftermathsOnOwnConflicts:true,activated:{specialistAction:"justin",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
   behavior({id:"character.master-darkness",maxControlledCopies:1,character:{activated:{specialistAction:"darkness",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
