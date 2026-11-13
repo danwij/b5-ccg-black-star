@@ -4,7 +4,7 @@ import { checkPlanningDeadline } from "./planning-deadline";
 import {reconcileRestrictedInfluence,restrictedRestored,developmentSpendable,applyDevelopmentInfluence} from "./stats";
 import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledge";
 import { cloneMatchData } from "./clone-match-data";
-import { capturePublicState, replacementPlanningState } from "./public-state-reconstruction";
+import { capturePublicState, replacementPlanningState, type ReconstructionVisibility } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
 import { damageReadout } from "./damage-readout";
 import type { DamageProtectionReadout, DamageProtectionSource } from "@b5/rules-api";
@@ -3584,7 +3584,7 @@ export class Engine {
     return capped;
   }
 
-  private pressureSources(kind:"informationOverload"|"insurrection"|"isolationism"|"tensionDiscard"|"capturedHomeworldIncome"):CardInstance[]{return Object.values(this.state.instances).filter(source=>this.inPlay(source) && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.[kind]);}
+  private pressureSources(kind:"informationOverload"|"insurrection"|"isolationism"|"tensionDiscard"|"capturedHomeworldIncome"):CardInstance[]{return withProjectionStatCache(this.state,this.deps.catalog,()=>Object.values(this.state.instances).filter(source=>this.inPlay(source) && this.behavior(source)?.enhancement?.[kind] && !this.hostTextBlanked(source)));}
   private setUnrest(seat:FactionState,proposed:number):number {
     if(proposed>5 && proposed>seat.unrest)for(const source of this.pressureSources("insurrection")){
       const own=this.state.phase==="action" && (this.state.actionOpportunitySeat??this.turnOrder()[this.state.cursor%this.turnOrder().length])===seat.seatId;
@@ -6369,8 +6369,9 @@ export class Engine {
   private permanentElder(king:"shadow"|"vorlon"):number{return Math.max(0,this.state[king==="shadow"?"shadowInfluence":"vorlonInfluence"]-(this.state.temporaryElderInfluence??[]).filter(x=>x.elder===king).reduce((n,x)=>n+x.amount,0));}
   private recordBabylonMilestone():void{
     if(this.state.relations.some(r=>r.kind==="war"))this.state.warObservedTurn=this.state.turn;
+    if(this.state.shadowWar || this.state.shadowWarHasBegun || this.state.shadowVorlonInfluenceLocked || !(this.effectiveBabylonInfluence()>=20))return;
     const threshold=shadowWarThreshold(this.state,this.deps.catalog);
-    if(!this.state.shadowWar && !this.state.shadowWarHasBegun && !this.state.shadowVorlonInfluenceLocked && this.permanentElder("shadow")<threshold && this.permanentElder("vorlon")<threshold && this.effectiveBabylonInfluence()>=20)this.state.babylonReachedTwentyBeforeShadowWar=true;
+    if(this.permanentElder("shadow")<threshold && this.permanentElder("vorlon")<threshold)this.state.babylonReachedTwentyBeforeShadowWar=true;
   }
   private checkShadowWarThreshold():void {
     this.recordBabylonMilestone();
@@ -25847,7 +25848,7 @@ export class Engine {
     return withProjectionStatCache(this.state, this.deps.catalog, () => this.projectView(this.state.factions[0].seatId, true, true, false));
   }
 
-  private projectView(recipient: string, replay = false, includeDeckKnowledge=true, includeDecisions=true): SeatObservation {
+  private projectionAccess(recipient:string,replay=false) {
     const you = recipient === "spectator" ? null : recipient;
     const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
       ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
@@ -25863,6 +25864,30 @@ export class Engine {
       }
       return card.zone === "innerCircle" || card.zone === "support" || card.zone === "discard" || card.zone === "removed" || card.zone === "agenda";
     };
+    const tableVisible=(card:CardInstance):boolean=>visible(card) && (replay || card.zone !== "hand" || inspected(card) || ((card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) && card.ownerSeat!==you));
+    const reveal=(card:CardInstance):boolean=>replay || (card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) || inspected(card) || !card.faceDown || card.controllerSeat === you || card.neutralized;
+    return {you,inspected,visible,tableVisible,reveal};
+  }
+
+  private projectedHand(you:string|null):CardInstance[] {
+    return you ? [...this.hand(you), ...Object.values(this.state.instances).filter(card=>card.ownerSeat===you && card.zone==="submitted" && this.state.discardEventPlay?.eventId!==card.id)] : [];
+  }
+
+  /** Internal quiet-state authorization summary; never substitutes for a live decision view. */
+  projectReconstructionVisibility(recipient:string):ReconstructionVisibility {
+    if(this.state.pending)throw new Error("Reconstruction visibility requires a quiet state.");
+    if(!this.state.factions.some(seat=>seat.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
+    const {you,tableVisible,reveal}=this.projectionAccess(recipient);
+    const ref=(card:CardInstance,known:boolean)=>({viewRef:known?card.id:card.secretKey,definitionId:known?card.definitionId:undefined,hidden:!known});
+    return {recipient,manifest:this.state.manifest,version:this.state.version,pending:null,
+      cards:Object.values(this.state.instances).filter(tableVisible).map(card=>ref(card,reveal(card))),
+      hand:this.projectedHand(you).map(card=>ref(card,true)),
+      opponentHandCounts:Object.fromEntries(this.state.factions.map(seat=>[seat.seatId,this.hand(seat.seatId).length])),
+      deckCounts:Object.fromEntries(this.state.factions.map(seat=>[seat.seatId,this.deck(seat.seatId).length]))};
+  }
+
+  private projectView(recipient: string, replay = false, includeDeckKnowledge=true, includeDecisions=true): SeatObservation {
+    const {you,inspected,visible,tableVisible,reveal}=this.projectionAccess(recipient,replay);
     const protectionView=(card:CardInstance)=>{
       const ref=card.protectedCharacter;if(!ref)return undefined;
       const target=this.state.instances[ref.id];
@@ -26008,13 +26033,11 @@ export class Engine {
         designations: seat.designations,
         });
       }),
-      cards: Object.values(this.state.instances).filter((card) => visible(card) && (replay || card.zone !== "hand" || inspected(card) || ((card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) && card.ownerSeat!==you))).sort((a, b) => {
+      cards: Object.values(this.state.instances).filter(tableVisible).sort((a, b) => {
         const order = inspected(a) || inspected(b) ? ((this.state.pending?.resume.cards ?? []) as Array<{ id: string }>).map(entry => entry.id) : [];
         return order.indexOf(a.id) - order.indexOf(b.id);
-      }).map((card) => toPublic(card, replay || (card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) || inspected(card) || !card.faceDown || card.controllerSeat === you || card.neutralized)),
-      hand: you
-        ? [...this.hand(you), ...Object.values(this.state.instances).filter((card) => card.ownerSeat === you && card.zone === "submitted" && this.state.discardEventPlay?.eventId !== card.id)].map((card) => toPublic(card, true))
-        : [],
+      }).map((card) => toPublic(card, reveal(card))),
+      hand: this.projectedHand(you).map(card=>toPublic(card,true)),
       opponentHandCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, this.hand(seat.seatId).length])),
       deckCounts: Object.fromEntries(this.state.factions.map((seat) => [seat.seatId, this.deck(seat.seatId).length])),
       discardPiles:Object.fromEntries(this.state.factions.map(seat=>{

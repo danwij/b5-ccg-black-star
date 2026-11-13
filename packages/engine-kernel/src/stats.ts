@@ -573,9 +573,12 @@ export function activeFreeTrade(state:MatchState,relation:Pick<MatchState["relat
 }
 
 export function shadowWarThreshold(state:MatchState,catalog:Map<string,CardDefinition>):number {
-  const locations=Object.values(state.instances).reduce((sum,card)=>{
-    if(!["support","innerCircle"].includes(card.zone) || card.faceDown || card.neutralized || cardTextBlanked(state,card,catalog))return sum;
-    return sum+(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.shadowWarThresholdAdjustment??0);
+  if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state,catalog,()=>shadowWarThreshold(state,catalog));
+  const locations=activeStatSources(state).reduce((sum,card)=>{
+    if(!["support","innerCircle"].includes(card.zone) || card.faceDown || card.neutralized)return sum;
+    const adjustment=getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.shadowWarThresholdAdjustment;
+    if(adjustment===undefined || cardTextBlanked(state,card,catalog))return sum;
+    return sum+adjustment;
   },0);
   return 20+locations+tableEnhancements(state,catalog).reduce((sum,{effect})=>sum+(effect.shadowWarThresholdAdjustment??0)+(effect.shadowWarThresholdPerBabylon ? Math.floor(effectiveBabylonInfluence(state,catalog)/effect.shadowWarThresholdPerBabylon) : 0),0);
 }

@@ -9,6 +9,11 @@ import type { PublicRuleValue, PublicStateReconstruction } from "@b5/rules-api";
 export type { PublicRuleValue, PublicStateReconstruction } from "@b5/rules-api";
 type Redactor=((value:string)=>PublicRuleValue)&{visible?:Set<string>;markUnknown?:()=>void};
 type RuleRecord = Record<string,PublicRuleValue>;
+/** Native authorization facts only; reconstruction does not consume presentation stats. */
+export type ReconstructionVisibility = Pick<SeatObservation,"recipient"|"manifest"|"version"|"pending"|"opponentHandCounts"|"deckCounts"> & {
+  cards:Array<Pick<SeatObservation["cards"][number],"viewRef"|"definitionId"|"hidden">>;
+  hand:Array<Pick<SeatObservation["hand"][number],"viewRef"|"definitionId"|"hidden">>;
+};
 type Shape = "scalar" | "boundary" | {ref:string} | {array:Shape} | {map:Shape} | {fields:Record<string,Shape>;omitted?:string[]} | {union:Shape[]};
 const schema=shapes as unknown as {roots:Record<string,Shape>;schemas:Record<string,Shape>;classification:Record<string,Record<string,"public"|"boundary">>};
 
@@ -62,7 +67,11 @@ function projectRecord(value:unknown,shape:Shape,path:string,redact:Redactor,cla
 /** An existing view is accepted only from a synchronous native engine reader.
  * Never pass a client-supplied projection to this internal engine API. */
 export function capturePublicState(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>,nativeView?:SeatObservation):PublicStateReconstruction {
-  const view=nativeView??engine.project(recipient,false),state=engine.state;
+  return capturePublicStateFromView(engine,recipient,catalog,nativeView??engine.project(recipient,false));
+}
+
+function capturePublicStateFromView(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>,view:ReconstructionVisibility):PublicStateReconstruction {
+  const state=engine.state;
   if(view.recipient!==recipient||view.version!==state.version||view.manifest.manifestHash!==state.manifest.manifestHash||
     (view.pending?.decisionId??null)!==(state.pending?.decisionId??null))throw new Error("Stale or incompatible native reconstruction view.");
   if(!state.factions.some(f=>f.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
@@ -141,7 +150,7 @@ function nativePublicState(packet:PublicStateReconstruction,expected:PublicState
 /** A private, bounded replacement quote starts with the same public redaction as analysis. */
 export function replacementPlanningState(engine:Engine,recipient:string,catalog:Map<string,CardDefinition>):MatchState {
   const quiet=new Engine(engine.state.matchId,engine.state.manifest,[],1,{catalog},{...engine.state,pending:null,observedMarkedPlays:engine.state.observedMarkedPlays??[]});
-  const packet=capturePublicState(quiet,recipient,catalog);
+  const packet=capturePublicStateFromView(quiet,recipient,catalog,quiet.projectReconstructionVisibility(recipient));
   // Rules only read definitions; the mutable world returned here has already been copied/redacted.
   return nativePublicState(packet,packet.binding,catalog).state;
 }
