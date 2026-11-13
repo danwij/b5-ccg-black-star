@@ -2617,7 +2617,8 @@
               "ref": "Record71"
             }
           ]
-        }
+        },
+        "maxPrintedMilitary": "scalar"
       }
     },
     "Record69": {
@@ -3737,7 +3738,13 @@
         "cardId": "scalar",
         "seatId": "scalar",
         "generation": "scalar",
-        "ownerSeat": "scalar"
+        "ownerSeat": "scalar",
+        "afterTargetedConflict": {
+          "fields": {
+            "conflictId": "scalar",
+            "sourceId": "scalar"
+          }
+        }
       }
     },
     "Record147": {
@@ -4704,7 +4711,9 @@
         "rankedResolutionDone": "scalar",
         "specialistMarkOffers": {
           "array": "scalar"
-        }
+        },
+        "targetedRewardDone": "scalar",
+        "targetedInitiationDone": "scalar"
       }
     },
     "Record185": {
@@ -8252,7 +8261,9 @@
       "stopHostilitiesTensionsDone": "public",
       "completeSupportFinished": "public",
       "rankedResolutionDone": "public",
-      "specialistMarkOffers": "public"
+      "specialistMarkOffers": "public",
+      "targetedRewardDone": "public",
+      "targetedInitiationDone": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

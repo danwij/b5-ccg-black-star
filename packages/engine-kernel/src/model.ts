@@ -394,6 +394,8 @@ export interface Commitment {
 
 export interface ConflictState {
   specialistMarkOffers?:string[];
+  targetedRewardDone?:boolean;
+  targetedInitiationDone?:boolean;
   rankedResolutionDone?:boolean;
   stopHostilitiesTensionsDone?:boolean;
   completeSupportFinished?:boolean;
@@ -1090,7 +1092,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */

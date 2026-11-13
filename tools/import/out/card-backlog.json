@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 387,
+  "blockedCount": 382,
   "assessedBlockedCount": 19,
-  "unreviewedCount": 368,
+  "unreviewedCount": 363,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7250,12 +7250,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:317",
-      "name": "Death of Kosh",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:335",
       "name": "Defector Revealed",
       "type": "event",
@@ -7355,12 +7349,6 @@
       "id": "owner:359",
       "name": "Develop Relationship",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:393",
-      "name": "Dogfight",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8612,21 +8600,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1314",
-      "name": "Seeing Shadows",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1316",
       "name": "Seizing Advantage",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1321",
-      "name": "Serendipity",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8909,12 +8885,6 @@
       "id": "owner:1552",
       "name": "Trace Miller",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1561",
-      "name": "Trial By Fire",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

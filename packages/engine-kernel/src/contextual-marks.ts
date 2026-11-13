@@ -1,3 +1,4 @@
+import {actionActive} from "./action-lifetime";
 import type { CardDefinition, MarkName } from "@b5/rules-api";
 import type { CardInstance, MatchState } from "./model";
 
@@ -15,6 +16,7 @@ export interface ContextualMarkGrant {
   sharedController?: boolean;
   untilTurn?: number;
   participatingIn?: string;
+  maxPrintedMilitary?:number;
   attacking?: ({ kind: "seat"; seatId: string } | { kind: "card"; entry: MarkEntryRef }) & {characterOnly?:boolean;fleetOnly?:boolean};
 }
 
@@ -39,6 +41,7 @@ export function contextualMarkActive(
     if (!conflict || !["initiated", "resolved"].includes(conflict.status) || !conflict.commitments.some(entry =>
       entry.instanceId === recipient.id && (entry.entryGeneration === undefined || entry.entryGeneration === recipient.entryGeneration))) return false;
   }
+  if(grant.maxPrintedMilitary!==undefined){const definition=catalog?.get(recipient.definitionId);if(!definition || Math.max(0,(definition.printedAbilities.military??0)+(recipient.printedDelta.military??0))>grant.maxPrintedMilitary || !state.conflicts.find(c=>c.id===grant.participatingIn)?.commitments.some(e=>e.instanceId===recipient.id && (e.entryGeneration===undefined || e.entryGeneration===recipient.entryGeneration) && actionActive(state,e.cardActionId)))return false;}
   if (grant.attacking) {
     const attack = state.attackContext;
     const target = attack && state.instances[attack.targetId];

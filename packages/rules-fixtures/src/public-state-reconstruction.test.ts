@@ -110,6 +110,16 @@ describe("public rule-state reconstruction",()=>{
   expect(JSON.stringify(packet)).not.toContain("concealed-token-");
   expect(reconstructPublicState(packet,packet.binding,engine["deps"].catalog.values()).engine.state.conflicts[0]).not.toHaveProperty("generatedSource");
  });
+ it("retains targeted conflict completion, Dogfight qualification and retrieval continuation",()=>{
+  const engine=startAction(),catalog=engine["deps"].catalog,host=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],conflict=conflictFor(engine,host.id);
+  conflict.targetedInitiationDone=true;conflict.targetedRewardDone=true;
+  host.contextualMarkGrants=[{id:"dogfight-public",recipientGeneration:host.entryGeneration,mark:"strife",amount:1,purged:0,participatingIn:conflict.id,maxPrintedMilitary:4}];
+  engine.state.pendingDiscardRetrieval={cardId:host.id,seatId:HUMAN,generation:host.entryGeneration,ownerSeat:HUMAN,afterTargetedConflict:{conflictId:conflict.id,sourceId:host.id}};
+  const packet=capturePublicState(engine,HUMAN,catalog),rebuilt=nativeForTest(reconstructPublicState(JSON.parse(JSON.stringify(packet)),packet.binding,catalog.values()).engine,catalog);
+  expect(rebuilt.state.conflicts[0].targetedInitiationDone).toBe(true);expect(rebuilt.state.conflicts[0].targetedRewardDone).toBe(true);
+  expect(rebuilt.state.instances[host.id].contextualMarkGrants).toEqual(host.contextualMarkGrants);
+  expect(rebuilt.state.pendingDiscardRetrieval).toEqual(engine.state.pendingDiscardRetrieval);
+ });
  it("classifies every model field explicitly",()=>{
   const filename=new URL("../../engine-kernel/src/model.ts",import.meta.url);
   const source=ts.createSourceFile("model.ts",readFileSync(filename,"utf8"),ts.ScriptTarget.Latest,true);

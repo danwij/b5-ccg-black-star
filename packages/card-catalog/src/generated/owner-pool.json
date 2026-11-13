@@ -16481,7 +16481,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador must have 5 of the same type of mark for you to initiate this conflict.  Psi may be used in this conflict.  Target Kosh Naranek, Ambassador Kosh, or any other Vorlon character.  Vorlon influence is applied as automatic opposition to this conflict.  Purge all your Vorlon Marks.  If successful, remove the target card from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.death-of-kosh"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "death_of_kosh.webp"
@@ -16498,9 +16500,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.death-of-kosh; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20360,7 +20362,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. All participant fleets with a printed Military of 4 or less gain a Strife Mark while participating in this conflict. If successful, choose either the Vorlons, Shadows, or Babylon 5 to lose 2 influence. Also, if successful, this card becomes a Won Aftermath targeting your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.dogfight"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dogfight.webp"
@@ -20377,9 +20381,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.dogfight; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68270,7 +68274,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a faction with Shadow Marks. Psi may be used in this conflict. If successful, Shadow influence is reduced by 1, and for every 5 points by which this conflict succeeded you may purge one Shadow Mark from a character of your choice in the target faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.seeing-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seeing_shadows.webp"
@@ -68287,9 +68293,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.seeing-shadows; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68638,7 +68644,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador character in another faction. If successful, draw 2 cards, and the target is neutralized and receives additional severe damage equal to his controller's Unrest. Also, if successful, you may remove from the game an undamaged Inner Circle character you control to gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.serendipity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "serendipity.webp"
@@ -68655,9 +68663,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.serendipity; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81089,7 +81097,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-Drakh, non-Major Agenda controlled by another player. That player's ambassador may participate in this conflict using any ability. If successful, you may take one agenda in your discard pile and place it in your hand. If successful by 10 or more, shuffle the target into its controller's deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.trial-by-fire"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trial_by_fire.webp"
@@ -81106,9 +81116,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.trial-by-fire; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

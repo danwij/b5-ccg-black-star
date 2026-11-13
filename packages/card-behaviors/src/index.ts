@@ -1902,6 +1902,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  targetedResolution?: "dogfight"|"seeing-shadows"|"serendipity"|"trial-fire";
+  deathOfKosh?:boolean;
   rankedResolution?: "campaign"|"forced-down"|"feeder"|"bombings"|"wheel";
   resolutionPackage?: "arrest-dissidents"|"complete-support"|"micro-helper"|"make-angry"|"stop-hostilities";
   limitedStrike?:boolean;
@@ -2011,7 +2013,7 @@ export interface ConflictBehavior {
     minTension?: number;
   };
   /** Forget Something? / Diplomatic Intrusion: target an agenda. */
-  targetAgenda?: { otherController?: boolean; requireNonMajor?: boolean; requireHidden?:boolean };
+  targetAgenda?: { excludeDrakh?:boolean; otherController?: boolean; requireNonMajor?: boolean; requireHidden?:boolean };
   /** Witness Protection: target a character in another seat's discard. */
   targetDiscardCharacter?: { otherOwner: boolean };
   /** Forced Impairment: target any in-play card (not in hand/deck/discard). */
@@ -2824,6 +2826,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"conflict.death-of-kosh",conflict:{unrestrictedParticipation:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,deathOfKosh:true,chooseAlternateParticipation:true,allowAlternateParticipation:["psi"],validateTargetEntries:true,targetAnyInPlay:true,targetAssetTypes:["character","group"],onWin:[{op:"removeFromGame"}]}}),
+  behavior({id:"conflict.dogfight",conflict:{unrestrictedParticipation:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"dogfight",discardUnlessConverted:true},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
+  behavior({id:"conflict.seeing-shadows",conflict:{unrestrictedParticipation:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"seeing-shadows",chooseAlternateParticipation:true,allowAlternateParticipation:["psi"],validateTargetEntries:true,targetFaction:{otherFaction:true,requireFactionMarks:{mark:"shadow",amount:1}},onWin:[{op:"loseShadowInfluence",amount:1}]}}),
+  behavior({id:"conflict.serendipity",conflict:{unrestrictedParticipation:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"serendipity",validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true,otherController:true},onWin:[{op:"drawCards",amount:2}]}}),
+  behavior({id:"conflict.trial-by-fire",conflict:{unrestrictedParticipation:true,conflictType:"leadership",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"trial-fire",validateTargetEntries:true,targetAgenda:{otherController:true,requireNonMajor:true,excludeDrakh:true}}}),
   behavior({id:"conflict.arrest-dissidents",conflict:{resolutionPackage:"arrest-dissidents",conflictType:"military",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,targetlessMilitary:true,onWin:[]}}),
   behavior({id:"conflict.complete-support",conflict:{resolutionPackage:"complete-support",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:false,onWin:[]}}),
   behavior({id:"conflict.micro-helper",conflict:{resolutionPackage:"micro-helper",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,allowAlternateParticipation:["diplomacy","intrigue"],chooseAlternateParticipation:true,onWin:[]}}),
@@ -6970,6 +6977,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({
     id: "conflict.seeds-of-anarchy",
     conflict: {
+      chooseSupportedSide:true,
       conflictType: "intrigue",
       resolveFirst: true,
       rewardMargin: null,

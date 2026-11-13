@@ -1,3 +1,4 @@
+import {targetedConflictIds,probeTargetedConflict,probeTargetedProperty} from "../targeted-conflicts-five-fixtures";
 import {policyAgendaIds,probePolicyAgenda,probePolicyAgendaProperty} from "../agenda-policy-five-fixtures";
 import {growthIds as participationGrowthIds,probeGrowth as probeParticipationGrowth,probeGrowthProperty} from "../participation-growth-five-fixtures";
 import {pressureIds,probePressure,probePressureProperty} from "../faction-pressure-five-fixtures";
@@ -421,6 +422,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card);return;}
   if(participationGrowthIds.includes(plan.card.id)){probeParticipationGrowth(plan.card);return;}
   if(pressureIds.includes(plan.card.id)){probePressure(plan.card);return;}
@@ -598,6 +600,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card);return;}
   if(participationGrowthIds.includes(plan.card.id)){probeParticipationGrowth(plan.card);return;}
   if(pressureIds.includes(plan.card.id)){probePressure(plan.card);return;}
@@ -2756,6 +2759,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card,counterpart);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card,counterpart);return;}
   if(participationGrowthIds.includes(plan.card.id)){probeParticipationGrowth(plan.card,counterpart);return;}
   if(pressureIds.includes(plan.card.id)){probePressure(plan.card,counterpart);return;}
@@ -3215,6 +3219,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(targetedConflictIds.includes(plan.card.id)){probeTargetedProperty(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgendaProperty(plan.card);return;}
   if(participationGrowthIds.includes(plan.card.id)){probeGrowthProperty(plan.card);return;}
   if(pressureIds.includes(plan.card.id)){probePressureProperty(plan.card);return;}

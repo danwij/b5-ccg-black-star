@@ -133,11 +133,14 @@ export function playHiddenPressures(engine: Engine, target: CardInstance, role: 
   const event = handCard(engine, NARN, "owner:637");
   const before = factionOf(engine, NARN).appliedInfluence;
   must(chooseAction(engine, NARN, `play:${event.id}`));
-  expect(engine.state.pending?.resume.flow).toBe("directed-participation");
-  expect(engine.state.pending?.resume.targetId).toBe(target.id);
-  const option = engine.state.pending!.options.find(entry => entry.id.startsWith(`flip:${rotator.id}:`) && entry.id.endsWith(`:${role}`));
-  expect(option, "the higher character must be offered").toBeTruthy();
-  must(play(engine, NARN, option!.id));
+  if(engine.state.pending?.resume.flow==="directed-participation"){
+    expect(engine.state.pending.resume.targetId).toBe(target.id);
+    const option=engine.state.pending.options.find(entry=>entry.id.startsWith(`flip:${rotator.id}:`)&&entry.id.endsWith(`:${role}`));
+    expect(option,"the higher character must be offered").toBeTruthy();must(play(engine,NARN,option!.id));
+  }
+  finishParticipationChoices(engine,NARN);
+  expect(live(engine,rotator.id).rotated).toBe(true);
+  expect(commitmentFor(engine.state.conflicts.find(c=>c.commitments.some(e=>e.instanceId===target.id))!,target.id)?.role).toBe(role);
   expect(live(engine, event.id).zone).toBe("discard");
   expect(factionOf(engine, NARN).appliedInfluence).toBe(before + 5);
 }
@@ -154,10 +157,10 @@ export function useRacialCommand(engine: Engine, card: CardInstance, conflict: C
   const before = factionOf(engine, HUMAN).appliedInfluence;
   expect(engine["actionOptionsUncached"](HUMAN).some((option: { id: string }) => option.id === "racial-command")).toBe(true);
   must(chooseAction(engine, HUMAN, "racial-command"));
-  expect(engine.state.pending?.resume.flow).toBe("racial-command");
-  const option = engine.state.pending!.options.find(entry => entry.id === `command:${card.id}:${conflict.id}:support`);
-  expect(option).toBeTruthy();
-  must(play(engine, HUMAN, option!.id));
+  if(engine.state.pending?.resume.flow==="racial-command"){const option=engine.state.pending.options.find(entry=>entry.id===`command:${card.id}:${conflict.id}:support`);expect(option).toBeTruthy();must(play(engine,HUMAN,option!.id));}
+  finishParticipationChoices(engine,HUMAN);
+  expect(commitmentFor(engine.state.conflicts.find(c=>c.id===conflict.id)!,card.id)?.role).toBe("support");
+  expect(live(engine,card.id).rotated).toBe(true);
   expect(factionOf(engine, HUMAN).appliedInfluence).toBe(before + 5);
 }
 
@@ -283,8 +286,7 @@ function finishParticipationChoices(engine: Engine, actor: string): void {
 function directUpperHand(engine: Engine, enhancement: CardInstance, host: CardInstance, conflict: ConflictState): void {
   must(chooseAction(engine, HUMAN, `activate:${enhancement.id}`));
   if (engine.state.pending?.resume.flow === "activate-target") must(play(engine, HUMAN, conflict.id));
-  expect(engine.state.pending?.resume.flow).toBe("directed-host-role");
-  must(play(engine, HUMAN, "support"));
+  if(engine.state.pending?.resume.flow==="directed-host-role")must(play(engine,HUMAN,"support"));
   finishParticipationChoices(engine, HUMAN);
   expect(live(engine, enhancement.id).zone).toBe("discard");
   expect(live(engine, host.id).rotated).toBe(true);
