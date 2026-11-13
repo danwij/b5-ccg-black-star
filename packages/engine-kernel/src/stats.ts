@@ -397,6 +397,19 @@ export function faction(state: MatchState, seatId: string): FactionState {
 }
 
 export function instancesOf(state: MatchState, seatId: string, zone?: CardInstance["zone"]): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  if (scope) {
+    if (!scope.owned) {
+      scope.owned = new Map();
+      for (const id in state.instances) {
+        if (!Object.hasOwn(state.instances, id)) continue;
+        const card = state.instances[id], cards = scope.owned.get(card.ownerSeat) ?? [];
+        cards.push(card); scope.owned.set(card.ownerSeat, cards);
+      }
+    }
+    const cards = scope.owned.get(seatId) ?? [];
+    return zone ? cards.filter(card => card.zone === zone) : cards.slice();
+  }
   const cards: CardInstance[] = [];
   for (const id in state.instances) {
     if (!Object.hasOwn(state.instances, id)) continue;
@@ -1179,7 +1192,7 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
+const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; owned?: Map<string, CardInstance[]>; resistanceSources?: Map<string, CardInstance[]>; cardBehaviors?: Map<CardInstance, Behavior | undefined>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1192,6 +1205,17 @@ export function withProjectionStatCache<T>(state: MatchState, catalog: Map<strin
     if (previous) projectionBlanking.set(state, previous);
     else projectionBlanking.delete(state);
   }
+}
+
+/** Includes event mode, converted printing, reveal blanking and printed aftermath semantics. */
+export function scopedCardBehavior(state: MatchState, catalog: Map<string, CardDefinition>, card: CardInstance, read: () => Behavior | undefined): Behavior | undefined {
+  const scope = projectionBlanking.get(state);
+  if (scope?.catalog !== catalog) return read();
+  const behaviors = scope.cardBehaviors ??= new Map();
+  if (behaviors.has(card)) return behaviors.get(card);
+  const value = read();
+  behaviors.set(card, value);
+  return value;
 }
 
 /** Quotes belong to the current read scope, which is discarded on mutation or return. */
@@ -1260,6 +1284,25 @@ function activeStatSources(state: MatchState): CardInstance[] {
     if (!scope || card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda") sources.push(card);
   }
   if (scope) scope.activeSources = sources;
+  return sources;
+}
+
+/** Printing-level candidates only; callers retain live blanking, control and timing checks. */
+export function attackResistanceSources(state: MatchState, catalog: Map<string, CardDefinition>, kind: "fleet" | "character" | "conditional"): CardInstance[] {
+  const scope = projectionBlanking.get(state);
+  // Outside an immutable read preserve the original scan, including its trace calls.
+  if (scope?.catalog !== catalog) return Object.values(state.instances);
+  const cached = scope.resistanceSources?.get(kind);
+  if (cached) return cached;
+  const sources = activeStatSources(state).filter(source => {
+    const definition = catalog.get(source.definitionId);
+    const effect = getBehavior(definition?.behaviorRefsByRuleset[state.manifest.rulesetId]);
+    if (kind === "fleet") return Boolean(effect?.fleet?.coParticipantFleetResistance);
+    const aura = effect?.group?.controlledCharactersAttackDamageResist ?? effect?.enhancement?.controlledCharactersAttackDamageResist;
+    if (kind === "conditional") return Boolean(effect?.agenda?.safetyInNumbers || aura);
+    return effect?.group?.senatorAttackDamageResist !== undefined || Boolean(aura);
+  });
+  (scope.resistanceSources ??= new Map()).set(kind, sources);
   return sources;
 }
 

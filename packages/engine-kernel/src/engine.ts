@@ -9,7 +9,7 @@ import { exportPublicHealing } from "./public-action-sandbox";
 import { damageReadout } from "./damage-readout";
 import type { DamageProtectionReadout, DamageProtectionSource } from "@b5/rules-api";
 type ResistanceTrace = (source: CardInstance | undefined, amount: number, condition?: string, kind?: DamageProtectionSource["kind"]) => void;
-import { participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { scopedCardBehavior, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {effectivePrintedAbility} from "./stats";
@@ -18591,7 +18591,7 @@ export class Engine {
       totals.push(flat);
     }
     // Explain currently unmet conditions without pretending they are an active flat bonus.
-    for(const source of Object.values(this.state.instances)){
+    for(const source of attackResistanceSources(this.state, this.deps.catalog, "conditional")){
       if(!this.inPlay(source) || source.neutralized || this.hostTextBlanked(source) || !knownSource(source))continue;
       const b=this.behavior(source);
       if(source.controllerSeat===card.controllerSeat && source.zone==="agenda" && !source.faceDown && b?.agenda?.safetyInNumbers && this.def(card).primaryType==="character" && !contexts.length){
@@ -19787,7 +19787,7 @@ export class Engine {
   private coParticipantFleetResistance(fleet: CardInstance, trace?:ResistanceTrace): number {
     if (this.def(fleet).primaryType !== "fleet") return 0;
     let amount = 0;
-    for (const source of Object.values(this.state.instances)) {
+    for (const source of attackResistanceSources(this.state, this.deps.catalog, "fleet")) {
       const spec = this.behavior(source)?.fleet?.coParticipantFleetResistance;
       if (!spec || !this.inPlay(source) || this.hostTextBlanked(source) || source.controllerSeat !== fleet.controllerSeat || this.race(fleet) !== spec.race) continue;
       if (this.state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === spec.conflictType &&
@@ -20003,7 +20003,7 @@ export class Engine {
     const activeConflictType = this.state.conflicts.find(
       (entry) => entry.id === conflictId && (entry.status === "initiated" || entry.status === "resolved"),
     )?.type;
-    for (const source of Object.values(this.state.instances)) {
+    for (const source of attackResistanceSources(this.state, this.deps.catalog, "character")) {
       if (source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle")) continue;
       // Target traits cannot change while this read-only resistance query runs.
       // Evaluate lazily at the original first-use point, once per query rather
@@ -25505,6 +25505,10 @@ export class Engine {
 
   private behavior(card: CardInstance | undefined): Behavior | undefined {
     if (!card) return undefined;
+    return scopedCardBehavior(this.state, this.deps.catalog, card, () => this.calculateCardBehavior(card));
+  }
+
+  private calculateCardBehavior(card: CardInstance): Behavior | undefined {
     const id = this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId];
     const base=getBehavior(id);
     const mode=base?.event?.modes?.find(mode=>mode.id===card.eventMode);
