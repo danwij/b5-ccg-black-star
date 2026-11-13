@@ -3440,3 +3440,15 @@ Gerontocracy uses live species counts and permanent non-printed modifiers. Pak'm
 ## Faction pressure enhancements
 
 Information Overload, Insurrection, Isolationism, Nowhere to Hide and Power Block use shared draw recording, capped unrest attempts, directed sponsorship costs, tracked ambassador providers and conflict-income triggers. Mandatory hand discards retain private hand identities and restore their suspended continuation. See [faction-pressure-five.md](faction-pressure-five.md) for dated rulings, native scenarios, matrix counterparts and validation evidence.
+
+## Participation, printed growth and fixed half-Psi
+
+See [the five-card worksheet](participation-growth-five.md) for Byron, Fast Learner,
+Forced Commitment, Vorlon and Vorlon Renegade. Same-role participant protection
+uses the attack resistance pipeline and active action/entry identities. Printed
+learning settles after aftermaths and persists on the host entry after source
+departure. Printed Psi checks include those learned values. Half-Psi conversion
+fixes the effective ability at use; subsequent damage and ability-specific boosts
+remain live. Intrinsic Ready healing shares the existing serialized healing queue.
+Forced Commitment checks distinct supporting fleets before war rewards, including
+the ordinary uncontested-war shortcut; its upkeep uses the existing Draw payment.

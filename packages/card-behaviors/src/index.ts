@@ -1249,6 +1249,13 @@ export interface CharacterBehavior {
    * May use half of `source` (ceil) as any listed ability for participation
    * (Underground Telepath → half Psi as Intrigue).
    */
+  snapshotHalfPsi?: boolean;
+  participationMarks?: {support?: "shadow"|"vorlon";oppose?: "shadow"|"vorlon";either?: true};
+  sponsorNormalAtVorlonMarks?: number;
+  promoteDiscountPerVorlonMark?: boolean;
+  cannotBeEnhanced?: boolean;
+  protectSameRoleCharacters?: boolean;
+  readyHealing?: {normal:number;severe:number};
   useHalfAbilityAs?: { source: AbilityName; as: AbilityName[] };
   /** Fires when the character enters by put-into-play / sponsorship (not return-to-play). */
   onPutIntoPlay?: "choose-keep-ability";
@@ -1528,6 +1535,8 @@ export interface EnhancementBehavior {
   conflictLossBlocksNextBuild?:boolean;
   wonWarTargetLoss?:number;
   drawUpkeepCost?:number;
+  warNeedsTwoSupportingFleets?: boolean;
+  fastLearner?: boolean;
   hostAbilityFloor?:{ability:AbilityName;value:number};
   /** Faction enhancement: Military for each controlled fleet or location. Half Vorlon influence rounds up. */
   factionMilitaryAura?: { recipients: "fleet" | "location"; amount?: number; halfVorlonInfluence?: boolean; extraWhileMilitaryTarget?: number };
@@ -3043,6 +3052,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"contingency.steal-skills",contingency:{trigger:"hostConflictResolving",attachTo:"character",requiresConflictCard:false,resolutionEffect:"use-psi",ops:[]}}),
   behavior({id:"character.cynthia-torqueman",character:{activated:{rotate:true,target:"none",multiConflictParticipation:true,validateTargets:true,ops:[]}}}),
   behavior({id:"character.number-one",character:{activated:{rotate:true,influenceCost:5,target:"conflict",suppliedParticipation:true,validateTargets:true,ops:[{op:"skipNextReady"}]}}}),
+  behavior({id:"character.byron",character:{cannotBePsiCorps:true,sponsorForbidFactionTraits:["Psi Cop"],factionForbidSponsorTraits:["Psi Cop"],protectSameRoleCharacters:true}}),
+  behavior({id:"enhancement.fast-learner",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,fastLearner:true}}),
+  behavior({id:"enhancement.forced-commitment",enhancement:{targetFaction:true,targetSelfFaction:true,warNeedsTwoSupportingFleets:true,drawUpkeepCost:5}}),
+  behavior({id:"character.vorlon",character:{sponsorMarksRequired:{mark:"vorlon",amount:5},sponsorNormalAtVorlonMarks:8,useHalfAbilityAs:{source:"psi",as:["diplomacy","intrigue","military"]},snapshotHalfPsi:true,cannotBeBlanked:true,readyHealing:{normal:2,severe:2},participationMarks:{either:true}}}),
+  behavior({id:"character.vorlon-renegade",character:{sponsorMarksRequired:{mark:"vorlon",amount:10},promoteDiscountPerVorlonMark:true,cannotBeEnhanced:true,useHalfAbilityAs:{source:"psi",as:["diplomacy","intrigue","military"]},snapshotHalfPsi:true,readyHealing:{normal:2,severe:2},participationMarks:{support:"vorlon",oppose:"shadow"}}}),
   behavior({id:"character.underground-leader",character:{cannotBePsiCorps:true,sponsorForbidFactionTraits:["Psi Cop"],factionForbidSponsorTraits:["Psi Cop"],activated:{rotate:true,target:"conflict",conflictTargetsNonCorpsTeep:true,oppositionOnly:true,chosenConflictStrength:{amount:7},validateTargets:true,ops:[]}}}),
   behavior({id:"agenda.strength-in-adversity",agenda:{hidden:false,major:false,blocksStandardVictory:false,powerMatchLeaderWithin:4,activated:{rotate:true,target:"conflict",chosenConflictStrength:{amount:"influence-gap"},validateTargets:true,ops:[]}}}),
   behavior({id:"agenda.altruism",agenda:{hidden:false,major:false,blocksStandardVictory:false,foreignCharacterSupport:2,homeworldRewardWhenMoreSupport:true}}),

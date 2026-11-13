@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 397 blocked printings; 21 assessed; 376 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 392 blocked printings; 19 assessed; 373 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -348,13 +348,13 @@ Acceptance focus: Reviewed multi-faction rule, one-card versus several applicati
 
 ### vorlon-eight-mark-normal-cost
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: rules-clarification-needed. Currently blocked: 0.
 
 Capability: Five-mark admission versus eight-mark normal-cost sponsorship permission.
 
 Cards:
 
-- Vorlon (owner:1645; character; blocked)
+- Vorlon (owner:1645; character; enabled)
 
 Existing code to inspect: docs/elder-sponsorship-five.md; R2:p18:e5,p108:e7,p133:e11.
 
@@ -2773,13 +2773,13 @@ Acceptance focus: Both entry orders, no feedback across repeated refresh, odd ro
 
 ### ability-learning-and-current-psi
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Printed ability learning.
 
 Cards:
 
-- Fast Learner (owner:497; enhancement; blocked)
+- Fast Learner (owner:497; enhancement; enabled)
 
 Existing code to inspect: Timed printedAbility and initiative snapshots; Fast Learner and Vorlon Enhancement owner text; R2 Vorlon Enhancement entries.
 

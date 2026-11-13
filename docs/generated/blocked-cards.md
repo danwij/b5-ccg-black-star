@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-13T11:42:32.048Z
+Generated: 2026-11-13T13:01:16.752Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1319 |
-| Blocked | 397 |
+| Enabled | 1324 |
+| Blocked | 392 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,8 +15,8 @@ Generated: 2026-11-13T11:42:32.048Z
 
 - **conflict**: 90
 - **event**: 79
-- **enhancement**: 65
-- **character**: 54
+- **enhancement**: 63
+- **character**: 51
 - **aftermath**: 35
 - **agenda**: 33
 - **contingency**: 19
@@ -26,24 +26,24 @@ Generated: 2026-11-13T11:42:32.048Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 133
+- **influence-economy**: 132
 - **activated-rotate**: 111
-- **marks**: 94
-- **sponsorship-replace**: 92
+- **marks**: 92
 - **conflict-declare**: 90
-- **damage-attack**: 68
+- **sponsorship-replace**: 89
 - **aftermath-targeting**: 67
-- **enhancement-attach**: 53
+- **damage-attack**: 65
+- **enhancement-attach**: 52
 - **agenda**: 50
 - **vote-isa-war-civil**: 41
 - **search-shuffle**: 34
 - **contingency**: 28
-- **complex-unclassified**: 20
-- **psi-corps**: 4
+- **complex-unclassified**: 19
+- **psi-corps**: 3
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 397
+- **needs-manual-worksheet**: 392
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -122,12 +122,12 @@ Generated: 2026-11-13T11:42:32.048Z
 | character | Apriori Flentak & Nix | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | character | Blaylock | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
 | character | Brother Theo | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
-| character | Byron | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps] wave=politics |
 | character | Captain Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach |
 | character | Captain Sheridan | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, search-shuffle, contingency] wave=blocked |
 | character | Citizen G'Kar | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil] wave=poli |
 | character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Delenn | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Delenn | — | Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked |
+| character | Delenn the Legend | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach |
 
-_Full blocked set: 397 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 392 definitions in owner-pool.json with coverage blocked._

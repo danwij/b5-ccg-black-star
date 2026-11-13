@@ -685,7 +685,7 @@ export function baseAbility(
   const continuous = card.continuous
     .filter((mod) => mod.ability === ability && !mod.afterModifiers && continuousActive(state, mod,catalog))
     .reduce((sum, mod) => sum + continuousAmount(mod), 0);
-  if (ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0) {
+  if (ability === "psi" && printed <= 0) {
     const allowed = card.continuous
       .filter((mod) => mod.ability === "psi" && !mod.afterModifiers && mod.createsPsi && continuousActive(state, mod,catalog))
       .reduce((sum, mod) => sum + continuousAmount(mod), 0);
@@ -1059,7 +1059,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
         ? [enhancement.hostAbility]
         : [];
     for (const hostAbility of hostAbilities) {
-      if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
+      if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
     }
   }
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){
@@ -1097,7 +1097,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       const bonus=effect.resolutionParticipantNonzeroBonus;if(bonus && factionEnhancementSeats(state,source,{textActive:c=>!cardTextBlanked(state,c,catalog),identity:c=>catalog.get(c.definitionId)!.identityKey}).includes(card.controllerSeat) && hasCharacterTrait(card,definition,bonus.trait,state,catalog))total+=bonus.amount+characterMarkCount(state,card,bonus.perMark,catalog);
     }
   }
-  if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
+  if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
   if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=effect.hostPsiOpposingCorpsFaction;
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;

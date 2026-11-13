@@ -9638,7 +9638,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Byron cannot become a Psi Corps character. No faction with a Psi Cop can sponsor Byron, and Byron's faction cannot sponsor Psi Cops. While supporting a conflict, other characters supporting the same conflict suffer half damage when attacked. While opposing a conflict, other characters opposing the same conflict suffer half damage when attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.byron"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "byron.webp"
@@ -9655,9 +9657,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.byron; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25771,7 +25773,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each time the target character participates in a conflict and is not neutralized that turn, he gains +1 to the printed ability he used in the conflict, to a maximum of 5."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fast-learner"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fast_learner.webp"
@@ -25788,9 +25792,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.fast-learner; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27954,7 +27958,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target yourself.  Any war conflict initiated against you must be supported by at least two fleets or the initiator automatically loses the conflict.  Apply 5 influence during the draw round, or discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.forced-commitment"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forced_commitment.webp"
@@ -27971,9 +27977,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.forced-commitment; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84743,7 +84749,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Requires 5 Vorlon Marks to sponsor. Any player with 8 Vorlon Marks may sponsor this character at normal cost. May use half his Psi as Diplomacy, Intrigue, or Military. Cannot be blanked. Each Ready Round, remove 2 points of damage or severe damage from this character. Cannot participate in a conflict unless it requires Shadow or Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.vorlon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon.webp"
@@ -84760,9 +84768,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.vorlon; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -85218,7 +85226,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 10 Vorlon Marks to sponsor. For each Vorlon Mark in your faction, reduce your cost to promote this character by 1. Cannot be targeted by enhancements. May use half his Psi as Diplomacy, Intrigue, or Military. Each Ready Round, remove 2 points of damage or severe damage from this character. Cannot support a conflict unless it requires Vorlon Marks. Cannot oppose a conflict unless it requires Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.vorlon-renegade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_renegade.webp"
@@ -85235,9 +85245,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.vorlon-renegade; docs/participation-growth-five.md; phase4-participation-growth-five.test.ts; five-layer matrix; R2:p15:e8,p41:e1-e7,p134:e6-e9; R1 war and upkeep.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

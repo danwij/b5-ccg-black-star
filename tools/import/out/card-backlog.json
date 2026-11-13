@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 397,
-  "assessedBlockedCount": 21,
-  "unreviewedCount": 376,
+  "blockedCount": 392,
+  "assessedBlockedCount": 19,
+  "unreviewedCount": 373,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -649,7 +649,7 @@
           "id": "owner:1645",
           "name": "Vorlon",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Multiple. Requires 5 Vorlon Marks to sponsor. Any player with 8 Vorlon Marks may sponsor this character at normal cost. May use half his Psi as Diplomacy, Intrigue, or Military. Cannot be blanked. Each Ready Round, remove 2 points of damage or severe damage from this character. Cannot participate in a conflict unless it requires Shadow or Vorlon Marks."
         }
       ],
@@ -657,7 +657,7 @@
       "evidence": "docs/elder-sponsorship-five.md; R2:p18:e5,p108:e7,p133:e11",
       "gap": "Keep blocked: the specific eight-mark permission/racial-multiplier interaction needs a narrower ruling than the general Vorlon double-cost entries. Half-Psi conversion and Ready healing remain implementation work, not an unlock.",
       "acceptance": "Source-backed racial pricing and marks, meaningful half-Psi use, choice of normal/severe healing, cannot-blank and participation requirement gates.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "negation-windows-five",
@@ -5777,7 +5777,7 @@
           "id": "owner:497",
           "name": "Fast Learner",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Each time the target character participates in a conflict and is not neutralized that turn, he gains +1 to the printed ability he used in the conflict, to a maximum of 5."
         }
       ],
@@ -5785,7 +5785,7 @@
       "evidence": "Timed printedAbility and initiative snapshots; Fast Learner and Vorlon Enhancement owner text; R2 Vorlon Enhancement entries",
       "gap": "Fast Learner still needs exact participation-history timing, used source ability and cap-five learning. Vorlon Enhancement moved to the persistent-enhancement-five group, with entry-only Psi eligibility and named Latent Telepath/Dust/Exercises interactions implemented there. Fast Learner remains blocked.",
       "acceptance": "Multiple participations, neutralization late in turn, real Psi versus conversion, subsequent ability changes, source departure, mark requirements and named reversal interactions.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "racial-fanatic-attacks",
@@ -7064,12 +7064,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:185",
-      "name": "Byron",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:189",
       "name": "Call Their Bluff",
       "type": "conflict",
@@ -7565,12 +7559,6 @@
       "id": "owner:538",
       "name": "Force Them Back",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:540",
-      "name": "Forced Commitment",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -9059,12 +9047,6 @@
       "id": "owner:1638",
       "name": "Vorlon Proxy",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1639",
-      "name": "Vorlon Renegade",
-      "type": "character",
       "category": "unreviewed"
     },
     {

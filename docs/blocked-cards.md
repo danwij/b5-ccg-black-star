@@ -33,3 +33,11 @@ Do not clear a blocked note by enabling a silent no-op.
 ## Decision-gate notes
 
 Resolved decisions (D01 staged modifiers, D02 aftermath default target, D05 distinct elimination, D06 mercenary tie, D07 tournament) are **not** re-tagged on blocked cards and must not appear as `Blocked pending D0x`. No open decision gates currently soft-block enablement.
+
+### Reviewed source conflict: Shadow War Fleet
+
+Owner:1339 remains blocked: its printed marked-conflict support permission conflicts
+with R2:p108:e6, while R4 also indexes inconsistent support guidance. See
+[the participation batch source review](participation-growth-five.md#sources-and-scoped-decisions).
+The batch enables Forced Commitment instead; no speculative Shadow War Fleet
+semantics or printing overlay was added.
