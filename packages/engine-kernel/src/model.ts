@@ -116,6 +116,7 @@ export interface CardInstance {
   alwynAbility?:AbilityName;
   groupSuppressions?:Array<{id:string;generation:number;rotationSequence:number;actionId?:string;readyCost:number}>;
   providedHostMarksState?:{sourceGeneration:number;hostId:string;hostGeneration:number;active:boolean;marks:Partial<Record<MarkName,number>>};
+  providedAmbassadorMarks?:Record<string,NonNullable<CardInstance["providedHostMarksState"]>>;
   publicDeclarationKey?:string;
   sortieConflictId?:string;
   contingencyHostGeneration?:number;
@@ -929,6 +930,9 @@ export interface MatchState {
   drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"|"knowledge";conflictId?:string;discardCount?:number};
   drawHistory?: DrawRecord[];
   drawRoundStart?: {turn:number;handSizes:Record<string,number>};
+  actionOpportunitySeat?:string;
+  tensionDiscards?:Array<{actor:string;sourceId:string}>;
+  tensionDiscardResume?:{pending:PendingChoice|null};
   grantedAbilityActions?: Array<{questionSourceId?:string;id:string;seatId:string;turn:number;spec:import("@b5/card-behaviors").AbilityActionSpec;target?:{id:string;generation:number}} >;
   /** In-progress optional Acolyte payments for the character action being committed. */
   acolyteUses?: Array<{ sourceId: string; sourceGeneration: number; discardId: string; discardGeneration: number; discardKey: string }>;

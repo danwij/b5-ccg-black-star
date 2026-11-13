@@ -36109,7 +36109,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The player with the largest hand size at the beginning of each turn's Draw round must discard all cards he draws during that Draw round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.information-overload"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "information_overload.webp"
@@ -36126,9 +36128,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.information-overload; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36209,7 +36211,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any time a faction's unrest level should increase above 5, that faction loses 1 influence. Double this penalty if the unrest increase occurs during that faction's action."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.insurrection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "insurrection.webp"
@@ -36226,9 +36230,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.insurrection; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37336,7 +37340,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  When players not of your race sponsor characters of your race, the cost for the character increases by an amount equal to your tension toward their race.  Apply influence equal to your lowest tension during the draw round, or discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.isolationism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isolationism.webp"
@@ -37353,9 +37359,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.isolationism; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53214,7 +53220,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Your ambassador gains +2 to all his abilities and a Destiny Mark. Whenever a player's tension toward another race increases or attempts to increase because of a card he plays or controls, he must discard a card from his hand if possible."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.nowhere-to-hide"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nowhere_to_hide.webp"
@@ -53231,9 +53239,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.nowhere-to-hide; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57887,7 +57895,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. Your Homeworld must be in play, but controlled by another player of your race. Discard Power Block if this is no longer true. Whenever you gain influence from a conflict, rotate this enhancement to gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.power-block"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_block.webp"
@@ -57904,9 +57914,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.power-block; docs/faction-pressure-five.md; phase4-faction-pressure-five.test.ts; five-layer matrix; R1 draw, triggered effects, sponsorship and politics; R2:p19:e7,p53:e12,p54:e6-e7,p84:e4,p90:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

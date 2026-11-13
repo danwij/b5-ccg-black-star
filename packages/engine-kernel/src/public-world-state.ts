@@ -5,7 +5,7 @@ type World=PublicHealingExport["world"];
 export const WORLD_SCALARS = ["babylon5Influence","shadowInfluence","vorlonInfluence","shadowWar","shadowWarHasBegun",
   "babylonReachedTwentyBeforeShadowWar","shadowVorlonInfluenceLocked","skipActionRoundUntilTurn","forbidSustainUntilTurn",
   "forbidEventsUntilTurn","forbidCharacterSponsorUntilTurn","cannotAttackUntilTurn","onlyInitiatorMayDeclareSeat",
-  "onlyInitiatorMayDeclareUntilTurn","readyRounds","cursor","sequence"] as const;
+  "onlyInitiatorMayDeclareUntilTurn","readyRounds","cursor","sequence","actionOpportunitySeat"] as const;
 export const FACTION_SCALARS = ["unrest","standardVictoryEligible","powerBonus","thresholdReduction","sponsorDiscount","originalRace",
   "conflictDeclared","drakh","psiCorps","homeFaction","voteWeight","lastPassSequence","lastSubstantiveSequence",
   "eliminated","forfeitCause","lastTargetOfWonWarTurn","diplomaticRatingBonus","directRatingBonusApplied","bankedSponsorshipDiscount",

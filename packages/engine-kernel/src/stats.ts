@@ -101,7 +101,8 @@ export function conditionalAttachedMarkTotal(state: MatchState, host: CardInstan
     const race=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.fleetStrifeWhileInPlay;
     return Boolean(race && race===effectiveRace(host,definition,state,catalog) && !cardTextBlanked(state,source,catalog));
   }).length : 0;
-  return locationStrife + agendaStrife + otherMark + ambassadorAgendaMarks + councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + blankingAttachments(state, host.id).reduce((sum, source) => {
+  const ambassadorProvided=tableEnhancements(state,catalog).reduce((n,{source})=>{const grant=source.providedAmbassadorMarks?.[host.controllerSeat];return n+(grant?.active && grant.sourceGeneration===source.entryGeneration && grant.hostId===host.id && grant.hostGeneration===host.entryGeneration && state.factions.some(f=>f.seatId===host.controllerSeat && f.ambassadorInstanceId===host.id) && factionEnhancementSeats(state,source,{textActive:c=>!cardTextBlanked(state,c,catalog),identity:c=>catalog.get(c.definitionId)!.identityKey}).includes(host.controllerSeat)?grant.marks[mark]??0:0);},0);
+  return ambassadorProvided + locationStrife + agendaStrife + otherMark + ambassadorAgendaMarks + councilAmbassadorPolicies(state,host,catalog).reduce((n,rule)=>n+(rule.marks?.[mark]??0),0) + ownAmount + (mark === "strife" && elderFleetAssaultActive(state, host, catalog) ? 1 : 0) + leading + blankingAttachments(state, host.id).reduce((sum, source) => {
     if (source.attachedTo !== host.id || source.neutralized || (source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) return sum;
     const enhancement=getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement;
     const typeMark=enhancement?.hostMarkWhileConflictType;
@@ -907,6 +908,8 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
         other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
       if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
+        const ambassadorBonus=otherBehavior?.enhancement?.ambassadorAllAbilities;
+        if(ambassadorBonus && (ability!=="psi" || total>0) && !blocksIncrease && !other.neutralized && state.factions.some(f=>f.seatId===card.controllerSeat && f.ambassadorInstanceId===card.id) && factionEnhancementSeats(state,other,{textActive:source=>!cardTextBlanked(state,source,catalog),identity:source=>catalog.get(source.definitionId)!.identityKey}).includes(card.controllerSeat))total+=ambassadorBonus;
         const factionAbility=otherBehavior?.enhancement?.factionCharacterAbility;
         if(factionAbility?.ability===ability && (!blocksIncrease || factionAbility.amount<0) && !other.neutralized && factionEnhancementSeats(state,other,{textActive:source=>!cardTextBlanked(state,source,catalog),identity:source=>catalog.get(source.definitionId)!.identityKey}).includes(card.controllerSeat))total+=factionAbility.amount;
         for (const aura of otherBehavior?.group?.characterAbilityAuras ?? []) {
@@ -1295,7 +1298,7 @@ function abilityModifierSources(state: MatchState, catalog: Map<string, CardDefi
     if (kind === "fleet-grant") return Boolean(effect?.enhancement?.controlledFleetsMilitaryWhile);
     const group = effect?.group, agenda = effect?.agenda;
     // Keep all aftermath providers: some affect every ability or a runtime-selected ability.
-    return Boolean(effect?.aftermath || effect?.enhancement?.factionCharacterAbility?.ability === ability ||
+    return Boolean(effect?.aftermath || effect?.enhancement?.ambassadorAllAbilities || effect?.enhancement?.factionCharacterAbility?.ability === ability ||
       group?.characterAbilityAuras?.some(aura => aura.abilities.includes(ability)) || group?.familyZathras ||
       (ability === "psi" && group?.psiPerMarkAura) || group?.countedCharacterAuras?.length ||
       group?.abilityAura?.ability === ability || group?.ambassadorAbilityBonus?.ability === ability ||

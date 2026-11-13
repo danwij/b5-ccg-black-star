@@ -1428,6 +1428,15 @@
               "turn": "scalar"
             }
           }
+        },
+        "actionOpportunitySeat": "scalar",
+        "tensionDiscards": {
+          "array": {
+            "fields": {
+              "actor": "scalar",
+              "sourceId": "scalar"
+            }
+          }
         }
       },
       "omitted": [
@@ -1499,7 +1508,8 @@
         "freeCharacterEntries",
         "tutorial",
         "mediaPermissions",
-        "vorlonDreamPayment"
+        "vorlonDreamPayment",
+        "tensionDiscardResume"
       ]
     },
     "Record1": {
@@ -2418,6 +2428,19 @@
               "rotationSequence": "scalar",
               "actionId": "scalar",
               "readyCost": "scalar"
+            }
+          }
+        },
+        "providedAmbassadorMarks": {
+          "map": {
+            "fields": {
+              "sourceGeneration": "scalar",
+              "hostId": "scalar",
+              "hostGeneration": "scalar",
+              "active": "scalar",
+              "marks": {
+                "map": "scalar"
+              }
             }
           }
         }
@@ -7902,7 +7925,10 @@
       "airRestorationOffers": "public",
       "tutorial": "boundary",
       "mediaPermissions": "private",
-      "vorlonDreamPayment": "private"
+      "vorlonDreamPayment": "private",
+      "actionOpportunitySeat": "public",
+      "tensionDiscards": "public",
+      "tensionDiscardResume": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -8062,7 +8088,8 @@
       "designatedPlayer": "public",
       "aftermathOrigin": "public",
       "alwynAbility": "public",
-      "groupSuppressions": "public"
+      "groupSuppressions": "public",
+      "providedAmbassadorMarks": "public"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",

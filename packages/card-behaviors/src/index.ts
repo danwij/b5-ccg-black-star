@@ -1435,6 +1435,14 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  informationOverload?:boolean;
+  insurrection?:boolean;
+  isolationism?:boolean;
+  tensionDiscard?:boolean;
+  ambassadorAllAbilities?:number;
+  ambassadorGrantedMarks?:Partial<Record<MarkName,number>>;
+  capturedHomeworldIncome?:boolean;
+
   sponsorCountSpecies?:string;
   hostEntrySpecies?:string;
   hostEntryMaxPrinted?:number;
@@ -2772,6 +2780,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.warriors-council",agenda:{hidden:false,major:false,blocksStandardVictory:false,homeAmbassadorSponsorOnly:true,vacantCouncilVote:true,sponsorOwnRaceFactionCount:2,homeCouncil:{member:{ability:"diplomacy",amount:1,traits:["Warrior Caste"]},ambassador:{names:["Alyt Neroon","Shai Alyt Neroon"],marks:{destiny:1,strife:1}}}}}),
   behavior({id:"agenda.defense-in-depth",agenda:{hidden:false,major:false,blocksStandardVictory:false,fleetMilitaryWhenControllerTargeted:{conflictType:"military",amount:2},controlledLocationMilitary:5,directRatingPerOwnRaceLocation:1}}),
 
+  behavior({id:"enhancement.information-overload",enhancement:{global:true,informationOverload:true}}),
+  behavior({id:"enhancement.insurrection",enhancement:{global:true,insurrection:true}}),
+  behavior({id:"enhancement.isolationism",enhancement:{targetFaction:true,targetSelfFaction:true,isolationism:true}}),
+  behavior({id:"enhancement.nowhere-to-hide",symbolicMarks:true,enhancement:{targetFaction:true,tensionDiscard:true,ambassadorAllAbilities:2,ambassadorGrantedMarks:{destiny:1}}}),
+  behavior({id:"enhancement.power-block",enhancement:{targetFaction:true,targetSelfFaction:true,capturedHomeworldIncome:true}}),
   behavior({id:"enhancement.gerontocracy",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorCountSpecies:"Hyach",activatedChoices:[{choiceId:"wisdom",label:"Rotate to collect Wisdom Tokens",rotate:true,target:"none",ops:[{op:"addWisdomTokens"}]},...(["diplomacy","intrigue","leadership"] as const).map(ability=>({choiceId:ability,label:`Spend 5 Wisdom: permanently give +1 ${ability}`,rotate:false,allowRotated:true,target:"character" as const,requireTargetSpecies:"Hyach",counterPayment:{counter:"wisdom",amount:5},validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:1,until:"permanent" as const}]}))]}}),
   behavior({id:"enhancement.pakmaras-hump",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostEntrySpecies:"Pak'ma'ra",hostEntryMaxPrinted:5,activatedChoices:[{choiceId:"abilities",label:"Give the host +1 Diplomacy, Intrigue and Leadership while rotated",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,sustainedBoost:{kind:"all",amount:1,abilityAmounts:{diplomacy:1,intrigue:1,leadership:1,psi:0},whileRotated:true,worksWhileNeutralized:true},ops:[]},{choiceId:"discount",label:"The host may sponsor a card for 1 less this turn",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,targetSponsorshipAllowance:1,ops:[]}]}}),
   behavior({id:"enhancement.yellow-journalism",enhancement:{targetFaction:true,targetSelfFaction:true,activatedChoices:[{choiceId:"diplomacy",label:"A Media character may use Diplomacy in one conflict this turn",rotate:true,target:"character",requireTargetTrait:"Media",validateTargets:true,ops:[{op:"participationPolicy",kind:"media-diplomacy",oneConflict:true}]},{choiceId:"restore",label:"Rotate one of your Media characters to restore 1 spent influence",rotate:false,allowRotated:true,target:"controlled-character",requireTargetTrait:"Media",requireReadyTarget:true,rotateTargetCost:true,validateTargets:true,ops:[{op:"restoreAppliedInfluence",amount:1}]}]}}),

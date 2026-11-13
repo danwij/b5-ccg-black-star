@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 402 blocked printings; 22 assessed; 380 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 397 blocked printings; 21 assessed; 376 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -2052,13 +2052,13 @@ Acceptance focus: Native legal/illegal commands, free versus zero/positive paid 
 
 ### information-overload-largest-hand
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: rules-clarification-needed. Currently blocked: 0.
 
 Capability: Draw Round largest-hand snapshot and draw-to-discard replacement.
 
 Cards:
 
-- Information Overload (owner:697; enhancement; blocked)
+- Information Overload (owner:697; enhancement; enabled)
 
 Existing code to inspect: docs/draw-policy-batch.md; R1 Draw Round; R2:p53:e12; no named tie decision in available R1/RE/C-series/R2; R3 inaccessible 2026-10-24.
 

@@ -261,6 +261,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
     const seatId=`sample-na-${suffix}`,seat={...structuredClone(factionOf(engine,NARN)),seatId,race:"Non-Aligned",originalRace:"Non-Aligned",unrest:0};
     const na=injectCard(engine,seatId,engine["deps"].catalog.get(definitionId)!,"innerCircle");seat.ambassadorInstanceId=na.id;engine.state.factions.push(seat);
   } // Non-Aligned Fanatic requires two Non-Aligned factions.
+  const researchHost=peer.id==="owner:1237"?injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:427")!,"support"):undefined; // Research Station requires a location host.
   const subject = injectCard(engine, HUMAN, peer, "hand");
   subject.faceDown = false;
   const bare = withBlank(engine, source, () => sponsorQuote(engine, peer, sponsor.id));
@@ -269,7 +270,8 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   expect(live).toBe(typeof bare === "number" ? Math.max(0, bare - expected) : "illegal");
   if (typeof live === "number") {
     const paymentDiscount = card.id === "owner:1633" ? expectedSponsorDiscount(card,peer) : 0;
-    expect(paySponsor(engine, subject, sponsor, paymentDiscount?ambassador(engine).id:undefined)).toBe(Math.max(0,live-paymentDiscount));
+    const paid=paySponsor(engine, subject, sponsor, paymentDiscount?ambassador(engine).id:undefined);expect(paid).toBe(Math.max(0,live-paymentDiscount));
+    if(researchHost){expect(subject.attachedTo).toBe(researchHost.id);if(["owner:136","owner:696"].includes(card.id))expect(paid).toBe(card.id==="owner:136"?3:4);}
     expect(subject.zone).toBe(peer.primaryType==="agenda"?"agenda":"support");
   } else {
     const before=humanSeat(engine).appliedInfluence;

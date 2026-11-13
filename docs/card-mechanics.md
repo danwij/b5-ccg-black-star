@@ -3436,3 +3436,7 @@ Alwyn, Justin, Master of Darkness, Nug/Ulg and Suarez Cil'tlakh use typed specia
 ## Ability services and classified event searches
 
 Gerontocracy uses live species counts and permanent non-printed modifiers. Pak'ma'ra's Hump reuses host-bound sponsorship allowances and sustained aid. Yellow Journalism grants one exceptional Diplomacy participation or restores spent influence by rotating Media. Knowledge of Shadows uses reviewed direct-modifier printings; Pestilence, Famine, Death searches Wife text or snapshots Londo-family marks. Filtered searches retain entry generations and optional selected-card revelation. See [sources, worksheets and validation](ability-services-five.md).
+
+## Faction pressure enhancements
+
+Information Overload, Insurrection, Isolationism, Nowhere to Hide and Power Block use shared draw recording, capped unrest attempts, directed sponsorship costs, tracked ambassador providers and conflict-income triggers. Mandatory hand discards retain private hand identities and restore their suspended continuation. See [faction-pressure-five.md](faction-pressure-five.md) for dated rulings, native scenarios, matrix counterparts and validation evidence.

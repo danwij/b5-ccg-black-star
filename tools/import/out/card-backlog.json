@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 402,
-  "assessedBlockedCount": 22,
-  "unreviewedCount": 380,
+  "blockedCount": 397,
+  "assessedBlockedCount": 21,
+  "unreviewedCount": 376,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -4397,7 +4397,7 @@
           "id": "owner:697",
           "name": "Information Overload",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "The player with the largest hand size at the beginning of each turn's Draw round must discard all cards he draws during that Draw round."
         }
       ],
@@ -4405,7 +4405,7 @@
       "evidence": "docs/draw-policy-batch.md; R1 Draw Round; R2:p53:e12; no named tie decision in available R1/RE/C-series/R2; R3 inaccessible 2026-10-24",
       "gap": "Keep blocked: resolve tied largest-hand recipients before mapping. The typed draw ledger and pre-discard hand snapshot are available, but neither settles unique-largest versus all-tied or player choice. Complete discard routing for every draw and player-versus-card protection afterward.",
       "acceptance": "Source-backed tie policy, beginning-of-round versus later hand sizes, all draw causes, native discard protections, snapshot recipients/lifetime, Egyptian God of Frustration, saved choices and full matrix.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "sponsor-source-five",
@@ -7832,12 +7832,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:699",
-      "name": "Insurrection",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:700",
       "name": "Intelligence Gathering",
       "type": "contingency",
@@ -7883,12 +7877,6 @@
       "id": "owner:718",
       "name": "Isabelle's Quest",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:721",
-      "name": "Isolationism",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8258,12 +8246,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1024",
-      "name": "Nowhere to Hide",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1025",
       "name": "Nuclear Bluff",
       "type": "conflict",
@@ -8381,12 +8363,6 @@
       "id": "owner:1114",
       "name": "Portrait of the Past",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1115",
-      "name": "Power Block",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
