@@ -118,7 +118,7 @@ describe("generated conflict display cards", () => {
     const s = setup("owner:1508");
     s.engine["applyOps"](HUMAN, s.subject, [{op: "generateConflict", conflictType: "psi"}], []);
     const conflict = s.engine.state.conflicts.at(-1)!;
-    expect(conflict.generatedSource).toEqual({definitionId: s.subject.definitionId, public: true});
+    expect(conflict.generatedSource).toEqual({definitionId: s.subject.definitionId, public: true, entry: {id: s.subject.id, generation: s.subject.entryGeneration}});
     const token = s.engine.project(HUMAN).conflicts.find(c => c.id === conflict.id)!.tokenCard!;
     expect(token.conflictToken?.participationAbilities).toEqual(["psi"]);
     expect(token.text).toContain("The Secret Masters");

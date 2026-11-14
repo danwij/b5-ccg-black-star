@@ -3467,3 +3467,7 @@ See [five enhancement timing cards](enhancement-timing-five.md) for Action Round
 ## Enhancement policy actions and automatic opposition
 
 Generation-bound payment choices now support Ranger Training, You Have a Destiny and Racial Cooperation; Ranger Strike Team records clamped temporary Babylon 5 gains. Target-specific resolution support suppression shares the participation-effect reader without changing faction-wide suppression. Underground Resistance reads current location Military at resolution and reconciles matching loyalty. See `docs/enhancement-policy-five.md` for exact printings, sources and validation.
+
+## Resolution aftermath policies and printed-cost removal
+
+Cultural Connections adds a live ambassador-specific sponsorship discount to the common cost calculation. Friendless & Forgotten shares agenda blanking and guards both normal and alternate replacement. Valen's War offers retained Resolution choices even without active conflicts. Led Astray No More uses exact generated-source entries and the common declaration gate, including Pawn actions. Extreme Sanction uses printed-cost payment and generation-aware removal; Multiple copies retain normal reentry eligibility. See [the five-card worksheets and validation](resolution-policy-five.md).

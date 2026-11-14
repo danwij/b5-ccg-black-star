@@ -15581,7 +15581,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador after a successful conflict where you and another race both supported the conflict and the other race gained influence.  Your ambassador may now sponsor characters of the other race at -2 influence cost."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.cultural-connections"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cultural_connections.webp"
@@ -15598,9 +15600,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: aftermath.cultural-connections; docs/resolution-policy-five.md; phase4-resolution-policy-five.test.ts; resolution-policy-five-choice.test.ts; five-layer card matrix; R1 aftermaths, source entries, costs and removal; R2:p45:e2,p132:e10,p40:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25177,7 +25179,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Doom Mark.  Target a supporting character of another faction.  If successful, apply influence equal to the target character's cost.  Remove the character from play.  (If limited, no copy of that character can reenter play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.extreme-sanction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "extreme_sanction.webp"
@@ -25194,9 +25198,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.extreme-sanction; docs/resolution-policy-five.md; phase4-resolution-policy-five.test.ts; resolution-policy-five-choice.test.ts; five-layer card matrix; R1 aftermaths, source entries, costs and removal; R2:p45:e2,p132:e10,p40:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28654,7 +28658,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an agenda with a race requirement. All factions except the conflict initiator must have opposed the conflict. The target agenda is blanked, and may not be discarded or replaced by another copy of the same agenda."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.friendless-forgotten"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "friendless_&_forgotten.webp"
@@ -28671,9 +28677,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.friendless-forgotten; docs/resolution-policy-five.md; phase4-resolution-policy-five.test.ts; resolution-policy-five-choice.test.ts; five-layer card matrix; R1 aftermaths, source entries, costs and removal; R2:p45:e2,p132:e10,p40:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40961,7 +40967,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target the agenda that was the source of the conflict.  No conflict can be initiated from that agenda next turn.  This effect lasts for an additional turn for each 5 by which the conflict failed.  Discard this aftermath when its effect expires."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.led-astray-no-more"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "led_astray_no_more.webp"
@@ -40978,9 +40986,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.led-astray-no-more; docs/resolution-policy-five.md; phase4-resolution-policy-five.test.ts; resolution-policy-five-choice.test.ts; five-layer card matrix; R1 aftermaths, source entries, costs and removal; R2:p45:e2,p132:e10,p40:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84002,7 +84010,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. If this is at least the sixth Babylon 4 conflict you have won, target your faction. You may discard this aftermath during the Resolution Round and target either the Vorlons or the Shadows; the target loses half of its influence and you gain +2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.valens-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "valen's_war.webp"
@@ -84019,9 +84029,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.valens-war; docs/resolution-policy-five.md; phase4-resolution-policy-five.test.ts; resolution-policy-five-choice.test.ts; five-layer card matrix; R1 aftermaths, source entries, costs and removal; R2:p45:e2,p132:e10,p40:e3-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

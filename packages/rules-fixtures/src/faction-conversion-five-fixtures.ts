@@ -32,7 +32,19 @@ export function protection(s:ConversionSetup){
  s.subject.suppressed=true;aftermathWindow(s,NARN);must(submit(s,`aftermath:${af.id}`));expect(s.engine.state.pending?.options.some(o=>o.id===s.host.id)).toBe(true);must(submit(s,s.host.id));expect(s.engine.state.instances[af.id].attachedTo).toBe(s.host.id);s.subject.suppressed=false;
 }
 export function usePeerAftermath(s:ConversionSetup){
- const af=s.actual!,peer=s.peer!;s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.targetFactionSeat=NARN;s.conflict.commitments=[];
+ const af=s.actual!,peer=s.peer!;
+ if(["owner:1219","owner:1540","owner:208"].includes(peer.id)){
+  s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.type="military";s.conflict.commitments=[];
+  const target=peer.id==="owner:208"?s.fleet:s.member;
+  if(peer.id==="owner:1219"){const explorer=[...s.catalog.values()].find(d=>d.primaryType==="conflict"&&d.boldTraits.some(t=>/^Explorer\.?$/i.test(t)))!;s.conflict.cardInstanceId=s.add(explorer).id;s.conflict.initiatingCardTraits=[...explorer.boldTraits];s.catalog.set(target.definitionId,{...s.catalog.get(target.definitionId)!,boldTraits:["Explorer."]});}
+  else{s.conflict.commitments=[{instanceId:target.id,entryGeneration:target.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:peer.id==="owner:208"?"military":"leadership",asAbility:"military"}];if(peer.id==="owner:208")target.normalDamage=3;}
+  const promotion=s.engine["promotionCost"](s.seat,target);aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));if(s.engine.snapshot().pending?.resume.flow==="aftermath-target")must(submit(s,target.id));expect(af.zone).toBe("support");
+  if(peer.id==="owner:1219"){s.engine.state.phase="action";must(actionTargeted(s,`activate:${af.id}`));if(s.engine.snapshot().pending?.resume.flow==="activate-target")must(submit(s,target.id));expect(target.combatRestrictions?.some(r=>r.kind==="no-being-attacked")).toBe(true);}
+  else if(peer.id==="owner:1540"){expect(af.attachedTo).toBe(target.id);expect(target.continuous.some(m=>m.sourceId===af.id&&m.ability==="military"&&m.amount===1)).toBe(true);expect(s.engine["promotionCost"](s.seat,target)).toBe(Math.max(0,promotion-2));}
+  else{expect(af.attachedTo).toBe(target.id);s.engine["applyOps"](HUMAN,af,[{op:"removeDamage",kind:"normal",amount:3,repair:true}],[target.id]);expect(target.normalDamage).toBe(2);}
+  return;
+ }
+ s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.targetFactionSeat=NARN;s.conflict.commitments=[];
  const target=s.member;target.zone=peer.id==="owner:1522"?"innerCircle":"support";
  if(["owner:1215","owner:1520","owner:206"].includes(peer.id)){
   s.conflict.won=peer.id==="owner:1520";s.conflict.rewardThresholdMet=s.conflict.won;

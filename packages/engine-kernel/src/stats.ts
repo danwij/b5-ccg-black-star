@@ -1458,7 +1458,7 @@ function blankingAttachments(state: MatchState, hostId: string | null | undefine
 
 function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
   if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.presidentialCoup)return false;
-  if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked)return false;
+  if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked || getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.cannotBeBlanked)return false;
   if(zathrasTextRestored(state,card))return false;
   if(cardIrrevocable(state,card,catalog))return false;
   if(activeGroupSuppressions(state,card).length)return true;
@@ -1471,7 +1471,7 @@ function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog:
   return blankingAttachments(state,card.id).some((source) => {
     if (source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
-    return Boolean(definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached);
+    return Boolean(definition && (getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.friendlessForgotten));
   });
 }
 

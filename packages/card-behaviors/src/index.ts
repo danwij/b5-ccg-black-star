@@ -1914,6 +1914,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  resolutionPolicy?:"sanction";
+
   targetedResolution?: "dogfight"|"seeing-shadows"|"serendipity"|"trial-fire";
   deathOfKosh?:boolean;
   rankedResolution?: "campaign"|"forced-down"|"feeder"|"bombings"|"wheel";
@@ -2048,6 +2050,8 @@ export interface ConflictBehavior {
   };
   /** Target another faction (Divert Blame / Loss of Support). */
   targetFaction?: {
+
+
     requireContingency?:boolean;
     priorWonWarRace?:boolean;
     raceWide?:boolean;
@@ -2172,6 +2176,10 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  ledAstray?:boolean;
+  culturalConnections?:boolean;
+  friendlessForgotten?:boolean;
+  valensWar?:boolean;
   roseKiller?:boolean;
   vulnerableAmbassador?:boolean;
   redTape?:boolean;
@@ -2566,6 +2574,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  cannotBeBlanked?:boolean;
   factionRecruitDiscount?:{amount:number;types:Array<"character"|"group">;trait?:string;teep?:boolean};
   protectedGroupTrait?:string;
   characterTraitNonzeroBonus?:{trait:string;amount:number};
@@ -2852,6 +2861,12 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"aftermath.led-astray-no-more",aftermath:{ledAstray:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
+  behavior({id:"aftermath.cultural-connections",aftermath:{culturalConnections:true,needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"own-ambassador",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
+  behavior({id:"aftermath.friendless-forgotten",aftermath:{friendlessForgotten:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
+  behavior({id:"aftermath.valens-war",aftermath:{valensWar:true,needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,requireConflictIsBabylon4:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"conflict.extreme-sanction",conflict:{resolutionPolicy:"sanction",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onInitiateAmbassadorMarks:{mark:"doom",amount:1},targetCharacter:{supporting:true,otherController:true,notAmbassador:true},validateTargetEntries:true,onWin:[]}}),
+  behavior({id:"fixture.agenda.blank-protected",agenda:{hidden:false,major:false,blocksStandardVictory:false,cannotBeBlanked:true}}),
   behavior({id:"enhancement.ranger-training",enhancement:{inherentTraits:["Ranger"],attachTo:"location",nonHomeworldHost:true,activated:{policyAction:"ranger-training",rotate:false,allowRotated:true,influenceCost:10,target:"controlled-character",rotateTargetCost:true,validateTargets:true,ops:[{op:"addMark",mark:"vorlon",amount:1},{op:"grantTrait",trait:"Ranger"}]}}}),
   behavior({id:"enhancement.you-have-a-destiny",enhancement:{activated:{policyAction:"destiny",rotate:true,target:"character-or-fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),
   behavior({id:"enhancement.racial-cooperation",enhancement:{targetFaction:true,targetSelfFaction:true,activated:{policyAction:"racial-cooperation",anyPlayer:true,rotate:false,allowRotated:true,target:"faction",validateTargets:true,ops:[]}}}),
