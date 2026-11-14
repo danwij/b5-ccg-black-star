@@ -1195,7 +1195,12 @@ export function declarationBlanks(state:MatchState,card:CardInstance,catalog:Map
 function zathrasTextRestored(state:MatchState,card:CardInstance):boolean{return Boolean(state.zathrasEffects?.some(effect=>{const source=state.instances[effect.sourceId];return effect.kind==="restore-text" && effect.target===card.id && effect.targetGeneration===card.entryGeneration && actionActive(state,effect.cardActionId) && source && source.entryGeneration===effect.sourceGeneration && ["support","innerCircle"].includes(source.zone) && !source.neutralized && (()=>{const action=state.sourceActions?.find(a=>a.id===effect.cardActionId);return action?.preserved || source.rotated && (!action || action.rotationSequence===source.rotationSequence);})();}));}
 // Projection and individual stat calculations are synchronous, read-only traversals.
 // Never retain derived results or attachment indexes across one of these scopes.
-const projectionBlanking = new WeakMap<MatchState, { catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; owned?: Map<string, CardInstance[]>; resistanceSources?: Map<string, CardInstance[]>; cardBehaviors?: Map<CardInstance, Behavior | undefined>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
+interface AttackQueryValues {
+  candidates: readonly CardInstance[];
+  factionWards: ReadonlyMap<string,ReadonlySet<string|null>>;
+  warFleetEntries: ReadonlyMap<string,ReadonlySet<number|undefined>>;
+}
+const projectionBlanking = new WeakMap<MatchState, { attackQueries?: Partial<AttackQueryValues>; catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; owned?: Map<string, CardInstance[]>; resistanceSources?: Map<string, CardInstance[]>; cardBehaviors?: Map<CardInstance, Behavior | undefined>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);
@@ -1208,6 +1213,15 @@ export function withProjectionStatCache<T>(state: MatchState, catalog: Map<strin
     if (previous) projectionBlanking.set(state, previous);
     else projectionBlanking.delete(state);
   }
+}
+
+/** Attack facts are shared only inside the existing synchronous, read-only scope. */
+export function scopedAttackQuery<K extends keyof AttackQueryValues>(state:MatchState,catalog:Map<string,CardDefinition>,key:K,read:()=>AttackQueryValues[K]):AttackQueryValues[K] {
+  const scope=projectionBlanking.get(state);
+  if(scope?.catalog!==catalog)return read();
+  const queries=scope.attackQueries??={},cached=queries[key];
+  if(cached!==undefined)return cached;
+  const value=read();queries[key]=value;return value;
 }
 
 /** Includes event mode, converted printing, reveal blanking and printed aftermath semantics. */

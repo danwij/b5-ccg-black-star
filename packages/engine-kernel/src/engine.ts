@@ -10,7 +10,7 @@ import { exportPublicHealing } from "./public-action-sandbox";
 import { damageReadout } from "./damage-readout";
 import type { DamageProtectionReadout, DamageProtectionSource } from "@b5/rules-api";
 type ResistanceTrace = (source: CardInstance | undefined, amount: number, condition?: string, kind?: DamageProtectionSource["kind"]) => void;
-import { scopedCardBehavior, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { scopedCardBehavior, scopedAttackQuery, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {effectivePrintedAbility} from "./stats";
@@ -21056,9 +21056,39 @@ export class Engine {
     return false;
   }
 
+  private factionAttackWardRaces():ReadonlyMap<string,ReadonlySet<string|null>> {
+    return scopedAttackQuery(this.state,this.deps.catalog,"factionWards",()=>{
+      const wards=new Map<string,Set<string|null>>();
+      for(const action of this.state.sourceActions??[]){
+        if(!action.factionAttackWardRace || action.canceled || action.stopped)continue;
+        const source=this.state.instances[action.sourceId];
+        if(!source || source.uncontrolledGlobal || !this.inPlay(source) || !source.rotated || action.generation!==source.entryGeneration || action.rotationSequence!==source.rotationSequence || this.hostTextBlanked(source))continue;
+        let races=wards.get(source.controllerSeat);if(!races)wards.set(source.controllerSeat,races=new Set());races.add(action.factionAttackWardRace);
+      }
+      return wards;
+    });
+  }
+
+  private warFleetAttackEntries():ReadonlyMap<string,ReadonlySet<number|undefined>> {
+    return scopedAttackQuery(this.state,this.deps.catalog,"warFleetEntries",()=>{
+      const targets=new Map<string,Set<number|undefined>>();
+      for(const conflict of this.state.conflicts){
+        if(!["initiated","resolved"].includes(conflict.status) || conflict.declarationBlankedAtReveal || !getBehavior(conflict.behaviorId)?.conflict?.attacksOnlyByWarFleets)continue;
+        for(const entry of conflict.commitments){
+          if(!actionActive(this.state,entry.cardActionId))continue;
+          let generations=targets.get(entry.instanceId);if(!generations)targets.set(entry.instanceId,generations=new Set());generations.add(entry.entryGeneration);
+        }
+      }
+      return targets;
+    });
+  }
+
   private cannotBeAttacked(card: CardInstance, attacker?: CardInstance): boolean {
-    if(this.def(card).primaryType==="character" && controlled(this.state,card.controllerSeat).some(source=>this.inPlay(source) && !this.hostTextBlanked(source) && source.rotated && (this.state.sourceActions??[]).some(action=>action.sourceId===source.id && action.generation===source.entryGeneration && action.rotationSequence===source.rotationSequence && !action.canceled && !action.stopped && !!action.factionAttackWardRace && action.factionAttackWardRace===this.race(card))))return true;
-    if(attacker && this.state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && !c.declarationBlankedAtReveal && getBehavior(c.behaviorId)?.conflict?.attacksOnlyByWarFleets && c.commitments.some(e=>e.instanceId===card.id && (e.entryGeneration===undefined || e.entryGeneration===card.entryGeneration) && actionActive(this.state,e.cardActionId))) && (this.def(attacker).primaryType!=="fleet" || !this.warEnemySeats(attacker.controllerSeat).includes(card.controllerSeat)))return true;
+    if(this.def(card).primaryType==="character" && this.factionAttackWardRaces().get(card.controllerSeat)?.has(this.race(card)))return true;
+    if(attacker){
+      const generations=this.warFleetAttackEntries().get(card.id);
+      if(generations && (generations.has(undefined)||generations.has(card.entryGeneration)) && (this.def(attacker).primaryType!=="fleet" || !this.warEnemySeats(attacker.controllerSeat).includes(card.controllerSeat)))return true;
+    }
 
     if(attacker && this.def(card).primaryType==="character" && attachedCards(this.state, attacker.id).some(source=>source.convertedCardType==="enhancement" && source.controllerSeat===card.controllerSeat && this.inPlay(source) && this.behavior(source)?.enhancement?.hostCannotAttackControllerCharacters && !this.hostTextBlanked(source)))return true;
     if(attacker && this.def(card).primaryType==="character" && (attacker.combatRestrictions??[]).some(effect=>effect.kind==="no-attacks-on-actor-characters" && effect.protectedSeat===card.controllerSeat && effect.generation===attacker.entryGeneration && effect.untilTurn>=this.state.turn && actionActive(this.state,effect.cardActionId)))return true;
@@ -21156,7 +21186,8 @@ export class Engine {
 
   private calculateOutsideAttackTargets(attacker: CardInstance,special=false,granted=false,rotationPayer=attacker.controllerSeat): CardInstance[] {
     if(!this.inPlay(attacker) || attacker.rotated || attacker.neutralized || attacker.neutralizedAtTurn===this.state.turn || this.actionBanned(attacker,"attack") || this.cannotDeclareAttack(attacker))return [];
-    return Object.values(this.state.instances).filter(target=>{
+    const candidates=scopedAttackQuery(this.state,this.deps.catalog,"candidates",()=>Object.values(this.state.instances).filter(target=>this.inPlay(target)&&!target.neutralized));
+    return candidates.filter(target=>{
       if(!this.inPlay(target) || (target.controllerSeat===attacker.controllerSeat && !target.uncontrolledGlobal) || target.neutralized || this.cannotBeAttacked(target,attacker))return false;
       if(this.hasCombatRestriction(target,"no-large-fleet-attackers") && this.def(attacker).primaryType==="fleet" && (this.def(attacker).printedAbilities.military??0)>=5)return false;
       if(!this.hostTextBlanked(target) && this.behavior(target)?.character?.cannotBeAttackedByDoomCharacters && this.def(attacker).primaryType==="character" && this.markTotal(attacker,"doom")>0)return false;
