@@ -4,7 +4,7 @@ import { AuthApi, cookieToken, sameOrigin, json } from "./auth-api";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, extname, join, normalize, relative, isAbsolute, sep } from "node:path";
+import { dirname, extname, join, normalize, relative, isAbsolute, sep } from "node:path";
 import { loadOwnerCatalog } from "@b5/card-catalog/owner";
 import { catalogMap } from "@b5/card-catalog";
 import { summarizeMechanic, resolveLabCard, placeableReason } from "@b5/card-catalog/mechanic";
@@ -104,9 +104,11 @@ function assetFile(url: string): { file: string; type: string } | null {
   } catch {
     return null;
   }
-  if (name !== basename(name) || name.includes("..")) return null;
+  // Dots inside a filename (including title ellipses) are valid. Reject path
+  // segments, separators and Windows drive/alternate-stream syntax instead.
+  if (!name || name === "." || name === ".." || /[/\\:\u0000]/.test(name)) return null;
   const file = join(assetRoots[parts[1] as "cards" | "graphics"], name);
-  if (!existsSync(file)) return null;
+  if (!existsSync(file) || !statSync(file).isFile()) return null;
   const type = name.endsWith(".png") ? "image/png" : name.endsWith(".webp") ? "image/webp" : "image/jpeg";
   return { file, type };
 }

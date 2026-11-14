@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join, relative } from "node:path";
 import WebSocket from "ws";
@@ -111,6 +111,29 @@ it("keeps only the application shell, static assets and minimal health public, a
   expect(traversal.status).toBe(404); expect(await traversal.text()).not.toContain("PRIVATE-SIBLING-FILE");
   const csrf = await request("/session", { cookie: cookie(player), body: {}, origin: "https://other.example" }); expect(csrf.status).toBe(403); await csrf.arrayBuffer();
   expect(await deniedUpgrade()).toBe(401); expect(await deniedUpgrade(cookie(player), "https://other.example")).toBe(401);
+});
+it("serves every catalog artwork file, including titles with ellipses", async () => {
+  const cards = await (await request("/catalog", { cookie: cookie(player) })).json() as Array<{ name: string; imageFile: string | null }>;
+  expect(cards).toHaveLength(1729);
+  expect(cards.find(card => card.name === "The Truth Is Out...")?.imageFile).toBe("the_truth_is_out....webp");
+  const checked = new Set<string>();
+  for (const card of cards) {
+    expect(card.imageFile, card.name).toBeTruthy();
+    const file = card.imageFile!;
+    if (checked.has(file)) continue;
+    checked.add(file);
+    const response = await request(`/assets/cards/${encodeURIComponent(file)}`);
+    expect(response.status, card.name).toBe(200);
+    expect(response.headers.get("content-type"), card.name).toMatch(/^image\//);
+    expect(Buffer.from(await response.arrayBuffer()).equals(readFileSync(join(root, "card_images", file))), card.name).toBe(true);
+  }
+});
+it("rejects encoded asset traversal, malformed filenames and Windows stream syntax", async () => {
+  for (const name of ["../data.sqlite", "..\\data.sqlite", "the_truth_is_out....webp:stream", "C:\\data.sqlite", "the_truth_is_out....webp\0", "%ZZ"]) {
+    const response = await request(`/assets/cards/${name === "%ZZ" ? name : encodeURIComponent(name)}`);
+    expect(response.status, name).toBe(404);
+    await response.arrayBuffer();
+  }
 });
 it("rejects malformed messages, cross-account tokens, outsider snapshots and lobby token leaks", async () => {
   const owner = await peer(player), stranger = await peer(outsider);
