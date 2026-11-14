@@ -110,6 +110,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [142,788,1215,1274,1575].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.` :
     [268,495,1082,1213,1222].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.` :
     [317,393,1314,1321,1561].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/targeted-conflicts-five.md; phase4-targeted-conflicts-five.test.ts; five-layer matrix; R1 Resolution, Marks, Purge and Damage; R2:p56:e3.` :
     [222,616,891,536,531].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/agenda-policy-five.md; phase4-agenda-policy-five.test.ts; five-layer matrix; R2:p5:e6,p17:e8-e9,p43:e6,e9-e10,p48:e12-e13,p69:e1; R1 agendas, costs and victory.` :

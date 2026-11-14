@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only";
+export type TurnRuleKind = "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -2163,6 +2163,12 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  roseKiller?:boolean;
+  vulnerableAmbassador?:boolean;
+  redTape?:boolean;
+  sanctuary?:boolean;
+  requireConflictTargetsActor?:boolean;
+  unauthorizedScan?:boolean;
   promotionBuyout?: boolean;
   unityTokens?: boolean;
   resolutionChange?: "better-place" | "alone" | "pundits";
@@ -2837,6 +2843,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"aftermath.black-rose-killer",aftermath:{needsWon:true,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:["psi"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,requireTargetOwnController:true,remainsInPlay:true,uniquePerHost:true,roseKiller:true}}),
+  behavior({id:"aftermath.left-vulnerable",aftermath:{needsWon:false,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],needsParticipant:false,target:"any-ambassador",simpleAmbassadorTarget:true,remainsInPlay:true,uniquePerHost:true,vulnerableAmbassador:true}}),
+  behavior({id:"aftermath.red-tape",aftermath:{anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,needsWon:false,needsParticipant:false,target:"initiator-faction",immediatePerTarget:true,redTape:true,ops:[{op:"turnRule",kind:"no-draws"}]}}),
+  behavior({id:"aftermath.sanctuary",aftermath:{needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],needsWon:true,conflictTypes:["military"],requireWar:true,requireConflictTargetsActor:true,target:"own-ambassador",remainsInPlay:true,uniquePerHost:true,sanctuary:true}}),
+  behavior({id:"aftermath.unauthorized-scan",aftermath:{needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,immediatePerTarget:true,unauthorizedScan:true}}),
   behavior({id:"conflict.consolidated-position",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,participationRequireInitiatorRace:true,chooseAlternateParticipation:true,onWin:[{op:"convertConflict",cardType:"aftermath",target:"ambassador",subtypes:[],uncontested:true,supportPerUnrest:5}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],ambassadorOnlyAttachment:true,blocksOtherPlayersAftermaths:true}}),
   behavior({id:"conflict.far-reaching-schemes",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,requireControlledCharacters:{trait:"Techno-mage",minimum:3},supportOnlyTrait:"Techno-mage",onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:false,allowRotated:true,discardSelf:true,target:"faction",validateTargets:true,ops:[{op:"discardHalfTargetHand"}]}}}),
   behavior({id:"conflict.perpetual-conflict",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,requireFactionMarks:{mark:"shadow",amount:2},onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{extraWarAfterCardConflict:true}}),

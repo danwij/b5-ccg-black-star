@@ -87,3 +87,5 @@ describe("ownerFaceFromPublic", () => {
   it("shows the authoritative public construction token count",()=>{ const card={viewRef:"tokens",name:"General Hague",primaryType:"character",marks:{},text:"Printed rules.",constructionTokens:3} as PublicCard;expect(ownerFaceFromPublic(card).rulesText).toContain("Construction tokens: 3");expect(ownerFaceFromPublic({...card,constructionTokens:undefined}).rulesText).not.toContain("Construction tokens"); });
 
 });
+
+it("shows Sanctuary tokens on the public host while filtering internal reaction counters",()=>{const card={viewRef:"warded-ambassador",name:"Ambassador",primaryType:"character",ownerSeat:"human",controllerSeat:"human",zone:"innerCircle",rotated:false,neutralized:false,normalDamage:0,severeDamage:0,hidden:false,printedCost:null,marks:{},text:"Printed rules.",effectCounters:{sanctuary:7,"rose:resolved-conflict":1}} as PublicCard;expect(ownerFaceFromPublic(card).rulesText).toContain("Sanctuary tokens: 7");expect(ownerFaceFromPublic(card).rulesText).not.toContain("rose:");expect(ownerFaceFromPublic({...card,hidden:true}).rulesText).not.toContain("Sanctuary");});

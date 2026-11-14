@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-14T09:26:34.002Z
+Generated: 2026-11-14T10:14:26.390Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1339 |
-| Blocked | 377 |
+| Enabled | 1344 |
+| Blocked | 372 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -17,7 +17,7 @@ Generated: 2026-11-14T09:26:34.002Z
 - **event**: 79
 - **enhancement**: 63
 - **character**: 51
-- **aftermath**: 35
+- **aftermath**: 30
 - **agenda**: 28
 - **contingency**: 19
 - **group**: 10
@@ -26,13 +26,13 @@ Generated: 2026-11-14T09:26:34.002Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 129
+- **influence-economy**: 128
 - **activated-rotate**: 110
-- **marks**: 88
+- **marks**: 87
 - **sponsorship-replace**: 85
 - **conflict-declare**: 80
-- **aftermath-targeting**: 64
-- **damage-attack**: 63
+- **damage-attack**: 60
+- **aftermath-targeting**: 59
 - **enhancement-attach**: 49
 - **agenda**: 44
 - **vote-isa-war-civil**: 41
@@ -43,14 +43,13 @@ Generated: 2026-11-14T09:26:34.002Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 377
+- **needs-manual-worksheet**: 372
 
 ## Sample blocked rows (first 80 by type then name)
 
 | Type | Name | Proposed behavior | Note |
 | --- | --- | --- | --- |
 | aftermath | Abandoned | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Black Rose Killer | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Collar Gun | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Consumed by Shadows | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked |
 | aftermath | Cult of Personality | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, activated-rotate] wa |
@@ -65,21 +64,17 @@ Generated: 2026-11-14T09:26:34.002Z
 | aftermath | Isabelle's Quest | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | It Stops Here | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach |
 | aftermath | Led Astray No More | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, agenda] wave=blocked |
-| aftermath | Left Vulnerable | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Legacy of Power | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rot |
 | aftermath | Mass Carnage | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 | aftermath | Misdirection | — | Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | Paralyzing Injury | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Red Tape | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
 | aftermath | Refusal to Yield | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | Reparations | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked |
 | aftermath | Reprisal | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Sanctuary | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Taking Sides | — | Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics |
 | aftermath | The First One | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach |
 | aftermath | The Trap Is Sprung | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, activated-rotate] wave=blocked |
 | aftermath | Toast to Victory | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked |
-| aftermath | Unauthorized Scan | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked |
 | aftermath | Universal Enemy | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked |
 | aftermath | Unstuck in Time | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting] wave=replac |
 | aftermath | Valen | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked |
@@ -129,5 +124,10 @@ Generated: 2026-11-14T09:26:34.002Z
 | character | Draal the Caretaker | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace |
 | character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
+| character | G'Kar | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
+| character | G'Kar Forsaken | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach |
+| character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
+| character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
+| character | General Ivanova | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rot |
 
-_Full blocked set: 377 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 372 definitions in owner-pool.json with coverage blocked._

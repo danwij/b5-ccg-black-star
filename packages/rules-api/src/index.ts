@@ -845,7 +845,7 @@ export interface PublicHealingExport {
       until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
   conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
-    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
+    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; usedOwnPsi?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };
 }

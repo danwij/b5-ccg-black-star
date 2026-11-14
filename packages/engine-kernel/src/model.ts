@@ -376,6 +376,8 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  /** Own-Psi participation or derived bonus at the resolution checkpoint. */
+  usedOwnPsi?: boolean;
   attackedDuringConflict?:boolean;
   participationChangeId?:string;
   contestSuppressedBy?:string[];

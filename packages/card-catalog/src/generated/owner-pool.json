@@ -7413,7 +7413,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your participant characters.  When you win a subsequent conflict, you may immediately discard this card from play to inflict 5 points of damage on a target of your choice who participated in that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.black-rose-killer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "black_rose_killer.webp"
@@ -7430,9 +7432,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.black-rose-killer; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41003,7 +41005,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each turn, all players may apply influence to lower 1 of the target ambassador's abilities.  For every 3 influence a player applies, 1 ability of his choice is reduced by 1 until the end of the turn (minimum 0)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.left-vulnerable"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "left_vulnerable.webp"
@@ -41020,9 +41024,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.left-vulnerable; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63109,7 +63113,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target player cannot draw any cards during the draw round this turn. You may return this card to your hand by applying 3 influence, rotating a Senator, or rotating a character with a Diplomacy of 7 or higher; otherwise discard it after play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.red-tape"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "red_tape.webp"
@@ -63126,9 +63132,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.red-tape; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66218,7 +66224,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play after a war conflict which targeted your faction.  Target your ambassador.  Place a number of sanctuary tokens on your ambassador equal to Babylon 5's influence.  Each point of damage your ambassador suffers removes one sanctuary token instead of damaging your ambassador.  Discard this aftermath once all tokens are removed."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.sanctuary"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sanctuary.webp"
@@ -66235,9 +66243,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.sanctuary; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81835,7 +81843,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant in a conflict other than a Psi Conflict. The target must have participated using Psi or using an ability that received a bonus based on his Psi. The character suffers damage equal to the number of Strife Marks in your faction.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.unauthorized-scan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unauthorized_scan.webp"
@@ -81852,9 +81862,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.unauthorized-scan; docs/aftermath-response-five.md; phase4-aftermath-response-five.test.ts; five-layer matrix; R1 Aftermaths, damage and draw; R2:p13:e5,p91:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

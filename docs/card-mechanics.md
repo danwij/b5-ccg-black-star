@@ -3458,3 +3458,5 @@ Five agenda policies (Challenge Psi Corps, Hand of Valen, Media Mogul, Force Maj
 Five targeted conflicts (Death of Kosh, Dogfight, Seeing Shadows, Serendipity, Trial By Fire): see [the worksheets and validation](targeted-conflicts-five.md). Shared generation-aware targeting, contextual Strife, selectable participation, receipt-backed rewards and discard-retrieval continuations implement their original-edition effects.
 
 See [five faction-conversion conflicts](faction-conversion-five.md) for conversion requirements, source-bound extra war declarations, frozen-rating allowances, aftermath protection and removal conflicts.
+
+See [five aftermath responses](aftermath-response-five.md) for immediate win reactions, globally paid ambassador penalties, draw prohibitions, host-owned damage tokens and Psi participation provenance.

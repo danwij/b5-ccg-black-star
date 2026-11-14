@@ -23,7 +23,7 @@ function titleCase(value: string | undefined): string {
 
 // Only named, player-facing card tokens belong on a card face. effectCounters
 // also contains once-per-turn and processed-conflict bookkeeping, not tokens.
-const CARD_TOKEN_COUNTERS = new Set(["bio-weapon", "dreaming", "empathy", "pawn", "probe", "psi-win", "unity"]);
+const CARD_TOKEN_COUNTERS = new Set(["bio-weapon", "dreaming", "empathy", "pawn", "probe", "psi-win", "sanctuary", "unity"]);
 function cardTokenText(card: PublicCard): string {
   if (card.hidden) return "";
   return Object.entries(card.effectCounters ?? {}).filter(([name]) => CARD_TOKEN_COUNTERS.has(name))

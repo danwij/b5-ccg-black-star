@@ -34,6 +34,16 @@ export function protection(s:ConversionSetup){
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.targetFactionSeat=NARN;s.conflict.commitments=[];
  const target=s.member;target.zone=peer.id==="owner:1522"?"innerCircle":"support";
+ if(["owner:1215","owner:1520","owner:206"].includes(peer.id)){
+  s.conflict.won=peer.id==="owner:1520";s.conflict.rewardThresholdMet=s.conflict.won;
+  s.conflict.alternateParticipationAbilities=["leadership"];s.conflict.commitments=[{instanceId:target.id,entryGeneration:target.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"leadership",asAbility:"military"}];
+  if(peer.id==="owner:206")target.marks.doom=3;const before=target.normalDamage;
+  aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));if(s.engine.state.pending?.resume.flow==="aftermath-target")must(submit(s,peer.id==="owner:1215"?`seat:${HUMAN}`:target.id));
+  if(peer.id==="owner:1215"){must(submit(s,"influence"));expect(s.engine.state.instances[af.id].zone).toBe("hand");const count=Object.values(s.engine.state.instances).filter(c=>c.ownerSeat===HUMAN&&c.zone==="hand").length;s.engine.state.phase="draw";s.engine["requiredDraw"](HUMAN);expect(Object.values(s.engine.state.instances).filter(c=>c.ownerSeat===HUMAN&&c.zone==="hand")).toHaveLength(count);}
+  else if(peer.id==="owner:206"){expect(s.engine.state.instances[target.id].normalDamage-before).toBe(3);expect(s.engine.state.instances[af.id].zone).toBe("discard");}
+  else{expect(s.engine.state.instances[af.id].attachedTo).toBe(target.id);const next={...structuredClone(s.conflict),id:`learned-${s.engine.state.nextSerial++}`,status:"initiated" as const,won:null,rewardThresholdMet:null,commitments:[],alternateParticipationAbilities:[]};s.engine.state.conflicts.push(next);target.rotated=false;s.engine.state.phase="action";must(actionTargeted(s,`support:${target.id}:${next.id}`));if(s.engine.state.pending?.resume.flow==="participation-ability")must(submit(s,s.engine.state.pending.options.find(o=>o.id.startsWith("leadership:"))!.id));settleTargeted(s);expect(next.commitments.some((e:typeof s.conflict.commitments[number])=>e.instanceId===target.id&&e.sourceAbility==="leadership")).toBe(true);}
+  return;
+ }
  if(peer.id==="owner:1003"){s.fleet.normalDamage=2;s.fleet.normalDamageTaken={turn:s.engine.state.turn,amount:2};s.conflict.commitments.push({instanceId:s.fleet.id,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"military",asAbility:"military"});}
  if(peer.id==="owner:1203"){target.neutralized=true;s.conflict.behaviorId="conflict.dogfight";s.conflict.cardInstanceId=s.add(s.catalog.get("owner:393")!).id;s.conflict.commitments.push({instanceId:target.id,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"intrigue",asAbility:"intrigue"});}
  if(peer.id==="owner:1522"){s.seat.factionId="psi-corps";s.seat.designations.push("psi-corps");s.catalog.set(target.definitionId,{...s.catalog.get(target.definitionId)!,printedAbilities:{diplomacy:5},printedRace:"Human"});s.conflict.commitments.push({instanceId:target.id,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy"});}

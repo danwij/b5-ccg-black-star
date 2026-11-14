@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 377,
+  "blockedCount": 372,
   "assessedBlockedCount": 19,
-  "unreviewedCount": 358,
+  "unreviewedCount": 353,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7010,12 +7010,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:142",
-      "name": "Black Rose Killer",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:144",
       "name": "Blaylock",
       "type": "character",
@@ -7886,12 +7880,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:788",
-      "name": "Left Vulnerable",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:789",
       "name": "Legacy of Power",
       "type": "aftermath",
@@ -8462,12 +8450,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1215",
-      "name": "Red Tape",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1221",
       "name": "Refusal to Yield",
       "type": "aftermath",
@@ -8537,12 +8519,6 @@
       "id": "owner:1273",
       "name": "Sanctity of The Mind",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1274",
-      "name": "Sanctuary",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -8879,12 +8855,6 @@
       "id": "owner:1574",
       "name": "Ulterior Motives",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1575",
-      "name": "Unauthorized Scan",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {

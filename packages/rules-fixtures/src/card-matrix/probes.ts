@@ -1,3 +1,4 @@
+import {aftermathResponseIds,responseProbe,responseProperty} from "../aftermath-response-five-fixtures";
 import {conversionIds as factionConversionIds,probeConversion as probeFactionConversion,probeConversionProperty as probeFactionConversionProperty} from "../faction-conversion-five-fixtures";
 import {targetedConflictIds,probeTargetedConflict,probeTargetedProperty} from "../targeted-conflicts-five-fixtures";
 import {policyAgendaIds,probePolicyAgenda,probePolicyAgendaProperty} from "../agenda-policy-five-fixtures";
@@ -423,6 +424,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(aftermathResponseIds.includes(plan.card.id)){responseProbe(plan.card);return;}
   if(factionConversionIds.includes(plan.card.id)){probeFactionConversion(plan.card);return;}
   if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card);return;}
@@ -602,6 +604,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(aftermathResponseIds.includes(plan.card.id)){responseProbe(plan.card);return;}
   if(factionConversionIds.includes(plan.card.id)){probeFactionConversion(plan.card);return;}
   if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card);return;}
@@ -2762,6 +2765,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(aftermathResponseIds.includes(plan.card.id)){responseProbe(plan.card,counterpart);return;}
   if(factionConversionIds.includes(plan.card.id)){probeFactionConversion(plan.card,counterpart);return;}
   if(targetedConflictIds.includes(plan.card.id)){probeTargetedConflict(plan.card,counterpart);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgenda(plan.card,counterpart);return;}
@@ -3223,6 +3227,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(aftermathResponseIds.includes(plan.card.id)){responseProperty(plan.card);return;}
   if(factionConversionIds.includes(plan.card.id)){probeFactionConversionProperty(plan.card);return;}
   if(targetedConflictIds.includes(plan.card.id)){probeTargetedProperty(plan.card);return;}
   if(policyAgendaIds.includes(plan.card.id)){probePolicyAgendaProperty(plan.card);return;}
