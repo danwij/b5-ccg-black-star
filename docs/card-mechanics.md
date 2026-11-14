@@ -3462,3 +3462,8 @@ See [five faction-conversion conflicts](faction-conversion-five.md) for conversi
 See [five aftermath responses](aftermath-response-five.md) for immediate win reactions, globally paid ambassador penalties, draw prohibitions, host-owned damage tokens and Psi participation provenance.
 
 See [five enhancement timing cards](enhancement-timing-five.md) for Action Round order choices, location-lead target protection, resolution supporter rewards, neutralization returns and deferred fleet-attack draws.
+
+
+## Enhancement policy actions and automatic opposition
+
+Generation-bound payment choices now support Ranger Training, You Have a Destiny and Racial Cooperation; Ranger Strike Team records clamped temporary Babylon 5 gains. Target-specific resolution support suppression shares the participation-effect reader without changing faction-wide suppression. Underground Resistance reads current location Military at resolution and reconciles matching loyalty. See `docs/enhancement-policy-five.md` for exact printings, sources and validation.

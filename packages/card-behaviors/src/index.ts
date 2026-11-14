@@ -809,6 +809,7 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  policyAction?:"ranger-training"|"destiny"|"racial-cooperation"|"ranger-strike";
   requireTargetSpecies?:string;
   rotateTargetCost?:boolean;
   specialistAction?:"alwyn"|"justin"|"darkness"|"suarez";
@@ -1443,6 +1444,9 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  inherentTraits?:string[];
+  nonHomeworldHost?:boolean;
+  undergroundResistance?:boolean;
   callingShots?:boolean;
   corporationsGoOn?:boolean;
   incentives?:boolean;
@@ -2848,6 +2852,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"enhancement.ranger-training",enhancement:{inherentTraits:["Ranger"],attachTo:"location",nonHomeworldHost:true,activated:{policyAction:"ranger-training",rotate:false,allowRotated:true,influenceCost:10,target:"controlled-character",rotateTargetCost:true,validateTargets:true,ops:[{op:"addMark",mark:"vorlon",amount:1},{op:"grantTrait",trait:"Ranger"}]}}}),
+  behavior({id:"enhancement.you-have-a-destiny",enhancement:{activated:{policyAction:"destiny",rotate:true,target:"character-or-fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.racial-cooperation",enhancement:{targetFaction:true,targetSelfFaction:true,activated:{policyAction:"racial-cooperation",anyPlayer:true,rotate:false,allowRotated:true,target:"faction",validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.underground-resistance",enhancement:{attachTo:"location",hostControl:"any",undergroundResistance:true}}),
+  behavior({id:"group.ranger-strike-team",group:{activated:{policyAction:"ranger-strike",rotate:false,allowRotated:true,target:"fleet",rotateTargetCost:true,validateTargets:true,ops:[]}}}),
   behavior({id:"enhancement.calling-the-shots",enhancement:{targetFaction:true,callingShots:true}}),
   behavior({id:"enhancement.corporations-go-on",enhancement:{targetFaction:true,targetSelfFaction:true,corporationsGoOn:true}}),
   behavior({id:"enhancement.incentives",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,incentives:true}}),

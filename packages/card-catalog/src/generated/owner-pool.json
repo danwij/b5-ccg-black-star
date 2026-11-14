@@ -61637,7 +61637,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. All players of your race may apply influence to aid any other player of your race. For each 2 influence so applied, the selected player may apply 1 extra influence during the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.racial-cooperation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "racial_cooperation.webp"
@@ -61654,9 +61656,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.racial-cooperation; docs/enhancement-policy-five.md; phase4-enhancement-policy-five.test.ts; enhancement-policy-five-choice.test.ts; R1 temporary influence/current abilities/marks; R2:p15:e9,p51:e6,p97:e4-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62357,7 +62359,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While you control this group, you may rotate any of your fleets to increase Babylon 5's influence for the rest of the turn by +1 per 5 Military of the fleet.  This bonus cannot contribute to raising Babylon 5's influence above 19 unless the Shadow War has begun."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.ranger-strike-team"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ranger_strike_team.webp"
@@ -62374,9 +62378,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Enabled published-original-v1: group.ranger-strike-team; docs/enhancement-policy-five.md; phase4-enhancement-policy-five.test.ts; enhancement-policy-five-choice.test.ts; R1 temporary influence/current abilities/marks; R2:p15:e9,p51:e6,p97:e4-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62409,7 +62413,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your non-Homeworld locations. Apply 10 influence and target a ready non-Ranger character you control with no Shadow Marks. Rotate the character. The character gains a Vorlon Mark and \"Ranger.\" is added to his effect text."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ranger-training"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ranger_training.webp"
@@ -62426,9 +62432,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.ranger-training; docs/enhancement-policy-five.md; phase4-enhancement-policy-five.test.ts; enhancement-policy-five-choice.test.ts; R1 temporary influence/current abilities/marks; R2:p15:e9,p51:e6,p97:e4-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82318,7 +82324,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location which is not loyal to the same race as the faction that controls it.  During resolution, apply opposition to any Intrigue conflicts initiated by that faction equal to 1/5 of the location's normal Military. Discard this enhancement if the location is ever controlled by a faction of the same race as the location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.underground-resistance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "underground_resistance.webp"
@@ -82335,9 +82343,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.underground-resistance; docs/enhancement-policy-five.md; phase4-enhancement-policy-five.test.ts; enhancement-policy-five-choice.test.ts; R1 temporary influence/current abilities/marks; R2:p15:e9,p51:e6,p97:e4-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -89274,7 +89282,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, you may rotate this enhancement, purge a Destiny Mark or Conspiracy Mark from any character you control, and target a character or fleet that is supporting a conflict targeting you. The target applies no support during resolution of that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.you-have-a-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_have_a_destiny.webp"
@@ -89291,9 +89301,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.you-have-a-destiny; docs/enhancement-policy-five.md; phase4-enhancement-policy-five.test.ts; enhancement-policy-five-choice.test.ts; R1 temporary influence/current abilities/marks; R2:p15:e9,p51:e6,p97:e4-e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
