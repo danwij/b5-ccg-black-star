@@ -25,7 +25,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
     if (["responseIndex","responseQueue"].includes(key) && state.responseIndex >= state.responseQueue.length) continue;
     if (JSON.stringify(state[key as keyof typeof state]) !== JSON.stringify(baseline[key as keyof typeof baseline])) return reject(`Unreconstructed match field: ${key}.`);
   }
-  const factionFields = new Set(["seatId", "factionId", "race", "displayName", "influenceRating", "appliedInfluence", "temporaryInfluence", "ambassadorInstanceId", "conflictDeclared", "printedConflictDeclinedTurn", "openDeclarationsDeclinedTurn", "recaptureDeclinedTurn", "healRotations", "assistantDiscounts", "designations", ...FACTION_SCALARS]);
+  const factionFields = new Set(["seatId", "factionId", "race", "displayName", "influenceRating", "appliedInfluence", "temporaryInfluence", "ambassadorInstanceId", "conflictDeclared", "printedConflictDeclinedTurn", "openDeclarationsDeclinedTurn", "recaptureDeclinedTurn", "healRotations", "assistantDiscounts", "beginningTurnRating", "designations", ...FACTION_SCALARS]);
   for (const faction of state.factions) {
     const defaults = baseline.factions.find(f => f.seatId === faction.seatId)!;
     const missing=Object.entries(faction).find(([key,value]) => !factionFields.has(key) && !(key === "directRatingBonusApplied" && value === 0) && JSON.stringify(value) !== JSON.stringify(defaults[key as keyof typeof defaults]));

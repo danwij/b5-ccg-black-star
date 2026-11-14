@@ -340,6 +340,7 @@ export interface FactionState {
   displayName: string;
   designations: string[];
   originalRace: string;
+  beginningTurnRating?:{turn:number;rating:number};
   influenceRating: number;
   appliedInfluence: number;
   restrictedRestorations?:Array<{id:string;sourceId:string;sourceGeneration:number;remaining:number;turn:number}>;
@@ -394,6 +395,7 @@ export interface Commitment {
 
 export interface ConflictState {
   specialistMarkOffers?:string[];
+  perpetualSource?:{id:string;generation:number};
   targetedRewardDone?:boolean;
   targetedInitiationDone?:boolean;
   rankedResolutionDone?:boolean;

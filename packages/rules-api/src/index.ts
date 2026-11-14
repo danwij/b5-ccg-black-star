@@ -823,7 +823,7 @@ export interface PublicHealingExport {
     tensions: Record<string,number>; civilWarRaces:string[]; initiative:string[]; passMarks:string[];
     isa:{exists:boolean;founderSeat:string|null;members:string[]};
     relations:Array<{id:string;kind:string;parties:string[];duringCivilWar?:boolean;civilWarRacesAtCreation?:string[];ratingBonus?:number;treaty?:{id:string;races:string[];partners:string[];sourceId:string}}>;
-    factions:Array<{seatId:string;values:Record<string,number|string|boolean|null>;healRotations:string[];assistantDiscounts:Array<{anySponsor?:boolean;printedExtra?:number;ambassadorId:string;generation:number;turn:number;amount:number;actionId:string}>}>;
+    factions:Array<{seatId:string;values:Record<string,number|string|boolean|null>;beginningTurnRating?:{turn:number;rating:number};healRotations:string[];assistantDiscounts:Array<{anySponsor?:boolean;printedExtra?:number;ambassadorId:string;generation:number;turn:number;amount:number;actionId:string}>}>;
     actionGrants:Array<{actionId:string;targetId:string;generation:number;turn:number;kind:string;sustainActionId?:string;amount?:number;ability?:AbilityName;seatId?:string}>;
     actionControls:Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;
     participationEffects:Array<{id:string;kind:string;turn:number;sourceSeat:string;triggerActionId?:string;consumed?:boolean;targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean}>;

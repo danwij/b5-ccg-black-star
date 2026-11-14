@@ -928,6 +928,11 @@
         },
         {
           "ref": "Record512"
+        },
+        {
+          "fields": {
+            "op": "scalar"
+          }
         }
       ]
     }
@@ -4367,6 +4372,12 @@
               "turn": "scalar"
             }
           }
+        },
+        "beginningTurnRating": {
+          "fields": {
+            "turn": "scalar",
+            "rating": "scalar"
+          }
         }
       }
     },
@@ -4713,7 +4724,13 @@
           "array": "scalar"
         },
         "targetedRewardDone": "scalar",
-        "targetedInitiationDone": "scalar"
+        "targetedInitiationDone": "scalar",
+        "perpetualSource": {
+          "fields": {
+            "id": "scalar",
+            "generation": "scalar"
+          }
+        }
       }
     },
     "Record185": {
@@ -7607,7 +7624,9 @@
           "array": "scalar"
         },
         "minimumMargin": "scalar",
-        "marginTokens": "scalar"
+        "marginTokens": "scalar",
+        "uncontested": "scalar",
+        "supportPerUnrest": "scalar"
       }
     },
     "Record496": {
@@ -8144,7 +8163,8 @@
       "lastPassSequence": "public",
       "lastTargetOfWonWarTurn": "public",
       "lastSubstantiveSequence": "public",
-      "restrictedRestorations": "public"
+      "restrictedRestorations": "public",
+      "beginningTurnRating": "public"
     },
     "ConflictState": {
       "historicalParticipantSeats": "public",
@@ -8263,7 +8283,8 @@
       "rankedResolutionDone": "public",
       "specialistMarkOffers": "public",
       "targetedRewardDone": "public",
-      "targetedInitiationDone": "public"
+      "targetedInitiationDone": "public",
+      "perpetualSource": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

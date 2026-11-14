@@ -3456,3 +3456,5 @@ the ordinary uncontested-war shortcut; its upkeep uses the existing Draw payment
 Five agenda policies (Challenge Psi Corps, Hand of Valen, Media Mogul, Force Majeure, Foment Discord): see [the behavior worksheets and evidence](agenda-policy-five.md). Shared recruitment discounts, printed Leadership, trait bonuses, discard protection, ready power, resolution opposition and agenda victory use existing command and snapshot flows.
 
 Five targeted conflicts (Death of Kosh, Dogfight, Seeing Shadows, Serendipity, Trial By Fire): see [the worksheets and validation](targeted-conflicts-five.md). Shared generation-aware targeting, contextual Strife, selectable participation, receipt-backed rewards and discard-retrieval continuations implement their original-edition effects.
+
+See [five faction-conversion conflicts](faction-conversion-five.md) for conversion requirements, source-bound extra war declarations, frozen-rating allowances, aftermath protection and removal conflicts.

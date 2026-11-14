@@ -1,3 +1,4 @@
+import {restorePublicWorld} from "../../engine-kernel/src/public-world-state";
 import { OWNER_POOL } from "@b5/card-catalog";
 import { injectCard } from "./card-matrix/inject";
 import { expect, it, vi } from "vitest";
@@ -522,4 +523,19 @@ it("generates lead-then-participate plans when leadership alone misses the thres
     expect((await agent.decide({...input,budget:{maxSteps:1,deadlineMs:5000}})).command.args.optionIds).toEqual([`lead:${leader.id}:${first.id}`]);
     expect((await agent.decide(input)).command.args.optionIds).toEqual([`lead:${leader.id}:${second.id}`]);
   } finally {ranking.mockRestore();}
+});
+
+
+it("preserves the frozen beginning-turn rating through the legacy planning world",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+ const seat=engine.state.factions.find(f=>f.seatId===HUMAN)!;seat.beginningTurnRating={turn:engine.state.turn,rating:81};seat.influenceRating=99;target.normalDamage=1;engine["promptAction"](false);
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();expect(packet.world.factions.find(f=>f.seatId===HUMAN)!.beginningTurnRating).toEqual({turn:engine.state.turn,rating:81});
+ const restored=startAction();restorePublicWorld(restored.state,JSON.parse(JSON.stringify(packet.world)));expect(restored.state.factions.find(f=>f.seatId===HUMAN)!.beginningTurnRating).toEqual({turn:engine.state.turn,rating:81});
+ const outcome=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`heal:${target.id}`,packet.binding,catalog.values());expect(outcome.cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(0);expect(target.normalDamage).toBe(1);
+});
+it("rejects malformed or unreviewed beginning-turn rating records in planning exports",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];target.normalDamage=1;engine["promptAction"](false);
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+ for(const value of [{turn:1,rating:81,unknown:true},{turn:1,rating:-1},{turn:1.5,rating:81},{turn:1,rating:"81"}]){const altered=JSON.parse(JSON.stringify(packet));altered.world.factions[0].beginningTurnRating=value;expect(()=>restorePublicWorld(startAction().state,altered.world)).toThrow("Invalid beginning-turn rating");}
+ (engine.state.factions[0].beginningTurnRating as any).unknown=true;const issues:string[]=[];expect(exportPublicHealing(engine,HUMAN,catalog,issues)).toBeUndefined();expect(issues).toContain("Unreconstructed public section: beginningTurnRating.");
 });

@@ -13928,7 +13928,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only members of your race may participate in this conflict.  If the conflict is uncontested and support exceeds at least your unrest times 5, this card becomes an aftermath targeting your ambassador.  While in effect, no other player may play aftermath cards targeting your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.consolidated-position"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "consolidated_position.webp"
@@ -13945,9 +13947,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.consolidated-position; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25672,7 +25674,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must control three or more Techno-mage characters to initiate this conflict. Only Techno-mages may support this conflict. If successful, this card becomes a Faction Enhancement targeting you with the following text: As an action, discard this enhancement and target a player. That player must discard half the cards in his hand (round up)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.far-reaching-schemes"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "far_reaching_schemes.webp"
@@ -25689,9 +25693,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.far-reaching-schemes; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56217,7 +56221,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to initiate.  If successful, this conflict becomes a faction enhancement for you.  While at war, this enhancement allows you to initiate an additional war conflict on any turn you initiate a conflict from a conflict card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.perpetual-conflict"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "perpetual_conflict.webp"
@@ -56234,9 +56240,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.perpetual-conflict; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63001,7 +63007,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. You must rotate a Corporate Character to initiate this conflict. Cannot be initiated if any player is targeted by Record Returns. Only Corporate Characters may support this conflict. If successful, this card becomes a Faction Enhancement targeting you with the following text: Each turn you may apply additional influence equal to half your influence rating (round up) as of the beginning of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.record-returns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "record_returns.webp"
@@ -63018,9 +63026,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.record-returns; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63462,7 +63470,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, draw 2 cards and this card becomes an Aftermath targeting your faction with the following text: You cannot be the target of Expelled; discard it if you are already targeted by it. Any player may initiate a Military Conflict targeting this Aftermath which, if successful, discards it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.reign-of-terror"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reign_of_terror.webp"
@@ -63479,9 +63489,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.reign-of-terror; docs/faction-conversion-five.md; phase4-faction-conversion-five.test.ts; five-layer matrix; R1 Resolution, Aftermaths and temporary influence; R2:p23:e5, R2:p97:e13.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

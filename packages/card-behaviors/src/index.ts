@@ -53,6 +53,7 @@ export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racia
 
 export type EffectOp =
   | {op:"aftermathResolution";kind:"better-place"|"alone"|"pundits";conflictId:string;payments:Array<{id:string;generation:number}>}
+  | {op:"discardHalfTargetHand"}
   | {op:"redirectConflictIncome"}
   | {op:"grantPawn"}
   | {op:"gestalt"}
@@ -508,7 +509,7 @@ export type EffectOp =
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
-  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string }
+  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string; uncontested?:boolean; supportPerUnrest?:number }
   | { op: "fullyHealCharacter" }
   | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
   | { op:"damageAttackingParticipantCharactersBeforeExchange";amount:number }
@@ -1553,6 +1554,8 @@ export interface EnhancementBehavior {
   requireHostMark?: MarkName;
   globalPaidDrawAction?: {cost:number};
   hostAbilityAction?: AbilityActionSpec;
+  extraWarAfterCardConflict?:boolean;
+  beginningRatingAllowance?:number;
   extraCardConflict?: boolean;
   discardWhenTargetLosesConflict?: boolean;
   warInitiationPaymentUnlessAboveBabylon?: number;
@@ -1973,6 +1976,11 @@ export interface ConflictBehavior {
   /** Faction mark gate to initiate (Shadow Assault). */
   requireFactionMarks?: { mark: MarkName; amount: number };
   /** Initiator must control a card with this boldface trait (Death of a Planet → Techno-mage). */
+  requireControlledCharacters?:{trait:string;minimum:number};
+  rotateCharacterToInitiate?:string;
+  forbidConvertedNameInPlay?:string;
+  supportOnlyTrait?:string;
+  supportOnlyCharacters?:boolean;
   requireControlledTrait?: string;
   /** A card with this exact definition name must be in play (Beyond the Rim → Lorien). */
   requireNamedCardInPlay?: string;
@@ -2196,6 +2204,9 @@ export interface AftermathBehavior {
   targetBaseAbility?:{ability:AbilityName;minimum:number};
   targetFactionWithoutMark?:MarkName;
   /** Role-bound attachment follows a change of faction ambassador without re-entry. */
+  blocksOtherPlayersAftermaths?:boolean;
+  expulsionImmunity?:boolean;
+  generatedDiscardConflict?:{type:string;automaticOpposition:number};
   ambassadorOnlyAttachment?:boolean;
   hostAbilityPenaltyPerMargin?:number;
   hostSponsorAbsentRaceDiscount?:number;
@@ -2826,6 +2837,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"conflict.consolidated-position",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,participationRequireInitiatorRace:true,chooseAlternateParticipation:true,onWin:[{op:"convertConflict",cardType:"aftermath",target:"ambassador",subtypes:[],uncontested:true,supportPerUnrest:5}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],ambassadorOnlyAttachment:true,blocksOtherPlayersAftermaths:true}}),
+  behavior({id:"conflict.far-reaching-schemes",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,requireControlledCharacters:{trait:"Techno-mage",minimum:3},supportOnlyTrait:"Techno-mage",onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{activated:{requireConvertedType:"enhancement",requireFactionEnhancement:true,rotate:false,allowRotated:true,discardSelf:true,target:"faction",validateTargets:true,ops:[{op:"discardHalfTargetHand"}]}}}),
+  behavior({id:"conflict.perpetual-conflict",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,requireFactionMarks:{mark:"shadow",amount:2},onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{extraWarAfterCardConflict:true}}),
+  behavior({id:"conflict.record-returns",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,rotateCharacterToInitiate:"Corporate",forbidConvertedNameInPlay:"Record Returns",supportOnlyTrait:"Corporate",supportOnlyCharacters:true,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{beginningRatingAllowance:2}}),
+  behavior({id:"conflict.reign-of-terror",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,onWin:[{op:"drawCards",amount:2},{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],expulsionImmunity:true,generatedDiscardConflict:{type:"military",automaticOpposition:0}}}),
   behavior({id:"conflict.death-of-kosh",conflict:{unrestrictedParticipation:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,deathOfKosh:true,chooseAlternateParticipation:true,allowAlternateParticipation:["psi"],validateTargetEntries:true,targetAnyInPlay:true,targetAssetTypes:["character","group"],onWin:[{op:"removeFromGame"}]}}),
   behavior({id:"conflict.dogfight",conflict:{unrestrictedParticipation:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"dogfight",discardUnlessConverted:true},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
   behavior({id:"conflict.seeing-shadows",conflict:{unrestrictedParticipation:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetedResolution:"seeing-shadows",chooseAlternateParticipation:true,allowAlternateParticipation:["psi"],validateTargetEntries:true,targetFaction:{otherFaction:true,requireFactionMarks:{mark:"shadow",amount:1}},onWin:[{op:"loseShadowInfluence",amount:1}]}}),

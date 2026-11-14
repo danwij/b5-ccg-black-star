@@ -62,7 +62,12 @@ export function runGrowth(s:GrowthSetup){
    joinGrowth(s,fleet?.id??host.id,c);c.automaticOpposition=100;finishGrowthConflict(s,c);expect((s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(s.engine.state.instances[host.id].printedDelta[used]??0)).toBe(Math.min(5,printed+1));expect(s.subject.zone).toBe("support");
  }else if(id==="owner:540"){
    const c=forcedWar(s,1,s.peer?.primaryType==="fleet"?s.peerCard:undefined);finishGrowthConflict(s,c);expect(c.won).toBe(false);expect(c.rewardThresholdMet).toBe(false);
-   if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,s.peer.subtypes[0].toLowerCase() as AbilityName);actual.initiatorSeat=NARN;actual.targetFactionSeat=HUMAN;actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.commitments=[];actual.strengthAdjustments=[{id:"ordinary-support",amount:20,role:"support",sideSeat:NARN,sourceInstanceId:s.host.id}];s.engine["scoreConflict"](actual);expect(actual.won).toBe(true);}
+   if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,s.peer.subtypes[0].toLowerCase() as AbilityName);actual.initiatorSeat=NARN;actual.targetFactionSeat=HUMAN;actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.commitments=[];
+     // Sampled damage conflicts need their actual target; Forced Commitment only restricts wars.
+     let damageTarget:typeof s.subject|undefined;
+     if(s.peer.id==="owner:1266"){damageTarget=injectCard(s.engine,HUMAN,s.create("sabotage-target","fleet",{military:7},"Human"),"support");actual.targetFactionSeat=null;actual.targetCardId=damageTarget.id;actual.targetCardGeneration=damageTarget.entryGeneration;actual.automaticOpposition=7;}
+     if(s.peer.id==="owner:1472"){s.seat.race=s.other.race;damageTarget=injectCard(s.engine,HUMAN,s.create("terrorist-target","location",{military:30},s.other.race),"support");actual.targetFactionSeat=null;actual.targetLocationId=damageTarget.id;actual.targetLocationGeneration=damageTarget.entryGeneration;}
+     actual.strengthAdjustments=[{id:"ordinary-support",amount:20,role:"support",sideSeat:NARN,sourceInstanceId:s.host.id}];s.engine["scoreConflict"](actual);expect(actual.won).toBe(true);if(damageTarget)expect(s.engine.state.instances[damageTarget.id].normalDamage).toBe(actual.support-actual.opposition);}
  }else{
    if(s.peer?.primaryType==="fleet"){
      const c=markedGrowth(s,"vorlon","military"),half=Math.ceil(abilityGrowth(s,s.subject.id,"psi")/2);joinGrowth(s,s.subject.id,c);

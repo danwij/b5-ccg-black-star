@@ -1,19 +1,19 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-13T16:21:21.579Z
+Generated: 2026-11-14T09:26:34.002Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1334 |
-| Blocked | 382 |
+| Enabled | 1339 |
+| Blocked | 377 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 85
+- **conflict**: 80
 - **event**: 79
 - **enhancement**: 63
 - **character**: 51
@@ -26,14 +26,14 @@ Generated: 2026-11-13T16:21:21.579Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 130
-- **activated-rotate**: 111
-- **marks**: 89
-- **conflict-declare**: 85
+- **influence-economy**: 129
+- **activated-rotate**: 110
+- **marks**: 88
 - **sponsorship-replace**: 85
-- **aftermath-targeting**: 66
+- **conflict-declare**: 80
+- **aftermath-targeting**: 64
 - **damage-attack**: 63
-- **enhancement-attach**: 52
+- **enhancement-attach**: 49
 - **agenda**: 44
 - **vote-isa-war-civil**: 41
 - **search-shuffle**: 33
@@ -43,7 +43,7 @@ Generated: 2026-11-13T16:21:21.579Z
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 382
+- **needs-manual-worksheet**: 377
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-13T16:21:21.579Z
 | character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace |
 | character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
 
-_Full blocked set: 382 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 377 definitions in owner-pool.json with coverage blocked._

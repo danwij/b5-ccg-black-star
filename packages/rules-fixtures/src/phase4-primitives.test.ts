@@ -7438,6 +7438,7 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
       alternateParticipationAbilities: [],
       participantHalfDamageSeats: [] as string[],
       commitments: [
+        {instanceId:fleet.id,seatId:NARN,sideSeat:NARN,role:"oppose" as const,sourceAbility:"military" as const,asAbility:"military" as const},
         {
           instanceId: humanAmb.id,
           seatId: HUMAN,

@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 382,
+  "blockedCount": 377,
   "assessedBlockedCount": 19,
-  "unreviewedCount": 363,
+  "unreviewedCount": 358,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7178,12 +7178,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:268",
-      "name": "Consolidated Position",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:271",
       "name": "Consumed by Shadows",
       "type": "aftermath",
@@ -7469,12 +7463,6 @@
       "id": "owner:492",
       "name": "Factional Inertia",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:495",
-      "name": "Far Reaching Schemes",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8282,12 +8270,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1082",
-      "name": "Perpetual Conflict",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1083",
       "name": "Personal Crusade",
       "type": "enhancement",
@@ -8480,12 +8462,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1213",
-      "name": "Record Returns",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1215",
       "name": "Red Tape",
       "type": "aftermath",
@@ -8495,12 +8471,6 @@
       "id": "owner:1221",
       "name": "Refusal to Yield",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1222",
-      "name": "Reign of Terror",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
