@@ -17364,6 +17364,19 @@ export class Engine {
       }
     }
   }
+  /** Read-only capability detection includes every original zone and concealment state. */
+  private pumpAbilityPresence() {
+    return withProjectionStatCache(this.state,this.deps.catalog,()=>{
+      const sources=Object.values(this.state.instances);
+      return {
+        hasLocationDefense: sources.some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted),
+        hasTargetedAbility: sources.some(source => this.behavior(source)?.enhancement?.hostAbilityWhenFactionTargeted),
+        hasNewAura: sources.some(source=>this.behavior(source)?.group?.countedCharacterAuras || this.behavior(source)?.group?.psiPerMarkAura || this.behavior(source)?.group?.opposingCharacterBonusAgainstMarkedSupporter || this.behavior(source)?.enhancement?.characterTraitAura),
+        hasReadyAura: sources.some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura || this.behavior(source)?.fleet?.readyFleetAura),
+      };
+    });
+  }
+
   private pump(): void {
     this.reconcileWhileRotatedActions();
     if(this.state.status!=="finished")this.reconcileProvidedHostMarks();
@@ -17405,12 +17418,13 @@ export class Engine {
       this.reconcileParticipantBonuses();
       if(this.state.zathrasEffects?.some(effect=>effect.kind==="restore-text") || Object.values(this.state.instances).some(source=>this.behavior(source)?.group?.familyZathras))this.reconcileParticipantBonuses(true);
       for(const source of Object.values(this.state.instances)){
+        if(!this.inPlay(source))continue;
         const marks=this.behavior(source)?.enhancement?.discardIfFactionMarks;
         const seat=source.attachedTo?this.state.instances[source.attachedTo]?.controllerSeat:source.controllerSeat;
         if(marks && seat && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && marks.some(mark=>this.factionMarkTotal(faction(this.state,seat),mark)>0))this.removeInstance(source,"discard");
       }
-      for(const source of Object.values(this.state.instances)){const mark=this.behavior(source)?.aftermath?.discardWithoutHostMark,host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(mark && host && this.inPlay(source) && !this.hostTextBlanked(source) && this.markTotal(host,mark)===0)this.removeInstance(source,"discard");}
-      this.withDiscardBatch(()=>{for(const source of Object.values(this.state.instances)){const effect=this.behavior(source)?.character?.discardWhileNamedInPlay;const name=effect && this.inPlay(source) && !this.hostTextBlanked(source)?effect:undefined;if(name && Object.values(this.state.instances).some(other=>other.id!==source.id && this.inPlay(other) && this.def(other).name===name))this.removeInstance(source,"discard");}});
+      for(const source of Object.values(this.state.instances)){if(!this.inPlay(source))continue;const mark=this.behavior(source)?.aftermath?.discardWithoutHostMark,host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(mark && host && this.inPlay(source) && !this.hostTextBlanked(source) && this.markTotal(host,mark)===0)this.removeInstance(source,"discard");}
+      this.withDiscardBatch(()=>{for(const source of Object.values(this.state.instances)){if(!this.inPlay(source))continue;const effect=this.behavior(source)?.character?.discardWhileNamedInPlay;const name=effect && this.inPlay(source) && !this.hostTextBlanked(source)?effect:undefined;if(name && Object.values(this.state.instances).some(other=>other.id!==source.id && this.inPlay(other) && this.def(other).name===name))this.removeInstance(source,"discard");}});
       this.reconcileConditionalEnhancements();
       this.reconcileSourceAllowances();
       const controlTargets = new Set((this.state.actionControls ?? []).filter(effect=>effect.turn===this.state.turn).map(effect=>effect.targetId));
@@ -17425,6 +17439,7 @@ export class Engine {
         last.appliedSeat=desired;
       }
       for(const source of Object.values(this.state.instances)) {
+        if(!this.inPlay(source))continue;
         if((source.councilPenaltyActive || this.behavior(source)?.enhancement?.hostDiplomacyPerCouncilNo) && this.inPlay(source) && source.attachedTo && !this.hostTextBlanked(source)){const host=this.state.instances[source.attachedTo];if(host && this.inPlay(host))this.checkNeutralization(host);}
         const required=this.behavior(source)?.enhancement?.discardUnlessHostMark;
         if(required && source.attachedTo && this.inPlay(source) && !this.hostTextBlanked(source)){const host=this.state.instances[source.attachedTo??""];if(!host || this.markTotal(host,required)<1){this.removeInstance(source,"discard");continue;}}
@@ -17443,20 +17458,18 @@ export class Engine {
       }
       for (const card of Object.values(this.state.instances)) if (this.inPlay(card) && card.neutralized && this.behavior(card)?.location?.removeWhenNeutralized && !this.hostTextBlanked(card)) { this.banIdentity(this.def(card)); this.removeInstance(card, "removed"); }
       for (const source of Object.values(this.state.instances)) {
+        if(!this.inPlay(source))continue;
         const unrestThreshold = this.behavior(source)?.enhancement?.discardAtTargetUnrestAtMost;
         if (unrestThreshold !== undefined && this.inPlay(source) && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).some(seat=>faction(this.state,seat).unrest<=unrestThreshold)) this.removeInstance(source, "discard");
         const effect = this.behavior(source)?.enhancement?.blockFleetRepair;
         if (effect && this.inPlay(source) && !this.hostTextBlanked(source) && this.factionEnhancementTargets(source).some(seat=>controlled(this.state,seat).filter(card=>this.inPlay(card) && this.def(card).primaryType==="location" && this.race(card)===faction(this.state,seat).race).length>=effect.discardAtLoyalLocations)) this.removeInstance(source, "discard");
       }
-      const hasLocationDefense = Object.values(this.state.instances).some(source => this.behavior(source)?.location?.controlledFleetMilitaryOnDefense || this.behavior(source)?.agenda?.fleetMilitaryWhenControllerTargeted);
-      const hasTargetedAbility = Object.values(this.state.instances).some(source => this.behavior(source)?.enhancement?.hostAbilityWhenFactionTargeted);
-      const hasNewAura=Object.values(this.state.instances).some(source=>this.behavior(source)?.group?.countedCharacterAuras || this.behavior(source)?.group?.psiPerMarkAura || this.behavior(source)?.group?.opposingCharacterBonusAgainstMarkedSupporter || this.behavior(source)?.enhancement?.characterTraitAura);
-      const hasReadyAura = Object.values(this.state.instances).some((source) => ((source.zone === "support" || source.zone === "innerCircle") && this.behavior(source)?.character?.readyCharacterAbilityAura) || this.behavior(source)?.group?.characterAbilityAuras?.length || this.behavior(source)?.group?.abilityAura || this.behavior(source)?.fleet?.readyFleetAura);
+      const {hasLocationDefense,hasTargetedAbility,hasNewAura,hasReadyAura}=this.pumpAbilityPresence();
       // Live-count bonuses and ability auras can change after any action.
       for (const card of Object.values(this.state.instances)) {
         if (card.zone !== "support" && card.zone !== "innerCircle") continue;
-        const character = this.behavior(card)?.character;
-        if (this.state.characterPenalties?.some(p=>p.turn===this.state.turn) || character?.doubleAbilityWhile || character?.doubleAbilitiesWhenTargetParticipant || hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.selfCountedBonuses?.length || character?.psiWhileForeignEmperorTargeted || character?.ambassadorTraitBonuses?.length || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilitiesPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || this.behavior(card)?.fleet?.militaryIfNamedInPlay || this.behavior(card)?.fleet?.militaryWhileLedByMark || this.behavior(card)?.fleet?.militaryForBabylonOutcome || this.behavior(card)?.fleet?.militaryPerIsaMember) this.checkNeutralization(card);
+        const behavior = this.behavior(card), character = behavior?.character;
+        if (this.state.characterPenalties?.some(p=>p.turn===this.state.turn) || character?.doubleAbilityWhile || character?.doubleAbilitiesWhenTargetParticipant || hasNewAura || hasTargetedAbility || hasReadyAura || (hasLocationDefense && this.def(card).primaryType === "fleet") || character?.selfCountedBonuses?.length || character?.psiWhileForeignEmperorTargeted || character?.ambassadorTraitBonuses?.length || character?.countedAbilityModifiers?.length || character?.abilityPerBabylonInfluence || character?.abilitiesPerBabylonInfluence || character?.abilityPerInnerCircle || character?.abilityPerMarksInPlay || behavior?.fleet?.militaryIfNamedInPlay || behavior?.fleet?.militaryWhileLedByMark || behavior?.fleet?.militaryForBabylonOutcome || behavior?.fleet?.militaryPerIsaMember) this.checkNeutralization(card);
       }
       if(this.promptRangersTransfer() && !this.state.isaFleetTransfer)continue;
       this.promptMandatoryFleetOpposition();
