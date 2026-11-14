@@ -1,13 +1,13 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-14T10:14:26.390Z
+Generated: 2026-11-14T11:01:15.942Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1344 |
-| Blocked | 372 |
+| Enabled | 1349 |
+| Blocked | 367 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
@@ -15,7 +15,7 @@ Generated: 2026-11-14T10:14:26.390Z
 
 - **conflict**: 80
 - **event**: 79
-- **enhancement**: 63
+- **enhancement**: 58
 - **character**: 51
 - **aftermath**: 30
 - **agenda**: 28
@@ -33,17 +33,17 @@ Generated: 2026-11-14T10:14:26.390Z
 - **conflict-declare**: 80
 - **damage-attack**: 60
 - **aftermath-targeting**: 59
-- **enhancement-attach**: 49
-- **agenda**: 44
+- **enhancement-attach**: 46
+- **agenda**: 43
 - **vote-isa-war-civil**: 41
 - **search-shuffle**: 33
-- **contingency**: 28
-- **complex-unclassified**: 19
+- **contingency**: 27
+- **complex-unclassified**: 18
 - **psi-corps**: 2
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 372
+- **needs-manual-worksheet**: 367
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-14T10:14:26.390Z
 | character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
 | character | General Ivanova | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rot |
 
-_Full blocked set: 372 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 367 definitions in owner-pool.json with coverage blocked._

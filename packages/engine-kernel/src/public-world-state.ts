@@ -2,7 +2,7 @@ import type { PublicHealingExport } from "@b5/rules-api";
 import type { MatchState } from "./model";
 
 type World=PublicHealingExport["world"];
-export const WORLD_SCALARS = ["babylon5Influence","shadowInfluence","vorlonInfluence","shadowWar","shadowWarHasBegun",
+export const WORLD_SCALARS = ["actionFirstSeat","babylon5Influence","shadowInfluence","vorlonInfluence","shadowWar","shadowWarHasBegun",
   "babylonReachedTwentyBeforeShadowWar","shadowVorlonInfluenceLocked","skipActionRoundUntilTurn","forbidSustainUntilTurn",
   "forbidEventsUntilTurn","forbidCharacterSponsorUntilTurn","cannotAttackUntilTurn","onlyInitiatorMayDeclareSeat",
   "onlyInitiatorMayDeclareUntilTurn","readyRounds","cursor","sequence","actionOpportunitySeat"] as const;

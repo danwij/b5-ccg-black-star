@@ -9901,7 +9901,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the target faction has the highest initiative, the player may choose to act first during the action round instead of being the last to act."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.calling-the-shots"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "calling_the_shots.webp"
@@ -9918,9 +9920,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 190 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14700,7 +14702,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. You cannot play Defense in Depth. Discard this card if Defense in Depth is your agenda. If you control more locations than any other player, no conflicts may target your faction or your race, although cards you control may still be targeted by conflicts."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.corporations-go-on"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "corporations_go_on.webp"
@@ -14717,9 +14721,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 283 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35625,7 +35629,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Contingencies may not be played on this card. You may discard this enhancement when an opposable conflict you initiated resolves and target another player who provided support for that conflict. The target gains +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.incentives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "incentives.webp"
@@ -35642,9 +35648,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 687 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56277,7 +56283,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a ready non-ambassador Inner Circle character who was sponsored. If the target is neutralized, return the target and this card to their owners' hands. If the target's controller wins a conflict, he may discard this enhancement from the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.personal-crusade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "personal_crusade.webp"
@@ -56294,9 +56302,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1083 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59282,7 +59290,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  Select a race with whom you are at war.  Each time a fleet of your race attacks and neutralizes a fleet of the selected race, draw one card.  Discard this enhancement if the war ends."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.propaganda"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "propaganda.webp"
@@ -59299,9 +59309,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1140 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

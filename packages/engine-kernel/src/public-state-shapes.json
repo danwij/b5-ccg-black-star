@@ -1442,7 +1442,8 @@
               "sourceId": "scalar"
             }
           }
-        }
+        },
+        "actionFirstSeat": "scalar"
       },
       "omitted": [
         "cardPlayWindow",
@@ -1514,7 +1515,8 @@
         "tutorial",
         "mediaPermissions",
         "vorlonDreamPayment",
-        "tensionDiscardResume"
+        "tensionDiscardResume",
+        "enhancementDrawQueue"
       ]
     },
     "Record1": {
@@ -4731,7 +4733,8 @@
             "id": "scalar",
             "generation": "scalar"
           }
-        }
+        },
+        "timingEnhancementOffersCaptured": "scalar"
       }
     },
     "Record185": {
@@ -7957,7 +7960,9 @@
       "vorlonDreamPayment": "private",
       "actionOpportunitySeat": "public",
       "tensionDiscards": "public",
-      "tensionDiscardResume": "boundary"
+      "tensionDiscardResume": "boundary",
+      "actionFirstSeat": "public",
+      "enhancementDrawQueue": "boundary"
     },
     "CardInstance": {
       "publicDeclarationKey": "boundary",
@@ -8285,7 +8290,8 @@
       "specialistMarkOffers": "public",
       "targetedRewardDone": "public",
       "targetedInitiationDone": "public",
-      "perpetualSource": "public"
+      "perpetualSource": "public",
+      "timingEnhancementOffersCaptured": "public"
     },
     "OperationRecord": {
       "entryPolicyId": "public",

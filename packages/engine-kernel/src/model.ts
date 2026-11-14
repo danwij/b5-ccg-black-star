@@ -434,6 +434,7 @@ export interface ConflictState {
   participantTensionOffered?:boolean;
   /** Faction-provided opposition at resolution, retained for later aftermaths. */
   resolvedOppositionBySeat?:Record<string,number>;
+  timingEnhancementOffersCaptured?:boolean;
   fleetResolutionBonuses?:Array<{id:string;generation:number;amount:number}>;
   suppliedStrength?:Commitment[];
   outcomeObligationsTurn?:number;
@@ -933,6 +934,8 @@ export interface MatchState {
   inspectionQueue?: {actor:string;sourceId:string;allocations:Array<{seatId:string;amount:number}>};
   traitBenefits?: Array<{id:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;seatId:string}>;
   traitBenefitResume?: {pending:PendingChoice|null};
+  actionFirstSeat?:string;
+  enhancementDrawQueue?:Array<{seatId:string;count:number;sourceId:string;generation:number}>;
   drawAwards?: {queue:Array<{seatId:string;count:number;sourceId:string;generation:number}>;returnSeat:string;after:"buy"|"action"|"event"|"knowledge";conflictId?:string;discardCount?:number};
   drawHistory?: DrawRecord[];
   drawRoundStart?: {turn:number;handSizes:Record<string,number>};

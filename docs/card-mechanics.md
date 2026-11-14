@@ -3460,3 +3460,5 @@ Five targeted conflicts (Death of Kosh, Dogfight, Seeing Shadows, Serendipity, T
 See [five faction-conversion conflicts](faction-conversion-five.md) for conversion requirements, source-bound extra war declarations, frozen-rating allowances, aftermath protection and removal conflicts.
 
 See [five aftermath responses](aftermath-response-five.md) for immediate win reactions, globally paid ambassador penalties, draw prohibitions, host-owned damage tokens and Psi participation provenance.
+
+See [five enhancement timing cards](enhancement-timing-five.md) for Action Round order choices, location-lead target protection, resolution supporter rewards, neutralization returns and deferred fleet-attack draws.

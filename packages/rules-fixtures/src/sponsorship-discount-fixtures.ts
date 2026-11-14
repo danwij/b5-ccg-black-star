@@ -263,6 +263,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
     const na=injectCard(engine,seatId,engine["deps"].catalog.get(definitionId)!,"innerCircle");seat.ambassadorInstanceId=na.id;engine.state.factions.push(seat);
   } // Non-Aligned Fanatic requires two Non-Aligned factions.
   const researchHost=peer.id==="owner:1237"?injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:427")!,"support"):undefined; // Research Station requires a location host.
+  const fleetHost=peer.id==="owner:1232"?injectCard(engine,HUMAN,engine["deps"].catalog.get("fixture.human.cruiser")!,"support"):undefined; // Repeating Lasers requires an actual fleet host.
   const subject = injectCard(engine, HUMAN, peer, "hand");
   subject.faceDown = false;
   const bare = withBlank(engine, source, () => sponsorQuote(engine, peer, sponsor.id));
@@ -272,6 +273,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   if (typeof live === "number") {
     const paymentDiscount = card.id === "owner:1633" ? expectedSponsorDiscount(card,peer) : 0;
     const paid=paySponsor(engine, subject, sponsor, paymentDiscount?ambassador(engine).id:undefined);expect(paid).toBe(Math.max(0,live-paymentDiscount));
+    if(fleetHost)expect(subject.attachedTo).toBe(fleetHost.id);
     if(researchHost){expect(subject.attachedTo).toBe(researchHost.id);if(["owner:136","owner:696"].includes(card.id))expect(paid).toBe(card.id==="owner:136"?3:4);}
     expect(subject.zone).toBe(peer.primaryType==="agenda"?"agenda":"support");
   } else {

@@ -801,6 +801,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (card.id==="owner:1425") addType(into,"character");
   if (card.id==="owner:1385") for(const type of ["character","fleet","group","location","enhancement","event","aftermath","conflict","contingency","agenda"] as CardType[])addType(into,type);
   if (["owner:13","owner:19","owner:237","owner:1363","owner:1658"].includes(card.id)) {addType(into,"character");addType(into,"fleet");}
+  if(card.id==="owner:190")return [];
+  if(card.id==="owner:283")return ["location","agenda","conflict"];
+  if(card.id==="owner:687")return ["character","contingency","conflict"];
+  if(card.id==="owner:1083")return ["character","conflict"];
+  if(card.id==="owner:1140")return ["fleet"];
   if(card.id==="owner:142")return ["character","fleet"];
   if(["owner:788","owner:1215","owner:1274","owner:1575"].includes(card.id))return ["character"];
   if (["owner:12","owner:18","owner:1097","owner:1219","owner:1499"].includes(card.id)) { addType(into,"character"); addType(into,"conflict"); }

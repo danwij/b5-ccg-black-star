@@ -1443,6 +1443,11 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  callingShots?:boolean;
+  corporationsGoOn?:boolean;
+  incentives?:boolean;
+  personalCrusade?:boolean;
+  propaganda?:boolean;
   informationOverload?:boolean;
   insurrection?:boolean;
   isolationism?:boolean;
@@ -2843,6 +2848,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"enhancement.calling-the-shots",enhancement:{targetFaction:true,callingShots:true}}),
+  behavior({id:"enhancement.corporations-go-on",enhancement:{targetFaction:true,targetSelfFaction:true,corporationsGoOn:true}}),
+  behavior({id:"enhancement.incentives",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,uniquePerHost:true,incentives:true}}),
+  behavior({id:"enhancement.personal-crusade",enhancement:{attachTo:"character",hostControl:"any",uniquePerHost:true,personalCrusade:true}}),
+  behavior({id:"enhancement.propaganda",enhancement:{targetFaction:true,targetSelfFaction:true,propaganda:true}}),
   behavior({id:"aftermath.black-rose-killer",aftermath:{needsWon:true,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:["psi"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],target:"any-participant",participantTypes:["character"],allowParticipantLeaders:true,requireTargetOwnController:true,remainsInPlay:true,uniquePerHost:true,roseKiller:true}}),
   behavior({id:"aftermath.left-vulnerable",aftermath:{needsWon:false,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:["diplomacy"],immediate:false,useSelectedFilter:false,validateTargetEntries:true,ops:[],needsParticipant:false,target:"any-ambassador",simpleAmbassadorTarget:true,remainsInPlay:true,uniquePerHost:true,vulnerableAmbassador:true}}),
   behavior({id:"aftermath.red-tape",aftermath:{anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,validateTargetEntries:true,needsWon:false,needsParticipant:false,target:"initiator-faction",immediatePerTarget:true,redTape:true,ops:[{op:"turnRule",kind:"no-draws"}]}}),
