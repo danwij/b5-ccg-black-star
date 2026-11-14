@@ -1563,6 +1563,7 @@ export function powerOf(
   omitLeaderMatch=false,
   breakdown?: Array<{label:string;amount:number}>,
 ): number {
+  if(state && catalog && projectionBlanking.get(state)?.catalog!==catalog)return withProjectionStatCache(state,catalog,()=>powerOf(entry,state,catalog,omitLeaderMatch,breakdown));
   const rating =
     state && catalog ? effectiveInfluenceRating(state, entry, catalog) : entry.influenceRating;
   breakdown?.push({label:"Influence rating (spent influence still counts)",amount:rating});
@@ -1577,7 +1578,7 @@ export function powerOf(
   }
   let penalty = 0;
   if (state && catalog) {
-    for (const source of Object.values(state.instances)) {
+    for (const source of activeStatSources(state)) {
       if ((source.zone !== "support" && source.zone !== "innerCircle") || cardTextBlanked(state, source, catalog)) continue;
       const definition = catalog.get(source.definitionId);
       if (definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.globalPowerPenaltyUnrestMinusOne) {
@@ -1593,7 +1594,7 @@ export function powerOf(
     }
   }
   let agendaPower = 0;
-  if (state && catalog) for (const source of Object.values(state.instances)) {
+  if (state && catalog) for (const source of activeStatSources(state)) {
     if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
     let sourcePower=0;
@@ -1613,7 +1614,7 @@ export function powerOf(
     if(agenda?.powerPerAlliance)sourcePower+=new Set(state.relations.filter(r=>r.kind==="alliance" && r.parties.includes(entry.seatId) && diplomaticStateActive(state,r)).map(r=>r.treaty?.id??r.id)).size;
     if(agenda?.powerPerFactionMark)sourcePower+=Math.floor(factionMarkCount(state,entry,agenda.powerPerFactionMark.mark,catalog)/agenda.powerPerFactionMark.per);
     if(agenda?.powerPerForeignLostAftermath){
-      const count=Object.values(state.instances).filter(card=>{
+      const count=activeStatSources(state).filter(card=>{
         const def=catalog.get(card.definitionId)!;if(!["support","innerCircle","agenda"].includes(card.zone) || (card.convertedCardType??def.primaryType)!=="aftermath" || !(card.convertedSubtypes??def.subtypes).some(t=>t.toLowerCase()==="lost"))return false;
         const host=card.attachedTo?state.instances[card.attachedTo]:undefined,target=host && ["support","innerCircle","agenda"].includes(host.zone)?host.controllerSeat:card.enhancedFactionSeat;
         return !!target && target!==entry.seatId && state.factions.some(f=>f.seatId===target&&!f.eliminated);
@@ -1639,8 +1640,8 @@ export function powerOf(
     const threshold = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerReadyCharacterAbilityThreshold;
     if (threshold) sourcePower += controlled(state, entry.seatId).filter(card => (card.zone === "support" || card.zone === "innerCircle") && !card.rotated && !card.neutralized && catalog.get(card.definitionId)?.primaryType === "character" && ["diplomacy", "intrigue", "psi", "leadership"].some(ability => currentAbility(state, card, catalog.get(card.definitionId)!, ability as AbilityName, catalog) >= threshold)).length;
     const policies=tableEnhancements(state,catalog);
-    const duplicate=policies.some(({effect})=>effect.suppressDuplicateAgendaPower) && Object.values(state.instances).filter(other=>other.zone==="agenda" && !other.faceDown && catalog.get(other.definitionId)?.identityKey===definition!.identityKey).length>1;
-    const suppressed=Object.values(state.instances).some(modifier=>modifier.attachedTo===source.id && modifier.zone==="support" && !modifier.faceDown && !modifier.neutralized && !cardTextBlanked(state,modifier,catalog) && getBehavior(catalog.get(modifier.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.suppressHostAgendaPower);
+    const duplicate=policies.some(({effect})=>effect.suppressDuplicateAgendaPower) && activeStatSources(state).filter(other=>other.zone==="agenda" && !other.faceDown && catalog.get(other.definitionId)?.identityKey===definition!.identityKey).length>1;
+    const suppressed=activeStatSources(state).some(modifier=>modifier.attachedTo===source.id && modifier.zone==="support" && !modifier.faceDown && !modifier.neutralized && !cardTextBlanked(state,modifier,catalog) && getBehavior(catalog.get(modifier.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.suppressHostAgendaPower);
     const forbidden=definition ? !agendaPowerAllowed(state,entry.seatId,definition,catalog) : false;
     if(!duplicate && !suppressed && !forbidden){
       const halves=policies.filter(({source:modifier,effect})=>effect.halveHostAgendaPower && modifier.attachedTo===source.id).length;
