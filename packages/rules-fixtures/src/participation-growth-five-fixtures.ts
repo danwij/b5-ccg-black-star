@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {getBehavior} from "@b5/card-behaviors";
 import {Engine,currentAbility} from "@b5/engine-kernel";
 import type {AbilityName,CardDefinition,CardType} from "@b5/rules-api";
 import {powerSetup,HUMAN,NARN,injectCard,must,conflictFor} from "./power-basis-card-fixtures";
@@ -7,7 +8,7 @@ export const growthIds=["owner:185","owner:497","owner:540","owner:1645","owner:
 export function growthSetup(id:string,peer?:CardDefinition){
  const s=powerSetup(id,"hand");s.subject.marks={};s.seat.influenceRating=90;s.other.influenceRating=90;s.host.marks=id==="owner:1645"?{vorlon:8}:id==="owner:1639"?{vorlon:10}:{};s.engine.state.shadowWar=true;
  const create=(name:string,type:CardType="character",abilities:Partial<Record<AbilityName,number>>={diplomacy:3,intrigue:3,leadership:3,psi:3},race="Neutral",ref?:string):CardDefinition=>{const d:CardDefinition={...s.catalog.get("fixture.human.diplomat")!,id:`fixture.growth.${name}`,name,primaryType:type,subtypes:[],printedRace:race,printedCost:3,printedAbilities:abilities,printedMarks:{},personalityKey:null,identityKey:`fixture.growth.${name}`,identityClass:"multiple",boldTraits:[],behaviorRefsByRuleset:ref?{"published-original-v1":ref}:{}};s.catalog.set(d.id,d);return d;};
- const host=injectCard(s.engine,HUMAN,peer?.primaryType==="character"&&id==="owner:497"?peer:create("learner","character",{diplomacy:2,intrigue:2,leadership:2,psi:2}),"support");host.marks={};
+ const host=injectCard(s.engine,HUMAN,peer?.primaryType==="character"&&id==="owner:497"?peer:create("learner","character",{diplomacy:2,intrigue:2,leadership:2,psi:2},peer?.id==="owner:268"?"Human":"Neutral"),"support");host.marks={};
  const victim=injectCard(s.engine,NARN,peer&&(peer.primaryType==="character" || peer.primaryType==="fleet"&&["owner:1645","owner:1639"].includes(id))&&id!=="owner:497"?peer:create("victim",id==="owner:540"?"fleet":"character",id==="owner:540"?{military:7}:{diplomacy:4,intrigue:4,leadership:4,psi:4}),"support");victim.marks={};
  const peerCard=peer&&![host.definitionId,victim.definitionId].includes(peer.id)?injectCard(s.engine,peer.id==="owner:1312"?NARN:HUMAN,peer,"hand"):undefined;
  if(peer?.id==="owner:1312")s.engine.state.instances[s.other.ambassadorInstanceId!].marks.shadow=2;
@@ -51,7 +52,7 @@ export function runGrowth(s:GrowthSetup){
    const enemy=injectCard(s.engine,NARN,s.create("attacker"),"support"),before=peer.normalDamage;
    must(actionGrowth(s,`attack:${enemy.id}:${peer.id}:${c.id}`,NARN));settleGrowth(s);expect(s.engine.state.attackHistory?.at(-1)?.damage).toBe(2);
    if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,"intrigue");actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.type=s.peer.subtypes[0].toLowerCase();actual.commitments=[];s.subject.rotated=false;
-     joinGrowth(s,s.subject.id,actual);expect(s.engine["sameRoleProtection"](s.subject)).toBe(false);}
+     if(getBehavior(actual.behaviorId)?.conflict?.participationRequireInitiatorRace && s.engine["race"](s.subject)!==s.seat.race){expect(actionGrowth(s,`support:${s.subject.id}:${actual.id}`).ok).toBe(false);expect(actual.commitments.some(e=>e.instanceId===s.subject.id)).toBe(false);expect(s.subject.rotated).toBe(false);}else{joinGrowth(s,s.subject.id,actual);expect(s.engine["sameRoleProtection"](s.subject)).toBe(false);}}
  }else if(id==="owner:497"){
    let host=s.learner;let type:AbilityName="intrigue";let fleet:typeof host|undefined;
    if(s.peer?.primaryType==="character")type=(Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0&&n!<5)?.[0]??"leadership") as AbilityName;

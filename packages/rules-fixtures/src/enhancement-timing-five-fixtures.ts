@@ -51,11 +51,13 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  const conflict=s.engine.state.conflicts.find(c=>c.cardInstanceId===card.id)!;expect(conflict).toBeDefined();expect(card.zone).toBe("support");return conflict;
 }
 export function timingResolution(s:TimingSetup,peer?:CardDefinition,won=true){
- const supporter=statPeer(s,"Narn","character",20,NARN),ability=(peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy") as AbilityName;
+ const supportRace=peer && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.participationRequireInitiatorRace?s.seat.race:"Narn";
+ const supporter=statPeer(s,supportRace,"character",20,NARN),ability=(peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy") as AbilityName;
  supporter.printedDelta[ability]=30;const conflict=peer?declareTimingPeer(s,peer):conflictFor(s.engine,supporter.id,ability);
- conflict.commitments=[];must(chooseAction(s.engine,NARN,`support:${supporter.id}:${conflict.id}`));
- while(s.engine.state.pending?.kind==="response")must(timingChoice(s,"decline"));
+ conflict.commitments=[];s.engine.state.phase="action";s.engine.state.substep="action";must(chooseAction(s.engine,NARN,`support:${supporter.id}:${conflict.id}`));
+ for(let i=0;i<12;i++){const p=s.engine.state.pending;if(!p)break;if(p.kind==="response")must(timingChoice(s,"decline"));else if(p.resume.flow==="participation-ability")must(timingChoice(s,p.options[0].id));else if(p.resume.flow==="participation-side"){const side=p.options.find(o=>o.id.includes(won?conflict.initiatorSeat:NARN));expect(side).toBeDefined();must(timingChoice(s,side!.id));}else break;}
  expect(supporter.rotated).toBe(true);expect(conflict.commitments.some(c=>c.instanceId===supporter.id&&c.role==="support")).toBe(true);
+ if(conflict.multiSide){conflict.sides=s.engine["liveMultiSideTotals"](conflict);conflict.support=conflict.sides[conflict.initiatorSeat]??0;}
  conflict.resolvedSupportBySeat=s.engine["supportProviders"](conflict);conflict.won=won;conflict.status="resolved";s.engine.state.phase="resolution";s.engine.state.substep="resolve";s.engine.state.resolvingConflictId=conflict.id;s.engine.state.pending=null;s.engine["continueResolvedConflict"](conflict);return conflict;
 }
 export function timingAttack(s:TimingSetup,peer?:CardDefinition,kill=true,expectedDraw=kill?1:0){
@@ -89,7 +91,8 @@ export function timingProbe(d:CardDefinition,peer?:CardDefinition){
  }else if(d.id==="owner:687"){
   expect(s.subject.attachedTo).toBe(s.host.id);
   if(peer?.primaryType==="contingency"){const contingency=injectCard(s.engine,HUMAN,peer,"hand"),effect=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])!.contingency!;expect(s.engine["contingencyHosts"](HUMAN,contingency,effect).some(c=>c.id===s.subject.id)).toBe(false);}
-  const before=s.engine.state.factions.find(f=>f.seatId===NARN)!.influenceRating;timingResolution(s,peer?.primaryType==="conflict"?peer:undefined,false);expect(s.engine.snapshot().pending?.resume.flow).toBe("timing-resolution");restartTiming(s);must(timingChoice(s,NARN));expect(s.engine.state.factions.find(f=>f.seatId===NARN)!.influenceRating).toBe(before+1);expect(s.subject.zone).toBe("discard");
+  const before=s.engine.state.factions.find(f=>f.seatId===NARN)!.influenceRating;
+  if(peer?.primaryType==="conflict" && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.multiSide){timingResolution(s,peer,false);expect(s.engine.snapshot().pending?.resume.flow).not.toBe("timing-resolution");expect(s.subject.zone).toBe("support");timingResolution(s,undefined,false);}else timingResolution(s,peer?.primaryType==="conflict"?peer:undefined,false);expect(s.engine.snapshot().pending?.resume.flow).toBe("timing-resolution");restartTiming(s);must(timingChoice(s,NARN));expect(s.engine.state.factions.find(f=>f.seatId===NARN)!.influenceRating).toBe(before+1+(peer?.id==="owner:1265"?1:0));expect(s.subject.zone).toBe("discard");
  }else if(d.id==="owner:1083"){
   expect(s.subject.attachedTo).toBe(s.host.id);if(peer?.primaryType==="conflict"){timingResolution(s,peer);expect(s.engine.snapshot().pending?.resume.flow).toBe("timing-resolution");restartTiming(s);must(timingChoice(s,"discard"));expect(s.subject.zone).toBe("discard");expect(s.host.zone).toBe("innerCircle");return s;}const hostKey=s.host.secretKey,sourceKey=s.subject.secretKey;s.engine["damage"](s.host,200,false);expect(s.host.zone).toBe("hand");expect(s.subject.zone).toBe("hand");expect(s.host.secretKey).not.toBe(hostKey);expect(s.subject.secretKey).not.toBe(sourceKey);expect(s.host.normalDamage+s.host.severeDamage).toBe(0);expect(s.host.marks).toEqual({});expect(s.host.continuous).toEqual([]);
  }else{expect(s.subject.designatedRace).toBe("Narn");timingAttack(s,peer?.primaryType==="fleet"?peer:undefined);}

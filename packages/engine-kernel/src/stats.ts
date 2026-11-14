@@ -1140,6 +1140,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total-=Math.min(councilReduction,Math.max(0,total-councilMinimum));
   total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
+  for(const source of attachedCards(state,card.id))if(source.convertedCardType==="aftermath" && source.hostAbilitySelection?.ability===ability && source.hostAbilitySelection.hostGeneration===card.entryGeneration && source.hostAbilitySnapshot?.hostGeneration===card.entryGeneration && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.conflict?.targetConversion==="hole" && !cardTextBlanked(state,source,catalog))total+=source.hostAbilitySnapshot.amount;
   for (const rule of state.turnRules ?? []) {
     if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;
     const receipt = rule.sponsoredAbilityReductions?.find(entry => entry.id === card.id && entry.generation === card.entryGeneration);

@@ -113,6 +113,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  shadowWarSponsorship?:{actor:string;generation:number;actionId:string;turn:number};
   alwynAbility?:AbilityName;
   groupSuppressions?:Array<{id:string;generation:number;rotationSequence:number;actionId?:string;readyCost:number}>;
   providedHostMarksState?:{sourceGeneration:number;hostId:string;hostGeneration:number;active:boolean;marks:Partial<Record<MarkName,number>>};

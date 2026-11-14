@@ -809,6 +809,8 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  hostPsiSuppression?:boolean;
+  sponsorShadowWarCard?:boolean;
   policyAction?:"ranger-training"|"destiny"|"racial-cooperation"|"ranger-strike";
   requireTargetSpecies?:string;
   rotateTargetCost?:boolean;
@@ -1056,6 +1058,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  sponsorDuringShadowWar?:boolean;
   demoteAboveUnrestOne?:boolean;
   forbidLostAftermathsOnOwnConflicts?:boolean;
   destinyOnBabylon4Win?:boolean;
@@ -1444,6 +1447,8 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  hostPrintedCostUpkeep?:boolean;
+  discardOnHostPromotion?:boolean;
   inherentTraits?:string[];
   nonHomeworldHost?:boolean;
   undergroundResistance?:boolean;
@@ -1914,6 +1919,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  targetConversion?:"hole"|"revenge"|"suppressors"|"temptations";
   resolutionPolicy?:"sanction";
 
   targetedResolution?: "dogfight"|"seeing-shadows"|"serendipity"|"trial-fire";
@@ -2039,6 +2045,8 @@ export interface ConflictBehavior {
   targetAnyInPlay?: boolean;
   /** Target a supporting character (Shadow Symbiont). */
   targetCharacter?: {
+    limited?:boolean;
+    positivePsi?:boolean;
     notAmbassador?:boolean;
     innerCircle?:boolean;
     ambassador?:boolean;
@@ -2176,6 +2184,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  removeHostWhenNeutralized?:boolean;
   ledAstray?:boolean;
   culturalConnections?:boolean;
   friendlessForgotten?:boolean;
@@ -2861,11 +2870,17 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"conflict.hole-in-your-mind",conflict:{targetConversion:"hole",discardUnlessConverted:true,conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false},onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[],minimumMargin:5}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
+  behavior({id:"conflict.penultimate-revenge",conflict:{targetConversion:"revenge",discardUnlessConverted:true,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,notAmbassador:true,limited:true},chooseAlternateParticipation:true,onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,removeHostWhenNeutralized:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
+  behavior({id:"conflict.psi-suppressors",conflict:{targetConversion:"suppressors",discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,positivePsi:true},onWin:[{op:"convertConflict",cardType:"aftermath",target:"conflict-target",subtypes:[]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{hostPsiSuppression:true,requireConvertedType:"aftermath",rotate:false,allowRotated:true,target:"conflict",validateTargets:true,ops:[]}}}),
+  behavior({id:"conflict.temptations",conflict:{targetConversion:"temptations",discardUnlessConverted:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:true},onWin:[{op:"convertConflict",cardType:"enhancement",target:"conflict-target",subtypes:["Character"],minimumMargin:5}]},enhancement:{attachTo:"character",hostControl:"any",hostPrintedCostUpkeep:true,discardOnHostPromotion:true}}),
+  behavior({id:"conflict.theyre-killing-us",conflict:{discardUnlessConverted:true,conflictType:"military",targetlessMilitary:true,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[],activated:{sponsorShadowWarCard:true,requireConvertedType:"aftermath",requireFactionEnhancement:true,rotate:false,allowRotated:true,target:"none",validateTargets:true,ops:[]}}}),
   behavior({id:"aftermath.led-astray-no-more",aftermath:{ledAstray:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
   behavior({id:"aftermath.cultural-connections",aftermath:{culturalConnections:true,needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"own-ambassador",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
   behavior({id:"aftermath.friendless-forgotten",aftermath:{friendlessForgotten:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-agenda",validateTargetEntries:true,remainsInPlay:true,uniquePerHost:true,ops:[]}}),
   behavior({id:"aftermath.valens-war",aftermath:{valensWar:true,needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,requireConflictIsBabylon4:true,validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
   behavior({id:"conflict.extreme-sanction",conflict:{resolutionPolicy:"sanction",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onInitiateAmbassadorMarks:{mark:"doom",amount:1},targetCharacter:{supporting:true,otherController:true,notAmbassador:true},validateTargetEntries:true,onWin:[]}}),
+  behavior({id:"fixture.character.shadow-war-sponsor",character:{sponsorDuringShadowWar:true,cannotPromote:true}}),
   behavior({id:"fixture.agenda.blank-protected",agenda:{hidden:false,major:false,blocksStandardVictory:false,cannotBeBlanked:true}}),
   behavior({id:"enhancement.ranger-training",enhancement:{inherentTraits:["Ranger"],attachTo:"location",nonHomeworldHost:true,activated:{policyAction:"ranger-training",rotate:false,allowRotated:true,influenceCost:10,target:"controlled-character",rotateTargetCost:true,validateTargets:true,ops:[{op:"addMark",mark:"vorlon",amount:1},{op:"grantTrait",trait:"Ranger"}]}}}),
   behavior({id:"enhancement.you-have-a-destiny",enhancement:{activated:{policyAction:"destiny",rotate:true,target:"character-or-fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),

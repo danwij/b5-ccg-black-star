@@ -33479,7 +33479,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any character and designate their Diplomacy, Intrigue, or Leadership. Any character may use the designated ability to oppose this conflict. If you win by 5 or more, this conflict becomes an aftermath that reduces the target's designated ability to 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.hole-in-your-mind"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hole_in_your_mind.webp"
@@ -33496,9 +33498,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.hole-in-your-mind; docs/target-conversion-five.md; phase4-target-conversion-five.test.ts; target-conversion-five-choice.test.ts; five-layer card matrix; R1 conversion/abilities/sponsorship/removal; R2:p23:e6,p31:e8,p50:e12-e13,p75:e11,p124:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -56085,7 +56087,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador Limited character. You and the target's controller each choose one ability which may be used in this conflict. If successful, this card becomes an aftermath on the target that will remove him from the game if he becomes neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.penultimate-revenge"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "penultimate_revenge.webp"
@@ -56102,9 +56106,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.penultimate-revenge; docs/target-conversion-five.md; phase4-target-conversion-five.test.ts; target-conversion-five-choice.test.ts; five-layer card matrix; R1 conversion/abilities/sponsorship/removal; R2:p23:e6,p31:e8,p50:e12-e13,p75:e11,p124:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60072,7 +60076,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with Psi. If you win by an amount greater than the target's printed Psi, this card becomes an aftermath on the target. If the target participates in a conflict you initiate, you may discard this aftermath to reduce the target's Psi to 1 for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.psi-suppressors"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_suppressors.webp"
@@ -60089,9 +60095,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.psi-suppressors; docs/target-conversion-five.md; phase4-target-conversion-five.test.ts; target-conversion-five-choice.test.ts; five-layer card matrix; R1 conversion/abilities/sponsorship/removal; R2:p23:e6,p31:e8,p50:e12-e13,p75:e11,p124:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76253,7 +76259,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character. If you succeed by 5 or more, conflict becomes a character enhancement on the target. The target's owner must apply the character's influence cost each turn during the draw round or discard him.  Discard this card if the character is promoted to an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.temptations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "temptations.webp"
@@ -76270,9 +76278,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.temptations; docs/target-conversion-five.md; phase4-target-conversion-five.test.ts; target-conversion-five-choice.test.ts; five-layer card matrix; R1 conversion/abilities/sponsorship/removal; R2:p23:e6,p31:e8,p50:e12-e13,p75:e11,p124:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -79175,7 +79183,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. If successful, this card becomes a Won Aftermath targeting your faction. You may discard this aftermath to sponsor one character or fleet that requires the Shadow War to be in effect. You must meet and pay all other requirements to sponsor that card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.theyre-killing-us"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "they're_killing_us.webp"
@@ -79192,9 +79202,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.theyre-killing-us; docs/target-conversion-five.md; phase4-target-conversion-five.test.ts; target-conversion-five-choice.test.ts; five-layer card matrix; R1 conversion/abilities/sponsorship/removal; R2:p23:e6,p31:e8,p50:e12-e13,p75:e11,p124:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

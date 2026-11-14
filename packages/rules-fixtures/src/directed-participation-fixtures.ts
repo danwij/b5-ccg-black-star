@@ -312,11 +312,12 @@ export function probeDirectedTypeInteraction(card: CardDefinition, peer: CardDef
     conflict = openedConflict(engine, { id: `directed-peer-${character.id}`, type: ability, targetFactionSeat: NARN });
   } else {
     expect(interactType).toBe("conflict");
-    const physical = injectCard(engine, HUMAN, peer, "support");
+    const sourceSeat=["owner:637","owner:1514"].includes(card.id) && getBehavior(peer.behaviorRefsByRuleset[RULESET])?.conflict?.participationRequireInitiatorRace?NARN:HUMAN;
+    const physical = injectCard(engine, sourceSeat, peer, "support");
     physical.faceDown = false;
     const behavior = getBehavior(peer.behaviorRefsByRuleset[RULESET])?.conflict;
     expect(behavior).toBeTruthy();
-    conflict = openedConflict(engine, { id: `directed-peer-${physical.id}`, cardInstanceId: physical.id, behaviorId: peer.behaviorRefsByRuleset[RULESET],
+    conflict = openedConflict(engine, { id: `directed-peer-${physical.id}`, initiatorSeat:sourceSeat, cardInstanceId: physical.id, behaviorId: peer.behaviorRefsByRuleset[RULESET],
       type: behavior!.conflictType, multiSide: behavior!.multiSide, war: behavior!.war, targetFactionSeat: NARN, targetRace: "Narn",
       alternateParticipationAbilities: behavior!.allowAlternateParticipation ?? [], alternateOppositionAbilities: behavior!.allowAlternateOpposition ?? [] });
     const definition = engine["deps"].catalog.get(character.definitionId)!;

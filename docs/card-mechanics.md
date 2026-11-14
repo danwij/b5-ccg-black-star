@@ -3471,3 +3471,8 @@ Generation-bound payment choices now support Ranger Training, You Have a Destiny
 ## Resolution aftermath policies and printed-cost removal
 
 Cultural Connections adds a live ambassador-specific sponsorship discount to the common cost calculation. Friendless & Forgotten shares agenda blanking and guards both normal and alternate replacement. Valen's War offers retained Resolution choices even without active conflicts. Led Astray No More uses exact generated-source entries and the common declaration gate, including Pawn actions. Extreme Sanction uses printed-cost payment and generation-aware removal; Multiple copies retain normal reentry eligibility. See [the five-card worksheets and validation](resolution-policy-five.md).
+
+
+### Target conversion conflicts
+
+Hole In Your Mind, Penultimate Revenge, Psi Suppressors and Temptations share exact-entry conversion validation and serialized ability choices. Attached fixed ability penalties participate in derived values and follow attachment movement. Temptations uses owner-paid printed-cost upkeep. They're Killing Us! resumes normal sponsorship with a private entry/action/turn-bound waiver of only the Shadow War requirement. See `target-conversion-five.md` for evidence, boundaries and validation.

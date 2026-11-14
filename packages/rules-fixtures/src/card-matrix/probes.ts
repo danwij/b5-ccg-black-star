@@ -1,3 +1,4 @@
+import {targetConversionIds,probeTargetConversion,propertyTargetConversion} from "../target-conversion-five-fixtures";
 import {resolutionPolicyIds,probeResolutionPolicy,propertyResolutionPolicy} from "../resolution-policy-five-fixtures";
 import {policyFiveIds,probePolicyFive,propertyPolicyFive} from "../enhancement-policy-five-fixtures";
 import {enhancementTimingIds,timingProbe,timingProperty} from "../enhancement-timing-five-fixtures";
@@ -427,6 +428,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(targetConversionIds.includes(plan.card.id)){probeTargetConversion(plan.card);return;}
   if(resolutionPolicyIds.includes(plan.card.id)){probeResolutionPolicy(plan.card);return;}
   if(policyFiveIds.includes(plan.card.id)){probePolicyFive(plan.card);return;}
   if(enhancementTimingIds.includes(plan.card.id)){timingProbe(plan.card);return;}
@@ -610,6 +612,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(targetConversionIds.includes(plan.card.id)){probeTargetConversion(plan.card);return;}
   if(resolutionPolicyIds.includes(plan.card.id)){probeResolutionPolicy(plan.card);return;}
   if(policyFiveIds.includes(plan.card.id)){probePolicyFive(plan.card);return;}
   if(enhancementTimingIds.includes(plan.card.id)){timingProbe(plan.card);return;}
@@ -2774,6 +2777,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(targetConversionIds.includes(plan.card.id)){probeTargetConversion(plan.card,counterpart,interactType);return;}
   if(resolutionPolicyIds.includes(plan.card.id)){probeResolutionPolicy(plan.card,counterpart,interactType);return;}
   if(policyFiveIds.includes(plan.card.id)){probePolicyFive(plan.card,counterpart,interactType);return;}
   if(enhancementTimingIds.includes(plan.card.id)){timingProbe(plan.card,counterpart);return;}
@@ -3239,6 +3243,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(targetConversionIds.includes(plan.card.id)){propertyTargetConversion(plan.card);return;}
   if(resolutionPolicyIds.includes(plan.card.id)){propertyResolutionPolicy(plan.card);return;}
   if(policyFiveIds.includes(plan.card.id)){propertyPolicyFive(plan.card);return;}
   if(enhancementTimingIds.includes(plan.card.id)){timingProperty(plan.card);return;}

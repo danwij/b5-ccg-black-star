@@ -2471,7 +2471,8 @@
         "sponsorActionEventId",
         "secretKey",
         "retainedDeckEntry",
-        "storedInstanceIds"
+        "storedInstanceIds",
+        "shadowWarSponsorship"
       ]
     },
     "Record52": {
@@ -8123,7 +8124,8 @@
       "aftermathOrigin": "public",
       "alwynAbility": "public",
       "groupSuppressions": "public",
-      "providedAmbassadorMarks": "public"
+      "providedAmbassadorMarks": "public",
+      "shadowWarSponsorship": "boundary"
     },
     "FactionState": {
       "openDeclarationsDeclinedTurn": "public",
