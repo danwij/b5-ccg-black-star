@@ -9,6 +9,8 @@ const printedTypes: Record<string, string> = {
 
 // These printings have no fixed ability subtype. Their card text defines participation.
 const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
+  ["owner:341", {conflictType:"untyped",chooseAlternateParticipation:true}], // Delay the War: any ability.
+  ["owner:507", {conflictType:"untyped",chooseAlternateParticipation:true,participantResolutionCap:5}], // Final Destiny: capped participation.
   ["owner:1079", { conflictType:"untyped",chooseAlternateParticipation:true,targetConversion:"revenge" }], // Penultimate Revenge: both seats choose an ability.
   ["owner:1683", { conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"],multiSide:true }], // Wheel of Fire: any ability.
   ["owner:108", { conflictType: "untyped", chooseAlternateParticipation: true }], // Attack the Shadows: any ability.

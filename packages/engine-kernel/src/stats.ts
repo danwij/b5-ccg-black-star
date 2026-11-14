@@ -501,9 +501,10 @@ export function gainInfluence(
   state: MatchState,
   entry: FactionState,
   amount: number,
-  opts?: { conflictId?: string },
+  opts?: { conflictId?: string; printedReward?:boolean },
 ): void {
   const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
+  if(conflict && getBehavior(conflict.behaviorId)?.conflict?.printedInfluenceOnly && !conflict.declarationBlankedAtReveal && !opts?.printedReward)return;
   if(conflict?.incomeVeto && entry.seatId===conflict.initiatorSeat)return;
   if (conflict && conflict.initiatorSeat === entry.seatId && (conflict.supportingParticipantCount ?? conflictSupporterCount(state, conflict)) <= 3 && state.conflictPolicies?.some(effect => effect.kind === "insufficient-support" && effect.conflictId === conflict.id && effect.startTurn <= state.turn && effect.endTurn >= state.turn)) return;
   if(conflict && state.conflictPolicies?.some(effect=>effect.kind==="no-conflict-gains" && effect.conflictId===conflict.id && effect.startTurn<=state.turn && effect.endTurn>=state.turn))return;

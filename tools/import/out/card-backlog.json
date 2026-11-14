@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 372,
+  "blockedCount": 347,
   "assessedBlockedCount": 19,
-  "unreviewedCount": 353,
+  "unreviewedCount": 328,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7064,12 +7064,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:190",
-      "name": "Calling the Shots",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:198",
       "name": "Captain Sheridan",
       "type": "character",
@@ -7079,12 +7073,6 @@
       "id": "owner:199",
       "name": "Captain Sheridan",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:205",
-      "name": "Carve Up the Galaxy",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7190,12 +7178,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:283",
-      "name": "Corporations Go On",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:289",
       "name": "Coup de Grace",
       "type": "conflict",
@@ -7204,12 +7186,6 @@
     {
       "id": "owner:299",
       "name": "Cult of Personality",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:300",
-      "name": "Cultural Connections",
       "type": "aftermath",
       "category": "unreviewed"
     },
@@ -7258,12 +7234,6 @@
     {
       "id": "owner:340",
       "name": "Defuse the Situation",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:341",
-      "name": "Delay the War",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7337,12 +7307,6 @@
       "id": "owner:359",
       "name": "Develop Relationship",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:395",
-      "name": "Don't You Trust Me?",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7430,12 +7394,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:485",
-      "name": "Extreme Sanction",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:487",
       "name": "Eye of the Storm",
       "type": "agenda",
@@ -7490,12 +7448,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:507",
-      "name": "Final Destiny",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
@@ -7517,12 +7469,6 @@
       "id": "owner:547",
       "name": "Forging Alliances",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:553",
-      "name": "Friendless & Forgotten",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7664,12 +7610,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:645",
-      "name": "Hole In Your Mind",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:647",
       "name": "Holo-Demons",
       "type": "event",
@@ -7739,12 +7679,6 @@
       "id": "owner:682",
       "name": "Important Visitor",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:687",
-      "name": "Incentives",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7871,12 +7805,6 @@
       "id": "owner:784",
       "name": "Learn Their Weakness",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:787",
-      "name": "Led Astray No More",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -8246,24 +8174,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1069",
-      "name": "Partnership for Peace",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1079",
-      "name": "Penultimate Revenge",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1083",
-      "name": "Personal Crusade",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1099",
       "name": "Plague",
       "type": "conflict",
@@ -8318,12 +8228,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1140",
-      "name": "Propaganda",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1142",
       "name": "Protected",
       "type": "contingency",
@@ -8333,12 +8237,6 @@
       "id": "owner:1145",
       "name": "Prove Your Worth",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1155",
-      "name": "Psi Suppressors",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8402,12 +8300,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1186",
-      "name": "Racial Cooperation",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1188",
       "name": "Racial Ties",
       "type": "enhancement",
@@ -8423,18 +8315,6 @@
       "id": "owner:1196",
       "name": "Rampage",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1200",
-      "name": "Ranger Strike Team",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1201",
-      "name": "Ranger Training",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8720,12 +8600,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1466",
-      "name": "Temptations",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1470",
       "name": "Terror Tactics",
       "type": "agenda",
@@ -8789,12 +8663,6 @@
       "id": "owner:1512",
       "name": "The Trap Is Sprung",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1523",
-      "name": "They're Killing Us!",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8864,12 +8732,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1584",
-      "name": "Underground Resistance",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1589",
       "name": "Unexpected Activity",
       "type": "event",
@@ -8908,12 +8770,6 @@
     {
       "id": "owner:1615",
       "name": "Valen",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1616",
-      "name": "Valen's War",
       "type": "aftermath",
       "category": "unreviewed"
     },
@@ -8993,12 +8849,6 @@
       "id": "owner:1712",
       "name": "You Are Expendable",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1717",
-      "name": "You Have a Destiny",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {

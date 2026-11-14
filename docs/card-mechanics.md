@@ -3476,3 +3476,8 @@ Cultural Connections adds a live ambassador-specific sponsorship discount to the
 ### Target conversion conflicts
 
 Hole In Your Mind, Penultimate Revenge, Psi Suppressors and Temptations share exact-entry conversion validation and serialized ability choices. Attached fixed ability penalties participate in derived values and follow attachment movement. Temptations uses owner-paid printed-cost upkeep. They're Killing Us! resumes normal sponsorship with a private entry/action/turn-bound waiver of only the Shadow War requirement. See `target-conversion-five.md` for evidence, boundaries and validation.
+
+
+### Conflict reward settlements
+
+Carve Up the Galaxy and Don't You Trust Me? admit only their printed influence rewards and suppress additional conflict/aftermath income and homeworld bonuses. Partnership for Peace schedules independently accepted allowances from the other beneficiary's end-turn rating. Delay the War uses shared reversible turn rules and actual elder-gain receipts. Final Destiny caps actual participant strength only at resolution and uses standard mark/return operations. See `influence-settlements-five.md`.

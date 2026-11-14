@@ -349,7 +349,7 @@ export interface FactionState {
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
   diplomaticRatingBonus?:number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -397,6 +397,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  settlementPartner?:string;
+  settlementDone?:boolean;
   specialistMarkOffers?:string[];
   perpetualSource?:{id:string;generation:number};
   targetedRewardDone?:boolean;

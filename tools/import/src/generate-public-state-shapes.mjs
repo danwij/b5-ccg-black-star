@@ -16,6 +16,8 @@ const privateFields={
  EventPlayRecord:'recycledHandKey',
  AftermathPlayRecord:'opsJson',
 };
+// Preserve reviewed opaque/private boundaries when regenerating the scaffolding.
+const reviewedClassification={MatchState:{tutorial:"boundary",mediaPermissions:"private",vorlonDreamPayment:"private",enhancementDrawQueue:"boundary"},ConflictState:{generatedSource:"boundary"},OperationRecord:{cardReturn:"boundary"}};
 for(const [name,fields] of Object.entries(privateFields))privateFields[name]=new Set(fields.split(' '));
 const interfaces=Object.fromEntries(source.statements.filter(ts.isInterfaceDeclaration).map(n=>[n.name.text,n]));
 let serial=0;const inProgress=new Map();
@@ -43,6 +45,7 @@ function shape(type,depth=0){
   if(['key','drawn'].includes(prop.name) && ['Record','__type'].includes(name??'') && checker.getPropertiesOfType(type).some(p=>p.name==='generation') && checker.getPropertiesOfType(type).some(p=>p.name==='id')){omitted.push(prop.name);continue;}
   const ptype=checker.getTypeOfSymbolAtLocation(prop,prop.valueDeclaration??source);
   fields[prop.name]=shape(ptype,depth+1);
+  if(reviewedClassification[name]?.[prop.name] && reviewedClassification[name][prop.name]!=="public")fields[prop.name]="boundary";
  }
  const index=checker.getIndexTypeOfType(type,ts.IndexKind.String);
  schemas[key]=index?{map:shape(index,depth+1)}:{fields,...(omitted.length?{omitted}: {})};
@@ -54,6 +57,6 @@ const behaviorSource=program.getSourceFile('packages/card-behaviors/src/index.ts
 const effect=behaviorSource.statements.find(n=>ts.isTypeAliasDeclaration(n)&&n.name.text==='EffectOp');
 roots.EffectOp=shape(checker.getTypeAtLocation(effect));
 const classes={};
-for(const name of Object.keys(roots).filter(name=>interfaces[name]))classes[name]=Object.fromEntries(interfaces[name].members.filter(ts.isPropertySignature).map(p=>[p.name.getText(source),privateFields[name]?.has(p.name.getText(source))?'boundary':'public']));
+for(const name of Object.keys(roots).filter(name=>interfaces[name]))classes[name]=Object.fromEntries(interfaces[name].members.filter(ts.isPropertySignature).map(p=>[p.name.getText(source),reviewedClassification[name]?.[p.name.getText(source)]??(privateFields[name]?.has(p.name.getText(source))?'boundary':'public')]));
 fs.writeFileSync('packages/engine-kernel/src/public-state-shapes.json',JSON.stringify({roots,schemas,classification:classes},null,2)+'\n');
 console.log('Reviewed shape scaffolding generated:',Object.keys(schemas).length);

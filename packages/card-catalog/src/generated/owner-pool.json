@@ -10702,7 +10702,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, gain +1 influence, then choose another player to gain +1 influence. (You do not have to specify which player will gain influence until this conflict resolves.) No additional influence may be gained from this conflict by any means (e.g. aftermaths, homeworlds, contingencies, etc.)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.carve-up-the-galaxy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "carve_up_the_galaxy.webp"
@@ -10719,9 +10721,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.carve-up-the-galaxy; docs/influence-settlements-five.md; phase4-influence-settlements-five.test.ts; five-layer matrix; R1 influence, resolution, marks; R2:p87:e5,p126:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17670,7 +17672,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All abilities may be used in this conflict. Aftermaths restricted by ability cannot be played on this conflict.  If successful, Shadow and Vorlon Influence cannot increase by more than 1 each during the next turn. This effect lasts an additional turn for each 5 strength by which this conflict succeeds."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.delay-the-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delay_the_war.webp"
@@ -17687,9 +17691,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.delay-the-war; docs/influence-settlements-five.md; phase4-influence-settlements-five.test.ts; five-layer matrix; R1 influence, resolution, marks; R2:p87:e5,p126:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20476,7 +20480,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Designate another player as your partner in this conflict. If successful, your partner must choose either that you and he each gain +1 influence, or that you lose 1 influence. No additional influence may be gained from this conflict by any means (e.g., Aftermaths, Locations, Contingencies, etc.)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.dont-you-trust-me"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "don't_you_trust_me.webp"
@@ -20493,9 +20499,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.dont-you-trust-me; docs/influence-settlements-five.md; phase4-influence-settlements-five.test.ts; five-layer matrix; R1 influence, resolution, marks; R2:p87:e5,p126:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26300,7 +26306,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any ability may be used in this conflict, but each participant provides a maximum of 5 support or opposition at resolution. If successful, you may give your ambassador a Destiny Mark and a Vorlon Mark; or give one of your participant characters a Vorlon Mark and return this conflict to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.final-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "final_destiny.webp"
@@ -26317,9 +26325,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.final-destiny; docs/influence-settlements-five.md; phase4-influence-settlements-five.test.ts; five-layer matrix; R1 influence, resolution, marks; R2:p87:e5,p126:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55577,7 +55585,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player, and designate a third player as your partner in this conflict. If successful, the target loses 1 influence, and you and your partner may each apply an additional amount of influence next turn equal to half of each other's influence rating as of the end of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.partnership-for-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "partnership_for_peace.webp"
@@ -55594,9 +55604,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.partnership-for-peace; docs/influence-settlements-five.md; phase4-influence-settlements-five.test.ts; five-layer matrix; R1 influence, resolution, marks; R2:p87:e5,p126:e1.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
