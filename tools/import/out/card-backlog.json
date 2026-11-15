@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 337,
+  "blockedCount": 327,
   "assessedBlockedCount": 18,
-  "unreviewedCount": 319,
+  "unreviewedCount": 309,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7052,12 +7052,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:189",
-      "name": "Call Their Bluff",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:198",
       "name": "Captain Sheridan",
       "type": "character",
@@ -7166,12 +7160,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:277",
-      "name": "Convene the Grey Council",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:289",
       "name": "Coup de Grace",
       "type": "conflict",
@@ -7265,12 +7253,6 @@
       "id": "owner:349",
       "name": "Demonstrative Victory",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:352",
-      "name": "Desperate Measures",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7532,21 +7514,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:599",
-      "name": "Grassroots Support",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:602",
       "name": "Grey Council Fleet",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:606",
-      "name": "Growing Distrust",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7796,12 +7766,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:809",
-      "name": "Liquidating Assets",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:811",
       "name": "Lise Hampton Edgars",
       "type": "character",
@@ -7889,12 +7853,6 @@
       "id": "owner:868",
       "name": "Marked Out",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:870",
-      "name": "Mars Conference",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8228,12 +8186,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1174",
-      "name": "Pushed to War",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1178",
       "name": "Quadrant 37",
       "type": "location",
@@ -8272,12 +8224,6 @@
     {
       "id": "owner:1196",
       "name": "Rampage",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1209",
-      "name": "Rebirth Ceremony",
       "type": "event",
       "category": "unreviewed"
     },
@@ -8680,12 +8626,6 @@
     {
       "id": "owner:1589",
       "name": "Unexpected Activity",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1590",
-      "name": "Unexpected Return",
       "type": "event",
       "category": "unreviewed"
     },

@@ -113,6 +113,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  bluffRevealBan?:{turn:number;generation:number};
+  assemblyChoice?:{kind:string;targetId:string;generation:number;elder?:"shadow"|"vorlon"};
   goodPressSelection?:{turn:number;generation:number;use:boolean};
   retrievedSponsorHalf?:{turn:number;generation:number;actor:string};
   shadowWarSponsorship?:{actor:string;generation:number;actionId:string;turn:number};
@@ -399,6 +401,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  conferenceDone?:boolean;
   searchOutcomeDone?:boolean;
   civicTargets?:string[];
   civicCounterpart?:string;
@@ -648,7 +651,7 @@ export interface OperationRecord {
   readyReceipt?: ReadyActionReceipt;
   afterModifiers?: boolean;
   zoneBefore?: CardInstance["zone"];
-  discardedEnhancement?: Pick<CardInstance, "leaderOf" | "additionalLeaderOf" | "ongoingPromotion" | "aftermathOrigin" | "teamPlayerDiscount" | "designatedPlayer" | "designatedRace" | "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
+  discardedEnhancement?: Pick<CardInstance, "faceDown" | "storedOnInstanceId" | "leaderOf" | "additionalLeaderOf" | "ongoingPromotion" | "aftermathOrigin" | "teamPlayerDiscount" | "designatedPlayer" | "designatedRace" | "uncontrolledGlobal" | "isaEnhancementRelay" | "protectedCharacter" | "namedEvent" | "sponsorshipInvestment" | "zone" | "attachedTo" | "hostAbilitySelection" | "hostAbilitySnapshot" | "chosenSponsorshipRace" | "linkedInstanceId" | "continuous" | "printedDelta" | "enhancedFactionSeat" | "combatRestrictions" | "sustainedAbility" | "neutralizedAtGeneration" | "readySkips" | "entryGeneration" | "convertedCardType" | "convertedSubtypes" | "conversionMargin" | "readyCounterRound" | "readyHealingRound" | "effectCounters" | "resolutionDamageTurn" | "agendaQualificationReadyRound" | "actionStartPaymentTurn" | "actionDutyPaid" | "actionDutyOffered" | "discardOnDrawTurn" | "drawPenaltyTurn" | "councilPenaltyActive" | "racialHomeworldRace" | "loyaltyRace"> & {chaos?:number;controllerSeat?:string};
   attachmentMove?:{from:string;fromGeneration:number;to:string;toGeneration:number};
   discardedChildren?: Array<{ id: string; zone: CardInstance["zone"]; generation: number }>;
   priorController?: string;
@@ -806,6 +809,7 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  conflictId?:string;
   amount?:number;
   discountUsed?:boolean;
   observedPlays?:number;
@@ -1075,7 +1079,7 @@ export interface MatchState {
   crusadeOrder: Record<string, string[]>;
   /** Enhancement instance id hosting the pile, if any. */
   crusadeHostId: Record<string, string | null>;
-  freeCharacterEntries?: Array<{cardId:string;pending:PendingChoice|null;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number;acolyteUses:MatchState["acolyteUses"]}>;
+  freeCharacterEntries?: Array<{afterConflictId?:string;cardId:string;pending:PendingChoice|null;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number;acolyteUses:MatchState["acolyteUses"]}>;
   resumeStack: Array<{ type: "after-action" | "after-mercenary" | "after-free-entry"; actor: string; substantive: boolean }>;
   nextSerial: number;
   sequence: number;
@@ -1110,7 +1114,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */

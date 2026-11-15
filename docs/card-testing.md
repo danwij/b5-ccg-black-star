@@ -156,3 +156,8 @@ repeat runs, and compare wall-time distributions before choosing a machine's
 setting. Sharding adds some module startup/memory cost; **no measured speedup is
 claimed until those runs are performed**. The exhaustive type sweep remains an
 explicit regression-hunt command, not a replacement for the default gate.
+
+
+### Catalog-growth preflight
+
+Before the full gate for a card batch, audit deterministic counterpart changes on existing subjects and fixed catalog-size assertions. When enabling owner events, update the explicit enabled-event count in `generic-event-costs.test.ts` to the reviewed pool total while retaining every per-printing cost assertion. Run the changed guard in the focused checkpoint. Group changes in sets of five; use a smaller full-suite checkpoint when sourced rules require broader engine work.

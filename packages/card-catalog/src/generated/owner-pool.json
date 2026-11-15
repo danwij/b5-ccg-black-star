@@ -9853,7 +9853,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an un-revealed contingency card.  The target contingency card cannot be revealed this turn.  If successful, discard this contingency.  If you provide more support than the targeted faction provides opposition, the targeted faction loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.call-their-bluff"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "call_their_bluff.webp"
@@ -9870,9 +9872,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.call-their-bluff; docs/four-groups-twenty.md; phase4-conference-five.test.ts; five-layer matrix; R1 conflict/entry/war, R2:p15:e12,p47:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14392,7 +14394,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player may rotate any number of Grey Council Members who he controls when this card is played. If the number of Grey Council members who rotate is higher than the highest Minbari unrest level, reduce the unrest of all Minbari players by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.convene-grey-council"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "convene_the_grey_council.webp"
@@ -14409,9 +14413,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.convene-grey-council; docs/four-groups-twenty.md; phase4-assembly-five.test.ts; five-layer matrix; R1 actions, requirements, identity and removal; R2:p18:e9,p76:e3,p129:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18257,7 +18261,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have an influence rating of 12 or higher to play this card. Neutralize and remove from the game a location you control that is loyal to your race. Choose either the Shadows or the Vorlons to lose influence equal to 1/5 the printed Military of the location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.desperate-measures"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "desperate_measures.webp"
@@ -18274,9 +18280,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.desperate-measures; docs/four-groups-twenty.md; phase4-assembly-five.test.ts; five-layer matrix; R1 actions, requirements, identity and removal; R2:p18:e9,p76:e3,p129:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31118,7 +31124,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location loyal to your race controlled by another faction of your race. If successful, put the location back into the owner's hand. In addition, you may (immediately) sponsor a copy of the location from your hand for free."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.grassroots-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "grassroots_support.webp"
@@ -31135,9 +31143,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.grassroots-support; docs/four-groups-twenty.md; phase4-conference-five.test.ts; five-layer matrix; R1 conflict/entry/war, R2:p15:e12,p47:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31477,7 +31485,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an opposable conflict. During resolution, for each player who could have participated in the conflict but did not, apply opposition to the conflict equal to that player's tension toward the initiating race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.growing-distrust"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "growing_distrust.webp"
@@ -31494,9 +31504,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.growing-distrust; docs/four-groups-twenty.md; phase4-conference-five.test.ts; five-layer matrix; R1 conflict/entry/war, R2:p15:e12,p47:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42097,7 +42107,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If all other players agree, you gain +5 influence to apply during the current turn only.  If you gain this influence, all other players permanently gain +1 influence during the resolution round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.liquidating-assets"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "liquidating_assets.webp"
@@ -42114,9 +42126,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.liquidating-assets; docs/four-groups-twenty.md; phase4-assembly-five.test.ts; five-layer matrix; R1 actions, requirements, identity and removal; R2:p18:e9,p76:e3,p129:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45247,7 +45259,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Intrigue may be used to oppose this conflict. If successful, each ISA member may: discard one aftermath and/or one enhancement that targets his faction or a card in his faction, fully heal all of his Inner Circle characters, and/or draw the top 3 cards from his Crusade Pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.mars-conference"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mars_conference.webp"
@@ -45264,9 +45278,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.mars-conference; docs/four-groups-twenty.md; phase4-conference-five.test.ts; five-layer matrix; R1 conflict/entry/war, R2:p15:e12,p47:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61067,7 +61081,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If your tension toward another player is at 5, your two races enter a state of war. This tension requirement drops by 1 for each 2 Shadow marks he has if you have any Vorlon marks, or by 1 for each 2 Vorlon Marks he has if you have any Shadow Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.pushed-to-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "pushed_to_war.webp"
@@ -61084,9 +61100,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.pushed-to-war; docs/four-groups-twenty.md; phase4-conference-five.test.ts; five-layer matrix; R1 conflict/entry/war, R2:p15:e12,p47:e10.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62864,7 +62880,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. All players may discard an aftermath of their choice that targets a card in their faction, or their faction as a whole. If no player discards an aftermath, this event is not considered to have been played for uniqueness purposes."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rebirth-ceremony"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rebirth_ceremony.webp"
@@ -62881,9 +62899,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.rebirth-ceremony; docs/four-groups-twenty.md; phase4-assembly-five.test.ts; five-layer matrix; R1 actions, requirements, identity and removal; R2:p18:e9,p76:e3,p129:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82678,7 +82696,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Return to play, as a supporting card for you, a character in your discard pile who can only be brought into play through replacement. (There can be no other copy of that character in play.) The character must have been in play earlier in the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.unexpected-return"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unexpected_return.webp"
@@ -82695,9 +82715,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.unexpected-return; docs/four-groups-twenty.md; phase4-assembly-five.test.ts; five-layer matrix; R1 actions, requirements, identity and removal; R2:p18:e9,p76:e3,p129:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

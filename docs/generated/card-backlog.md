@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 337 blocked printings; 18 assessed; 319 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 327 blocked printings; 18 assessed; 309 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 

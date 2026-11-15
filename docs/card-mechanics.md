@@ -3481,3 +3481,8 @@ Hole In Your Mind, Penultimate Revenge, Psi Suppressors and Temptations share ex
 ### Conflict reward settlements
 
 Carve Up the Galaxy and Don't You Trust Me? admit only their printed influence rewards and suppress additional conflict/aftermath income and homeworld bonuses. Partnership for Peace schedules independently accepted allowances from the other beneficiary's end-turn rating. Delay the War uses shared reversible turn rules and actual elder-gain receipts. Final Destiny caps actual participant strength only at resolution and uses standard mark/return operations. See `influence-settlements-five.md`.
+
+
+## Assembly and conference checkpoint (2026-11-15)
+
+See [the ten-card behavior worksheets](four-groups-twenty.md) for entry/mark exceptions, unanimous temporary influence, physical-entry reveal bans, current-loyalty location targeting, immediate free sponsorship, ISA benefit queues and resolution-time participation policies. Shared scoring preserves actual support-provider totals for strict comparisons. Reversible discard receipts retain face-down state and Consultants storage links; restored storage requires the original host generation. New state is serialized and reviewed in the public reconstruction schema.

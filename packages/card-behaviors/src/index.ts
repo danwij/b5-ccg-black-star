@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
+export type TurnRuleKind = "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -52,6 +52,9 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type EffectOp =
+  | {op:"growingDistrust"}
+  | {op:"pushedWar"}
+  | {op:"assemblyEvent";kind:"rebirth"|"council"|"desperate"|"return"|"assets"}
   | {op:"aftermathResolution";kind:"better-place"|"alone"|"pundits";conflictId:string;payments:Array<{id:string;generation:number}>}
   | {op:"discardHalfTargetHand"}
   | {op:"redirectConflictIncome"}
@@ -588,6 +591,8 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  pushedToWar?:boolean;
+  assembly?:"rebirth"|"council"|"desperate"|"return"|"assets";
   requireTargetTrait?:string;
   participationEvent?: "above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
   /** Reviewed direct-damage events; selections use the serialized event payment flow. */
@@ -1919,6 +1924,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  conference?:"bluff"|"grassroots"|"mars";
   searchOutcome?:"friend"|"raid"|"motives"|"unrest"|"press";
   civicOutcome?:"agitation"|"opposition"|"euphrates"|"genocide"|"children";
   settlement?:"carve"|"trust"|"partnership"|"delay"|"destiny";
@@ -2035,6 +2041,7 @@ export interface ConflictBehavior {
     otherRace?: boolean;
     /** Terrorist Strike: location printed race must match the initiator's race. */
     printedRaceMatchActor?: boolean;
+    loyaltyRaceMatchActor?:boolean;
     /** Terrorist Strike: controlling faction's race must match the initiator's race. */
     sameRaceController?: boolean;
     /** Attack Outpost: a homeworld is not a legal location. */
@@ -2876,6 +2883,17 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({id:"fixture.assembly.replacement-marks",character:{mustReplaceNamed:["Prototype"],replaceEntryOnly:true,sponsorMarksRequired:{mark:"shadow",amount:3},entryFactionMarksRequired:{mark:"shadow",amount:3}}}),
+  behavior({"id":"event.convene-grey-council","event":{"assembly":"council","influenceCost":1,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"council"}]}}),
+  behavior({"id":"event.desperate-measures","event":{"assembly":"desperate","influenceCost":8,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"desperate"}],"irreversibleEffectReason":"Removing a card from the game cannot be reversed (R2:p2:e2)."}}),
+  behavior({"id":"event.liquidating-assets","event":{"assembly":"assets","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"assets"}]}}),
+  behavior({"id":"event.rebirth-ceremony","event":{"assembly":"rebirth","influenceCost":3,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"rebirth"}]}}),
+  behavior({"id":"event.unexpected-return","event":{"assembly":"return","influenceCost":5,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"return"}],"irrevocable":true}}),
+  behavior({"id":"conflict.call-their-bluff","conflict":{"conference":"bluff","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"discardUnlessConverted":true}}),
+  behavior({"id":"conflict.grassroots-support","conflict":{"conference":"grassroots","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"discardUnlessConverted":true,"targetLocation":{"otherController":true,"loyaltyRaceMatchActor":true,"sameRaceController":true},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.mars-conference","conflict":{"conference":"mars","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"discardUnlessConverted":true,"allowAlternateOpposition":["intrigue"]}}),
+  behavior({"id":"event.growing-distrust","event":{"influenceCost":4,"target":"conflict","recordEffects":true,"requireOpposableConflict":true,"ops":[{"op":"growingDistrust"}]}}),
+  behavior({"id":"event.pushed-to-war","event":{"influenceCost":4,"target":"faction","recordEffects":true,"pushedToWar":true,"ops":[{"op":"pushedWar"}]}}),
   behavior({"id":"conflict.hello-old-friend","conflict":{"searchOutcome":"friend","oncePerPlayerGame":true,"conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[{"op":"convertConflict","cardType":"aftermath","target":"faction","subtypes":["Won"]}]}}),
   behavior({"id":"conflict.illegal-raid","conflict":{"searchOutcome":"raid","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
   behavior({"id":"conflict.ulterior-motives","conflict":{"searchOutcome":"motives","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"targetFaction":{"otherFaction":true,"excludeDrakh":true}}}),
