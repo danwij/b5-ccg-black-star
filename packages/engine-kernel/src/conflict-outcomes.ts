@@ -29,7 +29,8 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
  });
 }
 export function conflictCanChangeBabylon(conflict:ResultConflict,direction:"gain"|"lose"):boolean{
- const policy=getBehavior(conflict.behaviorId)?.conflict;if(!conflict.declarationBlankedAtReveal && direction==="lose" && policy?.targetedResolution==="dogfight")return true;if(!conflict.declarationBlankedAtReveal && direction==="lose" && (policy?.limitedStrike || policy?.gunboatDiplomacy))return true;
+ const policy=getBehavior(conflict.behaviorId)?.conflict;
+ if(!conflict.declarationBlankedAtReveal&&direction==="lose"&&["attack-babylon","fusion"].includes(policy?.cosmicOutcome??""))return true;if(!conflict.declarationBlankedAtReveal && direction==="lose" && policy?.targetedResolution==="dogfight")return true;if(!conflict.declarationBlankedAtReveal && direction==="lose" && (policy?.limitedStrike || policy?.gunboatDiplomacy))return true;
  if(!conflict.declarationBlankedAtReveal && direction==="lose" && (getBehavior(conflict.behaviorId)?.conflict?.loseBabylonInfluencePerWinMargin??0)>0)return true;
  return conflictResultOps(conflict).some(op=>{
   if(op.op==="gainBabylonInfluence")return direction==="gain"&&op.amount>0;

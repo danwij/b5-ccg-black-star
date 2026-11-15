@@ -268,7 +268,7 @@ export function probeCosmicLocationType(card: CardDefinition, counterpart: CardD
     if(targetsLocation)engine["commitTargetedLocationOpposition"](conflict);
     else conflict.targetLocationId=null;
     expect(conflict.commitments.some(entry=>entry.instanceId===location.id)).toBe(targetsLocation);
-    expect(engine["conflictStrength"](conflict).opposition).toBe(targetsLocation ? (card.id === "owner:1030" ? 20 : 50) : 0);
+    expect(engine["conflictStrength"](conflict).opposition).toBe(targetsLocation ? (card.id === "owner:1030" ? 20 : 50)*(counterpart.id==="owner:318"?2:1) : 0);
     return;
   }
   if (card.id === "owner:1641" && interactType === "event") {

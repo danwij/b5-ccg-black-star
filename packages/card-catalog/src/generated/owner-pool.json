@@ -5491,7 +5491,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This conflict is opposed by Babylon 5's Influence. Babylon 5 loses 1 Influence for each fleet that is neutralized while opposing this conflict.  If successful, Babylon 5 loses 1 Influence, plus an additional influence for each 3 Shadow Marks in the initiator's faction, and you gain +1 Influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.attack-babylon-five"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "attack_babylon_5.webp"
@@ -5508,9 +5510,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.attack-babylon-five; docs/conflicts-and-character-policies-twenty.md; phase4-cosmic-conflicts-five.test.ts; native initiation, scoring, conversion and surrender; five-layer matrix; R1 and R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15050,7 +15052,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 10 influence to initiate this conflict.  All abilities may be used in this conflict.  Target a player with whom you are at war, who has 5 Influence or less.  If successful, the target must unconditionally surrender to you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.coup-de-grace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "coup_de_grace.webp"
@@ -15067,9 +15071,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: conflict.coup-de-grace; docs/conflicts-and-character-policies-twenty.md; phase4-cosmic-conflicts-five.test.ts; native initiation, scoring, conversion and surrender; five-layer matrix; R1 and R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22539,7 +22543,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only characters loyal to your race may participate in this conflict. Any faction of your race may be supported. All factions of your race must transfer 1 influence to the faction with the most support for each 10 by which that faction's support exceeds the support of the next lower faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.elections"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elections.webp"
@@ -22556,9 +22562,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.elections; docs/conflicts-and-character-policies-twenty.md; phase4-multilateral-five.test.ts; native declaration, support and scoring; five-layer matrix; R1 resolution; R2:p36:e4,p52:e8,p55:e1,p62:e12,p63:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25036,7 +25042,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict. At resolution, subtract 15 from each player's support for every point of Vorlon influence. Each non-Drakh player with 3 or more Shadow Marks loses 1 influence. Each player with support greater than zero gains +1 influence. Whichever player has the single most support greater than zero gains an additional +2 influence, each of his Inner Circle characters with Leadership gains a Destiny Mark, and this conflict becomes Unique."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.explore-vorlon-space"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "explore_vorlon_space.webp"
@@ -25053,9 +25061,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.explore-vorlon-space; docs/conflicts-and-character-policies-twenty.md; phase4-multilateral-five.test.ts; native declaration, support and scoring; five-layer matrix; R1 resolution; R2:p36:e4,p52:e8,p55:e1,p62:e12,p63:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30642,7 +30650,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. Apply Shadow influence as automatic opposition. If successful, Babylon 5 must transfer 1 influence to you, and this card becomes a Won Aftermath targeting your faction. If unsuccessful, your participant fleet with the highest Military is neutralized and its leader is discarded (unless he is your ambassador)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.giant-fusion-bomb"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "giant_fusion_bomb.webp"
@@ -30659,9 +30669,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.giant-fusion-bomb; docs/conflicts-and-character-policies-twenty.md; phase4-cosmic-conflicts-five.test.ts; native initiation, scoring, conversion and surrender; five-layer matrix; R1 and R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34747,7 +34757,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If Hyach Patriarch is unneutralized and a conflict participant, examine each participant fleet after the conflict is resolved but before aftermaths may be played. Neutralize each fleet that is not Non-Aligned that would be neutralized if its leader(s) were not present."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.hyach-patriarch"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hyach_patriarch.webp"
@@ -34764,9 +34776,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.hyach-patriarch; docs/conflicts-and-character-policies-twenty.md; phase4-fleet-policies-five.test.ts; native declarations, sponsorship, conflict income and leader thresholds; five-layer matrix; R1 and R2 Mass Drivers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -35269,7 +35281,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Any player may be supported in this conflict. Whichever player has the most support gains +2 influence and all players' tensions toward that player increase by 1. Any player may use Military to support. If this is done, Babylon 5 loses 2 influence, and all players' tensions toward the player who first used Military increase by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.immortality-serum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "immortality_serum.webp"
@@ -35286,9 +35300,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.immortality-serum; docs/conflicts-and-character-policies-twenty.md; phase4-multilateral-five.test.ts; native declaration, support and scoring; five-layer matrix; R1 resolution; R2:p36:e4,p52:e8,p55:e1,p62:e12,p63:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36646,7 +36660,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only members of your race can participate in this conflict. Each faction of your race can be supported. Each faction gains +1 influence for each other faction of your race with a lower total, and loses 1 influence for each faction with a higher total. In addition, the faction(s) with the most neutralized participants loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.internecine-struggle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "internecine_struggle.webp"
@@ -36663,9 +36679,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.internecine-struggle; docs/conflicts-and-character-policies-twenty.md; phase4-multilateral-five.test.ts; native declaration, support and scoring; five-layer matrix; R1 resolution; R2:p36:e4,p52:e8,p55:e1,p62:e12,p63:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38329,7 +38345,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Whenever Jonathan Harris rotates to participate in a conflict, flip a coin. If the result is heads, Jonathan Harris gains +3 Psi and a Strife Mark for the rest of this turn.  If Jonathan Harris attacks and neutralizes a teep, that teep suffers 2 extra severe damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jonathan-harris"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jonathan_harris.webp"
@@ -38346,9 +38364,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.jonathan-harris; docs/conflicts-and-character-policies-twenty.md; phase4-character-policies-five.test.ts; native entry, participation, attack, costs and auras; five-layer matrix; R1 and R2 Talia/William.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -38645,7 +38663,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not start in play. Must replace Vizak. The player who controlled Vizak may draw a card when Juphar Trkider replaces Vizak. If Juphar Trkider is a faction's ambassador, every Drazi character in that faction may act as the Non-Aligned Ambassador's Assistant for Juphar Trkider only."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.juphar-trkider"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "juphar_trkider.webp"
@@ -38662,9 +38682,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.juphar-trkider; docs/conflicts-and-character-policies-twenty.md; phase4-character-policies-five.test.ts; native entry, participation, attack, costs and auras; five-layer matrix; R1 and R2 Talia/William.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -38990,7 +39010,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This character cannot be in your starting hand.  You must rotate all of your Inner Circle characters to sponsor Kevin Sprach, but do not have to apply influence to sponsor him. Kevin Sprach cannot enter play by any other means. All characters in your Inner Circle gain +1 Diplomacy."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kevin-sprach"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kevin_sprach.webp"
@@ -39007,9 +39029,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.kevin-sprach; docs/conflicts-and-character-policies-twenty.md; phase4-character-policies-five.test.ts; native entry, participation, attack, costs and auras; five-layer matrix; R1 and R2 Talia/William.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41451,7 +41473,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two or more factions with mutual tensions of 4 or more.  Any target may be supported.  Military may be used in this conflict.  Your faction cannot participate.  Whichever faction generates the single most support gains +1 influence.  The others lose 1 influence.  If any characters or fleets are neutralized in the conflict, you gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.let-them-fight"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "let_them_fight.webp"
@@ -41468,9 +41492,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.let-them-fight; docs/conflicts-and-character-policies-twenty.md; phase4-multilateral-five.test.ts; native declaration, support and scoring; five-layer matrix; R1 resolution; R2:p36:e4,p52:e8,p55:e1,p62:e12,p63:e1-e4.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45592,7 +45616,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target fleet gains a +10 Military while supporting a conflict targeting a location or while attacking a location.  Each time this bonus is applied, all other players' tensions toward the controller of the fleet increase by 1, and Babylon 5 loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.mass-drivers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mass_drivers.webp"
@@ -45609,9 +45635,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.mass-drivers; docs/conflicts-and-character-policies-twenty.md; phase4-fleet-policies-five.test.ts; native declarations, sponsorship, conflict income and leader thresholds; five-layer matrix; R1 and R2 Mass Drivers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46545,7 +46571,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be initiated if the Medical Database Enhancement is in play. If successful, this card becomes a Global Enhancement which gives each character controlled by an ISA member +1 damage resistance for every 2 players who are ISA members. If successful, reduce the tensions of every race that has an ISA member towards every other race with an ISA member by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.medical-database"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "medical_database.webp"
@@ -46562,9 +46590,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.medical-database; docs/conflicts-and-character-policies-twenty.md; phase4-cosmic-conflicts-five.test.ts; native initiation, scoring, conversion and surrender; five-layer matrix; R1 and R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54103,7 +54131,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "To initiate this conflict you must have tension of 3 or higher towards all other races in play and have at least 15 printed military in fleets. All fleets gain a Strife Mark while participating in this conflict. If successful, you gain +1 influence, all other players lose 1 influence, and this conflict returns to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.open-aggression"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "open_aggression.webp"
@@ -54120,9 +54150,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.open-aggression; docs/conflicts-and-character-policies-twenty.md; phase4-fleet-policies-five.test.ts; native declarations, sponsorship, conflict income and leader thresholds; five-layer matrix; R1 and R2 Mass Drivers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54203,7 +54233,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. This conflict may be initiated during the Conflict Round or as your first action, but not at any other time. Diplomacy may be used in this conflict. This conflict must resolve last during the Resolution Round. If successful, all other players who gained Influence from conflicts this turn must transfer 1 Influence to you.  You cannot gain additional influence from this conflict by any means."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.opportunism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "opportunism.webp"
@@ -54220,9 +54252,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.opportunism; docs/conflicts-and-character-policies-twenty.md; phase4-fleet-policies-five.test.ts; native declarations, sponsorship, conflict income and leader thresholds; five-layer matrix; R1 and R2 Mass Drivers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67571,7 +67603,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When initiated, immediately rotate the ambassador of each ISA member for no effect. Each participant in this conflict controlled by an ISA member has all his abilities reduced by 2 while participating, including during the Action Round. If successful, each ISA member loses 2 influence. For every 15 you win by, the ISA ambassadors remain rotated for an extra turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.secret-and-arrogant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "secret_and_arrogant.webp"
@@ -67588,9 +67622,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.secret-and-arrogant; docs/conflicts-and-character-policies-twenty.md; phase4-cosmic-conflicts-five.test.ts; native initiation, scoring, conversion and surrender; five-layer matrix; R1 and R2:p56:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69723,7 +69757,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a fleet you control.  The Shadows must have more influence than the fleet has Military.  Purge a Shadow Mark.  Apply influence equal to twice the fleet's influence cost.  The fleet gains Military equal to its printed Military and one point of damage resistance."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shadow-tech-upgrade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_tech_upgrade.webp"
@@ -69740,9 +69776,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.shadow-tech-upgrade; docs/conflicts-and-character-policies-twenty.md; phase4-fleet-policies-five.test.ts; native declarations, sponsorship, conflict income and leader thresholds; five-layer matrix; R1 and R2 Mass Drivers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75451,7 +75487,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This card may be sponsored as if it were not a Psi Corps character. Any player with Conspiracy Marks may sponsor Talia Winters into another Human faction that has fewer Conspiracy Marks. Talia Winters cannot attack."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.talia-winters"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "talia_winters_(psi).webp"
@@ -75468,9 +75506,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, psi-corps] wave=politics",
+    "coverageNote": "Enabled published-original-v1: character.talia-winters; docs/conflicts-and-character-policies-twenty.md; phase4-character-policies-five.test.ts; native entry, participation, attack, costs and auras; five-layer matrix; R1 and R2 Talia/William.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -88107,7 +88145,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to apply 4 extra influence to bid on a mercenary or to reduce the cost of the next enhancement you sponsor this turn by 4. May attack participant teeps using Intrigue. If he does so, neutralize any teeps in your faction at the end of the resolution round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.william-edgars"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "william_edgars.webp"
@@ -88124,9 +88164,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.william-edgars; docs/conflicts-and-character-policies-twenty.md; phase4-character-policies-five.test.ts; native entry, participation, attack, costs and auras; five-layer matrix; R1 and R2 Talia/William.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

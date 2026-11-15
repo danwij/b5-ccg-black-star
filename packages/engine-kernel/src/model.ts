@@ -114,6 +114,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  upgradeMarkPayment?:{id:string;generation:number};
   seasonsExclusions?:Array<{generation:number;conflictId:string}>;
   recoveryEventChoice?:{generation:number;plan:RecoveryEventPlan;returnPaid?:boolean;marks?:Array<{id:string;generation:number;mark:MarkName;index:number}>};
   tacticalEventChoice?:{generation:number;plan:TacticalAttackPlan;rotations?:Array<{id:string;generation:number}>};
@@ -416,6 +417,12 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  hyachChecked?:boolean;
+  initiationTextCostPaid?:boolean;
+  cosmicAmbassadors?:Array<{id:string;generation:number}>;
+  multilateralTargets?:string[];
+  firstMilitarySupportSeat?:string;
+  multilateralNeutralizations?:Array<{id:string;generation:number}>;
   seasonsSources?:Array<{id:string;generation:number}>;
   hostMilitaryOpposition?:{id:string;generation:number};
   modifiers?:Array<{id:string;kind:import("@b5/card-behaviors").ConflictModifierKind;actor:string;turn:number;sourceId:string;sourceGeneration?:number;newType?:AbilityName;canceled?:boolean;used?:boolean;recipient?:{id:string;generation:number;actionId?:string};rewardOffered?:boolean;drawBan?:boolean;tensionOffered?:string[]}>;
@@ -905,6 +912,8 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  jupharDraws?:Array<{actor:string;sourceId:string}>;
+  edgarsConsequences?:Array<{seat:string;sourceId:string;turn:number;done?:boolean}>;
   immediateActionBurst?:{actor:string;remaining:number;fresh?:boolean;blocked:Array<{id:string;generation:number}>};
   recoveryRecycle?:{actor:string;sourceId:string;generation:number;playId?:string};
   tacticalAttack?:{actor:string;sourceId:string;playId?:string;plan:TacticalAttackPlan;started:boolean;rotatedBefore?:boolean;rotationSequence?:number};

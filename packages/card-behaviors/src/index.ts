@@ -54,6 +54,8 @@ export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racia
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type EffectOp =
+  | {op:"opportunismTransfers"}
+  | {op:"cosmicConflict";kind:"attack-babylon"|"fusion-win"|"fusion-loss"|"database"|"coup"|"arrogant"}
   | {op:"recoveryEvent";kind:RecoveryEventKind}
   | {op:"tacticalEvent";kind:TacticalEventKind}
   | {op:"entryEconomy";kind:"good"|"liberating"|"business"|"visitor"|"soul"}
@@ -1089,6 +1091,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  characterPolicy?:"harris"|"juphar"|"sprach"|"talia"|"edgars"|"hyach";
   disillusionedReplacement?:boolean;
   attackingConspiracy?:boolean;
   ambassadorSponsorPromotion?:boolean;
@@ -1497,6 +1500,8 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  fleetPolicy?:"mass-drivers"|"shadow-tech";
+  cosmicPolicy?:"database";
   attachmentPolicy?:"independence"|"knowledge"|"seasons"|"preeminence"|"quarantine";
   maxCopiesInPlay?:number;
   hostPrintedCostUpkeep?:boolean;
@@ -1972,6 +1977,10 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  conflictPolicy?:"open-aggression"|"opportunism";
+  cosmicOutcome?:"attack-babylon"|"fusion"|"database"|"coup"|"arrogant";
+  initiationCost?:number;
+  multilateralOutcome?:"elections"|"internecine"|"explore"|"serum"|"fight";
   conference?:"bluff"|"grassroots"|"mars";
   searchOutcome?:"friend"|"raid"|"motives"|"unrest"|"press";
   civicOutcome?:"agitation"|"opposition"|"euphrates"|"genocide"|"children";
@@ -2857,6 +2866,21 @@ function behavior(entry: Behavior): Behavior {
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.coordinated-fire",event:{target:"none",selection:"coordinated-fire",influenceCost:0,ops:[]}}),
+  behavior({id:"conflict.elections",conflict:{multilateralOutcome:"elections",participationRequireInitiatorRace:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
+  behavior({id:"conflict.internecine-struggle",conflict:{targetlessMilitary:true,multilateralOutcome:"internecine",participationRequireInitiatorRace:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
+  behavior({id:"conflict.explore-vorlon-space",conflict:{uniqueIfWon:true,targetlessMilitary:true,multilateralOutcome:"explore",conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
+  behavior({id:"conflict.immortality-serum",conflict:{multilateralOutcome:"serum",allowAlternateParticipation:["military"],chooseAlternateParticipation:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
+  behavior({id:"conflict.let-them-fight",conflict:{multilateralOutcome:"fight",allowAlternateParticipation:["military"],chooseAlternateParticipation:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
+  behavior({id:"conflict.attack-babylon-five",conflict:{cosmicOutcome:"attack-babylon",targetlessMilitary:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"cosmicConflict",kind:"attack-babylon"}]}}),
+  behavior({id:"conflict.giant-fusion-bomb",conflict:{cosmicOutcome:"fusion",targetlessMilitary:true,discardUnlessConverted:true,automaticOppositionFrom:"shadowInfluence",conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"cosmicConflict",kind:"fusion-win"},{op:"convertConflict",cardType:"aftermath",target:"faction",subtypes:["Won"]}],onLose:[{op:"cosmicConflict",kind:"fusion-loss"}]},aftermath:{conflictConversionOnly:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
+  behavior({id:"conflict.medical-database",conflict:{cosmicOutcome:"database",forbidConvertedNameInPlay:"Medical Database",discardUnlessConverted:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"cosmicConflict",kind:"database"},{op:"convertConflict",cardType:"enhancement",target:"global",subtypes:["Global"]}]},enhancement:{global:true,cosmicPolicy:"database"}}),
+  behavior({id:"conflict.coup-de-grace",conflict:{cosmicOutcome:"coup",initiationCost:10,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"],targetFaction:{otherFaction:true},onWin:[{op:"cosmicConflict",kind:"coup"}]}}),
+  behavior({id:"conflict.secret-and-arrogant",conflict:{cosmicOutcome:"arrogant",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"cosmicConflict",kind:"arrogant"}]}}),
+  behavior({id:"conflict.open-aggression",conflict:{conflictPolicy:"open-aggression",targetlessMilitary:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"gainInfluence",amount:1},{op:"loseInfluenceExceptActor",amount:1},{op:"returnConflictToHand"}]}}),
+  behavior({id:"conflict.opportunism",conflict:{conflictPolicy:"opportunism",firstActionOnly:true,resolveLast:true,printedInfluenceOnly:true,conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy"],onWin:[{op:"opportunismTransfers"}]}}),
+  behavior({id:"enhancement.mass-drivers",enhancement:{attachTo:"fleet",hostControl:"any",fleetPolicy:"mass-drivers"}}),
+  behavior({id:"enhancement.shadow-tech-upgrade",playedMarkRequirements:["shadow"],enhancement:{attachTo:"fleet",fleetPolicy:"shadow-tech"}}),
+  behavior({id:"character.hyach-patriarch",character:{characterPolicy:"hyach"}}),
   behavior({id:"conflict.deep-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},inspectionVerdict:"deep-scan"}}),
   behavior({id:"conflict.no-surprises",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:false,requireContingency:true},allowAlternateOpposition:["intrigue"],inspectionVerdict:"no-surprises"}}),
   behavior({id:"conflict.plans-revealed",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireHidden:true},inspectionVerdict:"plans"}}),
@@ -2921,6 +2945,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.yellow-journalism",enhancement:{targetFaction:true,targetSelfFaction:true,activatedChoices:[{choiceId:"diplomacy",label:"A Media character may use Diplomacy in one conflict this turn",rotate:true,target:"character",requireTargetTrait:"Media",validateTargets:true,ops:[{op:"participationPolicy",kind:"media-diplomacy",oneConflict:true}]},{choiceId:"restore",label:"Rotate one of your Media characters to restore 1 spent influence",rotate:false,allowRotated:true,target:"controlled-character",requireTargetTrait:"Media",requireReadyTarget:true,rotateTargetCost:true,validateTargets:true,ops:[{op:"restoreAppliedInfluence",amount:1}]}]}}),
   behavior({id:"character.disillusioned-garibaldi",character:{personalityNames:["Michael Garibaldi","M. Garibaldi, CEO","Disillusioned Garibaldi"],canReplaceNamed:["Michael Garibaldi"],disillusionedReplacement:true,transferAllReplacementAttachments:true,attackingConspiracy:true}}),
   behavior({id:"character.elizabeth-lochley",character:{ambassadorSponsorPromotion:true,babylonFleetLeadership:true,assistantWithoutIvanova:true}}),
+  behavior({id:"character.jonathan-harris",character:{characterPolicy:"harris"}}),
+  behavior({id:"character.juphar-trkider",character:{characterPolicy:"juphar",canReplaceNamed:["Vizak"],mustReplaceNamed:["Vizak"],replaceEntryOnly:true}}),
+  behavior({id:"character.kevin-sprach",character:{characterPolicy:"sprach"}}),
+  behavior({id:"character.talia-winters",character:{characterPolicy:"talia",cannotAttack:true}}),
+  behavior({id:"character.william-edgars",character:{characterPolicy:"edgars",activatedChoices:[{choiceId:"bid",label:"Rotate to add four influence to a mercenary bid",rotate:true,target:"any-in-play",requireTargetTrait:"Mercenary",validateTargets:true,ops:[{op:"mercenaryBidBonus",amount:4}]},{choiceId:"discount",label:"Rotate to reduce the next enhancement sponsorship by four",rotate:true,target:"none",validateTargets:true,ops:[{op:"bankSponsorshipDiscount",amount:4,cardType:"enhancement"}]}]}}),
   behavior({id:"character.lise-hampton-edgars",character:{personalityNames:["Lise Hampton","Lise Hampton Edgars","Lise Hampton Edgars Garibaldi"],canReplaceNamed:["Lise Hampton"],mustReplaceNamed:["Lise Hampton"],transferAllReplacementAttachments:true,transferReplacementMarks:true,cannotAttack:true,targetedMarkRequirementIncrease:{mark:"conspiracy",amount:2},activatedChoices:[{choiceId:"bid",label:"Rotate to add two influence to a mercenary bid",rotate:true,target:"any-in-play",requireTargetTrait:"Mercenary",validateTargets:true,ops:[{op:"mercenaryBidBonus",amount:2}]},{choiceId:"discount",label:"Rotate to reduce the next enhancement sponsorship by two",rotate:true,target:"none",validateTargets:true,ops:[{op:"bankSponsorshipDiscount",amount:2,cardType:"enhancement"}]}]}}),
   behavior({id:"character.lise-hampton-edgars-garibaldi",character:{personalityNames:["Lise Hampton","Lise Hampton Edgars","Lise Hampton Edgars Garibaldi"],canReplaceNamed:["Lise Hampton Edgars"],mustReplaceNamed:["Lise Hampton Edgars"],transferAllReplacementAttachments:true,transferReplacementMarks:true,factionMercenariesLoseText:true,forbidConspiracyFactionTarget:true}}),
   behavior({id:"character.wushmeshkeshlep-fo",character:{afterAttackedPurgeMark:true,optionalDrawIfSupported:true}}),

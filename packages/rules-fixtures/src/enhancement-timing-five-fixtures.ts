@@ -38,6 +38,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  const enemy=actor===HUMAN?NARN:HUMAN,definition=peer,card=injectCard(s.engine,actor,definition,"hand"),effect=getBehavior(definition.behaviorRefsByRuleset["published-original-v1"])!.conflict!;
  const member=statPeer(s,"Human","character",10,enemy);member.marks.destiny=2;
  const fleet=statPeer(s,"Narn","fleet",5,enemy),location=injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.name==="Transfer Point Io")!,"support");
+ if(effect.requireControlledTrait==="Techno-mage")injectCard(s.engine,actor,OWNER_POOL.find(c=>c.id==="owner:1454")!,"support");
  if(effect.targetLocation){s.engine.state.factions.find(f=>f.seatId===actor)!.race="Human";s.engine.state.factions.find(f=>f.seatId===enemy)!.race="Human";}
  if(effect.targetFaction?.requireContingency){const contingency=injectCard(s.engine,s.definition.id==="owner:283"?actor:enemy,OWNER_POOL.find(c=>c.name==="Hard Lessons")!,"support");contingency.faceDown=true;contingency.attachedTo=s.engine.state.factions.find(f=>f.seatId===contingency.controllerSeat)!.ambassadorInstanceId;}
  s.engine.state.phase="conflict";s.engine.state.substep="declare";s.engine.state.conflicts=[];s.engine.state.factions.forEach(seat=>seat.conflictDeclared=false);s.engine.state.cursor=s.engine["turnOrder"]().indexOf(actor);s.engine["promptConflict"]();

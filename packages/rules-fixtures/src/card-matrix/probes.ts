@@ -1,3 +1,7 @@
+import {cosmicBatchIds,probeCosmicBatch,propertyCosmicBatch} from "../cosmic-conflicts-five-fixtures";
+import {nextCharacterPolicyIds,probeNextCharacterPolicy,propertyNextCharacterPolicy} from "../character-policies-five-fixtures";
+import {fleetPolicyIds,probeFleetPolicy,propertyFleetPolicy} from "../fleet-policies-five-fixtures";
+import {multilateralBatchIds,probeMultilateralBatch,propertyMultilateralBatch} from "../multilateral-five-fixtures";
 import {successorBatchIds,probeSuccessorBatch,propertySuccessorBatch} from "../successors-five-fixtures";
 import {attachmentBatchIds,probeAttachmentBatch,propertyAttachmentBatch} from "../attachment-policies-five-fixtures";
 import {recoveryBatchIds,probeRecoveryBatch,propertyRecoveryBatch} from "../recovery-events-five-fixtures";
@@ -443,6 +447,10 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
+  if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
+  if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
   if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card);return;}
@@ -642,6 +650,10 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
+  if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
+  if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
   if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card);return;}
@@ -2822,6 +2834,10 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card,counterpart);return;}
+  if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card,counterpart);return;}
+  if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card,counterpart);return;}
+  if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card,counterpart);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card,counterpart);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card,counterpart);return;}
   if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card,counterpart);return;}
@@ -3303,6 +3319,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(cosmicBatchIds.includes(plan.card.id)){propertyCosmicBatch(plan.card);return;}
+  if(nextCharacterPolicyIds.includes(plan.card.id)){propertyNextCharacterPolicy(plan.card);return;}
+  if(fleetPolicyIds.includes(plan.card.id)){propertyFleetPolicy(plan.card);return;}
+  if(multilateralBatchIds.includes(plan.card.id)){propertyMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){propertySuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){propertyAttachmentBatch(plan.card);return;}
   if(recoveryBatchIds.includes(plan.card.id)){propertyRecoveryBatch(plan.card);return;}

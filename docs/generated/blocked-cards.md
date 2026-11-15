@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-15T16:28:54.923Z
+Generated: 2026-11-15T18:40:24.273Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1439 |
-| Blocked | 277 |
+| Enabled | 1459 |
+| Blocked | 257 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
-- **conflict**: 56
-- **enhancement**: 49
-- **character**: 41
+- **enhancement**: 47
+- **conflict**: 44
 - **event**: 37
+- **character**: 35
 - **agenda**: 28
 - **aftermath**: 26
 - **contingency**: 19
@@ -26,24 +26,24 @@ Generated: 2026-11-15T16:28:54.923Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 99
-- **activated-rotate**: 88
-- **marks**: 68
-- **sponsorship-replace**: 62
-- **conflict-declare**: 56
-- **damage-attack**: 47
-- **aftermath-targeting**: 46
-- **enhancement-attach**: 37
-- **vote-isa-war-civil**: 36
+- **influence-economy**: 89
+- **activated-rotate**: 85
+- **marks**: 62
+- **sponsorship-replace**: 58
+- **aftermath-targeting**: 45
+- **conflict-declare**: 44
+- **damage-attack**: 42
+- **enhancement-attach**: 35
+- **vote-isa-war-civil**: 34
 - **agenda**: 33
 - **search-shuffle**: 28
 - **contingency**: 24
-- **complex-unclassified**: 12
-- **psi-corps**: 2
+- **complex-unclassified**: 10
+- **psi-corps**: 1
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 277
+- **needs-manual-worksheet**: 257
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -118,16 +118,16 @@ Generated: 2026-11-15T16:28:54.923Z
 | character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
 | character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
 | character | General Ivanova | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rot |
-| character | Hyach Patriarch | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
 | character | Isabelle | — | Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked |
 | character | Jacob Redway | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked |
-| character | Jonathan Harris | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked |
-| character | Juphar Trkider | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
-| character | Kevin Sprach | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Kulan | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
 | character | Londo Mollari | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked |
 | character | Lorien | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked |
 | character | Lyta Released | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
 | character | M. Garibaldi, CEO | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-a |
+| character | Major Krantz | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked |
+| character | Major Lianna Kemmer | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
+| character | Mr. Morden | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach |
+| character | N'Grath | — | Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked |
 
-_Full blocked set: 277 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 257 definitions in owner-pool.json with coverage blocked._
