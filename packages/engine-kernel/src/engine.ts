@@ -5,6 +5,7 @@ import { checkPlanningDeadline } from "./planning-deadline";
 import {reconcileRestrictedInfluence,restrictedRestored,developmentSpendable,applyDevelopmentInfluence} from "./stats";
 import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledge";
 import { cloneMatchData } from "./clone-match-data";
+import { receiptEvents } from "./receipt-events";
 import { cloneCommandCheckpoint } from "./command-checkpoint";
 import { capturePublicState, replacementPlanningState, type ReconstructionVisibility } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
@@ -311,6 +312,7 @@ export class Engine {
   /** Seductive Arguments sponsors without consuming discounts it is forbidden to apply. */
   private preserveSponsorDiscounts = false;
   private commandCheckpoint?: MatchState;
+  private previousReceiptEvents?: PublicEvent[];
   private executingCommand?: {actor: string; command: MatchCommand};
   private replayingCommand?: CommandDecisionFrame;
   private discardAnswerCursor = 0;
@@ -367,6 +369,7 @@ export class Engine {
 
   restore(snapshot: MatchState): void {
     this.state = cloneMatchData(snapshot);
+    this.previousReceiptEvents = undefined;
     if(this.state.observedMarkedPlays===undefined && this.markedPlayRecords().length)this.state.observedMarkedPlays=this.markedPlayRecords().map(play=>play.key).sort(); // legacy saves only
   }
 
@@ -670,8 +673,8 @@ export class Engine {
     this.commandCheckpoint=backup;this.executingCommand={actor:actorSeatId,command};this.guardAnswerCursor=0;this.damagePacketSerial=0;this.damageAnswerCursor=0;this.discardAnswerCursor=0;this.discardBatchSerial=0;
     const success = (): CommandResult => {
       this.state.version += 1;
-      const result: CommandResult = {ok:true,commandId:command.commandId,version:this.state.version,events:this.state.events.slice(-8)};
-      this.state.receipts[command.commandId]=result;return result;
+      const result: CommandResult = {ok:true,commandId:command.commandId,version:this.state.version,events:receiptEvents(this.state.events,this.previousReceiptEvents)};
+      this.state.receipts[command.commandId]=result;this.previousReceiptEvents=result.events;return result;
     };
     try {
       if ((this.state.damageCommandContinuation || this.state.discardCommandContinuation || this.state.guardedDiscardContinuation) && command.kind === "setPreference") return fail("illegal","Finish the pending rule decision before changing preferences.");
