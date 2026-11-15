@@ -3495,3 +3495,8 @@ See [the remaining ten-card worksheets](entry-economy-ten.md). Shared native pat
 ## Conflict modifiers and entry policies (2026-11-15)
 
 See [the twenty-card rules dossier](conflict-and-entry-twenty.md) for the exact printings, dated decisions and fixtures. Shared hooks now distinguish participant-only entries from strength, bind conflict modifiers and ready/promotion/aftermath guards to entries/actions, serialize optional opposition payments from specialized joins, and retain start tensions and acquired agenda status. Native event, attack, ready, sponsorship, return and replacement paths remain authoritative. The dossier also records Destiny Fulfilled's later dynamic-bonus ruling.
+
+
+## Tactical actions, attachments and successors (2026-11-15)
+
+See [the twenty-card dossier](action-and-attachment-twenty.md) for exact printings, source decisions and validation. Native attacks, recovery, sponsorship, replacement, bidding and draw processing now support these cards, with entry-bound choices, reversible receipts, faction action bursts and live attachment policies.

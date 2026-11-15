@@ -57,6 +57,6 @@ export function probeEconomy(d:CardDefinition,peer?:CardDefinition){
   expect(s.engine["entryEconomyTargets"](HUMAN,s.subject,"visitor").some(c=>c.id===p.id)).toBe(false);runEconomy(s);expect(p.zone).toBe("hand");return s;
  }
  const p=injectCard(s.engine,NARN,peer,"discard");p.marks={};
- if(peer.name==="Delenn Transformed" || peer.printedRace==="Drakh"){expect(s.engine["borrowSoulLegal"](HUMAN,p)).toBe(false);return runEconomy(s);}
+ if(peer.name==="Delenn Transformed" || peer.name==="Drakh"){expect(s.engine["borrowSoulLegal"](HUMAN,p)).toBe(false);return runEconomy(s);}
  s.targetId=p.id;runEconomy(s);expect(p.controllerSeat).toBe(HUMAN);expect(p.ownerSeat).toBe(NARN);return s;
 }

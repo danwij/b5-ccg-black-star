@@ -368,6 +368,10 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:382","owner:439","owner:811","owner:810","owner:1708"].includes(card.id))return card.id==="owner:439"?["character","fleet"]:["owner:382","owner:811","owner:810"].includes(card.id)?["character","enhancement","aftermath","contingency"]:["character"];
+  if(behavior?.enhancement?.attachmentPolicy)return behavior.enhancement.attachmentPolicy==="independence"?["location","conflict"]:behavior.enhancement.attachmentPolicy==="preeminence"?["agenda"]:behavior.enhancement.attachmentPolicy==="quarantine"?["character","fleet"]:behavior.enhancement.attachmentPolicy==="knowledge"?["character"]:["character","conflict"];
+  if(behavior?.event?.recoveryEvent)return behavior.event.recoveryEvent==="ideals"?["agenda"]:behavior.event.recoveryEvent==="position"?["character"]:behavior.event.recoveryEvent==="not-dead"?["character","aftermath"]:behavior.event.recoveryEvent==="heroic"?["character","fleet","conflict"]:["character","conflict"];
+  if(behavior?.event?.tacticalEvent)return ["character","fleet","conflict"];
   if(behavior?.event?.entryPolicyEvent)return ["agenda","fleet","character"];
   if(behavior?.character?.assumesSinclairReplacement)return ["character","enhancement","contingency","aftermath"];
   if(behavior?.event?.factionEvent)return ["character","fleet","agenda","enhancement","event"];

@@ -1,0 +1,12 @@
+import {describe,it,expect} from "vitest";
+import {recoveryBatchIds,recoverySetup,runRecovery,HUMAN,NARN,actionModifier,settleRecovery,must,chooseModifier,injectCard} from "./recovery-events-five-fixtures";
+describe("Recovery and promotion events / R1 actions, marks, agendas; R2:p100:e6",()=>{
+ for(const id of recoveryBatchIds){it(`${id} legal native result`,()=>runRecovery(recoverySetup(id)));it(`${id} resumes all choices`,()=>runRecovery(recoverySetup(id),true));}
+ it("Heroic Aid requires Leadership strictly greater than severe damage",()=>{const s=recoverySetup("owner:632");s.target.severeDamage=8;expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"heroic").some(p=>p.payerId===s.ownId)).toBe(false);});
+ it("Not Dead Yet needs a sponsorship/promotion action from this turn",()=>{const s=recoverySetup("owner:1015");s.engine.state.sourceActions=[];expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);});
+ it("Not Dead Yet can purge three permitted marks after its effect and return through discard retrieval",()=>{const s=runRecovery(recoverySetup("owner:1015"),true,false,true);expect(s.subject.zone).toBe("hand");expect(s.host.marks.destiny??0).toBe(0);});
+ it("Offer a Position preserves promotion restrictions",()=>{const s=recoverySetup("owner:1033");s.own.rotated=true;expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"position").some(p=>p.targetId===s.ownId)).toBe(false);});
+ it("Offer a Position and Triple-cross can pay five for a hand-only end-turn return",()=>{for(const id of ["owner:1033","owner:1563"]){const s=runRecovery(recoverySetup(id),true,true);const r=s.engine.state.endTurnEventReturns!.at(-1)!;expect(()=>s.engine["finishEndTurnEventReturn"](HUMAN,r.id,"deck")).toThrow();expect(s.subject.zone).toBe("discard");s.engine["offerEndTurnEventReturns"]();if(s.engine.state.pending?.resume.flow==="end-turn-event-return")must(chooseModifier(s,"hand"));expect(s.subject.zone).toBe("hand");}});
+ it("Return to Ideals cannot replace an ordinary agenda",()=>{const s=recoverySetup("owner:1246");s.engine["enterPlay"](injectCard(s.engine,HUMAN,s.catalog.get("owner:1300")!,"hand"),"agenda",HUMAN);expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);});
+ it("Triple-cross cannot target opposition to another initiator",()=>{const s=recoverySetup("owner:1563");s.conflict.initiatorSeat=NARN;expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);});
+});

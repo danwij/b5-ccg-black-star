@@ -1,3 +1,7 @@
+import {successorBatchIds,probeSuccessorBatch,propertySuccessorBatch} from "../successors-five-fixtures";
+import {attachmentBatchIds,probeAttachmentBatch,propertyAttachmentBatch} from "../attachment-policies-five-fixtures";
+import {recoveryBatchIds,probeRecoveryBatch,propertyRecoveryBatch} from "../recovery-events-five-fixtures";
+import {tacticalEventIds,probeTacticalEvent,propertyTacticalEvent} from "../tactical-events-five-fixtures";
 import {entryPolicyIds,probeEntryPolicy,propertyEntryPolicy} from "../entry-policies-five-fixtures";
 import {factionEventIds,probeFactionEvent,propertyFactionEvent} from "../faction-actions-five-fixtures";
 import {tacticIds,probeTactic,propertyTactic} from "../participant-tactics-five-fixtures";
@@ -439,6 +443,10 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
+  if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
+  if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card);return;}
+  if(tacticalEventIds.includes(plan.card.id)){probeTacticalEvent(plan.card);return;}
   if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card);return;}
   if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card);return;}
   if(tacticIds.includes(plan.card.id)){probeTactic(plan.card);return;}
@@ -634,6 +642,10 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
+  if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
+  if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card);return;}
+  if(tacticalEventIds.includes(plan.card.id)){probeTacticalEvent(plan.card);return;}
   if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card);return;}
   if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card);return;}
   if(tacticIds.includes(plan.card.id)){probeTactic(plan.card);return;}
@@ -2810,6 +2822,10 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card,counterpart);return;}
+  if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card,counterpart);return;}
+  if(recoveryBatchIds.includes(plan.card.id)){probeRecoveryBatch(plan.card,counterpart);return;}
+  if(tacticalEventIds.includes(plan.card.id)){probeTacticalEvent(plan.card,counterpart);return;}
   if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card,counterpart);return;}
   if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card,counterpart);return;}
   if(tacticIds.includes(plan.card.id)){probeTactic(plan.card,counterpart);return;}
@@ -3287,6 +3303,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(successorBatchIds.includes(plan.card.id)){propertySuccessorBatch(plan.card);return;}
+  if(attachmentBatchIds.includes(plan.card.id)){propertyAttachmentBatch(plan.card);return;}
+  if(recoveryBatchIds.includes(plan.card.id)){propertyRecoveryBatch(plan.card);return;}
+  if(tacticalEventIds.includes(plan.card.id)){propertyTacticalEvent(plan.card);return;}
   if(entryPolicyIds.includes(plan.card.id)){propertyEntryPolicy(plan.card);return;}
   if(factionEventIds.includes(plan.card.id)){propertyFactionEvent(plan.card);return;}
   if(tacticIds.includes(plan.card.id)){propertyTactic(plan.card);return;}

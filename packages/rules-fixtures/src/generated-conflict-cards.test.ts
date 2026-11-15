@@ -31,7 +31,7 @@ describe("generated conflict display cards", () => {
     s.engine["removeInstance"](location, "removed");
     const restored = new Engine(s.engine.state.matchId, s.engine.state.manifest, [], 1, {catalog: s.catalog}, JSON.parse(JSON.stringify(s.engine.snapshot())));
     expect(restored.project(HUMAN).conflicts.find(card => card.id === conflict.id)!.tokenCard?.name).toBe(`Subjugate ${locations[0].name}`);
-    expect(s.catalog.get(s.subject.definitionId)?.coverageByRuleset["published-original-v1"]).toBe("blocked");
+    expect(s.catalog.get(s.subject.definitionId)?.coverageByRuleset["published-original-v1"]).toBe("enabled");
   });
 
   it.each(["missing", "hidden"])("handles a %s enhanced location without leaking a name or displaying a template placeholder", mode => {

@@ -1,22 +1,22 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-15T14:37:31.417Z
+Generated: 2026-11-15T16:28:54.923Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1419 |
-| Blocked | 297 |
+| Enabled | 1439 |
+| Blocked | 277 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **conflict**: 56
-- **enhancement**: 54
-- **event**: 47
-- **character**: 46
+- **enhancement**: 49
+- **character**: 41
+- **event**: 37
 - **agenda**: 28
 - **aftermath**: 26
 - **contingency**: 19
@@ -26,24 +26,24 @@ Generated: 2026-11-15T14:37:31.417Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 104
-- **activated-rotate**: 96
-- **marks**: 76
-- **sponsorship-replace**: 69
+- **influence-economy**: 99
+- **activated-rotate**: 88
+- **marks**: 68
+- **sponsorship-replace**: 62
 - **conflict-declare**: 56
-- **damage-attack**: 54
-- **aftermath-targeting**: 47
-- **enhancement-attach**: 41
-- **vote-isa-war-civil**: 37
-- **agenda**: 35
+- **damage-attack**: 47
+- **aftermath-targeting**: 46
+- **enhancement-attach**: 37
+- **vote-isa-war-civil**: 36
+- **agenda**: 33
 - **search-shuffle**: 28
 - **contingency**: 24
-- **complex-unclassified**: 13
+- **complex-unclassified**: 12
 - **psi-corps**: 2
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 297
+- **needs-manual-worksheet**: 277
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -112,10 +112,8 @@ Generated: 2026-11-15T14:37:31.417Z
 | character | Dagool | — | Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked |
 | character | Delenn | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Delenn the Legend | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach |
-| character | Disillusioned Garibaldi | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach |
 | character | Draal the Caretaker | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace |
-| character | Elizabeth Lochley | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
 | character | G'Kar Forsaken | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach |
 | character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
 | character | Galen | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked |
@@ -127,7 +125,9 @@ Generated: 2026-11-15T14:37:31.417Z
 | character | Juphar Trkider | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
 | character | Kevin Sprach | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replac |
 | character | Kulan | — | Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked |
-| character | Lise Hampton Edgars | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, sponsorship-replace, activat |
-| character | Lise Hampton Edgars Garibaldi | — | Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach |
+| character | Londo Mollari | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked |
+| character | Lorien | — | Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked |
+| character | Lyta Released | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach |
+| character | M. Garibaldi, CEO | — | Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-a |
 
-_Full blocked set: 297 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 277 definitions in owner-pool.json with coverage blocked._

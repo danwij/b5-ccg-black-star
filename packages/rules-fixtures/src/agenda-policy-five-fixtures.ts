@@ -44,7 +44,7 @@ export function probePolicyAgenda(d:CardDefinition,peer?:CardDefinition){const s
  const c=s.add(peer,"hand");
  if(["owner:222","owner:616","owner:891"].includes(d.id)){
   if(peer.primaryType==="character"||peer.primaryType==="group"){
-   if(peer.id==="owner:406" || peer.id==="owner:1519"){const paid=s.seat.appliedInfluence;expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(paid);return;} // Human factions cannot sponsor these Drakh/Narn racial groups.
+   if(peer.id==="owner:406" || peer.id==="owner:1519" || peer.id==="owner:1607"){const paid=s.seat.appliedInfluence;expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(paid);return;} // Human factions cannot sponsor these Drakh/Narn racial groups.
    if(peer.id==="owner:1235")s.host.marks.conspiracy=1; // Reprogramming Team is a Psi Corps group and needs quota.
    const paid:Record<string,number>={"owner:33":10,"owner:1235":8,"owner:1028":10,"owner:1197":d.id==="owner:616"?4:6,"owner:1582":d.id==="owner:222"?8:10,"owner:326":6,"owner:1585":d.id==="owner:222"?7:9,"owner:332":12,"owner:1000":7,"owner:1243":7,"owner:1391":6,"owner:1524":6,"owner:428":4};
    if(peer.id==="owner:1012"){expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");return;}

@@ -114,6 +114,9 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  seasonsExclusions?:Array<{generation:number;conflictId:string}>;
+  recoveryEventChoice?:{generation:number;plan:RecoveryEventPlan;returnPaid?:boolean;marks?:Array<{id:string;generation:number;mark:MarkName;index:number}>};
+  tacticalEventChoice?:{generation:number;plan:TacticalAttackPlan;rotations?:Array<{id:string;generation:number}>};
   majorAgendaGeneration?:number;
   entryPolicyChoice?:{generation:number;entries:Array<{id:string;generation:number;key:string}>};
   eventIrreversibleReason?:string;
@@ -256,7 +259,7 @@ export interface CardInstance {
   /** Completed, turn-limited grant; independent of the granting source. */
   grantedSpecialAttack?: { generation:number; untilTurn:number; spec:SpecialAttackSpec };
   /** Completed special declarations grant retaliation against this entry, using the same ability. */
-  specialRetaliations?: Array<{ generation:number; ability:AbilityName; seat?:string }>;
+  specialRetaliations?: Array<{eventId?:string; generation:number; ability:AbilityName; seat?:string }>;
   /** Why this entry last rotated, for effects that ready only sponsor or promote rotations. */
   rotationPurpose?: { turn: number; action: "sponsor" | "promote" };
   /** Event that is currently sponsoring or promoting this character as the same action. */
@@ -346,7 +349,7 @@ export interface FactionState {
   firstFreeDrawDeclaration?: {turn:number;type:string;sourceId?:string;generation?:number};
   psiInspectionDeclinedTurn?: number;
   bankedSponsorshipDiscount?: number;
-  typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; turn: number }>;
+  typedSponsorshipDiscounts?: Array<{ amount: number; trait?: string; race?:string; cardType?:"enhancement"; turn: number }>;
   /** One-shot next sponsor/promote discounts and temporary supporting-character sponsor permission. */
   sponsorActionGrants?: Array<{ id: string; kind: "next-discount" | "supporting-sponsors"; amount: number; turn: number; consumed?: boolean }>;
   directRatingBonusApplied?:number;
@@ -413,6 +416,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  seasonsSources?:Array<{id:string;generation:number}>;
+  hostMilitaryOpposition?:{id:string;generation:number};
   modifiers?:Array<{id:string;kind:import("@b5/card-behaviors").ConflictModifierKind;actor:string;turn:number;sourceId:string;sourceGeneration?:number;newType?:AbilityName;canceled?:boolean;used?:boolean;recipient?:{id:string;generation:number;actionId?:string};rewardOffered?:boolean;drawBan?:boolean;tensionOffered?:string[]}>;
   conferenceDone?:boolean;
   searchOutcomeDone?:boolean;
@@ -576,7 +581,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -897,7 +902,12 @@ export interface DiscardResponseBatch {
  id:string;origins:DiscardOrigin[];declined:string[];used:string[];
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
+export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
+export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  immediateActionBurst?:{actor:string;remaining:number;fresh?:boolean;blocked:Array<{id:string;generation:number}>};
+  recoveryRecycle?:{actor:string;sourceId:string;generation:number;playId?:string};
+  tacticalAttack?:{actor:string;sourceId:string;playId?:string;plan:TacticalAttackPlan;started:boolean;rotatedBefore?:boolean;rotationSequence?:number};
   holoPaymentQueue?:Array<{actor:string;targetId:string;generation:number;actionId?:string;conflictId:string;modifierId:string}>;
   uniqueAgendaEffects?:Array<{id:string;key:string;canceled?:boolean}>;
   uniqueAgendaKeys?:string[];
@@ -905,7 +915,7 @@ export interface MatchState {
   sinclairAssumedReplaced?:boolean;
   promotionExpiries?:Array<{id:string;targetId:string;generation:number;turn:number;canceled?:boolean}>;
   markAbilityEffects?:Array<{id:string;turn:number;mark:MarkName;amount:number;targetId:string;targetGeneration:number;canceled?:boolean}>;
-  eventReadyQueue?:{actor:string;sourceId:string;sourceGeneration:number;turn:number;entries:Array<{id:string;generation:number}>};
+  eventReadyQueue?:{preserve?:boolean;actor:string;sourceId:string;sourceGeneration:number;turn:number;entries:Array<{id:string;generation:number}>};
   neutralizationHistory?:Array<{id:string;generation:number;seatId:string;turn:number}>;
   visitorDiscounts?:Array<{identityKey:string;turn:number;amount:number}>;
   /** Scripted teaching session; rules still execute through ordinary legal choices. */
@@ -948,7 +958,7 @@ export interface MatchState {
   deferredPoliticalRules?:Array<{id:string;kind:"armistice"|"skip-ready";sourceId:string;actor:string;turn:number;settled?:boolean;eventPlayId?:string}>;
   councilVoteControls?:Array<{id:string;actor:string;target:string;roundId?:string}>;
 
-  endTurnEventReturns?:Array<{id:string;actor:string;sourceId:string;generation:number;turn:number;resolved:boolean;canceled?:boolean;destination?:"hand"|"deck";returnSecretKey?:string}>;
+  endTurnEventReturns?:Array<{handOnly?:boolean;id:string;actor:string;sourceId:string;generation:number;turn:number;resolved:boolean;canceled?:boolean;destination?:"hand"|"deck";returnSecretKey?:string}>;
 
   characterSearches?: CharacterSearchRequest[];
   characterSearchResume?: {pending:PendingChoice|null;afterDraw?:boolean};
@@ -1139,7 +1149,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { afterDuel?:{conflictId:string;operationId:string};soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { eventOperationId?:string;afterDuel?:{conflictId:string;operationId:string};soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
@@ -1173,6 +1183,7 @@ export interface MatchState {
     attackerId: string; targetId: string; conflictId: string;
     attackOption?: string; actor?: string; forceHalfOnTarget?: boolean;
     fleetRetaliationDone?: boolean;
+    wushPurgeDone?:boolean;
     discardSpecialAttacker?: boolean;
     outsideConflict?: boolean; attackerGeneration?:number; targetGeneration?:number; attackAbility?:AbilityName; sourceAbility?:AbilityName;
     preventDamage?: boolean; attackBonus?: number; entrap?: boolean; revenge?: boolean;

@@ -51,7 +51,11 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 
 export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
+export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
+export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type EffectOp =
+  | {op:"recoveryEvent";kind:RecoveryEventKind}
+  | {op:"tacticalEvent";kind:TacticalEventKind}
   | {op:"entryEconomy";kind:"good"|"liberating"|"business"|"visitor"|"soul"}
   | {op:"transformerSearch"}
   | {op:"chrysalis"}
@@ -141,7 +145,8 @@ export type EffectOp =
   | { op: "reduceInfluencePerAttachedHostDestiny"; pool: "shadow" | "vorlon" | "babylon" }
   | { op: "readyAction"; spec: ReadyActionSpec }
   | { op: "grantAbilityConversion"; conversion: AbilityConversion }
-  | { op:"bankSponsorshipDiscount"; amount:number; trait?:string; race?:string }
+  | { op:"bankSponsorshipDiscount"; amount:number; trait?:string; race?:string; cardType?:"enhancement" }
+  | {op:"mercenaryBidBonus";amount:number}
   | { op:"addConstructionToken" }
   | { op: "loseBabylonInfluence"; amount: number }
   | { op:"medicalAssistance" }
@@ -602,6 +607,8 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  recoveryEvent?:RecoveryEventKind;
+  tacticalEvent?:TacticalEventKind;
   entryPolicyEvent?:EntryPolicyEventKind;
   factionEvent?:FactionEventKind;
   destinyMode?:0|5|10;
@@ -1082,6 +1089,15 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  disillusionedReplacement?:boolean;
+  attackingConspiracy?:boolean;
+  ambassadorSponsorPromotion?:boolean;
+  babylonFleetLeadership?:boolean;
+  assistantWithoutIvanova?:boolean;
+  factionMercenariesLoseText?:boolean;
+  forbidConspiracyFactionTarget?:boolean;
+  afterAttackedPurgeMark?:boolean;
+  optionalDrawIfSupported?:boolean;
   aftermathEntry?:{trait:string;minimumInfluence:number};
   transformerSearch?:boolean;
   chrysalisWaiver?:boolean;
@@ -1481,6 +1497,8 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  attachmentPolicy?:"independence"|"knowledge"|"seasons"|"preeminence"|"quarantine";
+  maxCopiesInPlay?:number;
   hostPrintedCostUpkeep?:boolean;
   discardOnHostPromotion?:boolean;
   inherentTraits?:string[];
@@ -1619,7 +1637,7 @@ export interface EnhancementBehavior {
   influenceOnlyPower?: "target" | "global";
   discardForUnrestMultiple?: number;
   untargetableByEvents?: boolean;
-  generatedDiscardConflict?: boolean|{type:string;automaticOpposition:number};
+  generatedDiscardConflict?: boolean|{type:string;automaticOpposition:number;controllerOfHostOnly?:boolean;hostMilitary?:boolean};
   additionalConflictSource?:"knowledge";
   suspendAllFreeTrade?:boolean;
   directSponsorRatingBonus?:number;
@@ -2281,7 +2299,7 @@ export interface AftermathBehavior {
   /** Role-bound attachment follows a change of faction ambassador without re-entry. */
   blocksOtherPlayersAftermaths?:boolean;
   expulsionImmunity?:boolean;
-  generatedDiscardConflict?:{type:string;automaticOpposition:number};
+  generatedDiscardConflict?:{type:string;automaticOpposition:number;controllerOfHostOnly?:boolean;hostMilitary?:boolean};
   ambassadorOnlyAttachment?:boolean;
   hostAbilityPenaltyPerMargin?:number;
   hostSponsorAbsentRaceDiscount?:number;
@@ -2901,6 +2919,26 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.gerontocracy",enhancement:{targetFaction:true,targetSelfFaction:true,sponsorCountSpecies:"Hyach",activatedChoices:[{choiceId:"wisdom",label:"Rotate to collect Wisdom Tokens",rotate:true,target:"none",ops:[{op:"addWisdomTokens"}]},...(["diplomacy","intrigue","leadership"] as const).map(ability=>({choiceId:ability,label:`Spend 5 Wisdom: permanently give +1 ${ability}`,rotate:false,allowRotated:true,target:"character" as const,requireTargetSpecies:"Hyach",counterPayment:{counter:"wisdom",amount:5},validateTargets:true,ops:[{op:"continuousAbility" as const,ability,amount:1,until:"permanent" as const}]}))]}}),
   behavior({id:"enhancement.pakmaras-hump",enhancement:{attachTo:"character",hostControl:"any",allowNeutralizedHost:true,hostEntrySpecies:"Pak'ma'ra",hostEntryMaxPrinted:5,activatedChoices:[{choiceId:"abilities",label:"Give the host +1 Diplomacy, Intrigue and Leadership while rotated",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,sustainedBoost:{kind:"all",amount:1,abilityAmounts:{diplomacy:1,intrigue:1,leadership:1,psi:0},whileRotated:true,worksWhileNeutralized:true},ops:[]},{choiceId:"discount",label:"The host may sponsor a card for 1 less this turn",rotate:true,target:"character",targetAttachedHost:true,validateTargets:true,targetSponsorshipAllowance:1,ops:[]}]}}),
   behavior({id:"enhancement.yellow-journalism",enhancement:{targetFaction:true,targetSelfFaction:true,activatedChoices:[{choiceId:"diplomacy",label:"A Media character may use Diplomacy in one conflict this turn",rotate:true,target:"character",requireTargetTrait:"Media",validateTargets:true,ops:[{op:"participationPolicy",kind:"media-diplomacy",oneConflict:true}]},{choiceId:"restore",label:"Rotate one of your Media characters to restore 1 spent influence",rotate:false,allowRotated:true,target:"controlled-character",requireTargetTrait:"Media",requireReadyTarget:true,rotateTargetCost:true,validateTargets:true,ops:[{op:"restoreAppliedInfluence",amount:1}]}]}}),
+  behavior({id:"character.disillusioned-garibaldi",character:{personalityNames:["Michael Garibaldi","M. Garibaldi, CEO","Disillusioned Garibaldi"],canReplaceNamed:["Michael Garibaldi"],disillusionedReplacement:true,transferAllReplacementAttachments:true,attackingConspiracy:true}}),
+  behavior({id:"character.elizabeth-lochley",character:{ambassadorSponsorPromotion:true,babylonFleetLeadership:true,assistantWithoutIvanova:true}}),
+  behavior({id:"character.lise-hampton-edgars",character:{personalityNames:["Lise Hampton","Lise Hampton Edgars","Lise Hampton Edgars Garibaldi"],canReplaceNamed:["Lise Hampton"],mustReplaceNamed:["Lise Hampton"],transferAllReplacementAttachments:true,transferReplacementMarks:true,cannotAttack:true,targetedMarkRequirementIncrease:{mark:"conspiracy",amount:2},activatedChoices:[{choiceId:"bid",label:"Rotate to add two influence to a mercenary bid",rotate:true,target:"any-in-play",requireTargetTrait:"Mercenary",validateTargets:true,ops:[{op:"mercenaryBidBonus",amount:2}]},{choiceId:"discount",label:"Rotate to reduce the next enhancement sponsorship by two",rotate:true,target:"none",validateTargets:true,ops:[{op:"bankSponsorshipDiscount",amount:2,cardType:"enhancement"}]}]}}),
+  behavior({id:"character.lise-hampton-edgars-garibaldi",character:{personalityNames:["Lise Hampton","Lise Hampton Edgars","Lise Hampton Edgars Garibaldi"],canReplaceNamed:["Lise Hampton Edgars"],mustReplaceNamed:["Lise Hampton Edgars"],transferAllReplacementAttachments:true,transferReplacementMarks:true,factionMercenariesLoseText:true,forbidConspiracyFactionTarget:true}}),
+  behavior({id:"character.wushmeshkeshlep-fo",character:{afterAttackedPurgeMark:true,optionalDrawIfSupported:true}}),
+  behavior({id:"enhancement.independence",enhancement:{attachTo:"location",hostControl:"any",allowNeutralizedHost:true,attachmentPolicy:"independence",generatedDiscardConflict:{type:"military",automaticOpposition:0,controllerOfHostOnly:true,hostMilitary:true}}}),
+  behavior({id:"enhancement.knowledge-then-action",enhancement:{attachTo:"character",hostControl:"any",requireHostPsiGreaterThan:0,attachmentPolicy:"knowledge"}}),
+  behavior({id:"enhancement.man-for-all-seasons",enhancement:{targetFaction:true,targetSelfFaction:true,attachmentPolicy:"seasons"}}),
+  behavior({id:"enhancement.preeminence",enhancement:{attachTo:"any-in-play",requireHostType:"agenda",attachmentPolicy:"preeminence"}}),
+  behavior({id:"enhancement.quarantine",enhancement:{attachTo:"any-in-play",hostControl:"any",allowNeutralizedHost:true,requireHostTypes:["character","fleet"],attachmentPolicy:"quarantine",maxCopiesInPlay:3}}),
+  behavior({id:"event.heroic-aid",event:{influenceCost:0,target:"none",recoveryEvent:"heroic",recordEffects:true,ops:[{op:"recoveryEvent",kind:"heroic"}]}}),
+  behavior({id:"event.not-dead-yet",event:{influenceCost:5,target:"none",recoveryEvent:"not-dead",recordEffects:true,ops:[{op:"recoveryEvent",kind:"not-dead"}]}}),
+  behavior({id:"event.offer-a-position",event:{influenceCost:0,target:"none",recoveryEvent:"position",recordEffects:true,ops:[{op:"recoveryEvent",kind:"position"}]}}),
+  behavior({id:"event.return-to-ideals",event:{influenceCost:0,target:"none",recoveryEvent:"ideals",rotateControlledCharacter:{ambassador:true},recordEffects:true,ops:[{op:"recoveryEvent",kind:"ideals"}]}}),
+  behavior({id:"event.triple-cross",event:{influenceCost:0,target:"none",recoveryEvent:"triple",recordEffects:true,ops:[{op:"recoveryEvent",kind:"triple"}]}}),
+  behavior({id:"event.breaching-pod",event:{influenceCost:2,target:"none",tacticalEvent:"breach",recordEffects:true,ops:[{op:"tacticalEvent",kind:"breach"}]}}),
+  behavior({id:"event.hostile-reaction",event:{influenceCost:1,target:"none",tacticalEvent:"hostile",recordEffects:true,ops:[{op:"tacticalEvent",kind:"hostile"}]}}),
+  behavior({id:"event.rampage",event:{influenceCost:3,target:"none",tacticalEvent:"rampage",recordEffects:true,ops:[{op:"tacticalEvent",kind:"rampage"}]}}),
+  behavior({id:"event.lashing-out",event:{influenceCost:7,target:"none",tacticalEvent:"lashing",recordEffects:true,ops:[{op:"tacticalEvent",kind:"lashing"}]}}),
+  behavior({id:"event.holo-dragon",event:{influenceCost:4,target:"none",tacticalEvent:"dragon",rotateControlledCharacter:{trait:"Techno-mage"},recordEffects:true,ops:[{op:"tacticalEvent",kind:"dragon"}]}}),
   behavior({id:"event.knowledge-of-shadows",event:{influenceCost:1,target:"none",marksRequired:1,requireFactionMarks:{mark:"shadow",amount:1},ops:[{op:"filteredDeckSearch",filter:"military-leadership-event",selection:"choose",count:1,reveal:true}]}}),
   behavior({id:"event.pestilence-famine-death",event:{influenceCost:3,target:"none",ops:[],modes:[{id:"search",label:"Retrieve the first card with Wife of Londo in its text",event:{influenceCost:3,target:"none",ops:[{op:"filteredDeckSearch",filter:"wife-text",selection:"first",count:1}]}},{id:"boost",label:"Boost a Wife of Londo for this turn",event:{influenceCost:3,target:"character",requireTargetTrait:"Wife of Londo",recordEffects:true,ops:[{op:"wifeDestinyBoost"}]}}]}}),
   behavior({id:"character.alwyn",character:{demoteAboveUnrestOne:true,activated:{specialistAction:"alwyn",rotate:true,target:"fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),

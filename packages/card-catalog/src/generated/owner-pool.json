@@ -8782,7 +8782,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.breaching-pod"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "breaching_pod.webp"
@@ -8799,9 +8801,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.breaching-pod; docs/action-and-attachment-twenty.md; phase4-tactical-events-five.test.ts; native command choices and five-layer matrix; R1 attacks and damage; R2:p52:e2,p60:e4,p63:e1,p96:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -19848,7 +19850,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace Michael Garibaldi, or any Human version of Garibaldi whose combined Doom Marks and attached Lost Aftermaths exceed his Diplomacy; transfer all attached cards. While attacking a character who has Conspiracy Marks, Disillusioned Garibaldi has +1 damage resistance and inflicts +1 damage for each of the target's Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.disillusioned-garibaldi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "disillusioned_garibaldi.webp"
@@ -19865,9 +19869,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.disillusioned-garibaldi; docs/action-and-attachment-twenty.md; phase4-successors-five.test.ts; native replacement, sponsorship, bidding, attack and draw; five-layer matrix; R1 and R2:p32:e4,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -22804,7 +22808,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When your ambassador sponsors Elizabeth Lochley, immediately promote her for free. While leading a Babylon 5 Fleet, Elizabeth Lochley gains Leadership equal to Babylon 5's Influence. Elizabeth Lochley gains the text Human Ambassador's Assistant while neither Susan Ivanova nor Commander Ivanova is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.elizabeth-lochley"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elizabeth_lochley.webp"
@@ -22821,9 +22827,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.elizabeth-lochley; docs/action-and-attachment-twenty.md; phase4-successors-five.test.ts; native replacement, sponsorship, bidding, attack and draw; five-layer matrix; R1 and R2:p32:e4,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -32897,7 +32903,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized fleet you control with no leader. Rotate a character you control whose Leadership is greater than the severe damage on the fleet. That character is now leading the fleet. Unneutralize the fleet, removing all severe damage tokens. The fleet has normal damage equal to its printed Military plus the number of removed tokens."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.heroic-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "heroic_aid.webp"
@@ -32914,9 +32922,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.heroic-aid; docs/action-and-attachment-twenty.md; phase4-recovery-events-five.test.ts; native costs, choices and five-layer matrix; R1 entry, marks, readying and leadership; R2:p100:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33704,7 +33712,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must rotate a Techno-mage character you control to play this card. For each Techno-mage character or fleet you control, you may rotate one character controlled by the target faction. You cannot rotate any of his Inner Circle characters unless all of his supporting characters have been rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.holo-dragon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "holo-dragon.webp"
@@ -33721,9 +33731,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.holo-dragon; docs/action-and-attachment-twenty.md; phase4-tactical-events-five.test.ts; native command choices and five-layer matrix; R1 attacks and damage; R2:p52:e2,p60:e4,p63:e1,p96:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34064,7 +34074,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your participant characters. Your character attacks another participant in the same conflict. (Apply damage normally.) Your character is still a participant, but is no longer supporting or opposing the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.hostile-reaction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hostile_reaction.webp"
@@ -34081,9 +34093,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.hostile-reaction; docs/action-and-attachment-twenty.md; phase4-tactical-events-five.test.ts; native command choices and five-layer matrix; R1 attacks and damage; R2:p52:e2,p60:e4,p63:e1,p96:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35819,7 +35831,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a racial location. If the controller has 4 or 5 unrest, the controller can no longer use the effect text on the location. The controller may initiate a Military conflict targeting this enhancement, which is automatically opposed by the location's Military. If the conflict is successful, discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.independence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "independence.webp"
@@ -35836,9 +35850,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.independence; docs/action-and-attachment-twenty.md; phase4-attachment-policies-five.test.ts; native sponsorship, actions and five-layer matrix; R1 enhancements and victory; R2:p59:e2-e6,p68:e10,p91:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39550,7 +39564,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with Psi.  The character's controller may, as an action, discard this enhancement and rotate the character to take two actions immediately."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.knowledge-then-action"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "knowledge,_then_action.webp"
@@ -39567,9 +39583,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.knowledge-then-action; docs/action-and-attachment-twenty.md; phase4-attachment-policies-five.test.ts; native sponsorship, actions and five-layer matrix; R1 enhancements and victory; R2:p59:e2-e6,p68:e10,p91:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -40407,7 +40423,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate one of your characters to cause that character to attack any other character, even if the other character is not participating in a conflict.  Your character attacks using whichever of the target's abilities is highest. Any other character may attack your character in return."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.lashing-out"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lashing_out.webp"
@@ -40424,9 +40442,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.lashing-out; docs/action-and-attachment-twenty.md; phase4-tactical-events-five.test.ts; native command choices and five-layer matrix; R1 attacks and damage; R2:p52:e2,p60:e4,p63:e1,p96:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42268,7 +42286,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Lise Hampton, transferring all attached cards and marks. Lise Hampton Edgars may not attack. Rotate to apply 2 extra influence to bid on a mercenary or to reduce the cost of the next enhancement you sponsor this turn by 2. Cards that require Conspiracy Marks require 2 additional Conspiracy Marks to play when they target you or a card in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lise-hampton-edgars"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lise_hampton_edgars.webp"
@@ -42285,9 +42305,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, sponsorship-replace, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lise-hampton-edgars; docs/action-and-attachment-twenty.md; phase4-successors-five.test.ts; native replacement, sponsorship, bidding, attack and draw; five-layer matrix; R1 and R2:p32:e4,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -42321,7 +42341,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Lise Hampton Edgars, transferring all attached cards and marks. All Mercenary cards in your faction lose their boldface \"Mercenary\" text. Other players may not target you with cards that require Conspiracy Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lise-hampton-edgars-garibaldi"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lise_hampton_edgars_garibaldi.webp"
@@ -42338,9 +42360,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lise-hampton-edgars-garibaldi; docs/action-and-attachment-twenty.md; phase4-successors-five.test.ts; native replacement, sponsorship, bidding, attack and draw; five-layer matrix; R1 and R2:p32:e4,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44790,7 +44812,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All opposable conflicts initiated by other players gain automatic opposition equal to the number of Destiny Marks in your faction. You may rotate this enhancement and target any number of conflicts to negate this effect for those conflicts."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.man-for-all-seasons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "man_for_all_seasons.webp"
@@ -44807,9 +44831,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.man-for-all-seasons; docs/action-and-attachment-twenty.md; phase4-attachment-policies-five.test.ts; native sponsorship, actions and five-layer matrix; R1 enhancements and victory; R2:p59:e2-e6,p68:e10,p91:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52852,7 +52876,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Ready one of your characters who rotated to sponsor or promote a card this turn.  Or purge a Destiny, Conspiracy, Shadow, or Vorlon mark to discard one aftermath of your choice targeting a character you control.  After playing this event you may purge three Marks, except Doom or Strife Marks, to return it to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.not-dead-yet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_dead_yet.webp"
@@ -52869,9 +52895,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.not-dead-yet; docs/action-and-attachment-twenty.md; phase4-recovery-events-five.test.ts; native costs, choices and five-layer matrix; R1 entry, marks, readying and leadership; R2:p100:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53820,7 +53846,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a ready character you control and purge a number of Conspiracy Marks equal to one third (rounded up) of the target's influence cost to promote him to your Inner Circle for free. Reduce this number of marks by 1 if the target has \"Nightwatch\" (boldface) in its game text. You may apply 5 influence when you play this event to have it return to your hand at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.offer-a-position"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "offer_a_position.webp"
@@ -53837,9 +53865,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.offer-a-position; docs/action-and-attachment-twenty.md; phase4-recovery-events-five.test.ts; native costs, choices and five-layer matrix; R1 entry, marks, readying and leadership; R2:p100:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58633,7 +58661,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be played until the Shadow War has begun. Target your agenda. It becomes a Major Agenda.  When you check for victory, if you have more Influence than the Shadows, more Influence than the Vorlons and more Influence than each other player, you win."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.preeminence"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "preeminence.webp"
@@ -58650,9 +58680,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, agenda] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.preeminence; docs/action-and-attachment-twenty.md; phase4-attachment-policies-five.test.ts; native sponsorship, actions and five-layer matrix; R1 enhancements and victory; R2:p59:e2-e6,p68:e10,p91:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61448,7 +61478,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only 3 copies of this card may be in play at any time. Target a supporting character or fleet with a printed cost. The target cannot attack or participate in conflicts while targeted by this card. As an action, the target's controller may apply 13 influence minus the target's printed cost (if any) to move this card to any other legal target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.quarantine"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quarantine.webp"
@@ -61465,9 +61497,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.quarantine; docs/action-and-attachment-twenty.md; phase4-attachment-policies-five.test.ts; native sponsorship, actions and five-layer matrix; R1 enhancements and victory; R2:p59:e2-e6,p68:e10,p91:e3.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62261,7 +62293,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your characters or fleets that attacked this turn.  The target attacks any other participant in the same conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.rampage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rampage.webp"
@@ -62278,9 +62312,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.rampage; docs/action-and-attachment-twenty.md; phase4-tactical-events-five.test.ts; native command choices and five-layer matrix; R1 attacks and damage; R2:p52:e2,p60:e4,p63:e1,p96:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64872,7 +64906,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have no agenda in play, rotate your ambassador and apply 10 influence to select an agenda from your discard pile and immediately sponsor it.  If you have a Major Agenda in play, apply 10 influence and rotate your ambassador to select a Major Agenda from your discard pile and replace your current agenda."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.return-to-ideals"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "return_to_ideals.webp"
@@ -64889,9 +64925,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.return-to-ideals; docs/action-and-attachment-twenty.md; phase4-recovery-events-five.test.ts; native costs, choices and five-layer matrix; R1 entry, marks, readying and leadership; R2:p100:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81365,7 +81401,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character who is opposing a conflict you initiated and purge a number of Conspiracy Marks equal to one third of the opposition the target is applying. The target is now supporting the conflict. You may apply 5 influence when you play this event to have it return to your hand at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.triple-cross"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "triple-cross.webp"
@@ -81382,9 +81420,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.triple-cross; docs/action-and-attachment-twenty.md; phase4-recovery-events-five.test.ts; native costs, choices and five-layer matrix; R1 entry, marks, readying and leadership; R2:p100:e6.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88957,7 +88995,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "After a character attacks Wushmeshkeshlep Fo, you may purge a mark of your choice, except a Doom Mark, from the attacker. If Wushmeshkeshlep Fo supports a conflict and is not neutralized, you may draw an additional card during the Draw Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.wushmeshkeshlep-fo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "wushmeshkeshlep_fo.webp"
@@ -88974,9 +89014,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.wushmeshkeshlep-fo; docs/action-and-attachment-twenty.md; phase4-successors-five.test.ts; native replacement, sponsorship, bidding, attack and draw; five-layer matrix; R1 and R2:p32:e4,p124:e2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
