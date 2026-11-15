@@ -2477,7 +2477,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may participate in this conflict using Intrigue. Target 2 races.  If successful, raise the mutual tensions between the target races by 1, plus an additional 1 for every 10 by which this conflict succeeds.  If this conflict would increase either tension above 5, the races enter a state of war. If the races' mutual tensions are at 5 after this conflict succeeds, cancel all non-war states between them."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.agitation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "agitation.webp"
@@ -2494,9 +2496,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.agitation; docs/political-search-ten.md; phase4-civic-five.test.ts; five-layer matrix; R1 resolution, loyalty, states and civil war; R2:p6:e2-e3,p38:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18501,7 +18503,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Characters of your race double their Diplomacy while participating in this conflict.  If support exceeds opposition by at least your unrest times 5, reduce reduce your unrest to 1. Otherwise your unrest rises to 5. Other players may sponsor characters of your race at -1 influence cost for the rest of the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.destroy-the-opposition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "destroy_the_opposition.webp"
@@ -18518,9 +18522,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.destroy-the-opposition; docs/political-search-ten.md; phase4-civic-five.test.ts; five-layer matrix; R1 resolution, loyalty, states and civil war; R2:p6:e2-e3,p38:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24003,7 +24007,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Target the Narn or the Centauri. Narn - Centauri tension drops by 1. Narn and Centauri characters gain +2 Diplomacy while participating in this conflict. If successful, the target race gains +1 influence and gains +1 additional influence for each 10 strength by which the conflict succeeded. If it fails, the other race gains both these benefits."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.euphrates-treaty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "euphrates_treaty.webp"
@@ -24020,9 +24026,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.euphrates-treaty; docs/political-search-ten.md; phase4-civic-five.test.ts; five-layer matrix; R1 resolution, loyalty, states and civil war; R2:p6:e2-e3,p38:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30735,7 +30741,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, on the next turn the cost for any other faction to sponsor cards of your race increases by an amount equal to the amount by which this conflict succeeds, and you may sponsor one card loyal to your race at a discount equal to that same amount."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.good-press"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "good_press.webp"
@@ -30752,9 +30760,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.good-press; docs/political-search-ten.md; phase4-search-five.test.ts; five-layer matrix; R1 searches, sponsorship, marks and ready; R2:p49:e8-e10,p66:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32736,7 +32744,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. Each player may only initiate this conflict once per game. If successful, search your deck and take one character of your choice into your hand. (Shuffle your deck afterwards.) You may sponsor the character you retrieved at half cost during the next turn. If successful, this card becomes a Won Aftermath targeting your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.hello-old-friend"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hello_old_friend.webp"
@@ -32753,9 +32763,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.hello-old-friend; docs/political-search-ten.md; phase4-search-five.test.ts; five-layer matrix; R1 searches, sponsorship, marks and ready; R2:p49:e8-e10,p66:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35086,7 +35096,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may support this conflict with one fleet, using Military; if you do not do so, this conflict fails. If successful, search your deck for Natchok Var or a character loyal to a race other than your own and take it into your hand, and gain +1 influence unless the ISA exists and you are not a member."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.illegal-raid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "illegal_raid.webp"
@@ -35103,9 +35115,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.illegal-raid; docs/political-search-ten.md; phase4-search-five.test.ts; five-layer matrix; R1 searches, sponsorship, marks and ready; R2:p49:e8-e10,p66:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57240,7 +57252,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location.  If the location is loyal to a race other than your own, apply opposition to this conflict equal to your tension toward that race.  If successful, rotate the target location.  For each 5 by which this conflict succeeds, the location cannot ready for one turn.  Remove any tokens from the location which are not damage or severe damage tokens."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.planet-wide-unrest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "planet-wide_unrest.webp"
@@ -57257,9 +57271,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.planet-wide-unrest; docs/political-search-ten.md; phase4-search-five.test.ts; five-layer matrix; R1 searches, sponsorship, marks and ready; R2:p49:e8-e10,p66:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59262,7 +59276,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Intrigue may be used in this conflict. Target a race. If successful, all races' tensions toward the target race increase by 2.  If this would increase a race's tension above 5, then the target race declares war on that race. If successful, cancel all non-war states with the target race, and all neutralized characters loyal to the target race take 3 extra severe damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.proof-of-genocide"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "proof_of_genocide.webp"
@@ -59279,9 +59295,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.proof-of-genocide; docs/political-search-ten.md; phase4-civic-five.test.ts; five-layer matrix; R1 resolution, loyalty, states and civil war; R2:p6:e2-e3,p38:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80431,7 +80447,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Characters and fleets which participate in this conflict using an ability other than Diplomacy are immediately neutralized after resolution of this conflict.  If successful, reduce all your mutual tension levels and your unrest by 1. If, after this effect, all your mutual tension levels and your unrest are 1, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.tomorrows-children"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tomorrow's_children.webp"
@@ -80448,9 +80466,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.tomorrows-children; docs/political-search-ten.md; phase4-civic-five.test.ts; five-layer matrix; R1 resolution, loyalty, states and civil war; R2:p6:e2-e3,p38:e10-e11.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -81837,7 +81855,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must purge a non-Doom Mark from a Techno-mage character to initiate this conflict. Target a non-Drakh player. If successful, choose one of the following: draw 4 cards, the target loses 1 influence, or the target must shuffle his non-Major Agenda into his deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.ulterior-motives"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ulterior_motives.webp"
@@ -81854,9 +81874,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.ulterior-motives; docs/political-search-ten.md; phase4-search-five.test.ts; five-layer matrix; R1 searches, sponsorship, marks and ready; R2:p49:e8-e10,p66:e5.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

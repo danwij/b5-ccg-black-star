@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 347,
-  "assessedBlockedCount": 19,
-  "unreviewedCount": 328,
+  "blockedCount": 337,
+  "assessedBlockedCount": 18,
+  "unreviewedCount": 319,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -5759,7 +5759,7 @@
           "id": "owner:1139",
           "name": "Proof of Genocide",
           "type": "conflict",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Unique. Intrigue may be used in this conflict. Target a race. If successful, all races' tensions toward the target race increase by 2.  If this would increase a race's tension above 5, then the target race declares war on that race. If successful, cancel all non-war states with the target race, and all neutralized characters loyal to the target race take 3 extra severe damage."
         }
       ],
@@ -5767,7 +5767,7 @@
       "evidence": "docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10",
       "gap": "Completed Covert Allies and Power Posturing. Compute a rounded-up half-current-ability amount at attachment and each initiative step, excluding every bonus from the named counterpart. Keep source/host generation, blanking, restoration and replacement transfer semantics explicit.",
       "acceptance": "Both entry orders, no feedback across repeated refresh, odd rounding, damage/healing between steps, source removal/blanking, host generation and saved views.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "ability-learning-and-current-psi",
@@ -6920,12 +6920,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:48",
-      "name": "Agitation",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:51",
       "name": "Ain't I a Stinker?",
       "type": "event",
@@ -7298,12 +7292,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:357",
-      "name": "Destroy the Opposition",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:359",
       "name": "Develop Relationship",
       "type": "aftermath",
@@ -7360,12 +7348,6 @@
     {
       "id": "owner:458",
       "name": "Errand of Mercy",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:462",
-      "name": "Euphrates Treaty",
       "type": "conflict",
       "category": "unreviewed"
     },
@@ -7544,12 +7526,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:592",
-      "name": "Good Press",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:596",
       "name": "Government Aid",
       "type": "enhancement",
@@ -7577,12 +7553,6 @@
       "id": "owner:627",
       "name": "Heavy Resistance",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:630",
-      "name": "Hello, Old Friend",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7661,12 +7631,6 @@
       "id": "owner:671",
       "name": "ISA President",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:676",
-      "name": "Illegal Raid",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -8180,12 +8144,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1102",
-      "name": "Planet-wide Unrest",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1114",
       "name": "Portrait of the Past",
       "type": "event",
@@ -8690,12 +8648,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1547",
-      "name": "Tomorrow's Children",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1552",
       "name": "Trace Miller",
       "type": "character",
@@ -8716,12 +8668,6 @@
     {
       "id": "owner:1572",
       "name": "Tyranny Enthroned",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1574",
-      "name": "Ulterior Motives",
       "type": "conflict",
       "category": "unreviewed"
     },

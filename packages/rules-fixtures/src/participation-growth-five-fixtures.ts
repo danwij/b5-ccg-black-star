@@ -52,7 +52,7 @@ export function runGrowth(s:GrowthSetup){
    const enemy=injectCard(s.engine,NARN,s.create("attacker"),"support"),before=peer.normalDamage;
    must(actionGrowth(s,`attack:${enemy.id}:${peer.id}:${c.id}`,NARN));settleGrowth(s);expect(s.engine.state.attackHistory?.at(-1)?.damage).toBe(2);
    if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,"intrigue");actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.type=s.peer.subtypes[0].toLowerCase();actual.commitments=[];s.subject.rotated=false;
-     if(getBehavior(actual.behaviorId)?.conflict?.participationRequireInitiatorRace && s.engine["race"](s.subject)!==s.seat.race){expect(actionGrowth(s,`support:${s.subject.id}:${actual.id}`).ok).toBe(false);expect(actual.commitments.some(e=>e.instanceId===s.subject.id)).toBe(false);expect(s.subject.rotated).toBe(false);}else{joinGrowth(s,s.subject.id,actual);expect(s.engine["sameRoleProtection"](s.subject)).toBe(false);}}
+     if(actual.type==="military" || getBehavior(actual.behaviorId)?.conflict?.participationRequireInitiatorRace && s.engine["race"](s.subject)!==s.seat.race){expect(actionGrowth(s,`support:${s.subject.id}:${actual.id}`).ok).toBe(false);expect(actual.commitments.some(e=>e.instanceId===s.subject.id)).toBe(false);expect(s.subject.rotated).toBe(false);}else{joinGrowth(s,s.subject.id,actual);expect(s.engine["sameRoleProtection"](s.subject)).toBe(false);}}
  }else if(id==="owner:497"){
    let host=s.learner;let type:AbilityName="intrigue";let fleet:typeof host|undefined;
    if(s.peer?.primaryType==="character")type=(Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0&&n!<5)?.[0]??"leadership") as AbilityName;

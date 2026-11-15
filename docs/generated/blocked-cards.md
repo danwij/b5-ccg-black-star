@@ -1,20 +1,20 @@
 # Generated blocked-card inventory
 
-Generated: 2026-11-14T17:30:28.065Z
+Generated: 2026-11-15T08:17:11.954Z
 
 ## Totals
 
 | State | Count |
 | --- | ---: |
-| Enabled | 1369 |
-| Blocked | 347 |
+| Enabled | 1379 |
+| Blocked | 337 |
 | Overlay-linked (normalized) | 13 |
 | Owner printings | 1729 |
 
 ## Blocked by primary type
 
 - **event**: 79
-- **conflict**: 69
+- **conflict**: 59
 - **enhancement**: 54
 - **character**: 51
 - **agenda**: 28
@@ -26,24 +26,24 @@ Generated: 2026-11-14T17:30:28.065Z
 
 ## Blocked by triage bucket (multi-label)
 
-- **influence-economy**: 120
-- **activated-rotate**: 107
-- **marks**: 83
-- **sponsorship-replace**: 83
-- **conflict-declare**: 69
-- **damage-attack**: 60
-- **aftermath-targeting**: 51
+- **influence-economy**: 117
+- **activated-rotate**: 106
+- **marks**: 82
+- **sponsorship-replace**: 80
+- **conflict-declare**: 59
+- **damage-attack**: 58
+- **aftermath-targeting**: 50
 - **enhancement-attach**: 43
-- **agenda**: 41
-- **vote-isa-war-civil**: 39
-- **search-shuffle**: 33
+- **agenda**: 40
+- **vote-isa-war-civil**: 38
+- **search-shuffle**: 30
 - **contingency**: 25
 - **complex-unclassified**: 18
 - **psi-corps**: 2
 
 ## Blocked by reason class
 
-- **needs-manual-worksheet**: 347
+- **needs-manual-worksheet**: 337
 
 ## Sample blocked rows (first 80 by type then name)
 
@@ -130,4 +130,4 @@ Generated: 2026-11-14T17:30:28.065Z
 | character | Jacob Redway | — | Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked |
 | character | Jonathan Harris | — | Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked |
 
-_Full blocked set: 347 definitions in owner-pool.json with coverage blocked._
+_Full blocked set: 337 definitions in owner-pool.json with coverage blocked._

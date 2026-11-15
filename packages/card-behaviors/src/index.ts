@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
+export type TurnRuleKind = "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -1919,6 +1919,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  searchOutcome?:"friend"|"raid"|"motives"|"unrest"|"press";
+  civicOutcome?:"agitation"|"opposition"|"euphrates"|"genocide"|"children";
   settlement?:"carve"|"trust"|"partnership"|"delay"|"destiny";
   printedInfluenceOnly?:boolean;
   participantResolutionCap?:number;
@@ -2063,6 +2065,7 @@ export interface ConflictBehavior {
   targetFaction?: {
 
 
+    excludeDrakh?:boolean;
     requireContingency?:boolean;
     priorWonWarRace?:boolean;
     raceWide?:boolean;
@@ -2873,6 +2876,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({"id":"conflict.hello-old-friend","conflict":{"searchOutcome":"friend","oncePerPlayerGame":true,"conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[{"op":"convertConflict","cardType":"aftermath","target":"faction","subtypes":["Won"]}]}}),
+  behavior({"id":"conflict.illegal-raid","conflict":{"searchOutcome":"raid","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
+  behavior({"id":"conflict.ulterior-motives","conflict":{"searchOutcome":"motives","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"targetFaction":{"otherFaction":true,"excludeDrakh":true}}}),
+  behavior({"id":"conflict.planet-wide-unrest","conflict":{"searchOutcome":"unrest","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"targetLocation":{"otherController":true},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.good-press","conflict":{"searchOutcome":"press","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
+  behavior({"id":"conflict.agitation","conflict":{"civicOutcome":"agitation","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
+  behavior({"id":"conflict.destroy-the-opposition","conflict":{"civicOutcome":"opposition","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
+  behavior({"id":"conflict.euphrates-treaty","conflict":{"civicOutcome":"euphrates","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
+  behavior({"id":"conflict.proof-of-genocide","conflict":{"civicOutcome":"genocide","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"chooseAlternateParticipation":true,"allowAlternateParticipation":["intrigue"]}}),
+  behavior({"id":"conflict.tomorrows-children","conflict":{"civicOutcome":"children","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[]}}),
   behavior({"id":"conflict.carve-up-the-galaxy","conflict":{"targetlessMilitary":true,"settlement":"carve","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"printedInfluenceOnly":true}}),
   behavior({"id":"conflict.dont-you-trust-me","conflict":{"settlement":"trust","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"printedInfluenceOnly":true}}),
   behavior({"id":"conflict.partnership-for-peace","conflict":{"settlement":"partnership","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"targetFaction":{"otherFaction":true},"validateTargetEntries":true}}),

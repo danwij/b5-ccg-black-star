@@ -52,7 +52,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
 }
 export function timingResolution(s:TimingSetup,peer?:CardDefinition,won=true){
  const supportRace=peer && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.participationRequireInitiatorRace?s.seat.race:"Narn";
- const supporter=statPeer(s,supportRace,"character",20,NARN),ability=(peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy") as AbilityName;
+ const ability=(peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy") as AbilityName,supporter=statPeer(s,supportRace,ability==="military"?"fleet":"character",20,NARN);
  supporter.printedDelta[ability]=30;const conflict=peer?declareTimingPeer(s,peer):conflictFor(s.engine,supporter.id,ability);
  conflict.commitments=[];s.engine.state.phase="action";s.engine.state.substep="action";must(chooseAction(s.engine,NARN,`support:${supporter.id}:${conflict.id}`));
  for(let i=0;i<12;i++){const p=s.engine.state.pending;if(!p)break;if(p.kind==="response")must(timingChoice(s,"decline"));else if(p.resume.flow==="participation-ability")must(timingChoice(s,p.options[0].id));else if(p.resume.flow==="participation-side"){const side=p.options.find(o=>o.id.includes(won?conflict.initiatorSeat:NARN));expect(side).toBeDefined();must(timingChoice(s,side!.id));}else break;}

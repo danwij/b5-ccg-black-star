@@ -113,6 +113,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  goodPressSelection?:{turn:number;generation:number;use:boolean};
+  retrievedSponsorHalf?:{turn:number;generation:number;actor:string};
   shadowWarSponsorship?:{actor:string;generation:number;actionId:string;turn:number};
   alwynAbility?:AbilityName;
   groupSuppressions?:Array<{id:string;generation:number;rotationSequence:number;actionId?:string;readyCost:number}>;
@@ -397,6 +399,10 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  searchOutcomeDone?:boolean;
+  civicTargets?:string[];
+  civicCounterpart?:string;
+  civicRewardDone?:boolean;
   settlementPartner?:string;
   settlementDone?:boolean;
   specialistMarkOffers?:string[];
@@ -800,6 +806,8 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  amount?:number;
+  discountUsed?:boolean;
   observedPlays?:number;
   targetId?:string;
   targetGeneration?:number;

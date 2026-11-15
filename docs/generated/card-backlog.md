@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 347 blocked printings; 19 assessed; 328 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 337 blocked printings; 18 assessed; 319 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -2756,14 +2756,14 @@ Acceptance focus: Later modifiers, damage applied once, printed versus current v
 
 ### initiative-ability-snapshots
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Frozen cross-ability enhancement bonuses refreshed at determine initiative with explicit reciprocal exclusion.
 
 Cards:
 
 - Covert Allies (owner:293; enhancement; enabled)
-- Proof of Genocide (owner:1139; conflict; blocked)
+- Proof of Genocide (owner:1139; conflict; enabled)
 
 Existing code to inspect: docs/ability-state-batch.md; initiativeAbilitySnapshot; R2:p26:e13 and p90:e10.
 
