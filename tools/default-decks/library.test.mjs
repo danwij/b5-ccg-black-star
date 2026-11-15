@@ -192,3 +192,17 @@ test('invalid seed is rejected before writing and a failed import preserves exis
     rmdirSync(directory);
   }
 });
+
+test("only four-card G'Kar requires four distinct opening types", () => {
+ const db = new DatabaseSync(resolve(projectRoot,"data.sqlite"),{readOnly:true});
+ try {
+  const cards=new Map(db.prepare(`SELECT c.*, t.CardTypeText typeName, r.RaceName raceName FROM CardInformation c JOIN CardType t ON t.KeyID=c.Type JOIN Races r ON r.KeyID=c.Race`).all().map(c=>[c.KeyID,c]));
+  const seed=readSeed(), deck=seed.decks.find(d=>d.race==="Narn"), old=deck.ambassador;
+  deck.cards.find(c=>c.printingId===old).printingId=565;deck.cards.find(c=>c.printingId===565).name="G'Kar";deck.ambassador=565;
+  assert.throws(()=>validateSeed(seed,cards),/four opening cards/);
+  const types=new Set(deck.opening.map(id=>cards.get(id).typeName));
+  const fourth=deck.cards.find(c=>c.printingId!==565&&!types.has(cards.get(c.printingId).typeName));assert.ok(fourth);
+  deck.opening.push(fourth.printingId);validateSeed(seed,cards);
+  deck.opening[3]=deck.opening[0];assert.throws(()=>validateSeed(seed,cards),/four opening cards/);
+ } finally {db.close();}
+});

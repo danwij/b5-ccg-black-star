@@ -32,7 +32,7 @@ export function enterTiming(s:TimingSetup,restart=false){
   const option=flow==="sponsor-pick"?s.sponsor.id:next.kind==="response"?"decline":flow==="enhance-faction"?HUMAN:flow==="propaganda-race"?(next.options.some(o=>o.id==="Narn")?"Narn":next.options[0].id):s.host.id;
   must(timingChoice(s,option));
  }
- expect(s.subject.zone).toBe("support");expect(s.seat.appliedInfluence).toBe(s.definition.printedCost!);return s;
+ expect(s.subject.zone).toBe("support");expect(s.seat.appliedInfluence).toBe(Math.max(0,s.definition.printedCost!-(s.peer?.id==="owner:332" && ["owner:687","owner:1083"].includes(s.definition.id)?3:0)));return s;
 }
 export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN){
  const enemy=actor===HUMAN?NARN:HUMAN,definition=peer,card=injectCard(s.engine,actor,definition,"hand"),effect=getBehavior(definition.behaviorRefsByRuleset["published-original-v1"])!.conflict!;

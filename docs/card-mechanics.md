@@ -3486,3 +3486,8 @@ Carve Up the Galaxy and Don't You Trust Me? admit only their printed influence r
 ## Assembly and conference checkpoint (2026-11-15)
 
 See [the ten-card behavior worksheets](four-groups-twenty.md) for entry/mark exceptions, unanimous temporary influence, physical-entry reveal bans, current-loyalty location targeting, immediate free sponsorship, ISA benefit queues and resolution-time participation policies. Shared scoring preserves actual support-provider totals for strict comparisons. Reversible discard receipts retain face-down state and Consultants storage links; restored storage requires the original host generation. New state is serialized and reviewed in the public reconstruction schema.
+
+
+## Entry and economy checkpoint (2026-11-15)
+
+See [the remaining ten-card worksheets](entry-economy-ten.md). Shared native paths now support once-per-game searches, exact-pair transformation, controller-paid replacement discards, variable opening counts and character entry in Explorer aftermath windows. Effective attachment type governs transfer; Neutral remains distinct from another race. Scheduled allowances retain same-turn neutralization history. Permanent income retains event/agenda provenance. Scoped free sponsorship preserves mandatory payments and admission gates; return receipts restore the same entry across reversals while retaining separately surviving next-turn copy discounts.

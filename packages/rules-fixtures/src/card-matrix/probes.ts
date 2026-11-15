@@ -1,3 +1,5 @@
+import {entryEconomyIds,probeEconomy,propertyEconomy} from "../entry-economy-five-fixtures";
+import {transformationIds,probeTransformation,propertyTransformation} from "../transformation-five-fixtures";
 import {conferenceIds,probeConference,propertyConference} from "../conference-five-fixtures";
 import {assemblyIds,probeAssembly,propertyAssembly} from "../assembly-five-fixtures";
 import {searchIds,probeSearch,propertySearch} from "../search-five-fixtures";
@@ -433,6 +435,8 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card);return;}
+  if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card);return;}
   if(assemblyIds.includes(plan.card.id)){probeAssembly(plan.card);return;}
   if(searchIds.includes(plan.card.id)){probeSearch(plan.card);return;}
@@ -622,6 +626,8 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card);return;}
+  if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card);return;}
   if(assemblyIds.includes(plan.card.id)){probeAssembly(plan.card);return;}
   if(searchIds.includes(plan.card.id)){probeSearch(plan.card);return;}
@@ -2792,6 +2798,8 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card,counterpart);return;}
+  if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card,counterpart);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card,counterpart);return;}
   if(assemblyIds.includes(plan.card.id)){probeAssembly(plan.card,counterpart);return;}
   if(searchIds.includes(plan.card.id)){probeSearch(plan.card,counterpart,interactType);return;}
@@ -3263,6 +3271,8 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(entryEconomyIds.includes(plan.card.id)){propertyEconomy(plan.card);return;}
+  if(transformationIds.includes(plan.card.id)){propertyTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){propertyConference(plan.card);return;}
   if(assemblyIds.includes(plan.card.id)){propertyAssembly(plan.card);return;}
   if(searchIds.includes(plan.card.id)){propertySearch(plan.card);return;}

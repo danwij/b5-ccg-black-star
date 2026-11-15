@@ -92,7 +92,9 @@ export function validateSeed(seed, cards) {
     if (/Home Faction/.test(ambassador.BoldText) !== deck.designations.includes('home-faction')) fail('home designation mismatch');
     if (/Psi Corps Starting/.test(ambassador.BoldText) !== deck.designations.includes('psi-corps')) fail('Psi Corps designation mismatch');
     if (deck.designations.includes('drakh')) fail('Drakh conversion must occur during play');
-    if (deck.opening.length !== 3 || new Set(deck.opening).size !== 3) fail('expected three opening cards');
+    // Owner 565 is the reviewed extra-card G'Kar printing; other ambassadors retain three.
+    const openingCount = ambassador.KeyID === 565 && ambassador.Name === "G'Kar" ? 4 : 3;
+    if (deck.opening.length !== openingCount || new Set(deck.opening).size !== openingCount) fail(openingCount === 3 ? 'expected three opening cards' : 'expected four opening cards');
     const openingTypes = new Set();
     for (const id of deck.opening) {
       if (!counts.has(id) || id === deck.ambassador || id === deck.secondaryAmbassador) fail('opening card missing or reused');

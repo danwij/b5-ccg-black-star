@@ -80,6 +80,7 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  gameUseKey?:string;
   halfLeadership?: boolean;
   boostUntilTurn?:number;
   factionAttackWardRace?: string;
@@ -113,6 +114,8 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  entryEventChoice?:{additionalInfluencePaid?:number;targetId:string;targetGeneration:number;sourceGeneration:number;costs?:Array<{id:string;generation:number}>};
+  chrysalisChoice?:{oldId:string;oldGeneration:number;replacementId:string;replacementGeneration:number;sourceGeneration:number};
   bluffRevealBan?:{turn:number;generation:number};
   assemblyChoice?:{kind:string;targetId:string;generation:number;elder?:"shadow"|"vorlon"};
   goodPressSelection?:{turn:number;generation:number;use:boolean};
@@ -353,7 +356,7 @@ export interface FactionState {
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
   diplomaticRatingBonus?:number;
-  scheduledInfluence?: Array<{ id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ neutralizationsAtEndTurn?:number; id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -563,7 +566,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -630,6 +633,8 @@ export type OperationKind = "cardReturn" | "restrictedRestoration" | "aftermathO
   | "sponsorAction";
 
 export interface OperationRecord {
+  rotationBefore?:boolean;
+  entryOrigin?:"hand"|"discard";
   restrictedApplied?:Array<{id:string;amount:number}>;
   aftermathOutcomeBefore?: ConflictState["aftermathOutcome"];
   entryPolicyId?:string;
@@ -883,6 +888,8 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  neutralizationHistory?:Array<{id:string;generation:number;seatId:string;turn:number}>;
+  visitorDiscounts?:Array<{identityKey:string;turn:number;amount:number}>;
   /** Scripted teaching session; rules still execute through ordinary legal choices. */
   tutorial?: {
     revision: number;
@@ -1114,7 +1121,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */

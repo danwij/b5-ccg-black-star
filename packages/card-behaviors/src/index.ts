@@ -52,6 +52,9 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type EffectOp =
+  | {op:"entryEconomy";kind:"good"|"liberating"|"business"|"visitor"|"soul"}
+  | {op:"transformerSearch"}
+  | {op:"chrysalis"}
   | {op:"growingDistrust"}
   | {op:"pushedWar"}
   | {op:"assemblyEvent";kind:"rebirth"|"council"|"desperate"|"return"|"assets"}
@@ -591,6 +594,8 @@ export interface AbilityActionSpec {
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
 export interface EventBehavior {
+  entryEconomy?:"good"|"liberating"|"business"|"visitor"|"soul";
+  chrysalis?:boolean;
   pushedToWar?:boolean;
   assembly?:"rebirth"|"council"|"desperate"|"return"|"assets";
   requireTargetTrait?:string;
@@ -689,7 +694,7 @@ export interface EventBehavior {
   requireAllMajorAgendasBeforeShadowWar?: boolean;
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
-  rotateControlledCharacter?: { trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
+  rotateControlledCharacter?: { soulHunter?:boolean; name?:string; trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
   conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" | "techno-mages" | "rotated-ability" };
   targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
@@ -1063,6 +1068,14 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  aftermathEntry?:{trait:string;minimumInfluence:number};
+  transformerSearch?:boolean;
+  chrysalisWaiver?:boolean;
+  chrysalisRequired?:boolean;
+  foreignCharacterSponsorDiscount?:number;
+  openingExtraCards?:number;
+  replacementDiscardCost?:number;
+  resistancePerControlledFleetName?:string;
   sponsorDuringShadowWar?:boolean;
   demoteAboveUnrestOne?:boolean;
   forbidLostAftermathsOnOwnConflicts?:boolean;
@@ -2883,6 +2896,17 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({"id":"event.for-good-of-all","event":{"entryEconomy":"good","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"good"}]}}),
+  behavior({"id":"event.liberating-resources","event":{"entryEconomy":"liberating","influenceCost":0,"target":"faction","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"liberating"}],"allowSelfFactionTarget":true}}),
+  behavior({"id":"event.business-success","event":{"entryEconomy":"business","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"business"}]}}),
+  behavior({"id":"event.important-visitor","event":{"entryEconomy":"visitor","influenceCost":5,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"visitor"}]}}),
+  behavior({"id":"event.knowledge-soul","event":{"entryEconomy":"soul","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"soul"}],"rotateControlledCharacter":{"soulHunter":true}}}),
+  behavior({"id":"character.delenn-transformer","character":{"transformerSearch":true,"chrysalisWaiver":true,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"transformerSearch"}]}}}),
+  behavior({"id":"character.delenn-transformed","character":{"chrysalisRequired":true,"canReplaceNamed":["Delenn"],"transferReplacementAttachments":true,"replacementAttachmentTypes":["enhancement","aftermath"],"foreignCharacterSponsorDiscount":2}}),
+  behavior({"id":"event.chrysalis","event":{"chrysalis":true,"influenceCost":0,"target":"none","requireFactionMarks":{"mark":"vorlon","amount":2},"rotateControlledCharacter":{"name":"Delenn"},"irreversibleEffectReason":"Chrysalis replaces and removes a character (R2:p19:e2,p81:e12).","ops":[{"op":"chrysalis"}]}}),
+  behavior({"id":"character.gkar-four-cards","character":{"openingExtraCards":1,"replacementDiscardCost":4}}),
+  behavior({"id":"character.apriori-flentak-nix","character":{"resistancePerControlledFleetName":"Marata Fleet","aftermathEntry":{"trait":"Explorer","minimumInfluence":10}}}),
+  behavior({id:"fixture.economy.return-marks",character:{replaceEntryOnly:true,sponsorMarksRequired:{mark:"shadow",amount:3},entryFactionMarksRequired:{mark:"shadow",amount:3}}}),
   behavior({id:"fixture.assembly.replacement-marks",character:{mustReplaceNamed:["Prototype"],replaceEntryOnly:true,sponsorMarksRequired:{mark:"shadow",amount:3},entryFactionMarksRequired:{mark:"shadow",amount:3}}}),
   behavior({"id":"event.convene-grey-council","event":{"assembly":"council","influenceCost":1,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"council"}]}}),
   behavior({"id":"event.desperate-measures","event":{"assembly":"desperate","influenceCost":8,"target":"none","recordEffects":true,"ops":[{"op":"assemblyEvent","kind":"desperate"}],"irreversibleEffectReason":"Removing a card from the game cannot be reversed (R2:p2:e2)."}}),

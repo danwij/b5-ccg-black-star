@@ -22,7 +22,7 @@ export function settleGrowth(s:GrowthSetup){for(let i=0;i<30&&s.engine.state.pen
 export function sponsorGrowth(s:GrowthSetup){
  const before=s.seat.appliedInfluence;must(actionGrowth(s,`sponsor:${s.subject.id}`));
  for(let i=0;i<15;i++){const p=s.engine.state.pending;if(p?.resume.flow==="sponsor-pick")must(submitGrowth(s,s.host.id));else if(["sponsor-enhancement-host","attach-enhancement"].includes(String(p?.resume.flow)))must(submitGrowth(s,s.learner.id));else if(p?.resume.flow==="enhance-faction")must(submitGrowth(s,HUMAN));else if(p?.kind==="response")must(submitGrowth(s,"decline"));else break;}
- expect(s.subject.zone).toBe("support");expect(s.seat.appliedInfluence-before).toBe(s.definition.printedCost);if(s.definition.id==="owner:497")expect(s.subject.attachedTo).toBe(s.learner.id);s.host.rotated=false;
+ expect(s.subject.zone).toBe("support");expect(s.seat.appliedInfluence-before).toBe(Math.max(0,s.definition.printedCost!-(s.peer?.id==="owner:332" && s.definition.id==="owner:497"?3:0)));if(s.definition.id==="owner:497")expect(s.subject.attachedTo).toBe(s.learner.id);s.host.rotated=false;
 }
 export function forcedWar(s:GrowthSetup,count=1,peer?:typeof s.subject){
  s.engine.state.relations.push({id:`growth-war-${s.engine.state.nextSerial++}`,kind:"war",parties:[HUMAN,NARN],duringCivilWar:false});
@@ -55,12 +55,12 @@ export function runGrowth(s:GrowthSetup){
      if(actual.type==="military" || getBehavior(actual.behaviorId)?.conflict?.participationRequireInitiatorRace && s.engine["race"](s.subject)!==s.seat.race){expect(actionGrowth(s,`support:${s.subject.id}:${actual.id}`).ok).toBe(false);expect(actual.commitments.some(e=>e.instanceId===s.subject.id)).toBe(false);expect(s.subject.rotated).toBe(false);}else{joinGrowth(s,s.subject.id,actual);expect(s.engine["sameRoleProtection"](s.subject)).toBe(false);}}
  }else if(id==="owner:497"){
    let host=s.learner;let type:AbilityName="intrigue";let fleet:typeof host|undefined;
-   if(s.peer?.primaryType==="character")type=(Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0&&n!<5)?.[0]??"leadership") as AbilityName;
+   if(s.peer?.primaryType==="character")type=(Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0&&n!<5)?.[0]??Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0)?.[0]??"leadership") as AbilityName;
    if(s.peer?.primaryType==="fleet"){fleet=s.peerCard!;fleet.zone="support";type="military";must(actionGrowth(s,`lead:${host.id}:${fleet.id}`));settleGrowth(s);}
    const c=conflictFor(s.engine,s.victim.id,type);c.commitments=[];
    if(s.peer?.primaryType==="conflict"){c.cardInstanceId=s.peerCard!.id;c.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;c.type=s.peer.subtypes[0].toLowerCase();type=c.type as AbilityName;if(type==="military"){fleet=injectCard(s.engine,HUMAN,s.create("learner-fleet","fleet",{military:7}),"support");must(actionGrowth(s,`lead:${host.id}:${fleet.id}`));settleGrowth(s);}}
    const used=fleet?"leadership":type,printed=(s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(host.printedDelta[used]??0);
-   joinGrowth(s,fleet?.id??host.id,c);c.automaticOpposition=100;finishGrowthConflict(s,c);expect((s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(s.engine.state.instances[host.id].printedDelta[used]??0)).toBe(Math.min(5,printed+1));expect(s.subject.zone).toBe("support");
+   joinGrowth(s,fleet?.id??host.id,c);c.automaticOpposition=100;finishGrowthConflict(s,c);expect((s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(s.engine.state.instances[host.id].printedDelta[used]??0)).toBe(printed<5?printed+1:printed);expect(s.subject.zone).toBe("support");
  }else if(id==="owner:540"){
    const c=forcedWar(s,1,s.peer?.primaryType==="fleet"?s.peerCard:undefined);finishGrowthConflict(s,c);expect(c.won).toBe(false);expect(c.rewardThresholdMet).toBe(false);
    if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,s.peer.subtypes[0].toLowerCase() as AbilityName);actual.initiatorSeat=NARN;actual.targetFactionSeat=HUMAN;actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.commitments=[];

@@ -284,3 +284,5 @@ The eight-influence character enhancement converts half the recipient's
 Diplomacy, rounded up, into Intrigue, recalculated each determine initiative
 step. La'shan supplies a +4 bonus from his printed eight Diplomacy. The list
 remains 60 cards with the same opening.
+
+The reviewed four-card G'Kar printing (owner 565) uses four normal opening hand cards, each with a distinct primary type. The ambassador remains separate. Other ambassadors keep three normal hand cards; the library validates this exception by exact printing identity, and opening recipes retain their variable-length array.

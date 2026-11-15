@@ -4383,7 +4383,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. If you have at least 10 influence, you may play this character directly from your hand immediately after winning an Explorer conflict (as if he was an aftermath). This character has +1 damage resistance for each Marata Fleet you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.apriori-flentak-nix"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "apriori_flentak_&_nix.webp"
@@ -4400,9 +4402,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.apriori-flentak-nix; docs/entry-economy-ten.md; phase4-transformation-five.test.ts; five-layer matrix; R1 setup, actions, replacement and aftermaths; R2:p19:e2,p30:e3,p46:e9,p46:e10,p81:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12192,7 +12194,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Vorlon Marks and the Triluminary.  Rotate Delenn. Replace Delenn with Delenn transformed from your hand, and transfer her aftermaths and enhancements.  Your unrest increases by 2.  Neutralize Delenn transformed."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.chrysalis"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chrysalis.webp"
@@ -12209,9 +12213,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.chrysalis; docs/entry-economy-ten.md; phase4-transformation-five.test.ts; five-layer matrix; R1 setup, actions, replacement and aftermaths; R2:p19:e2,p30:e3,p46:e9,p46:e10,p81:e12.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17891,7 +17895,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Once per game, you may rotate Delenn to search your deck and take Delenn Transformed, Triluminary, and Chrysalis into your hand. The Chrysalis Event does not require Vorlon Marks and does not increase Minbari unrest when played."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.delenn-transformer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delenn_(search).webp"
@@ -17908,9 +17914,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.delenn-transformer; docs/entry-economy-ten.md; phase4-transformation-five.test.ts; five-layer matrix; R1 setup, actions, replacement and aftermaths; R2:p19:e2,p30:e3,p46:e9,p46:e10,p81:e12.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -18003,7 +18009,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor character from other races at -2 cost.  The Chrysalis event is required to bring Delenn Transformed into play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.delenn-transformed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delenn_transformed.webp"
@@ -18020,9 +18028,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.delenn-transformed; docs/entry-economy-ten.md; phase4-transformation-five.test.ts; five-layer matrix; R1 setup, actions, replacement and aftermaths; R2:p19:e2,p30:e3,p46:e9,p46:e10,p81:e12.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -27750,7 +27758,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each of your characters or fleets that is neutralized this turn, and for each Destiny Mark you have, you gain +2 influence to use on the next turn only.  This influence does not count toward power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.for-good-of-all"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "for_the_good_of_all.webp"
@@ -27767,9 +27777,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.for-good-of-all; docs/entry-economy-ten.md; phase4-entry-economy-five.test.ts; native choices and five-layer matrix; R1 entry/cost/reversal; R2:p43:e8,p53:e1,p53:e2,p53:e3,p64:e5,p64:e6,p64:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29144,7 +29154,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You begin the game with one additional card in your starting hand. You must still conform to all other starting hand restrictions. To replace G'Kar, you must discard 4 cards from your hand (in addition to any other costs.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gkar-four-cards"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'kar_(card).webp"
@@ -29161,9 +29173,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.gkar-four-cards; docs/entry-economy-ten.md; phase4-transformation-five.test.ts; five-layer matrix; R1 setup, actions, replacement and aftermaths; R2:p19:e2,p30:e3,p46:e9,p46:e10,p81:e12.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -34171,7 +34183,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard a number of cards from your hand equal to the printed cost of a Corporate character in your hand to sponsor that character for free directly to your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.business-success"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "how_to_succeed_in_business.webp"
@@ -34188,9 +34202,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.business-success; docs/entry-economy-ten.md; phase4-entry-economy-five.test.ts; native choices and five-layer matrix; R1 entry/cost/reversal; R2:p43:e8,p53:e1,p53:e2,p53:e3,p64:e5,p64:e6,p64:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35410,7 +35424,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Sponsor a limited character loyal to your race for free. This character cannot attack. Discard the character at the end of the turn. Any player may sponsor a copy of that character at 3 less cost next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.important-visitor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "important_visitor.webp"
@@ -35427,9 +35443,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.important-visitor; docs/entry-economy-ten.md; phase4-entry-economy-five.test.ts; native choices and five-layer matrix; R1 entry/cost/reversal; R2:p43:e8,p53:e1,p53:e2,p53:e3,p64:e5,p64:e6,p64:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39449,7 +39465,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Soul Hunter you control.  Target a character in another player's discard pile who is not currently in play.  The character becomes your supporting character for the rest of the turn, and is then discarded (to the same discard pile)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.knowledge-soul"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "knowledge_of_the_soul.webp"
@@ -39466,9 +39484,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.knowledge-soul; docs/entry-economy-ten.md; phase4-entry-economy-five.test.ts; native choices and five-layer matrix; R1 entry/cost/reversal; R2:p43:e8,p53:e1,p53:e2,p53:e3,p64:e5,p64:e6,p64:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41642,7 +41660,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who gained permanent influence this turn from an event or agenda.  Apply 5 times the amount of influence gained.  You gain that same amount of influence.  Your target loses the gained influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.liberating-resources"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "liberating_resources.webp"
@@ -41659,9 +41679,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.liberating-resources; docs/entry-economy-ten.md; phase4-entry-economy-five.test.ts; native choices and five-layer matrix; R1 entry/cost/reversal; R2:p43:e8,p53:e1,p53:e2,p53:e3,p64:e5,p64:e6,p64:e7.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
