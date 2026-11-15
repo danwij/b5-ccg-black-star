@@ -1048,7 +1048,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     const named = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryIfNamedInPlay : undefined;
     if (named && Object.values(state.instances).some((source) =>
       (source.zone === "support" || source.zone === "innerCircle") && catalog.get(source.definitionId)?.name === named.name)) total += named.amount;
-    const militaryWhile = behavior?.fleet?.militaryWhile;
+    const militaryWhile = !cardTextBlanked(state, card, catalog) ? behavior?.fleet?.militaryWhile : undefined;
     if (militaryWhile) total += militaryWhileBonus(state, card, militaryWhile);
     for (const other of abilityModifierSources(state, catalog, ability, "fleet-grant")) {
       if (other.neutralized || (other.zone !== "support" && other.zone !== "innerCircle")) continue;
@@ -1542,6 +1542,7 @@ function hostZeroHighestAbility(
     const otherBehaviorId =
       otherDef.behaviorRefsByRuleset[state.manifest.rulesetId] ?? Object.values(otherDef.behaviorRefsByRuleset)[0];
     if (getBehavior(otherBehaviorId)?.aftermath?.hostZeroHighestAbility) {
+      if (cardTextBlanked(state, other, catalog)) continue;
       active = true;
       break;
     }

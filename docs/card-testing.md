@@ -161,3 +161,11 @@ explicit regression-hunt command, not a replacement for the default gate.
 ### Catalog-growth preflight
 
 Before the full gate for a card batch, audit deterministic counterpart changes on existing subjects and fixed catalog-size assertions. When enabling owner events, update the explicit enabled-event count in `generic-event-costs.test.ts` to the reviewed pool total while retaining every per-printing cost assertion. Run the changed guard in the focused checkpoint. Group changes in sets of five; use a smaller full-suite checkpoint when sourced rules require broader engine work.
+
+### Enabled-pool fixture inventory and boundary checks
+
+Run `npm run audit:fixtures` after fixture or behavior changes to refresh `docs/generated/enabled-card-fixture-inventory.json`. It covers enabled owner printings and published seed definitions, records every behavior field path, and links assertion sources. `card-fixture-inventory.test.ts` rejects a behavior-bearing enabled printing with no explicit fixture source reference. These references locate evidence for review; they do not certify its quality or replace native and discriminating scenarios.
+
+The pool-wide blanking and activation-zone audit files supplement per-card fixtures with shared invariants and native attack/command checks. The matrix's replay supplement requires a real pass to change the opportunity, then restores and repeats it on the same engine, comparing state and both views. See [the enabled-card audit record](enabled-card-fixture-audit.md) for scope and source oracles.
+
+For these new probe families, `npm run test:fixtures:mutations` runs effect-suppression and known-legal-rejection checks in an editable validation workspace. `npm run test:fixtures:mutations -- --boundaries` checks the pool-wide probes. Each run retains its baseline, exact mutation, hashes, intended failing assertions, and restored-baseline result under its own `.test-results` directory. Mutation checks do not run automatically during ordinary validation and cannot run against a production or frozen source tree.

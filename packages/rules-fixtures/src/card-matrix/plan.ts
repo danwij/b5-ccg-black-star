@@ -368,6 +368,11 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if (behavior?.event?.target === "outside") return ["character", "fleet", "location", "group", "enhancement", "aftermath", "agenda", "contingency", "conflict", "event"];
+  if (behavior?.id === "group.half-damage-chars-in-dip-conflict") return ["character", "conflict"];
+  if (behavior?.id === "fleet.mil-while-oppose-location-5") return ["location"];
+  // These events change faction endpoints/unrest, rather than targeting cards.
+  if (["event.tension-own-signed-1", "event.tension-mutual-plus-1", "event.unrest-signed-1"].includes(behavior?.id ?? "")) return [];
   if(behavior?.conflict?.cosmicOutcome)return ["character","fleet"];
   if(behavior?.character?.characterPolicy==="hyach"||behavior?.enhancement?.fleetPolicy)return ["fleet"];
   if(behavior?.conflict?.conflictPolicy)return ["character","fleet"];

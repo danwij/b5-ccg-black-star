@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 327 blocked printings; 18 assessed; 309 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 257 blocked printings; 14 assessed; 243 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -995,13 +995,13 @@ Acceptance focus: All printed clauses; no double discount, spent allowance reten
 
 ### man-for-all-seasons-initiation
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Conflict-Round opposition election and source-rotation exceptions across selected conflicts.
 
 Cards:
 
-- Man for All Seasons (owner:860; enhancement; blocked)
+- Man for All Seasons (owner:860; enhancement; enabled)
 
 Existing code to inspect: docs/conflict-allegiance-five.md; R2:p68:e10 (2000-07-05).
 
@@ -1854,13 +1854,13 @@ Acceptance focus: Exactly five guarded printings; duplicate spellings and cap ac
 
 ### replacement-triggered-conflict-and-attack-choices
 
-Classification: new-mechanism-candidate. Currently blocked: 3.
+Classification: new-mechanism-candidate. Currently blocked: 2.
 
 Capability: Conditional replacement followed by conflict and attack choices.
 
 Cards:
 
-- Disillusioned Garibaldi (owner:382; character; blocked)
+- Disillusioned Garibaldi (owner:382; character; enabled)
 - Draal the Caretaker (owner:402; character; blocked)
 - Ranger Lennier (owner:1198; character; blocked)
 
@@ -2846,7 +2846,7 @@ Acceptance focus: Current directed tension, faction versus fleet race, explicit 
 
 ### expanded-special-attacks
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Broader out-of-conflict permissions, attacker teardown and attacks against fleet leaders.
 
@@ -2854,7 +2854,7 @@ Cards:
 
 - Open Season (owner:1039; event; enabled)
 - Lovell (owner:836; character; enabled)
-- Breaching Pod (owner:168; event; blocked)
+- Breaching Pod (owner:168; event; enabled)
 
 Existing code to inspect: docs/racial-attacks-batch.md; docs/special-attacks-batch.md; R2:p66:e10, p63:e1-e3.
 
@@ -2897,13 +2897,13 @@ Acceptance focus: New/dissolved relations after play, multiple trades, insuffici
 
 ### mark-counted-next-turn-economy
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Remaining historical neutralization-triggered grants.
 
 Cards:
 
-- For the Good of All (owner:535; event; blocked)
+- For the Good of All (owner:535; event; enabled)
 
 Existing code to inspect: scheduleFactionAllowances, scheduledInfluence and readyPayments; For the Good of All owner text; Reap The Whirlwind moved to future-economy-five-printings.
 

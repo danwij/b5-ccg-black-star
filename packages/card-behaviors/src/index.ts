@@ -1027,6 +1027,8 @@ export interface ActivatedBehavior {
   conflictTypes?: string[];
   requireConflictBabylonLoss?: boolean;
   conflictType?: string;
+  /** Supplied strength requires this source's ordinary participation permission. */
+  requireCanParticipate?: "support" | "oppose";
   /** Target must be a teep (printed Psi > 0 if fully healed). */
   requireTeep?: boolean;
   requireNeutralTeep?: boolean;
@@ -4357,6 +4359,8 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
         printedPayment: { ability: "diplomacy", amount: 1 },
         target: "conflict",
         conflictType: "diplomacy",
+        requireCanParticipate: "support",
+        validateTargets: true,
         ops: [{ op: "addConflictSupport", amount: 10 }],
       },
     },

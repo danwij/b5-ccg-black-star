@@ -4704,6 +4704,7 @@ export class Engine {
     const characterOpportunities=this.characterOpportunityPreviews(seatId,activationCards);
     for (const card of activationCards) {
       if (card.zone !== "innerCircle" && card.zone !== "support" && !(card.zone==="agenda" && !card.faceDown && this.activationChoices(card).length>0)) continue;
+      if (this.hostTextBlanked(card)) continue;
       const behavior = this.behavior(card);
       const shared=this.activationChoices(card);
       if(shared.some(choice=>choice.healing || choice.anyPlayer)){
@@ -13866,17 +13867,17 @@ export class Engine {
         this.state.operations.push({ id: `op-${this.state.nextSerial++}`, kind: "discardRetrieval", seatId: actor,
           amount: 1, reversible: true, reversed: false, targetInstanceId: picked.id, sourceInstanceId: source.id });
       } else if (op.op === "returnTopFleetToHand") {
-        const fleet = Object.values(this.state.instances)
-          .filter((card) => card.ownerSeat === actor && card.zone === "discard" && this.def(card).primaryType === "fleet" && this.race(card) === op.race)
-          .at(-1);
+        this.reconcileDiscardLedger();
+        const fleet = orderedDiscard(this.state, actor).map(id => this.state.instances[id])
+          .find(card => this.def(card).primaryType === "fleet" && this.race(card) === op.race);
         if (!fleet) throw new Error("There is no matching fleet in your discard pile.");
         this.moveZone(fleet, "hand");
         fleet.faceDown = true;
       } else if (op.op === "addConflictSupport") {
         const conflict = this.state.conflicts.find((entry) => entry.id === targets[0]) ?? this.state.conflicts.find((entry) => entry.status === "initiated");
         if (!conflict) throw new Error("Choose a conflict.");
-        conflict.support += op.amount;
-        conflict.sides[actor] = (conflict.sides[actor] ?? 0) + op.amount;
+        this.applyOps(actor, source, [{ op: "conflictStrength", role: "support", amount: op.amount,
+          ...(conflict.multiSide ? { sideSeat: actor } : {}) }], [conflict.id]);
       } else if(op.op==="inspectHandForEntry"){
         this.beginHandEntryInspection(actor,source.id,this.targetSeat(targets,actor),op.entry);
       } else if(op.op==="revealUntilCharacterRestore"){
@@ -17229,7 +17230,7 @@ export class Engine {
     for (const commitment of conflict.commitments) {
       if (commitment.instanceId === joining.id) continue;
       const source = this.state.instances[commitment.instanceId];
-      if (!source || source.neutralized) continue;
+      if (!source || source.neutralized || this.hostTextBlanked(source)) continue;
       const amount = this.behavior(source)?.character?.damagePeersOnParticipate;
       if (!amount) continue;
       const type = this.def(joining).primaryType;
@@ -19890,11 +19891,12 @@ export class Engine {
     }
     if(ignoreReductions)return remaining;
     const filter = card.halfDamageAbilityFilterUntilEot;
-    const permanentHalf = Boolean(this.behavior(card)?.fleet?.halfDamageWhenAttacked);
+    const permanentHalf = !this.hostTextBlanked(card) && Boolean(this.behavior(card)?.fleet?.halfDamageWhenAttacked);
     let enhancementHalf = false;
     for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const enhancement = this.behavior(attached)?.enhancement;
+      if (this.hostTextBlanked(attached)) continue;
       if (!enhancement?.hostHalfDamageWhenAttacked) continue;
       if (enhancement.hostHalfDamageRequiresNoFactionDoom && this.factionHasDoomMark(card.controllerSeat)) continue;
       enhancementHalf = true;
@@ -19908,7 +19910,7 @@ export class Engine {
         (!filter || !attackAbility || filter === attackAbility)));
     if (halfApplies) {remaining = Math.ceil(remaining / 2);
       if(permanentHalf)measure(0,card,"Attack damage is halved, rounded up","half");
-      for(const source of attachedCards(this.state,card.id))if(this.inPlay(source) && !source.neutralized && this.behavior(source)?.enhancement?.hostHalfDamageWhenAttacked && !(this.behavior(source)?.enhancement?.hostHalfDamageRequiresNoFactionDoom && this.factionHasDoomMark(card.controllerSeat)))measure(0,source,"Attack damage is halved, rounded up","half");
+      for(const source of attachedCards(this.state,card.id))if(this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.hostHalfDamageWhenAttacked && !(this.behavior(source)?.enhancement?.hostHalfDamageRequiresNoFactionDoom && this.factionHasDoomMark(card.controllerSeat)))measure(0,source,"Attack damage is halved, rounded up","half");
       if(!permanentHalf && !enhancementHalf)measure(0,null,"Temporary or participant protection; attack damage is halved, rounded up","half");
     }
     if(opponent && this.state.attackContext?.targetId===card.id && elderFleetAssaultActive(this.state,opponent,this.deps.catalog))return remaining;
@@ -19928,9 +19930,10 @@ export class Engine {
     for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const resist = this.behavior(attached)?.aftermath?.hostAttackDamageResist ?? 0;
+      if (this.hostTextBlanked(attached)) continue;
       remaining = Math.max(0, remaining - measure(resist,attached));
     }
-    const perEnhancement = this.behavior(card)?.fleet?.attackDamageResistPerEnhancement ?? 0;
+    const perEnhancement = this.hostTextBlanked(card) ? 0 : this.behavior(card)?.fleet?.attackDamageResistPerEnhancement ?? 0;
     if (perEnhancement > 0) {
       let enhancementCount = 0;
       for (const attached of attachedCards(this.state,card.id)) {
@@ -19943,6 +19946,7 @@ export class Engine {
     for (const attached of attachedCards(this.state,card.id)) {
       if (attached.neutralized || (attached.zone !== "support" && attached.zone !== "innerCircle")) continue;
       const reduction = this.behavior(attached)?.enhancement?.hostAttackDamageReduction ?? 0;
+      if (this.hostTextBlanked(attached)) continue;
       remaining = Math.max(0, remaining - measure(reduction,attached));
     }
     const cap = wasAttacked && attackAbility !== "psi" && !this.hostTextBlanked(card)
@@ -22325,7 +22329,7 @@ export class Engine {
     if (card.cannotBeAttackedUntilEot || this.hasCombatRestriction(card, "no-being-attacked")) return true;
     if (this.activeHostEnhancements(card).some(effect => effect.hostCannotBeAttackedExceptPsiParticipation) && !this.state.conflicts.some(conflict =>
       (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === "psi" && conflict.commitments.some(commitment => commitment.instanceId === card.id))) return true;
-    return Boolean(this.behavior(card)?.character?.cannotBeAttacked);
+    return !this.hostTextBlanked(card) && Boolean(this.behavior(card)?.character?.cannotBeAttacked);
   }
 
   private attackEffectiveAbilities(target: CardInstance, conflict: ConflictState,attacker?:CardInstance): AbilityName[] {
@@ -23901,6 +23905,10 @@ export class Engine {
     return candidates.filter(c=>legal.includes(c.id) && (!spec.ongoingPromotion || !this.promotionRestriction(c,Boolean(spec.promotionBuyout && this.def(c).name==="Jeffrey Sinclair" && c.freeReplaceWithName==="Entil'zha")) || this.promotionPermission(c)));
   }
   private activatedTargetLegal(actor: string, source: CardInstance, activated: ActivatedBehavior, target: CardInstance | undefined, targetId = target?.id): boolean {
+    if (activated.requireCanParticipate) {
+      const conflict = this.state.conflicts.find(c => c.id === targetId);
+      if (!conflict || !this.canParticipate(source, conflict, activated.requireCanParticipate, actor)) return false;
+    }
     if(this.behavior(source)?.character?.transformerSearch && this.transformerSearchUsed(source))return false;
     if(activated.policyAction && !this.policyTargetLegal(actor,source,activated.policyAction,target,targetId))return false;
     if(activated.requireTargetSpecies && (!target || !this.isSpeciesMember(target,activated.requireTargetSpecies)))return false;
@@ -24379,6 +24387,7 @@ export class Engine {
 
   private beginActivate(actor: string, instanceId: string): void {
     const card = this.state.instances[instanceId];
+    if (!card || this.hostTextBlanked(card)) throw new Error("That ability is not available while its text is blanked.");
     const behavior = this.behavior(card);
     if (behavior?.location?.purgeMarkReturnNamed) { this.beginShadowShipReturn(actor, card); return; }
     if (behavior?.agenda?.cycleHandCard) { this.beginCycleHand(actor, card); return; }
@@ -24747,6 +24756,7 @@ export class Engine {
     preselected?: ActivatedBehavior,
   ): void {
     const card = this.state.instances[instanceId];
+    if (!card || this.hostTextBlanked(card)) throw new Error("That ability is not available while its text is blanked.");
     const behavior = this.behavior(card);
     const choices = characterActivatedChoices(behavior);
     const activated =
@@ -24949,7 +24959,7 @@ export class Engine {
     const card = this.state.instances[instanceId];
     const behavior = this.behavior(card);
     const activated = activatedOverride ?? activatedOf(behavior);
-    if (!card || !activated) throw new Error("That ability is not available.");
+    if (!card || !activated || this.hostTextBlanked(card)) throw new Error("That ability is not available.");
     if(activated.policyAction && this.actionBanned(card,"activate:default"))throw new Error("That canceled ability cannot be repeated this turn.");
     const specialistMarkSnapshot=activated.specialistAction==="justin" && targetId?this.markTotal(this.state.instances[targetId],"shadow"):undefined;
     if(activated.directHostParticipation){this.finishDirectHostParticipation(actor,card,targetId);return;}

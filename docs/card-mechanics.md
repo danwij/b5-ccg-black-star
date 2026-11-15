@@ -3500,3 +3500,7 @@ See [the twenty-card rules dossier](conflict-and-entry-twenty.md) for the exact 
 ## Tactical actions, attachments and successors (2026-11-15)
 
 See [the twenty-card dossier](action-and-attachment-twenty.md) for exact printings, source decisions and validation. Native attacks, recovery, sponsorship, replacement, bidding and draw processing now support these cards, with entry-bound choices, reversible receipts, faction action bursts and live attachment policies.
+
+## Enabled-card fixture audit (2026-11-15)
+
+See [the audit record](enabled-card-fixture-audit.md) and its generated per-printing fixture inventory. Ordinary activation menus and command continuations share text-blanking checks. Intrinsic fleet strength/halving, participation damage, attached resistance/halving, and highest-ability penalties consult the granting source's active text. Counting attached enhancements still counts their physical presence while the fleet's own text is active. `ActivatedBehavior.requireCanParticipate` reuses ordinary participation permissions for supplied strength; Non-Aligned Aide's `addConflictSupport` uses action-bound `conflictStrength` adjustments so rescoring and cancellation preserve the intended result. Non-Aligned Captain uses the shared discard ledger for its top matching fleet.

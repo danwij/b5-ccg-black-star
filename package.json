@@ -35,6 +35,8 @@
     "dev:server": "tsx apps/server/src/index.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",
+    "audit:fixtures": "tsx tools/import/src/card-fixture-inventory.ts",
+    "test:fixtures:mutations": "node tools/testing/card-fixture-mutations.mjs",
     "triage:cards": "tsx tools/import/src/triage.ts",
     "inventory:blocked": "tsx tools/import/src/blocked-inventory.ts",
     "backlog:cards": "tsx tools/import/src/card-backlog.ts",
