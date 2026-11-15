@@ -1440,7 +1440,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play this event as your first action. Target an opposable conflict initiated by another player. If, at resolution, you provide more support to the conflict than any other player, at resolution you may draw a number of cards equal to three times the influence gained from the conflict by the initiator, and the initiator cannot draw any cards during the Draw Round this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.accommodations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "accommodations.webp"
@@ -1457,9 +1459,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 28 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2628,7 +2630,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player. Cannot be reversed. Rotate all non-character, non-fleet cards he controls for no effect.  The target cannot sponsor, replace, or discard his agenda for the rest of this turn.  The target draws no free cards during the draw round this turn. Discard all copies of Egyptian God of Frustration targeting any of the target's cards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.aint-i-a-stinker"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ain't_i_a_stinker.webp"
@@ -2645,9 +2649,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 51 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3048,7 +3052,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This card cannot be in your starting hand. You cannot play this event if you have an agenda in play with the word \"transfer\" in its effect text. If your influence rating is less than 10, gain as much influence as you need to raise it to 10, ready all cards you control, and draw one card for each point of influence you gained from this event."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.all-in-the-cards"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "all_in_the_cards.webp"
@@ -3065,9 +3071,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Owner printing 59 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -5169,7 +5175,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unneutralize and fully heal a participant supporting character who did not attack this turn. If still unneutralized during resolution, double his support or opposition, then remove him from the game at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.at-any-cost"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "at_any_cost.webp"
@@ -5186,9 +5194,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 99 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6410,7 +6418,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a war conflict.  The target of the war conflict must have not initiated a conflict this turn.  The next fleet that rotates to oppose the conflict applies no opposition during resolution, and does not cause the conflict to become contested."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.battle-momentum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "battle_momentum.webp"
@@ -6427,9 +6437,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 123 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10344,7 +10354,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You begin the game with one additional card in your starting hand. You must still conform to all other starting hand restrictions. John Sheridan is considered to have replaced Jeffrey Sinclair. You may apply 10 influence to replace Captain Sheridan with John Sheridan, transferring all attached cards and marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-sheridan-opening"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_sheridan_(card).webp"
@@ -10361,9 +10373,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 198 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -11736,7 +11748,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target all of your characters who are currently participants in the one conflict.  Apply 2 influence per targeted character.  Ready the targeted characters.  The support or opposition of those characters no longer applies to the conflict.  They cannot participate in the same conflict again."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.change-of-plans"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "change_of_plans.webp"
@@ -11753,9 +11767,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 225 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11934,7 +11948,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have no agenda in play (hidden or not), rotate your ambassador.  Select any agenda from your deck and put it into play, then shuffle your deck.  Your agenda becomes a Major Agenda for as long as it remains in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.charting-the-course"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "charting_the_course.webp"
@@ -11951,9 +11967,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 229 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17732,7 +17748,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any number of ready characters you control. Rotate your ambassador and apply 1 influence for each character targeted. Promote all targeted characters to the Inner Circle. At the end of the turn, return those characters to the supporting cards row."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.delegate-authority"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delegate_authority.webp"
@@ -17749,9 +17767,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 342 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18365,9 +18383,11 @@
     "identityClass": "multiple",
     "printedText": "For the rest of the turn, all your ambassador's abilities increase by +1 for each Destiny Mark he has.  For an additional 5 influence, all your other characters gain +1 to each of their abilities for each Destiny Mark they have.  For an additional 5 influence (11 total), this card becomes a permanent enhancement for your ambassador (with the bonus fixed at play).",
     "effectiveTextByRuleset": {
-      "published-original-v1": "For the rest of the turn, all your ambassador's abilities increase by +1 for each Destiny Mark he has.  For an additional 5 influence, all your other characters gain +1 to each of their abilities for each Destiny Mark they have.  For an additional 5 influence (11 total), this card becomes a permanent enhancement for your ambassador (with the bonus fixed at play)."
+      "published-original-v1": "For the rest of the turn, all your ambassador's abilities increase by +1 for each Destiny Mark he has.  For an additional 5 influence, all your other characters gain +1 to each of their abilities for each Destiny Mark they have.  For an additional 5 influence (11 total), this card becomes a permanent enhancement for your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.destiny-fulfilled"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "destiny_fulfilled.webp"
@@ -18381,12 +18401,21 @@
         "url": null,
         "category": "errata",
         "use": "Phase-4 owner-pool enablement"
+      },
+      {
+        "id": "R2:p31:e2",
+        "title": "Babylon 5 Rulings Update",
+        "publicationDate": "2000-04-11",
+        "locator": "R2:p31:e2; docs/conflict-and-entry-twenty.md",
+        "url": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+        "category": "errata",
+        "use": "Ignore the obsolete fixed-at-play parenthetical. The permanent ambassador bonus is dynamic; raw owner text and artwork are unchanged."
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 354 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21723,7 +21752,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a War Conflict you initiated. At resolution, only count support and opposition from participants if they are controlled by you or by the target of the conflict. If the conflict is successful and there is no opposition at resolution from participant fleets, treat the conflict as if it was uncontested. If the conflict is successful by 10 or more, you may apply 3 influence to return this card to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.duel-to-the-death"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "duel_to_the_death.webp"
@@ -21740,9 +21771,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 418 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33621,7 +33652,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a Techno-mage character you control and target a Crusade or Legacy conflict you initiated. Whenever a player rotates a character or fleet to oppose that conflict, the player must also apply 2 influence or the character/fleet applies no opposition at resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.holo-demons"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "holo-demons.webp"
@@ -33638,9 +33671,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 647 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45175,7 +45208,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a ready character and a conflict in which he could participate. The character is now a participant in the conflict. If the character could use more than one ability to participate in the conflict, his controller must designate one of them. The character may still participate in the conflict normally."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.marked-out"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "marked_out.webp"
@@ -45192,9 +45227,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 868 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58546,7 +58581,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have initiated an opposable Babylon 4 conflict this turn. Target a ready card that could support that conflict. Apply half of its (printed) cost to rotate the target and have it support that conflict. No aftermaths may be played on the target this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.predestination"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "predestination.webp"
@@ -58563,9 +58600,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1125 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64531,7 +64568,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate your Ambassador and target an Ambassador controlled by another player. Rotate the target for no effect. For each 5 additional influence that you apply when you play this event, both ambassadors remain rotated for an additional turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.resigned-to-his-fate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "resigned_to_his_fate.webp"
@@ -64548,9 +64587,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1240 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65085,7 +65124,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Destiny and/or Vorlon Marks. Target a conflict. For the rest of this turn, your characters inflict extra damage when attacking participant characters in the faction that initiated the target conflict. The extra damage is equal to the total number of Destiny and Vorlon Marks in your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.right-makes-might"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "right_makes_might.webp"
@@ -65102,9 +65143,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Owner printing 1251 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73363,7 +73404,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be reversed. Target a Diplomacy, Intrigue, Psi, Leadership, or Military Conflict you did not initiate and lose 1 influence. Target conflict changes its conflict type: Diplomacy to Intrigue, Intrigue to Psi, Psi to Leadership, Leadership to Military, Military to Diplomacy.  Participants in the initiator's faction who support the conflict using the new ability type apply double support at resolution. Prior participants are still participating, with the ability they originally used, and their support and opposition still applies at resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.strange-happenings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strange_happenings.webp"
@@ -73380,9 +73423,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1409 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76939,7 +76982,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All agendas currently in play permanently become Unique (no additional copies may be played for the rest of this game). If more than one copy of the same agenda is currently in play, they may remain in play even though both are Unique, but both still retain the \"Unique\" designation. The cost to play this event is reduced by 2 for each Techno-Mage you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.circle-is-joined"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_circle_is_joined.webp"
@@ -76956,9 +77001,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 1478 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86980,7 +87025,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may participate in a conflict that excludes your race or faction. The restriction is lifted for cards in your faction only. You must abide by all other restrictions in the conflict. Any other players who participate in the conflict may raise their tension toward you by 1 during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.we-cant-allow-that"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_can't_allow_that.webp"
@@ -86997,9 +87044,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1671 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88697,7 +88744,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may not play this event if any of your tension levels toward another race is higher than its starting level. For each race being played with whom your tension toward them is lower than its starting level, you may return to your supporting row a fleet in your discard pile which you could sponsor."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.working-together"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "working_together.webp"
@@ -88714,9 +88763,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1704 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Source decisions and complete behavior worksheets: docs/conflict-and-entry-twenty.md; native commands, client choices and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

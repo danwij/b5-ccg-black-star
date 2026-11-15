@@ -114,6 +114,14 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  majorAgendaGeneration?:number;
+  entryPolicyChoice?:{generation:number;entries:Array<{id:string;generation:number;key:string}>};
+  eventIrreversibleReason?:string;
+  factionEventChoice?:{generation:number;entries:Array<{id:string;generation:number}>};
+  resignedTurns?:number;
+  eventReadyLocks?:Array<{id:string;generation:number;untilTurn:number}>;
+  aftermathBans?:Array<{id:string;generation:number;turn:number}>;
+  participantTacticChoice?:{generation:number;targetId:string;targetGeneration:number;conflictId:string;role:"support"|"oppose";permission?:{source:AbilityName;as:AbilityName;half?:boolean;highest?:boolean}};
   entryEventChoice?:{additionalInfluencePaid?:number;targetId:string;targetGeneration:number;sourceGeneration:number;costs?:Array<{id:string;generation:number}>};
   chrysalisChoice?:{oldId:string;oldGeneration:number;replacementId:string;replacementGeneration:number;sourceGeneration:number};
   bluffRevealBan?:{turn:number;generation:number};
@@ -384,6 +392,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  unpaidConflictModifiers?:string[];
   /** Own-Psi participation or derived bonus at the resolution checkpoint. */
   usedOwnPsi?: boolean;
   attackedDuringConflict?:boolean;
@@ -396,7 +405,7 @@ export interface Commitment {
   instanceId: string;
   seatId: string;
   sideSeat: string;
-  role: "support" | "oppose" | "attack" | "leader";
+  role: "support" | "oppose" | "attack" | "leader" | "participant";
   sourceAbility: AbilityName;
   asAbility: AbilityName;
   /** Contribute ceil(sourceAbility/2) (half-Psi participation / opposition events). */
@@ -404,6 +413,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  modifiers?:Array<{id:string;kind:import("@b5/card-behaviors").ConflictModifierKind;actor:string;turn:number;sourceId:string;sourceGeneration?:number;newType?:AbilityName;canceled?:boolean;used?:boolean;recipient?:{id:string;generation:number;actionId?:string};rewardOffered?:boolean;drawBan?:boolean;tensionOffered?:string[]}>;
   conferenceDone?:boolean;
   searchOutcomeDone?:boolean;
   civicTargets?:string[];
@@ -566,7 +576,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -848,7 +858,7 @@ export interface ConflictPolicyEffect {
 }
 
 export interface ParticipationEffect {
- triggerActionId?:string;consumed?:boolean;
+ immediate?:boolean;triggerActionId?:string;consumed?:boolean;
  id:string;kind:"suppress-support"|"resolution-psi"|"supply-only"|"next-fleet-half"|"block-entry"|"suppress-opposition"|"ban-ability"|"global-entry-ban";turn:number;sourceSeat:string;
  targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
 }
@@ -888,6 +898,14 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface MatchState {
+  holoPaymentQueue?:Array<{actor:string;targetId:string;generation:number;actionId?:string;conflictId:string;modifierId:string}>;
+  uniqueAgendaEffects?:Array<{id:string;key:string;canceled?:boolean}>;
+  uniqueAgendaKeys?:string[];
+  startingTensions?:Record<string,number>;
+  sinclairAssumedReplaced?:boolean;
+  promotionExpiries?:Array<{id:string;targetId:string;generation:number;turn:number;canceled?:boolean}>;
+  markAbilityEffects?:Array<{id:string;turn:number;mark:MarkName;amount:number;targetId:string;targetGeneration:number;canceled?:boolean}>;
+  eventReadyQueue?:{actor:string;sourceId:string;sourceGeneration:number;turn:number;entries:Array<{id:string;generation:number}>};
   neutralizationHistory?:Array<{id:string;generation:number;seatId:string;turn:number}>;
   visitorDiscounts?:Array<{identityKey:string;turn:number;amount:number}>;
   /** Scripted teaching session; rules still execute through ordinary legal choices. */
@@ -1121,7 +1139,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { afterDuel?:{conflictId:string;operationId:string};soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
@@ -1270,6 +1288,7 @@ ambassadorInstanceId: null,
     instances: {},
     conflicts: [],
     tensions,
+    startingTensions:{...tensions},
     civilWarRaces: [],
     relations: [],
     babylon5Influence: 4,
@@ -1343,7 +1362,7 @@ ambassadorInstanceId: null,
   };
 }
 
-function initialTension(a: string, b: string): number {
+export function initialTension(a: string, b: string): number {
   const key = [a, b].sort().join("|");
   if (key === "Centauri|Human") return 1;
   if (key === "Human|Minbari") return 3;

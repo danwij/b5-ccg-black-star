@@ -3491,3 +3491,7 @@ See [the ten-card behavior worksheets](four-groups-twenty.md) for entry/mark exc
 ## Entry and economy checkpoint (2026-11-15)
 
 See [the remaining ten-card worksheets](entry-economy-ten.md). Shared native paths now support once-per-game searches, exact-pair transformation, controller-paid replacement discards, variable opening counts and character entry in Explorer aftermath windows. Effective attachment type governs transfer; Neutral remains distinct from another race. Scheduled allowances retain same-turn neutralization history. Permanent income retains event/agenda provenance. Scoped free sponsorship preserves mandatory payments and admission gates; return receipts restore the same entry across reversals while retaining separately surviving next-turn copy discounts.
+
+## Conflict modifiers and entry policies (2026-11-15)
+
+See [the twenty-card rules dossier](conflict-and-entry-twenty.md) for the exact printings, dated decisions and fixtures. Shared hooks now distinguish participant-only entries from strength, bind conflict modifiers and ready/promotion/aftermath guards to entries/actions, serialize optional opposition payments from specialized joins, and retain start tensions and acquired agenda status. Native event, attack, ready, sponsorship, return and replacement paths remain authoritative. The dossier also records Destiny Fulfilled's later dynamic-bonus ruling.

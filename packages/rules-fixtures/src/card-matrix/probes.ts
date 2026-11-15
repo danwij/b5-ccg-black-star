@@ -1,3 +1,7 @@
+import {entryPolicyIds,probeEntryPolicy,propertyEntryPolicy} from "../entry-policies-five-fixtures";
+import {factionEventIds,probeFactionEvent,propertyFactionEvent} from "../faction-actions-five-fixtures";
+import {tacticIds,probeTactic,propertyTactic} from "../participant-tactics-five-fixtures";
+import {modifierIds,probeModifier,propertyModifier} from "../conflict-modifiers-five-fixtures";
 import {entryEconomyIds,probeEconomy,propertyEconomy} from "../entry-economy-five-fixtures";
 import {transformationIds,probeTransformation,propertyTransformation} from "../transformation-five-fixtures";
 import {conferenceIds,probeConference,propertyConference} from "../conference-five-fixtures";
@@ -435,6 +439,10 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card);return;}
+  if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card);return;}
+  if(tacticIds.includes(plan.card.id)){probeTactic(plan.card);return;}
+  if(modifierIds.includes(plan.card.id)){probeModifier(plan.card);return;}
   if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card);return;}
   if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card);return;}
@@ -626,6 +634,10 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card);return;}
+  if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card);return;}
+  if(tacticIds.includes(plan.card.id)){probeTactic(plan.card);return;}
+  if(modifierIds.includes(plan.card.id)){probeModifier(plan.card);return;}
   if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card);return;}
   if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card);return;}
@@ -2798,6 +2810,10 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(entryPolicyIds.includes(plan.card.id)){probeEntryPolicy(plan.card,counterpart);return;}
+  if(factionEventIds.includes(plan.card.id)){probeFactionEvent(plan.card,counterpart);return;}
+  if(tacticIds.includes(plan.card.id)){probeTactic(plan.card,counterpart);return;}
+  if(modifierIds.includes(plan.card.id)){probeModifier(plan.card,counterpart);return;}
   if(entryEconomyIds.includes(plan.card.id)){probeEconomy(plan.card,counterpart);return;}
   if(transformationIds.includes(plan.card.id)){probeTransformation(plan.card,counterpart);return;}
   if(conferenceIds.includes(plan.card.id)){probeConference(plan.card,counterpart);return;}
@@ -3271,6 +3287,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(entryPolicyIds.includes(plan.card.id)){propertyEntryPolicy(plan.card);return;}
+  if(factionEventIds.includes(plan.card.id)){propertyFactionEvent(plan.card);return;}
+  if(tacticIds.includes(plan.card.id)){propertyTactic(plan.card);return;}
+  if(modifierIds.includes(plan.card.id)){propertyModifier(plan.card);return;}
   if(entryEconomyIds.includes(plan.card.id)){propertyEconomy(plan.card);return;}
   if(transformationIds.includes(plan.card.id)){propertyTransformation(plan.card);return;}
   if(conferenceIds.includes(plan.card.id)){propertyConference(plan.card);return;}

@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
+export type TurnRuleKind = "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -128,6 +128,10 @@ export type EffectOp =
   | {op:"protectFleetLeader"}
   | { op:"grantTraitAttackResistance";amount:number;selectors:Array<{trait:string;race?:string}> }
   | { op:"grantActionAttackResistance"; amount:number }
+  | { op:"entryPolicyEvent";kind:EntryPolicyEventKind }
+  | { op:"factionEvent"; kind:FactionEventKind }
+  | { op:"participantTactic"; kind:ParticipantTacticKind }
+  | { op:"conflictModifier"; kind:ConflictModifierKind }
   | { op:"grantSpecialAttack"; spec:SpecialAttackSpec }
   | { op:"scheduleReadyPayment"; amount:number; timing:"ready"|"endReady"; perFreeTrade?:boolean }
   | { op:"scheduleFactionAllowances"; eligibility:"vorlon"|"isa"; amount:number; perRecipient?:boolean }
@@ -516,7 +520,7 @@ export type EffectOp =
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
   | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string; uncontested?:boolean; supportPerUnrest?:number }
-  | { op: "fullyHealCharacter" }
+  | { op: "fullyHealCharacter"; recordUnneutralize?:boolean }
   | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
   | { op:"damageAttackingParticipantCharactersBeforeExchange";amount:number }
   | { op: "discardControlledCharacterOnFailure"; margin:number }
@@ -593,7 +597,17 @@ export interface AbilityActionSpec {
 
 export type CasualtyTreatmentKind="expendable"|"subversion"|"suicide"|"not-for-you";
 
+export type ConflictModifierKind="accommodations"|"momentum"|"demons"|"right"|"strange"|"allow"|"change"|"cost"|"duel";
+export type ParticipantTacticKind="marked"|"predest"|"cost";
+export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
+export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  entryPolicyEvent?:EntryPolicyEventKind;
+  factionEvent?:FactionEventKind;
+  destinyMode?:0|5|10;
+  forbidOpening?:boolean;
+  conflictModifier?:ConflictModifierKind;
+  participantTactic?:ParticipantTacticKind;
   entryEconomy?:"good"|"liberating"|"business"|"visitor"|"soul";
   chrysalis?:boolean;
   pushedToWar?:boolean;
@@ -668,7 +682,7 @@ export interface EventBehavior {
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
   chooseInfluence?: "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
-  effectTextCost?: "nightwatch-corps" | "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
+  effectTextCost?: "delegate"|"resigned"|"destiny"|"nightwatch-corps" | "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
   requireUnmarkedTargetInMarkedFaction?: MarkName[];
@@ -1075,6 +1089,8 @@ export interface CharacterBehavior {
   foreignCharacterSponsorDiscount?:number;
   openingExtraCards?:number;
   replacementDiscardCost?:number;
+  assumesSinclairReplacement?:boolean;
+  namedSuccessor?:{name:string;cost:number;transferAllAttachments:boolean;transferMarks:boolean};
   resistancePerControlledFleetName?:string;
   sponsorDuringShadowWar?:boolean;
   demoteAboveUnrestOne?:boolean;
@@ -1743,6 +1759,7 @@ export interface EnhancementBehavior {
     duringConflictType?: "diplomacy" | "intrigue" | "military" | "psi";
   };
   /** Permanent ability granted to the attached host while this enhancement remains. */
+  hostAllAbilitiesPerMark?:{mark:MarkName;amount:number};
   hostAbility?: { ability: AbilityName; amount: number };
   initiativeAbilitySnapshot?: {ability:AbilityName;from:AbilityName;excludeBehavior:string};
   /** Multiple permanent abilities on the host (Advanced Training). */
@@ -2896,6 +2913,26 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.feeder",conflict:{rankedResolution:"feeder",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.terrorist-bombings",conflict:{rankedResolution:"bombings",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[]}}),
   behavior({id:"conflict.wheel-fire",conflict:{rankedResolution:"wheel",conflictType:"untyped",resolveFirst:false,rewardMargin:null,war:false,automaticOpposition:0,multiSide:true,chooseSupportedSide:true,onWin:[],chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"]}}),
+  behavior({"id":"event.change-of-plans","event":{"influenceCost":0,"target":"conflict","recordEffects":true,"ops":[{"op":"conflictModifier","kind":"change"}],"conflictModifier":"change"}}),
+  behavior({"id":"event.we-cant-allow-that","event":{"influenceCost":2,"target":"conflict","recordEffects":true,"ops":[{"op":"conflictModifier","kind":"allow"}],"conflictModifier":"allow"}}),
+  behavior({"id":"event.at-any-cost","event":{"influenceCost":6,"target":"none","recordEffects":true,"ops":[{"op":"participantTactic","kind":"cost"}],"participantTactic":"cost"}}),
+  behavior({"id":"event.marked-out","event":{"influenceCost":5,"target":"none","recordEffects":true,"ops":[{"op":"participantTactic","kind":"marked"}],"participantTactic":"marked"}}),
+  behavior({"id":"event.predestination","event":{"influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"participantTactic","kind":"predest"}],"participantTactic":"predest"}}),
+  behavior({"id":"event.aint-i-a-stinker","event":{"influenceCost":3,"target":"faction","recordEffects":true,"factionEvent":"stinker","ops":[{"op":"factionEvent","kind":"stinker"}],"irreversibleEffectReason":"Ain't I a Stinker? cannot be reversed (printed text).","allowSelfFactionTarget":true}}),
+  behavior({"id":"event.all-in-the-cards","event":{"influenceCost":5,"target":"none","recordEffects":true,"factionEvent":"all-cards","ops":[{"op":"factionEvent","kind":"all-cards"}],"forbidOpening":true}}),
+  behavior({"id":"event.delegate-authority","event":{"influenceCost":0,"target":"none","recordEffects":true,"factionEvent":"delegate","ops":[{"op":"factionEvent","kind":"delegate"}],"rotateControlledCharacter":{"ambassador":true},"effectTextCost":"delegate"}}),
+  behavior({"id":"event.resigned-to-his-fate","event":{"influenceCost":1,"target":"character","recordEffects":true,"factionEvent":"resigned","ops":[{"op":"factionEvent","kind":"resigned"}],"rotateControlledCharacter":{"ambassador":true},"effectTextCost":"resigned"}}),
+  behavior({"id":"event.destiny-fulfilled","event":{"influenceCost":1,"target":"none","recordEffects":true,"factionEvent":"destiny","ops":[{"op":"factionEvent","kind":"destiny"}],"modes":[{"id":"0","label":"Ambassador bonus (1 influence)","event":{"influenceCost":1,"target":"none","recordEffects":true,"factionEvent":"destiny","ops":[{"op":"factionEvent","kind":"destiny"}],"destinyMode":0,"effectTextCost":"destiny"}},{"id":"5","label":"All characters this turn (6 influence)","event":{"influenceCost":1,"target":"none","recordEffects":true,"factionEvent":"destiny","ops":[{"op":"factionEvent","kind":"destiny"}],"destinyMode":5,"effectTextCost":"destiny"}},{"id":"10","label":"Permanent ambassador enhancement (11 influence)","event":{"influenceCost":1,"target":"none","recordEffects":true,"factionEvent":"destiny","ops":[{"op":"factionEvent","kind":"destiny"}],"destinyMode":10,"effectTextCost":"destiny"}}]},"enhancement":{"attachTo":"character","hostAllAbilitiesPerMark":{"mark":"destiny","amount":1}}}),
+  behavior({"id":"event.charting-the-course","event":{"influenceCost":6,"target":"none","recordEffects":true,"entryPolicyEvent":"chart","ops":[{"op":"entryPolicyEvent","kind":"chart"}],"rotateControlledCharacter":{"ambassador":true},"irreversibleEffectReason":"The deck search and shuffle cannot be reversed (REV01)."}}),
+  behavior({"id":"event.working-together","event":{"influenceCost":0,"target":"none","recordEffects":true,"entryPolicyEvent":"working","ops":[{"op":"entryPolicyEvent","kind":"working"}]}}),
+  behavior({"id":"event.circle-is-joined","event":{"influenceCost":13,"target":"none","recordEffects":true,"entryPolicyEvent":"circle","ops":[{"op":"entryPolicyEvent","kind":"circle"}]}}),
+  behavior({"id":"event.duel-to-the-death","event":{"influenceCost":0,"target":"conflict","recordEffects":true,"conflictModifier":"duel","ops":[{"op":"conflictModifier","kind":"duel"}]}}),
+  behavior({"id":"character.captain-sheridan-opening","character":{"openingExtraCards":1,"assumesSinclairReplacement":true,"namedSuccessor":{"name":"John Sheridan","cost":10,"transferAllAttachments":true,"transferMarks":true}}}),
+  behavior({"id":"event.accommodations","event":{"influenceCost":3,"target":"conflict","conflictModifier":"accommodations","ops":[{"op":"conflictModifier","kind":"accommodations"}],"recordEffects":true,"firstActionOnly":true}}),
+  behavior({"id":"event.battle-momentum","event":{"influenceCost":1,"target":"conflict","conflictModifier":"momentum","ops":[{"op":"conflictModifier","kind":"momentum"}],"recordEffects":true}}),
+  behavior({"id":"event.holo-demons","event":{"influenceCost":4,"target":"conflict","conflictModifier":"demons","ops":[{"op":"conflictModifier","kind":"demons"}],"recordEffects":true,"rotateControlledCharacter":{"trait":"Techno-mage"}}}),
+  behavior({"id":"event.right-makes-might","event":{"influenceCost":4,"target":"conflict","conflictModifier":"right","ops":[{"op":"conflictModifier","kind":"right"}],"recordEffects":true}}),
+  behavior({"id":"event.strange-happenings","event":{"influenceCost":0,"target":"conflict","conflictModifier":"strange","ops":[{"op":"conflictModifier","kind":"strange"}],"recordEffects":true,"irreversibleEffectReason":"Strange Happenings cannot be reversed (printed text)."}}),
   behavior({"id":"event.for-good-of-all","event":{"entryEconomy":"good","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"good"}]}}),
   behavior({"id":"event.liberating-resources","event":{"entryEconomy":"liberating","influenceCost":0,"target":"faction","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"liberating"}],"allowSelfFactionTarget":true}}),
   behavior({"id":"event.business-success","event":{"entryEconomy":"business","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"entryEconomy","kind":"business"}]}}),

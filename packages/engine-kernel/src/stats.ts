@@ -1064,6 +1064,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = attached.faceDown || cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
+    if(!blocksIncrease&&enhancement?.hostAllAbilitiesPerMark&&(ability!=="psi"||total>0))total+=characterMarkCount(state,card,enhancement.hostAllAbilitiesPerMark.mark,catalog)*enhancement.hostAllAbilitiesPerMark.amount;
     if(!blocksIncrease && enhancement?.hostChosenNonzeroAbilityBonus && attached.hostAbilitySelection?.ability===ability && attached.hostAbilitySelection.hostGeneration===card.entryGeneration)total+=enhancement.hostChosenNonzeroAbilityBonus;
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
     if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
@@ -1147,6 +1148,10 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;
     const receipt = rule.sponsoredAbilityReductions?.find(entry => entry.id === card.id && entry.generation === card.entryGeneration);
     total += receipt?.amounts[ability] ?? 0;
+  }
+  if(definition.primaryType==="character"&&["support","innerCircle"].includes(card.zone))for(const effect of state.markAbilityEffects??[]){
+    if(effect.canceled||effect.turn!==state.turn||effect.targetId!==card.id||effect.targetGeneration!==card.entryGeneration||effect.amount>0&&(blocksIncrease||ability==="psi"&&total<=0))continue;
+    total+=characterMarkCount(state,card,effect.mark,catalog)*effect.amount;
   }
   // This is an ongoing ability multiplier, not a resolution-only contribution bonus.
   if(!blocksIncrease && behavior?.character?.doubleAbilitiesWhenTargetParticipant && !cardTextBlanked(state,card,catalog) && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && c.targetCardId===card.id && (c.targetCardGeneration===undefined || c.targetCardGeneration===card.entryGeneration) && c.commitments.some(k=>k.instanceId===card.id && (k.entryGeneration===undefined || k.entryGeneration===card.entryGeneration) && actionActive(state,k.cardActionId))))total*=2;

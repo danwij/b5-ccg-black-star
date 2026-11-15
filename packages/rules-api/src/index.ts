@@ -533,7 +533,7 @@ export interface ConflictBriefingParticipant {
   providerSeat?: string;
   viewRef: string;
   name?: string;
-  role: "support" | "oppose" | "attack" | "leader";
+  role: "support" | "oppose" | "attack" | "leader" | "participant";
   sideSeat: string | null;
   /** Present only while the live strength estimate is public. */
   amount?: number;
