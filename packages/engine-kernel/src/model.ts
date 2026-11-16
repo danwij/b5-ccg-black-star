@@ -115,6 +115,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  universalAbility?:AbilityName;
   upgradeMarkPayment?:{id:string;generation:number};
   seasonsExclusions?:Array<{generation:number;conflictId:string}>;
   recoveryEventChoice?:{generation:number;plan:RecoveryEventPlan;returnPaid?:boolean;marks?:Array<{id:string;generation:number;mark:MarkName;index:number}>};
@@ -905,7 +906,8 @@ export interface DrawRecord extends DrawContext {
 }
 
 export interface CharacterSearchRequest {
- actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies";excludeName?:string;names?:string[];
+  fromCrusade?:boolean;
+ actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies"|"isabelle";excludeName?:string;names?:string[];
 }
 export interface DiscardOrigin {
  id:string;generation:number;type:string;race:string|null;owner:string;controller:string;fromPlay:boolean;
@@ -924,6 +926,13 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  forceBackDormant?:boolean;
+  trapAttacks?:Array<{actor:string;initiator:string;turn:number;targets:Array<{id:string;generation:number}>;attackers:Array<{id:string;generation:number}>}>;
+  consumedChoices?:Array<{actor:string;sourceId:string;targetSeat:string;stage:"character"|"purge"}>;
+  kemmerAdmissions?:Array<{sourceId:string;targetId:string;generation:number;conflictId:string;turn:number;actionId:string}>;
+  conditionRules?:Array<{playId?:string;id:string;kind:"sanctity"|"nightwatch-purge";sourceId:string;actor:string;target:string;turn:number}>;
+  conditionPayments?:Array<{sourceId:string;actor:string;targetId:string;generation:number;cost:number}>;
+  abilityAdmissions?:Array<{ruleId?:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;conflictId?:string;turn:number;kind:"sanctity"|"trace";actionId:string}>;
   organelleHealing?:Array<{id:string;generation:number;turn:number;mode:"inner"|"ambassador"}>;
   mageReadyOffers?:Array<{targetId:string;generation:number;rotation:number;turn:number;sources:Array<{id:string;generation:number}>}>;
   plaguedSpecies?:string[];

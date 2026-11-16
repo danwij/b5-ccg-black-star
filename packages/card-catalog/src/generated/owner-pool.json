@@ -4232,7 +4232,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "There must be 7 Shadow Marks in play to initiate this conflict. If successful, neutralize all teeps in play, and this card becomes a Global Aftermath that causes all players to pay double cost to sponsor teeps, cumulative with other doubling. Any player may initiate a Diplomacy conflict which, if successful, discards this aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.anti-telepath-virus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "anti-telepath_virus.webp"
@@ -4249,9 +4251,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 81 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -7793,7 +7795,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one player with whom you have a tension of 4 or 5.  If successful, reduce the influence rating of all factions of the target race to the level at which they began the turn  (to a minimum of 10).  Those factions cannot gain any more influence this turn, and this conflict is returned to you hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.blockade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blockade.webp"
@@ -7810,9 +7814,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 149 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -8994,7 +8998,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As your first action, rotate your ambassador and target a character of your race or a neutral character controlled by another player.  The character's owner must apply the character's cost in influence or discard the character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.broken-allegiance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "broken_allegiance.webp"
@@ -9011,9 +9017,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 172 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -14122,7 +14128,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The target faction must have 5 or more Shadow Marks, and must have a lower Influence rating than the Shadows. The target must discard all fleets, locations and one non-Ambassador character with the most possible Shadow Marks. The faction loses 3 Influence and the Shadows gain +1 Influence.  The player may purge all his Shadow Marks.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.consumed-by-shadows"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "consumed_by_shadows.webp"
@@ -14139,9 +14147,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 271 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24188,7 +24196,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate an Inner Circle Corporate character you control and target a supporting (row) Neutral Character or Neutral Fleet.  Apply influence equal to the printed cost of the target. The target is discarded. You may not target Legacy cards, Lorien, Techno-mages, Rangers, or characters with 2 or more Shadow or Vorlon marks with this event."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.everything-has-a-price"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "everything_has_a_price.webp"
@@ -24205,9 +24215,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 464 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25422,10 +25432,15 @@
     ],
     "identityClass": "multiple",
     "printedText": "All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power.",
+    "normalizedTraits": [
+      "Ranger"
+    ],
     "effectiveTextByRuleset": {
-      "published-original-v1": "All Ranger characters gain +2 to their highest ability (or to all tied abilities). Apply 6 influence to initiate an Intrigue conflict.  Unneutralized participants with Shadow Marks who oppose this conflict apply +2 additional opposition.  If successful, gain +1 power."
+      "published-original-v1": "Ranger. Ranger characters get +2 to their highest ability (or highest abilities if tied). Not Cumulative with other copies of Eyes and Ears. Apply 6 influence to initiate an Intrigue Conflict. Unneutralized participants with Shadow Marks who oppose this conflict apply 2 additional opposition. Won: gain +1 Power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.eyes-and-ears"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eyes_and_ears.webp"
@@ -25442,9 +25457,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, agenda] wave=blocked",
+    "coverageNote": "Owner printing 488 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27987,7 +28002,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the Shadow War is in effect, initiate a Diplomacy Conflict or a Military Conflict targeting either the Shadows or the Vorlons. If successful, the target loses 1 influence for each faction that had a participant support the conflict. If, during resolution, both the Shadows and Vorlons have less than 20 influence, the Shadow War is no longer in effect until either has 20 or more influence again. (This is not the same as the Shadow War having \"ended\".)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.force-them-back"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "force_them_back.webp"
@@ -28004,9 +28021,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 538 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37317,7 +37334,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard Isabelle if you have any Shadow Marks. If you control at least 2 characters loyal to a race other than your own who have printed costs of 5 or higher, you may rotate Isabelle as an action to draw a card. As an action, you may discard Isabelle from play to search your deck or Crusade Pile and take Galen and/or Galen's Ship into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.isabelle"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isabelle.webp"
@@ -37334,9 +37353,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 717 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37369,7 +37388,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction immediately after winning the Well of Forever conflict, if you have Galen and Isabelle in your Inner Circle. As an action, rotate this aftermath and neutralize a non-Techno-mage character you control to give that character the text Techno-mage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.isabelles-quest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isabelle's_quest.webp"
@@ -37386,9 +37407,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 718 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42614,7 +42635,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Lose 1 influence to increase your tension toward another faction of your race by 1, or to increase the unrest of any faction of your race by 1. For each player of your race who unconditionally surrenders to you, gain +5 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.local-supremacy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "local_supremacy.webp"
@@ -42631,9 +42654,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Owner printing 816 enabled via Phase-4 wave blocked; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44675,7 +44698,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If any Babylon 4 conflicts are in play, Major Krantz's controller must rotate him to oppose one of them as his first action, if possible. Rotate Major Krantz and target a Zathras character to return the target to his owner's hand or to inflict 1 point of damage on the target. Discard any Zathras cards that are in Major Krantz's faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.major-krantz"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "major_krantz.webp"
@@ -44692,9 +44717,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 856 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44727,7 +44752,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While you are the target of a conflict in which Military may be used, you may discard Major Lianna Kemmer from play to allow one of your Human Locations to oppose the conflict using its Military. (This causes the Location to become a participant.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.major-lianna-kemmer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "major_lianna_kemmer.webp"
@@ -44744,9 +44771,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 857 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -54856,7 +54883,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 10 influence during the conflict round (only) and target another player who has less than 10 influence. Diplomacy may be used in this conflict. Only you and the target may attack in this conflict. If successful, gain +1 influence, and if you have at least 60 support, the target is eliminated from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.out-of-my-sky"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "out_of_my_sky.webp"
@@ -54873,9 +54902,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1051 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60694,7 +60723,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. This character becomes loyal to your race when you sponsor him. While Psychopath is a Nightwatch character, he gains +2 Intrigue. While he is a Nightwatch character, you may rotate him and target a character that was neutralized this turn. Choose either for the target to receive 2 extra severe damage, or for the target's controller to apply an amount of influence equal to the target's printed cost (for no effect)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.psychopath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psychopath.webp"
@@ -60711,9 +60742,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 1163 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66445,7 +66476,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Psi conflict. Any player may apply 1 influence as an action to allow an Inner Circle character he controls to oppose the target conflict, using any ability. Each player may use this event's effect repeatedly, for the rest of this turn (as long as he has sufficient influence)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.sanctity-of-the-mind"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sanctity_of_the_mind.webp"
@@ -66462,9 +66495,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1273 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66802,7 +66835,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target any number of supporting characters controlled by another player. The number of targets cannot exceed their controller's current unrest minus his starting unrest. You may not target characters with attached cards or who have gained boldface text. Shuffle the targets back into their owner's deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.schism"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "schism.webp"
@@ -66819,9 +66854,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 1280 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78873,7 +78908,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play during the resolution of a Military Conflict that targets you.  The initiator's participants do not ready during the next Ready Round.  Next turn, any of your fleets may rotate to attack the initiator's participant fleets; his fleets may attack your attacking fleets in return. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-trap-is-sprung"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_trap_is_sprung.webp"
@@ -78890,9 +78927,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1512 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80948,7 +80985,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, you may rotate a fleet you control to allow Trace Miller to participate in a conflict this turn using any one of his abilities, no matter which would normally be appropriate. If Trace Miller is leading a fleet loyal to your race with a printed Military of 3 or less, that fleet cannot be attacked."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.trace-miller"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "trace_miller.webp"
@@ -80965,9 +81004,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 1552 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83257,7 +83296,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The winner of the conflict must have gained 3 or more influence this turn (from any combination of sources). Target a participant fleet or character, and note the ability that he used in the conflict. Any fleet or character may attack the target using that ability, even if the target is not participating in a conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.universal-enemy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "universal_enemy.webp"
@@ -83274,9 +83315,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1596 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88596,7 +88637,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 2 influence to draw a card. Or target a faction in which more than half of the characters are Nightwatch. During the draw round, the target must discard all characters and fleets he controls that are not loyal to his race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.with-us-or-against-us"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "with_us_or_against_us.webp"
@@ -88613,9 +88656,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 1698 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

@@ -31,6 +31,7 @@ export function homeworldConflict(s: ReturnType<typeof homeworldSetup>, definiti
       ambassador.marks[need.mark] = (ambassador.marks[need.mark] ?? 0) + need.amount;
     }
   }
+  if(behavior.deathOfKosh){const victim=injectCard(s.engine,NARN,catalogMap().get("owner:69")!,"support");conflict.targetCardId=victim.id;conflict.targetCardGeneration=victim.entryGeneration;}
   if (behavior.targetAgenda) {
     const agendaDefinition=[...catalogMap().values()].find(card=>card.primaryType==="agenda" && !getBehavior(card.behaviorRefsByRuleset["published-original-v1"])?.agenda?.major)!;
     const agenda=injectCard(s.engine,NARN,agendaDefinition,"agenda");agenda.faceDown=false;conflict.targetCardId=agenda.id;

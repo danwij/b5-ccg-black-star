@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
+export type TurnRuleKind = "influence-gain-ban" | "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -54,6 +54,10 @@ export type ParticipationPolicyKind = "mage-military"|"media-diplomacy"|"leaders
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type EffectOp =
+  | {op:"conditionConflict";kind:"blockade"|"virus"|"out-sky"|"force-back"}
+  | {op:"conditionAftermath";kind:"consumed"|"trap"}
+  | {op:"conditionAction";kind:NonNullable<ActivatedBehavior["conditionAction"]>}
+  | {op:"conditionEffect";kind:"allegiance"|"schism"|"sanctity"|"nightwatch-purge"}
   | {op:"recoveryService";kind:"oblivion"|"retribution"|"starfire"|"reprisal"}
   | {op:"councilOutcome";kind:"allies"|"expelled"|"league"|"plague"}
   | {op:"opportunismTransfers"}
@@ -611,6 +615,7 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  conditionEvent?:"allegiance"|"price"|"schism"|"sanctity"|"nightwatch-purge";
   recoveryService?:"oblivion"|"retribution";
   recoveryEvent?:RecoveryEventKind;
   tacticalEvent?:TacticalEventKind;
@@ -720,7 +725,7 @@ export interface EventBehavior {
   requireAllMajorAgendasBeforeShadowWar?: boolean;
   irreversibleEffectReason?: string;
   allowSelfFactionTarget?: boolean;
-  rotateControlledCharacter?: { soulHunter?:boolean; name?:string; trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; abilityAbove?:{ability:AbilityName;value:number} };
+  rotateControlledCharacter?: { soulHunter?:boolean; name?:string; trait?: string; mark?: MarkName; marks?: number; ambassador?: boolean; innerCircle?:boolean; abilityAbove?:{ability:AbilityName;value:number} };
   conflictStrength?: { mode: "support-or-oppose" | "oppose"; amount: number | "vorlon-influence" | "paid-half" | "techno-mages" | "rotated-ability" };
   targetForeignRace?: boolean;
   rotateControlledMinPsi?: number;
@@ -845,6 +850,7 @@ export interface DiscardRecoveryAction {
 
 export type MedicalServiceKind="repair"|"artifact"|"lazarenn"|"nhuk";
 export interface ActivatedBehavior {
+  conditionAction?:"trace"|"psychopath-damage"|"psychopath-pay"|"isabelle-draw"|"isabelle-deck"|"isabelle-crusade"|"krantz-return"|"krantz-damage"|"kemmer"|"quest"|"supremacy-tension"|"supremacy-unrest";
   hostPsiSuppression?:boolean;
   sponsorShadowWarCard?:boolean;
   policyAction?:"ranger-training"|"destiny"|"racial-cooperation"|"ranger-strike";
@@ -1097,6 +1103,7 @@ export type DamageProtectionSpec =
 
 export interface CharacterBehavior {
   recoveryService?:"natchok"|"n-grath";
+  conditionCharacter?:"trace"|"krantz";
   leadOnlyFleetRace?:string;
   targetSheridan?:boolean;
   protectNeutralPsiSupporters?:boolean;
@@ -1997,6 +2004,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  conditionConflict?:"blockade"|"virus"|"out-sky"|"force-back"|"eyes";
   factionService?:"favor"|"starfire"|"blips"|"infiltrate";
   councilPolicy?:"allies"|"expelled"|"league"|"plague";
   conflictPolicy?:"open-aggression"|"opportunism";
@@ -2276,6 +2284,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  teepSponsorMultiplier?:number;
+  conditionAftermath?:"quest"|"consumed"|"universal"|"trap";
   recoveryService?:"cult"|"relationship"|"reparations"|"refusal"|"reprisal";
   blocksIsaMembership?:boolean;
   removeHostWhenNeutralized?:boolean;
@@ -2679,6 +2689,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  conditionAgenda?:"eyes"|"supremacy";
   factionService?:"eye"|"blips"|"infiltrate";
   cannotBeBlanked?:boolean;
   factionRecruitDiscount?:{amount:number;types:Array<"character"|"group">;trait?:string;teep?:boolean};
@@ -2913,12 +2924,26 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.services.shadow-discard",event:{target:"fleet",influenceCost:0,requireFactionMarks:{mark:"shadow",amount:1},recordEffects:true,ops:[{op:"discardTarget"}]}}),
   behavior({id:"fixture.services.finite-event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"scheduleTemporaryInfluence",amount:5}]}}),
   behavior({id:"fixture.services.involved-group",group:{activated:{target:"conflict",rotate:true,validateTargets:true,ops:[{op:"conflictStrength",role:"support",amount:5}]}}}),
+  behavior({id:"event.broken-allegiance",event:{conditionEvent:"allegiance",target:"character",influenceCost:5,firstActionOnly:true,rotateControlledCharacter:{ambassador:true},recordEffects:true,ops:[{op:"conditionEffect",kind:"allegiance"}]}}),
+  behavior({id:"event.everything-has-a-price",event:{conditionEvent:"price",target:"character-or-fleet",influenceCost:0,targetPrintedCostPayment:{multiplier:1},rotateControlledCharacter:{trait:"Corporate",innerCircle:true},recordEffects:true,ops:[{op:"discardTarget"}]}}),
+  behavior({id:"event.schism",event:{conditionEvent:"schism",target:"none",influenceCost:5,irreversibleEffectReason:"Deck shuffling is irreversible (REV01).",ops:[{op:"conditionEffect",kind:"schism"}]}}),
+  behavior({id:"event.sanctity-of-the-mind",event:{conditionEvent:"sanctity",target:"conflict",conflictType:"psi",influenceCost:1,recordEffects:true,ops:[{op:"conditionEffect",kind:"sanctity"}]}}),
+  behavior({id:"event.with-us-or-against-us",event:{influenceCost:0,target:"none",ops:[],modes:[{id:"draw",label:"Apply 2 influence to draw a card",event:{influenceCost:2,target:"none",ops:[{op:"drawCards",amount:1}]}},{id:"purge",label:"Discard a Nightwatch faction’s foreign characters and fleets during Draw",event:{conditionEvent:"nightwatch-purge",influenceCost:0,target:"faction",allowSelfFactionTarget:true,recordEffects:true,ops:[{op:"conditionEffect",kind:"nightwatch-purge"}]}}]}}),
   behavior({id:"event.retributive-strike",event:{recoveryService:"retribution",target:"none",influenceCost:0,recordEffects:true,modes:[{id:"participation",label:"Apply 4: Techno-mages use any ability in Military conflicts",event:{target:"none",influenceCost:4,ops:[{op:"participationPolicy",kind:"mage-military"}]}},{id:"damage",label:"Damage a Techno-mage and a fleet",event:{recoveryService:"retribution",chooseInfluence:"retributive",target:"none",influenceCost:0,ops:[{op:"recoveryService",kind:"retribution"}]}}],ops:[]}}),
   behavior({id:"enhancement.fixed-in-their-ways",enhancement:{recoveryService:"fixed",targetFaction:true,targetSelfFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:1},onSponsored:[{op:"addMark",mark:"vorlon",amount:1}]}}),
   behavior({id:"aftermath.develop-relationship",aftermath:{recoveryService:"relationship",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",validateTargetEntries:true,remainsInPlay:true,hostAbilityBonuses:{diplomacy:1,intrigue:1,psi:1,leadership:1},ops:[]}}),
   behavior({id:"aftermath.refusal-to-yield",aftermath:{recoveryService:"refusal",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",factionAftermath:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.isabelles-quest",aftermath:{conditionAftermath:"quest",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,validateTargetEntries:true,remainsInPlay:true,ops:[],activated:{conditionAction:"quest",rotate:true,target:"controlled-character",validateTargets:true,ops:[{op:"neutralizeTarget"},{op:"grantTrait",trait:"Techno-mage"}]}}}),
+  behavior({id:"aftermath.consumed-by-shadows",aftermath:{conditionAftermath:"consumed",needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"initiator-faction",validateTargetEntries:true,requireTargetFactionMark:{mark:"shadow",amount:5},ops:[{op:"conditionAftermath",kind:"consumed"}]}}),
+  behavior({id:"aftermath.universal-enemy",aftermath:{conditionAftermath:"universal",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character","fleet"],validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.the-trap-is-sprung",aftermath:{conditionAftermath:"trap",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:["military"],immediate:true,useSelectedFilter:false,target:"none",anyPlayerMayPlay:true,requireConflictTargetsActor:true,validateTargetEntries:true,ops:[{op:"conditionAftermath",kind:"trap"}]}}),
   behavior({id:"aftermath.reparations",aftermath:{recoveryService:"reparations",needsWon:false,anyPlayerMayPlay:true,requireConflictTargetsActor:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,remainsInPlay:true,ops:[]}}),
   behavior({id:"contingency.homunculus",contingency:{recoveryService:"homunculus",trigger:"hostSupports",requiresConflictCard:false,attachTo:"character",requireHostTrait:"Techno-mage",ops:[]}}),
+  behavior({id:"character.trace-miller",character:{conditionCharacter:"trace",activated:{conditionAction:"trace",rotate:false,allowRotated:true,target:"fleet",requireTargetControlled:true,requireReadyTarget:true,rotateTargetCost:true,validateTargets:true,ops:[{op:"conditionAction",kind:"trace"}]}}}),
+  behavior({id:"character.psychopath",character:{onSponsoredLoyaltyToController:true,selfTraitAbilityBonus:{trait:"Nightwatch",ability:"intrigue",amount:2},activatedChoices:[{choiceId:"damage",label:"Inflict 2 severe damage",conditionAction:"psychopath-damage",rotate:true,target:"character",requireSourceTrait:"Nightwatch",validateTargets:true,ops:[{op:"dealSevereDamage",amount:2}]},{choiceId:"pay",label:"Force the controller to apply the printed cost",conditionAction:"psychopath-pay",rotate:true,target:"character",requireSourceTrait:"Nightwatch",validateTargets:true,ops:[{op:"conditionAction",kind:"psychopath-pay"}]}]}}),
+  behavior({id:"character.isabelle",character:{discardWithFactionMarks:["shadow"],activatedChoices:[{choiceId:"draw",label:"Rotate to draw a card",conditionAction:"isabelle-draw",rotate:true,target:"none",validateTargets:true,ops:[{op:"drawCards",amount:1}]},{choiceId:"deck",label:"Discard Isabelle to search your deck for Galen and/or Galen’s Ship",conditionAction:"isabelle-deck",rotate:false,allowRotated:true,discardSelf:true,target:"none",validateTargets:true,ops:[{op:"conditionAction",kind:"isabelle-deck"}]},{choiceId:"crusade",label:"Discard Isabelle to search your Crusade pile for Galen and/or Galen’s Ship",conditionAction:"isabelle-crusade",rotate:false,allowRotated:true,discardSelf:true,requireCrusadePile:true,target:"none",validateTargets:true,ops:[{op:"conditionAction",kind:"isabelle-crusade"}]}]}}),
+  behavior({id:"character.major-krantz",character:{conditionCharacter:"krantz",activatedChoices:[{choiceId:"return",label:"Return a Zathras to its owner’s hand",conditionAction:"krantz-return",rotate:true,target:"character",validateTargets:true,ops:[{op:"conditionAction",kind:"krantz-return"}]},{choiceId:"damage",label:"Inflict 1 damage on a Zathras",conditionAction:"krantz-damage",rotate:true,target:"character",validateTargets:true,ops:[{op:"dealDamage",amount:1,attack:false}]}]}}),
+  behavior({id:"character.major-lianna-kemmer",character:{activated:{conditionAction:"kemmer",rotate:false,allowRotated:true,discardSelf:true,target:"conflict",validateTargets:true,ops:[{op:"conditionAction",kind:"kemmer"}]}}}),
   behavior({id:"character.natchok-var",character:{recoveryService:"natchok"}}),
   behavior({id:"enhancement.luxuries-of-homeworld",enhancement:{recoveryService:"luxuries",attachTo:"character",allowNeutralizedHost:true}}),
   behavior({id:"enhancement.fighter-base",enhancement:{recoveryService:"fighter-base",attachTo:"location",allowNeutralizedHost:true}}),
@@ -2928,6 +2953,13 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"agenda.infiltrate-and-exploit",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionService:"infiltrate",declarationConflict:{type:"intrigue",cost:5,behaviorId:"generated.infiltrate-and-exploit",actionOnly:true}}}),
   behavior({id:"generated.infiltrate-and-exploit",conflict:{factionService:"infiltrate",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
   behavior({id:"conflict.starfire-wheel",conflict:{factionService:"starfire",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,ownController:true,notAmbassador:true,innerCircle:true},onWin:[{op:"adjustUnrest",amount:-1,who:"actor"},{op:"recoveryService",kind:"starfire"}],onLose:[{op:"adjustUnrest",amount:-1,who:"actor"},{op:"recoveryService",kind:"starfire"}]}}),
+  behavior({"id":"conflict.blockade","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"military","conditionConflict":"blockade","validateTargetEntries":true,"targetFaction":{"otherFaction":true,"minTension":4},"onWin":[{"op":"conditionConflict","kind":"blockade"},{"op":"returnConflictToHand"}]}}),
+  behavior({"id":"conflict.anti-telepath-virus","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"intrigue","conditionConflict":"virus","discardUnlessConverted":true,"onWin":[{"op":"conditionConflict","kind":"virus"},{"op":"convertConflict","cardType":"aftermath","target":"global","subtypes":[]}]},"aftermath":{"conflictConversionOnly":true,"needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[],"teepSponsorMultiplier":2,"generatedDiscardConflict":{"type":"diplomacy","automaticOpposition":0}}}),
+  behavior({"id":"conflict.out-of-my-sky","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"military","conditionConflict":"out-sky","initiationCost":10,"validateTargetEntries":true,"targetFaction":{"otherFaction":true},"chooseAlternateParticipation":true,"allowAlternateParticipation":["diplomacy"],"onWin":[{"op":"gainInfluence","amount":1},{"op":"conditionConflict","kind":"out-sky"}]}}),
+  behavior({"id":"conflict.force-them-back","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"untyped","conditionConflict":"force-back","onWin":[{"op":"conditionConflict","kind":"force-back"}]}}),
+  behavior({"id":"agenda.eyes-and-ears","agenda":{"conditionAgenda":"eyes","hidden":false,"major":false,"blocksStandardVictory":false,"declarationConflict":{"type":"intrigue","cost":6,"behaviorId":"generated.eyes-and-ears"}}}),
+  behavior({"id":"generated.eyes-and-ears","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"intrigue","conditionConflict":"eyes","onWin":[{"op":"powerBonus","amount":1}]}}),
+  behavior({"id":"agenda.local-supremacy","agenda":{"conditionAgenda":"supremacy","hidden":false,"major":false,"blocksStandardVictory":false,"activatedChoices":[{"choiceId":"tension","label":"Lose 1 influence: increase tension","conditionAction":"supremacy-tension","rotate":false,"allowRotated":true,"loseInfluenceCost":1,"target":"faction","allowSelfFactionTarget":false,"validateTargets":true,"ops":[{"op":"conditionAction","kind":"supremacy-tension"}]},{"choiceId":"unrest","label":"Lose 1 influence: increase unrest","conditionAction":"supremacy-unrest","rotate":false,"allowRotated":true,"loseInfluenceCost":1,"target":"faction","allowSelfFactionTarget":true,"validateTargets":true,"ops":[{"op":"conditionAction","kind":"supremacy-unrest"}]}]}}),
   behavior({id:"conflict.buy-favor",conflict:{factionService:"favor",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[]}}),
   behavior({id:"group.rabble-rousers",group:{recoveryService:"rabble",chooseEffectRaceOnEntry:true}}),
   behavior({id:"character.ngrath",character:{recoveryService:"n-grath",cannotPromote:true}}),

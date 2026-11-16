@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 217,
+  "blockedCount": 197,
   "assessedBlockedCount": 12,
-  "unreviewedCount": 205,
+  "unreviewedCount": 185,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6932,12 +6932,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:81",
-      "name": "Anti-Telepath Virus",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:82",
       "name": "Apocalypse Box",
       "type": "enhancement",
@@ -6956,21 +6950,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:149",
-      "name": "Blockade",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:153",
       "name": "Blow the Jump Gate",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:172",
-      "name": "Broken Allegiance",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7055,12 +7037,6 @@
       "id": "owner:264",
       "name": "Confusion in Chaos",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:271",
-      "name": "Consumed by Shadows",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7166,21 +7142,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:464",
-      "name": "Everything Has a Price",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:470",
       "name": "Exodus",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:488",
-      "name": "Eyes and Ears",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -7217,12 +7181,6 @@
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:538",
-      "name": "Force Them Back",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7364,18 +7322,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:717",
-      "name": "Isabelle",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:718",
-      "name": "Isabelle's Quest",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:722",
       "name": "It Stops Here",
       "type": "aftermath",
@@ -7418,12 +7364,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:816",
-      "name": "Local Supremacy",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:819",
       "name": "Londo Mollari",
       "type": "character",
@@ -7451,18 +7391,6 @@
       "id": "owner:855",
       "name": "Maintain the Peace",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:856",
-      "name": "Major Krantz",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:857",
-      "name": "Major Lianna Kemmer",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7634,12 +7562,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1051",
-      "name": "Out of My Sky",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1053",
       "name": "Outfoxed",
       "type": "contingency",
@@ -7712,12 +7634,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1163",
-      "name": "Psychopath",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1171",
       "name": "Puppeteer",
       "type": "event",
@@ -7769,18 +7685,6 @@
       "id": "owner:1264",
       "name": "Rumor Mongers",
       "type": "group",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1273",
-      "name": "Sanctity of The Mind",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1280",
-      "name": "Schism",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7982,12 +7886,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1512",
-      "name": "The Trap Is Sprung",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1530",
       "name": "Thirdspace",
       "type": "conflict",
@@ -8009,12 +7907,6 @@
       "id": "owner:1545",
       "name": "Toast to Victory",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1552",
-      "name": "Trace Miller",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -8045,12 +7937,6 @@
       "id": "owner:1595",
       "name": "Unity",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1596",
-      "name": "Universal Enemy",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -8099,12 +7985,6 @@
       "id": "owner:1689",
       "name": "Why Are You Here?",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1698",
-      "name": "With Us or Against Us",
-      "type": "event",
       "category": "unreviewed"
     },
     {

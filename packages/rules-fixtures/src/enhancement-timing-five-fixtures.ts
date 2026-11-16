@@ -37,6 +37,7 @@ export function enterTiming(s:TimingSetup,restart=false){
 export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN){
  const enemy=actor===HUMAN?NARN:HUMAN,definition=peer,card=injectCard(s.engine,actor,definition,"hand"),effect=getBehavior(definition.behaviorRefsByRuleset["published-original-v1"])!.conflict!;
  const member=statPeer(s,"Human","character",10,enemy);member.marks.destiny=2;
+ const kosh=effect.deathOfKosh?injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.id==="owner:69")!,"support"):undefined;if(kosh)s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===actor)!.ambassadorInstanceId!].marks.destiny=5;
  const fleet=statPeer(s,"Narn","fleet",5,enemy),location=injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.name==="Transfer Point Io")!,"support");
  if(effect.requireControlledTrait==="Techno-mage")injectCard(s.engine,actor,OWNER_POOL.find(c=>c.id==="owner:1454")!,"support");
  if(effect.targetFaction?.requireFactionMarks?.mark==="vorlon"){s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===enemy)!.ambassadorInstanceId!].marks.vorlon=1;}
@@ -46,7 +47,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  must(timingChoice(s,`declare:${card.id}`));
  for(let i=0;i<40&&s.engine.snapshot().phase!=="action";i++){
   const p=s.engine.state.pending;if(!p)break;
-  const target=effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
+  const target=kosh?kosh.id:effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
   const offered=p.options.find(o=>o.id.includes(target));
   if(offered)must(timingChoice(s,offered.id));else if(p.options.some(o=>o.id==="decline"))must(timingChoice(s,"decline"));else must(timingChoice(s,p.options[0].id));
  }

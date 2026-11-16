@@ -33,6 +33,17 @@ export function protection(s:ConversionSetup){
 }
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
+ if(peer.id==="owner:1220"){
+  s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.war=true;
+  const rating=s.other.influenceRating,babylon=s.engine.state.babylon5Influence;
+  aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));must(submit(s,`seat:${NARN}`));
+  expect(s.other.influenceRating).toBe(rating-1);expect(s.engine.state.babylon5Influence).toBe(babylon+1);expect(s.engine.state.instances[af.id].zone).toBe("discard");return;
+ }
+ if(peer.id==="owner:221"){
+  s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=false;s.conflict.rewardThresholdMet=false;
+  aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));expect(s.engine.state.pending!.options.some(o=>o.id===s.host.id)).toBe(true);
+  must(submit(s,s.host.id));expect(s.engine.state.instances[af.id].attachedTo).toBe(s.host.id);expect(s.engine.state.instances[af.id].zone).toBe("support");return;
+ }
  if(peer.id==="owner:122"){
   s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.commitments=[{instanceId:s.fleet.id,entryGeneration:s.fleet.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"military",asAbility:"military"}];s.fleet.normalDamage=1;s.fleet.normalDamageTaken={turn:s.engine.state.turn,amount:1};const before=s.fleet.printedDelta.military??0;aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));if(s.engine.state.pending?.resume.flow==="aftermath-target")must(submit(s,s.fleet.id));expect(s.engine.state.instances[s.fleet.id].printedDelta.military).toBe(before+2);expect(s.engine.state.instances[af.id].zone).toBe("discard");expect(s.engine.state.instances[af.id].attachedTo).toBeNull();return;
  }

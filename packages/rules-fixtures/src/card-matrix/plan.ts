@@ -374,6 +374,26 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   // These events change faction endpoints/unrest, rather than targeting cards.
   if(["owner:958","owner:491","owner:844","owner:299","owner:653","owner:666","owner:1392","owner:1184","owner:359","owner:1221"].includes(card.id))return ["character"];
   if(card.id==="owner:487"||card.id==="owner:1231")return ["conflict"];
+  if(card.id==="owner:172")return ["character"];
+  if(card.id==="owner:464")return ["character", "fleet"];
+  if(card.id==="owner:1280")return ["character"];
+  if(card.id==="owner:1273")return ["character", "conflict"];
+  if(card.id==="owner:1698")return ["character", "fleet"];
+  if(card.id==="owner:1552")return ["fleet"];
+  if(card.id==="owner:1163")return ["character"];
+  if(card.id==="owner:717")return ["character", "fleet"];
+  if(card.id==="owner:856")return ["character"];
+  if(card.id==="owner:857")return ["location", "conflict"];
+  if(card.id==="owner:718")return ["character"];
+  if(card.id==="owner:271")return ["character", "fleet", "location"];
+  if(card.id==="owner:1596")return ["character", "fleet"];
+  if(card.id==="owner:1512")return ["fleet"];
+  if(card.id==="owner:149")return [];
+  if(card.id==="owner:81")return ["character"];
+  if(card.id==="owner:1051")return [];
+  if(card.id==="owner:538")return [];
+  if(card.id==="owner:488")return ["character"];
+  if(card.id==="owner:816")return [];
   if(card.id==="owner:163")return []; // Changes a faction allowance, without targeting a card.
   if(card.id==="owner:975")return ["event"];
   if(card.id==="owner:1233")return ["group"];

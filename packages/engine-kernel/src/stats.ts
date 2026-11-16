@@ -508,6 +508,7 @@ export function gainInfluence(
   amount: number,
   opts?: { conflictId?: string; printedReward?:boolean },
 ): void {
+  if(amount>0&&state.turnRules?.some(r=>r.kind==="influence-gain-ban"&&r.targetSeat===entry.seatId&&r.startTurn<=state.turn&&r.endTurn>=state.turn))return;
   if(amount>0&&state.isa.exists&&state.isa.members.includes(entry.seatId)&&state.turnRules?.some(r=>r.kind==="allies-income-ban"&&r.actorSeat!==entry.seatId&&r.startTurn<=state.turn&&r.endTurn>=state.turn))return;
   const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
   if(conflict && getBehavior(conflict.behaviorId)?.conflict?.printedInfluenceOnly && !conflict.declarationBlankedAtReveal && !opts?.printedReward)return;
@@ -1172,6 +1173,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   if(!state.isa.exists||!state.isa.members.includes(card.controllerSeat))for(const c of state.conflicts)if(["initiated","resolved"].includes(c.status)&&!c.declarationBlankedAtReveal&&getBehavior(c.behaviorId)?.conflict?.councilPolicy==="allies"&&c.commitments.some(e=>e.instanceId===card.id&&(e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration)&&actionActive(state,e.cardActionId)))total=Math.ceil(total/2);
   // This is an ongoing ability multiplier, not a resolution-only contribution bonus.
   if(!blocksIncrease && behavior?.character?.doubleAbilitiesWhenTargetParticipant && !cardTextBlanked(state,card,catalog) && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && c.targetCardId===card.id && (c.targetCardGeneration===undefined || c.targetCardGeneration===card.entryGeneration) && c.commitments.some(k=>k.instanceId===card.id && (k.entryGeneration===undefined || k.entryGeneration===card.entryGeneration) && actionActive(state,k.cardActionId))))total*=2;
+  if(!blocksIncrease&&definition.primaryType==="character"&&["support","innerCircle"].includes(card.zone)&&hasCharacterTrait(card,definition,"Ranger",state,catalog)&&state.factions.some(f=>activeAgendaPolicies(state,f.seatId,catalog).some(a=>a.conditionAgenda==="eyes"))){const guard=`eyes-highest:${card.id}`;if(!checkingTargets?.has(guard)){const check=new Set(checkingTargets);check.add(guard);const values=(["diplomacy","intrigue","psi","leadership","military"] as AbilityName[]).map(key=>({key,value:preDamageAbility(state,card,definition,key,catalog,check)}));const best=Math.max(...values.map(v=>v.value));if(values.some(v=>v.key===ability&&v.value===best)&&(ability!=="psi"||baseAbility(card,definition,"psi",state,catalog)>0))total+=2;}}
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){
     const seat=state.factions.find(f=>f.seatId===card.controllerSeat),agenda=activeAgendaPolicies(state,card.controllerSeat,catalog);
     const ambassador=seat?.ambassadorInstanceId===card.id;

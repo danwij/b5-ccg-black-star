@@ -28,7 +28,7 @@ export function probeRecovery(id:string,counterpart?:CardDefinition) {
       s.engine["moveZone"](peer,"innerCircle");const boosted=currentAbility(s.engine.state,peer,counterpart,"leadership",s.catalog);s.subject.suppressed=true;
       expect(currentAbility(s.engine.state,peer,counterpart,"leadership",s.catalog)).toBe(Math.max(0,boosted-1));s.subject.suppressed=false;
     } else {
-      const eligible=id==="owner:91"?["character","enhancement","group","fleet"].includes(counterpart.primaryType):id==="owner:1344"?counterpart.primaryType==="fleet":id==="owner:941"?["Black Omega Auxiliary","Black Omega Fighters","Elite Black Omega"].includes(counterpart.name):id==="owner:452"?Boolean(s.engine["behavior"](peer)?.conflict?.unrestrictedParticipation):false;
+      const eligible=id==="owner:91"?["character","enhancement","group","fleet"].includes(counterpart.primaryType):id==="owner:1344"?counterpart.primaryType==="fleet":id==="owner:941"?["Black Omega Auxiliary","Black Omega Fighters","Elite Black Omega"].includes(counterpart.name):id==="owner:452"?Boolean(counterpart.subtypes.includes("Military")&&s.engine["behavior"](peer)?.conflict?.unrestrictedParticipation):false;
       if(eligible)s.target=peer;
       else if(id!=="owner:1344") {
         expect(useRecovery(s).ok).toBe(false);expect(factionOf(s.engine,HUMAN).appliedInfluence).toBe(0);expect(s.engine.state.instances[s.subject.id].rotated).toBe(false);return s;

@@ -2,6 +2,8 @@
 
 Owner printings that are not playable under `published-original-v1` stay **`blocked`** (or overlay-linked as `normalized`). They are browsable; deck readiness must reject them.
 
+Latest reviewed batch: [twenty conditions and special-action cards](conditions-and-special-actions-twenty.md), with rules evidence, native choices and regression coverage.
+
 ## Current inventory
 
 The machine-readable listing is regenerated with triage:

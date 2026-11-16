@@ -148,6 +148,7 @@ export function probeVorlonLegacyType(card: CardDefinition, counterpart: CardDef
       injectCard(s.engine,HUMAN,OWNER_POOL.find(card=>card.name==="Lorien")!,"support");
       s.caster.marks.destiny=3;
     }
+    if(counterpart.id==="owner:317"){s.engine.state.instances[s.seat.ambassadorInstanceId!].marks.destiny=5;injectCard(s.engine,NARN,OWNER_POOL.find(c=>c.id==="owner:69")!,"support");}
     if(counterpart.id==="owner:1674"){
       s.engine.state.isa.exists=true;s.engine.state.isa.members=[HUMAN,NARN];
     }
@@ -159,6 +160,7 @@ export function probeVorlonLegacyType(card: CardDefinition, counterpart: CardDef
     must(play(s.engine,HUMAN,`declare:${peer.id}`));
     expect(s.engine.state.pending?.resume.side).toBe("vorlon");
     must(play(s.engine,HUMAN,"marks"));
+    if(counterpart.id==="owner:317"){const victim=Object.values(s.engine.state.instances).find(c=>c.definitionId==="owner:69")!;expect(s.engine.state.conflicts.find(c=>c.cardInstanceId===peer.id)!.targetCardId).toBe(victim.id);expect(s.engine["conflictStrength"](s.engine.state.conflicts.find(c=>c.cardInstanceId===peer.id)!).opposition).toBe(8);}
     const conflict=s.engine.state.conflicts.find(entry=>entry.cardInstanceId===peer.id)!;
     expect(conflict).toBeDefined();
     expect(conflict.automaticOpposition).toBe(counterpart.id==="owner:131"?8:0);
