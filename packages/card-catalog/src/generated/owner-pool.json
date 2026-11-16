@@ -13730,7 +13730,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when a participant fleet is attacked.  No more fleets may support the conflict while any un-neutralized fleet is opposing it.  No more fleets may oppose the conflict while any unneutralized fleet is supporting it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.confrontation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "confrontation.webp"
@@ -13747,9 +13749,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30396,7 +30398,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Captain Ivanova; transfer all attached cards and marks. Whenever you win a war conflict, or when a conflict initiated by another player that targets you is lost, gain +1 influence and reduce your Unrest by 1.  This character cannot be attacked by Humans, Drakh, or Rangers. As an action, rotate to search your deck until you find the first Human or Babylon 5 Fleet you could sponsor; you may then apply influence equal to its printed cost to put it into play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.general-ivanova"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "general_ivanova.webp"
@@ -30413,9 +30417,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -31404,7 +31408,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may only initiate Military conflicts that target a player with whom you are at war.  This fleet may be promoted to your Inner Circle. If this fleet is then neutralized, treat it as an Inner Circle character until unneutralized and is not discarded.  (The fleet is not otherwise treated as an Inner Circle character.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.grey-council"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "grey_council_fleet.webp"
@@ -31421,9 +31427,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -34882,7 +34888,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when any fleet you control is attacked. The attack is canceled, although the attacking fleet remains rotated. You may ready the attacked fleet, in which case it is no longer participating in any conflicts. You may remove up to 3 points of damage from one fleet you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.hyperspace-getaway"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hyperspace_getaway.webp"
@@ -34899,9 +34907,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36481,7 +36489,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a character you control with 2 or greater Intrigue.  Reveal when the character is attacked.  You may apply up to 4 additional influence to each event you play for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.intelligence-gathering"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "intelligence_gathering.webp"
@@ -36498,9 +36508,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39888,7 +39898,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have at least 10 influence, you may play Kulan directly from your hand immediately after winning a Crusade conflict (as if he was an aftermath). As an action, rotate to take a fleet with a printed Military of 4 or less from another player's discard pile and place it in your faction with Kulan leading it. Discard the fleet immediately if Kulan is no longer leading it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.kulan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kulan.webp"
@@ -39905,9 +39917,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -43356,7 +43368,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored if permitted by another card.  Lose 1 influence for each Vorlon or Shadow Mark you purge.  During each Ready Round, purge all of your Shadow and Vorlon Marks.  Lorien may only participate in conflicts which already have a participant with Shadow Marks or a participant with Vorlon Marks.  Lorien cannot be enhanced."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lorien"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lorien.webp"
@@ -43373,9 +43387,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -51662,7 +51676,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard a ready supporting card you control.  Name a different card type, either Character, Fleet, Location or Group. Go through your deck until you find the first card of that type that you could immediately sponsor for the same or lower influence cost. Put the new card into play as a supporting card, then shuffle your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.new-priorities"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "new_priorities.webp"
@@ -51679,9 +51695,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54814,7 +54830,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When this card is sponsored, call a Babylon 5 vote. If it passes, Babylon 5 gains +2 influence and no player may count power based on Babylon 5's influence. If it fails, discard this enhancement and you lose 1 influence. Any player may rotate his ambassador as an action to call a Babylon 5 vote. If it passes, Babylon 5 loses 2 influence and this enhancement is discarded. If it fails, the player who called the vote loses 1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.our-last-best-hope"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "our_last,_best_hope.webp"
@@ -54831,9 +54849,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58508,7 +58526,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Other players may ignore your power when checking for victory. Each time you win a conflict that has no participation restrictions, place a Power Token on this card and a Chaos Token on each Drakh Ambassador you control. Count +1 power for each Power Token on this card. If you have at least 15 power and at least double that of each other player, you score a Major Victory this turn. As an action, discard any number of Chaos Tokens to remove an equal amount of damage or severe damage from any card you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.power-supreme"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "power_supreme.webp"
@@ -58525,9 +58545,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, agenda] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59430,7 +59450,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 or more ISA members, and you must be an ISA member.  Target a location. If successful, this card becomes an aftermath on the target which blanks all of its effect text and removes the location from the control of any faction. Any player may initiate a Military Conflict targeting the location which, if successful, discards this aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.prohibited-area"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prohibited_area.webp"
@@ -59447,9 +59469,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59687,7 +59709,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage character or fleet. Reveal when the target is attacked to cancel the attack; the attacker remains rotated. Or reveal when the target, and only the target, is targeted by an event or aftermath to cancel that event or aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.protected"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "protected.webp"
@@ -59704,9 +59728,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting, contingency] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63233,7 +63257,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply Influence equal to the target fleet's Military.  Place a number of tokens on the target fleet equal to the controller's unrest. Place the fleet to the side, outside any faction. Remove one token from the fleet each Ready round.  Discard this card and return the fleet to the owner's control when there are no more tokens on it."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.recalled"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "recalled.webp"
@@ -63250,9 +63276,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65910,7 +65936,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must be an ISA member to play this Event. Target two non-ambassador Inner Circle characters, one controlled by you and one controlled by another ISA member. If that other member agrees, exchange the characters (you each take the target controlled by the other player and place it in your Inner Circle)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.round-table"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "round_table.webp"
@@ -65927,9 +65955,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73007,7 +73035,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this agenda to search through your deck and take the first Babylon 4 Conflict you find into your hand. (Shuffle your deck afterwards.) If another player is claiming victory, each Won Aftermath targeting your faction as a whole that has \"Babylon 4\" in its effect text reduces the amount of power you need to win by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.steal-babylon4"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "steal_babylon_4.webp"
@@ -73024,9 +73054,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75324,7 +75354,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a Military Conflict. Reveal when a fleet rotates to oppose the conflict. This conflict gains 5 more opposition. No more fleets may oppose this conflict. Damage resistance of, and all restrictions on attacks against, supporting fleets are ignored in this conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.tactical-error"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tactical_error.webp"
@@ -75341,9 +75373,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76789,7 +76821,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this Agenda and target a conflict. Double the printed ability of your opposing participants at resolution of the target conflict.  Whenever you lose influence, you lose an additional influence. If another player loses influence from a conflict you initiated that targeted him, that player must also transfer 1 influence to you. You may not discard or replace this agenda while you are the target of a conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.terror-tactics"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "terror_tactics.webp"
@@ -76806,9 +76840,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77620,7 +77654,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. To play this aftermath you must have a number of Destiny Marks at least equal to the combined number of Destiny Marks controlled by all other players; minimum of 2. You may sponsor Lorien, and when promoting Lorien, you may reduce your cost to promote him to zero by simultaneously demoting another non-ambassador Inner Circle character, but not the character who rotated to promote Lorien."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.the-first-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_first_one.webp"
@@ -77637,9 +77673,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80653,7 +80689,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target two players who gained influence from the conflict. Each player must, if possible, select one unneutralized supporting participant character, controlled by the other player, who is not prohibited from becoming an Inner Circle character. The selected characters are immediately promoted for free."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.toast-to-victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "toast_to_victory.webp"
@@ -80670,9 +80708,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88203,7 +88241,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Rotate Lorien to sponsor this card, for free, even if he is a supporting character. Target your ambassador. The target gains +5 to each ability and 5 points of damage resistance. Rotate this enhancement to search your deck and take into your hand Beyond the Rim, Force Them Back, or any card with \"First One\" in the title. Shuffle your deck afterwards."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.why-are-you-here"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "why_are_you_here.webp"
@@ -88220,9 +88260,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, search-shuffle, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed published-original-v1 behavior; sources, mechanisms, and native/matrix fixtures: docs/responses-and-lifetimes-twenty.md; responses-twenty-fixtures.ts and phase4-response* tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

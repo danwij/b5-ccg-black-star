@@ -48,3 +48,8 @@ semantics or printing overlay was added.
 ## Ongoing permissions batch
 
 The [twenty-printing batch](ongoing-permissions-twenty.md) adds mage fleets, character services, ongoing economy and conflict rewards to the original ruleset. Exact printing identities and retained validation evidence are listed in its worksheets.
+
+
+## Responses and lifetimes batch
+
+The [twenty-printing batch](responses-and-lifetimes-twenty.md) enables twenty original-rules cards with exact printing guards, native command fixtures, restarted choices and five-layer interaction coverage.

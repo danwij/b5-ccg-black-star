@@ -1085,6 +1085,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = attached.faceDown || cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
+    if(!blocksIncrease&&enhancement?.responsePolicy==="why-here"&&(!["psi","military"].includes(ability)||total>0))total+=attachedAbilityAmount(state,card,attached.id,ability,5,catalog);
     if(!blocksIncrease&&enhancement?.hostAllAbilitiesPerMark&&(ability!=="psi"||total>0))total+=attachedAbilityAmount(state,card,attached.id,ability,characterMarkCount(state,card,enhancement.hostAllAbilitiesPerMark.mark,catalog)*enhancement.hostAllAbilitiesPerMark.amount,catalog);
     if(!blocksIncrease && enhancement?.hostChosenNonzeroAbilityBonus && attached.hostAbilitySelection?.ability===ability && attached.hostAbilitySelection.hostGeneration===card.entryGeneration)total+=attachedAbilityAmount(state,card,attached.id,ability,enhancement.hostChosenNonzeroAbilityBonus,catalog);
     if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += attachedAbilityAmount(state,card,attached.id,ability,enhancement.hostHighestAbilityBonus,catalog);
@@ -1632,8 +1633,10 @@ export function powerOf(
     if (source.controllerSeat !== entry.seatId || source.zone !== "agenda" || source.faceDown || source.neutralized || cardTextBlanked(state, source, catalog)) continue;
     const definition = catalog.get(source.definitionId), per = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.powerPerBabylonInfluence;
     let sourcePower=0;
-    if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
+    const babylonPowerAllowed=!tableEnhancements(state,catalog).some(({source,effect})=>effect.responsePolicy==="hope"&&source.effectCounters?.hopeActive);
+    if (per&&babylonPowerAllowed) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.responsePolicy==="power-supreme")sourcePower+=source.effectCounters?.power??0;
     if(agenda?.ongoingPolicy==="manifest")sourcePower+=controlled(state,entry.seatId).filter(c=>!c.uncontrolledGlobal&&["support","innerCircle"].includes(c.zone)&&catalog.get(c.definitionId)?.primaryType==="location"&&effectiveRace(c,catalog.get(c.definitionId)!,state,catalog)!==entry.race).length;
     if(agenda?.powerFromSameRaceInfluenceGap && !state.civilWarRaces.includes(entry.race)){
       const others=state.factions.filter(f=>!f.eliminated && f.seatId!==entry.seatId && f.race===entry.race);
@@ -1659,9 +1662,9 @@ export function powerOf(
     if(agenda?.powerFromTensionToward)sourcePower+=state.tensions[tensionKey(entry.race,agenda.powerFromTensionToward)]??2;
     if(agenda?.elderPower==="shadow-minus-vorlon")sourcePower+=state.shadowInfluence-state.vorlonInfluence;
     if(agenda?.elderPower==="vorlon-minus-shadow")sourcePower+=state.vorlonInfluence-state.shadowInfluence;
-    if(agenda?.elderPower==="babylon-minus-average")sourcePower+=effectiveBabylonInfluence(state,catalog)-Math.ceil((state.shadowInfluence+state.vorlonInfluence)/2);
+    if(babylonPowerAllowed&&agenda?.elderPower==="babylon-minus-average")sourcePower+=effectiveBabylonInfluence(state,catalog)-Math.ceil((state.shadowInfluence+state.vorlonInfluence)/2);
     if(agenda?.elderPower==="lower-minus-half-higher"){const low=Math.min(state.shadowInfluence,state.vorlonInfluence),high=Math.max(state.shadowInfluence,state.vorlonInfluence);sourcePower+=low-Math.ceil(high/2);}
-    if(agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
+    if(babylonPowerAllowed&&agenda?.babylonPowerAfterPrewarTwenty && (state.babylonReachedTwentyBeforeShadowWar || (!state.shadowWar && !state.shadowWarHasBegun && !state.shadowVorlonInfluenceLocked && effectiveBabylonInfluence(state,catalog)>=20)))sourcePower+=effectiveBabylonInfluence(state,catalog);
     const readyTrait=agenda?.powerPerReadyInnerCircleTrait;
     if(readyTrait)sourcePower+=Math.floor(controlled(state,entry.seatId,"innerCircle").filter(card=>!card.rotated && !card.neutralized && hasCharacterTrait(card,catalog.get(card.definitionId)!,readyTrait.trait,state,catalog)).length/readyTrait.per);
     const readyTotal=agenda?.powerPerReadyCharacterAbilityTotal;

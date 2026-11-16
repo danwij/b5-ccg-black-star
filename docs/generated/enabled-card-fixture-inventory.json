@@ -3,17 +3,17 @@
   "rulesetId": "published-original-v1",
   "note": "Source references locate assertions for human review. They do not certify every rule clause, native path, lifetime, or sampled pairing. Passing validation is recorded separately.",
   "counts": {
-    "enabled": 1552,
-    "owner": 1539,
+    "enabled": 1572,
+    "owner": 1559,
     "published": 13,
     "printedBodyAndTraits": 43,
     "needingFixtureReview": 0
   },
   "sourceHashes": {
-    "packages/card-behaviors/src/index.ts": "6fed331c596a2bf902c83e3d11ee829b5fd31974f94e58001199862418330ed0",
-    "packages/card-catalog/src/generated/owner-pool.json": "49813254e0d03da8da3d1749cec1513a968f04e5857198b24335b78ec3576825",
-    "packages/engine-kernel/src/engine.ts": "afa3e29da7addedbed5e894b509e461d8f382bcfca9075c147c5b7d3b0864351",
-    "packages/engine-kernel/src/stats.ts": "80616efefbc061cce8158a09b4e8e7dda8f517220ac68bd755dc0c5689d87772",
+    "packages/card-behaviors/src/index.ts": "02e1bb6857b3135cc8047b4fd59093762bbba93db826bf69d75ef98efebe5177",
+    "packages/card-catalog/src/generated/owner-pool.json": "4d88e1690e844fdff989f1d89b4be7b330ae30351a55865057a66cd55757a68b",
+    "packages/engine-kernel/src/engine.ts": "29b99319dcb41d87acb2f7dff16d3774be71448fea252ae7f4bc4b0037cf5d2d",
+    "packages/engine-kernel/src/stats.ts": "494af42d44c051e06f91e4765d411ee2fb7b3807b2fa6631cc77e6337bb6e94c",
     "packages/rules-fixtures/src/ability-control-fixtures.ts": "2ef951ce121e29df6b016da8d737f84b0dffda19a59881af524d0c695bfa0fbe",
     "packages/rules-fixtures/src/ability-conversion-fixtures.ts": "4dfcab08c7b9730792ca6bf6816e9e53f82756a2940bbd628f0313180019937d",
     "packages/rules-fixtures/src/ability-read-cache.test.ts": "7b668f8795a63058addbf26517560c048d38bdb679866b94863f7303e9677ac0",
@@ -77,8 +77,8 @@
     "packages/rules-fixtures/src/card-matrix/index.ts": "4cd3bac9ebb8bab02f47455253e0d5ad5a77569f794417b3ebf2160fc5805a2f",
     "packages/rules-fixtures/src/card-matrix/inject.ts": "87391e78f3c54cf68502eb2d29d3f847282c3292448f6844854d494d80626a3c",
     "packages/rules-fixtures/src/card-matrix/layers.ts": "d9f930e25508f0f087036f8f4fd2009ab1bf39842c186ff3e0219950bb12dc90",
-    "packages/rules-fixtures/src/card-matrix/plan.ts": "5219d74ed0695e5cc42b317b368d06b74a6d68d080f3dc94e48bea68398de6bc",
-    "packages/rules-fixtures/src/card-matrix/probes.ts": "968f2fcf883f2f794f1ce642876080125057bc6cceaa0882b4abc73dd7b0f9f5",
+    "packages/rules-fixtures/src/card-matrix/plan.ts": "99dae857cec73e555666334fba4284544f3134025b3d75ca369d82374b8c03d6",
+    "packages/rules-fixtures/src/card-matrix/probes.ts": "40ac79ff6a91ca4e1d3b678093b5de78e66cb341f309b99b5005901472d20eda",
     "packages/rules-fixtures/src/card-matrix/register-shard.ts": "dd82ddf5812d54391f5f35587cbdf64cd52530eb8c7327bc5ece241aa02b65b0",
     "packages/rules-fixtures/src/card-matrix/replay.ts": "9a6cf3261b5fb80528990a314e97cbcecad76aefc6228ee9bd5697c781209dc4",
     "packages/rules-fixtures/src/card-matrix/shards.test.ts": "dcd51d307c6bc899a06406736257a77d8a1533cd8a02d7b3267d62e5cfc8e1b2",
@@ -185,8 +185,8 @@
     "packages/rules-fixtures/src/emperor-mollari-fixtures.ts": "ddd7b2ac6ed77886361bfd65077abb50550ad263b63e970e192c3f4cbef10308",
     "packages/rules-fixtures/src/enabled-card-audit.test.ts": "2f72b105a7e2eb32900c988c0bfdbb4bbff27f09692ee417f8f812b735be2cab",
     "packages/rules-fixtures/src/enhancement-policy-five-fixtures.ts": "ae10cca38a9f70ed8395ef4209f6f36fc1e8c7fae2962a2d3c9c0fd8dd2a0366",
-    "packages/rules-fixtures/src/enhancement-policy-fixtures.ts": "b7219d6c377c7ae4fc4c1646c448926fc1a5663b7411966009a38c9d7b3c439d",
-    "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts": "598195bdb1abb7cc2b02d7612989421126c79119e4267fd875c392e7e13d76fc",
+    "packages/rules-fixtures/src/enhancement-policy-fixtures.ts": "b179d639cddc285e3f4cfee8a5f42045ec628f08e01aa8c73c8aa5edbf442023",
+    "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts": "f5c34c2dbd76fe342f67655ab16c72e0af2952aa827b2fc8fe6dad4c01a2ad44",
     "packages/rules-fixtures/src/entry-economy-five-fixtures.ts": "d1c7865dc9e8585b910711f6bb733cfa72b0fc96eae786bfb2356268dffaad9d",
     "packages/rules-fixtures/src/entry-policies-five-fixtures.ts": "a9b0f4ae75de759bc1b68cb59e8c5572b289c25f537cbbd9b464ee892d82da3c",
     "packages/rules-fixtures/src/event-interventions-five-fixtures.ts": "bc4222514378ec742978a00b7afa0233beeddbd3faa866923ac98e0fc7c74626",
@@ -202,7 +202,7 @@
     "packages/rules-fixtures/src/faction-services-five-fixtures.ts": "79cef99d08b39a9f287d41adfb6a5cb78dd4daf9e35b32f6bef0f732aa0c2991",
     "packages/rules-fixtures/src/faction-stat-fixtures.ts": "cf7bc3838ea90211d4351ce9cc70dfe0f1b2f922f6243cc9a624ec3043587f6e",
     "packages/rules-fixtures/src/filtered-search-fixtures.ts": "634f4c32626227dfe3801ad5ab0735bb50c4fe6e7d640582370a5c614c2907a5",
-    "packages/rules-fixtures/src/finite-services-five-fixtures.ts": "c0b4f34b3849a1248c6845898bace5190b18fb3b2deec61d246f19d3eb484a9f",
+    "packages/rules-fixtures/src/finite-services-five-fixtures.ts": "116fae6c63412e2195c48525847d2950ef1fdd15cda7e72538038234650238c3",
     "packages/rules-fixtures/src/flagship-fixtures.ts": "69f549394086aa8b47145ae63ca16d57569357da77cc61459687ca9a6206d6ee",
     "packages/rules-fixtures/src/fleet-activation-fixtures.ts": "52989a5620e14a09990f9a2e051630e6676756ab8fd47008ddd1b11e28b4505e",
     "packages/rules-fixtures/src/fleet-aid-fixtures.ts": "60120f0fe6a3432f6583b4163d26f09638f3ad586c3efaa6be8d70703c3f6906",
@@ -214,7 +214,7 @@
     "packages/rules-fixtures/src/forecast-candidate-scans.test.ts": "78137af45031479a32aed411ce92192c55dd1be0ba2cf001112510f70f149032",
     "packages/rules-fixtures/src/future-economy-fixtures.ts": "44b7cf71bc4a424bc7301a630e9140b5cd67c3ea8ab71628dce32a549baafeb6",
     "packages/rules-fixtures/src/generated-conflict-cards.test.ts": "3daac50940a9d9a466acc37b0208c69279216a856d69af101648f4eb0976389e",
-    "packages/rules-fixtures/src/generic-event-costs.test.ts": "d59b6d69787573ba05bbb996dd57f262b6985a3fc18346b87625f40d6dfb801c",
+    "packages/rules-fixtures/src/generic-event-costs.test.ts": "69bcdd67e6df06a4c0b01168f4753b2552234973b499ef8eceabcc1de6ab2267",
     "packages/rules-fixtures/src/group-activation-fixtures.ts": "a20548bde20eea9fdd1c77c963ceebc4bf243622af1ae8146c0dd585d188c04f",
     "packages/rules-fixtures/src/half-psi-fixtures.ts": "dbf2971a0211706f32fe6993b4dee31f881f9b27043df684c32c484704b02d95",
     "packages/rules-fixtures/src/hand-pressure-fixtures.ts": "05a523cde40673411f45fbaec89d0838587e9a14f00488f6e8faaf4c486516cd",
@@ -590,6 +590,11 @@
     "packages/rules-fixtures/src/phase4-resolution-policy-five.test.ts": "768c0ca6081aa562481dc2b80cb68018c7e99432e4ff409e48f84b62c0319800",
     "packages/rules-fixtures/src/phase4-resolution-reactions-five.test.ts": "6d3b08c5273a95452810d88481b208f4c7de870e59e6f1560ec47f41eeadbc87",
     "packages/rules-fixtures/src/phase4-resolution-services-five.test.ts": "3b5b694183db6f5f6a3ef2fe6a39120a9d168549a1d5fc34625e3ef7d60f0400",
+    "packages/rules-fixtures/src/phase4-response-agendas-five.test.ts": "a61fc22ebb32ae473d6ebdd35293631343ab4f26d1d787eef34a097d73c44938",
+    "packages/rules-fixtures/src/phase4-response-characters-five.test.ts": "83e503d363ccf2bcb8d30b3b9f0eb466f0b7a85b05df49a8bfa9b62b55c5fb5e",
+    "packages/rules-fixtures/src/phase4-response-zones-five.test.ts": "89b1cbb0ba5269f5d198ad20b86dd9a1c90d821e4e13e2fda9ee6c368bc43837",
+    "packages/rules-fixtures/src/phase4-responses-five.test.ts": "308acc7c3051695ebb25b2c6ea8b2f0071fbc824b1a72a2c8d6e6e9968e7ed66",
+    "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts": "9e067180218ebc224989c6e8eb9d6a107a5ea4757b4a067307f222b5b0a0726a",
     "packages/rules-fixtures/src/phase4-revival-five.test.ts": "5ca363049530736ed08ba0332d7ed6ce98c928d97efc9b619656299e2fb50bfc",
     "packages/rules-fixtures/src/phase4-rise-republic.test.ts": "59b36ac0fdbb505da8b9d1e7ae623962c47cb53c69bcfb7660bf2535f5d528f3",
     "packages/rules-fixtures/src/phase4-rotation-events.test.ts": "196d4c47d3f0f841d73225836479fbedd7312b892e629d979d400382eb15dfff",
@@ -681,6 +686,11 @@
     "packages/rules-fixtures/src/resolution-contingencies-five-fixtures.ts": "0db8d97519b1b7a01f4b2c3901c3aadf0919e4e17b851d090f97e9277914a796",
     "packages/rules-fixtures/src/resolution-policy-five-fixtures.ts": "7d9c27a887101dfddf1053b0f642bf23a8a7e0cacacf53225006f48842d12597",
     "packages/rules-fixtures/src/resolution-reactions-five-fixtures.ts": "c5a8fef8b5220393a842f46e07c0b090221a43ae4bc00bcc8664028f0410901c",
+    "packages/rules-fixtures/src/response-agendas-five-fixtures.ts": "8beb2fe9f506fcabbbc97935b889970c07273ec8f24211dd9bac371c40ac7543",
+    "packages/rules-fixtures/src/response-characters-five-fixtures.ts": "688d7590008feea78a23f013d18755db8edfe41a7029dc03f646b02a2987684e",
+    "packages/rules-fixtures/src/response-interactions.ts": "fce87e7d70e138a873f1d73db05dd4bec202ddec2e86caf41e31598c5544b709",
+    "packages/rules-fixtures/src/response-zones-five-fixtures.ts": "44441b95d35b6a1ea65ded6479ba0702e05cf7e2487db41b789a5e3651fd375b",
+    "packages/rules-fixtures/src/responses-twenty-fixtures.ts": "47087bf4252d9f5adddc795369496665c7cd018c4c4fa7d2c86a246510a95150",
     "packages/rules-fixtures/src/revival-five-fixtures.ts": "e373dda364f23ed124a7e3b94918e44050f7ff8fe7ad57ae3bbc334e1d121892",
     "packages/rules-fixtures/src/rise-republic-fixtures.ts": "130ecec34c77d8d96606534915a5d318f0b3c10abe8e8378d9b5b6b068ab344a",
     "packages/rules-fixtures/src/rollback-copy-isolation.test.ts": "8bb5aeb385a2fa695dc93f4cd19a7d2e64cd0603cd1e1b257eb6d1b91891a3e4",
@@ -712,7 +722,7 @@
     "packages/rules-fixtures/src/sponsorship-query.test.ts": "9a80e2081b9c61efdb9e8953403df27617151a89f6611eb1ebc352b1f173b8f0",
     "packages/rules-fixtures/src/sponsorship-round-fixtures.ts": "036c6a9d0c234b66baa505fa613513d93052c2912f65a5ee8cb56828cfac9eae",
     "packages/rules-fixtures/src/succession-five-fixtures.ts": "378c30cce0d3bb342c378e4e0d708c363b524f9294e8507f3a14df3efb3bee17",
-    "packages/rules-fixtures/src/successors-five-fixtures.ts": "e5928eb151092009845d76395d9a5472c8629021f3f445f43a639dc57631e320",
+    "packages/rules-fixtures/src/successors-five-fixtures.ts": "9de31290d3d8a88ac8b7a65e991c9c0cb80b62334192903f2c5ba50c820d704e",
     "packages/rules-fixtures/src/sustained-boost-fixtures.ts": "5bf8161cf14c4486a8deea7b93c2c5c68de18fb8f808c340e8f3db0e0570b057",
     "packages/rules-fixtures/src/table-policy-fixtures.ts": "ce30f478fcc1c8bbbfa7d7b390c02729b9143ffe5ec323d23d334c22b69e92e0",
     "packages/rules-fixtures/src/table-politics-five-fixtures.ts": "a5bff06fe927d73b62b06aca795b60fa9d29e210446b59127b70d111a6c51f3e",
@@ -2152,6 +2162,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ongoing-twenty-review.test.ts",
           "line": 21
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 19
         },
         {
           "file": "packages/rules-fixtures/src/phase4-search-services-five.test.ts",
@@ -8810,6 +8824,14 @@
           "line": 995
         },
         {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 6
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 20
+        },
+        {
           "file": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
           "line": 147
         },
@@ -10471,6 +10493,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-contingency-windows-five.test.ts",
           "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 7
         }
       ],
       "classification": "fixture-source-linked"
@@ -12860,6 +12886,14 @@
           "line": 35
         },
         {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 25
+        },
+        {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
           "line": 7
         },
@@ -13505,6 +13539,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
           "line": 7409
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -16267,6 +16305,54 @@
         {
           "file": "packages/rules-fixtures/src/phase4-mark-and-rival-five.test.ts",
           "line": 24
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:263",
+      "name": "Confrontation",
+      "type": "contingency",
+      "behaviorId": "contingency.confrontation",
+      "effectiveText": "Reveal when a participant fleet is attacked.  No more fleets may support the conflict while any un-neutralized fleet is opposing it.  No more fleets may oppose the conflict while any unneutralized fleet is supporting it.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.requiresConflictCard",
+        "contingency.responsePolicy",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.confrontation"
+      ],
+      "interactionTypes": [
+        "fleet",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 16
         }
       ],
       "classification": "fixture-source-linked"
@@ -20173,7 +20259,12 @@
         "vanilla-body"
       ],
       "interactionTypes": [],
-      "sourceReferences": [],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/enhancement-policy-fixtures.ts",
+          "line": 52
+        }
+      ],
       "classification": "printed-body-and-traits"
     },
     {
@@ -31808,6 +31899,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
           "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 20
         }
       ],
       "classification": "fixture-source-linked"
@@ -34432,6 +34527,63 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:583",
+      "name": "General Ivanova",
+      "type": "character",
+      "behaviorId": "character.general-ivanova",
+      "effectiveText": "Must replace Captain Ivanova; transfer all attached cards and marks. Whenever you win a war conflict, or when a conflict initiated by another player that targets you is lost, gain +1 influence and reduce your Unrest by 1.  This character cannot be attacked by Humans, Drakh, or Rangers. As an action, rotate to search your deck until you find the first Human or Babylon 5 Fleet you could sponsor; you may then apply influence equal to its printed cost to put it into play.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.activated.ops[].kind",
+        "character.activated.ops[].op",
+        "character.activated.rotate",
+        "character.activated.target",
+        "character.activated.validateTargets",
+        "character.canReplaceNamed[]",
+        "character.mustReplaceNamed[]",
+        "character.responsePolicy",
+        "character.transferAllReplacementAttachments",
+        "character.transferReplacementMarks"
+      ],
+      "mechanisms": [
+        "behavior:character.general-ivanova",
+        "flag:canReplaceNamed",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 25
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:584",
       "name": "General Na'Tok",
       "type": "character",
@@ -35691,6 +35843,95 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditional-locks-five.test.ts",
           "line": 33
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:602",
+      "name": "Grey Council Fleet",
+      "type": "fleet",
+      "behaviorId": "fleet.grey-council",
+      "effectiveText": "You may only initiate Military conflicts that target a player with whom you are at war.  This fleet may be promoted to your Inner Circle. If this fleet is then neutralized, treat it as an Inner Circle character until unneutralized and is not discarded.  (The fleet is not otherwise treated as an Inner Circle character.)",
+      "clarificationIds": [],
+      "ruleFields": [
+        "fleet.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:fleet.grey-council"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/group-activation-fixtures.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/group-activation-fixtures.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-discard-recovery-cards.test.ts",
+          "line": 83
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-group-activation.test.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-group-activation.test.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-group-activation.test.ts",
+          "line": 29
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-group-activation.test.ts",
+          "line": 30
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-security-fleets.test.ts",
+          "line": 72
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-security-fleets.test.ts",
+          "line": 82
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/security-fleet-fixtures.ts",
+          "line": 57
+        },
+        {
+          "file": "packages/rules-fixtures/src/security-fleet-fixtures.ts",
+          "line": 58
         }
       ],
       "classification": "fixture-source-linked"
@@ -39577,6 +39818,57 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:669",
+      "name": "Hyperspace Getaway",
+      "type": "contingency",
+      "behaviorId": "contingency.hyperspace-getaway",
+      "effectiveText": "Reveal when any fleet you control is attacked. The attack is canceled, although the attacking fleet remains rotated. You may ready the attacked fleet, in which case it is no longer participating in any conflicts. You may remove up to 3 points of damage from one fleet you control.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.requiresConflictCard",
+        "contingency.responsePolicy",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.hyperspace-getaway"
+      ],
+      "interactionTypes": [
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 14
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:670",
       "name": "IPX Official",
       "type": "character",
@@ -40600,6 +40892,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-combat-events.test.ts",
           "line": 117
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 17
         }
       ],
       "classification": "fixture-source-linked"
@@ -41221,6 +41517,56 @@
         {
           "file": "packages/rules-fixtures/src/phase4-faction-pressure-five.test.ts",
           "line": 35
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:700",
+      "name": "Intelligence Gathering",
+      "type": "contingency",
+      "behaviorId": "contingency.intelligence-gathering",
+      "effectiveText": "Play on a character you control with 2 or greater Intrigue.  Reveal when the character is attacked.  You may apply up to 4 additional influence to each event you play for the rest of the turn.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.requireHostAbility.ability",
+        "contingency.requireHostAbility.minimum",
+        "contingency.requiresConflictCard",
+        "contingency.responsePolicy",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.intelligence-gathering"
+      ],
+      "interactionTypes": [
+        "character",
+        "event"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 15
         }
       ],
       "classification": "fixture-source-linked"
@@ -45003,6 +45349,52 @@
         {
           "file": "packages/rules-fixtures/src/phase4-targeted-conflicts-five.test.ts",
           "line": 29
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:764",
+      "name": "Kulan",
+      "type": "character",
+      "behaviorId": "character.kulan",
+      "effectiveText": "If you have at least 10 influence, you may play Kulan directly from your hand immediately after winning a Crusade conflict (as if he was an aftermath). As an action, rotate to take a fleet with a printed Military of 4 or less from another player's discard pile and place it in your faction with Kulan leading it. Discard the fleet immediately if Kulan is no longer leading it.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.activated.ops[].kind",
+        "character.activated.ops[].op",
+        "character.activated.rotate",
+        "character.activated.target",
+        "character.activated.validateTargets",
+        "character.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:character.kulan",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -48834,6 +49226,77 @@
         {
           "file": "packages/rules-fixtures/src/utility-character-fixtures.ts",
           "line": 61
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:829",
+      "name": "Lorien",
+      "type": "character",
+      "behaviorId": "character.lorien",
+      "effectiveText": "May only be sponsored if permitted by another card.  Lose 1 influence for each Vorlon or Shadow Mark you purge.  During each Ready Round, purge all of your Shadow and Vorlon Marks.  Lorien may only participate in conflicts which already have a participant with Shadow Marks or a participant with Vorlon Marks.  Lorien cannot be enhanced.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.cannotBeEnhanced",
+        "character.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:character.lorien"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict",
+        "enhancement"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conditions-twenty-fixtures.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
+          "line": 978
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-target-conversion-five.test.ts",
+          "line": 42
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 5
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 6
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
+          "line": 148
         }
       ],
       "classification": "fixture-source-linked"
@@ -57203,6 +57666,56 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:989",
+      "name": "New Priorities",
+      "type": "event",
+      "behaviorId": "event.new-priorities",
+      "effectiveText": "Discard a ready supporting card you control.  Name a different card type, either Character, Fleet, Location or Group. Go through your deck until you find the first card of that type that you could immediately sponsor for the same or lower influence cost. Put the new card into play as a supporting card, then shuffle your deck.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.influenceCost",
+        "event.irreversibleEffectReason",
+        "event.ops[].kind",
+        "event.ops[].op",
+        "event.responsePolicy",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.new-priorities",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "location",
+        "group",
+        "enhancement"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-zones-five-fixtures.ts",
+          "line": 5
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:990",
       "name": "New Team",
       "type": "aftermath",
@@ -57965,6 +58478,14 @@
           "line": 22
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 10
+        },
+        {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
           "line": 259
         },
@@ -58088,6 +58609,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
           "line": 6553
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 16
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -58399,6 +58924,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-enhancement-timing-five.test.ts",
           "line": 37
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 10
         }
       ],
       "classification": "fixture-source-linked"
@@ -59592,6 +60121,14 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ongoing-twenty-review.test.ts",
           "line": 65
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 25
         }
       ],
       "classification": "fixture-source-linked"
@@ -60621,6 +61158,54 @@
         {
           "file": "packages/rules-fixtures/src/phase4-negation-windows-five.test.ts",
           "line": 46
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1049",
+      "name": "Our Last, Best Hope",
+      "type": "enhancement",
+      "behaviorId": "enhancement.our-last-best-hope",
+      "effectiveText": "When this card is sponsored, call a Babylon 5 vote. If it passes, Babylon 5 gains +2 influence and no player may count power based on Babylon 5's influence. If it fails, discard this enhancement and you lose 1 influence. Any player may rotate his ambassador as an action to call a Babylon 5 vote. If it passes, Babylon 5 loses 2 influence and this enhancement is discarded. If it fails, the player who called the vote loses 1 influence.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.activated.allowRotated",
+        "enhancement.activated.anyPlayer",
+        "enhancement.activated.ops[].kind",
+        "enhancement.activated.ops[].op",
+        "enhancement.activated.rotate",
+        "enhancement.activated.target",
+        "enhancement.activated.validateTargets",
+        "enhancement.global",
+        "enhancement.onSponsored[].kind",
+        "enhancement.onSponsored[].op",
+        "enhancement.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.our-last-best-hope",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "agenda",
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 28
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -63294,6 +63879,10 @@
         {
           "file": "packages/rules-fixtures/src/enabled-card-audit.test.ts",
           "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -64836,6 +65425,70 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1120",
+      "name": "Power Supreme",
+      "type": "agenda",
+      "behaviorId": "agenda.power-supreme",
+      "effectiveText": "Other players may ignore your power when checking for victory. Each time you win a conflict that has no participation restrictions, place a Power Token on this card and a Chaos Token on each Drakh Ambassador you control. Count +1 power for each Power Token on this card. If you have at least 15 power and at least double that of each other player, you score a Major Victory this turn. As an action, discard any number of Chaos Tokens to remove an equal amount of damage or severe damage from any card you control.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.activated.allowRotated",
+        "agenda.activated.ops[].kind",
+        "agenda.activated.ops[].op",
+        "agenda.activated.rotate",
+        "agenda.activated.target",
+        "agenda.activated.validateTargets",
+        "agenda.blocksStandardVictory",
+        "agenda.hidden",
+        "agenda.major",
+        "agenda.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:agenda.power-supreme"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "location",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 25
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1121",
       "name": "Power in Consensus",
       "type": "contingency",
@@ -65843,6 +66496,68 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1137",
+      "name": "Prohibited Area",
+      "type": "conflict",
+      "behaviorId": "conflict.prohibited-area",
+      "effectiveText": "Requires 3 or more ISA members, and you must be an ISA member.  Target a location. If successful, this card becomes an aftermath on the target which blanks all of its effect text and removes the location from the control of any faction. Any player may initiate a Military Conflict targeting the location which, if successful, discards this aftermath.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "aftermath.blankHostWhileAttached",
+        "aftermath.conflictConversionOnly",
+        "aftermath.generatedDiscardConflict.automaticOpposition",
+        "aftermath.generatedDiscardConflict.hostMilitary",
+        "aftermath.generatedDiscardConflict.type",
+        "aftermath.immediate",
+        "aftermath.needsParticipant",
+        "aftermath.needsSupported",
+        "aftermath.needsWon",
+        "aftermath.responsePolicy",
+        "aftermath.useSelectedFilter",
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.discardUnlessConverted",
+        "conflict.multiSide",
+        "conflict.onWin[].cardType",
+        "conflict.onWin[].kind",
+        "conflict.onWin[].op",
+        "conflict.onWin[].target",
+        "conflict.resolveFirst",
+        "conflict.responsePolicy",
+        "conflict.rewardMargin",
+        "conflict.targetLocation.otherController",
+        "conflict.validateTargetEntries",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.prohibited-area",
+        "op:convertConflict",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "location"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-zones-five-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1139",
       "name": "Proof of Genocide",
       "type": "conflict",
@@ -66025,6 +66740,57 @@
         {
           "file": "packages/rules-fixtures/src/phase4-source-economy.test.ts",
           "line": 26
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1142",
+      "name": "Protected",
+      "type": "contingency",
+      "behaviorId": "contingency.protected",
+      "effectiveText": "Target a Techno-mage character or fleet. Reveal when the target is attacked to cancel the attack; the attacker remains rotated. Or reveal when the target, and only the target, is targeted by an event or aftermath to cancel that event or aftermath.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.cardPlayNegation",
+        "contingency.requiresConflictCard",
+        "contingency.responsePolicy",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.protected"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "event",
+        "aftermath"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 14
         }
       ],
       "classification": "fixture-source-linked"
@@ -69843,6 +70609,67 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1212",
+      "name": "Recalled",
+      "type": "enhancement",
+      "behaviorId": "enhancement.recalled",
+      "effectiveText": "Apply Influence equal to the target fleet's Military.  Place a number of tokens on the target fleet equal to the controller's unrest. Place the fleet to the side, outside any faction. Remove one token from the fleet each Ready round.  Discard this card and return the fleet to the owner's control when there are no more tokens on it.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.allowNeutralizedHost",
+        "enhancement.attachTo",
+        "enhancement.hostControl",
+        "enhancement.onSponsored[].kind",
+        "enhancement.onSponsored[].op",
+        "enhancement.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.recalled"
+      ],
+      "interactionTypes": [
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-payment-events.test.ts",
+          "line": 32
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-zones-five-fixtures.ts",
+          "line": 6
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1213",
       "name": "Record Returns",
       "type": "conflict",
@@ -72802,6 +73629,52 @@
         {
           "file": "packages/rules-fixtures/src/qualification-five-fixtures.ts",
           "line": 34
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1262",
+      "name": "Round Table",
+      "type": "event",
+      "behaviorId": "event.round-table",
+      "effectiveText": "You must be an ISA member to play this Event. Target two non-ambassador Inner Circle characters, one controlled by you and one controlled by another ISA member. If that other member agrees, exchange the characters (you each take the target controlled by the other player and place it in your Inner Circle).",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.influenceCost",
+        "event.ops[].kind",
+        "event.ops[].op",
+        "event.recordEffects",
+        "event.responsePolicy",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.round-table",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 21
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-zones-five-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -80510,6 +81383,55 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1397",
+      "name": "Steal Babylon 4",
+      "type": "agenda",
+      "behaviorId": "agenda.steal-babylon4",
+      "effectiveText": "Rotate this agenda to search through your deck and take the first Babylon 4 Conflict you find into your hand. (Shuffle your deck afterwards.) If another player is claiming victory, each Won Aftermath targeting your faction as a whole that has \"Babylon 4\" in its effect text reduces the amount of power you need to win by 1.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.activated.ops[].kind",
+        "agenda.activated.ops[].op",
+        "agenda.activated.rotate",
+        "agenda.activated.target",
+        "agenda.activated.validateTargets",
+        "agenda.blocksStandardVictory",
+        "agenda.hidden",
+        "agenda.major",
+        "agenda.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:agenda.steal-babylon4"
+      ],
+      "interactionTypes": [
+        "conflict",
+        "aftermath"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 29
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1398",
       "name": "Steal Skills",
       "type": "contingency",
@@ -82754,6 +83676,58 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1442",
+      "name": "Tactical Error",
+      "type": "contingency",
+      "behaviorId": "contingency.tactical-error",
+      "effectiveText": "Play on a Military Conflict. Reveal when a fleet rotates to oppose the conflict. This conflict gains 5 more opposition. No more fleets may oppose this conflict. Damage resistance of, and all restrictions on attacks against, supporting fleets are ignored in this conflict.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.requiresConflictCard",
+        "contingency.responsePolicy",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.tactical-error"
+      ],
+      "interactionTypes": [
+        "fleet",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 12
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1443",
       "name": "Tactical Nuke",
       "type": "event",
@@ -83554,8 +84528,32 @@
           "line": 28
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 19
+        },
+        {
           "file": "packages/rules-fixtures/src/resolution-reactions-five-fixtures.ts",
           "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         },
         {
           "file": "packages/rules-fixtures/src/search-five-fixtures.ts",
@@ -84431,6 +85429,59 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conquest-five.test.ts",
           "line": 35
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1470",
+      "name": "Terror Tactics",
+      "type": "agenda",
+      "behaviorId": "agenda.terror-tactics",
+      "effectiveText": "Rotate this Agenda and target a conflict. Double the printed ability of your opposing participants at resolution of the target conflict.  Whenever you lose influence, you lose an additional influence. If another player loses influence from a conflict you initiated that targeted him, that player must also transfer 1 influence to you. You may not discard or replace this agenda while you are the target of a conflict.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.activated.ops[].kind",
+        "agenda.activated.ops[].op",
+        "agenda.activated.rotate",
+        "agenda.activated.target",
+        "agenda.activated.validateTargets",
+        "agenda.blocksStandardVictory",
+        "agenda.hidden",
+        "agenda.major",
+        "agenda.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:agenda.terror-tactics"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-responses-twenty-review.test.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-agendas-five-fixtures.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -85455,6 +86506,61 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ability-state.test.ts",
           "line": 43
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1486",
+      "name": "The First One",
+      "type": "aftermath",
+      "behaviorId": "aftermath.the-first-one",
+      "effectiveText": "Irrevocable. To play this aftermath you must have a number of Destiny Marks at least equal to the combined number of Destiny Marks controlled by all other players; minimum of 2. You may sponsor Lorien, and when promoting Lorien, you may reduce your cost to promote him to zero by simultaneously demoting another non-ambassador Inner Circle character, but not the character who rotated to promote Lorien.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "aftermath.factionAftermath",
+        "aftermath.immediate",
+        "aftermath.needsParticipant",
+        "aftermath.needsSupported",
+        "aftermath.needsWon",
+        "aftermath.remainsInPlay",
+        "aftermath.responsePolicy",
+        "aftermath.useSelectedFilter"
+      ],
+      "mechanisms": [
+        "behavior:aftermath.the-first-one"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 5
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 21
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -89013,6 +90119,51 @@
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
           "line": 1560
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1545",
+      "name": "Toast to Victory",
+      "type": "aftermath",
+      "behaviorId": "aftermath.toast-to-victory",
+      "effectiveText": "Target two players who gained influence from the conflict. Each player must, if possible, select one unneutralized supporting participant character, controlled by the other player, who is not prohibited from becoming an Inner Circle character. The selected characters are immediately promoted for free.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "aftermath.immediate",
+        "aftermath.immediatePerTarget",
+        "aftermath.needsParticipant",
+        "aftermath.needsSupported",
+        "aftermath.needsWon",
+        "aftermath.ops[].kind",
+        "aftermath.ops[].op",
+        "aftermath.responsePolicy",
+        "aftermath.useSelectedFilter"
+      ],
+      "mechanisms": [
+        "behavior:aftermath.toast-to-victory",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-zones-five-fixtures.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"
@@ -97413,6 +98564,53 @@
         {
           "file": "packages/rules-fixtures/src/vorlon-legacy-regressions.test.ts",
           "line": 14
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1689",
+      "name": "Why Are You Here?",
+      "type": "enhancement",
+      "behaviorId": "enhancement.why-are-you-here",
+      "effectiveText": "Unique. Rotate Lorien to sponsor this card, for free, even if he is a supporting character. Target your ambassador. The target gains +5 to each ability and 5 points of damage resistance. Rotate this enhancement to search your deck and take into your hand Beyond the Rim, Force Them Back, or any card with \"First One\" in the title. Shuffle your deck afterwards.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.activated.ops[].kind",
+        "enhancement.activated.ops[].op",
+        "enhancement.activated.rotate",
+        "enhancement.activated.target",
+        "enhancement.activated.validateTargets",
+        "enhancement.attachTo",
+        "enhancement.requireHostAmbassador",
+        "enhancement.responsePolicy"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.why-are-you-here",
+        "op:responseCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "event",
+        "aftermath",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/response-characters-five-fixtures.ts",
+          "line": 6
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/responses-twenty-fixtures.ts",
+          "line": 11
         }
       ],
       "classification": "fixture-source-linked"

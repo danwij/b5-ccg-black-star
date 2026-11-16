@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 177,
+  "blockedCount": 157,
   "assessedBlockedCount": 12,
-  "unreviewedCount": 165,
+  "unreviewedCount": 145,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -7016,12 +7016,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:263",
-      "name": "Confrontation",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:264",
       "name": "Confusion in Chaos",
       "type": "event",
@@ -7184,21 +7178,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:583",
-      "name": "General Ivanova",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:596",
       "name": "Government Aid",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:602",
-      "name": "Grey Council Fleet",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -7226,12 +7208,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:669",
-      "name": "Hyperspace Getaway",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:671",
       "name": "ISA President",
       "type": "enhancement",
@@ -7241,12 +7217,6 @@
       "id": "owner:691",
       "name": "Inevitable Destiny",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:700",
-      "name": "Intelligence Gathering",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -7265,12 +7235,6 @@
       "id": "owner:722",
       "name": "It Stops Here",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:764",
-      "name": "Kulan",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7294,12 +7258,6 @@
     {
       "id": "owner:819",
       "name": "Londo Mollari",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:829",
-      "name": "Lorien",
       "type": "character",
       "category": "unreviewed"
     },
@@ -7406,12 +7364,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:989",
-      "name": "New Priorities",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1005",
       "name": "No One Returns",
       "type": "contingency",
@@ -7454,12 +7406,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1049",
-      "name": "Our Last, Best Hope",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1050",
       "name": "Our Own People First",
       "type": "agenda",
@@ -7478,33 +7424,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1120",
-      "name": "Power Supreme",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1129",
       "name": "President Sheridan",
       "type": "character",
       "category": "unreviewed"
     },
     {
-      "id": "owner:1137",
-      "name": "Prohibited Area",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1138",
       "name": "Prolonged Talks",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1142",
-      "name": "Protected",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -7550,12 +7478,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1212",
-      "name": "Recalled",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1250",
       "name": "Reverse Engineering",
       "type": "conflict",
@@ -7565,12 +7487,6 @@
       "id": "owner:1257",
       "name": "Roam the Stars",
       "type": "location",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1262",
-      "name": "Round Table",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7652,12 +7568,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1397",
-      "name": "Steal Babylon 4",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1412",
       "name": "Strike Back!",
       "type": "event",
@@ -7700,12 +7610,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1442",
-      "name": "Tactical Error",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1446",
       "name": "Taking Sides",
       "type": "aftermath",
@@ -7721,18 +7625,6 @@
       "id": "owner:1465",
       "name": "Temporary Aid",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1470",
-      "name": "Terror Tactics",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1486",
-      "name": "The First One",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7781,12 +7673,6 @@
       "id": "owner:1537",
       "name": "Time Jump",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1545",
-      "name": "Toast to Victory",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7858,12 +7744,6 @@
     {
       "id": "owner:1688",
       "name": "Who's Your Little Pak'ma'ra?",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1689",
-      "name": "Why Are You Here?",
       "type": "enhancement",
       "category": "unreviewed"
     },

@@ -368,6 +368,26 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:263")return ["fleet", "conflict"];
+  if(card.id==="owner:1442")return ["fleet", "conflict"];
+  if(card.id==="owner:1142")return ["character", "fleet", "event", "aftermath"];
+  if(card.id==="owner:669")return ["fleet"];
+  if(card.id==="owner:700")return ["character", "event"];
+  if(card.id==="owner:989")return ["character", "fleet", "location", "group", "enhancement"];
+  if(card.id==="owner:1212")return ["fleet"];
+  if(card.id==="owner:1137")return ["location"];
+  if(card.id==="owner:1262")return ["character"];
+  if(card.id==="owner:1545")return ["character"];
+  if(card.id==="owner:829")return ["character", "conflict", "enhancement"];
+  if(card.id==="owner:1689")return ["character", "event", "aftermath", "conflict"];
+  if(card.id==="owner:1486")return ["character"];
+  if(card.id==="owner:764")return ["fleet"];
+  if(card.id==="owner:602")return ["character", "conflict"];
+  if(card.id==="owner:583")return ["character", "fleet", "conflict"];
+  if(card.id==="owner:1120")return ["character", "fleet", "location", "conflict"];
+  if(card.id==="owner:1470")return ["character", "conflict"];
+  if(card.id==="owner:1049")return ["agenda", "character"];
+  if(card.id==="owner:1397")return ["conflict", "aftermath"];
   if(["owner:571","owner:572","owner:1114"].includes(card.id))return ["character","fleet","location","group","enhancement","aftermath","agenda","contingency","conflict","event"];
   if(["owner:575","owner:470"].includes(card.id))return ["character","fleet"];
   if(card.id==="owner:407")return ["fleet","character","group","location","enhancement","agenda"];

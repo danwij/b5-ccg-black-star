@@ -30,6 +30,7 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"activateLastHope"}
   | {kind:"endTargetWarUnderBabylon"}
   | {kind:"militaryOpposition";amount:"babylon"|number;perYes?:boolean;stationLossOnSuccess?:boolean}
   | {kind:"recognizeLocation"}
@@ -55,7 +56,10 @@ export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple"
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type OngoingCardPolicy = "galen"|"galen-ship"|"exodus"|"mothership"|"lobbyists"|"lochley"|"ceo"|"kosh"|"regent"|"jump-gate"|"gear"|"irrelevant"|"worth"|"portrait"|"master-all"|"bureaucratic"|"taunts"|"manifest"|"monopoly";
 
+export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"getaway"|"gathering"|"priorities"|"recalled"|"prohibited"|"round-table"|"toast"|"lorien"|"why-here"|"first-one"|"kulan"|"grey-council"|"ivanova"|"power-supreme"|"terror"|"hope"|"steal-b4";
+
 export type EffectOp =
+  | {op:"responseCard";kind:ResponseCardPolicy}
   | {op:"ongoingCard";kind:OngoingCardPolicy}
   | {op:"conditionConflict";kind:"blockade"|"virus"|"out-sky"|"force-back"}
   | {op:"conditionAftermath";kind:"consumed"|"trap"}
@@ -618,6 +622,7 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   conditionEvent?:"allegiance"|"price"|"schism"|"sanctity"|"nightwatch-purge";
   recoveryService?:"oblivion"|"retribution";
@@ -1106,6 +1111,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"natchok"|"n-grath";
   conditionCharacter?:"trace"|"krantz";
@@ -1527,6 +1533,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"luxuries"|"fighter-base"|"fixed";
   hostParticipation?:{conflictType:string;ability:AbilityName};
@@ -1886,6 +1893,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   aftermathEntry?:{trait:string;minimumInfluence:number};
   resolutionSupport?:{traits:string[];amount:number;optional?:boolean;discardAtEnd?:boolean;tensionTowardController?:number};
@@ -2013,6 +2021,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   conditionConflict?:"blockade"|"virus"|"out-sky"|"force-back"|"eyes";
   factionService?:"favor"|"starfire"|"blips"|"infiltrate";
@@ -2294,6 +2303,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  responsePolicy?:ResponseCardPolicy;
   blankHostWhileAttached?:boolean;
   ongoingPolicy?:OngoingCardPolicy;
   teepSponsorMultiplier?:number;
@@ -2646,9 +2656,10 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  responsePolicy?:ResponseCardPolicy;
   recoveryService?:"homunculus";
   preventHostDiscard?:boolean;
-  cardPlayNegation?:"masters"|"rumors";
+  cardPlayNegation?:"masters"|"rumors"|"protected";
   ambassadorHostOnly?:boolean;
   damageResponse?:"direct-link"|"first-one"|"purple-files"|"screened"|"ranger-one";
   requireShadowWarPlacement?:boolean;
@@ -2701,6 +2712,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   conditionAgenda?:"eyes"|"supremacy";
   factionService?:"eye"|"blips"|"infiltrate";
@@ -2933,6 +2945,28 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.mass-drivers",enhancement:{attachTo:"fleet",hostControl:"any",fleetPolicy:"mass-drivers"}}),
   behavior({id:"enhancement.shadow-tech-upgrade",playedMarkRequirements:["shadow"],enhancement:{attachTo:"fleet",fleetPolicy:"shadow-tech"}}),
   behavior({id:"character.hyach-patriarch",character:{characterPolicy:"hyach"}}),
+  behavior({"id":"contingency.confrontation","contingency":{"responsePolicy":"confrontation","trigger":"hostAboutToBeAttacked","attachTo":"conflict","requiresConflictCard":true,"ops":[]}}),
+  behavior({"id":"contingency.tactical-error","contingency":{"responsePolicy":"tactical-error","trigger":"hostSupports","attachTo":"conflict","requiresConflictCard":true,"ops":[]}}),
+  behavior({"id":"contingency.protected","contingency":{"responsePolicy":"protected","cardPlayNegation":"protected","trigger":"hostAboutToBeAttacked","attachTo":"any","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"contingency.hyperspace-getaway","contingency":{"responsePolicy":"getaway","trigger":"hostAboutToBeAttacked","attachTo":"fleet","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"contingency.intelligence-gathering","contingency":{"responsePolicy":"gathering","trigger":"hostAboutToBeAttacked","attachTo":"character","requireHostAbility":{"ability":"intrigue","minimum":2},"requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"event.new-priorities","event":{"responsePolicy":"priorities","influenceCost":1,"target":"none","irreversibleEffectReason":"Private deck search and shuffle.","ops":[{"op":"responseCard","kind":"priorities"}]}}),
+  behavior({"id":"enhancement.recalled","enhancement":{"responsePolicy":"recalled","attachTo":"fleet","hostControl":"any","allowNeutralizedHost":true,"onSponsored":[{"op":"responseCard","kind":"recalled"}]}}),
+  behavior({"id":"conflict.prohibited-area","conflict":{"conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"responsePolicy":"prohibited","targetLocation":{"otherController":false},"validateTargetEntries":true,"discardUnlessConverted":true,"onWin":[{"op":"convertConflict","cardType":"aftermath","target":"conflict-target","subtypes":[]},{"op":"responseCard","kind":"prohibited"}]},"aftermath":{"responsePolicy":"prohibited","needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[],"conflictConversionOnly":true,"generatedDiscardConflict":{"type":"military","automaticOpposition":0,"hostMilitary":true},"blankHostWhileAttached":true}}),
+  behavior({"id":"event.round-table","event":{"responsePolicy":"round-table","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"responseCard","kind":"round-table"}]}}),
+  behavior({"id":"aftermath.toast-to-victory","aftermath":{"responsePolicy":"toast","needsWon":true,"needsParticipant":true,"needsSupported":false,"conflictTypes":[],"immediate":true,"useSelectedFilter":false,"ops":[{"op":"responseCard","kind":"toast"}],"immediatePerTarget":false}}),
+  behavior({"id":"character.lorien","character":{"responsePolicy":"lorien","cannotBeEnhanced":true}}),
+  behavior({"id":"enhancement.why-are-you-here","enhancement":{"responsePolicy":"why-here","attachTo":"character","requireHostAmbassador":true,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"why-here"}]}}}),
+  behavior({"id":"aftermath.the-first-one","aftermath":{"responsePolicy":"first-one","needsWon":true,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[],"factionAftermath":true,"remainsInPlay":true}}),
+  behavior({"id":"character.kulan","character":{"responsePolicy":"kulan","activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"kulan"}]}}}),
+  behavior({"id":"fleet.grey-council","fleet":{"responsePolicy":"grey-council"}}),
+  behavior({"id":"character.general-ivanova","character":{"responsePolicy":"ivanova","canReplaceNamed":["Captain Ivanova"],"mustReplaceNamed":["Captain Ivanova"],"transferAllReplacementAttachments":true,"transferReplacementMarks":true,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"ivanova"}]}}}),
+  behavior({"id":"agenda.power-supreme","agenda":{"responsePolicy":"power-supreme","hidden":false,"major":true,"blocksStandardVictory":true,"activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"power-supreme"}]}}}),
+  behavior({"id":"agenda.terror-tactics","agenda":{"responsePolicy":"terror","hidden":false,"major":false,"blocksStandardVictory":false,"activated":{"rotate":true,"target":"conflict","validateTargets":true,"ops":[{"op":"responseCard","kind":"terror"}]}}}),
+  behavior({"id":"enhancement.our-last-best-hope","enhancement":{"responsePolicy":"hope","global":true,"onSponsored":[{"op":"responseCard","kind":"hope"}],"activated":{"rotate":false,"allowRotated":true,"anyPlayer":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"hope"}]}}}),
+  behavior({"id":"agenda.steal-babylon4","agenda":{"responsePolicy":"steal-b4","hidden":false,"major":false,"blocksStandardVictory":false,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"steal-b4"}]}}}),
+  behavior({id:"fixture.responses.loss",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"loseInfluence",amount:1,who:"target"}]}}),
+  behavior({id:"fixture.responses.any",conflict:{conflictType:"special",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"],resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
   behavior({id:"fixture.services.pause-aftermath",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
   behavior({id:"fixture.services.shadow-discard",event:{target:"fleet",influenceCost:0,requireFactionMarks:{mark:"shadow",amount:1},recordEffects:true,ops:[{op:"discardTarget"}]}}),
   behavior({id:"fixture.services.finite-event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"scheduleTemporaryInfluence",amount:5}]}}),

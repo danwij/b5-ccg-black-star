@@ -3519,3 +3519,8 @@ See [the twenty-card worksheets](recovery-and-faction-services-twenty.md) for ex
 ## Ongoing permissions and economy (2026-11-16)
 
 See [the twenty-card worksheets](ongoing-permissions-twenty.md). Serialized consent covers protected fleet targets and sole-target shortcuts. Stored piles, current-Ambassador temporary marks, generated Major Victory receipts, exact sponsorship applications, end-turn upkeep and dynamic free-trade allowances share native entry, action, payment, reversal and projection boundaries.
+
+
+## Responses, marks and lifetimes (2026-11-16)
+
+The [twenty-card worksheets](responses-and-lifetimes-twenty.md) describe conflict responses, delayed fleet return, mark restrictions, entry permissions, council votes and shared victories.

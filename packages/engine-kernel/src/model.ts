@@ -116,6 +116,9 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  responseKulanLease?:{leaderId:string;leaderGeneration:number;generation:number};
+  responseSelection?:{kind:string;turn:number;generation:number;ids:string[];entries:Record<string,number>;cardType?:string;agreed?:boolean};
+  responseRecalled?:{sourceId:string;sourceGeneration:number;generation:number;tokens:number;lastReadyTurn:number};
   universalAbility?:AbilityName;
   upgradeMarkPayment?:{id:string;generation:number};
   seasonsExclusions?:Array<{generation:number;conflictId:string}>;
@@ -349,6 +352,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  gatheringDiscountUntilTurn?:number;
   openDeclarationsDeclinedTurn?:number;
   recaptureDeclinedTurn?:number;
   printedConflictDeclinedTurn?:number;
@@ -422,6 +426,9 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  responseTerror?:Array<{actor:string;sourceId:string;generation:number;actionId?:string}>;
+  responseConfrontation?:boolean;
+  responseTacticalError?:boolean;
   resolvedTurn?:number;
   serviceGoal?:"gain"|"loss"|"ability";
   serviceAbility?:AbilityName;
@@ -928,6 +935,7 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  responseParticipation?:{actor:string;sourceId:string;generation:number;conflictId:string;role:"support"|"oppose"};
   ongoingGalenOffers?:string[];
   ongoingFirstSponsorships?:string[];
   ongoingMarkOffers?:Array<{sourceId:string;generation:number;targetId:string;targetGeneration:number;actor:string}>;
@@ -1230,6 +1238,7 @@ export interface MatchState {
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
+    responseCanceled?:boolean;
     mageReactionOffers?:string[];
     takeOverResistance?:number;
     interruptDeclined?:string[];
