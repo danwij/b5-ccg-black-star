@@ -3818,7 +3818,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "The cost to target any card in a faction or that faction as a whole with a card requiring Shadow Marks is reduced by 1 for each 2 Vorlon Marks in the target's faction.  The cost to target any card in a faction or that faction as a whole with a card requiring Vorlon Marks is reduced by 1 for each 2 Shadow Marks in the target's faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.ancient-enemies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ancient_enemies.webp"
@@ -3835,9 +3837,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6220,7 +6222,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "No player may apply more influence during this turn than the current influence rating of the least influential player."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.balance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "balance.webp"
@@ -6237,9 +6241,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13322,7 +13326,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's Agenda or Major Agenda that is currently providing a power bonus to its controller. Any ability may be used in this conflict. If successful, call a Babylon 5 vote. If the vote passes, discard the target, and if the conflict succeeded by 15 or more, the target's controller may not bring a copy of the target into play for the rest of the game. If the vote passes, the target's controller gains +1 influence for every player who supported the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.compensation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "compensation.webp"
@@ -13339,9 +13345,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, agenda, conflict-declare] wave=politics",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16453,7 +16459,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have less than 10 influence when you sponsor this card, gain +1 influence when you sponsor it. Target any version of Ivanova, Vir, Na'Toth, or Lennier. Only the target's controller may target him/her with events. As an action, rotate this enhancement and apply influence equal to the printed cost of the target to search your deck for a character that could replace the target and take it into your hand; no player may target you with Doomed Expedition as his next action."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.death-incarnate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "death_incarnate.webp"
@@ -16470,9 +16478,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, search-shuffle, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -16503,7 +16511,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who gained power or influence from a conflict he initiated which had a restriction on which races or factions could participate. This aftermath raises the minimum Unrest for factions of the target's race by +1 and raises the cost by +2 for players of the target's race to sponsor characters of that race who have printed Diplomacy. The target may (permanently) blank this card's text by discarding 15 cards from his hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.death-of-culture"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "death_of_culture.webp"
@@ -16520,9 +16530,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, aftermath-targeting] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18119,7 +18129,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace any version of Delenn you control who has a printed Diplomacy of 8 or higher, transferring any attached cards and marks you choose. Whenever a mark is purged from Delenn the Legend, she may immediately gain a mark of that type. Rotate to remove a card attached to any version of John Sheridan."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.delenn-the-legend"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delenn_the_legend.webp"
@@ -18136,9 +18148,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -18532,7 +18544,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant character you control. Rotate this aftermath and apply 5 influence as an action to search your deck or discard pile and take an Accident Event into your hand. When you do this, you may rotate the target of this aftermath to reduce the cost of this action by 3. You may discard this aftermath to search your deck or discard pile and take into your hand one event that lowers a target character's ability to 1. (Shuffle your deck/discard pile afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.destroy-them-from-within"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "destroy_them_from_within.webp"
@@ -18549,9 +18563,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25654,7 +25668,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If any faction brings a new agenda into play (or reveals a hidden agenda) the faction gains a maximum benefit of +1 power from the agenda.  That agenda's power limit increases by +1 during each ready round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.factional-inertia"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "factional_inertia.webp"
@@ -25671,9 +25687,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -31102,7 +31118,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. You may only sponsor or make use of this enhancement if your unrest is at 2 or less. If a war conflict is initiated against you and you have no fleets in play, go through your deck until you find the first fleet of your race. Put this fleet into play at no cost then shuffle your deck.  Discard the fleet at the end of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.government-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "government_aid.webp"
@@ -31119,9 +31137,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -32729,7 +32747,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Call a Babylon 5 vote. If the vote passes, no player may count more than 19 power toward victory, though power may still be gained. If a player gains Influence from a conflict while at or above 19 power, he may ignore the effects of this card.  Discard this card if the Shadow War begins.  This card cannot be discarded by any other means."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.heavy-resistance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "heavy_resistance.webp"
@@ -32746,9 +32766,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33389,7 +33409,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever the target faction's unrest increases, the player may immediately apply 7 influence to prevent the increase."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.high-level-connections"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "high_level_connections.webp"
@@ -33406,9 +33428,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37630,7 +37652,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Each player may only play this aftermath once per game. Can only be played during resolution of a conflict initiated by a Conflict Card.  Target the initiator's ambassador, and place the Conflict Card under this card as an Aftermath Enhancement (even if the conflict would normally return to to initiator's hand). The target's controller cannot initiate a copy of any conflict that is an Aftermath Enhancement on this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.it-stops-here"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "it_stops_here.webp"
@@ -37647,9 +37671,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41291,7 +41315,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  Rotate as an action to either: search your deck and take the first Aftermath you find into your hand (shuffle your deck afterwards), or apply support to a target conflict equal to the number of Won Aftermaths on cards you control. For each character you control who has a Won Aftermath attached to him, you may apply 1 additional influence each turn. Each time you play an aftermath, you may restore 1 point of applied influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.legacy-of-power"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "legacy_of_power.webp"
@@ -41308,9 +41334,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45681,7 +45707,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. You may only play this aftermath on the last conflict to be resolved this turn. Target all characters and fleets, in all factions, that attacked this turn. In initiative order, each player must (if possible) choose and neutralize one target that has a Strife Mark. After all players have chosen, place one severe damage token on all neutralized targets. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.mass-carnage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mass_carnage.webp"
@@ -45698,9 +45726,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, aftermath-targeting] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53179,7 +53207,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 2 influence for each Zathras character you control. One at a time, in initiative order, each player may rotate a Zathras character he controls to rotate another character for no effect. Continue until all players pass consecutively (then resume the Action Round)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.not-the-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_the_one.webp"
@@ -53196,9 +53226,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53901,7 +53931,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple.  Target another willing player when you play this group.  Each aftermath played on the target faction must be approved or discarded by you.  Any player may apply 5 influence when playing an aftermath to negate this effect for that aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.observers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "observers.webp"
@@ -53918,9 +53950,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55653,7 +55685,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a neutralized participating character.  All marks attached to the target character are suppressed (treated as if they had been purged).  Discard this aftermath when the character becomes unneutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.paralyzing-injury"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "paralyzing_injury.webp"
@@ -55670,9 +55704,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61555,7 +61589,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Rotate and apply 10 influence. Search your deck from the top and find the first Narn fleet that could be sponsored (limited and not in play or multiple).  Put it into play. Shuffle your deck. If the fleet is not neutralized by the end of the turn, place it back in your deck and reshuffle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.quadrant-37"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quadrant_37.webp"
@@ -61572,9 +61608,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62587,7 +62623,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace your Lennier, transferring all attached cards and marks. If you win an Intrigue conflict that has no participation restrictions in which Ranger Lennier participated and was not neutralized, you may apply 6 influence after resolution to return the conflict to your hand. While Ranger Lennier is ready, he may take all damaged inflicted in an attack on any version of Delenn in her place. He then rotates."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ranger-lennier"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ranger_lennier.webp"
@@ -62604,9 +62642,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -70180,7 +70218,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when the conflict directly causes another player to lose influence or to discard, neutralize, damage, or demote a card he controls. Promote for free one of your characters who participated in the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.shady-dealings"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shady_dealings.webp"
@@ -70197,9 +70237,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, sponsorship-replace, contingency] wave=replace-attach",
+    "coverageNote": "Reviewed original-edition sources and native fixtures: docs/choices-and-lasting-effects-twenty.md; continuity-twenty-fixtures.ts and phase4-continuity tests.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

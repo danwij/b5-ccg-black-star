@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 157 blocked printings; 12 assessed; 145 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 137 blocked printings; 9 assessed; 128 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -332,13 +332,13 @@ Acceptance focus: Separate global Morden action and fixed-turn amount; requireme
 
 ### ancient-enemies-multitarget-pricing
 
-Classification: rules-clarification-needed. Currently blocked: 1.
+Classification: rules-clarification-needed. Currently blocked: 0.
 
 Capability: Target-faction elder-mark discounts for all card-entry pipelines.
 
 Cards:
 
-- Ancient Enemies (owner:73; enhancement; blocked)
+- Ancient Enemies (owner:73; enhancement; enabled)
 
 Existing code to inspect: docs/elder-sponsorship-five.md; printed text; C49 target identities.
 
@@ -1287,13 +1287,13 @@ Acceptance focus: Every printed clause, target and payer entry/cost checks, actu
 
 ### paralyzing-mark-restoration
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Purged-state mark suppression with one-time compatible restoration on aftermath departure.
 
 Cards:
 
-- Paralyzing Injury (owner:1065; aftermath; blocked)
+- Paralyzing Injury (owner:1065; aftermath; enabled)
 
 Existing code to inspect: R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md.
 
@@ -1854,7 +1854,7 @@ Acceptance focus: Exactly five guarded printings; duplicate spellings and cap ac
 
 ### replacement-triggered-conflict-and-attack-choices
 
-Classification: new-mechanism-candidate. Currently blocked: 2.
+Classification: new-mechanism-candidate. Currently blocked: 1.
 
 Capability: Conditional replacement followed by conflict and attack choices.
 
@@ -1862,7 +1862,7 @@ Cards:
 
 - Disillusioned Garibaldi (owner:382; character; enabled)
 - Draal the Caretaker (owner:402; character; blocked)
-- Ranger Lennier (owner:1198; character; blocked)
+- Ranger Lennier (owner:1198; character; enabled)
 
 Existing code to inspect: Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations.
 

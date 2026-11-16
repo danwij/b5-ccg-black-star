@@ -46,7 +46,7 @@ export function runGrowth(s:GrowthSetup){
  sponsorGrowth(s);const id=s.definition.id;
  if(id==="owner:185"){
    const peer=s.peer?.primaryType==="character"?s.victim:s.learner;peer.controllerSeat=HUMAN;
-   const type:AbilityName=s.peer?.id==="owner:1573"?"leadership":"intrigue";
+   const type:AbilityName=s.peer?.id==="owner:1573"?"leadership":s.peer?.id==="owner:344"?"diplomacy":"intrigue";
    const c=conflictFor(s.engine,s.victim.id,type);c.commitments=[];c.alternateParticipationAbilities=["psi"];
    joinGrowth(s,s.subject.id,c);joinGrowth(s,peer.id,c);
    const enemy=injectCard(s.engine,NARN,s.create("attacker"),"support"),before=peer.normalDamage;

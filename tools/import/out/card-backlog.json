@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 157,
-  "assessedBlockedCount": 12,
-  "unreviewedCount": 145,
+  "blockedCount": 137,
+  "assessedBlockedCount": 9,
+  "unreviewedCount": 128,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -631,7 +631,7 @@
           "id": "owner:73",
           "name": "Ancient Enemies",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "The cost to target any card in a faction or that faction as a whole with a card requiring Shadow Marks is reduced by 1 for each 2 Vorlon Marks in the target's faction.  The cost to target any card in a faction or that faction as a whole with a card requiring Vorlon Marks is reduced by 1 for each 2 Shadow Marks in the target's faction."
         }
       ],
@@ -639,7 +639,7 @@
       "evidence": "docs/elder-sponsorship-five.md; printed text; C49 target identities",
       "gap": "Keep blocked: resolve how one card's price combines discounts from multiple independently targeted factions. Do not silently assume a sum or maximum.",
       "acceptance": "Reviewed multi-faction rule, one-card versus several applications, all play entry methods and target-specific cost previews.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "vorlon-eight-mark-normal-cost",
@@ -2709,7 +2709,7 @@
           "id": "owner:1065",
           "name": "Paralyzing Injury",
           "type": "aftermath",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target a neutralized participating character.  All marks attached to the target character are suppressed (treated as if they had been purged).  Discard this aftermath when the character becomes unneutralized."
         }
       ],
@@ -2717,7 +2717,7 @@
       "evidence": "R2:p86:e12 (1999-03-25); R1 incompatible marks; docs/elder-aftermath-five.md",
       "gap": "Keep blocked. A simple temporary mark-hiding aura is insufficient: restoration is attempted exactly once when Paralyzing Injury leaves, and an incompatible Shadow mark is permanently lost even if the opposing Vorlon mark later disappears. Healing itself must still succeed. Recovery-constraints-five reviewed but did not enable this printing: simultaneous restoration/new-grant handling still needs a source-backed ordering/choice review; Shakat replaced it in that batch. See docs/recovery-constraints-five.md.",
       "acceptance": "Direct/printed/attached marks; source/host generations; healing and neutralization; source departure and blanking; one-shot restoration under faction compatibility; no delayed mark resurrection; native choices, snapshots and reversal.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "elder-aftermath-five",
@@ -3965,7 +3965,7 @@
           "id": "owner:1198",
           "name": "Ranger Lennier",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Must replace your Lennier, transferring all attached cards and marks. If you win an Intrigue conflict that has no participation restrictions in which Ranger Lennier participated and was not neutralized, you may apply 6 influence after resolution to return the conflict to your hand. While Ranger Lennier is ready, he may take all damaged inflicted in an attack on any version of Delenn in her place. He then rotates."
         }
       ],
@@ -3973,7 +3973,7 @@
       "evidence": "Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations",
       "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester 54 moved to psi-corps-completion-five and is no longer an outstanding member of this package. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
       "acceptance": "Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.",
-      "blockedCount": 2
+      "blockedCount": 1
     },
     {
       "id": "replacement-entry-and-babylon-scaled-defense",
@@ -6944,12 +6944,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:119",
-      "name": "Balance",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:173",
       "name": "Brother Theo",
       "type": "character",
@@ -7004,12 +6998,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:255",
-      "name": "Compensation",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:262",
       "name": "Conflicting Loyalties",
       "type": "event",
@@ -7031,18 +7019,6 @@
       "id": "owner:302",
       "name": "Cyborg Reconstruction",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:315",
-      "name": "Death Incarnate",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:316",
-      "name": "Death of Culture",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7070,12 +7046,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:346",
-      "name": "Delenn the Legend",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:349",
       "name": "Demonstrative Victory",
       "type": "conflict",
@@ -7085,12 +7055,6 @@
       "id": "owner:355",
       "name": "Destroy Babylon 5",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:356",
-      "name": "Destroy Them From Within",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7109,12 +7073,6 @@
       "id": "owner:458",
       "name": "Errand of Mercy",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:492",
-      "name": "Factional Inertia",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7178,27 +7136,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:596",
-      "name": "Government Aid",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:627",
-      "name": "Heavy Resistance",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:633",
       "name": "Hidden Agent",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:640",
-      "name": "High Level Connections",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7232,21 +7172,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:722",
-      "name": "It Stops Here",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:784",
       "name": "Learn Their Weakness",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:789",
-      "name": "Legacy of Power",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7277,12 +7205,6 @@
       "id": "owner:871",
       "name": "Martial Law",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:874",
-      "name": "Mass Carnage",
-      "type": "aftermath",
       "category": "unreviewed"
     },
     {
@@ -7376,21 +7298,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1018",
-      "name": "Not The One",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1025",
       "name": "Nuclear Bluff",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1031",
-      "name": "Observers",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7457,12 +7367,6 @@
       "id": "owner:1171",
       "name": "Puppeteer",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1178",
-      "name": "Quadrant 37",
-      "type": "location",
       "category": "unreviewed"
     },
     {
@@ -7535,12 +7439,6 @@
       "id": "owner:1342",
       "name": "Shadowwatch",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1343",
-      "name": "Shady Dealings",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {

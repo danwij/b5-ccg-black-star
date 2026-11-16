@@ -50,7 +50,7 @@ export function runResolutionAftermath(s:ResolutionAftermathSetup){
 }
 export function probeResolutionPolicy(d:CardDefinition,peer?:CardDefinition,type?:CardType){
  if(d.id==="owner:485"){
-  const s=resolutionConflictSetup(d.id,peer);declareTargeted(s);expect(s.engine["markTotal"](s.host,"doom")).toBe(1);joinTargeted(s);resolveTargeted(s);expect(s.victim.zone).toBe("removed");expect(s.seat.appliedInfluence).toBe(s.catalog.get(s.victim.definitionId)!.printedCost);expect(s.conflict.irreversibleEffectReason).toContain("removed");return s;
+  const s=resolutionConflictSetup(d.id,peer);declareTargeted(s);expect(s.engine["markTotal"](s.host,"doom")).toBe(1);joinTargeted(s);resolveTargeted(s);if(s.catalog.get(s.victim.definitionId)!.printedCost===null){expect(s.victim.zone).toBe("support");expect(s.seat.appliedInfluence).toBe(0);}else{expect(s.victim.zone).toBe("removed");expect(s.seat.appliedInfluence).toBe(s.catalog.get(s.victim.definitionId)!.printedCost);expect(s.conflict.irreversibleEffectReason).toContain("removed");}return s;
  }
  const s=resolutionAftermathSetup(d.id,peer);
  if(d.id==="owner:787" && !s.conflict.generatedSource){expect(resolutionAftermathChoice(s,`aftermath:${s.subject.id}`).ok).toBe(false);expect(s.subject.zone).toBe("hand");const positive=playResolutionAftermath(resolutionAftermathSetup(d.id));runResolutionAftermath(positive);return positive;}

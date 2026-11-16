@@ -116,6 +116,14 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  continuityInjuryCovered?:boolean;
+  continuityObserverTarget?:{seat:string;generation:number;agreed:boolean};
+  continuityWithinPayment?:{turn:number;generation:number;useHost:boolean;hostId?:string;hostGeneration?:number};
+  continuityInertia?:{generation:number;limit:number;readyTurn:number;sources:Array<{id:string;generation:number}>};
+  continuityReturn?:{generation:number;turn:number;kind:"government"|"quadrant"};
+  continuityStops?:{hostId:string;hostGeneration:number;generation:number;convertedHere:boolean};
+  continuityHeavyExempt?:Array<{seat:string;generation:number;operationId?:string}>;
+
   responseKulanLease?:{leaderId:string;leaderGeneration:number;generation:number};
   responseSelection?:{kind:string;turn:number;generation:number;ids:string[];entries:Record<string,number>;cardType?:string;agreed?:boolean};
   responseRecalled?:{sourceId:string;sourceGeneration:number;generation:number;tokens:number;lastReadyTurn:number};
@@ -352,6 +360,8 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  continuityApplication?:{turn:number;applied:number;limit?:number};
+
   gatheringDiscountUntilTurn?:number;
   openDeclarationsDeclinedTurn?:number;
   recaptureDeclinedTurn?:number;
@@ -426,6 +436,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  continuityCompensationTarget?:{id:string;generation:number;seat:string;identityKey:string};
   responseTerror?:Array<{actor:string;sourceId:string;generation:number;actionId?:string}>;
   responseConfrontation?:boolean;
   responseTacticalError?:boolean;
@@ -935,6 +946,12 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  continuityRuleChoice?:(CommandDecisionFrame & {key:string;chooser:string;sourceId:string;generation:number;kind:string;options:string[]});
+  continuityAnytimeResume?:{pending:PendingChoice|null};
+  continuityNotOne?:{actor:string;sourceId:string;generation:number;turn:number;cursor:number;passes:number};
+  continuityStopsPlayed?:string[];
+  continuityAgendaBans?:Array<{actor:string;identityKey:string}>;
+
   responseParticipation?:{actor:string;sourceId:string;generation:number;conflictId:string;role:"support"|"oppose"};
   ongoingGalenOffers?:string[];
   ongoingFirstSponsorships?:string[];
@@ -987,7 +1004,7 @@ export interface MatchState {
   };
   airRestorationOffers?:Array<{sourceId:string;generation:number;recipient:string;turn:number}>;
   presidentialCoupPlayed?:boolean;
-  nextActionEventProtections?:Array<{protectedSeat:string;actorSeat:string}>;
+  nextActionEventProtections?:Array<{protectedSeat:string;actorSeat:string;eventName?:string}>;
   conflictIncomeRedirects?:Array<{id:string;conflictId:string;actor:string;turn:number;canceled?:boolean}>;
   pawnPermissions?:Array<{id:string;actor:string;targetId:string;generation:number;canceled?:boolean}>;
   attackInterruptions?:Array<{context:NonNullable<MatchState["attackContext"]>;actor:string;option:string;forceHalf:boolean}>;

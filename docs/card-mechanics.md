@@ -3524,3 +3524,8 @@ See [the twenty-card worksheets](ongoing-permissions-twenty.md). Serialized cons
 ## Responses, marks and lifetimes (2026-11-16)
 
 The [twenty-card worksheets](responses-and-lifetimes-twenty.md) describe conflict responses, delayed fleet return, mark restrictions, entry permissions, council votes and shared victories.
+
+
+## Choices, economy and lasting effects
+
+The [twenty-card worksheets](choices-and-lasting-effects-twenty.md) cover gross application caps, typed searches, optional command replay, vote-based power limits, agenda caps and independent converted-conflict lifetimes. Common payment, mark, participation, discard, entry and projection helpers enforce the boundaries.

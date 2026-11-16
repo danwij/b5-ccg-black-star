@@ -53,3 +53,8 @@ The [twenty-printing batch](ongoing-permissions-twenty.md) adds mage fleets, cha
 ## Responses and lifetimes batch
 
 The [twenty-printing batch](responses-and-lifetimes-twenty.md) enables twenty original-rules cards with exact printing guards, native command fixtures, restarted choices and five-layer interaction coverage.
+
+
+## Choices and lasting effects batch
+
+The [twenty-printing batch](choices-and-lasting-effects-twenty.md) adds exact printing guards, native command/restart fixtures, client choices, independent rulings cases and all five matrix layers.

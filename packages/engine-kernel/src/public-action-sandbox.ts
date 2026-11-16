@@ -30,7 +30,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
   const factionFields = new Set(["seatId", "factionId", "race", "displayName", "influenceRating", "appliedInfluence", "temporaryInfluence", "ambassadorInstanceId", "conflictDeclared", "printedConflictDeclinedTurn", "openDeclarationsDeclinedTurn", "recaptureDeclinedTurn", "healRotations", "assistantDiscounts", "beginningTurnRating", "designations", ...FACTION_SCALARS]);
   for (const faction of state.factions) {
     const defaults = baseline.factions.find(f => f.seatId === faction.seatId)!;
-    const missing=Object.entries(faction).find(([key,value]) => !factionFields.has(key) && !(key === "directRatingBonusApplied" && value === 0) && JSON.stringify(value) !== JSON.stringify(defaults[key as keyof typeof defaults]));
+    const missing=Object.entries(faction).find(([key,value]) => !factionFields.has(key) && !(key==="continuityApplication"&&faction.continuityApplication?.limit===undefined) && !(key === "directRatingBonusApplied" && value === 0) && JSON.stringify(value) !== JSON.stringify(defaults[key as keyof typeof defaults]));
     if (missing) return reject(`Unreconstructed faction field: ${missing[0]}.`);
   }
   // Only a plain target is certified. No effect or continuation is reconstructed by guessing.

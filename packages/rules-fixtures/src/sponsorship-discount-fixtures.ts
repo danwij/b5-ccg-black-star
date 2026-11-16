@@ -126,14 +126,15 @@ function settleOptional(engine: Engine): void {
 }
 
 /** Complete a sponsorship and return the influence actually applied. */
-export function paySponsor(engine: Engine, card: CardInstance, sponsor: CardInstance, vorlonHolderId?:string): number {
+export function paySponsor(engine: Engine, card: CardInstance, sponsor: CardInstance, vorlonHolderId?:string,hostId?:string): number {
   const before = humanSeat(engine).appliedInfluence;
   engine.state.phase = "action";
   engine.state.cursor = engine["turnOrder"]().indexOf(HUMAN);
   must(chooseAction(engine, HUMAN, `sponsor:${card.id}`));
+  if(engine.state.pending?.resume.flow==="sponsor-enhancement-host")must(play(engine,HUMAN,hostId??engine.state.pending.options[0].id));
   if (engine.state.pending?.resume.flow === "sponsor-pick") must(play(engine, HUMAN, sponsor.id));
   if(engine.state.pending?.resume.flow === "vorlon-dream-mark") must(play(engine,HUMAN,vorlonHolderId??"decline"));
-  for(let n=0;n<8 && engine.state.pending && ["enhance-faction","attach-enhancement","sponsor-faction-target","sponsor-host","sponsor-attach","sponsor-target","sponsor-faction"].includes(String(engine.state.pending.resume.flow));n++)must(play(engine,engine.state.pending.chooserSeat,engine.state.pending.options[0].id));
+  for(let n=0;n<8 && engine.state.pending && ["enhance-faction","attach-enhancement","sponsor-faction-target","sponsor-host","sponsor-attach","sponsor-target","sponsor-faction"].includes(String(engine.state.pending.resume.flow));n++)must(play(engine,engine.state.pending.chooserSeat,hostId&&engine.state.pending.options.some(o=>o.id===hostId)?hostId:engine.state.pending.options[0].id));
   settleOptional(engine);
   if (engine.state.pending?.resume.flow === "action") return humanSeat(engine).appliedInfluence - before;
   if (engine.state.pending) throw new Error(`Sponsorship stopped at ${String(engine.state.pending.resume.flow)}.`);
@@ -263,7 +264,8 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
     const na=injectCard(engine,seatId,engine["deps"].catalog.get(definitionId)!,"innerCircle");seat.ambassadorInstanceId=na.id;engine.state.factions.push(seat);
   } // Non-Aligned Fanatic requires two Non-Aligned factions.
   const researchHost=peer.id==="owner:1237"?injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:427")!,"support"):undefined; // Research Station requires a location host.
-  const fleetHost=peer.id==="owner:1232"?injectCard(engine,HUMAN,engine["deps"].catalog.get("fixture.human.cruiser")!,"support"):undefined; // Repeating Lasers requires an actual fleet host.
+  const fleetHost=["owner:1232","owner:1528"].includes(peer.id)?injectCard(engine,HUMAN,engine["deps"].catalog.get("fixture.human.cruiser")!,"support"):undefined; // Repeating Lasers requires an actual fleet host.
+  const characterHost=peer.id==="owner:315"?injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:792")!,"support"):undefined;
   const subject = injectCard(engine, HUMAN, peer, "hand");
   subject.faceDown = false;
   if(["owner:1513","owner:298"].includes(peer.id)){const before=humanSeat(engine).appliedInfluence;expect(chooseAction(engine,HUMAN,`sponsor:${subject.id}`).ok).toBe(false);expect(subject.zone).toBe("hand");expect(humanSeat(engine).appliedInfluence).toBe(before);return;}
@@ -273,7 +275,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   expect(live).toBe(typeof bare === "number" ? Math.max(0, bare - expected) : "illegal");
   if (typeof live === "number") {
     const paymentDiscount = card.id === "owner:1633" ? expectedSponsorDiscount(card,peer) : 0;
-    const paid=paySponsor(engine, subject, sponsor, paymentDiscount?ambassador(engine).id:undefined);expect(paid).toBe(Math.max(0,live-paymentDiscount));
+    const paid=paySponsor(engine, subject, sponsor, paymentDiscount?ambassador(engine).id:undefined,characterHost?.id??fleetHost?.id??researchHost?.id);expect(paid).toBe(Math.max(0,live-paymentDiscount));
     if(fleetHost)expect(subject.attachedTo).toBe(fleetHost.id);
     if(researchHost){expect(subject.attachedTo).toBe(researchHost.id);if(["owner:136","owner:696"].includes(card.id))expect(paid).toBe(card.id==="owner:136"?3:4);}
     expect(subject.zone).toBe(peer.primaryType==="agenda"?"agenda":"support");

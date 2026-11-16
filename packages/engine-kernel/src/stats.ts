@@ -143,6 +143,7 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
   const instances = Object.values(state.instances);
   let total = 0;
   for (const card of instances.filter(card => card.controllerSeat === seat.seatId && inPlay(card))) {
+    if(continuityMarksSuppressed(state,card,catalog))continue;
     if(!cardTextBlanked(state,card,catalog) && behavior(card)?.character?.ignoredMarks?.includes(mark))continue;
     const bestowed = behavior(card)?.enhancement?.hostGrantsPrintedMarks || behavior(card)?.aftermath?.hostGrantsPrintedMarks;
     const groupBestowed = behavior(card)?.symbolicMarks || behavior(card)?.group?.ambassadorGrantsPrintedMarks || behavior(card)?.group?.entryCharacterMarks;
@@ -162,8 +163,19 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
 }
 
 /** Current possessed marks on one character, including source-bestowed and purged grants. */
+export function continuityPolicy(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>){const b=getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId]);return b?.character?.continuityPolicy??b?.enhancement?.continuityPolicy??b?.aftermath?.continuityPolicy??b?.group?.continuityPolicy??b?.location?.continuityPolicy??b?.event?.continuityPolicy;}
+export function continuityCards(state:MatchState,catalog:Map<string,CardDefinition>,kind:import("@b5/card-behaviors").ContinuityCardPolicy){return activeStatSources(state).filter(c=>["support","innerCircle","agenda"].includes(c.zone)&&!c.faceDown&&continuityPolicy(state,c,catalog)===kind&&!cardTextBlanked(state,c,catalog));}
+export function continuityMarksSuppressed(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):boolean{return card.neutralized&&blankingAttachments(state,card.id).some(s=>s.attachedTo===card.id&&["support","innerCircle"].includes(s.zone)&&!s.faceDown&&continuityPolicy(state,s,catalog)==="injury"&&!cardTextBlanked(state,s,catalog));}
+export function continuityCultureCount(state:MatchState,entry:FactionState,catalog:Map<string,CardDefinition>):number{return continuityCards(state,catalog,"culture").filter(c=>state.factions.find(f=>f.seatId===c.enhancedFactionSeat)?.race===entry.race).length;}
+export function refreshContinuityApplications(state:MatchState,catalog:Map<string,CardDefinition>):void{const active=state.turnRules?.some(r=>r.kind==="balance"&&r.startTurn<=state.turn&&r.endTurn>=state.turn&&actionActive(state,r.cardActionId)),limit=active?Math.min(...state.factions.filter(f=>!f.eliminated).map(f=>effectiveInfluenceRating(state,f,catalog))):undefined;for(const entry of state.factions){if(entry.continuityApplication?.turn!==state.turn)entry.continuityApplication={turn:state.turn,applied:0};entry.continuityApplication.limit=limit;}}
+const continuityVictoryStates=new WeakSet<MatchState>();
+export function continuityVictoryActive(state:MatchState){return continuityVictoryStates.has(state);}
+export function withContinuityVictory<T>(state:MatchState,fn:()=>T):T{continuityVictoryStates.add(state);try{return fn();}finally{continuityVictoryStates.delete(state);}}
+function continuityVictoryPower(value:number,entry:FactionState,state?:MatchState,catalog?:Map<string,CardDefinition>):number{if(!state||!catalog||!continuityVictoryStates.has(state))return value;return continuityCards(state,catalog,"heavy").some(c=>c.effectCounters?.heavyActive===1&&!c.continuityHeavyExempt?.some(e=>e.generation===c.entryGeneration&&e.seat===entry.seatId&&(!e.operationId||state.operations.some(o=>o.id===e.operationId&&!o.reversed))))?Math.min(value,19):value;}
+
 export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {return sheridanMarkCount(state,card,mark,rawCharacterMarkCount(state,card,mark,catalog),()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog));}
 function rawCharacterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
+  if(continuityMarksSuppressed(state,card,catalog))return 0;
   if(!cardTextBlanked(state,card,catalog) && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ignoredMarks?.includes(mark))return 0;
   const seat=state.factions.find(seat=>seat.seatId===card.controllerSeat)!;
   const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
@@ -464,19 +476,21 @@ export function applyDevelopmentInfluence(entry:FactionState,amount:number):stri
  reconcileRestrictedInfluence(entry);
  if(amount<0 || !Number.isFinite(amount))return "Influence costs cannot be negative.";
  if(developmentSpendable(entry)<amount)return "Not enough influence.";
+ if(entry.continuityApplication?.limit!==undefined&&amount>entry.continuityApplication.limit-entry.continuityApplication.applied)return "Balance prevents this influence application.";
  let restricted=Math.min(amount,restrictedRestored(entry)),used=restricted;
  const error=applyInfluence(entry,amount-restricted);if(error)return error;
  for(const grant of entry.restrictedRestorations??[]){const spent=Math.min(grant.remaining,restricted);grant.remaining-=spent;restricted-=spent;}
- entry.appliedInfluence+=used;return null;
+ if(entry.continuityApplication)entry.continuityApplication.applied+=used;entry.appliedInfluence+=used;return null;
 }
 
 export function spendable(entry: FactionState): number {
-  return availableOrdinary(entry) + entry.temporaryInfluence;
+  return Math.min(availableOrdinary(entry) + entry.temporaryInfluence,entry.continuityApplication?.limit===undefined?Infinity:Math.max(0,entry.continuityApplication.limit-entry.continuityApplication.applied));
 }
 
 export function applyInfluence(entry: FactionState, amount: number, payment?: { ordinary?: number; temporary?: number }): string | null {
   if (amount < 0) return "Influence costs cannot be negative.";
   if (amount === 0) return null;
+  if(entry.continuityApplication?.limit!==undefined&&amount>spendable(entry))return "Balance prevents this influence application.";
   let ordinary = payment?.ordinary;
   let temporary = payment?.temporary;
   if (ordinary === undefined && temporary === undefined) {
@@ -487,6 +501,7 @@ export function applyInfluence(entry: FactionState, amount: number, payment?: { 
   temporary ??= 0;
   if (ordinary + temporary !== amount) return "Payment does not match the cost.";
   if (ordinary > availableOrdinary(entry) || temporary > entry.temporaryInfluence) return "Not enough influence.";
+  if(entry.continuityApplication)entry.continuityApplication.applied+=amount;
   entry.appliedInfluence += ordinary;
   entry.temporaryInfluence -= temporary;
   let expiringPayment = temporary;
@@ -527,7 +542,11 @@ export function gainInfluence(
     }
     entry=recipient;
   }
+  const qualifiesHeavy=amount>0&&opts?.conflictId&&opts.catalog&&powerOf(entry,state,opts.catalog)>=19;
+  const operationId=`op-${state.nextSerial}`;
+  if(qualifiesHeavy)for(const source of continuityCards(state,opts!.catalog!,"heavy"))if(source.effectCounters?.heavyActive===1)(source.continuityHeavyExempt??=[]).push({seat:entry.seatId,generation:source.entryGeneration,operationId});
   entry.influenceRating += amount;
+  if(opts?.catalog)refreshContinuityApplications(state,opts.catalog);
   state.operations.push({
     id: `op-${state.nextSerial++}`,
     kind: "gainInfluence",
@@ -1490,6 +1509,7 @@ function blankingAttachments(state: MatchState, hostId: string | null | undefine
 }
 
 function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog: Map<string, CardDefinition>): boolean {
+  if(card.continuityStops?.convertedHere&&card.continuityStops.generation===card.entryGeneration)return true;
   if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.presidentialCoup)return false;
   if(getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.cannotBeBlanked || getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda?.cannotBeBlanked)return false;
   if(zathrasTextRestored(state,card))return false;
@@ -1503,7 +1523,7 @@ function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog:
   const restoredCapture = inherentCaptureException || card.capturedFromSeat && card.suppressedUntilTurn === null && blankingAttachments(state,card.id).some(source => source.attachedTo === card.id && (source.zone === "support" || source.zone === "innerCircle") && !source.neutralized && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.restoreCapturedLocationText);
   if ((card.suppressed && !restoredCapture && actionGrantAmount(state,card,"clearSuppression")===0) || card.textSuppressions?.some(effect => effect.generation === card.entryGeneration && actionActive(state, effect.cardActionId) && effect.turn >= state.turn)) return true;
   return blankingAttachments(state,card.id).some((source) => {
-    if (source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
+    if (source.continuityStops?.convertedHere || source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
     return Boolean(definition && (getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.friendlessForgotten || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.blankHostWhileAttached));
   });
@@ -1596,7 +1616,7 @@ export function powerOf(
   state?: MatchState,
   catalog?: Map<string, CardDefinition>,
   omitLeaderMatch=false,
-  breakdown?: Array<{label:string;amount:number}>,
+  breakdown?: Array<{label:string;amount:number;sourceId?:string}>,
 ): number {
   if(state && catalog && projectionBlanking.get(state)?.catalog!==catalog)return withProjectionStatCache(state,catalog,()=>powerOf(entry,state,catalog,omitLeaderMatch,breakdown));
   const rating =
@@ -1608,7 +1628,7 @@ export function powerOf(
     const restricted = tableEnhancements(state,catalog).some(({source,effect}) => effect.influenceOnlyPower === "global" || (effect.influenceOnlyPower === "target" && factionEnhancementSeats(state,source,{textActive:card=>!cardTextBlanked(state,card,catalog),identity:card=>catalog.get(card.definitionId)?.identityKey??card.definitionId}).includes(entry.seatId)));
     if ((bound || restricted) && !activeAgendaPolicies(state,entry.seatId,catalog).some(agenda=>agenda.ignoreInfluenceOnlyPower)) {
       breakdown?.push({label:"Power restricted to influence only; other bonuses and penalties do not count",amount:0});
-      return composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only");
+      return continuityVictoryPower(composePower({influenceRating:rating,bankedPower:0,agendaPower:0,powerPenalty:0},"influence-only"),entry,state,catalog);
     }
   }
   let penalty = 0;
@@ -1683,8 +1703,9 @@ export function powerOf(
     const forbidden=definition ? !agendaPowerAllowed(state,entry.seatId,definition,catalog) : false;
     if(!duplicate && !suppressed && !forbidden){
       const halves=policies.filter(({source:modifier,effect})=>effect.halveHostAgendaPower && modifier.attachedTo===source.id).length;
+      if(source.continuityInertia?.generation===source.entryGeneration&&continuityCards(state,catalog,"inertia").some(c=>source.continuityInertia!.sources.some(s=>s.id===c.id&&s.generation===c.entryGeneration)))sourcePower=Math.min(sourcePower,source.continuityInertia.limit);
       agendaPower+=Math.ceil(sourcePower/(2**halves));
-      if(sourcePower)breakdown?.push({label:`${sourceName(source)}: agenda power${halves ? " (reduced by attached effects, rounded up)" : ""}`,amount:Math.ceil(sourcePower/(2**halves))});
+      if(sourcePower)breakdown?.push({label:`${sourceName(source)}: agenda power${halves ? " (reduced by attached effects, rounded up)" : ""}`,amount:Math.ceil(sourcePower/(2**halves)),sourceId:source.id});
     }
   }
   const enhancementPower=state && catalog?tableEnhancements(state,catalog).reduce((sum,{source,effect})=>sum+(source.controllerSeat===entry.seatId && (catalog.get(source.definitionId)?.primaryType!=="conflict" || source.convertedCardType==="enhancement") ? effect.powerWhileInPlay??0:0),0):0;
@@ -1709,7 +1730,7 @@ export function powerOf(
     if(enhancementPower)breakdown.push({label:"Power from enhancements in play",amount:enhancementPower});
     if(characterPower)breakdown.push({label:"Character power from mutual tensions of 1",amount:characterPower});
   }
-  return composePower({ influenceRating: rating, bankedPower: entry.powerBonus-excludedPermanentAgendaPower+enhancementPower+characterPower, agendaPower, powerPenalty: penalty });
+  return continuityVictoryPower(composePower({ influenceRating: rating, bankedPower: entry.powerBonus-excludedPermanentAgendaPower+enhancementPower+characterPower, agendaPower, powerPenalty: penalty }),entry,state,catalog);
 }
 
 export function roundUpFraction(numerator: number, denominator: number): number {

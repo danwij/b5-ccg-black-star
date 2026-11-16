@@ -50,7 +50,7 @@ export function probeTablePolicy(id:string,counterpart?:CardDefinition){
  if(s.sample?.definitionId===s.definition.id && (["limited","unique"].includes(s.definition.identityClass) || getBehavior(s.definition.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.global)){
   const paid=s.seat.appliedInfluence,rotated=s.sponsor.rotated;expect(enterTablePolicy(s).ok).toBe(false);expect(s.engine.state.instances[s.subject.id].zone).toBe("hand");expect(s.engine.state.instances[s.sample.id].zone).toBe("support");expect(s.engine.state.factions.find(seat=>seat.seatId===HUMAN)!.appliedInfluence).toBe(paid);expect(s.engine.state.instances[s.sponsor.id].rotated).toBe(rotated);return s;
  }
- const bonus=policyAgendaBonus(s);must(enterTablePolicy(s));expect(s.seat.appliedInfluence).toBe(s.definition.printedCost ?? 0);
+ const bonus=policyAgendaBonus(s);must(enterTablePolicy(s));expect(s.seat.appliedInfluence).toBe(s.sample?.definitionId==="owner:1546"?Math.ceil((s.definition.printedCost??0)/2):s.definition.printedCost??0);
  expect(s.subject.zone).toBe("support");expect(s.subject.faceDown).toBe(false);
  if(id==="owner:751"){
   const def=s.catalog.get(s.peer.definitionId)!,khari=def.boldTraits.some(trait=>/kha'ri/i.test(trait)),member=def.boldTraits.some(trait=>/member of the kha'ri/i.test(trait));
