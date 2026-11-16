@@ -252,7 +252,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   sponsor.rotated = false;
   // Satisfy the actual sampled printing's admission rules before claiming a legal payment.
   // Psi Corps quota also governs Star Chamber and Nobody Can Stop Us.
-  sponsor.marks.conspiracy=Math.max(2,sponsor.marks.conspiracy??0);
+  sponsor.marks.conspiracy=Math.max(peer.id==="owner:34"?4:2,sponsor.marks.conspiracy??0);
   if(peer.id==="owner:336")sponsor.marks.destiny=3; // Defend the Races explicitly requires three Destiny Marks.
   if(peer.id==="owner:1505")engine.state.isa={...engine.state.isa,exists:true,founderSeat:HUMAN,members:[HUMAN,NARN]}; // The Rangers must be sponsored by an ISA member.
   if(peer.id==="owner:1573")sponsor.marks.vorlon=Math.max(1,sponsor.marks.vorlon??0); // Ulkesh needs an already-marked destination faction.
@@ -266,6 +266,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   const fleetHost=peer.id==="owner:1232"?injectCard(engine,HUMAN,engine["deps"].catalog.get("fixture.human.cruiser")!,"support"):undefined; // Repeating Lasers requires an actual fleet host.
   const subject = injectCard(engine, HUMAN, peer, "hand");
   subject.faceDown = false;
+  if(["owner:1513","owner:298"].includes(peer.id)){const before=humanSeat(engine).appliedInfluence;expect(chooseAction(engine,HUMAN,`sponsor:${subject.id}`).ok).toBe(false);expect(subject.zone).toBe("hand");expect(humanSeat(engine).appliedInfluence).toBe(before);return;}
   const bare = withBlank(engine, source, () => sponsorQuote(engine, peer, sponsor.id));
   const live = sponsorQuote(engine, peer, sponsor.id);
   const expected = card.id === "owner:1633" ? 0 : expectedSponsorDiscount(card, peer);

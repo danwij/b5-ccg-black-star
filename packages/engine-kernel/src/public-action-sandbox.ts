@@ -18,7 +18,9 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
   if (state.phase !== "action" || state.pending?.chooserSeat !== recipient || state.pending.resume.flow !== "action" ||
       state.attackContext) return reject("Unsupported public state or dependency.");
   const baseline = createMatchState(state.matchId, state.manifest, state.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations: [...f.designations] })), 1);
-  const publicOrUnused = new Set(["matchId", "manifest", "version", "status", "turn", "phase", "substep", "initiative", "activeSeat", "cursor", "nextSerial", "triggerSerial", "sequence", "readyRounds", "instances", "conflicts", "factions", "pending", "events", "receipts", "randomState", "randomLog", "deckOrder", "acknowledged", "submittedDeckLists", "decksSubmitted", "openingsSelected", "configFrozen", "preferences", "usedUnique", "everEnteredNames", "changeLog", "lastChanceSequence", "actionOrdinal", "actionChances", "discardOrder", "discardUnknown", "currentArgs", "observedMarkedPlays", "sourceActions", ...WORLD_FIELDS]);
+  // Taunts-only sponsorship receipts are irrelevant here: this sandbox certifies
+  // plain recruitment/recovery/participation and never exports event-play commands.
+  const publicOrUnused = new Set(["matchId", "manifest", "version", "status", "turn", "phase", "substep", "initiative", "activeSeat", "cursor", "nextSerial", "triggerSerial", "sequence", "readyRounds", "instances", "conflicts", "factions", "pending", "events", "receipts", "randomState", "randomLog", "deckOrder", "acknowledged", "submittedDeckLists", "decksSubmitted", "openingsSelected", "configFrozen", "preferences", "usedUnique", "everEnteredNames", "changeLog", "lastChanceSequence", "actionOrdinal", "actionChances", "discardOrder", "discardUnknown", "currentArgs", "observedMarkedPlays", "sourceActions", "ongoingSponsorships", ...WORLD_FIELDS]);
   for (const key of Object.keys(state)) {
     if (publicOrUnused.has(key)) continue;
     // Completed response cursors are overwritten when the next response window opens.

@@ -3514,3 +3514,8 @@ See [the twenty-card worksheets](permissions-and-reactions-twenty.md) for origin
 ## Recovery and faction services (2026-11-16)
 
 See [the twenty-card worksheets](recovery-and-faction-services-twenty.md) for exact printings, original sources and checks. Shared sponsorship and attachment paths support delegated sponsors, supporting-character recovery and location squadrons. Native continuations retain target generations and public conflict goals; finite influence allowances retain extended expiry and per-turn capacity. Mercenary direction preserves controller boundaries, resolution reactions retain their surrounding choice, and Reprisal tracks actual group involvement without exposing private entries.
+
+
+## Ongoing permissions and economy (2026-11-16)
+
+See [the twenty-card worksheets](ongoing-permissions-twenty.md). Serialized consent covers protected fleet targets and sole-target shortcuts. Stored piles, current-Ambassador temporary marks, generated Major Victory receipts, exact sponsorship applications, end-turn upkeep and dynamic free-trade allowances share native entry, action, payment, reversal and projection boundaries.

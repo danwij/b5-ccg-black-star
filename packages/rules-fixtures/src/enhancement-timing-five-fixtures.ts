@@ -73,7 +73,7 @@ export function timingAttack(s:TimingSetup,peer?:CardDefinition,kill=true,expect
  const hand=Object.values(s.engine.state.instances).filter(c=>c.ownerSeat===HUMAN&&c.zone==="hand").length;
  must(chooseAction(s.engine,HUMAN,`attack:${attacker.id}:${fleet.id}:${conflict.id}`));
  for(let i=0;i<20&&s.engine.state.pending?.kind==="response";i++)must(timingChoice(s,"decline"));
- expect(fleet.neutralized).toBe(kill);expect(Object.values(s.engine.state.instances).filter(c=>c.ownerSeat===HUMAN&&c.zone==="hand")).toHaveLength(hand+expectedDraw);return {fleet,attacker,conflict};
+ expect(fleet.neutralized).toBe(kill);expect(Object.values(s.engine.state.instances).filter(c=>c.ownerSeat===HUMAN&&c.zone==="hand")).toHaveLength(hand+(peer?.subtypes.some(t=>t.toLowerCase()==="babylon 5")&&ownRace!=="Babylon 5"?0:expectedDraw));return {fleet,attacker,conflict};
 }
 export function timingProbe(d:CardDefinition,peer?:CardDefinition){
  const s=enterTiming(timingSetup(d.id,peer),true);

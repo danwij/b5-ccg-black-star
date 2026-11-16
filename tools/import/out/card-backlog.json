@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 197,
+  "blockedCount": 177,
   "assessedBlockedCount": 12,
-  "unreviewedCount": 185,
+  "unreviewedCount": 165,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6950,21 +6950,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:153",
-      "name": "Blow the Jump Gate",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:173",
       "name": "Brother Theo",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:179",
-      "name": "Bureaucratic Infighting",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7118,33 +7106,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:407",
-      "name": "Drakh Mothership",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:414",
       "name": "Drone Fleet",
       "type": "fleet",
       "category": "unreviewed"
     },
     {
-      "id": "owner:438",
-      "name": "Elizabeth Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:458",
       "name": "Errand of Mercy",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:470",
-      "name": "Exodus",
-      "type": "fleet",
       "category": "unreviewed"
     },
     {
@@ -7202,39 +7172,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:571",
-      "name": "Galen",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:572",
-      "name": "Galen",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:574",
       "name": "Galen's Magic Rock",
       "type": "aftermath",
       "category": "unreviewed"
     },
     {
-      "id": "owner:575",
-      "name": "Galen's Ship",
-      "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:579",
       "name": "Gather Rebels",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:580",
-      "name": "Gear Up for War",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7316,21 +7262,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:715",
-      "name": "Irrelevant",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:722",
       "name": "It Stops Here",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:763",
-      "name": "Kosh Naranek",
-      "type": "group",
       "category": "unreviewed"
     },
     {
@@ -7358,12 +7292,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:815",
-      "name": "Lobbyists",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:819",
       "name": "Londo Mollari",
       "type": "character",
@@ -7376,12 +7304,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:850",
-      "name": "M. Garibaldi, CEO",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:853",
       "name": "Main Gun",
       "type": "enhancement",
@@ -7390,12 +7312,6 @@
     {
       "id": "owner:855",
       "name": "Maintain the Peace",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:862",
-      "name": "Manifest Destiny",
       "type": "agenda",
       "category": "unreviewed"
     },
@@ -7421,12 +7337,6 @@
       "id": "owner:878",
       "name": "Master Plan",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:879",
-      "name": "Master of All",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -7469,12 +7379,6 @@
       "id": "owner:936",
       "name": "Monitored Deal",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:938",
-      "name": "Monopoly",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7574,12 +7478,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1114",
-      "name": "Portrait of the Past",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1120",
       "name": "Power Supreme",
       "type": "agenda",
@@ -7607,12 +7505,6 @@
       "id": "owner:1142",
       "name": "Protected",
       "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1145",
-      "name": "Prove Your Worth",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7820,12 +7712,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1451",
-      "name": "Taunts and Games",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1458",
       "name": "Telepath Colony",
       "type": "agenda",
@@ -7871,12 +7757,6 @@
       "id": "owner:1501",
       "name": "The Path of Conquest",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1506",
-      "name": "The Regent",
-      "type": "character",
       "category": "unreviewed"
     },
     {

@@ -53,7 +53,7 @@ export function probeEconomy(d:CardDefinition,peer?:CardDefinition){
  }
  if(d.id==="owner:682"){
   const p=injectCard(s.engine,HUMAN,peer,"hand"),eligible=peer.printedRace==="Human"&&peer.identityClass==="limited"&&!peer.startingAmbassador&&peer.printedCost!==null;
-  if(eligible){s.targetId=p.id;runEconomy(s);expect(p.zone).toBe("support");return s;}
+  if(eligible){if(peer.id==="owner:34")s.host.marks.conspiracy=4;s.targetId=p.id;runEconomy(s);expect(p.zone).toBe("support");return s;}
   expect(s.engine["entryEconomyTargets"](HUMAN,s.subject,"visitor").some(c=>c.id===p.id)).toBe(false);runEconomy(s);expect(p.zone).toBe("hand");return s;
  }
  const p=injectCard(s.engine,NARN,peer,"discard");p.marks={};

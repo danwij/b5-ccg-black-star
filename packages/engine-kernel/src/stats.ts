@@ -506,8 +506,9 @@ export function gainInfluence(
   state: MatchState,
   entry: FactionState,
   amount: number,
-  opts?: { conflictId?: string; printedReward?:boolean },
+  opts?: { conflictId?: string; printedReward?:boolean; catalog?:Map<string,CardDefinition> },
 ): void {
+  if(amount>0&&!opts?.conflictId&&opts?.catalog&&tableEnhancements(state,opts.catalog).some(({effect})=>effect.ongoingPolicy==="worth"))return;
   if(amount>0&&state.turnRules?.some(r=>r.kind==="influence-gain-ban"&&r.targetSeat===entry.seatId&&r.startTurn<=state.turn&&r.endTurn>=state.turn))return;
   if(amount>0&&state.isa.exists&&state.isa.members.includes(entry.seatId)&&state.turnRules?.some(r=>r.kind==="allies-income-ban"&&r.actorSeat!==entry.seatId&&r.startTurn<=state.turn&&r.endTurn>=state.turn))return;
   const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
@@ -657,10 +658,10 @@ export function loseNonPlayer(current: number, amount: number): number {
   return Math.max(0, current - amount);
 }
 
-export function transferInfluence(from: FactionState, to: FactionState, amount: number, conflictGain?: { state: MatchState; conflictId?: string }): string | null {
+export function transferInfluence(from: FactionState, to: FactionState, amount: number, conflictGain?: { state: MatchState; conflictId?: string; catalog?:Map<string,CardDefinition> }): string | null {
   if (from.influenceRating - amount < 3) return "That transfer would drop the donor below 3 influence.";
   loseInfluence(from, amount, 3);
-  if (conflictGain) gainInfluence(conflictGain.state, to, amount, { conflictId: conflictGain.conflictId });
+  if (conflictGain) gainInfluence(conflictGain.state, to, amount, { conflictId: conflictGain.conflictId,catalog:conflictGain.catalog });
   else to.influenceRating += amount;
   return null;
 }
@@ -849,6 +850,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     });
     if (applies) total += targetBonus.amount;
   }
+  if(ability==="leadership"&&!cardTextBlanked(state,card,catalog)&&behavior?.character?.ongoingPolicy==="lochley"&&ledFleetIds(state,card).some(id=>attachedCards(state,id).some(a=>["support","innerCircle"].includes(a.zone)&&!cardTextBlanked(state,a,catalog)&&getBehavior(catalog.get(a.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.squadron)))total+=3;
   if (behavior?.character?.destinyToDiplomacyLeadership && (ability === "diplomacy" || ability === "leadership")) {
     total += card.marks.destiny ?? 0;
   }
@@ -1006,7 +1008,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
         const blank = getBehavior(
           catalog.get(attached.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId] ??
             Object.values(catalog.get(attached.definitionId)?.behaviorRefsByRuleset ?? {})[0],
-        )?.enhancement?.blankHostWhileAttached;
+        )?.enhancement?.blankHostWhileAttached || getBehavior(catalog.get(attached.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.blankHostWhileAttached;
         return Boolean(blank);
       })
     ) {
@@ -1045,12 +1047,14 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
           const diplomacyLead = !cardTextBlanked(state, card, catalog) && behavior?.fleet?.unitedFleet === "ambassador-diplomacy-lead" &&
             state.factions.some(seat => seat.ambassadorInstanceId === leader.id && seat.seatId === card.controllerSeat);
           const defensive=state.sourceActions?.some(a=>a.sourceId===leader.id&&a.generation===leader.entryGeneration&&a.leadingFleetId===card.id&&a.leadingFleetGeneration===card.entryGeneration&&a.leadForResistance&&!a.stopped&&actionActive(state,a.id))&&tableEnhancements(state,catalog).some(({source,effect})=>source.attachedTo===leader.id&&effect.defensiveLeadership);if(defensive)continue;
-          const value=currentAbility(state, leader, leaderDef, diplomacyLead ? "diplomacy" : "leadership", catalog);
+          const selected=[...(state.sourceActions??[])].reverse().find(a=>a.sourceId===leader.id&&a.generation===leader.entryGeneration&&a.leadingFleetId===card.id&&a.leadingFleetGeneration===card.entryGeneration&&!a.stopped&&actionActive(state,a.id))?.leadAbility;
+          const value=currentAbility(state, leader, leaderDef, selected??(diplomacyLead ? "diplomacy" : "leadership"), catalog);
           const alyt=(state.sourceActions??[]).some(a=>a.sourceId===leader.id && a.generation===leader.entryGeneration && a.leadingFleetId===card.id && a.leadingFleetGeneration===card.entryGeneration && a.halfLeadership && !a.stopped && actionActive(state,a.id));
           total += alyt?Math.ceil(value/2):value;
         }
       }
     }
+    if(ability==="military")total+=tableEnhancements(state,catalog).filter(({source,effect})=>effect.ongoingPolicy==="gear"&&factionEnhancementSeats(state,source,{textActive:c=>!cardTextBlanked(state,c,catalog),identity:c=>catalog.get(c.definitionId)!.identityKey}).includes(card.controllerSeat)).reduce((n,{source})=>n+Math.floor((source.effectCounters?.mobilization??0)/2),0);
     if(!cardTextBlanked(state,card,catalog) && behavior?.fleet?.militaryPerIsaMember && state.isa.exists)total+=behavior.fleet.militaryPerIsaMember*state.factions.filter(seat=>!seat.eliminated&&state.isa.members.includes(seat.seatId)).length;
     const outcomeBonus=!cardTextBlanked(state,card,catalog)?behavior?.fleet?.militaryForBabylonOutcome:0;
     if(outcomeBonus && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && conflict.commitments.some(entry=>entry.instanceId===card.id && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId) && (entry.role==="support" && conflictCanChangeBabylon(conflict,"gain") || entry.role==="oppose" && conflictCanChangeBabylon(conflict,"lose")))))total+=outcomeBonus;
@@ -1177,6 +1181,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){
     const seat=state.factions.find(f=>f.seatId===card.controllerSeat),agenda=activeAgendaPolicies(state,card.controllerSeat,catalog);
     const ambassador=seat?.ambassadorInstanceId===card.id;
+    if(ambassador&&total>0)total+=2*agenda.filter(a=>a.ongoingPolicy==="master-all").length;
     if(ambassador && ability==="diplomacy" && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && conflictTargetsSeat(state,c,card.controllerSeat) && c.commitments.some(e=>e.instanceId===card.id && e.role==="oppose" && (e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration) && actionActive(state,e.cardActionId))))total+=agenda.reduce((n,e)=>n+(e.ambassadorOppositionDiplomacy??0),0);
     if(ambassador && ability==="leadership" && state.relations.some(r=>r.kind==="war" && r.parties.includes(card.controllerSeat)))total+=2*agenda.filter(e=>e.totalWar).length;
     const bonus=agenda.reduce((n,e)=>n+(e.neutralUniqueHighestAbility??0),0),guard=`neutral-highest:${card.id}`;
@@ -1499,7 +1504,7 @@ function uncachedCardTextBlanked(state: MatchState, card: CardInstance, catalog:
   return blankingAttachments(state,card.id).some((source) => {
     if (source.attachedTo !== card.id || source.neutralized || ((source.suppressed || source.textSuppressions?.some(effect => effect.generation === source.entryGeneration && actionActive(state,effect.cardActionId) && effect.turn >= state.turn)) && !zathrasTextRestored(state,source)) || (source.zone !== "support" && source.zone !== "innerCircle")) return false;
     const definition = catalog.get(source.definitionId);
-    return Boolean(definition && (getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.friendlessForgotten));
+    return Boolean(definition && (getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.enhancement?.blankHostWhileAttached || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.friendlessForgotten || getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.blankHostWhileAttached));
   });
 }
 
@@ -1629,6 +1634,7 @@ export function powerOf(
     let sourcePower=0;
     if (per) sourcePower += Math.floor(effectiveBabylonInfluence(state, catalog) / per);
     const agenda = definition && getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.agenda;
+    if(agenda?.ongoingPolicy==="manifest")sourcePower+=controlled(state,entry.seatId).filter(c=>!c.uncontrolledGlobal&&["support","innerCircle"].includes(c.zone)&&catalog.get(c.definitionId)?.primaryType==="location"&&effectiveRace(c,catalog.get(c.definitionId)!,state,catalog)!==entry.race).length;
     if(agenda?.powerFromSameRaceInfluenceGap && !state.civilWarRaces.includes(entry.race)){
       const others=state.factions.filter(f=>!f.eliminated && f.seatId!==entry.seatId && f.race===entry.race);
       if(others.length)sourcePower+=rating-Math.max(...others.map(f=>effectiveInfluenceRating(state,f,catalog)));

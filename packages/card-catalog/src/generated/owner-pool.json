@@ -8006,7 +8006,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a location in another faction. If successful, this conflict becomes a Lost Aftermath on the target which blanks the location's game text. As an action, the target's controller may rotate an Inner Circle character and apply 1 influence to place a Repair Token on this Aftermath. Discard this Aftermath when the number of Repair Tokens exceeds the location's base Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.blow-the-jump-gate"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blow_the_jump_gate.webp"
@@ -8023,9 +8025,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 153 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9360,7 +9362,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a character you control, loyal to your race, who has a Diplomacy of 5 or more. The unrest of each other faction of your race increases by 1 at the end of the action round unless that faction, as an action, rotates a character of your race with more Diplomacy than the character you rotated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.bureaucratic-infighting"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "bureaucratic_infighting.webp"
@@ -9377,9 +9381,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 179 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21191,7 +21195,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Rotate this fleet, target a Drakh Fleet you control, and discard a number of Chaos Tokens equal to the target's cost minus this fleet's Military. For the rest of this turn, the target may participate in any conflict in which Military may be used, regardless of restrictions on which race or faction may participate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.drakh-mothership"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drakh_mothership.webp"
@@ -21208,9 +21214,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 407 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -22788,7 +22794,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Discard this character if your ambassador is any version of Sinclair, Sheridan, or Ivanova. Gains +3 Leadership while leading a fleet with a Squadron Enhancement. As an action, discard a Squadron Enhancement from your hand to give a target Human Fleet +1 Military for the rest of this turn. Rotate Elizabeth Lochley and apply influence equal to the cost of any Squadron Enhancement in your discard pile to return it to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.elizabeth-lochley-crusade"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "elizabeth_lochley_(nightwatch).webp"
@@ -22805,9 +22813,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 438 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -24508,7 +24516,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a Techno-mage. A Techno-mage may lead this fleet using Diplomacy. Exodus cannot be attacked, or targeted by aftermaths, conflicts, enhancements, or events without your permission. Exodus has +1 Military for each Techno-mage character you control."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.exodus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "exodus.webp"
@@ -24525,9 +24535,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 470 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29745,7 +29755,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Once per turn, as an action, you may place a card from your hand underneath Galen. When attacked (before the attack is resolved), or at resolution of a conflict, you may discard all of these cards to give Galen +2 to one ability of your choice for every card thus discarded. This bonus lasts for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.galen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen_(hood_and_staff).webp"
@@ -29762,9 +29774,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 571 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29800,7 +29812,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Once per turn, as an action, you may place a card from your hand underneath Galen. When attacked (before the attack is resolved), or at resolution of a conflict, you may discard all of these cards to give Galen +2 to one ability of your choice for every card thus discarded. This bonus lasts for the rest of this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.galen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen_(holding_fire).webp"
@@ -29817,9 +29831,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 572 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29958,7 +29972,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a Techno-mage. Galen may sponsor this card for zero cost and may lead it using Diplomacy. Cannot be attacked or targeted by events without your permission. The first time this card is sponsored by the player who controls Galen, Galen gains one mark of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.galens-ship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen's_ship.webp"
@@ -29975,9 +29991,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 575 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30216,7 +30232,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction.  Place a mobilization token on this card when it is sponsored.  As an action, apply 7 influence to add a mobilization token to this card.  At the end of the turn, you must apply 1 influence for each token on the card or remove 1 token.  All fleets you control gain +1 Military for each 2 mobilization tokens on this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.gear-up-for-war"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gear_up_for_war.webp"
@@ -30233,9 +30251,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 580 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37229,7 +37247,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 4 Vorlon Marks to sponsor. Characters with no Shadow, Vorlon, or Destiny Marks whose highest ability is less than half of Vorlon Influence may not participate in conflicts you initiate unless their controller applies 3 influence when they rotate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.irrelevant"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "irrelevant.webp"
@@ -37246,9 +37266,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 715 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -39812,7 +39832,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may, as an action, apply any amount of influence.  For each 3 influence so applied, his ambassador gains a Vorlon Mark.  At the end of the turn, his ambassador must purge one Vorlon Mark for each mark gained."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.kosh-naranek"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "kosh_naranek.webp"
@@ -39829,9 +39851,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Owner printing 763 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42587,7 +42609,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whichever player offers this group the most influence during the turn may increase or decrease any single tension level by 1 during resolution."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.lobbyists"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lobbyists.webp"
@@ -42604,9 +42628,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 815 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44393,7 +44417,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May replace any other version of Garibaldi, transferring any attached cards and marks you choose. Rotate to search your deck for Lise Hampton, or any Human Character which can replace another character, and take that card into your hand. Immediately promote (for free) M. Garibaldi, CEO if you have versions of any 3 of these characters in your Inner Circle: Ivanova, Franklin, Lise Hampton, Zack Allan, Marcus Cole. Discard this character if you control a Psi Cop or William Morgan Clark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.garibaldi-ceo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "m._garibaldi,_ceo.webp"
@@ -44410,9 +44436,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 850 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45009,7 +45035,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any conflict you initiate which targets a location has +10 support applied to it during resolution.  Count each each location you control, loyal to a race other than your own, as 1 power.  If you have a tension of 4 or 5 toward another race, you may play Declaration of War targeting that race. Tensions between your two races then become 5."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.manifest-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "manifest_destiny.webp"
@@ -45026,9 +45054,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 862 enabled via Phase-4 wave blocked; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45895,7 +45923,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains +2 to all of his non-zero abilities.  After this agenda enters play, you must initiate and win a Diplomacy conflict, an Intrigue conflict, a Military conflict, and a Psi conflict.  These must all be conflicts in which all races can participate.  You may then initiate a conflict in which all abilities may be used.  If successful, you score a Major Victory that turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.master-of-all"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "master_of_all.webp"
@@ -45912,9 +45942,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[agenda] wave=blocked",
+    "coverageNote": "Owner printing 879 enabled via Phase-4 wave blocked; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49001,7 +49031,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Cannot be initiated if any player is targeted by Monopoly. If successful, draw 4 cards, and this card becomes a Faction Enhancement targeting you with the following text: Other players may not initiate Trade Pacts unless they target your race. Whenever another player plays Trade Windfall, you gain +2 influence. Each turn you may apply additional influence equal to the number of States of Free Trade in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.monopoly"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "monopoly.webp"
@@ -49018,9 +49050,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 938 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -58133,7 +58165,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have no cards in your Crusade Pile to play this event. Choose the bold-face term specified in your \"A Crusade...\" enhancement (Corporate, Crusade, Explorer, or Legacy). Take all cards of that type from your discard pile, shuffle them, and place them under your \"A Crusade...\" enhancement as your new Crusade Pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.portrait-of-the-past"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "portrait_of_the_past.webp"
@@ -58150,9 +58184,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1114 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59808,7 +59842,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "While this card is in play, players may only gain Influence from conflicts. Any player may apply 5 influence as an action to maintain this card. If no player does so, discard this card at the end of the current turn. Any player may initiate a conflict with an ability of his choice, with 10 initial opposition. If the conflict succeeds, discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.prove-your-worth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "prove_your_worth.webp"
@@ -59825,9 +59861,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1145 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75748,7 +75784,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a card another player sponsored since your last action. Apply the same amount of influence the player applied. Return the target card to its owner's hand. The owner cannot sponsor any copy of that card for the rest of the turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.taunts-and-games"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "taunts_and_games.webp"
@@ -75765,9 +75803,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1451 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78606,7 +78644,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Remove Minister Verano from the game. Cannot enter play if a Centauri Emperor is in play. While The Regent is in play, no Centauri Emperor can be sponsored. Any Drakh character may sponsor The Regent at normal cost. Rotate The Regent to place a number of Chaos Tokens on him equal to the number of States of Free Trade in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.the-regent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_regent.webp"
@@ -78623,9 +78663,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 1506 enabled via Phase-4 wave activated; triage heuristic + existing primitives. Reviewed original-edition sources and complete behavior worksheets: docs/ongoing-permissions-twenty.md; phase4-ongoing-twenty-review.test.ts, native five-card command/restart fixtures, ongoing-twenty-choice.test.ts and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,

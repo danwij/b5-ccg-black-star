@@ -53,7 +53,10 @@ export type ParticipationPolicyKind = "mage-military"|"media-diplomacy"|"leaders
 
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
+export type OngoingCardPolicy = "galen"|"galen-ship"|"exodus"|"mothership"|"lobbyists"|"lochley"|"ceo"|"kosh"|"regent"|"jump-gate"|"gear"|"irrelevant"|"worth"|"portrait"|"master-all"|"bureaucratic"|"taunts"|"manifest"|"monopoly";
+
 export type EffectOp =
+  | {op:"ongoingCard";kind:OngoingCardPolicy}
   | {op:"conditionConflict";kind:"blockade"|"virus"|"out-sky"|"force-back"}
   | {op:"conditionAftermath";kind:"consumed"|"trap"}
   | {op:"conditionAction";kind:NonNullable<ActivatedBehavior["conditionAction"]>}
@@ -615,6 +618,7 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   conditionEvent?:"allegiance"|"price"|"schism"|"sanctity"|"nightwatch-purge";
   recoveryService?:"oblivion"|"retribution";
   recoveryEvent?:RecoveryEventKind;
@@ -1102,6 +1106,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"natchok"|"n-grath";
   conditionCharacter?:"trace"|"krantz";
   leadOnlyFleetRace?:string;
@@ -1365,6 +1370,7 @@ export interface CharacterBehavior {
   transferAllReplacementAttachments?: boolean;
   transferReplacementMarks?: boolean;
   removeNamedOnEntry?: string[];
+  removeNamedPersonalityException?:boolean;
   assistantDiplomacyBonus?: number;
   ledFleetMark?: { mark: MarkName; amount: number };
   /** When this card replaces a target, ban the target's identity from re-entry (Lyta Empowered). */
@@ -1454,6 +1460,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"rabble";
   drakhEntire?:boolean;
   requireSponsorTrait?: string;
@@ -1520,6 +1527,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"luxuries"|"fighter-base"|"fixed";
   hostParticipation?:{conflictType:string;ability:AbilityName};
   vorlonProxy?:boolean;
@@ -1878,6 +1886,7 @@ export interface MilitaryWhileBonus {
 
 /** Fleet continuous effects. */
 export interface FleetBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   aftermathEntry?:{trait:string;minimumInfluence:number};
   resolutionSupport?:{traits:string[];amount:number;optional?:boolean;discardAtEnd?:boolean;tensionTowardController?:number};
   chaosPerNeutralizedPrintedMilitary?:number;
@@ -2004,6 +2013,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   conditionConflict?:"blockade"|"virus"|"out-sky"|"force-back"|"eyes";
   factionService?:"favor"|"starfire"|"blips"|"infiltrate";
   councilPolicy?:"allies"|"expelled"|"league"|"plague";
@@ -2284,6 +2294,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  blankHostWhileAttached?:boolean;
+  ongoingPolicy?:OngoingCardPolicy;
   teepSponsorMultiplier?:number;
   conditionAftermath?:"quest"|"consumed"|"universal"|"trap";
   recoveryService?:"cult"|"relationship"|"reparations"|"refusal"|"reprisal";
@@ -2689,6 +2701,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  ongoingPolicy?:OngoingCardPolicy;
   conditionAgenda?:"eyes"|"supremacy";
   factionService?:"eye"|"blips"|"infiltrate";
   cannotBeBlanked?:boolean;
@@ -2924,6 +2937,30 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.services.shadow-discard",event:{target:"fleet",influenceCost:0,requireFactionMarks:{mark:"shadow",amount:1},recordEffects:true,ops:[{op:"discardTarget"}]}}),
   behavior({id:"fixture.services.finite-event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"scheduleTemporaryInfluence",amount:5}]}}),
   behavior({id:"fixture.services.involved-group",group:{activated:{target:"conflict",rotate:true,validateTargets:true,ops:[{op:"conflictStrength",role:"support",amount:5}]}}}),
+  behavior({id:"fixture.ongoing.character-enhancement",enhancement:{attachTo:"character",allowNeutralizedHost:true}}),
+  behavior({id:"fixture.ongoing.foreign-enhancement",enhancement:{attachTo:"fleet",hostControl:"any",allowNeutralizedHost:true}}),
+  behavior({id:"fixture.ongoing.fleet-target-conflict",conflict:{conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFleet:{otherController:true,ownRaceOtherController:false},validateTargetEntries:true}}),
+  behavior({id:"fixture.ongoing.fleet-aftermath",aftermath:{remainsInPlay:true,target:"participant-fleet",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[{op:"continuousAbility",ability:"military",amount:-1,until:"endOfTurn"}]}}),
+  behavior({"id":"character.galen","character":{"ongoingPolicy":"galen","activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"galen"}]}}}),
+  behavior({"id":"fleet.galens-ship","fleet":{"ongoingPolicy":"galen-ship"}}),
+  behavior({"id":"fleet.exodus","fleet":{"ongoingPolicy":"exodus","militaryPerControlledCharacterTrait":"Techno-mage"}}),
+  behavior({"id":"fleet.drakh-mothership","fleet":{"ongoingPolicy":"mothership","activated":{"rotate":true,"target":"fleet","requireTargetControlled":true,"validateTargets":true,"ops":[{"op":"ongoingCard","kind":"mothership"}]}}}),
+  behavior({"id":"group.lobbyists","group":{"ongoingPolicy":"lobbyists"}}),
+  behavior({"id":"character.elizabeth-lochley-crusade","character":{"ongoingPolicy":"lochley","activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"lochley"}]}}}),
+  behavior({"id":"character.garibaldi-ceo","character":{"ongoingPolicy":"ceo","chooseReplacementTransfers":true,"canReplaceNamed":["Michael Garibaldi","Disillusioned Garibaldi","Mr. Garibaldi","Garibaldi"],"transferAllReplacementAttachments":true,"transferReplacementMarks":true,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"ceo"}]}}}),
+  behavior({"id":"group.kosh-naranek","symbolicMarks":true,"group":{"ongoingPolicy":"kosh","activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"kosh"}],"anyPlayer":true}}}),
+  behavior({"id":"character.the-regent","character":{"ongoingPolicy":"regent","personalityNames":["Minister Verano","The Regent"],"removeNamedOnEntry":["Minister Verano"],"removeNamedPersonalityException":true,"drakhSponsorPermission":true,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"regent"}]}}}),
+  behavior({"id":"conflict.blow-the-jump-gate","conflict":{"conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"ongoingPolicy":"jump-gate","targetLocation":{"otherController":true},"validateTargetEntries":true,"discardUnlessConverted":true,"onWin":[{"op":"convertConflict","cardType":"aftermath","target":"conflict-target","subtypes":["Lost"]}]},"aftermath":{"conflictConversionOnly":true,"needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[],"ongoingPolicy":"jump-gate","blankHostWhileAttached":true,"activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"jump-gate"}],"anyPlayer":true}}}),
+  behavior({"id":"enhancement.gear-up-for-war","enhancement":{"ongoingPolicy":"gear","targetFaction":true,"targetSelfFaction":true,"onSponsored":[{"op":"ongoingCard","kind":"gear"}],"activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"gear"}],"influenceCost":7}}}),
+  behavior({"id":"enhancement.irrelevant","enhancement":{"ongoingPolicy":"irrelevant","targetFaction":true,"sponsorMarksRequired":{"mark":"vorlon","amount":4}}}),
+  behavior({"id":"enhancement.prove-your-worth","enhancement":{"ongoingPolicy":"worth","global":true,"activated":{"rotate":false,"allowRotated":true,"target":"none","validateTargets":true,"ops":[{"op":"ongoingCard","kind":"worth"}],"anyPlayer":true,"influenceCost":5},"generatedDiscardConflict":{"type":"any","automaticOpposition":10}}}),
+  behavior({"id":"event.portrait-of-the-past","event":{"ongoingPolicy":"portrait","target":"none","influenceCost":6,"irreversibleEffectReason":"Shuffling the new Crusade pile is irreversible.","ops":[{"op":"ongoingCard","kind":"portrait"}]}}),
+  behavior({"id":"agenda.master-of-all","agenda":{"ongoingPolicy":"master-all","hidden":false,"major":true,"blocksStandardVictory":true,"declarationConflict":{"type":"special","cost":0,"behaviorId":"generated.master-of-all"}}}),
+  behavior({"id":"generated.master-of-all","conflict":{"conflictType":"special","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"chooseAlternateParticipation":true,"ongoingPolicy":"master-all","onWin":[{"op":"ongoingCard","kind":"master-all"}]}}),
+  behavior({"id":"event.bureaucratic-infighting","event":{"ongoingPolicy":"bureaucratic","target":"none","influenceCost":0,"rotateControlledCharacter":{"abilityAbove":{"ability":"diplomacy","value":4}},"recordEffects":true,"ops":[{"op":"ongoingCard","kind":"bureaucratic"}]}}),
+  behavior({"id":"event.taunts-and-games","event":{"ongoingPolicy":"taunts","target":"any-in-play","influenceCost":0,"recordEffects":true,"ops":[{"op":"ongoingCard","kind":"taunts"}]}}),
+  behavior({"id":"agenda.manifest-destiny","agenda":{"ongoingPolicy":"manifest","hidden":false,"major":false,"blocksStandardVictory":false}}),
+  behavior({"id":"conflict.monopoly","conflict":{"conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"ongoingPolicy":"monopoly","forbidConvertedNameInPlay":"Monopoly","discardUnlessConverted":true,"onWin":[{"op":"drawCards","amount":4},{"op":"convertConflict","cardType":"enhancement","target":"faction","subtypes":["Faction"]}]},"enhancement":{"ongoingPolicy":"monopoly","targetFaction":true,"targetSelfFaction":true}}),
   behavior({id:"event.broken-allegiance",event:{conditionEvent:"allegiance",target:"character",influenceCost:5,firstActionOnly:true,rotateControlledCharacter:{ambassador:true},recordEffects:true,ops:[{op:"conditionEffect",kind:"allegiance"}]}}),
   behavior({id:"event.everything-has-a-price",event:{conditionEvent:"price",target:"character-or-fleet",influenceCost:0,targetPrintedCostPayment:{multiplier:1},rotateControlledCharacter:{trait:"Corporate",innerCircle:true},recordEffects:true,ops:[{op:"discardTarget"}]}}),
   behavior({id:"event.schism",event:{conditionEvent:"schism",target:"none",influenceCost:5,irreversibleEffectReason:"Deck shuffling is irreversible (REV01).",ops:[{op:"conditionEffect",kind:"schism"}]}}),

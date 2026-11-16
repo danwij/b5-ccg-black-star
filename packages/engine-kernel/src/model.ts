@@ -80,6 +80,7 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  leadAbility?:"diplomacy"|"leadership";
   leadForResistance?:boolean;
   gameUseKey?:string;
   halfLeadership?: boolean;
@@ -640,6 +641,7 @@ export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRet
   | "contextualMarkGrant"
   | "abilityActionGrant"
   | "conflictParticipationMark"
+  | "majorVictory"
   | "conflictDiscard"
   | "oppositionPermission"
   | "leadershipClear"
@@ -907,7 +909,7 @@ export interface DrawRecord extends DrawContext {
 
 export interface CharacterSearchRequest {
   fromCrusade?:boolean;
- actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies"|"isabelle";excludeName?:string;names?:string[];
+ actor:string;sourceId:string;filter:"any"|"group"|"non-ambassador"|"different-ambassador"|"aftermath-copies"|"isabelle"|"ceo";excludeName?:string;names?:string[];
 }
 export interface DiscardOrigin {
  id:string;generation:number;type:string;race:string|null;owner:string;controller:string;fromPlay:boolean;
@@ -926,6 +928,17 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  ongoingGalenOffers?:string[];
+  ongoingFirstSponsorships?:string[];
+  ongoingMarkOffers?:Array<{sourceId:string;generation:number;targetId:string;targetGeneration:number;actor:string}>;
+  ongoingConsents?:string[];
+  ongoingAdmissions?:Array<{actor:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;turn:number;actionId:string}>;
+  ongoingKosh?:Array<{actor:string;amount:number;turn:number}>;
+  ongoingDuties?:Array<{id:string;sourceId:string;actor:string;race:string;level:number;payerId?:string;payerGeneration?:number;turn:number;countered:string[];done?:boolean;playId?:string}>;
+  ongoingSponsorBans?:Array<{id:string;actor:string;definitionId:string;turn:number}>;
+  ongoingSponsorships?:Array<{actor:string;targetId:string;generation:number;definitionId:string;sequence:number;paid:number}>;
+  ongoingMajorVictories?:Array<{id:string;actor:string;turn:number}>;
+  ongoingVictoryCheckpoint?:Array<{seatId:string;method:string}>;
   forceBackDormant?:boolean;
   trapAttacks?:Array<{actor:string;initiator:string;turn:number;targets:Array<{id:string;generation:number}>;attackers:Array<{id:string;generation:number}>}>;
   consumedChoices?:Array<{actor:string;sourceId:string;targetSeat:string;stage:"character"|"purge"}>;

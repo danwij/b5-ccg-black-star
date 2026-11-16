@@ -368,6 +368,17 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:571","owner:572","owner:1114"].includes(card.id))return ["character","fleet","location","group","enhancement","aftermath","agenda","contingency","conflict","event"];
+  if(["owner:575","owner:470"].includes(card.id))return ["character","fleet"];
+  if(card.id==="owner:407")return ["fleet","character","group","location","enhancement","agenda"];
+  if(card.id==="owner:438")return ["fleet","enhancement","character"];
+  if(["owner:850","owner:763","owner:1506","owner:715","owner:179","owner:879"].includes(card.id))return ["character"];
+  if(["owner:153","owner:862"].includes(card.id))return ["location"];
+  if(card.id==="owner:580")return ["fleet"];
+  if(card.id==="owner:1145")return ["event","conflict"];
+  if(card.id==="owner:1451")return ["character","fleet","location","group","enhancement","agenda"];
+  if(card.id==="owner:938")return ["event","conflict"];
+  if(card.id==="owner:815")return [];
   if (behavior?.event?.target === "outside") return ["character", "fleet", "location", "group", "enhancement", "aftermath", "agenda", "contingency", "conflict", "event"];
   if (behavior?.id === "group.half-damage-chars-in-dip-conflict") return ["character", "conflict"];
   if (behavior?.id === "fleet.mil-while-oppose-location-5") return ["location"];

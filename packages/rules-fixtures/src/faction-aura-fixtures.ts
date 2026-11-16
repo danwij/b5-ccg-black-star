@@ -272,7 +272,7 @@ export function probeFactionAuraType(card: CardDefinition, peer: CardDefinition,
   else if (card.id === "owner:1637" && interactType === "location") expect(ability).toBe(bare + Math.ceil(engine.state.vorlonInfluence / 2));
   else expect(ability).toBe(bare);
   if (card.id === "owner:1455" && interactType === "fleet") {
-    const race = effectiveRace(subject, peer, engine.state, engine["deps"].catalog) ?? peer.printedRace ?? "Narn";
+    const race = peer.printedRace ?? "Narn"; // Victory has a Babylon 5 subtype but no racial loyalty; R2:p129:e11 is scoped to United Fleet replacement.
     source.designatedRace = race;
     subject.controllerSeat = NARN;
     subject.printedDelta = { ...subject.printedDelta, leadership: 30 };
@@ -284,6 +284,6 @@ export function probeFactionAuraType(card: CardDefinition, peer: CardDefinition,
     engine.restore(saved);
     const live = engine.state.instances[source.id];
     live.suppressed = false;
-    expect(fleetStrike(engine, engine.state.instances[attacker.id], engine.state.instances[subject.id])).toBe(without + 1);
+    expect(fleetStrike(engine, engine.state.instances[attacker.id], engine.state.instances[subject.id])).toBe(without + (peer.printedRace===null?0:1));
   }
 }

@@ -43,3 +43,8 @@ with R2:p108:e6, while R4 also indexes inconsistent support guidance. See
 [the participation batch source review](participation-growth-five.md#sources-and-scoped-decisions).
 The batch enables Forced Commitment instead; no speculative Shadow War Fleet
 semantics or printing overlay was added.
+
+
+## Ongoing permissions batch
+
+The [twenty-printing batch](ongoing-permissions-twenty.md) adds mage fleets, character services, ongoing economy and conflict rewards to the original ruleset. Exact printing identities and retained validation evidence are listed in its worksheets.
