@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 327,
-  "assessedBlockedCount": 18,
-  "unreviewedCount": 309,
+  "blockedCount": 237,
+  "assessedBlockedCount": 13,
+  "unreviewedCount": 224,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -2075,7 +2075,7 @@
           "id": "owner:860",
           "name": "Man for All Seasons",
           "type": "enhancement",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "All opposable conflicts initiated by other players gain automatic opposition equal to the number of Destiny Marks in your faction. You may rotate this enhancement and target any number of conflicts to negate this effect for those conflicts."
         }
       ],
@@ -2083,7 +2083,7 @@
       "evidence": "docs/conflict-allegiance-five.md; R2:p68:e10 (2000-07-05)",
       "gap": "Planning-only follow-up, not selected or enabled. The dated ruling puts the opposition choice in the Conflict Round when conflicts are initiated; an Action-only exemption ability would be partial. Review declaration/reveal visibility, source rotation and plural conflict selection together before scheduling a compatible exact-five batch.",
       "acceptance": "Complete printed effect plus dated timing, ordinary/opposable versus multisided conflicts, current Destiny quantity, voluntary source rotation and any-number exemptions, source/target generations, snapshots and full validation.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "conflict-allegiance-five",
@@ -2819,7 +2819,7 @@
           "id": "owner:726",
           "name": "Jacob Redway",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "As an action, rotate Jacob Redway and another Senator you control to target a Human Character you control, search your deck for any other version of the target, and take it into your hand."
         }
       ],
@@ -2827,7 +2827,7 @@
       "evidence": "R1 character personalities; CardDefinition.personalityKey; reviewed personalityGroup/personalityNames; docs/search-services-five.md",
       "gap": "Keep blocked until all relevant versions have a reviewed identity mapping. Owner printing personality keys remain separate for many actual versions, while replacement links can connect different people. Do not infer families from replacement permission or names alone.",
       "acceptance": "Distinguish Sinclair from Sheridan, shared and different-named versions, exact reprints versus other versions, source/companion rotations, target loyalty/control/entry, private search, shuffle and snapshots.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "combat-auras-five",
@@ -3951,7 +3951,7 @@
           "id": "owner:382",
           "name": "Disillusioned Garibaldi",
           "type": "character",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "May replace Michael Garibaldi, or any Human version of Garibaldi whose combined Doom Marks and attached Lost Aftermaths exceed his Diplomacy; transfer all attached cards. While attacking a character who has Conspiracy Marks, Disillusioned Garibaldi has +1 damage resistance and inflicts +1 damage for each of the target's Conspiracy Marks."
         },
         {
@@ -3973,7 +3973,7 @@
       "evidence": "Owner complete printing text; docs/replacement-defense-five.md; native named replacement, attack interception, current marks, deck search and conflict continuations",
       "gap": "Planning-only intake, not selected or a certified unlock estimate. Alfred Bester 54 moved to psi-corps-completion-five and is no longer an outstanding member of this package. Dark Talia 312 moved to centauri-corps-five and is no longer an outstanding member of this package. Disillusioned Garibaldi needs version/race/current Doom-plus-Lost-aftermath admission and attack modifiers. Draal the Caretaker combines transfers of all aftermaths and enhancements, attack eligibility, Babylon 4 applied strength, Zathras discounts and a chosen other-character action. Ranger Lennier combines paid optional post-resolution conflict recovery and a ready-only Delenn damage interception choice. Review complete worksheets and named dated rulings before scheduling.",
       "acceptance": "Exactly five fully reviewed owner printings; pre-cost meaningful choices, actual initiation/recovery and attack boundaries, historical controller receipts, snapshot/replay and permitted reversals.",
-      "blockedCount": 3
+      "blockedCount": 2
     },
     {
       "id": "replacement-entry-and-babylon-scaled-defense",
@@ -5926,7 +5926,7 @@
           "id": "owner:168",
           "name": "Breaching Pod",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Target an opponent's character that is leading a fleet. Rotate a character you control to attack the target using Leadership."
         }
       ],
@@ -5934,7 +5934,7 @@
       "evidence": "docs/racial-attacks-batch.md; docs/special-attacks-batch.md; R2:p66:e10, p63:e1-e3",
       "gap": "Open Season and Lovell completed. Lovell has distinct normal and special declarations; only the special Human-target Intrigue attack discards him. Breaching Pod remains blocked pending event-paid rotation, leader-target exchange and event reversal provenance.",
       "acceptance": "Ordinary versus special attack, discard after exchange, fleet leader eligibility, event response/reversal and no fabricated participation.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "next-turn-faction-allowances",
@@ -5987,7 +5987,7 @@
           "id": "owner:535",
           "name": "For the Good of All",
           "type": "event",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "For each of your characters or fleets that is neutralized this turn, and for each Destiny Mark you have, you gain +2 influence to use on the next turn only.  This influence does not count toward power."
         }
       ],
@@ -5995,7 +5995,7 @@
       "evidence": "scheduleFactionAllowances, scheduledInfluence and readyPayments; For the Good of All owner text; Reap The Whirlwind moved to future-economy-five-printings",
       "gap": "Reap The Whirlwind is completed in the future-economy batch. For the Good of All remains blocked pending actual neutralization history/triggers; scheduled grants alone do not implement its whole text.",
       "acceptance": "Mark changes before collection, current versus snapshot values, neutralized characters/fleets counted once, partial spending, late reversal and saved phase boundaries.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "vote-delayed-ready-payments",
@@ -6914,27 +6914,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:28",
-      "name": "Accommodations",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:51",
-      "name": "Ain't I a Stinker?",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:56",
       "name": "Alien Takeover",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:59",
-      "name": "All In the Cards",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -6950,12 +6932,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:78",
-      "name": "Anna Sheridan",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:81",
       "name": "Anti-Telepath Virus",
       "type": "conflict",
@@ -6968,24 +6944,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:84",
-      "name": "Apriori Flentak & Nix",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:99",
-      "name": "At Any Cost",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:105",
-      "name": "Attack Babylon 5",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:118",
       "name": "Backroom Dealing",
       "type": "enhancement",
@@ -6995,18 +6953,6 @@
       "id": "owner:119",
       "name": "Balance",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:123",
-      "name": "Battle Momentum",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:144",
-      "name": "Blaylock",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7040,21 +6986,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:182",
-      "name": "But We're Your Allies",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:183",
       "name": "Buy Favor",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:198",
-      "name": "Captain Sheridan",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7070,33 +7004,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:225",
-      "name": "Change of Plans",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:226",
       "name": "Changeling Net",
       "type": "enhancement",
       "category": "unreviewed"
     },
     {
-      "id": "owner:229",
-      "name": "Charting the Course",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:233",
       "name": "Chosen of God",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:234",
-      "name": "Chrysalis",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7160,12 +7076,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:289",
-      "name": "Coup de Grace",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:299",
       "name": "Cult of Personality",
       "type": "aftermath",
@@ -7175,12 +7085,6 @@
       "id": "owner:302",
       "name": "Cyborg Reconstruction",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:305",
-      "name": "Dagool",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7208,38 +7112,14 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:339",
-      "name": "Defensive Tactics",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:340",
       "name": "Defuse the Situation",
       "type": "conflict",
       "category": "unreviewed"
     },
     {
-      "id": "owner:342",
-      "name": "Delegate Authority",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:343",
       "name": "Delenn",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:345",
-      "name": "Delenn",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:347",
-      "name": "Delenn Transformed",
       "type": "character",
       "category": "unreviewed"
     },
@@ -7253,12 +7133,6 @@
       "id": "owner:349",
       "name": "Demonstrative Victory",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:354",
-      "name": "Destiny Fulfilled",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7286,12 +7160,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:398",
-      "name": "Doomsday Weapon",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:407",
       "name": "Drakh Mothership",
       "type": "fleet",
@@ -7304,25 +7172,7 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:418",
-      "name": "Duel to the Death",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:434",
-      "name": "Elections",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:438",
-      "name": "Elizabeth Lochley",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:439",
       "name": "Elizabeth Lochley",
       "type": "character",
       "category": "unreviewed"
@@ -7343,18 +7193,6 @@
       "id": "owner:470",
       "name": "Exodus",
       "type": "fleet",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:476",
-      "name": "Expelled",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:481",
-      "name": "Explore Vorlon Space",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7442,12 +7280,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:565",
-      "name": "G'Kar",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:563",
       "name": "G'Kar Forsaken",
       "type": "character",
@@ -7478,12 +7310,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:576",
-      "name": "Galen's Staff",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:579",
       "name": "Gather Rebels",
       "type": "agenda",
@@ -7499,12 +7325,6 @@
       "id": "owner:583",
       "name": "General Ivanova",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:589",
-      "name": "Giant Fusion Bomb",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7526,12 +7346,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:632",
-      "name": "Heroic Aid",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:633",
       "name": "Hidden Agent",
       "type": "aftermath",
@@ -7550,45 +7364,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:647",
-      "name": "Holo-Demons",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:648",
-      "name": "Holo-Dragon",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:653",
       "name": "Homunculus",
       "type": "contingency",
       "category": "unreviewed"
     },
     {
-      "id": "owner:655",
-      "name": "Hostile Reaction",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:658",
-      "name": "How to Succeed in Business",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:666",
       "name": "Hunting the Blips",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:668",
-      "name": "Hyach Patriarch",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7600,24 +7384,6 @@
     {
       "id": "owner:671",
       "name": "ISA President",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:678",
-      "name": "Immortality Serum",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:682",
-      "name": "Important Visitor",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:689",
-      "name": "Independence",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -7640,12 +7406,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:705",
-      "name": "Internecine Struggle",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:706",
       "name": "Interstellar Alliance",
       "type": "event",
@@ -7661,12 +7421,6 @@
       "id": "owner:715",
       "name": "Irrelevant",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:716",
-      "name": "Is That the Whole Truth?",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7688,36 +7442,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:737",
-      "name": "Jonathan Harris",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:743",
-      "name": "Juphar Trkider",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:749",
-      "name": "Kevin Sprach",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:760",
-      "name": "Knowledge of the Soul",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:757",
-      "name": "Knowledge, Then Action",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:763",
       "name": "Kosh Naranek",
       "type": "group",
@@ -7727,12 +7451,6 @@
       "id": "owner:764",
       "name": "Kulan",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:776",
-      "name": "Lashing Out",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7748,33 +7466,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:794",
-      "name": "Let Them Fight",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:795",
       "name": "Let the Galaxy Burn",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:800",
-      "name": "Liberating Resources",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:811",
-      "name": "Lise Hampton Edgars",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:810",
-      "name": "Lise Hampton Edgars Garibaldi",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7805,12 +7499,6 @@
       "id": "owner:844",
       "name": "Luxuries of Homeworld",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:849",
-      "name": "Lyta Released",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7850,12 +7538,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:868",
-      "name": "Marked Out",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:871",
       "name": "Martial Law",
       "type": "enhancement",
@@ -7865,12 +7547,6 @@
       "id": "owner:874",
       "name": "Mass Carnage",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:875",
-      "name": "Mass Drivers",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7901,12 +7577,6 @@
       "id": "owner:889",
       "name": "Meddling with Others",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:893",
-      "name": "Medical Database",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7994,20 +7664,8 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1013",
-      "name": "Non-Aligned Support",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1014",
       "name": "Not Alone",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1015",
-      "name": "Not Dead Yet",
       "type": "event",
       "category": "unreviewed"
     },
@@ -8030,39 +7688,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1033",
-      "name": "Offer a Position",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1037",
       "name": "Onslaught",
       "type": "agenda",
       "category": "unreviewed"
     },
     {
-      "id": "owner:1038",
-      "name": "Open Aggression",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1040",
-      "name": "Opportunism",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1043",
       "name": "Oqmrritkz",
       "type": "location",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1046",
-      "name": "Organelle Transfer",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8096,12 +7730,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1099",
-      "name": "Plague",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1114",
       "name": "Portrait of the Past",
       "type": "event",
@@ -8111,18 +7739,6 @@
       "id": "owner:1120",
       "name": "Power Supreme",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1125",
-      "name": "Predestination",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1126",
-      "name": "Preeminence",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8192,18 +7808,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1180",
-      "name": "Quarantine",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1183",
-      "name": "Quick to Anger",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1184",
       "name": "Rabble Rousers",
       "type": "group",
@@ -8219,12 +7823,6 @@
       "id": "owner:1191",
       "name": "Raid Shipping",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1196",
-      "name": "Rampage",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8252,20 +7850,8 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1240",
-      "name": "Resigned to His Fate",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1245",
       "name": "Retributive Strike",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1246",
-      "name": "Return to Ideals",
       "type": "event",
       "category": "unreviewed"
     },
@@ -8273,12 +7859,6 @@
       "id": "owner:1250",
       "name": "Reverse Engineering",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1251",
-      "name": "Right Makes Might",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8318,12 +7898,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1297",
-      "name": "Secret and Arrogant",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1313",
       "name": "Seeds of Destruction",
       "type": "agenda",
@@ -8344,12 +7918,6 @@
     {
       "id": "owner:1330",
       "name": "Shadow Implants",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1338",
-      "name": "Shadow Tech Upgrade",
       "type": "enhancement",
       "category": "unreviewed"
     },
@@ -8378,12 +7946,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1352",
-      "name": "Sheridan Starkiller",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1361",
       "name": "Signs and Portents",
       "type": "contingency",
@@ -8402,12 +7964,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1374",
-      "name": "Soldier of Darkness",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1392",
       "name": "Starfire Wheel",
       "type": "conflict",
@@ -8417,12 +7973,6 @@
       "id": "owner:1397",
       "name": "Steal Babylon 4",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1409",
-      "name": "Strange Happenings",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8480,12 +8030,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1448",
-      "name": "Talia Winters",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1451",
       "name": "Taunts and Games",
       "type": "event",
@@ -8507,12 +8051,6 @@
       "id": "owner:1470",
       "name": "Terror Tactics",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1478",
-      "name": "The Circle is Joined",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8549,12 +8087,6 @@
       "id": "owner:1506",
       "name": "The Regent",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1510",
-      "name": "The Tech",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8597,12 +8129,6 @@
       "id": "owner:1552",
       "name": "Trace Miller",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1563",
-      "name": "Triple-cross",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -8666,33 +8192,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1638",
-      "name": "Vorlon Proxy",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1652",
       "name": "War Crimes Trial",
       "type": "conflict",
       "category": "unreviewed"
     },
     {
-      "id": "owner:1671",
-      "name": "We Can't Allow That",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1675",
       "name": "We Think Alike",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1678",
-      "name": "We'll Take Over",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -8708,27 +8216,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1691",
-      "name": "William Edgars",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1698",
       "name": "With Us or Against Us",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1704",
-      "name": "Working Together",
-      "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1708",
-      "name": "Wushmeshkeshlep Fo",
-      "type": "character",
       "category": "unreviewed"
     },
     {

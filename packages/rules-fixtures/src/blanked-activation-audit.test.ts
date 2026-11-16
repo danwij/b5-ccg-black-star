@@ -11,7 +11,7 @@ import { auditChoice, auditMenu } from "./audit-protection-fixtures";
 const seed = startAction(), catalog = seed["deps"].catalog;
 const subjects = CATALOG.filter(c => /^(owner:|published\.)/.test(c.id) && c.coverageByRuleset["published-original-v1"] === "enabled").filter(c => {
   const b = getBehavior(c.behaviorRefsByRuleset["published-original-v1"]);
-  return b && !b.character?.cannotBeBlanked && !b.agenda?.cannotBeBlanked && !b.enhancement?.irrevocable &&
+  return b && !c.irrevocable && !b.character?.cannotBeBlanked && !b.agenda?.cannotBeBlanked && !b.enhancement?.irrevocable &&
     Object.values(b).some(value => value && typeof value === "object" && ("activated" in value || "activatedChoices" in value));
 });
 for (const definition of subjects) it(`${definition.id} ${definition.name}: blanked activation is unavailable and rejects without side effects`, () => {

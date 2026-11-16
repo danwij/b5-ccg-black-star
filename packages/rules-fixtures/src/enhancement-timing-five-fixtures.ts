@@ -39,13 +39,14 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  const member=statPeer(s,"Human","character",10,enemy);member.marks.destiny=2;
  const fleet=statPeer(s,"Narn","fleet",5,enemy),location=injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.name==="Transfer Point Io")!,"support");
  if(effect.requireControlledTrait==="Techno-mage")injectCard(s.engine,actor,OWNER_POOL.find(c=>c.id==="owner:1454")!,"support");
+ if(effect.targetFaction?.requireFactionMarks?.mark==="vorlon"){s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===enemy)!.ambassadorInstanceId!].marks.vorlon=1;}
  if(effect.targetLocation){s.engine.state.factions.find(f=>f.seatId===actor)!.race="Human";s.engine.state.factions.find(f=>f.seatId===enemy)!.race="Human";}
  if(effect.targetFaction?.requireContingency){const contingency=injectCard(s.engine,s.definition.id==="owner:283"?actor:enemy,OWNER_POOL.find(c=>c.name==="Hard Lessons")!,"support");contingency.faceDown=true;contingency.attachedTo=s.engine.state.factions.find(f=>f.seatId===contingency.controllerSeat)!.ambassadorInstanceId;}
  s.engine.state.phase="conflict";s.engine.state.substep="declare";s.engine.state.conflicts=[];s.engine.state.factions.forEach(seat=>seat.conflictDeclared=false);s.engine.state.cursor=s.engine["turnOrder"]().indexOf(actor);s.engine["promptConflict"]();
  must(timingChoice(s,`declare:${card.id}`));
  for(let i=0;i<40&&s.engine.snapshot().phase!=="action";i++){
   const p=s.engine.state.pending;if(!p)break;
-  const target=effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"?actor:enemy;
+  const target=effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
   const offered=p.options.find(o=>o.id.includes(target));
   if(offered)must(timingChoice(s,offered.id));else if(p.options.some(o=>o.id==="decline"))must(timingChoice(s,"decline"));else must(timingChoice(s,p.options[0].id));
  }
@@ -53,7 +54,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
 }
 export function timingResolution(s:TimingSetup,peer?:CardDefinition,won=true){
  const supportRace=peer && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.participationRequireInitiatorRace?s.seat.race:"Narn";
- const ability=(peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy") as AbilityName,supporter=statPeer(s,supportRace,ability==="military"?"fleet":"character",20,NARN);
+ const printedType=peer?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.conflictType:"diplomacy",ability=(printedType==="untyped"?"diplomacy":printedType) as AbilityName,supporter=statPeer(s,supportRace,ability==="military"?"fleet":"character",20,NARN);
  supporter.printedDelta[ability]=30;const conflict=peer?declareTimingPeer(s,peer):conflictFor(s.engine,supporter.id,ability);
  conflict.commitments=[];s.engine.state.phase="action";s.engine.state.substep="action";must(chooseAction(s.engine,NARN,`support:${supporter.id}:${conflict.id}`));
  for(let i=0;i<12;i++){const p=s.engine.state.pending;if(!p)break;if(p.kind==="response")must(timingChoice(s,"decline"));else if(p.resume.flow==="participation-ability")must(timingChoice(s,p.options[0].id));else if(p.resume.flow==="participation-side"){const side=p.options.find(o=>o.id.includes(won?conflict.initiatorSeat:NARN));expect(side).toBeDefined();must(timingChoice(s,side!.id));}else break;}
@@ -82,6 +83,7 @@ export function timingProbe(d:CardDefinition,peer?:CardDefinition){
   if(peer?.primaryType==="agenda"){const agenda=injectCard(s.engine,HUMAN,peer,"agenda");s.engine["reconcileTimingEnhancements"]();expect(s.subject.zone).toBe("support");expect(agenda.zone).toBe("agenda");}
   const location=injectCard(s.engine,HUMAN,peer?.primaryType==="location"?peer:s.catalog.get("fixture.location.homeworld")??OWNER_POOL.find(c=>c.primaryType==="location")!,"support");
   for(const card of Object.values(s.engine.state.instances))if(card.id!==location.id&&s.catalog.get(card.definitionId)!.primaryType==="location"&&["support","innerCircle"].includes(card.zone))s.engine["removeInstance"](card,"discard");
+  if(peer?.primaryType==="conflict"&&getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.targetFaction?.otherFaction){const card=injectCard(s.engine,NARN,peer,"hand");s.host.marks.vorlon=1;s.engine.state.phase="conflict";s.engine.state.cursor=s.engine["turnOrder"]().indexOf(NARN);s.engine["promptConflict"]();expect(s.engine.state.pending?.options.some(o=>o.id===`declare:${card.id}`)).toBe(false);expect(timingChoice(s,`declare:${card.id}`).ok).toBe(false);expect(card.zone).toBe("hand");return s;}
   if(peer?.primaryType==="conflict"){expect(s.engine["corporateProtection"](HUMAN)).toBe(true);const c=declareTimingPeer(s,peer,NARN);expect(c.status).toBe("initiated");expect(c.targetFactionSeat!==HUMAN || !!c.targetCardId || !!c.targetLocationId).toBe(true);}
   const gate=peer?.primaryType==="conflict"?getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.targetFaction:undefined;
   const partial={type:"diplomacy" as const,behaviorId:"conflict.diplomacy"};

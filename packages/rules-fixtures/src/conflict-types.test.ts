@@ -9,6 +9,7 @@ const printedTypes: Record<string, string> = {
 
 // These printings have no fixed ability subtype. Their card text defines participation.
 const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
+  ["owner:476", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["intrigue"]}], // Expelled: supplied type has no fixed ability; its text permits Intrigue.
   ["owner:289", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"],initiationCost:10}], // Coup de Grace: all abilities; R2:p26:e10 forbids ability-specific aftermaths.
   ["owner:341", {conflictType:"untyped",chooseAlternateParticipation:true}], // Delay the War: any ability.
   ["owner:507", {conflictType:"untyped",chooseAlternateParticipation:true,participantResolutionCap:5}], // Final Destiny: capped participation.

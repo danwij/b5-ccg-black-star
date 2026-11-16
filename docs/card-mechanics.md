@@ -3504,3 +3504,8 @@ See [the twenty-card dossier](action-and-attachment-twenty.md) for exact printin
 ## Enabled-card fixture audit (2026-11-15)
 
 See [the audit record](enabled-card-fixture-audit.md) and its generated per-printing fixture inventory. Ordinary activation menus and command continuations share text-blanking checks. Intrinsic fleet strength/halving, participation damage, attached resistance/halving, and highest-ability penalties consult the granting source's active text. Counting attached enhancements still counts their physical presence while the fleet's own text is active. `ActivatedBehavior.requireCanParticipate` reuses ordinary participation permissions for supplied strength; Non-Aligned Aide's `addConflictSupport` uses action-bound `conflictStrength` adjustments so rescoring and cancellation preserve the intended result. Non-Aligned Captain uses the shared discard ledger for its top matching fleet.
+
+
+## Permission, council and reaction extensions
+
+See [the twenty-card worksheets](permissions-and-reactions-twenty.md) for original-edition sources and command coverage. Shared entry gates enforce Plague species bans and Mage Inner Circle restrictions. Native continuations implement private replacement/payment, Mage ready offers, attack reactions, host healing services and separate League/Vorlon council votes. Sheridan mark reinterpretation preserves raw marks while sharing effective totals and purge accounting. Replacement carries persistent modifiers from attachments that actually transfer.

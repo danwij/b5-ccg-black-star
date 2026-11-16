@@ -377,6 +377,15 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(behavior?.character?.characterPolicy==="hyach"||behavior?.enhancement?.fleetPolicy)return ["fleet"];
   if(behavior?.conflict?.conflictPolicy)return ["character","fleet"];
   if(behavior?.character?.characterPolicy)return ["character"];
+  if(["owner:726","owner:144","owner:305","owner:398"].includes(card.id))return ["character"];
+  if(card.id==="owner:1374")return ["character","fleet"];
+  if(["owner:78","owner:849","owner:339"].includes(card.id))return ["character"];
+  if(card.id==="owner:1352")return ["fleet"];
+  if(card.id==="owner:1183")return ["character","fleet"];
+  if(["owner:1678","owner:1046","owner:1638"].includes(card.id))return ["character"];
+  if(card.id==="owner:576")return ["aftermath","enhancement"];
+  if(card.id==="owner:1510")return ["character","fleet","event","contingency"];
+  if(behavior?.conflict?.councilPolicy||["owner:716"].includes(card.id))return ["character","fleet"];
   if(behavior?.conflict?.multilateralOutcome)return ["character","fleet"];
   if(["owner:382","owner:439","owner:811","owner:810","owner:1708"].includes(card.id))return card.id==="owner:439"?["character","fleet"]:["owner:382","owner:811","owner:810"].includes(card.id)?["character","enhancement","aftermath","contingency"]:["character"];
   if(behavior?.enhancement?.attachmentPolicy)return behavior.enhancement.attachmentPolicy==="independence"?["location","conflict"]:behavior.enhancement.attachmentPolicy==="preeminence"?["agenda"]:behavior.enhancement.attachmentPolicy==="quarantine"?["character","fleet"]:behavior.enhancement.attachmentPolicy==="knowledge"?["character"]:["character","conflict"];

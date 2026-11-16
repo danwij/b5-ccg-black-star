@@ -35,7 +35,7 @@ export function beginContinuousSource(s: ReturnType<typeof continuousSourceSetup
 export function sourceRating(s: ReturnType<typeof continuousSourceSetup>, ability: AbilityName) { return currentAbility(s.engine.state, s.engine.state.instances[s.peer.id], s.peerDef, ability, s.engine["deps"].catalog); }
 export function probeContinuousSource(definition: CardDefinition, counterpart?: CardDefinition) {
   const s = continuousSourceSetup(definition.id, counterpart);
-  if (counterpart && definition.id === "owner:178") { s.sponsor.marks.shadow = 0; const marker = injectCard(s.engine, HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support"); marker.marks.shadow = 1; }
+  if (counterpart && definition.id === "owner:178") { s.sponsor.marks.shadow = 0; const marker = injectCard(s.engine, HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support"); if(counterpart?.id==="owner:1510")injectCard(s.engine,HUMAN,s.engine["deps"].catalog.get("owner:144")!,"support");marker.marks.shadow = 1; }
   if(counterpart && definition.id==="owner:178" && getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.group?.discardIfControllerHasMark==="shadow") {
     const before=factionOf(s.engine,HUMAN).appliedInfluence;
     must(chooseAction(s.engine,HUMAN,`sponsor:${s.subject.id}`));

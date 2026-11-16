@@ -39,7 +39,7 @@ export function probeScopedEvent(definition: CardDefinition, counterpart?: CardD
     const ordinaryConflict = injectCard(s.engine, NARN, counterpart, "support");
     expect((s.engine as unknown as { targetsFor(actor: string, kind: string): typeof s.target[] }).targetsFor(HUMAN, "enhancement").some(card => card.id === ordinaryConflict.id)).toBe(false);
   }
-  if(definition.id==="owner:590" && getBehavior(s.targetDef.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.irrevocable){
+  if(definition.id==="owner:590" && (s.targetDef.irrevocable||getBehavior(s.targetDef.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.irrevocable)){
     expect(chooseAction(s.engine,HUMAN,`play:${s.subject.id}`).ok).toBe(false);
     expect(s.subject.zone).toBe("hand");expect(s.target.textSuppressions??[]).toEqual([]);return s;
   }

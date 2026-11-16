@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T18:40:24.178Z",
+  "generatedAt": "2026-11-16T06:51:47.010Z",
   "ownerCards": 1729,
   "bucketCounts": {
     "damage-attack": 327,
@@ -22,18 +22,18 @@
     "reversal": 6
   },
   "waveCounts": {
-    "activated": 464,
+    "activated": 471,
     "simple-events": 316,
     "conflict-aftermath": 422,
-    "replace-attach": 284,
-    "blocked": 163,
-    "politics": 33,
+    "replace-attach": 287,
+    "blocked": 154,
+    "politics": 32,
     "vanilla": 45,
     "reversal-uncommon": 2
   },
   "primitiveCounts": {
-    "covered": 1459,
-    "needs-review": 269,
+    "covered": 1479,
+    "needs-review": 249,
     "needs-new-primitive": 1
   },
   "decisionGateCounts": {},
@@ -42,8 +42,8 @@
     "reversal"
   ],
   "pool": {
-    "enabledCount": 1459,
-    "blockedCount": 257,
+    "enabledCount": 1479,
+    "blockedCount": 237,
     "overlayLinkedCount": 13,
     "fullyMapped": true
   }

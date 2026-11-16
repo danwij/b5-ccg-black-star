@@ -248,7 +248,7 @@ export function probeSponsorshipDiscountType(card: CardDefinition, peer: CardDef
   factionOf(engine, NARN).unrest = 3;
   const source = winDiscount(engine, card.id, 5);
 
-  const sponsor = ambassador(engine);
+  const sponsor = peer.id==="owner:1510"?injectCard(engine,HUMAN,engine["deps"].catalog.get("owner:1454")!,"innerCircle"):ambassador(engine);
   sponsor.rotated = false;
   // Satisfy the actual sampled printing's admission rules before claiming a legal payment.
   // Psi Corps quota also governs Star Chamber and Nobody Can Stop Us.

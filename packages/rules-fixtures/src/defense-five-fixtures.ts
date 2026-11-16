@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {bodyAttachmentCounterpart,expectBodyAttachment} from "./body-attachment-counterpart";
 import {Engine,currentAbility} from "@b5/engine-kernel";
 import type {CardDefinition} from "@b5/rules-api";
 import {powerSetup,HUMAN,NARN,injectCard,must,play,command,chooseAction,conflictFor} from "./power-basis-card-fixtures";
@@ -20,9 +21,9 @@ export function lostAftermath(s:ReturnType<typeof defenseSetup>,host=s.host,defi
 export function defenseRating(s:ReturnType<typeof defenseSetup>,ability:"diplomacy"|"intrigue"="intrigue"){return currentAbility(s.engine.state,s.subject,s.catalog.get(s.subject.definitionId)!,ability,s.catalog);}
 export function probeDefense(definition:CardDefinition,peer?:CardDefinition){const s=defenseSetup(definition.id);s.prior.marks={destiny:2,conspiracy:2};
  if(peer?.primaryType==="character" && definition.id==="owner:232"){const ambassador=injectCard(s.engine,HUMAN,peer,"innerCircle");ambassador.marks={};s.seat.ambassadorInstanceId=ambassador.id;}
- const attachment=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,"support"):undefined;if(attachment)attachment.attachedTo=s.prior.id;
+ const attachment=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,s.prior):undefined;
  replaceDefense(s);expect(s.subject.lastEntryMethod).toBe("replace");expect(s.prior.zone).toBe("removed");
- if(attachment){expect(s.engine.state.instances[attachment.id].zone).toBe(definition.id==="owner:392"?"discard":"support");expect(s.engine.state.instances[attachment.id].attachedTo).toBe(definition.id==="owner:392"?null:s.subject.id);}
+ if(attachment){expectBodyAttachment(s.engine.state.instances[attachment.id],s.subject,definition.id==="owner:392"?"discard":"support");}
  if(["owner:195","owner:196"].includes(definition.id)){
   s.engine.state.babylon5Influence=6;expect(s.engine["effectiveBabylonInfluence"]()).toBe(7);const c=defenseConflict(s);if(peer?.primaryType==="character"){const target=injectCard(s.engine,HUMAN,peer,"support");target.marks={};c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;}if(peer?.primaryType==="conflict"){const card=injectCard(s.engine,HUMAN,peer,"support");c.cardInstanceId=card.id;c.initiatingCardTraits=[...peer.boldTraits];const matches=peer.boldTraits.some(t=>t.toLowerCase().includes("crusade"));expect(s.engine["activatedTargetLegal"](HUMAN,s.subject,s.engine["behavior"](s.subject)!.character!.activated!,undefined,c.id)).toBe(matches);c.initiatingCardTraits=["Crusade"];}
   must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.resume.flow==="activate-target")must(play(s.engine,HUMAN,c.id));expect(c.strengthAdjustments?.at(-1)?.amount).toBe(7);expect(c.strengthAdjustments?.at(-1)?.role).toBe("support");resolveDefense(s,c);expect(s.engine.state.pending?.resume.flow).toBe("resolution-character-opposition");must(play(s.engine,HUMAN,"accept"));expect(c.strengthAdjustments?.at(-1)?.role).toBe("oppose");expect(c.opposition).toBe(7);expect(c.commitments).toHaveLength(0);

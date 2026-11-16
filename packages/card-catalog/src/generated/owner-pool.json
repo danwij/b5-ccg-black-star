@@ -4078,7 +4078,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to sponsor.  Anna Sheridan can only lead Shadow fleets.  Rotate Anna Sheridan and target any Sheridan character.  While she remains rotated, treat all but one of the target character's Destiny Marks as Doom Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.anna-sheridan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "anna_sheridan.webp"
@@ -4095,9 +4097,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.anna-sheridan; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -7537,7 +7539,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Once per turn, immediately after a Techno-mage character you control rotates to perform an action other than participating in a conflict, you may immediately ready that character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.blaylock"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "blaylock.webp"
@@ -7554,9 +7558,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.blaylock; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9504,7 +9508,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must be an ISA member to initiate this conflict. Target a non-ISA player. Participants controlled by non-ISA members have their abilities halved while participating in this conflict, including during the Action Round. If successful, the target loses 1 influence, you gain +1 influence, and no ISA members except you can gain influence next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.but-were-your-allies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "but_we're_your_allies.webp"
@@ -9521,9 +9527,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.but-were-your-allies; docs/permissions-and-reactions-twenty.md; phase4-council-policies-five.test.ts; native initiation, political targets, partner and vote continuations, persistent species entry restrictions; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15879,7 +15885,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Dagool and target a character in your faction who is participating in a Diplomacy conflict you did not initiate.  If there is an active Diplomacy conflict you initiated, that character is no longer participating in the old conflict and is instead support (and participating in) your conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.dagool"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "dagool.webp"
@@ -15896,9 +15904,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.dagool; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -17606,7 +17614,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the character leads a fleet, he may choose to provide his fleet with damage resistance equal to his Leadership rather than the normal bonus to the fleet's Military."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.defensive-tactics"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defensive_tactics.webp"
@@ -17623,9 +17633,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.defensive-tactics; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20688,7 +20698,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target a Neutral Character or Vorlon Character with a printed Psi of 15 or higher.  Rotate the target as an action to rotate all characters with a base Psi of zero for no effect, except for ambassadors, ambassadors' assistants, and those with Destiny Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.doomsday-weapon"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doomsday_weapon.webp"
@@ -20705,9 +20717,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.doomsday-weapon; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -24786,7 +24798,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an ISA member (even yourself). Intrigue may be used in this conflict. This conflict automatically fails unless it receives support during the Action Round from at least one participant controlled by an ISA member other than the initiator. If successful: the target is no longer an ISA member; increase the tension of all ISA members' races towards the target's race by 2; and this card becomes an Aftermath on the target's ambassador which prevents him from re-joining the ISA."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.expelled"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "expelled.webp"
@@ -24803,9 +24817,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.expelled; docs/permissions-and-reactions-twenty.md; phase4-council-policies-five.test.ts; native initiation, political targets, partner and vote continuations, persistent species entry restrictions; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29965,7 +29979,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage character you control. The target gains a Strife Mark. The target may participate in Psi conflicts using Intrigue. As an action, remove this card from the game and neutralize its target to discard an aftermath or enhancement targeting you that required marks to play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.galens-staff"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen's_staff.webp"
@@ -29982,9 +29998,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.galens-staff; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37224,7 +37240,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player, and designate a third player as your partner in this conflict. If successful, the target loses 1 influence, and your partner must then choose either that you and he each gain +1 influence,  or that you lose 1 influence. No additional influence may be gained from this conflict by any means (e.g., Aftermaths, Locations, Contingencies, etc.)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.is-that-the-whole-truth"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "is_that_the_whole_truth.webp"
@@ -37241,9 +37259,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.is-that-the-whole-truth; docs/permissions-and-reactions-twenty.md; phase4-council-policies-five.test.ts; native initiation, political targets, partner and vote continuations, persistent species entry restrictions; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -37749,7 +37767,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, rotate Jacob Redway and another Senator you control to target a Human Character you control, search your deck for any other version of the target, and take it into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.jacob-redway"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "jacob_redway.webp"
@@ -37766,9 +37786,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.jacob-redway; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -44267,7 +44287,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace Lyta Empowered, transferring all attached cards. While supporting a Psi Conflict, no other Neutral teeps supporting the same conflict can be attacked. Any aftermaths and enhancements targeting this character which increase her Psi apply double that bonus to her Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.lyta-released"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "lyta_released.webp"
@@ -44284,9 +44306,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.lyta-released; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52808,7 +52830,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "There must be no Non-Aligned player and you must have a Destiny Mark to initiate this conflict.  If successful, end the effect of any previous Non-Aligned Support conflict, and the League of Non-Aligned Worlds will vote as you dictate for any Babylon 5 vote if the result of the vote is a tie."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.non-aligned-support"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "non-aligned_support.webp"
@@ -52825,9 +52849,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.non-aligned-support; docs/permissions-and-reactions-twenty.md; phase4-council-policies-five.test.ts; native initiation, political targets, partner and vote continuations, persistent species entry restrictions; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54547,7 +54571,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage. As an action, rotate the target and designate a neutralized supporting character you control. For the rest of this turn, the designated character may heal as if he was an Inner Circle character, and is not discarded during the Draw Round. Or, as an action, discard this card and designate an Inner Circle character you control; for the rest of this turn, the designated character heals as if he was your ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.organelle-transfer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "organelle_transfer.webp"
@@ -54564,9 +54590,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.organelle-transfer; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -57279,7 +57305,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Target one of the Non-Aligned species.  No player's ambassador species can be targeted.  If successful, remove all cards of that species from the game.  None can ever (re)enter play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.plague"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "plague.webp"
@@ -57296,9 +57324,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.plague; docs/permissions-and-reactions-twenty.md; phase4-council-policies-five.test.ts; native initiation, political targets, partner and vote continuations, persistent species entry restrictions; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61666,7 +61694,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever one of your Techno-mage characters or fleets is attacked, the attacker suffers an additional +2 damage during the attack and you may immediately rotate this enhancement and apply 5 influence to give the attacker a Doom Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.quick-to-anger"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "quick_to_anger.webp"
@@ -61683,9 +61713,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.quick-to-anger; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70510,7 +70540,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May be replaced by John Sheridan, transferring all attached cards and marks. If a fleed led by Sheridan Starkiller is neutralized during an attack, the fleet that attacked or was attacked by it is automatically neutralized, but Sheridan Starkiller is not."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.sheridan-starkiller"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sheridan_starkiller.webp"
@@ -70527,9 +70559,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.sheridan-starkiller; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -71655,7 +71687,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. Cannot become an Inner Circle character. Discard 3 cards of your choice from your hand to enable Soldier of Darkness to attack any character or fleet using the target's highest ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.soldier-of-darkness"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "soldier_of_darkness.webp"
@@ -71672,9 +71706,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.soldier-of-darkness; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -78701,7 +78735,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Must be sponsored by a Techno-mage. Discard this card if you control no Techno-mages. Your Techno-mage characters and fleets have +1 damage resistance. As an action, rotate this card to take from your discard pile a contingency that must target a Techno-mage or an event that requires you to control a Techno-mage to play it. Place that card on the bottom of your deck or Crusade pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.the-tech"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_tech.webp"
@@ -78718,9 +78754,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.the-tech; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85441,7 +85477,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. You must have more Vorlon Marks than any other player.  Discard this card to cause the Vorlons to vote as you dictate for one Babylon 5 vote.  Discard this card if another faction has more Vorlon Marks than your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.vorlon-proxy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_proxy.webp"
@@ -85458,9 +85496,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Enabled published-original-v1: enhancement.vorlon-proxy; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87367,7 +87405,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target your faction. Demote all of your non-ambassador, non-Techno-mage characters. Non-Techno-mage characters cannot join your Inner Circle by any means. Rotate to promote a Techno-mage character you control for free. When a Techno-mage character you control is attacked, you may immediately rotate this card and another Techno-mage character you control to reduce the damage inflicted by 5."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.well-take-over"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we'll_take_over.webp"
@@ -87384,9 +87424,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.well-take-over; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

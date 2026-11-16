@@ -73,7 +73,7 @@ export function probeAuditAlternate(definition: CardDefinition, peer?: CardDefin
     const card = injectCard(engine, NARN, peer, "submitted");
     conflict.cardInstanceId = card.id;
     conflict.behaviorId = peer.behaviorRefsByRuleset["published-original-v1"];
-    conflict.type = peer.subtypes.find(t => ["Diplomacy", "Intrigue", "Military", "Psi", "Leadership"].includes(t))!.toLowerCase() as AbilityName;
+    conflict.type = peer.subtypes.find(t => ["Diplomacy", "Intrigue", "Military", "Psi", "Leadership"].includes(t))?.toLowerCase()??"untyped" as AbilityName;
     if (conflict.type !== expected.type) {
       auditMenu(engine);
       expect(auditChoice(engine, `play:${source.id}`).ok).toBe(false);
@@ -300,7 +300,7 @@ export function probeAuditSpinDoctors(definition: CardDefinition, peer?: CardDef
     const card = injectCard(s.engine, HUMAN, peer, "submitted");
     s.conflict.cardInstanceId = card.id;
     s.conflict.behaviorId = peer.behaviorRefsByRuleset["published-original-v1"];
-    s.conflict.type = peer.subtypes.find(t => ["Diplomacy", "Intrigue", "Military", "Psi", "Leadership"].includes(t))!.toLowerCase() as AbilityName;
+    s.conflict.type = peer.subtypes.find(t => ["Diplomacy", "Intrigue", "Military", "Psi", "Leadership"].includes(t))?.toLowerCase()??"untyped" as AbilityName;
     if (s.conflict.type !== "diplomacy") {
       auditMenu(s.engine, NARN);
       expect(auditChoice(s.engine, `activate:${s.source.id}`).ok).toBe(false);

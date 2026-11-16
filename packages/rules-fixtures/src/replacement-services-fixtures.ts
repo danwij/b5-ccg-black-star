@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {bodyAttachmentCounterpart,expectBodyAttachment} from "./body-attachment-counterpart";
 import {Engine} from "@b5/engine-kernel";
 import type {CardDefinition,AbilityName} from "@b5/rules-api";
 import {currentAbility} from "../../engine-kernel/src/stats";
@@ -21,9 +22,9 @@ export function serviceAbility(s:ServiceSetup,ability:AbilityName,target=s.subje
 export function probeService(def:CardDefinition,peer?:CardDefinition){
  const s=serviceSetup(def.id);s.prior.marks.destiny=2;
  const affected=def.id==="owner:1133" && peer && !["enhancement","aftermath","contingency"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,peer.primaryType==="agenda"?"agenda":"support"):undefined;
- const attached=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,"support"):undefined;if(attached)attached.attachedTo=s.prior.id;
+ const attached=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,s.prior):undefined;
  serviceReplace(s);expect(s.prior.zone).toBe("removed");expect(s.subject.zone).toBe("innerCircle");
- if(attached){const removed=def.id==="owner:1133" && ((peer!.printedMarks.shadow??0)>0 || s.engine["definitionPlayedMark"](peer!.id,"shadow"));expect(attached.zone).toBe(removed?"removed":def.id==="owner:1133"&&peer!.primaryType==="contingency"?"discard":"support");if(attached.zone==="support")expect(attached.attachedTo).toBe(s.subject.id);}
+ if(attached){const removed=def.id==="owner:1133" && ((peer!.printedMarks.shadow??0)>0 || s.engine["definitionPlayedMark"](peer!.id,"shadow"));expectBodyAttachment(attached,s.subject,removed?"removed":def.id==="owner:1133"&&peer!.primaryType==="contingency"?"discard":"support");}
  if(def.id==="owner:1133"){expect(s.seat.appliedInfluence).toBe(14);expect(s.engine["markGainAllowed"](s.subject,"shadow")).toBe(false);
   if(affected)expect(affected.zone).toBe((peer!.printedMarks.shadow??0)>0 || s.engine["definitionPlayedMark"](peer!.id,"shadow")?"removed":peer!.primaryType==="agenda"?"agenda":"support");
  }else if(def.id==="owner:564"){

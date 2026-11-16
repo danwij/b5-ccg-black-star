@@ -1,0 +1,5 @@
+import type {MarkName} from "@b5/rules-api";
+import type {MatchState,CardInstance} from "./model";
+import {actionActive} from "./action-lifetime";
+/** Anna reinterprets possessed marks; she never purges or grants actual marks. */
+export function sheridanMarkCount(state:MatchState,card:CardInstance,mark:MarkName,total:number,rawDestiny:()=>number,textActive:(c:CardInstance)=>boolean):number{if(mark!=="doom"&&mark!=="destiny"||!["support","innerCircle"].includes(card.zone))return total;const applies=(state.sourceActions??[]).some(a=>{const source=state.instances[a.sourceId];return a.boost?.spec.kind==="sheridan-marks"&&!a.stopped&&actionActive(state,a.id)&&source&&["support","innerCircle"].includes(source.zone)&&source.entryGeneration===a.generation&&source.rotated&&source.rotationSequence===a.rotationSequence&&textActive(source)&&a.boost.targets.some(t=>t.id===card.id&&t.generation===card.entryGeneration);});if(!applies)return total;return mark==="destiny"?Math.min(1,total):total+Math.max(0,rawDestiny()-1);}

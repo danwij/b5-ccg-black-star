@@ -31,7 +31,7 @@ export function probePaymentEvent(definition:CardDefinition,counterpart?:CardDef
   if(["owner:436","owner:544"].includes(definition.id)&&counterpart.primaryType==="enhancement") {
    const peer=injectCard(s.engine,NARN,counterpart,"support");peer.marks={};
    const effect=getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.enhancement;
-   const protectedText=Boolean(effect?.irrevocable);
+   const protectedText=Boolean(counterpart.irrevocable||effect?.irrevocable);
    expect(s.engine["eventAdditionalTargetLegal"](HUMAN,getBehavior(definition.behaviorRefsByRuleset["published-original-v1"])!.event!,peer)).toBe(counterpart.printedCost!==null&&!counterpart.undefinedInfluenceCost&&!protectedText);
    if(counterpart.printedCost!==null&&!counterpart.undefinedInfluenceCost)expect(s.engine["eventInfluenceCost"](HUMAN,s.subject,peer.id)).toBe(definition.id==="owner:436"?Math.max(4,2*counterpart.printedCost):counterpart.printedCost+(counterpart.printedVorlonRequirement??0));
   }

@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
+export type TurnRuleKind = "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -54,6 +54,7 @@ export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racia
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type EffectOp =
+  | {op:"councilOutcome";kind:"allies"|"expelled"|"league"|"plague"}
   | {op:"opportunismTransfers"}
   | {op:"cosmicConflict";kind:"attack-babylon"|"fusion-win"|"fusion-loss"|"database"|"coup"|"arrogant"}
   | {op:"recoveryEvent";kind:RecoveryEventKind}
@@ -805,7 +806,7 @@ export interface SustainedBoostSpec {
   assistantPrintedExtra?: number;
   abilityAmounts?: Partial<Record<AbilityName, number>>;
   actorAmbassador?: boolean;
-  kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife" | "readyLock";
+  kind: "nonzero" | "sourceMilitary" | "sourcePsi" | "intrigue" | "ability" | "all" | "suppressStrife" | "readyLock" | "sheridan-marks";
   ability?: AbilityName;
   targetHalfPsi?: boolean;
   targetMarkAmount?: MarkName;
@@ -847,8 +848,8 @@ export interface ActivatedBehavior {
   policyAction?:"ranger-training"|"destiny"|"racial-cooperation"|"ranger-strike";
   requireTargetSpecies?:string;
   rotateTargetCost?:boolean;
-  specialistAction?:"alwyn"|"justin"|"darkness"|"suarez";
-  deckService?: "species-promotion" | "species-draw" | "promotion-buyout" | "unity-opposition" | "reprogram";
+  specialistAction?:"alwyn"|"justin"|"darkness"|"suarez"|"jacob"|"dagool"|"staff"|"mage-promotion";
+  deckService?: "species-promotion" | "species-draw" | "promotion-buyout" | "unity-opposition" | "reprogram" | "mage-recovery";
   powerBroker?: boolean;
   minimumTargetPsi?: number;
   attachedHostBeneficiary?:boolean;
@@ -1084,7 +1085,7 @@ export interface AbilityWhileBonus {
   anyParticipationRole?: boolean;
 }
 
-export interface SpecialAttackSpec { ability: AbilityName | "target-highest"; cost?: number; targetRaces?: string[]; targetTeep?: boolean; targetMark?: MarkName; retaliation?: "target-faction" | "any"; discardAfterAttack?: boolean }
+export interface SpecialAttackSpec { ability: AbilityName | "target-highest"; cost?: number; targetRaces?: string[]; targetTeep?: boolean; targetMark?: MarkName; retaliation?: "target-faction" | "any"; discardAfterAttack?: boolean; discardHand?:number; targetFleets?:boolean }
 
 
 export type DamageProtectionSpec =
@@ -1093,6 +1094,12 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  leadOnlyFleetRace?:string;
+  targetSheridan?:boolean;
+  protectNeutralPsiSupporters?:boolean;
+  doubleAttachedPsiBonuses?:boolean;
+  starkillerRetaliation?:boolean;
+  readyMageAfterAction?:boolean;
   characterPolicy?:"harris"|"juphar"|"sprach"|"talia"|"edgars"|"hyach";
   disillusionedReplacement?:boolean;
   attackingConspiracy?:boolean;
@@ -1502,6 +1509,12 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  hostParticipation?:{conflictType:string;ability:AbilityName};
+  vorlonProxy?:boolean;
+  defensiveLeadership?:boolean;
+  magePolicy?:"quick-anger"|"take-over"|"tech";
+  hostPrintedPsiMinimum?:number;
+  hostRaces?:string[];
   fleetPolicy?:"mass-drivers"|"shadow-tech";
   cosmicPolicy?:"database";
   attachmentPolicy?:"independence"|"knowledge"|"seasons"|"preeminence"|"quarantine";
@@ -1542,7 +1555,7 @@ export interface EnhancementBehavior {
   shadowRequiredPlayDiscount?:number;
 
   mines?:boolean;
-  hostTool?:"paired-purge"|"past-victories"|"planetary-defenses";
+  hostTool?:"paired-purge"|"past-victories"|"planetary-defenses"|"doomsday"|"organelle";
   hostChosenNonzeroAbilityBonus?:number;
   hostIntrigueAttackNextTurn?:boolean;
   sponsoredElderLossChoice?:boolean;
@@ -1979,6 +1992,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  councilPolicy?:"allies"|"expelled"|"league"|"plague";
   conflictPolicy?:"open-aggression"|"opportunism";
   cosmicOutcome?:"attack-babylon"|"fusion"|"database"|"coup"|"arrogant";
   initiationCost?:number;
@@ -2256,6 +2270,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  blocksIsaMembership?:boolean;
   removeHostWhenNeutralized?:boolean;
   ledAstray?:boolean;
   culturalConnections?:boolean;
@@ -2883,6 +2898,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.mass-drivers",enhancement:{attachTo:"fleet",hostControl:"any",fleetPolicy:"mass-drivers"}}),
   behavior({id:"enhancement.shadow-tech-upgrade",playedMarkRequirements:["shadow"],enhancement:{attachTo:"fleet",fleetPolicy:"shadow-tech"}}),
   behavior({id:"character.hyach-patriarch",character:{characterPolicy:"hyach"}}),
+  behavior({id:"conflict.but-were-your-allies",conflict:{councilPolicy:"allies",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"councilOutcome",kind:"allies"}]}}),
+  behavior({id:"conflict.expelled",conflict:{councilPolicy:"expelled",discardUnlessConverted:true,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,chooseAlternateParticipation:true,allowAlternateParticipation:["intrigue"],targetFaction:{otherFaction:false},onWin:[{op:"councilOutcome",kind:"expelled"}]},aftermath:{conflictConversionOnly:true,blocksIsaMembership:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
+  behavior({id:"conflict.non-aligned-support",conflict:{councilPolicy:"league",requireFactionMarks:{mark:"destiny",amount:1},conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"councilOutcome",kind:"league"}]}}),
+  behavior({id:"conflict.is-that-the-whole-truth",conflict:{targetFaction:{otherFaction:true},settlement:"trust",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"loseInfluence",amount:1}],printedInfluenceOnly:true}}),
+  behavior({id:"conflict.plague",conflict:{councilPolicy:"plague",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"councilOutcome",kind:"plague"}]}}),
   behavior({id:"conflict.deep-scan",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:true},inspectionVerdict:"deep-scan"}}),
   behavior({id:"conflict.no-surprises",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,targetFaction:{otherFaction:false,requireContingency:true},allowAlternateOpposition:["intrigue"],inspectionVerdict:"no-surprises"}}),
   behavior({id:"conflict.plans-revealed",conflict:{conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,validateTargetEntries:true,targetAgenda:{requireHidden:true},inspectionVerdict:"plans"}}),
@@ -2972,6 +2992,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"event.holo-dragon",event:{influenceCost:4,target:"none",tacticalEvent:"dragon",rotateControlledCharacter:{trait:"Techno-mage"},recordEffects:true,ops:[{op:"tacticalEvent",kind:"dragon"}]}}),
   behavior({id:"event.knowledge-of-shadows",event:{influenceCost:1,target:"none",marksRequired:1,requireFactionMarks:{mark:"shadow",amount:1},ops:[{op:"filteredDeckSearch",filter:"military-leadership-event",selection:"choose",count:1,reveal:true}]}}),
   behavior({id:"event.pestilence-famine-death",event:{influenceCost:3,target:"none",ops:[],modes:[{id:"search",label:"Retrieve the first card with Wife of Londo in its text",event:{influenceCost:3,target:"none",ops:[{op:"filteredDeckSearch",filter:"wife-text",selection:"first",count:1}]}},{id:"boost",label:"Boost a Wife of Londo for this turn",event:{influenceCost:3,target:"character",requireTargetTrait:"Wife of Londo",recordEffects:true,ops:[{op:"wifeDestinyBoost"}]}}]}}),
+  behavior({id:"character.jacob-redway",character:{activated:{specialistAction:"jacob",rotate:true,requireSourceTrait:"Senator",rotateNamedCost:{trait:"Senator",type:"character"},target:"controlled-character",targetPrintedRace:"Human",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.blaylock",character:{readyMageAfterAction:true}}),
+  behavior({id:"character.dagool",character:{activated:{specialistAction:"dagool",rotate:true,target:"controlled-character",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.soldier-of-darkness",character:{cannotInnerCircle:true,specialAttack:{ability:"target-highest",targetFleets:true,discardHand:3}}}),
+  behavior({id:"enhancement.doomsday-weapon",enhancement:{attachTo:"character",hostControl:"any",hostPrintedPsiMinimum:15,hostRaces:["Neutral","Vorlon"],hostTool:"doomsday"}}),
+  behavior({id:"character.anna-sheridan",character:{sponsorMarksRequired:{mark:"shadow",amount:3},leadOnlyFleetRace:"Shadow",targetSheridan:true,activated:{rotate:true,target:"character",validateTargets:true,sustainedBoost:{kind:"sheridan-marks",whileRotated:true},ops:[]}}}),
+  behavior({id:"character.lyta-released",character:{mustReplaceNamed:["Lyta Empowered"],canReplaceNamed:["Lyta Empowered"],transferAllReplacementAttachments:true,protectNeutralPsiSupporters:true,doubleAttachedPsiBonuses:true}}),
+  behavior({id:"character.sheridan-starkiller",character:{namedSuccessor:{name:"John Sheridan",cost:10,transferAllAttachments:true,transferMarks:true},starkillerRetaliation:true}}),
+  behavior({id:"enhancement.defensive-tactics",enhancement:{attachTo:"character",hostControl:"any",defensiveLeadership:true}}),
+  behavior({id:"enhancement.quick-to-anger",enhancement:{targetFaction:true,targetSelfFaction:true,magePolicy:"quick-anger"}}),
   behavior({id:"character.alwyn",character:{demoteAboveUnrestOne:true,activated:{specialistAction:"alwyn",rotate:true,target:"fleet",fleetTargetAnyFaction:true,validateTargets:true,ops:[]}}}),
   behavior({id:"character.justin",character:{sponsorMarksRequired:{mark:"shadow",amount:8},forbidLostAftermathsOnOwnConflicts:true,activated:{specialistAction:"justin",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
   behavior({id:"character.master-darkness",maxControlledCopies:1,character:{activated:{specialistAction:"darkness",rotate:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
@@ -3748,6 +3778,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "enhancement.triluminary", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireHostAmbassadorRace: "Minbari", hostGrantsPrintedMarks: true, hostAbility: { ability: "diplomacy", amount: 2 }, tensionCap: { from: "Minbari", toward: "Human", max: 4 } } }),
   behavior({ id: "enhancement.dwindling-resources", enhancement: { blockFleetRepair: { sponsorBelowLocations: 3, discardAtLoyalLocations: 3 } } }),
   behavior({ id: "enhancement.ethnocentric", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, hostCannotAttackOwnRaceInConflict: true } }),
+  behavior({id:"enhancement.galens-staff",enhancement:{attachTo:"character",requireHostTrait:"Techno-mage",hostGrantsPrintedMarks:true,hostParticipation:{conflictType:"psi",ability:"intrigue"},activated:{specialistAction:"staff",rotate:false,allowRotated:true,target:"any-in-play",validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.the-tech",enhancement:{targetFaction:true,targetSelfFaction:true,requireSponsorTrait:"Techno-mage",magePolicy:"tech",activated:{rotate:true,target:"none",deckService:"mage-recovery",validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.well-take-over",enhancement:{targetFaction:true,targetSelfFaction:true,magePolicy:"take-over",activated:{rotate:true,target:"controlled-character",specialistAction:"mage-promotion",validateTargets:true,ops:[]}}}),
+  behavior({id:"enhancement.organelle-transfer",enhancement:{attachTo:"character",hostControl:"any",requireHostTrait:"Techno-mage",hostTool:"organelle"}}),
+  behavior({id:"enhancement.vorlon-proxy",enhancement:{targetFaction:true,targetSelfFaction:true,vorlonProxy:true}}),
   behavior({ id: "enhancement.invisibility", enhancement: { attachTo: "character", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, requireSponsorTrait: "Techno-mage", requireHostTrait: "Techno-mage", hostCannotBeAttackedExceptPsiParticipation: true } }),
   behavior({ id: "enhancement.research-station", enhancement: { attachTo: "location", hostControl: "any", allowNeutralizedHost: true, uniquePerHost: true, researchStationDiscount: true } }),
   behavior({ id: "enhancement.shadow-base", enhancement: { attachTo: "location", allowNeutralizedHost: true, uniquePerHost: true, sponsorMarksRequired: { mark: "shadow", amount: 3 }, hostGrantsPrintedMarks: true, hostAbility: { ability: "military", amount: 10 } } }),

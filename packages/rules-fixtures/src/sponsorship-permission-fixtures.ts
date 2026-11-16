@@ -70,9 +70,10 @@ export function probeSponsorshipPermission(definition: CardDefinition, counterpa
     if (counterpart) {
       const sample = injectCard(s.engine, HUMAN, counterpart, "hand");
       const allowed = (s.engine as unknown as { enhancementSponsorLegal(source: typeof sample, sponsor: typeof s.subject): boolean }).enhancementSponsorLegal(sample, s.subject);
-      const ambassadorOnly=getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.ambassadorOnlySponsor===true;
+      const ambassadorOnly=getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.ambassadorOnlySponsor===true||getBehavior(counterpart.behaviorRefsByRuleset["published-original-v1"])?.enhancement?.requireSponsorTrait==="Techno-mage";
       expect(allowed).toBe(!ambassadorOnly); // Printed ambassador-only requirements still apply to Max.
-      if(ambassadorOnly)expect(s.engine["sponsorshipSponsors"](factionOf(s.engine,HUMAN),sample).some(sponsor=>sponsor.id===s.subject.id)).toBe(false);
+      if(counterpart.id==="owner:1510"){const paid=factionOf(s.engine,HUMAN).appliedInfluence;expect(chooseAction(s.engine,HUMAN,`sponsor:${sample.id}`).ok).toBe(false);expect(sample.zone).toBe("hand");expect(factionOf(s.engine,HUMAN).appliedInfluence).toBe(paid);}
+      if(ambassadorOnly&&counterpart.id!=="owner:1510")expect(s.engine["sponsorshipSponsors"](factionOf(s.engine,HUMAN),sample).some(sponsor=>sponsor.id===s.subject.id)).toBe(false);
       sample.zone = "discard";
     }
     const outcome = sponsorOn(s, permissionCard("owner:160")); expect(outcome.paid).toBe(8); expect(s.subject.marks).toEqual({}); expect(definition.printedRace).toBe("Neutral");

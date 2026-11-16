@@ -57,7 +57,7 @@ export function probeEventSelection(id: string, counterpart?: CardDefinition) {
   }
   if (counterpart && ["owner:1052", "owner:1194", "owner:1301"].includes(id)) {
     const peer = injectCard(s.engine, id === "owner:1301" ? NARN : HUMAN, counterpart, counterpart.primaryType === "agenda" ? "agenda" : "support");
-    peer.marks = {}; peer.sponsoredAtTurn = s.engine.state.turn; peer.severeDamage = 1;
+    if(counterpart?.id==="owner:1510")injectCard(s.engine,id === "owner:1301" ? NARN : HUMAN,s.engine["deps"].catalog.get("owner:1454")!,"support");peer.marks = {}; peer.sponsoredAtTurn = s.engine.state.turn; peer.severeDamage = 1;
     if (id === "owner:1301") {
       const eligible = counterpart.primaryType === "enhancement" && counterpart.boldTraits.some(trait => /\bweapon\b/i.test(trait)) && counterpart.printedCost !== null && !counterpart.undefinedInfluenceCost;
       expect(s.engine["eventSelectionCards"](HUMAN, s.subject).some(card => card.id === peer.id)).toBe(eligible);

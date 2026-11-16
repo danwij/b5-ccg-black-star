@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {bodyAttachmentCounterpart,expectBodyAttachment} from "./body-attachment-counterpart";
 import {currentAbility,hasCharacterTrait} from "../../engine-kernel/src/stats";
 import {Engine} from "@b5/engine-kernel";
 import type {CardDefinition} from "@b5/rules-api";
@@ -16,11 +17,11 @@ export function successionSetup(id="owner:1134"){
 }
 export function replaceSuccession(s:ReturnType<typeof successionSetup>){must(chooseAction(s.engine,HUMAN,`replace:${s.prior.id}:${s.subject.id}`));}
 export function probeSuccession(definition:CardDefinition,peer?:CardDefinition){
- const s=successionSetup(definition.id),attachment=peer&&["enhancement","aftermath","contingency"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,"support"):undefined;
- if(attachment)attachment.attachedTo=s.prior.id;
+ const s=successionSetup(definition.id),attachment=peer&&["enhancement","aftermath","contingency"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,s.prior):undefined;
+
  s.prior.marks.destiny=2;const cost=s.engine["replacementInfluenceCost"](s.prior,s.subject);replaceSuccession(s);
  expect(s.subject.lastEntryMethod).toBe("replace");expect(s.prior.zone).toBe("removed");expect(s.seat.appliedInfluence).toBe(cost);expect(s.engine["markTotal"](s.subject,"destiny")).toBeGreaterThanOrEqual(2);
- if(attachment){expect(s.engine.state.instances[attachment.id].attachedTo).toBe(s.subject.id);expect(s.engine.state.instances[attachment.id].zone).toBe("support");}
+ if(attachment){expectBodyAttachment(s.engine.state.instances[attachment.id],s.subject);}
  if(definition.id==="owner:1134"){expect(s.engine["markTotal"](s.subject,"destiny")).toBe(4);expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);}
  if(definition.id==="owner:67")expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);
  if(definition.id==="owner:103"){must(chooseAction(s.engine,HUMAN,`assist:${s.subject.id}:abilities`));expect(s.subject.rotated).toBe(true);}

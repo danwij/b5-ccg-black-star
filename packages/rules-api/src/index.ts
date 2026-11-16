@@ -802,7 +802,7 @@ export interface ReplayExport {
 
 export interface PublicSustainedBoost {
   id:string;generation:number;targets:Array<{id:string;generation:number}>;
-  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock";
+  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock"|"sheridan-marks";
     readyLock?:boolean;
     existingAbilitiesOnly?:boolean;
     damageResist?:number;assistant?:boolean;assistantPrintedBonus?:boolean;assistantPrintedExtra?:number;abilityAmounts?:Partial<Record<AbilityName,number>>;

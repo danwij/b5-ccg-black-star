@@ -1,3 +1,4 @@
+import {sheridanMarkCount} from "./mark-reinterpretation";
 import { checkPlanningDeadline } from "./planning-deadline";
 import { contextualMarkTotal } from "./contextual-marks";
 import {conflictCanChangeBabylon} from "./conflict-outcomes";
@@ -155,12 +156,14 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
       granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }
     total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
+    if(mark==="destiny"||mark==="doom"){const raw=rawCharacterMarkCount(state,card,mark,catalog);total+=sheridanMarkCount(state,card,mark,raw,()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog))-raw;}
   }
   return total;
 }
 
 /** Current possessed marks on one character, including source-bestowed and purged grants. */
-export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
+export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {return sheridanMarkCount(state,card,mark,rawCharacterMarkCount(state,card,mark,catalog),()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog));}
+function rawCharacterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
   if(!cardTextBlanked(state,card,catalog) && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ignoredMarks?.includes(mark))return 0;
   const seat=state.factions.find(seat=>seat.seatId===card.controllerSeat)!;
   const inPlay = (card: CardInstance) => ["support", "innerCircle", "agenda"].includes(card.zone);
@@ -505,6 +508,7 @@ export function gainInfluence(
   amount: number,
   opts?: { conflictId?: string; printedReward?:boolean },
 ): void {
+  if(amount>0&&state.isa.exists&&state.isa.members.includes(entry.seatId)&&state.turnRules?.some(r=>r.kind==="allies-income-ban"&&r.actorSeat!==entry.seatId&&r.startTurn<=state.turn&&r.endTurn>=state.turn))return;
   const conflict = opts?.conflictId ? state.conflicts.find(entry => entry.id === opts.conflictId) : undefined;
   if(conflict && getBehavior(conflict.behaviorId)?.conflict?.printedInfluenceOnly && !conflict.declarationBlankedAtReveal && !opts?.printedReward)return;
   if(conflict?.incomeVeto && entry.seatId===conflict.initiatorSeat)return;
@@ -692,6 +696,8 @@ export function effectivePrintedAbility(card:CardInstance,definition:CardDefinit
   return value;
 }
 
+function attachedAbilityAmount(state:MatchState|undefined,card:CardInstance,sourceId:string,ability:AbilityName,amount:number,catalog:Map<string,CardDefinition>|undefined):number{if(ability!=="psi"||amount<=0||!state||!catalog||!["support","innerCircle"].includes(card.zone)||cardTextBlanked(state,card,catalog)||!getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.doubleAttachedPsiBonuses)return amount;const source=state.instances[sourceId],def=source&&catalog.get(source.definitionId);return source&&source.attachedTo===card.id&&["support","innerCircle"].includes(source.zone)&&["enhancement","aftermath"].includes(source.convertedCardType??def?.primaryType??"")?2*amount:amount;}
+
 export function baseAbility(
   card: CardInstance,
   definition: CardDefinition,
@@ -706,7 +712,7 @@ export function baseAbility(
       mod.perMark && mod.perMarkAmount
         ? (card.marks[mod.perMark] ?? 0) * mod.perMarkAmount
         : 0;
-    return mod.amount + scaled;
+    return attachedAbilityAmount(state,card,mod.sourceId,ability,mod.amount+scaled,catalog);
   };
   const continuous = card.continuous
     .filter((mod) => mod.ability === ability && !mod.afterModifiers && continuousActive(state, mod,catalog))
@@ -775,6 +781,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   const blocksIncrease = blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state,catalog);
+
   if(!blocksIncrease&&card.zone==="innerCircle"&&definition.primaryType==="character"&&ability==="diplomacy")total+=Object.values(state.instances).filter(s=>s.controllerSeat===card.controllerSeat&&["support","innerCircle"].includes(s.zone)&&!cardTextBlanked(state,s,catalog)&&getBehavior(catalog.get(s.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.characterPolicy==="sprach").length;
   if(state.isa.exists&&state.isa.members.includes(card.controllerSeat))total-=2*state.conflicts.filter(c=>["initiated","resolved"].includes(c.status)&&!c.declarationBlankedAtReveal&&getBehavior(c.behaviorId)?.conflict?.cosmicOutcome==="arrogant"&&c.commitments.some(e=>e.instanceId===card.id&&(e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration)&&actionActive(state,e.cardActionId))).length;
   if(definition.primaryType==="character" && state.factions.some(f=>f.ambassadorInstanceId===card.id))for(const {source,effect} of tableEnhancements(state,catalog))if(effect.teamPlayer && source.controllerSeat===card.controllerSeat && state.instances[source.attachedTo??""]?.zone==="agenda")total-=faction(state,card.controllerSeat).unrest;
@@ -929,13 +936,13 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       other.attachedTo === card.id &&
       otherBehavior?.aftermath?.hostAbilityWhile && !cardTextBlanked(state, other, catalog)
     ) {
-      total += abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog);
+      total += attachedAbilityAmount(state,card,other.id,ability,abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog),catalog);
     }
     if(other.attachedTo===card.id && other.convertedCardType==="aftermath" && otherBehavior?.aftermath?.hostAbilityPenaltyPerMargin && !cardTextBlanked(state,other,catalog))total-=Math.floor((other.conversionMargin??0)/otherBehavior.aftermath.hostAbilityPenaltyPerMargin);
-    if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += otherBehavior.aftermath.hostAbilityBonus.amount;
-    if(other.attachedTo===card.id && !blocksIncrease && !cardTextBlanked(state,other,catalog))total+=otherBehavior?.aftermath?.hostAbilityBonuses?.[ability]??0;
+    if (other.attachedTo === card.id && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += attachedAbilityAmount(state,card,other.id,ability,otherBehavior.aftermath.hostAbilityBonus.amount,catalog);
+    if(other.attachedTo===card.id && !blocksIncrease && !cardTextBlanked(state,other,catalog))total+=attachedAbilityAmount(state,card,other.id,ability,otherBehavior?.aftermath?.hostAbilityBonuses?.[ability]??0,catalog);
     if (other.attachedTo === card.id && otherBehavior?.aftermath?.chooseAbilityPerSupportingFaction &&
-        other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += other.aftermathDevelopment.amount ?? 0;
+        other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += attachedAbilityAmount(state,card,other.id,ability,other.aftermathDevelopment.amount??0,catalog);
     if ((other.zone === "support" || other.zone === "innerCircle" || other.zone === "agenda") && !cardTextBlanked(state, other, catalog)) {
       if (definition.primaryType === "character" && (card.zone === "support" || card.zone === "innerCircle")) {
         const ambassadorBonus=otherBehavior?.enhancement?.ambassadorAllAbilities;
@@ -1034,6 +1041,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
         if (leaderDef) {
           const diplomacyLead = !cardTextBlanked(state, card, catalog) && behavior?.fleet?.unitedFleet === "ambassador-diplomacy-lead" &&
             state.factions.some(seat => seat.ambassadorInstanceId === leader.id && seat.seatId === card.controllerSeat);
+          const defensive=state.sourceActions?.some(a=>a.sourceId===leader.id&&a.generation===leader.entryGeneration&&a.leadingFleetId===card.id&&a.leadingFleetGeneration===card.entryGeneration&&a.leadForResistance&&!a.stopped&&actionActive(state,a.id))&&tableEnhancements(state,catalog).some(({source,effect})=>source.attachedTo===leader.id&&effect.defensiveLeadership);if(defensive)continue;
           const value=currentAbility(state, leader, leaderDef, diplomacyLead ? "diplomacy" : "leadership", catalog);
           const alyt=(state.sourceActions??[]).some(a=>a.sourceId===leader.id && a.generation===leader.entryGeneration && a.leadingFleetId===card.id && a.leadingFleetGeneration===card.entryGeneration && a.halfLeadership && !a.stopped && actionActive(state,a.id));
           total += alyt?Math.ceil(value/2):value;
@@ -1070,27 +1078,27 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       attachedDef.behaviorRefsByRuleset[state.manifest.rulesetId] ??
       Object.values(attachedDef.behaviorRefsByRuleset)[0];
     const enhancement = attached.faceDown || cardTextBlanked(state, attached, catalog) ? undefined : getBehavior(attachedBehaviorId)?.enhancement;
-    if(!blocksIncrease&&enhancement?.hostAllAbilitiesPerMark&&(ability!=="psi"||total>0))total+=characterMarkCount(state,card,enhancement.hostAllAbilitiesPerMark.mark,catalog)*enhancement.hostAllAbilitiesPerMark.amount;
-    if(!blocksIncrease && enhancement?.hostChosenNonzeroAbilityBonus && attached.hostAbilitySelection?.ability===ability && attached.hostAbilitySelection.hostGeneration===card.entryGeneration)total+=enhancement.hostChosenNonzeroAbilityBonus;
-    if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += enhancement.hostHighestAbilityBonus;
-    if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attached.hostAbilitySnapshot.amount;
+    if(!blocksIncrease&&enhancement?.hostAllAbilitiesPerMark&&(ability!=="psi"||total>0))total+=attachedAbilityAmount(state,card,attached.id,ability,characterMarkCount(state,card,enhancement.hostAllAbilitiesPerMark.mark,catalog)*enhancement.hostAllAbilitiesPerMark.amount,catalog);
+    if(!blocksIncrease && enhancement?.hostChosenNonzeroAbilityBonus && attached.hostAbilitySelection?.ability===ability && attached.hostAbilitySelection.hostGeneration===card.entryGeneration)total+=attachedAbilityAmount(state,card,attached.id,ability,enhancement.hostChosenNonzeroAbilityBonus,catalog);
+    if (!blocksIncrease && enhancement?.hostHighestAbilityBonus && attached.hostAbilitySelection?.ability === ability && attached.hostAbilitySelection.hostGeneration === card.entryGeneration) total += attachedAbilityAmount(state,card,attached.id,ability,enhancement.hostHighestAbilityBonus,catalog);
+    if(!blocksIncrease && enhancement?.initiativeAbilitySnapshot?.ability===ability && attached.hostAbilitySnapshot?.hostGeneration===card.entryGeneration)total+=attachedAbilityAmount(state,card,attached.id,ability,attached.hostAbilitySnapshot.amount,catalog);
     if(ability==="diplomacy" && enhancement?.hostDiplomacyPerCouncilNo)total-=attached.effectCounters?.councilNo??0;
     const counter=enhancement?.readyHostCounter;
-    if(!blocksIncrease && attached.convertedCardType==="enhancement" && counter?.ability===ability)total+=Math.min(counter.maximum,card.effectCounters?.[counter.name]??0);
+    if(!blocksIncrease && attached.convertedCardType==="enhancement" && counter?.ability===ability)total+=attachedAbilityAmount(state,card,attached.id,ability,Math.min(counter.maximum,card.effectCounters?.[counter.name]??0),catalog);
     const shadowTargeted=enhancement?.hostBonusWhenShadowTargeted;
-    if(!blocksIncrease && shadowTargeted?.ability===ability && state.conflicts.some(conflict=>["initiated","resolved"].includes(conflict.status) && (conflict.targetLocationId===card.id || conflict.targetCardId===card.id) && (conflict.targetCardGeneration===undefined || conflict.targetCardGeneration===card.entryGeneration) && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.mark==="shadow" && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.amount??0)>0)))total+=shadowTargeted.amount;
+    if(!blocksIncrease && shadowTargeted?.ability===ability && state.conflicts.some(conflict=>["initiated","resolved"].includes(conflict.status) && (conflict.targetLocationId===card.id || conflict.targetCardId===card.id) && (conflict.targetCardGeneration===undefined || conflict.targetCardGeneration===card.entryGeneration) && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.mark==="shadow" && (getBehavior(conflict.behaviorId)?.conflict?.requireFactionMarks?.amount??0)>0)))total+=attachedAbilityAmount(state,card,attached.id,ability,shadowTargeted.amount,catalog);
     const targeted = enhancement?.hostAbilityWhenFactionTargeted;
-    if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += targeted.amount;
+    if (!blocksIncrease && targeted?.ability === ability && state.conflicts.some(conflict => (conflict.status === "initiated" || conflict.status === "resolved") && conflict.type === targeted.conflictType && conflictTargetsController(state, conflict, targeted.faction === "source" ? attached.controllerSeat : card.controllerSeat))) total += attachedAbilityAmount(state,card,attached.id,ability,targeted.amount,catalog);
     const penalty=enhancement?.councilHostPenalty;if(attached.councilPenaltyActive && penalty?.ability===ability){councilReduction+=Math.ceil(effectiveBabylonInfluence(state,catalog)/penalty.per);councilMinimum=Math.max(councilMinimum,penalty.minimum);}
     const scaled = enhancement?.hostAbilityPerBabylonInfluence;
-    if (scaled?.ability === ability) total += scaled.base + Math.floor(effectiveBabylonInfluence(state, catalog) / scaled.per);
+    if (scaled?.ability === ability) total += attachedAbilityAmount(state,card,attached.id,ability,scaled.base+Math.floor(effectiveBabylonInfluence(state, catalog)/scaled.per),catalog);
     const hostAbilities = enhancement?.hostAbilities?.length
       ? enhancement.hostAbilities
       : enhancement?.hostAbility
         ? [enhancement.hostAbility]
         : [];
     for (const hostAbility of hostAbilities) {
-      if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) === enhancement.hostAbilityRequirePrintedPsi)) total += hostAbility.amount;
+      if (!(floorValue && ability==="psi" && enhancement?.hostAbilityRequirePrintedPsi===0) && (!enhancement?.hostAbilityRequiresReadySource || !attached.rotated) && hostAbility.ability === ability && (enhancement?.hostAbilityRequirePrintedPsi === undefined || (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) === enhancement.hostAbilityRequirePrintedPsi)) total += attachedAbilityAmount(state,card,attached.id,ability,hostAbility.amount,catalog);
     }
   }
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){
@@ -1130,9 +1138,9 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     }
   }
   if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
-  if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=effect.hostPsiOpposingCorpsFaction;
+  if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=attachedAbilityAmount(state,card,source.id,ability,effect.hostPsiOpposingCorpsFaction,catalog);
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
-  if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=effect.nonzeroAbilityBonus;
+  if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=attachedAbilityAmount(state,card,source.id,ability,effect.nonzeroAbilityBonus,catalog);
   if(!blocksIncrease && total>0 && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone))for(const policy of activeAgendaPolicies(state,card.controllerSeat,catalog)){const bonus=policy.characterTraitNonzeroBonus;if(bonus && hasCharacterTrait(card,definition,bonus.trait,state,catalog))total+=bonus.amount;}
   const allBonus=behavior?.character?.allAbilitiesWhileConflictTrait;
   if(allBonus && !blocksIncrease && ability!=="military" && (ability!=="psi" || total>0) && !cardTextBlanked(state,card,catalog) && whileBonusApplies(state,card,{conflictBoldTrait:allBonus.trait,anyParticipationRole:true},catalog))total+=allBonus.amount;
@@ -1148,8 +1156,8 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   }
   if(!blocksIncrease)total += markedSupporterOppositionBonus(state,card,ability,catalog);
   total-=Math.min(councilReduction,Math.max(0,total-councilMinimum));
-  total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
-  for(const source of attachedCards(state,card.id))if(source.convertedCardType==="aftermath" && source.hostAbilitySelection?.ability===ability && source.hostAbilitySelection.hostGeneration===card.entryGeneration && source.hostAbilitySnapshot?.hostGeneration===card.entryGeneration && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.conflict?.targetConversion==="hole" && !cardTextBlanked(state,source,catalog))total+=source.hostAbilitySnapshot.amount;
+  total += card.continuous.filter(mod => mod.afterModifiers && mod.ability === ability && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + attachedAbilityAmount(state,card,mod.sourceId,ability,mod.amount,catalog), 0);
+  for(const source of attachedCards(state,card.id))if(source.convertedCardType==="aftermath" && source.hostAbilitySelection?.ability===ability && source.hostAbilitySelection.hostGeneration===card.entryGeneration && source.hostAbilitySnapshot?.hostGeneration===card.entryGeneration && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.conflict?.targetConversion==="hole" && !cardTextBlanked(state,source,catalog))total+=attachedAbilityAmount(state,card,source.id,ability,source.hostAbilitySnapshot.amount,catalog);
   for (const rule of state.turnRules ?? []) {
     if (rule.kind !== "halve-sponsored-abilities" || rule.startTurn > state.turn || rule.endTurn < state.turn || !actionActive(state, rule.cardActionId)) continue;
     const receipt = rule.sponsoredAbilityReductions?.find(entry => entry.id === card.id && entry.generation === card.entryGeneration);
@@ -1159,6 +1167,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     if(effect.canceled||effect.turn!==state.turn||effect.targetId!==card.id||effect.targetGeneration!==card.entryGeneration||effect.amount>0&&(blocksIncrease||ability==="psi"&&total<=0))continue;
     total+=characterMarkCount(state,card,effect.mark,catalog)*effect.amount;
   }
+  if(!state.isa.exists||!state.isa.members.includes(card.controllerSeat))for(const c of state.conflicts)if(["initiated","resolved"].includes(c.status)&&!c.declarationBlankedAtReveal&&getBehavior(c.behaviorId)?.conflict?.councilPolicy==="allies"&&c.commitments.some(e=>e.instanceId===card.id&&(e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration)&&actionActive(state,e.cardActionId)))total=Math.ceil(total/2);
   // This is an ongoing ability multiplier, not a resolution-only contribution bonus.
   if(!blocksIncrease && behavior?.character?.doubleAbilitiesWhenTargetParticipant && !cardTextBlanked(state,card,catalog) && state.conflicts.some(c=>["initiated","resolved"].includes(c.status) && c.targetCardId===card.id && (c.targetCardGeneration===undefined || c.targetCardGeneration===card.entryGeneration) && c.commitments.some(k=>k.instanceId===card.id && (k.entryGeneration===undefined || k.entryGeneration===card.entryGeneration) && actionActive(state,k.cardActionId))))total*=2;
   if(!blocksIncrease && definition.primaryType==="character" && ["support","innerCircle"].includes(card.zone)){

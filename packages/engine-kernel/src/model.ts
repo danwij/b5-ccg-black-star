@@ -80,6 +80,7 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  leadForResistance?:boolean;
   gameUseKey?:string;
   halfLeadership?: boolean;
   boostUntilTurn?:number;
@@ -417,6 +418,9 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  actionRoundSupportActions?:string[];
+  councilSpecies?:string;
+  councilSpeciesEntries?:Array<{id:string;generation:number}>;
   hyachChecked?:boolean;
   initiationTextCostPaid?:boolean;
   cosmicAmbassadors?:Array<{id:string;generation:number}>;
@@ -912,6 +916,10 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  organelleHealing?:Array<{id:string;generation:number;turn:number;mode:"inner"|"ambassador"}>;
+  mageReadyOffers?:Array<{targetId:string;generation:number;rotation:number;turn:number;sources:Array<{id:string;generation:number}>}>;
+  plaguedSpecies?:string[];
+  leagueSupportSeat?:string;
   jupharDraws?:Array<{actor:string;sourceId:string}>;
   edgarsConsequences?:Array<{seat:string;sourceId:string;turn:number;done?:boolean}>;
   immediateActionBurst?:{actor:string;remaining:number;fresh?:boolean;blocked:Array<{id:string;generation:number}>};
@@ -1009,6 +1017,7 @@ export interface MatchState {
   influenceOnlyAgendaBindings?: Array<{seatId:string;agendaId:string;generation:number}>;
   resolvingConflictId?: string;
   voteRound?: {
+    proxyVote?:{vote:string;actor:string};
     leaguePowerAwarded?:boolean;
     leagueBallotSeats?:Record<string,string>;
     id:string;kind:"council"|"isa"|"player";phase:"before"|"ballot"|"passed"|"done";
@@ -1184,6 +1193,8 @@ export interface MatchState {
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
+    mageReactionOffers?:string[];
+    takeOverResistance?:number;
     interruptDeclined?:string[];
     historyId?:string;
     withdrawalDeclined?:string[]; priorCommitments?:Commitment[];

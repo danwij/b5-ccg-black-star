@@ -1,6 +1,7 @@
 import type { CardDefinition } from "@b5/rules-api";
 import { OWNER_POOL } from "@b5/card-catalog";
-import { expect } from "vitest";
+import {expect} from "vitest";
+import {bodyAttachmentCounterpart,expectBodyAttachment} from "./body-attachment-counterpart";
 import { HUMAN, NARN, must, play } from "./helpers";
 import { factionStatSetup, statPeer, statRating } from "./faction-stat-fixtures";
 import { chooseAction } from "./passive-wave-fixtures";
@@ -20,10 +21,10 @@ export function assistantSetup(id: string) {
 export function useAssist(s: ReturnType<typeof assistantSetup>, mode = "abilities") { must(chooseAction(s.engine, HUMAN, `assist:${s.subject.id}:${mode}`)); }
 export function probeAssistant(id: string, counterpart?: CardDefinition) {
  if (id === "owner:251" && counterpart && ["enhancement","aftermath"].includes(counterpart.primaryType)) {
-  const s = factionStatSetup(id), old = injectCard(s.engine,HUMAN,OWNER_POOL.find(card=>card.id==="owner:1437")!,"innerCircle"), attachment=injectCard(s.engine,HUMAN,counterpart,"support");
-  attachment.attachedTo=old.id;
+  const s = factionStatSetup(id), old = injectCard(s.engine,HUMAN,OWNER_POOL.find(card=>card.id==="owner:1437")!,"innerCircle"), attachment=bodyAttachmentCounterpart(s.engine,HUMAN,counterpart,old);
+
   must(chooseAction(s.engine,HUMAN,`replace:${old.id}:${s.subject.id}`));
-  expect(s.subject.zone).toBe("innerCircle"); expect(attachment.attachedTo).toBe(s.subject.id); expect(attachment.zone).toBe("support");return s;
+  expect(s.subject.zone).toBe("innerCircle"); expectBodyAttachment(attachment,s.subject);return s;
  }
  const s = assistantSetup(id);
  if (counterpart?.primaryType === "character") {

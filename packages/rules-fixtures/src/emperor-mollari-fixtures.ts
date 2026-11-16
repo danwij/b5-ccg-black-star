@@ -1,4 +1,5 @@
-import { expect } from "vitest";
+import {expect} from "vitest";
+import {bodyAttachmentCounterpart,expectBodyAttachment} from "./body-attachment-counterpart";
 import { getBehavior } from "@b5/card-behaviors";
 import { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
@@ -24,11 +25,11 @@ export function emperorSnapshot(s:ReturnType<typeof emperorSetup>){
 }
 export function probeEmperor(definition:CardDefinition,peer?:CardDefinition){
  const s=emperorSetup(definition.id);s.prior.marks.destiny=2;
- const attachment=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?injectCard(s.engine,HUMAN,peer,"support"):undefined;
- if(attachment)attachment.attachedTo=s.prior.id;
+ const attachment=peer && ["enhancement","aftermath","contingency"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,s.prior):undefined;
+
  emperorReplace(s);expect(s.prior.zone).toBe("removed");expect(s.subject.zone).toBe("innerCircle");expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);expect(s.seat.appliedInfluence).toBe(0);
  expect(s.engine["markTotal"](s.subject,"destiny")).toBeGreaterThanOrEqual(2);
- if(attachment)expect(s.engine.state.instances[attachment.id].attachedTo).toBe(s.subject.id);
+ if(attachment)expectBodyAttachment(s.engine.state.instances[attachment.id],s.subject);
  if(definition.id==="owner:447"){
    const before=s.seat.powerBonus;must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));expect(s.seat.powerBonus).toBe(before+1);expect(s.engine["standardVictoryBlocked"](s.seat)).toBe(true);
  }else{

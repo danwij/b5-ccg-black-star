@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 257 blocked printings; 14 assessed; 243 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 237 blocked printings; 13 assessed; 224 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -1343,13 +1343,13 @@ Acceptance focus: Every printed clause; real cards and legal/illegal costs; sour
 
 ### version-family-search-audit
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Authoritative personality-version families for Jacob Redway.
 
 Cards:
 
-- Jacob Redway (owner:726; character; blocked)
+- Jacob Redway (owner:726; character; enabled)
 
 Existing code to inspect: R1 character personalities; CardDefinition.personalityKey; reviewed personalityGroup/personalityNames; docs/search-services-five.md.
 

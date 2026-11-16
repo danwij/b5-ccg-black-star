@@ -3,6 +3,10 @@ import {probeCommandReplay} from "./replay";
 import {cosmicBatchIds,probeCosmicBatch,propertyCosmicBatch} from "../cosmic-conflicts-five-fixtures";
 import {nextCharacterPolicyIds,probeNextCharacterPolicy,propertyNextCharacterPolicy} from "../character-policies-five-fixtures";
 import {fleetPolicyIds,probeFleetPolicy,propertyFleetPolicy} from "../fleet-policies-five-fixtures";
+import {permissionActionIds,probePermissionAction,propertyPermissionAction} from "../permission-actions-five-fixtures";
+import {combatPermissionIds,probeCombatPermission,propertyCombatPermission} from "../combat-permissions-five-fixtures";
+import {mageEnhancementIds,probeMageEnhancement,propertyMageEnhancement} from "../mage-enhancements-five-fixtures";
+import {councilIds,probeCouncil,propertyCouncil} from "../council-policies-five-fixtures";
 import {multilateralBatchIds,probeMultilateralBatch,propertyMultilateralBatch} from "../multilateral-five-fixtures";
 import {successorBatchIds,probeSuccessorBatch,propertySuccessorBatch} from "../successors-five-fixtures";
 import {attachmentBatchIds,probeAttachmentBatch,propertyAttachmentBatch} from "../attachment-policies-five-fixtures";
@@ -452,6 +456,10 @@ export function probeCore(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card);return;}
+  if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card);return;}
+  if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card);return;}
+  if(councilIds.includes(plan.card.id)){probeCouncil(plan.card);return;}
   if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
@@ -656,6 +664,10 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card);return;}
+  if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card);return;}
+  if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card);return;}
+  if(councilIds.includes(plan.card.id)){probeCouncil(plan.card);return;}
   if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card);return;}
@@ -2841,6 +2853,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card,counterpart);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card,counterpart);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card,counterpart);return;}
+  if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card,counterpart);return;}
+  if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card,counterpart);return;}
+  if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card,counterpart);return;}
+  if(councilIds.includes(plan.card.id)){probeCouncil(plan.card,counterpart);return;}
   if(multilateralBatchIds.includes(plan.card.id)){probeMultilateralBatch(plan.card,counterpart);return;}
   if(successorBatchIds.includes(plan.card.id)){probeSuccessorBatch(plan.card,counterpart);return;}
   if(attachmentBatchIds.includes(plan.card.id)){probeAttachmentBatch(plan.card,counterpart);return;}
@@ -3331,6 +3347,10 @@ function probeExistingProperty(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){propertyCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){propertyNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){propertyFleetPolicy(plan.card);return;}
+  if(permissionActionIds.includes(plan.card.id)){propertyPermissionAction(plan.card);return;}
+  if(combatPermissionIds.includes(plan.card.id)){propertyCombatPermission(plan.card);return;}
+  if(mageEnhancementIds.includes(plan.card.id)){propertyMageEnhancement(plan.card);return;}
+  if(councilIds.includes(plan.card.id)){propertyCouncil(plan.card);return;}
   if(multilateralBatchIds.includes(plan.card.id)){propertyMultilateralBatch(plan.card);return;}
   if(successorBatchIds.includes(plan.card.id)){propertySuccessorBatch(plan.card);return;}
   if(attachmentBatchIds.includes(plan.card.id)){propertyAttachmentBatch(plan.card);return;}
