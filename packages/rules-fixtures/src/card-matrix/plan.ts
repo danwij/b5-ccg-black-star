@@ -372,6 +372,15 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (behavior?.id === "group.half-damage-chars-in-dip-conflict") return ["character", "conflict"];
   if (behavior?.id === "fleet.mil-while-oppose-location-5") return ["location"];
   // These events change faction endpoints/unrest, rather than targeting cards.
+  if(["owner:958","owner:491","owner:844","owner:299","owner:653","owner:666","owner:1392","owner:1184","owner:359","owner:1221"].includes(card.id))return ["character"];
+  if(card.id==="owner:487"||card.id==="owner:1231")return ["conflict"];
+  if(card.id==="owner:163")return []; // Changes a faction allowance, without targeting a card.
+  if(card.id==="owner:975")return ["event"];
+  if(card.id==="owner:1233")return ["group"];
+  if(card.id==="owner:506")return ["fleet","location"];
+  if(card.id==="owner:1245")return ["character","fleet"];
+  if(card.id==="owner:521")return ["fleet"];
+  if(card.id==="owner:183"||card.id==="owner:692")return [];
   if (["event.tension-own-signed-1", "event.tension-mutual-plus-1", "event.unrest-signed-1"].includes(behavior?.id ?? "")) return [];
   if(behavior?.conflict?.cosmicOutcome)return ["character","fleet"];
   if(behavior?.character?.characterPolicy==="hyach"||behavior?.enhancement?.fleetPolicy)return ["fleet"];

@@ -33,6 +33,9 @@ export function protection(s:ConversionSetup){
 }
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
+ if(peer.id==="owner:122"){
+  s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.commitments=[{instanceId:s.fleet.id,entryGeneration:s.fleet.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"military",asAbility:"military"}];s.fleet.normalDamage=1;s.fleet.normalDamageTaken={turn:s.engine.state.turn,amount:1};const before=s.fleet.printedDelta.military??0;aftermathWindow(s);must(submit(s,`aftermath:${af.id}`));if(s.engine.state.pending?.resume.flow==="aftermath-target")must(submit(s,s.fleet.id));expect(s.engine.state.instances[s.fleet.id].printedDelta.military).toBe(before+2);expect(s.engine.state.instances[af.id].zone).toBe("discard");expect(s.engine.state.instances[af.id].attachedTo).toBeNull();return;
+ }
  if(["owner:1219","owner:1540","owner:208"].includes(peer.id)){
   s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.type="military";s.conflict.commitments=[];
   const target=peer.id==="owner:208"?s.fleet:s.member;

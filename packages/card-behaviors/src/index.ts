@@ -4,7 +4,7 @@ import type { AbilityName, MarkName, CardType } from "@b5/rules-api";
 export const ORIGINAL_HOST_DAMAGE_PRINTINGS:ReadonlySet<string>=new Set(["owner:1081"]);
 
 /** Reviewed predicates for a filtered main-deck search. */
-export {directMilitaryLeadershipEvent} from "./ability-search";
+export {directMilitaryLeadershipEvent,characterAbilityIncreasingEvent} from "./ability-search";
 export type DeckSearchFilter = "military-leadership-event" | "wife-text" | "ranger-text" | "shadow-requirement" | "location" | "contingency" | "vorlon-requirement-or-picture" | "conspiracy-requirement" | "brakiri-ambassador" | "brakiri-character-or-fleet" | "character" | "character-enhancement" | "fleet-enhancement";
 
 export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attacks" | "no-attack" | "no-being-attacked" | "no-attack-damage" | "no-damage-when-attacked" | "no-large-fleet-attackers" | "ignore-leader-military";
@@ -49,11 +49,12 @@ export type CouncilVoteAction =
   | { kind:"actorInfluence"|"targetInfluence"; amount:number };
 export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAction[]; always?:CouncilVoteAction[] }
 
-export type ParticipationPolicyKind = "media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
+export type ParticipationPolicyKind = "mage-military"|"media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
 export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
 export type EffectOp =
+  | {op:"recoveryService";kind:"oblivion"|"retribution"|"starfire"|"reprisal"}
   | {op:"councilOutcome";kind:"allies"|"expelled"|"league"|"plague"}
   | {op:"opportunismTransfers"}
   | {op:"cosmicConflict";kind:"attack-babylon"|"fusion-win"|"fusion-loss"|"database"|"coup"|"arrogant"}
@@ -610,6 +611,7 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  recoveryService?:"oblivion"|"retribution";
   recoveryEvent?:RecoveryEventKind;
   tacticalEvent?:TacticalEventKind;
   entryPolicyEvent?:EntryPolicyEventKind;
@@ -691,7 +693,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
+  chooseInfluence?: "retributive" | "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
   effectTextCost?: "delegate"|"resigned"|"destiny"|"nightwatch-corps" | "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -1094,6 +1096,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  recoveryService?:"natchok"|"n-grath";
   leadOnlyFleetRace?:string;
   targetSheridan?:boolean;
   protectNeutralPsiSupporters?:boolean;
@@ -1444,6 +1447,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  recoveryService?:"rabble";
   drakhEntire?:boolean;
   requireSponsorTrait?: string;
   sponsorPromotionUnionDiscount?: {trait:string;species:string[];amount:number};
@@ -1509,6 +1513,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  recoveryService?:"luxuries"|"fighter-base"|"fixed";
   hostParticipation?:{conflictType:string;ability:AbilityName};
   vorlonProxy?:boolean;
   defensiveLeadership?:boolean;
@@ -1992,6 +1997,7 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  factionService?:"favor"|"starfire"|"blips"|"infiltrate";
   councilPolicy?:"allies"|"expelled"|"league"|"plague";
   conflictPolicy?:"open-aggression"|"opportunism";
   cosmicOutcome?:"attack-babylon"|"fusion"|"database"|"coup"|"arrogant";
@@ -2270,6 +2276,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  recoveryService?:"cult"|"relationship"|"reparations"|"refusal"|"reprisal";
   blocksIsaMembership?:boolean;
   removeHostWhenNeutralized?:boolean;
   ledAstray?:boolean;
@@ -2585,6 +2592,7 @@ export interface AftermathBehavior {
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
 export type ContingencyTrigger =
+  | "hostSupports"
   | "hostDiscarded"
   | "cardPlay"
   | "actionReveal" | "hostConflictResolving" | "buildInfluence"
@@ -2616,6 +2624,7 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  recoveryService?:"homunculus";
   preventHostDiscard?:boolean;
   cardPlayNegation?:"masters"|"rumors";
   ambassadorHostOnly?:boolean;
@@ -2670,6 +2679,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  factionService?:"eye"|"blips"|"infiltrate";
   cannotBeBlanked?:boolean;
   factionRecruitDiscount?:{amount:number;types:Array<"character"|"group">;trait?:string;teep?:boolean};
   protectedGroupTrait?:string;
@@ -2728,7 +2738,7 @@ export interface AgendaBehavior {
   controlledLocationMilitary?:number;
   directRatingPerOwnRaceLocation?:number;
 
-  declarationConflict?:{type:string;cost:number;behaviorId:string;targeted?:boolean};
+  declarationConflict?:{type:string;cost:number;behaviorId:string;targeted?:boolean;actionOnly?:boolean};
   fleetMilitaryWhenAttackingRace?:{race:string;amount:number};
   powerFromHighestOwnTension?: boolean;
   controlledFleetMilitary?: number;
@@ -2788,6 +2798,7 @@ export interface AgendaBehavior {
 
 /** Location continuous effects. */
 export interface LocationBehavior {
+  finiteInfluenceExtension?:number;
   multipleHomeworld?:boolean;
   loyaltyToControllerOnEntry?:boolean;
   readyHeal?:number;
@@ -2898,6 +2909,32 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.mass-drivers",enhancement:{attachTo:"fleet",hostControl:"any",fleetPolicy:"mass-drivers"}}),
   behavior({id:"enhancement.shadow-tech-upgrade",playedMarkRequirements:["shadow"],enhancement:{attachTo:"fleet",fleetPolicy:"shadow-tech"}}),
   behavior({id:"character.hyach-patriarch",character:{characterPolicy:"hyach"}}),
+  behavior({id:"fixture.services.pause-aftermath",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
+  behavior({id:"fixture.services.shadow-discard",event:{target:"fleet",influenceCost:0,requireFactionMarks:{mark:"shadow",amount:1},recordEffects:true,ops:[{op:"discardTarget"}]}}),
+  behavior({id:"fixture.services.finite-event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"scheduleTemporaryInfluence",amount:5}]}}),
+  behavior({id:"fixture.services.involved-group",group:{activated:{target:"conflict",rotate:true,validateTargets:true,ops:[{op:"conflictStrength",role:"support",amount:5}]}}}),
+  behavior({id:"event.retributive-strike",event:{recoveryService:"retribution",target:"none",influenceCost:0,recordEffects:true,modes:[{id:"participation",label:"Apply 4: Techno-mages use any ability in Military conflicts",event:{target:"none",influenceCost:4,ops:[{op:"participationPolicy",kind:"mage-military"}]}},{id:"damage",label:"Damage a Techno-mage and a fleet",event:{recoveryService:"retribution",chooseInfluence:"retributive",target:"none",influenceCost:0,ops:[{op:"recoveryService",kind:"retribution"}]}}],ops:[]}}),
+  behavior({id:"enhancement.fixed-in-their-ways",enhancement:{recoveryService:"fixed",targetFaction:true,targetSelfFaction:true,sponsorMarksRequired:{mark:"vorlon",amount:1},onSponsored:[{op:"addMark",mark:"vorlon",amount:1}]}}),
+  behavior({id:"aftermath.develop-relationship",aftermath:{recoveryService:"relationship",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",validateTargetEntries:true,remainsInPlay:true,hostAbilityBonuses:{diplomacy:1,intrigue:1,psi:1,leadership:1},ops:[]}}),
+  behavior({id:"aftermath.refusal-to-yield",aftermath:{recoveryService:"refusal",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-faction",factionAftermath:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"aftermath.reparations",aftermath:{recoveryService:"reparations",needsWon:false,anyPlayerMayPlay:true,requireConflictTargetsActor:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"initiator-faction",factionAftermath:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"contingency.homunculus",contingency:{recoveryService:"homunculus",trigger:"hostSupports",requiresConflictCard:false,attachTo:"character",requireHostTrait:"Techno-mage",ops:[]}}),
+  behavior({id:"character.natchok-var",character:{recoveryService:"natchok"}}),
+  behavior({id:"enhancement.luxuries-of-homeworld",enhancement:{recoveryService:"luxuries",attachTo:"character",allowNeutralizedHost:true}}),
+  behavior({id:"enhancement.fighter-base",enhancement:{recoveryService:"fighter-base",attachTo:"location",allowNeutralizedHost:true}}),
+  behavior({id:"aftermath.cult-of-personality",aftermath:{recoveryService:"cult",needsWon:true,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",requireTargetOwnController:true,requireTargetMark:"destiny",validateTargetEntries:true,remainsInPlay:true,ops:[]}}),
+  behavior({id:"agenda.hunting-the-blips",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionService:"blips",declarationConflict:{type:"psi",cost:0,behaviorId:"generated.hunting-the-blips",actionOnly:true}}}),
+  behavior({id:"generated.hunting-the-blips",conflict:{factionService:"blips",conflictType:"psi",resolveFirst:false,rewardMargin:5,multiSide:false,war:false,automaticOpposition:0,allowAlternateOpposition:["diplomacy"],chooseAlternateParticipation:true,onWin:[]}}),
+  behavior({id:"agenda.infiltrate-and-exploit",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionService:"infiltrate",declarationConflict:{type:"intrigue",cost:5,behaviorId:"generated.infiltrate-and-exploit",actionOnly:true}}}),
+  behavior({id:"generated.infiltrate-and-exploit",conflict:{factionService:"infiltrate",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"conflict.starfire-wheel",conflict:{factionService:"starfire",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,targetCharacter:{supporting:false,ownController:true,notAmbassador:true,innerCircle:true},onWin:[{op:"adjustUnrest",amount:-1,who:"actor"},{op:"recoveryService",kind:"starfire"}],onLose:[{op:"adjustUnrest",amount:-1,who:"actor"},{op:"recoveryService",kind:"starfire"}]}}),
+  behavior({id:"conflict.buy-favor",conflict:{factionService:"favor",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[]}}),
+  behavior({id:"group.rabble-rousers",group:{recoveryService:"rabble",chooseEffectRaceOnEntry:true}}),
+  behavior({id:"character.ngrath",character:{recoveryService:"n-grath",cannotPromote:true}}),
+  behavior({id:"location.brakir",location:{finiteInfluenceExtension:1}}),
+  behavior({id:"event.facing-oblivion",event:{recoveryService:"oblivion",target:"none",influenceCost:5,recordEffects:true,ops:[{op:"recoveryService",kind:"oblivion"}]},enhancement:{global:true}}),
+  behavior({id:"agenda.eye-of-the-storm",agenda:{hidden:false,major:false,blocksStandardVictory:false,factionService:"eye"}}),
+  behavior({id:"aftermath.reprisal",aftermath:{recoveryService:"reprisal",needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",validateTargetEntries:true,ops:[{op:"recoveryService",kind:"reprisal"}]}}),
   behavior({id:"conflict.but-were-your-allies",conflict:{councilPolicy:"allies",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"councilOutcome",kind:"allies"}]}}),
   behavior({id:"conflict.expelled",conflict:{councilPolicy:"expelled",discardUnlessConverted:true,conflictType:"untyped",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,chooseAlternateParticipation:true,allowAlternateParticipation:["intrigue"],targetFaction:{otherFaction:false},onWin:[{op:"councilOutcome",kind:"expelled"}]},aftermath:{conflictConversionOnly:true,blocksIsaMembership:true,needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,ops:[]}}),
   behavior({id:"conflict.non-aligned-support",conflict:{councilPolicy:"league",requireFactionMarks:{mark:"destiny",amount:1},conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"councilOutcome",kind:"league"}]}}),

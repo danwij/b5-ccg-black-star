@@ -1,3 +1,5 @@
+import {finiteServiceIds,probeFiniteService,propertyFiniteService} from "../finite-services-five-fixtures";
+import {characterServiceIds,factionServiceIds as recoveryFactionServiceIds,resolutionServiceIds,probeServiceBatch,propertyServiceBatch} from "../service-batch-fixtures";
 import {auditedFixtureIds,probeAuditedCard} from "../audit-card-dispatch";
 import {probeCommandReplay} from "./replay";
 import {cosmicBatchIds,probeCosmicBatch,propertyCosmicBatch} from "../cosmic-conflicts-five-fixtures";
@@ -456,6 +458,8 @@ export function probeCore(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card);return;}
+  if([...characterServiceIds,...recoveryFactionServiceIds,...resolutionServiceIds].includes(plan.card.id)){probeServiceBatch(plan.card);return;}
   if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card);return;}
   if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card);return;}
   if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card);return;}
@@ -664,6 +668,8 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
+  if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card);return;}
+  if([...characterServiceIds,...recoveryFactionServiceIds,...resolutionServiceIds].includes(plan.card.id)){probeServiceBatch(plan.card);return;}
   if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card);return;}
   if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card);return;}
   if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card);return;}
@@ -2853,6 +2859,8 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card,counterpart);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card,counterpart);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card,counterpart);return;}
+  if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card,counterpart);return;}
+  if([...characterServiceIds,...recoveryFactionServiceIds,...resolutionServiceIds].includes(plan.card.id)){probeServiceBatch(plan.card,counterpart);return;}
   if(permissionActionIds.includes(plan.card.id)){probePermissionAction(plan.card,counterpart);return;}
   if(combatPermissionIds.includes(plan.card.id)){probeCombatPermission(plan.card,counterpart);return;}
   if(mageEnhancementIds.includes(plan.card.id)){probeMageEnhancement(plan.card,counterpart);return;}
@@ -3347,6 +3355,8 @@ function probeExistingProperty(plan: CardTestPlan): void {
   if(cosmicBatchIds.includes(plan.card.id)){propertyCosmicBatch(plan.card);return;}
   if(nextCharacterPolicyIds.includes(plan.card.id)){propertyNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){propertyFleetPolicy(plan.card);return;}
+  if(finiteServiceIds.includes(plan.card.id)){propertyFiniteService(plan.card);return;}
+  if([...characterServiceIds,...recoveryFactionServiceIds,...resolutionServiceIds].includes(plan.card.id)){propertyServiceBatch(plan.card);return;}
   if(permissionActionIds.includes(plan.card.id)){propertyPermissionAction(plan.card);return;}
   if(combatPermissionIds.includes(plan.card.id)){propertyCombatPermission(plan.card);return;}
   if(mageEnhancementIds.includes(plan.card.id)){propertyMageEnhancement(plan.card);return;}

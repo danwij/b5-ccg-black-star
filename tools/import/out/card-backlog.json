@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 237,
-  "assessedBlockedCount": 13,
-  "unreviewedCount": 224,
+  "blockedCount": 217,
+  "assessedBlockedCount": 12,
+  "unreviewedCount": 205,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -6819,7 +6819,7 @@
           "id": "owner:163",
           "name": "Brakir",
           "type": "location",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Each temporary influence bonus you gain lasts for one turn longer than usual."
         }
       ],
@@ -6827,7 +6827,7 @@
       "evidence": "scheduledInfluence; temporary influence cleanup; location participation rules",
       "gap": "Extend applicable grants without duplicating remaining balance or extending twice; restrict location opposition to self-targeted conflicts.",
       "acceptance": "Multiple grants, partial spending, source departure/control change, non-temporary income and saved expiry state.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "attack-reveal-three",
@@ -6986,12 +6986,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:183",
-      "name": "Buy Favor",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:199",
       "name": "Captain Sheridan",
       "type": "character",
@@ -7076,12 +7070,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:299",
-      "name": "Cult of Personality",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:302",
       "name": "Cyborg Reconstruction",
       "type": "enhancement",
@@ -7148,12 +7136,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:359",
-      "name": "Develop Relationship",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:397",
       "name": "Doomed Expedition",
       "type": "event",
@@ -7196,21 +7178,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:487",
-      "name": "Eye of the Storm",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:488",
       "name": "Eyes and Ears",
       "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:491",
-      "name": "Facing Oblivion",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7244,21 +7214,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:506",
-      "name": "Fighter Base",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:517",
       "name": "First One Involvement",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:521",
-      "name": "Fixed in Their Ways",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7364,18 +7322,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:653",
-      "name": "Homunculus",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:666",
-      "name": "Hunting the Blips",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:669",
       "name": "Hyperspace Getaway",
       "type": "contingency",
@@ -7391,12 +7337,6 @@
       "id": "owner:691",
       "name": "Inevitable Destiny",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:692",
-      "name": "Infiltrate and Exploit",
-      "type": "agenda",
       "category": "unreviewed"
     },
     {
@@ -7493,12 +7433,6 @@
       "id": "owner:829",
       "name": "Lorien",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:844",
-      "name": "Luxuries of Homeworld",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7634,21 +7568,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:958",
-      "name": "N'Grath",
-      "type": "character",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:966",
       "name": "Nanotech Plague",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:975",
-      "name": "Natchok Var",
-      "type": "character",
       "category": "unreviewed"
     },
     {
@@ -7808,12 +7730,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1184",
-      "name": "Rabble Rousers",
-      "type": "group",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1188",
       "name": "Racial Ties",
       "type": "enhancement",
@@ -7829,30 +7745,6 @@
       "id": "owner:1212",
       "name": "Recalled",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1221",
-      "name": "Refusal to Yield",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1231",
-      "name": "Reparations",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1233",
-      "name": "Reprisal",
-      "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1245",
-      "name": "Retributive Strike",
-      "type": "event",
       "category": "unreviewed"
     },
     {
@@ -7961,12 +7853,6 @@
       "id": "owner:1370",
       "name": "Sneak Attack",
       "type": "event",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1392",
-      "name": "Starfire Wheel",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {

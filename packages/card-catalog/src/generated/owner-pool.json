@@ -8523,7 +8523,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Each temporary influence bonus you gain lasts for one turn longer than usual."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.brakir"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brakir.webp"
@@ -8540,9 +8542,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: location.brakir; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9560,7 +9562,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another faction.  If successful, transfer one influence from the target faction to any other faction besides your own.  If the recipient of the influence participates in the next conflict you initiate that does not target him, he may only support in that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.buy-favor"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "buy_favor.webp"
@@ -9577,9 +9581,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.buy-favor; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -15571,7 +15575,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your participant Inner Circle characters who has a Destiny Mark. You may rotate this aftermath to sponsor a card as if the target was sponsoring it. If the target is neutralized, discard this aftermath."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.cult-of-personality"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cult_of_personality.webp"
@@ -15588,9 +15594,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, aftermath-targeting, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: aftermath.cult-of-personality; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18668,7 +18674,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player's supporting character, after that character supports one of your conflicts. That character gains +1 to all his abilities, but if he ever attacks your characters or opposes one of your conflicts, discard him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.develop-relationship"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "develop_relationship.webp"
@@ -18685,9 +18693,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.develop-relationship; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25364,7 +25372,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your influence rating is increased by +1 for every faction other than your own with an unrest of 4 or higher. While your unrest is 1, you may apply automatic opposition equal to your influence rating to any conflict targeting you. Your unrest may not be changed by events played by other players."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.eye-of-the-storm"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "eye_of_the_storm.webp"
@@ -25381,9 +25391,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.eye-of-the-storm; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25565,7 +25575,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All characters are -1 to all of their abilities for each Doom Mark they possess (for the rest of this turn). For the rest of this turn, any player may, as an action, apply influence equal to twice the number of Doom Marks in play to make this Event a Global Enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.facing-oblivion"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "facing_oblivion.webp"
@@ -25582,9 +25594,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: event.facing-oblivion; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26337,7 +26349,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target one of your locations.  This location is now a valid target for squadron fleet enhancements.  The location is then considered the \"fleet\" enhanced by the squadron.  Rotate this enhancement to transfer a squadron between a fleet you control and this location."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fighter-base"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fighter_base.webp"
@@ -26354,9 +26368,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.fighter-base; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -27105,7 +27119,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Vorlon Mark to play. Target yourself.  Each turn in which you must discard a fleet to a card which required Shadow Marks to bring into play, your ambassador gains 1 Vorlon Mark.  Your ambassador gains 1 Vorlon Mark when you sponsor this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fixed-in-their-ways"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fixed_in_their_ways.webp"
@@ -27122,9 +27138,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.fixed-in-their-ways; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34000,7 +34016,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Techno-mage you control.  Reveal when the target rotates to support a conflict. The target may not be attacked this turn and provides +3 support at resolution. If the conflict succeeds, you may shuffle this card back into your deck."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.homunculus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "homunculus.webp"
@@ -34017,9 +34035,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.homunculus; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -34663,7 +34681,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this agenda to initiate an additional Psi Conflict targeting a Neutral teep controlled by another player. Diplomacy may be used to oppose this conflict. If you succeed by 5 or more, discard the target, and you gain +1 power if the target began the turn with Psi 10 or higher."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.hunting-the-blips"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hunting_the_blips.webp"
@@ -34680,9 +34700,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.hunting-the-blips; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36014,7 +36034,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 5 influence to initiate an Intrigue conflict.  Choose one of the following goals, which will occur if successful: Gain +1 influence; Your target loses 1 influence; Choose a target ability, your ambassador will gain a permanent bonus (which can accumulate) of +1 to that ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.infiltrate-and-exploit"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "infiltrate_and_exploit.webp"
@@ -36031,9 +36053,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.infiltrate-and-exploit; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44071,7 +44093,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character.  The target may act as an Inner Circle character until he is neutralized.  Then, the character is not discarded and heals as an Inner Circle character, but once unneutralized, this enhancement must be discarded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.luxuries-of-homeworld"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "luxuries_of_homeworld.webp"
@@ -44088,9 +44112,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.luxuries-of-homeworld; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49930,7 +49954,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "N'Grath will support or oppose one conflict as dictated by whoever offers him the most influence during the turn.  N'Grath cannot become an Inner Circle character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ngrath"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "n'grath.webp"
@@ -49947,9 +49973,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.ngrath; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50842,7 +50868,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your Unrest must be 1 to sponsor this character. You cannot play any card that could increase your Unrest. As an action, rotate to search your deck for the first event you find that can increase a character's ability (or abilities) and place it in your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.natchok-var"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "natchok_var.webp"
@@ -50859,9 +50887,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.natchok-var; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -61744,7 +61772,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a race when you play this card.  Rotate this group to allow a character of your race to do extra damage in an attack against a member of the target race.  The extra damage is equal to your race's tension toward the target race."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.rabble-rousers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rabble_rousers.webp"
@@ -61761,9 +61791,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.rabble-rousers; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -63651,7 +63681,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. Each turn you win a conflict initiated by a conflict card (including this turn) you may, if you choose, discard one of your non-Ambassador Inner Circle characters. If you do so, no player can check for victory that turn, and the Shadow War cannot start on the next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.refusal-to-yield"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "refusal_to_yield.webp"
@@ -63668,9 +63700,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Enabled published-original-v1: aftermath.refusal-to-yield; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64170,7 +64202,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player who initiated a conflict that targeted your faction or a card in your faction. When the target gains 2 or more influence during the resolution round, you may discard this aftermath to cause him to immediately transfer 1 influence to you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.reparations"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reparations.webp"
@@ -64187,9 +64221,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.reparations; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64272,7 +64306,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a group that targeted or affected a participant in the conflict, or that applied support or opposition to the conflict.  Return the group to its owner's hand.  The group cannot be sponsored on the next turn. (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.reprisal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reprisal.webp"
@@ -64289,9 +64325,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.reprisal; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -64920,7 +64956,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 4 influence to allow your Techno-mage characters to participate in Military Conflicts this turn using any ability.  Or target a Techno-mage character you control and a fleet and apply any amount of influence; both targets take 1 point of damage for each influence you applied."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.retributive-strike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "retributive_strike.webp"
@@ -64937,9 +64975,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.retributive-strike; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -72641,7 +72679,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Non-Minbari characters may participate in this conflict with Intrigue, but not with Diplomacy. Target a non-ambassador Minbari Inner Circle Character you control. Reduce your Unrest by 1. If successful, raise all of the target's abilities to a level equal to his highest printed ability. If unsuccessful, remove the target from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.starfire-wheel"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "starfire_wheel.webp"
@@ -72658,9 +72698,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.starfire-wheel; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

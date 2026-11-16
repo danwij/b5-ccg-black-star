@@ -288,6 +288,8 @@ export interface CardInstance {
   sustainLeadership: boolean;
   continuous: ContinuousMod[];
   printedDelta: Partial<Record<AbilityName, number>>;
+  beginningTurnPsi?:{turn:number;generation:number;value:number};
+  recoveryData?:{amount?:number;afterOperationIndex?:number;sourceGeneration?:number;turn?:number;hostGeneration?:number;spent?:boolean;entries?:Array<{id:string;generation:number;amount:number}>;goal?:string;ability?:AbilityName;factionSeat?:string;conflictId?:string};
   zeroed: boolean;
   resolutionDouble: boolean;
   chaos: number;
@@ -369,7 +371,7 @@ export interface FactionState {
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
   diplomaticRatingBonus?:number;
-  scheduledInfluence?: Array<{ neutralizationsAtEndTurn?:number; id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ neutralizationsAtEndTurn?:number; endTurn?:number; extensionChecked?:boolean; id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -379,7 +381,7 @@ export interface FactionState {
   permanentAgendaPower?: Array<{definitionId:string;amount:number}>;
   thresholdReduction: number;
   sponsorDiscount: number;
-  assistantDiscounts?: Array<{ anySponsor?:boolean; printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
+  assistantDiscounts?: Array<{ consumed?:boolean; anySponsor?:boolean; printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
   ambassadorInstanceId: string | null;
   conflictDeclared: boolean;
   extraCardConflictUsed?: boolean;
@@ -418,6 +420,11 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  resolvedTurn?:number;
+  serviceGoal?:"gain"|"loss"|"ability";
+  serviceAbility?:AbilityName;
+  serviceOutcomeDone?:boolean;
+  targetBeginningPsi?:number;
   actionRoundSupportActions?:string[];
   councilSpecies?:string;
   councilSpeciesEntries?:Array<{id:string;generation:number}>;
@@ -659,6 +666,7 @@ export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRet
   | "sponsorAction";
 
 export interface OperationRecord {
+  effectPhase?:MatchState["phase"];
   rotationBefore?:boolean;
   entryOrigin?:"hand"|"discard";
   restrictedApplied?:Array<{id:string;amount:number}>;
@@ -1043,6 +1051,13 @@ export interface MatchState {
   participationEffects?:ParticipationEffect[];
   hostBoostUses?:Array<{id:string;generation:number;turn:number}>;
   delayedCharacterDamage?:Array<{id:string;generation:number;turn:number;amount:number;sourceId:string}>;
+  cultSponsorship?:{sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;cardId:string;cardGeneration:number;handKey:string;turn:number};
+  mercenaryServiceUses?:Array<{id:string;generation:number;turn:number}>;
+  groupServiceTargets?:Array<{sourceId:string;sourceGeneration:number;targetId:string;targetGeneration?:number;turn:number}>;
+  shadowWarBans?:number[];
+  favorObligations?:Array<{actor:string;recipient:string;seenConflictIds:string[];conflictId?:string}>;
+  rabbleBonuses?:Array<{consumed?:boolean;sourceId:string;actionId:string;actor:string;hostId:string;generation:number;targetRace:string;turn:number}>;
+  homunculusGains?:Array<{sourceId:string;generation:number;hostId:string;hostGeneration:number;actor:string;conflictId:string;turn:number;bonusDone?:boolean;returnDone?:boolean}>;
   sourceActions?: CardActionRecord[];
   actionGrants?: ActionGrant[];
   actionControls?: Array<{actionId:string;targetId:string;generation:number;turn:number;priorSeat:string;seat:string;appliedSeat:string}>;

@@ -101,7 +101,8 @@ describe("R1 p27: Non-Aligned assistance within the same faction", () => {
     const applied = factionOf(s.engine, HUMAN).appliedInfluence;
     must(play(s.engine, HUMAN, s.species.id));
     expect(factionOf(s.engine, HUMAN).appliedInfluence - applied).toBe(Number(base) - 1);
-    expect(factionOf(s.engine, HUMAN).assistantDiscounts?.some(g => g.ambassadorId === s.species.id)).toBe(false);
+    expect(factionOf(s.engine, HUMAN).assistantDiscounts?.some(g => g.ambassadorId === s.species.id && !g.consumed)).toBe(false);
+    expect(s.engine["assistantSponsorshipDiscount"](factionOf(s.engine,HUMAN),s.species.id)).toBe(0);
     expect(s.engine.state.instances[recruit.id].zone).toBe("support");
   });
 

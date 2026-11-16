@@ -529,6 +529,7 @@ export function gainInfluence(
   state.operations.push({
     id: `op-${state.nextSerial++}`,
     kind: "gainInfluence",
+    effectPhase:state.phase,
     effectTurn:state.turn,
     seatId: entry.seatId,
     amount,
@@ -668,6 +669,7 @@ function continuousActive(state: MatchState | undefined, mod: CardInstance["cont
   if (!ongoingActionActive(state, mod)) return false;
   if (mod.until === "endOfTurn" || mod.until === "permanent") return true;
   const source = state.instances[mod.sourceId];
+  if(mod.family==="oblivion"&&source&&catalog&&cardTextBlanked(state,source,catalog))return false;
   if (!source || (source.neutralized && !state.sourceActions?.some(action=>action.id===mod.cardActionId && action.boost?.spec.worksWhileNeutralized)) || (mod.sourceGeneration !== undefined && (source.entryGeneration !== mod.sourceGeneration || (source.zone !== "support" && source.zone !== "innerCircle")))) return false;
   if (mod.until === "whileSourceRotated") return (!catalog || mod.family==="assistant" || mod.family==="assistant-printed-bonus" || !cardTextBlanked(state,source,catalog)) && (mod.cardActionId ? true : source.rotated);
   if (mod.until === "whileSourceInPlay") {

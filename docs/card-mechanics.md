@@ -3509,3 +3509,8 @@ See [the audit record](enabled-card-fixture-audit.md) and its generated per-prin
 ## Permission, council and reaction extensions
 
 See [the twenty-card worksheets](permissions-and-reactions-twenty.md) for original-edition sources and command coverage. Shared entry gates enforce Plague species bans and Mage Inner Circle restrictions. Native continuations implement private replacement/payment, Mage ready offers, attack reactions, host healing services and separate League/Vorlon council votes. Sheridan mark reinterpretation preserves raw marks while sharing effective totals and purge accounting. Replacement carries persistent modifiers from attachments that actually transfer.
+
+
+## Recovery and faction services (2026-11-16)
+
+See [the twenty-card worksheets](recovery-and-faction-services-twenty.md) for exact printings, original sources and checks. Shared sponsorship and attachment paths support delegated sponsors, supporting-character recovery and location squadrons. Native continuations retain target generations and public conflict goals; finite influence allowances retain extended expiry and per-turn capacity. Mercenary direction preserves controller boundaries, resolution reactions retain their surrounding choice, and Reprisal tracks actual group involvement without exposing private entries.

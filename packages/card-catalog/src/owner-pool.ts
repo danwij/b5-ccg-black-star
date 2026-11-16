@@ -110,6 +110,10 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
   const behaviorId = coverage === "enabled" ? mappedBehavior : undefined;
   const text = face.rulesText.trim() || face.boldText.trim() || face.name;
   const note =
+    [975,844,506,299,653].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/recovery-and-faction-services-twenty.md; phase4-character-services-five.test.ts; R1/R2; native actions, targeting and five-layer matrix.` :
+    [666,692,1392,183,1184].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/recovery-and-faction-services-twenty.md; phase4-recovery-faction-services-five.test.ts; R1/R2; native conflicts, choices and five-layer matrix.` :
+    [1245,521,359,1221,1231].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/recovery-and-faction-services-twenty.md; phase4-resolution-services-five.test.ts; R1/R2; native effects and five-layer matrix.` :
+    [958,163,491,1233,487].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/recovery-and-faction-services-twenty.md; phase4-finite-services-five.test.ts; R1/R2; native services and five-layer matrix.` :
     [576,1510,1678,1046,1638].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/permissions-and-reactions-twenty.md; phase4-mage-enhancements-five.test.ts; native enhancement sponsorship, recovery, healing, promotion and votes; five-layer matrix; R1/R2.` :
     [78,849,1352,339,1183].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/permissions-and-reactions-twenty.md; phase4-combat-permissions-five.test.ts; native attacks, leadership choices, sustained actions and replacement; five-layer matrix; R1/R2.` :
     [726,144,305,1374,398].includes(Number(face.printingId)) ? `Enabled published-original-v1: ${mappedBehavior}; docs/permissions-and-reactions-twenty.md; phase4-permission-actions-five.test.ts; native action costs, choices, rotation and participation receipts; five-layer matrix; R1/R2.` :

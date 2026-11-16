@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 237 blocked printings; 13 assessed; 224 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 217 blocked printings; 12 assessed; 205 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -3392,13 +3392,13 @@ Acceptance focus: Foreign-supplied free Limited replacement with attachment tran
 
 ### temporary-influence-duration
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Extend each temporary influence bonus one turn.
 
 Cards:
 
-- Brakir (owner:163; location; blocked)
+- Brakir (owner:163; location; enabled)
 
 Existing code to inspect: scheduledInfluence; temporary influence cleanup; location participation rules.
 
