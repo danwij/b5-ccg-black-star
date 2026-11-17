@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {nativeAcclaimCounterpart} from "./native-acclaim-counterpart";
 import {getBehavior} from "@b5/card-behaviors";
 import {Engine} from "@b5/engine-kernel";
 import {injectCard} from "./power-basis-card-fixtures";
@@ -34,6 +35,12 @@ export function protection(s:ConversionSetup){
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
  const nativeChoice=(id:string)=>{const pending=structuredClone(s.engine.state.pending),r=submit(s,id);if(!r.ok)throw new Error(JSON.stringify({peer:peer.id,id,error:r.error,pending}));};
+ if(peer.id==="owner:27"){nativeAcclaimCounterpart(s.engine,af,s.member);expect(s.engine.state.instances[af.id].attachedTo).toBe(s.member.id);return;}
+ if(peer.id==="owner:1544"){
+  // Actual printed Shadow requirement is absent; a discard-after-play printing is
+  // never fabricated as a character attachment merely to exercise protection.
+  expect(s.engine["factionMarkTotal"](s.seat,"shadow")).toBeLessThan(3);expect(s.engine["aftermathLegal"](HUMAN,af,s.conflict)).toBe(false);aftermathWindow(s);expect(s.engine.state.pending?.options.some(o=>o.id===`aftermath:${af.id}`)??false).toBe(false);expect(submit(s,`aftermath:${af.id}`).ok).toBe(false);expect(s.engine.state.instances[af.id].zone).toBe("hand");return;
+ }
  if(peer.id==="owner:1221"){
   s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.resolvedTurn=s.engine.state.turn;
   aftermathWindow(s);nativeChoice(`aftermath:${af.id}`);if(s.engine.state.pending?.resume.flow==="aftermath-target")nativeChoice(`seat:${HUMAN}`);
@@ -122,7 +129,7 @@ export function counterReign(s:ConversionSetup){
  support(s,fleet,HUMAN);resolveTargeted(s);settle(s);expect(s.subject.zone).toBe("discard");
 }
 export function probeConversion(d:CardDefinition,peer?:CardDefinition){const s=conversionSetup(d.id,peer);win(s);
- if(d.id==="owner:268"){expect(s.subject.attachedTo).toBe(s.host.id);protection(s);if(peer?.primaryType==="aftermath")usePeerAftermath(s);}
+ if(d.id==="owner:268"){expect(s.subject.attachedTo).toBe(s.host.id);if(peer?.primaryType==="aftermath")usePeerAftermath(s);protection(s);}
  if(d.id==="owner:495"){for(let i=0;i<5;i++)s.add(s.catalog.get("owner:100")!,NARN,"hand");discardHalf(s);}
  if(d.id==="owner:1082")extraWar(s);
  if(d.id==="owner:1213"){expect(s.inner.rotated).toBe(true);expect(s.seat.temporaryInfluence).toBe(40);s.seat.influenceRating=100;s.engine["pump"]();expect(s.seat.temporaryInfluence).toBe(40);}

@@ -10,14 +10,14 @@ export const FACTION_SCALARS = ["unrest","standardVictoryEligible","powerBonus",
   "conflictDeclared","drakh","psiCorps","homeFaction","voteWeight","lastPassSequence","lastSubstantiveSequence",
   "eliminated","forfeitCause","lastTargetOfWonWarTurn","diplomaticRatingBonus","directRatingBonusApplied","bankedSponsorshipDiscount",
   "extraCardConflictUsed","extraCardConflictsUsed","openDeclarationsDeclinedTurn","recaptureDeclinedTurn","printedConflictDeclinedTurn"] as const;
-export const WORLD_FIELDS = [...WORLD_SCALARS,"reactionPresidentConflictSeat","tensions","civilWarRaces","relations","isa","participationHistory","actionBans","conflictVictories","actionOrdinal","actionChances","passMarks","sponsoredCardHistory","turnRules","actionGrants","actionControls","participationEffects"];
+export const WORLD_FIELDS = [...WORLD_SCALARS,"changeLog","reactionPresidentConflictSeat","tensions","civilWarRaces","relations","isa","participationHistory","actionBans","conflictVictories","actionOrdinal","actionChances","passMarks","sponsoredCardHistory","turnRules","actionGrants","actionControls","participationEffects"];
 
 function scalars(source:object, keys:readonly string[]): World["scalars"] {
   const record=source as Record<string,unknown>;
   return Object.fromEntries(keys.flatMap(key=>record[key]===undefined?[]:[[key,record[key]]])) as World["scalars"];
 }
 export function exportPublicWorld(state:MatchState, recruitIdentities:readonly string[]=[]):World {
-  return structuredClone({reactionPresidentConflictSeat:state.reactionPresidentConflictSeat?{turn:state.reactionPresidentConflictSeat.turn,...(state.reactionPresidentConflictSeat.actor!==undefined?{actor:state.reactionPresidentConflictSeat.actor}:{})}:undefined,sponsoredCardHistory:(state.sponsoredCardHistory??[]).map(h=>({definitionId:h.definitionId,playerSeat:h.playerSeat,turn:h.turn})),usedRecruitIdentities:state.usedUnique.filter(identity=>recruitIdentities.includes(identity)),scalars:scalars(state,WORLD_SCALARS),tensions:{...state.tensions},civilWarRaces:[...state.civilWarRaces],initiative:[...state.initiative],passMarks:[...state.passMarks],
+  return structuredClone({changeLog:state.changeLog.map(c=>({id:c.id,kind:c.kind,before:c.before,turn:c.turn,tensionKey:c.tensionKey,unrestSeatId:c.unrestSeatId,amount:c.amount,sequence:c.sequence,reversed:c.reversed,actionOrdinals:c.actionOrdinals?{...c.actionOrdinals}:undefined})),reactionPresidentConflictSeat:state.reactionPresidentConflictSeat?{turn:state.reactionPresidentConflictSeat.turn,...(state.reactionPresidentConflictSeat.actor!==undefined?{actor:state.reactionPresidentConflictSeat.actor}:{})}:undefined,sponsoredCardHistory:(state.sponsoredCardHistory??[]).map(h=>({definitionId:h.definitionId,playerSeat:h.playerSeat,turn:h.turn})),usedRecruitIdentities:state.usedUnique.filter(identity=>recruitIdentities.includes(identity)),scalars:scalars(state,WORLD_SCALARS),tensions:{...state.tensions},civilWarRaces:[...state.civilWarRaces],initiative:[...state.initiative],passMarks:[...state.passMarks],
     isa:{exists:state.isa.exists,founderSeat:state.isa.founderSeat,members:[...state.isa.members]},
     relations:state.relations.map(r=>({id:r.id,kind:r.kind,parties:[...r.parties],duringCivilWar:r.duringCivilWar,civilWarRacesAtCreation:r.civilWarRacesAtCreation?[...r.civilWarRacesAtCreation]:undefined,ratingBonus:r.ratingBonus,
       treaty:r.treaty?{id:r.treaty.id,races:[...r.treaty.races],partners:[...r.treaty.partners],sourceId:r.treaty.sourceId}:undefined})),
@@ -42,6 +42,8 @@ export function restorePublicWorld(state:MatchState, world:World):void {
   };
   assign(state,world.scalars,WORLD_SCALARS);
   if(world.reactionPresidentConflictSeat)state.reactionPresidentConflictSeat={...world.reactionPresidentConflictSeat};else delete state.reactionPresidentConflictSeat;
+  if(!validDirectedHistory(world.changeLog,state.factions.map(f=>f.seatId),state.turn))throw new Error("Invalid public directed-change history.");
+  state.changeLog=structuredClone(world.changeLog??[]);
   state.usedUnique=[...world.usedRecruitIdentities];
   state.sponsoredCardHistory=structuredClone(world.sponsoredCardHistory);
   state.tensions={...world.tensions};state.civilWarRaces=[...world.civilWarRaces];state.initiative=[...world.initiative];state.passMarks=[...world.passMarks];
@@ -60,6 +62,7 @@ export function restorePublicWorld(state:MatchState, world:World):void {
 /** New state fields must be reviewed, rather than silently dropped by an older serializer. */
 export function publicWorldProblem(state:MatchState):string|undefined {
   const kindProblem=publicEffectKindProblem(state);if(kindProblem)return kindProblem;
+  if(!validDirectedHistory(state.changeLog,state.factions.map(f=>f.seatId),state.turn))return "changeLog";
   if(state.reactionPresidentConflictSeat!==undefined&&!validPresidentSnapshot(state.reactionPresidentConflictSeat,state.factions.map(f=>f.seatId),state.turn))return "reactionPresidentConflictSeat";
   if(state.factions.some(f=>f.beginningTurnRating && !validBeginningRating(f.beginningTurnRating)))return "beginningTurnRating";
   const extra=(entries:readonly object[], allowed:readonly string[])=>entries.some(entry=>Object.entries(entry).some(([key,value])=>value!==undefined && !allowed.includes(key)));
@@ -81,6 +84,14 @@ export function publicWorldProblem(state:MatchState):string|undefined {
   return sections.find(([,entries,fields])=>extra(entries,fields))?.[0];
 }
 
+
+function validDirectedHistory(value:unknown,seats:readonly string[],turn:number):boolean{
+  if(value===undefined)return true;if(!Array.isArray(value))return false;const integer=(n:unknown)=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0;
+  return value.every(c=>{if(!c||typeof c!=="object"||Array.isArray(c)||Object.keys(c).some(key=>!["id","kind","before","turn","tensionKey","unrestSeatId","amount","sequence","reversed","actionOrdinals"].includes(key)))return false;
+    if(typeof c.id!=="string"||!c.id||!["tension","unrest"].includes(c.kind)||!Number.isSafeInteger(c.amount)||!integer(c.sequence)||typeof c.reversed!=="boolean"||c.before!==undefined&&!integer(c.before)||c.turn!==undefined&&(!integer(c.turn)||c.turn>turn))return false;
+    if(c.kind==="unrest"?typeof c.unrestSeatId!=="string"||!seats.includes(c.unrestSeatId)||c.tensionKey!==undefined:typeof c.tensionKey!=="string"||!c.tensionKey||c.unrestSeatId!==undefined)return false;
+    return c.actionOrdinals===undefined||!!c.actionOrdinals&&typeof c.actionOrdinals==="object"&&!Array.isArray(c.actionOrdinals)&&Object.entries(c.actionOrdinals).every(([seat,n])=>seats.includes(seat)&&integer(n));});
+}
 
 function publicEffectKindProblem(world:{turnRules?:readonly {kind:string}[];actionGrants?:readonly {kind:string}[];participationEffects?:readonly {kind:string}[]}):string|undefined {
   const turnKinds=["influence-gain-ban","automatic-conflict-support","protect-babylon-loss","next-card-saving","ban-shadow-plays","ban-vorlon-plays","ban-own-shadow-plays","ban-own-vorlon-plays","discard-enhancement-eot","ignore-character-strife","no-conflict-income","open-conflict-declarations","no-victory-checks","event-cost-surcharge","no-free-draws","relaxation","doom-rotation-damage","same-race-attack-damage","fleet-severe-to-leader","unrest-play-surcharge","halve-sponsored-abilities","location-sponsorship","extra-card-conflict","catchup-draw","ignore-player-power","avert-tension","block-transfers","bogged-down","ignore-aftermath-outcome","no-conflicts","open-season","military-elder-fleets-only","no-draws"];

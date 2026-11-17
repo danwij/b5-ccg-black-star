@@ -59,10 +59,10 @@ describe("contextual Strife whole printings / R1 marks and aftermaths; R2:p124:e
   });
   it("R2:p47:e3,p124:e4 G'Kar transfers two Strife and Forsaken receives a fresh third",()=>{
     const s=probeContextualStrife(strifeSetup("owner:1519").definition);
-    const gkar=injectCard(s.engine,HUMAN,s.catalog.get("owner:566")!,"support");gkar.marks={};s.engine["issueEntryCharacterMarks"](gkar);expect(possessed(s,gkar)).toBe(2);
+    const gkar=injectCard(s.engine,HUMAN,s.catalog.get("owner:566")!,"support");gkar.marks={shadow:1};s.engine["issueEntryCharacterMarks"](gkar);expect(possessed(s,gkar)).toBe(2);
     const forsaken=injectCard(s.engine,HUMAN,s.catalog.get("owner:563")!,"hand");forsaken.marks={};
     // Isolate the R2 transfer oracle with the existing free-replacement permission.
-    // This does not enable Forsaken's unrelated capture and G'Quan policies.
+    // The complete Forsaken printing still requires possessed Shadow on GKar (R2:p47:e1).
     gkar.freeReplaceWithName="G'Kar Forsaken";
     must(chooseAction(s.engine,HUMAN,`replace-free:${gkar.id}:${forsaken.id}`));expect(possessed(s,forsaken)).toBe(3);
   });

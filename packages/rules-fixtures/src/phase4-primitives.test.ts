@@ -8440,50 +8440,33 @@ describe("Engine primitives (outside-game / capture / reversal)", () => {
     fleet.faceDown = false;
     fleet.printedDelta = { ...(fleet.printedDelta ?? {}), military: 40 };
     const conflictCard = injectCard(engine, HUMAN, face, "hand");
-    // Initiate sets unrest to 5.
-    human.conflictDeclared = false;
-    engine["resolveDeclare"](HUMAN, `declare:${conflictCard.id}`);
-    expect(human.unrest).toBe(5);
-    // Skip war-target prompt if present and force resolution setup.
+    // Give the next seat a real declaration alternative, so its forced decline cannot auto-advance.
+    injectCard(engine,NARN,catalogMap().get("fixture.conflict.diplomacy")!,"hand");
+    // R1 pp11-12: declaration stays face down; initiation follows the reveal-all boundary.
     engine.state.pending = null;
-    const conflict = engine.state.conflicts[0] ?? {
-      revealedCardId: null,
-      id: "wif-conflict",
-      origin: "card" as const,
-      initiatorSeat: HUMAN,
-      type: "military" as const,
-      cardInstanceId: conflictCard.id,
-      behaviorId: "conflict.with-an-iron-fist",
-      faceDown: false,
-      status: "initiated" as const,
-      resolveFirst: false,
-      rewardMargin: null,
-      multiSide: false,
-      war: false,
-      automaticOpposition: 0,
-      targetLocationId: null,
-      targetFactionSeat: NARN,
-      targetCardId: null,
-      alternateParticipationAbilities: [],
-      participantHalfDamageSeats: [] as string[],
-      commitments: [] as any[],
-      won: null as boolean | null,
-      rewardThresholdMet: null as boolean | null,
-      contested: null as boolean | null,
-      support: 0,
-      opposition: 0,
-      sides: {},
-      declarationOrder: 0,
-      immediateAftermaths: [] as string[],
-      selectedFilter: null,
-      locationsCapturedIds: [] as string[],
-      locationsNeutralizedIds: [] as string[],
-    };
-    if (!engine.state.conflicts.length) engine.state.conflicts = [conflict];
-    conflict.status = "initiated";
-    conflict.faceDown = false;
-    conflictCard.faceDown = false;
-    conflict.behaviorId = "conflict.with-an-iron-fist";
+    engine.state.phase = "conflict";
+    engine.state.substep = "declare";
+    engine.state.cursor = engine["turnOrder"]().indexOf(HUMAN);
+    delete engine.state.reactionPresidentConflictSeat;
+    for (const seat of engine.state.factions) seat.conflictDeclared = false;
+    engine["promptConflict"]();
+    expect(engine.state.pending!.options.some(option => option.id === `declare:${conflictCard.id}`)).toBe(true);
+    must(play(engine, HUMAN, `declare:${conflictCard.id}`));
+    const conflict = engine.state.conflicts.find(entry => entry.cardInstanceId === conflictCard.id)!;
+    expect(conflict.status).toBe("declared");
+    expect(conflictCard.faceDown).toBe(true);
+    expect(human.unrest).toBe(2);
+    for(let n=0;n<30&&engine.state.phase==="conflict";n++){
+      const pending=engine.state.pending!;
+      const option=pending.options.find(option=>option.id==="decline")??pending.options.find(option=>option.id==="pass");
+      expect(option).toBeDefined();
+      must(play(engine,pending.chooserSeat,option!.id));
+    }
+    expect(engine.state.phase).toBe("action");
+    expect(conflict.status).toBe("initiated");
+    expect(conflictCard.faceDown).toBe(false);
+    expect(human.unrest).toBe(5);
+    engine.state.pending = null;
     conflict.commitments = [
       {
         instanceId: fleet.id,

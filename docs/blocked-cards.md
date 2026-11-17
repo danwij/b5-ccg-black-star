@@ -2,7 +2,7 @@
 
 Owner printings that are not playable under `published-original-v1` stay **`blocked`** (or overlay-linked as `normalized`). They are browsable; deck readiness must reject them.
 
-Latest reviewed batch: [twenty costs, reactions and loyalty cards](costs-reactions-twenty.md), with dated sources, native/restarted choices, actual sampled peers and regression coverage. Monitored Deal remains blocked for a separate broad-rules review.
+Latest reviewed batch: [twenty agenda, final-action and response cards](agendas-rounds-twenty.md), with dated sources, native/restarted choices, actual sampled peers and regression coverage. Monitored Deal remains blocked for a separate broad-rules review.
 
 ## Current inventory
 
