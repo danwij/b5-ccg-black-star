@@ -1,0 +1,2554 @@
+{
+  "set": "AnlaShok",
+  "count": 134,
+  "method": "Rectangular crops of original scan pixels, lossless PNG output; no resizing, retouching or generative fill.",
+  "embeddedLettering": "Preserved at user request.",
+  "cards": [
+    {
+      "cardId": 711660,
+      "name": "A Room Full of Narns",
+      "type": "Event",
+      "reference": "99/134",
+      "file": "711660-a-room-full-of-narns.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711660-a-room-full-of-narns.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711660/a-room-full-of-narns",
+      "sourceSha256": "bbf1623e300e71ced420f66f3819e4991cd48e0d76652114eff70e6e62f14bdb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "6c1ff08983990f7f97bfbb506ee37d1aecb9726c9a537ea57c325985b499d71e"
+    },
+    {
+      "cardId": 711661,
+      "name": "A Very Agreeable Thump",
+      "type": "Enhancement",
+      "reference": "85/134",
+      "file": "711661-a-very-agreeable-thump.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711661-a-very-agreeable-thump.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711661/a-very-agreeable-thump",
+      "sourceSha256": "0a61fd8946d290c0022bad77985f8f699fbb6b0f769b66d578d447dbec3d8b30",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "883581401af27e5049ab1b9c5a2e66d874a8dbc85ad32856adcb1a1f6a5b3afc"
+    },
+    {
+      "cardId": 711662,
+      "name": "Abrahamo Lincolni",
+      "type": "Contingency",
+      "reference": "74/134",
+      "file": "711662-abrahamo-lincolni.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711662-abrahamo-lincolni.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711662/abrahamo-lincolni",
+      "sourceSha256": "59395ce2e22529f3d1345efaf05507b098f9f2bda882aa16b6f4f699c3578ccb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ee3e892971bf357ec0c524d28749b09afaf4a6cb7a207c3f6f60ad7243f190e2"
+    },
+    {
+      "cardId": 711663,
+      "name": "Age of Prosperity",
+      "type": "Enhancement",
+      "reference": "86/134",
+      "file": "711663-age-of-prosperity.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711663-age-of-prosperity.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711663/age-of-prosperity",
+      "sourceSha256": "f7da6ec55e7f85e570ac47ed8700307c203c0c18c54cabd0d374806f3c4062d7",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "70525a8eb4903aaf4501e77e204de89e28e12cdd648194b72bbbacd5b089376b"
+    },
+    {
+      "cardId": 711664,
+      "name": "Amanda Carter",
+      "type": "Character",
+      "reference": "42/134",
+      "file": "711664-amanda-carter.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711664-amanda-carter.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711664/amanda-carter",
+      "sourceSha256": "b3e2af64b2bc7539451cc395530926113eb710fbe40fbe4ccde77738f6656c35",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ac31a6b24fb82eb197f6d19e0fb579299b90f07b9441c2d16b6c756568b506fa"
+    },
+    {
+      "cardId": 711665,
+      "name": "Ambassador Cotto (replace)",
+      "type": "Character",
+      "reference": "13/134",
+      "file": "711665-ambassador-cotto-replace.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711665-ambassador-cotto-replace.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711665/ambassador-cotto replace",
+      "sourceSha256": "6d07cae14ae32785819ba31009c75c35b1ca870a5e4738b6919a3be1bbce7967",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "26d5965d0a60ca610d8ebb5deced9813f8c25757298f42c4a1cef829d92ed9b1"
+    },
+    {
+      "cardId": 711666,
+      "name": "Ambassador Cotto (starting)",
+      "type": "Character",
+      "reference": "14/134",
+      "file": "711666-ambassador-cotto-starting.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711666-ambassador-cotto-starting.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711666/ambassador-cotto starting",
+      "sourceSha256": "99df699d3fcead9aa1b8b17e57c33cc12eeef46b9c5b0f218ca6909655c76622",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c051b4e711dd76a6991a79b616dc930e59d6107ef77fe0118cf4907051862374"
+    },
+    {
+      "cardId": 711667,
+      "name": "Ambassador Ta'Lon",
+      "type": "Character",
+      "reference": "39/134",
+      "file": "711667-ambassador-ta-lon.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711667-ambassador-ta-lon.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711667/ambassador-talon",
+      "sourceSha256": "a024f2685af0a66acf445af6673b004e938493d0bd3ad6d2b2643fa31000c3e1",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e263e96d2b66aa4cc2c71d7c955c9bde782bd408a3b0e04c5917ae0fd1eea8d4"
+    },
+    {
+      "cardId": 711668,
+      "name": "AnlaShok na Ivanova",
+      "type": "Character",
+      "reference": "17/134",
+      "file": "711668-anlashok-na-ivanova.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711668-anlashok-na-ivanova.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711668/anlashok-na-ivanova",
+      "sourceSha256": "3458e0931763a790137634c145878a88fd8d1c8e1d77c87dbcc2b1cbbd1c31cf",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4657ea78ca6a125e4e8ec9b1da30fd8c8176a4779942d4658138387e0bb2b059"
+    },
+    {
+      "cardId": 711669,
+      "name": "Anla'shok na Lenonn",
+      "type": "Character",
+      "reference": "27/134",
+      "file": "711669-anla-shok-na-lenonn.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711669-anla-shok-na-lenonn.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711669/anlashok-na-lenonn",
+      "sourceSha256": "b17b147bcd6efe2a43a0e8db67c66e8e625fc980d6dcba32e86ca7afbfe98773",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "896a2a522b5f648fd41d6e171a9c1855df2a7dac4b449db9190f862cbd74f045"
+    },
+    {
+      "cardId": 711670,
+      "name": "Application Of Terror",
+      "type": "Aftermath",
+      "reference": "2/134",
+      "file": "711670-application-of-terror.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711670-application-of-terror.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711670/application-of-terror",
+      "sourceSha256": "9447ac7ba93266c968477a0c893b39a68a56d6b278e390a3358244a8bd85d81c",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "fc916634e7c101f3fb3fe851c556ab17ccf28840119add82d8f79f378ff2ad1f"
+    },
+    {
+      "cardId": 711671,
+      "name": "Babylon 5 Merchant",
+      "type": "Character",
+      "reference": "43/134",
+      "file": "711671-babylon-5-merchant.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711671-babylon-5-merchant.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711671/babylon-5-merchant",
+      "sourceSha256": "64e989090dab83553894868067a2f8a54771b4dfddc14a84c5d5521072ca0b7f",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "91167bd1a3cabab34c1a5544f653bac8590b957eb41636483ff9408fd13d6ed1"
+    },
+    {
+      "cardId": 711672,
+      "name": "Bankruptcy Restructuring",
+      "type": "Contingency",
+      "reference": "75/134",
+      "file": "711672-bankruptcy-restructuring.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711672-bankruptcy-restructuring.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711672/bankruptcy-restructuring",
+      "sourceSha256": "f4ab333050e09103efb0ed7969a47f2f647e3eb29e0ef87c06c6948c38b886d3",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9d1723616b9f2563c74d23bf3cf82c8b346cfa7389c8899b14e954dc82325a4d"
+    },
+    {
+      "cardId": 711673,
+      "name": "Boardroom Coup",
+      "type": "Conflict",
+      "reference": "61/134",
+      "file": "711673-boardroom-coup.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711673-boardroom-coup.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711673/boardroom-coup",
+      "sourceSha256": "473d072be9eaae31e5b5f153d1c087e5ae26ffa819ae9f16c2635627dfa0d117",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "04e1b1a7b06827d33c71eb6a3272a4b1d42d0efea30c655a4611694d853a8d78"
+    },
+    {
+      "cardId": 711674,
+      "name": "Branmer",
+      "type": "Character",
+      "reference": "28/134",
+      "file": "711674-branmer.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711674-branmer.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711674/branmer",
+      "sourceSha256": "108f9dbdc4df6d3ef314bb2156b6fb8d1ac9382abfd8e2ffd689c0ad8eaaf5cb",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e703ac77860b2709e30ea6a40e0173f5d4ad62fe467c5df4523bb5990785b854"
+    },
+    {
+      "cardId": 711675,
+      "name": "Business Deal",
+      "type": "Conflict",
+      "reference": "62/134",
+      "file": "711675-business-deal.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711675-business-deal.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711675/business-deal",
+      "sourceSha256": "20865763196267867548b496a69a5141665c1f372d9b277dff4599b324a28a7e",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "5270ac532541d332f893a3ba8261d2d9815a747edf19c7103530eb61dba0a3d5"
+    },
+    {
+      "cardId": 711676,
+      "name": "Business Plan",
+      "type": "Agenda",
+      "reference": "7/134",
+      "file": "711676-business-plan.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711676-business-plan.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711676/business-plan",
+      "sourceSha256": "6459a5839ff2ba51d0dde0618bf8ea4a77fe04e631f8481b33ded8f75bcd813b",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "6c2113d715799dc9c4805f9f0f51f67d06341404ba3dfec242df726af30b4b3f"
+    },
+    {
+      "cardId": 711677,
+      "name": "By Any Means Necessary",
+      "type": "Conflict",
+      "reference": "63/134",
+      "file": "711677-by-any-means-necessary.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711677-by-any-means-necessary.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711677/by-any-means-necessary",
+      "sourceSha256": "39ab5ba63021cb863fb0fcb1628cd30ae5c898a089ac6ade3577a50d28e13381",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e9f2d89f5b6950ed68880bb190c4f2e4f9430d8f13c75d7f249184c2d5662a8b"
+    },
+    {
+      "cardId": 711678,
+      "name": "Calieer",
+      "type": "Character",
+      "reference": "29/134",
+      "file": "711678-calieer.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711678-calieer.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711678/calieer",
+      "sourceSha256": "9df85798bf46e32bafc68abbc635ec31a23287dd154272ce935b20294600fbc9",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "49105993487a465682156a2bce9ae959ddf25a81012f5c91f055016bb6ab3b45"
+    },
+    {
+      "cardId": 711679,
+      "name": "Captain Jack",
+      "type": "Character",
+      "reference": "44/134",
+      "file": "711679-captain-jack.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711679-captain-jack.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711679/captain-jack",
+      "sourceSha256": "bcb68ccec44dd35afe54e0930721f302131bfbc3d042b70f4dbd7f34e3bd07ad",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "f32fa3dec9a90dd0228a8fca768c0ccb5f56b02b2f6ab753c89d203a21da238e"
+    },
+    {
+      "cardId": 711680,
+      "name": "Captain Montoya",
+      "type": "Character",
+      "reference": "45/134",
+      "file": "711680-captain-montoya.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711680-captain-montoya.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711680/captain-montoya",
+      "sourceSha256": "dec85e508b80ee916385aa5097cd7fd4614fdd7f723e8d7bb4f05c94971f6a1c",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c771c791126f2a51f1484ddc46c1b17c8adf16872ea8ed1c808654990499a790"
+    },
+    {
+      "cardId": 711681,
+      "name": "Card Shark",
+      "type": "Enhancement",
+      "reference": "83/134",
+      "file": "711681-card-shark.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711681-card-shark.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711681/card-shark",
+      "sourceSha256": "ba1dc64cbdc9c614b420d37f36381f83d156776528adff9d2bceefd1222edefb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "534058d157b4e78f2b6524466749a8307bdfcd35148c2dad1eab178a72612b8e"
+    },
+    {
+      "cardId": 711682,
+      "name": "Cashflow Crisis",
+      "type": "Event",
+      "reference": "101/134",
+      "file": "711682-cashflow-crisis.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711682-cashflow-crisis.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711682/cashflow-crisis",
+      "sourceSha256": "216a5d75e7de5a163dcf562377b22d732b1023a41761ff3579feb643a3895976",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "40a43715a76f733a745f51f3eecd199d14601d2c415bb73c2d0aeb518d7d380d"
+    },
+    {
+      "cardId": 711683,
+      "name": "Centauri Dealer",
+      "type": "Character",
+      "reference": "15/134",
+      "file": "711683-centauri-dealer.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711683-centauri-dealer.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711683/centauri-dealer",
+      "sourceSha256": "97e2437f07280cd07095706e1ad0976bf9cc3cdb904f5a7a9ce6e3274a666a9e",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "30d960456ce619b089af6cbe7a4af4054d4846b85b1b398214c4fd6e7cb1049d"
+    },
+    {
+      "cardId": 711684,
+      "name": "CEO Lise Hampton Edgars",
+      "type": "Character",
+      "reference": "18/134",
+      "file": "711684-ceo-lise-hampton-edgars.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711684-ceo-lise-hampton-edgars.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711684/ceo-lise-hampton-edgars",
+      "sourceSha256": "b693985f60243141a46e9d490349daf2e935150ca15f35a12135c61c7bebf753",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ab2f0916b6a93547e819245c918084b82bc9674e51e9ac8abb468f95d50414f6"
+    },
+    {
+      "cardId": 711685,
+      "name": "CEO William Edgars",
+      "type": "Character",
+      "reference": "46/134",
+      "file": "711685-ceo-william-edgars.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711685-ceo-william-edgars.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711685/ceo-william-edgars",
+      "sourceSha256": "3a518621a45e1f65547f6e6b0d44826c8b6aaf52387fdde739a4a47fb01283f8",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "3259b92ba2c30c932eddaf295cd8eba3a27da20db73459d9cfccd68130c203db"
+    },
+    {
+      "cardId": 711686,
+      "name": "Chaos Theory",
+      "type": "Event",
+      "reference": "102/134",
+      "file": "711686-chaos-theory.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711686-chaos-theory.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711686/chaos-theory",
+      "sourceSha256": "eb5900f4671501d4b112b2c250f3b20cfd43a45ff2af5af280c9a7bc4ac6d667",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "a0693faa77a1b93cd79ecf31d0057af6ff2a4c141ec41d7afbe5590ed575bd6b"
+    },
+    {
+      "cardId": 711687,
+      "name": "Concealed Fighting Pike",
+      "type": "Contingency",
+      "reference": "76/134",
+      "file": "711687-concealed-fighting-pike.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711687-concealed-fighting-pike.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711687/concealed-fighting-pike",
+      "sourceSha256": "851a892ba149ec911579bfd0a16e40e5e66597cedfd240b3073eebe4a0e19def",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e3a7c09f930d8182ae8ee051e6fc75cc4c06a352384b0744a0a7b249eeb1d847"
+    },
+    {
+      "cardId": 711688,
+      "name": "Corporate Espionage",
+      "type": "Conflict",
+      "reference": "64/134",
+      "file": "711688-corporate-espionage.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711688-corporate-espionage.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711688/corporate-espionage",
+      "sourceSha256": "57e7f87103b8b8ac47f73e0745751ccae32bc4ae71b76b1370f56f436c18fa24",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "8119aa5afa191184b49639ae98f1f4ec17277e82b93edb04762905e52606b7c8"
+    },
+    {
+      "cardId": 711689,
+      "name": "Corporate HQ",
+      "type": "Location",
+      "reference": "130/134",
+      "file": "711689-corporate-hq.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711689-corporate-hq.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711689/corporate-hq",
+      "sourceSha256": "be3821b6d453fd9ebafbf3c34f8178c14b9bd4ac46543910fb13bfbb4b5a7fe1",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "14487fed897c2194c2ec4704ad4bf1c9388d74b71dcce8b6012546900e578f7b"
+    },
+    {
+      "cardId": 711690,
+      "name": "Dark Dreams",
+      "type": "Aftermath",
+      "reference": "1/134",
+      "file": "711690-dark-dreams.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711690-dark-dreams.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711690/dark-dreams",
+      "sourceSha256": "d82e980455ba49cbf1988c9fe323ba2ce4c326da6fa2a28ed5fe29b254bb46c6",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "7275009e8dff747e3037aad4b8f5a7a312008350eba82cc3508126e5043c46c4"
+    },
+    {
+      "cardId": 711691,
+      "name": "Dawn of a New Age",
+      "type": "event",
+      "reference": "103/134",
+      "file": "711691-dawn-of-a-new-age.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711691-dawn-of-a-new-age.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711691/dawn-of-a-new-age",
+      "sourceSha256": "b40ec3808f2590692ca2e6e6a759fc9faa58f7d3076aebc7ca61b2749fad7645",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "d7ab990a2f579f1b23b7246aab3f93a65fae41c311c74ea1a99689e7b0f70ef0"
+    },
+    {
+      "cardId": 711692,
+      "name": "Disarm",
+      "type": "Contingency",
+      "reference": "77/134",
+      "file": "711692-disarm.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711692-disarm.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711692/disarm",
+      "sourceSha256": "de418fce3cbc59be8cd0e8204f847719051c94c6b42933402e7c516fc171618a",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "3be0e653f7e00df3fb7fd7e84073371da1505149e7e5e0b49085c5ebfd3cccbc"
+    },
+    {
+      "cardId": 711693,
+      "name": "Drozak",
+      "type": "Character",
+      "reference": "59/134",
+      "file": "711693-drozak.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711693-drozak.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711693/drozak",
+      "sourceSha256": "f0b12a32c3fc86fc2520e20ba564c659171298d262a71c3d437b84e217975b5b",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ea91500c5bca35812038228c12e9de91b04c35580b2b8457fdd800c45c3d25ad"
+    },
+    {
+      "cardId": 711694,
+      "name": "E.A.S. Cortez",
+      "type": "Fleet",
+      "reference": "123/134",
+      "file": "711694-e-a-s-cortez.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711694-e-a-s-cortez.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711694/eas-cortez",
+      "sourceSha256": "ac84e4a46fb2b3097f44f0c470edb930526a067bdbb3f072ba86b0c36b2d3acb",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "03c51a565184e30aaa52de0b2055565957913930dc7b2579aac3b8ba2b3db2ef"
+    },
+    {
+      "cardId": 711695,
+      "name": "Edgars Industries",
+      "type": "Group",
+      "reference": "125/134",
+      "file": "711695-edgars-industries.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711695-edgars-industries.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711695/edgars-industries",
+      "sourceSha256": "9cc42ab5619d4dd83c1e381b65c6d4f4e1050f2b026080676e5968902c28569a",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9cbca356a6b8c251e46e82e81bdd325d5f661c2381b01d010c299fd101cbd866"
+    },
+    {
+      "cardId": 711696,
+      "name": "Efficiency Drive",
+      "type": "Aftermath",
+      "reference": "3/134",
+      "file": "711696-efficiency-drive.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711696-efficiency-drive.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711696/efficiency-drive",
+      "sourceSha256": "fb6e2986445a91c74ae3725a18fb8a321f918012ae9bd350f3bf72edf1339620",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "a4ba2b8800e572a9d2f5803ca1c15649538e83a99c770f601dd4dd102279fedf"
+    },
+    {
+      "cardId": 711697,
+      "name": "Emperor Cotto",
+      "type": "Character",
+      "reference": "16/134",
+      "file": "711697-emperor-cotto.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711697-emperor-cotto.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711697/emperor-cotto",
+      "sourceSha256": "074141d3ee031de86f65f1d8f02f03f61746f18bbe4708ae23cc74edb20e0f96",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c5b09ace992722b2b4bfa81e1fb499d3ddfa321e6f71dc8b30230f1c2fab66c1"
+    },
+    {
+      "cardId": 711698,
+      "name": "Enduring Service",
+      "type": "Event",
+      "reference": "104/134",
+      "file": "711698-enduring-service.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711698-enduring-service.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711698/enduring-service",
+      "sourceSha256": "5b9a6426ee1510ff318fecb714f56fd73b43f20017057330cf703aee38745bb4",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9a6f55a1aeae0475ffe67fbea4d1f9c12fda4320df5d1b0a6b870cc2fabe3271"
+    },
+    {
+      "cardId": 711699,
+      "name": "Entil'Zha Sheridan",
+      "type": "Character",
+      "reference": "19/134",
+      "file": "711699-entil-zha-sheridan.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711699-entil-zha-sheridan.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711699/entilzha-sheridan",
+      "sourceSha256": "5c0e28d3fc66ba7404ff676fc2eddf5c828b2a3c683ca7a3550bac0d15c06386",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "0408be3dc7eae726e34716713d7f644f14b31ff3182b68921677abd4cf7dae6a"
+    },
+    {
+      "cardId": 711700,
+      "name": "Ericsson",
+      "type": "Character",
+      "reference": "20/134",
+      "file": "711700-ericsson.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711700-ericsson.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711700/ericsson",
+      "sourceSha256": "1de95f84ed7cabc62cd55de6953634c9722c63a72843b5cbedb673452355de43",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "d89a56e022d75e1ea6db87e65d6d9695b0ee47f58bdccfe432fd1ec87915376c"
+    },
+    {
+      "cardId": 711701,
+      "name": "Extortion",
+      "type": "Conflict",
+      "reference": "65/134",
+      "file": "711701-extortion.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711701-extortion.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711701/extortion",
+      "sourceSha256": "7ef082e57d77d529d3b0cef1a69a34999ce180d4a6b909157c16cb3c2e18996d",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "aaf9337e65f409db8d38d2e685feda8455af35f011fa6d7786232e5eb6b2d418"
+    },
+    {
+      "cardId": 711702,
+      "name": "Faceless Executive",
+      "type": "Character",
+      "reference": "47/134",
+      "file": "711702-faceless-executive.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711702-faceless-executive.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711702/faceless-executive",
+      "sourceSha256": "b34016c46ccdf91d4d5f0367537303da64736edf9ae46c3ceae56c7954947edb",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "25b7c2fa4a7c3182e9130a8b47e953bd6222ab2a5a01a0419d11b80176b6b72a"
+    },
+    {
+      "cardId": 711703,
+      "name": "Findell",
+      "type": "Character",
+      "reference": "48/134",
+      "file": "711703-findell.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711703-findell.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711703/findell",
+      "sourceSha256": "d49b529a9c1f2cbd02d0f29c04c47cf60c7218281e26d1a8d09597680dc303c5",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9ddb85baab2e12fba13d41b715c7c7bf41cf4532114168921741156cca76dfe5"
+    },
+    {
+      "cardId": 711704,
+      "name": "Flashy Maneuvers",
+      "type": "Contingency",
+      "reference": "78/134",
+      "file": "711704-flashy-maneuvers.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711704-flashy-maneuvers.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711704/flashy-maneuvers",
+      "sourceSha256": "39827b846724e42d094ab039c2593646948ee9eb4c67b96d7f2c8beab19324d3",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "caddb61c5b9715c70f9a26790728dd79a6089018d5c3bbd20dd5f655ca704bde"
+    },
+    {
+      "cardId": 711705,
+      "name": "FutureCorp",
+      "type": "Group",
+      "reference": "126/134",
+      "file": "711705-futurecorp.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711705-futurecorp.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711705/futurecorp",
+      "sourceSha256": "ed2ecf3fe89de65023db18a820ff745763291384bd8f5769c50bd8278a174816",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c6762b9a016ef4681d2fdb75692fb74302fcbc46a84cdc48b347dee777f15f04"
+    },
+    {
+      "cardId": 711706,
+      "name": "Garibaldi",
+      "type": "Character",
+      "reference": "49/134",
+      "file": "711706-garibaldi.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711706-garibaldi.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711706/garibaldi",
+      "sourceSha256": "0ef3e99ba86e4b6bb5adf28f940666c4fb3828d3dd129fff79b7c419736d8bf2",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "7ede2e8a930f31f3fe5cdfe039f8681181569c250b116a876ac707c133a25a78"
+    },
+    {
+      "cardId": 711707,
+      "name": "G'Dan",
+      "type": "Character",
+      "reference": "40/134",
+      "file": "711707-g-dan.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711707-g-dan.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711707/gdan",
+      "sourceSha256": "af6caaab11032ac1cf5faaeaf18257acab3a7e78459cd1f83121582905475352",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "1fbea7e8ed365cb93d144df82bdff47ab0f5de5f5e7e2bd59acf51c3f3a9241a"
+    },
+    {
+      "cardId": 711708,
+      "name": "Give Them What They Want",
+      "type": "conflict",
+      "reference": "66/134",
+      "file": "711708-give-them-what-they-want.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711708-give-them-what-they-want.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711708/give-them-what-they-want",
+      "sourceSha256": "f63c31902bd2dc59827ae068ae4bad23db8d2f40af6422b8d4c4c5947e05fb2b",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "a54dfb3535730d4a573fdc6fefa94bc1a7e66e92615e3b765b49b5e44aff0bef"
+    },
+    {
+      "cardId": 711709,
+      "name": "G'Kar",
+      "type": "Character",
+      "reference": "41/134",
+      "file": "711709-g-kar.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711709-g-kar.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711709/gkar",
+      "sourceSha256": "ac8338012daf663e4079cd04b7c3f7b6ff8a99234443b695a24cfa92d665d33d",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "2de56ff0bbb2f3a747ba96aec8e59942a9fcbdd650078b4abd507d393fc1d80c"
+    },
+    {
+      "cardId": 711710,
+      "name": "Guinevere Corey",
+      "type": "Character",
+      "reference": "21/134",
+      "file": "711710-guinevere-corey.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711710-guinevere-corey.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711710/guinevere-corey",
+      "sourceSha256": "790c1af606b1b632910466e395b3645f41dcd0a8f6017706d4d9b15873228647",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "820dc6bb9741f9aee4552e3beb94f2ff4caf40d8eb1d67d7e3e70e4e38d1e052"
+    },
+    {
+      "cardId": 711711,
+      "name": "Heart of Darkness",
+      "type": "Group",
+      "reference": "124/134",
+      "file": "711711-heart-of-darkness.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711711-heart-of-darkness.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711711/heart-of-darkness",
+      "sourceSha256": "5d7c9498c0fb3e69603dda7ae8985711bc5fc9fb43dd9d7045991ac1ea2d52d9",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4b675dfef1aa5a6cd0d8dc975c9042e4c7db4dc13c67c91b739e71099bd55ef0"
+    },
+    {
+      "cardId": 711712,
+      "name": "Hope for Victory",
+      "type": "Agenda",
+      "reference": "8/134",
+      "file": "711712-hope-for-victory.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711712-hope-for-victory.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711712/hope-for-victory",
+      "sourceSha256": "b4fbd8c2a24150b1a59c54b5a3950b93dbc1860dbaadbe821563446226616632",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c5452b4d98a1309a4a8236f68813446959443b669be9fd93b59b9b4e4c3ea5a3"
+    },
+    {
+      "cardId": 711713,
+      "name": "IPX",
+      "type": "Group",
+      "reference": "127/134",
+      "file": "711713-ipx.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711713-ipx.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711713/ipx",
+      "sourceSha256": "09b4328947fe876f7903a3077d1b0c3f014b11e709e845cc143c60f6f1de30c3",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e419ef8d6383e627a0cf40ecf7a1d4d300aee7fea7933bf2ea16672686ec64d5"
+    },
+    {
+      "cardId": 711714,
+      "name": "Jack",
+      "type": "Character",
+      "reference": "22/134",
+      "file": "711714-jack.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711714-jack.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711714/jack",
+      "sourceSha256": "bbd9f2144b98f170c41a3afd271d76f35725e679e08b120738a93c31c2f20d52",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4fe023ebb24d534ef51573a556b570972d3f6627bfcf63ce5cc570b287bde2a9"
+    },
+    {
+      "cardId": 711715,
+      "name": "Jeffrey Sinclair - AS",
+      "type": "Character",
+      "reference": "23/134",
+      "file": "711715-jeffrey-sinclair-as.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711715-jeffrey-sinclair-as.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711715/jeffrey-sinclair-as",
+      "sourceSha256": "0c0ff04fe7cefe86ea146c08f3c37a93ba46b6cb9de3475ae594892be4c8f90b",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "96514e89fab1ec6c2927241c9ab0c4068feb12232df84d495c9b90b3a2abf5dc"
+    },
+    {
+      "cardId": 711716,
+      "name": "Ka'tok",
+      "type": "enhancement",
+      "reference": "84/134",
+      "file": "711716-ka-tok.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711716-ka-tok.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711716/katok",
+      "sourceSha256": "8192e7267321a15920da3999214d1ba76b1d8eb0ac4ec459776c21f98b56f332",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "6407a5cd9322a6dbb9bf2e575b01f31f1ce7b967155d0c0e83f14e8ca6770007"
+    },
+    {
+      "cardId": 711717,
+      "name": "Last Man Standing",
+      "type": "conflict",
+      "reference": "67/134",
+      "file": "711717-last-man-standing.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711717-last-man-standing.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711717/last-man-standing",
+      "sourceSha256": "8a308e40fb0bf48c6ef3cd08206c55ca8222327f325dc606aa2e0da403fc100f",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c160bcb25a39998fc0c96b175ab06ffbe725c7a8eb9600cfa0a00e698730ac61"
+    },
+    {
+      "cardId": 711718,
+      "name": "Make Money Fast",
+      "type": "Event",
+      "reference": "105/134",
+      "file": "711718-make-money-fast.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711718-make-money-fast.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711718/make-money-fast",
+      "sourceSha256": "8da21ca360bc95f6ba1f2a3ec79d77f18103683875626972db07dcdcf0014e61",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "a89c6b41cf114a24873ba79b5a3561b752b24c4521b60f4cc5f1d246363e0e67"
+    },
+    {
+      "cardId": 711719,
+      "name": "Marcus",
+      "type": "Character",
+      "reference": "50/134",
+      "file": "711719-marcus.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711719-marcus.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711719/marcus",
+      "sourceSha256": "c9b94d1c4e52115fce295a9a9b65578552f095f13621697d62a66d3cb576a901",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "52b40070dc9d3e1746752804dbd1f28fbaed2782b99df486c7660c96c687affe"
+    },
+    {
+      "cardId": 711720,
+      "name": "Market Dominance",
+      "type": "Agenda",
+      "reference": "9/134",
+      "file": "711720-market-dominance.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711720-market-dominance.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711720/market-dominance",
+      "sourceSha256": "374001e8d698311084d9a946952721e6ecb6b706bb81f7d92efe413d4ce10f5b",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "cb9b4a42f5cb7973399ba87f312c103c7d73e2cf521d3d3fcef35b60bfcdc76c"
+    },
+    {
+      "cardId": 711721,
+      "name": "Masterful Plan",
+      "type": "Contingency",
+      "reference": "79/134",
+      "file": "711721-masterful-plan.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711721-masterful-plan.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711721/masterful-plan",
+      "sourceSha256": "0e4373c6c177acbd0a21bb84cf6d48f64b913e3cdc22908d65602356f07b9f80",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "af0eab3c85a5d049e6272c3131faa85ff6b8182f21afff0d0a898c52de533822"
+    },
+    {
+      "cardId": 711722,
+      "name": "Media Monopolist",
+      "type": "Agenda",
+      "reference": "10/134",
+      "file": "711722-media-monopolist.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711722-media-monopolist.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711722/media-monopolist",
+      "sourceSha256": "e7fbed59e2751808bed93a2dbe42dfca255b8d2129bf4ad68a45ea2909e7632d",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "73d6bd1f4e14367c104e0d4bdc89e1d4c542c9b6b7667e15e652fb666fd8adf4"
+    },
+    {
+      "cardId": 711723,
+      "name": "Minbari Worker",
+      "type": "Character",
+      "reference": "30/134",
+      "file": "711723-minbari-worker.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711723-minbari-worker.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711723/minbari-worker",
+      "sourceSha256": "a87b7b77366919fa9ec0bb230468a3967296cb445c794eb39e6bf6eff51c16b2",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "626cc6b21c71386bdb1fb87882119130a8e6691bf680544da315f031d6f6e753"
+    },
+    {
+      "cardId": 711724,
+      "name": "Mora'dum",
+      "type": "Conflict",
+      "reference": "68/134",
+      "file": "711724-mora-dum.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711724-mora-dum.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711724/moradum",
+      "sourceSha256": "77b1503cee0e5f100562497e7469d03741091eacc2728a2311546de4838a15a3",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "3537f96d596807453b9dc990f5fe972d4f24b39d6e9901e7c28204dad02704ba"
+    },
+    {
+      "cardId": 711725,
+      "name": "Morann",
+      "type": "Character",
+      "reference": "31/134",
+      "file": "711725-morann.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711725-morann.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711725/morann",
+      "sourceSha256": "25f71433e730d1e2c67352c8e297d26384d6d0554b3b6a3c96260636598b32bc",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "7d6dc45ad864880b19de8c7dd473036354c8022b830c58e9e09045c7083fc407"
+    },
+    {
+      "cardId": 711726,
+      "name": "Mr. Paretti",
+      "type": "Character",
+      "reference": "51/134",
+      "file": "711726-mr-paretti.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711726-mr-paretti.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711726/mr-paretti",
+      "sourceSha256": "bf7753df69c54aa40a7d2060a61e84728703c2849dfbe81cf7cb8412830f7400",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "913d9bafc390f19d30b018aea95e31c833818052e823045ea8cb9df9a14644ce"
+    },
+    {
+      "cardId": 711727,
+      "name": "Neoma Connoly",
+      "type": "Character",
+      "reference": "52/134",
+      "file": "711727-neoma-connoly.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711727-neoma-connoly.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711727/neoma-connoly",
+      "sourceSha256": "49fcb8e4b4fbd1987b766ba33b1b9a0734a3a21b2e4a4f932902f6b09007b3c9",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "da2767b0440a2e2789bed9be73c28ff2582540af26171369ccb83abe80c007f9"
+    },
+    {
+      "cardId": 711728,
+      "name": "Nhim/Grem",
+      "type": "Character",
+      "reference": "60/134",
+      "file": "711728-nhim-grem.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711728-nhim-grem.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711728/nhimgrem",
+      "sourceSha256": "7b2f4395049356cf34db98bcd00c763836bcdefd18e8a65b7b84310a52ca0c0a",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e45e9f9cd3ca1cc7884bb06728331c58f8cb37372e5f8acad49e96b2dccf1760"
+    },
+    {
+      "cardId": 711729,
+      "name": "None Shall Pass",
+      "type": "Contingency",
+      "reference": "80/134",
+      "file": "711729-none-shall-pass.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711729-none-shall-pass.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711729/none-shall-pass",
+      "sourceSha256": "1abf33ecf2c3567a79177299d0918a108d2bcaa2d23a0de5ca6a64e194dedc8e",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c6e0a790f81487489d2e4d3f1083afbc22a3c66ef30c7bf22d49124bc0636377"
+    },
+    {
+      "cardId": 711730,
+      "name": "Nozakk",
+      "type": "Character",
+      "reference": "32/134",
+      "file": "711730-nozakk.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711730-nozakk.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711730/nozakk",
+      "sourceSha256": "cd12371248602f871c5662970e32809892d6be2cbea8ddab09cbaba73f86afba",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "edb18470bb354ae5600d9dfbfb11c78ddb66213ee9f5c9c46d8201c8ee6c9a18"
+    },
+    {
+      "cardId": 711731,
+      "name": "Oath of Honor",
+      "type": "Event",
+      "reference": "100/134",
+      "file": "711731-oath-of-honor.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711731-oath-of-honor.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711731/oath-of-honor",
+      "sourceSha256": "c1cae1e94d7283ad98086b8066796b6fe749fc29d818f1e0b2cf11a37a87b2d6",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "b270117e7e21c04f6d4f4972b1e67358603aedc1b8203142d3d6749ef448856b"
+    },
+    {
+      "cardId": 711732,
+      "name": "Off Planet Accounts",
+      "type": "Contingency",
+      "reference": "81/134",
+      "file": "711732-off-planet-accounts.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711732-off-planet-accounts.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711732/off-planet-accounts",
+      "sourceSha256": "9b9e122aefcd7de786ca02719299165e9860d5a6ff00603ddd2eac7fae53d9d1",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "65c0f43a66134f3dc30442577ae57d48ad2b7fc497df7ae1f9e13c8991abc421"
+    },
+    {
+      "cardId": 711733,
+      "name": "Order",
+      "type": "Event",
+      "reference": "106/134",
+      "file": "711733-order.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711733-order.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711733/order",
+      "sourceSha256": "d388182d078fdcf66341245ca8052f59382329da212311979ab12d488ca8c3fb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "757cb0826cfbe540e14c37cef9442e049d4c2ddca4b43c45caef96c238c400a3"
+    },
+    {
+      "cardId": 711734,
+      "name": "Orin Zento",
+      "type": "Character",
+      "reference": "24/134",
+      "file": "711734-orin-zento.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711734-orin-zento.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711734/orin-zento",
+      "sourceSha256": "179e22f2d308b414ae16307f665cc602649f4e378ffc5ecef8771d9ea9ca8ab0",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "8f2a324928e4b3b26ba4a48a57eedee830f314180498817a28517d64ef61c479"
+    },
+    {
+      "cardId": 711735,
+      "name": "Out-fought",
+      "type": "Event",
+      "reference": "107/134",
+      "file": "711735-out-fought.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711735-out-fought.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711735/out-fought",
+      "sourceSha256": "8fa53b79d21c29e0149ec0721793a15dba6940d6f1d9a33388b4b05b0719b57b",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c903997b47db8923ae38cdcf39ac3f755cfc50700edbb12931fb684e96e123bc"
+    },
+    {
+      "cardId": 711736,
+      "name": "Out-led",
+      "type": "Event",
+      "reference": "108/134",
+      "file": "711736-out-led.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711736-out-led.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711736/out-led",
+      "sourceSha256": "7437e8221c273b7242ebf0adb6c69cd776dc0d1f261067ca758ab85a9a94a22d",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "b57cefb1ec4505612218d4c5509e14c1c19bfe491f13ec0695622b2289ebf000"
+    },
+    {
+      "cardId": 711737,
+      "name": "Out-maneuvered",
+      "type": "Event",
+      "reference": "109/134",
+      "file": "711737-out-maneuvered.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711737-out-maneuvered.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711737/out-maneuvered",
+      "sourceSha256": "e4915e953c345144fb864088d093a6634f170cce52c407a813e9a1c1bb091e7b",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ee925f00cf04f58e79fdf7647f57c6d543436b1353e6f439adefb97cdb5ef349"
+    },
+    {
+      "cardId": 711738,
+      "name": "Out-thought",
+      "type": "Event",
+      "reference": "110/134",
+      "file": "711738-out-thought.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711738-out-thought.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711738/out-thought",
+      "sourceSha256": "59e8944f8ea475531e53268dd96b8d646e9229ac11ed673b8ab50d8a58f8cd01",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "1798645c7aca930d0a81360d26d0343b707b481c9e1a4ea80ecafbc255b0902c"
+    },
+    {
+      "cardId": 711739,
+      "name": "Out-witted",
+      "type": "Event",
+      "reference": "111/134",
+      "file": "711739-out-witted.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711739-out-witted.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711739/out-witted",
+      "sourceSha256": "d522ab10146d4655ab1deba932604fbc5c9a39103f5243b23a7dd36d4ea487ce",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "bf78571c9a300e07759101056481ac55aad7a86eaab49acdcce27a47a9db9463"
+    },
+    {
+      "cardId": 711740,
+      "name": "Postal Service",
+      "type": "Group",
+      "reference": "128/134",
+      "file": "711740-postal-service.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711740-postal-service.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711740/postal-service",
+      "sourceSha256": "a2d0396205441bcd86df6b0b29fa5132999a32b7e61cd5d2558e0c8c8e105d69",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "8faaf4e2b93b3a1a94c0e37a8b27f1d0ac6b03a75decf85a99bce1a9730cbf26"
+    },
+    {
+      "cardId": 711741,
+      "name": "President Delenn",
+      "type": "Character",
+      "reference": "33/134",
+      "file": "711741-president-delenn.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711741-president-delenn.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711741/president-delenn",
+      "sourceSha256": "ed1a3c3aa975315d81ee9a15a92897707112c109b7ee28b60f214e5054cb67c3",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "ea2e464bc68eaf579114f25f7d9e881cd838dcb4ed8df7e872a5251b4412a923"
+    },
+    {
+      "cardId": 711742,
+      "name": "Ranger Banner",
+      "type": "Enhancement",
+      "reference": "87/134",
+      "file": "711742-ranger-banner.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711742-ranger-banner.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711742/ranger-banner",
+      "sourceSha256": "04102a290ec745b0e0f05f51320797a206983888fd717c036931b970d1952e24",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "b37d132e39582d023654383d4e188a92228e3d1983345f03565d5e84ccb62342"
+    },
+    {
+      "cardId": 711743,
+      "name": "Ranger Fighting Pike",
+      "type": "Enhancement",
+      "reference": "88/134",
+      "file": "711743-ranger-fighting-pike.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711743-ranger-fighting-pike.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711743/ranger-fighting-pike",
+      "sourceSha256": "3fc34ec2b838925d5ad66569e7a301572c710dfdbdae0f7a043b9bb45442de70",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "76cb9c675bb957e57bc2e45d579f173473537683def2a4d18b7229bdda896712"
+    },
+    {
+      "cardId": 711744,
+      "name": "Ranger Infiltrator",
+      "type": "Character",
+      "reference": "53/134",
+      "file": "711744-ranger-infiltrator.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711744-ranger-infiltrator.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711744/ranger-infiltrator",
+      "sourceSha256": "7972e6b4472e47d636db34a2f4ab22e086e40b14d74053924c8ad4200e5c97fb",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "56e433ead29c14b92d0ba323eb58ea9fbce2a9f2c51c309a12f35df8eafed8bf"
+    },
+    {
+      "cardId": 711745,
+      "name": "Ranger Operative",
+      "type": "Character",
+      "reference": "54/134",
+      "file": "711745-ranger-operative.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711745-ranger-operative.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711745/ranger-operative",
+      "sourceSha256": "783f5767ad4cba184185ab17791b1c740df933b1d86f2515cfb29b05f5a1a866",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c5fe9effe62032d8a59b79784e6a3259e0dcced6e1e43881c3b12ebd6811b0b1"
+    },
+    {
+      "cardId": 711746,
+      "name": "Ranger Pin",
+      "type": "Aftermath",
+      "reference": "4/134",
+      "file": "711746-ranger-pin.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711746-ranger-pin.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711746/ranger-pin",
+      "sourceSha256": "53a3c993c9ff0714d34c390c9b47e07b188d37883755c22c2ef4e8bcbc03188e",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "73f029ccc8331dbe097fe929f25377ac03e8b00f582b639bdc79320db45af722"
+    },
+    {
+      "cardId": 711747,
+      "name": "Ranger Sakai",
+      "type": "Character",
+      "reference": "55/134",
+      "file": "711747-ranger-sakai.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711747-ranger-sakai.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711747/ranger-sakai",
+      "sourceSha256": "1b29971e4a02f954b362b68ee7349c62847636c20a52f8b270577035d038e740",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e618f1ee203e2cfccb3f8725eb799f942d36c229aef2a83b573a2b3974db3964"
+    },
+    {
+      "cardId": 711748,
+      "name": "Rastenn",
+      "type": "Character",
+      "reference": "34/134",
+      "file": "711748-rastenn.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711748-rastenn.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711748/rastenn",
+      "sourceSha256": "aa63f44bb5d1c92861d81203fab5bf2dcdd7ac91266745da20e66d06c1727af4",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "418700ff696fa0e2c734bf42e7e327d3e265b66bcd162326fdb82cbc59a181a5"
+    },
+    {
+      "cardId": 711749,
+      "name": "Ratings Battle",
+      "type": "Conflict",
+      "reference": "69/134",
+      "file": "711749-ratings-battle.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711749-ratings-battle.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711749/ratings-battle",
+      "sourceSha256": "a112fc472bae7a4ef2f2d3638c9889bb2fbc7c4f92d0425c07567cb42deb117d",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "64b57801e7afedc5943185f704eff18504bf46c927f022b69f604b24c57212b7"
+    },
+    {
+      "cardId": 711750,
+      "name": "Sech Durhan",
+      "type": "Character",
+      "reference": "35/134",
+      "file": "711750-sech-durhan.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711750-sech-durhan.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711750/sech-durhan",
+      "sourceSha256": "dc81016c1f6bcf7aa3a146432a5f28493a41de31500961dde648038cfad36aed",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "f253d2df605bc3a7f07f3169c1e006253f2ff96575e75245698ffdd615c9b938"
+    },
+    {
+      "cardId": 711751,
+      "name": "Sech Turval",
+      "type": "Character",
+      "reference": "36/134",
+      "file": "711751-sech-turval.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711751-sech-turval.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711751/sech-turval",
+      "sourceSha256": "060ea5f95259304a77c9b131e9cb27356fbb6dec02c8bcb94d775827c644e2ce",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "81e6aca206be86d1d3adfb1fba237e3061f6bab395ddab5089ceb565fcf14ed8"
+    },
+    {
+      "cardId": 711752,
+      "name": "Sheedos",
+      "type": "Character",
+      "reference": "37/134",
+      "file": "711752-sheedos.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711752-sheedos.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711752/sheedos",
+      "sourceSha256": "65262b37bb2bcee67566fa4f0dadafe671ca742aaa118ac5196b36360f069211",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9a1aa8338e32df2d54f9626a081aacc93284343822a4cc1b8eacdfa13bbc9ad4"
+    },
+    {
+      "cardId": 711753,
+      "name": "Sleeping In Light",
+      "type": "Aftermath",
+      "reference": "5/134",
+      "file": "711753-sleeping-in-light.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711753-sleeping-in-light.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711753/sleeping-in light",
+      "sourceSha256": "21292d5b713ceb3f239eb3b3f7b5cfd67741b497c39404193f6257d871f30c99",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "3a2f0f7d7e450745fb0ce5b77856fc6761ba243de867f575dd79eb2fb596ae76"
+    },
+    {
+      "cardId": 711754,
+      "name": "Stephen Franklin, DXb",
+      "type": "Character",
+      "reference": "25/134",
+      "file": "711754-stephen-franklin-dxb.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711754-stephen-franklin-dxb.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711754/stephen-franklin-dxb",
+      "sourceSha256": "ccc601c987b9fffb005eaaf261c4af75eb48b5d1532ad7985fc00b5d3fdf845e",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "704177611e93c6c7cc33c6ab6fb2ba04d05027541e920bb8affbce540f0f04bc"
+    },
+    {
+      "cardId": 711755,
+      "name": "Stevens",
+      "type": "Character",
+      "reference": "26/134",
+      "file": "711755-stevens.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711755-stevens.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711755/stevens",
+      "sourceSha256": "a182e83d7b8b4fb32105ea68649f4fee6cc13472bc2640f94c7e91782f5c7ae3",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "7fd011fa0871e781f6c46e7450fc4842069ce4caff81a2512f9fefa143c394fe"
+    },
+    {
+      "cardId": 711756,
+      "name": "Strong-Arm tactics",
+      "type": "event",
+      "reference": "112/134",
+      "file": "711756-strong-arm-tactics.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711756-strong-arm-tactics.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711756/strong-arm-tactics",
+      "sourceSha256": "30d9294d6a4decbf33f511d055c40fb6f958f2d442e6954487e44345050542cb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e28fd03a5f06e398dc44d207403594964ef47c78dd440b626a2277be2bce03b0"
+    },
+    {
+      "cardId": 711757,
+      "name": "Subsidiary(1)",
+      "type": "Location",
+      "reference": "131/134",
+      "file": "711757-subsidiary-1.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711757-subsidiary-1.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711757/subsidiary1",
+      "sourceSha256": "90c28e199b763a711f6c02899303c7ceec3f4c21fb06388e16cfb4d8773c76bf",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "0355d302ac9ba42b9f8614e9f5f19779ae35c58de1d76613f573c415132ba7d2"
+    },
+    {
+      "cardId": 711758,
+      "name": "Subsidiary(2)",
+      "type": "Location",
+      "reference": "132/134",
+      "file": "711758-subsidiary-2.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711758-subsidiary-2.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711758/subsidiary2",
+      "sourceSha256": "b7a071406c42e4227314d9ee8c712e501948170149d9e16304cc425c125ae729",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "0355d302ac9ba42b9f8614e9f5f19779ae35c58de1d76613f573c415132ba7d2"
+    },
+    {
+      "cardId": 711760,
+      "name": "Subsidiary(3)",
+      "type": "Location",
+      "reference": "133/134",
+      "file": "711760-subsidiary-3.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711760-subsidiary-3.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711760/subsidiary3",
+      "sourceSha256": "2e11cd9085994dbdc1a67e3abea1cf7e35669c943ca5bab0e2d1a07be29d3fb1",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "0355d302ac9ba42b9f8614e9f5f19779ae35c58de1d76613f573c415132ba7d2"
+    },
+    {
+      "cardId": 711761,
+      "name": "Successful IPO",
+      "type": "Enhancement",
+      "reference": "89/134",
+      "file": "711761-successful-ipo.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711761-successful-ipo.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711761/successful-ipo",
+      "sourceSha256": "a27a844e5604ac80fd636d877886fa2232e47bde1e820a3c7de61d1d8cd50c7c",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "489ffef01b62497e8616cb2d52318e2d2456553685243c7293f0c76123794c94"
+    },
+    {
+      "cardId": 711762,
+      "name": "Superiority",
+      "type": "Event",
+      "reference": "113/134",
+      "file": "711762-superiority.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711762-superiority.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711762/superiority",
+      "sourceSha256": "3181e16bb51c878158159e95415e2c691ab88f446deb7bbd94c6f9001d610cae",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c7f94cd6305c8960176c5c3ebb1b78f663f9bf76d02110c1a203e5c54ee72737"
+    },
+    {
+      "cardId": 711763,
+      "name": "Survival Training",
+      "type": "Enhancement",
+      "reference": "90/134",
+      "file": "711763-survival-training.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711763-survival-training.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711763/survival-training",
+      "sourceSha256": "0d73903fb95eedfb8b1e2f228f8bdef424b9b92edde0b23038dc6cd180000b96",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "19167b50a40ca3e3419dfac4260de641de55d8b244847ad3cd2da8139cc733a7"
+    },
+    {
+      "cardId": 711764,
+      "name": "Swat!",
+      "type": "Contingency",
+      "reference": "73/134",
+      "file": "711764-swat.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711764-swat.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711764/swat",
+      "sourceSha256": "c73a19e51b047c437e086e79f23babc344d6ff41bcdca8ff67bf217459a0b0e6",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "8eccc3b18244539b645fed66dd01b181b466163f8e6217b582efac264b34b067"
+    },
+    {
+      "cardId": 711765,
+      "name": "Take What They Want",
+      "type": "Conflict",
+      "reference": "70/134",
+      "file": "711765-take-what-they-want.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711765-take-what-they-want.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711765/take-what-they-want",
+      "sourceSha256": "1d8397b27b4aa684157c4e79ce8aa3e7b1bb310908bdc1a93276a43d86637707",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "8e81efb4275bd849ef33bed751fe30e999b1447ec3551116db5840db8e24171b"
+    },
+    {
+      "cardId": 711766,
+      "name": "Tannier",
+      "type": "Character",
+      "reference": "38/134",
+      "file": "711766-tannier.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711766-tannier.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711766/tannier",
+      "sourceSha256": "88bf832fb3f75dbeaebd9c0559b107c1edae2ceaffe4d78c990c25804917890b",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9ecb722c21781df42fb994448ca9f766b6c51390c1932d932c00cd191f961840"
+    },
+    {
+      "cardId": 711767,
+      "name": "Taro Isogi",
+      "type": "Character",
+      "reference": "56/134",
+      "file": "711767-taro-isogi.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711767-taro-isogi.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711767/taro-isogi",
+      "sourceSha256": "0bb415a9fe88cf2ae9df7e3dce4d1b388a5c99696ef0c621ccad96f17ed08cc6",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4417654c63a5d2d2b5054077c4b427484d0d4794b1b7398c0122e153e82b4ce8"
+    },
+    {
+      "cardId": 711768,
+      "name": "Tessa Halloran",
+      "type": "Character",
+      "reference": "57/134",
+      "file": "711768-tessa-halloran.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711768-tessa-halloran.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711768/tessa-halloran",
+      "sourceSha256": "231ff9e9fea63baefa55ff0d5f914e0c2c7497f79933a05196b9a916eba9aa64",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4aeb9fcf04a3d9748af324d89c5411b1b273617351e35f0d42a4a264a46bfccb"
+    },
+    {
+      "cardId": 711769,
+      "name": "The Almighty Credit",
+      "type": "Event",
+      "reference": "114/134",
+      "file": "711769-the-almighty-credit.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711769-the-almighty-credit.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711769/the-almighty-credit",
+      "sourceSha256": "7d5e47421c9358d736fdfa31244add1bd9d08e1f49e32a5e302ea348aa939513",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "62ccfd218883af784a4f96259cc824a0ccbc3a48667909c3567d12be2a67c6c7"
+    },
+    {
+      "cardId": 711770,
+      "name": "The Bottom Line",
+      "type": "Conflict",
+      "reference": "71/134",
+      "file": "711770-the-bottom-line.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711770-the-bottom-line.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711770/the-bottom-line",
+      "sourceSha256": "1e71711bebdfd9cab53b1e80270801b897a8ce8cab1b24fd696de2a6da82ee18",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e6e97a548a3e067a1d4cbd6830c2348cbf97a26817e1e9b3122ac9fff72e2d54"
+    },
+    {
+      "cardId": 711771,
+      "name": "The Misalliance",
+      "type": "Agenda",
+      "reference": "11/134",
+      "file": "711771-the-misalliance.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711771-the-misalliance.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711771/the-misalliance",
+      "sourceSha256": "13d4b0a2bd3840615805c706d8e7f4bad394abf003d4a97770e5bb703dea9ae0",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "7e880b44492deb46b4bc73dd946e3af96093a9a345e36eba46510026ed59be9f"
+    },
+    {
+      "cardId": 711772,
+      "name": "The Rush Act",
+      "type": "Event",
+      "reference": "115/134",
+      "file": "711772-the-rush-act.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711772-the-rush-act.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711772/the-rush-act",
+      "sourceSha256": "cfaee385a3557fc8986e65f0e08c1830cd915a6f4a307488ce5b53d733b6f6e7",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "84c188308b4c3430cf580ab09bdf83dda32ba7341cfabb7cb3e32c5e55b2144a"
+    },
+    {
+      "cardId": 711773,
+      "name": "The Universe Today",
+      "type": "Group",
+      "reference": "129/134",
+      "file": "711773-the-universe-today.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711773-the-universe-today.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711773/the-universe-today",
+      "sourceSha256": "eb7cb114c9c96004a4c3b7610a684782285e58d60b798fcaa5d1fffc40d6c62a",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "72bdeeeaea90bbb56fc87c2998f4cb190c8b0e81d9095ee6fda830f5310e2a03"
+    },
+    {
+      "cardId": 711774,
+      "name": "The Wealth of Planets",
+      "type": "Event",
+      "reference": "116/134",
+      "file": "711774-the-wealth-of-planets.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711774-the-wealth-of-planets.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711774/the-wealth-of-planets",
+      "sourceSha256": "a4f64c0a9c2355bb03f6e569aaae8d005411aa890fb98f27124a968bad1af7f7",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "05904e80f9d0738d9902f48f192513fb40461484d1a398051e8d3ca487a7f9cb"
+    },
+    {
+      "cardId": 711775,
+      "name": "The Zocalo",
+      "type": "Enhancement",
+      "reference": "91/134",
+      "file": "711775-the-zocalo.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711775-the-zocalo.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711775/the-zocalo",
+      "sourceSha256": "ce6b09fb58a06389cc6de2e2c233aa7b2c577b2ffbd9162e2251d946a205ff2c",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "86d117927898d5eda1cef728a97f6824ff942bc896cfafbc331a2747822d3c8a"
+    },
+    {
+      "cardId": 711776,
+      "name": "To Find",
+      "type": "Event",
+      "reference": "117/134",
+      "file": "711776-to-find.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711776-to-find.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711776/to-find",
+      "sourceSha256": "639ba0600d8632118b4c95bf9ad487f3714b1198a31e20a28ea3ba8529a45a6e",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "5d352b6c1551a86db5af4a0db25a1c329bca771fcbfc2727158b4aecad39975b"
+    },
+    {
+      "cardId": 711777,
+      "name": "To Seek",
+      "type": "Event",
+      "reference": "118/134",
+      "file": "711777-to-seek.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711777-to-seek.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711777/to-seek",
+      "sourceSha256": "9debce2523ee77fe0f010cf37f28c2287878bb55b32483d3b3aa760488d260fb",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "4f775b8c4caee34ab4610b40ca76e808c29131f3391e056c8e4fe09f05e155ba"
+    },
+    {
+      "cardId": 711778,
+      "name": "To Strive",
+      "type": "Enhancement",
+      "reference": "92/134",
+      "file": "711778-to-strive.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711778-to-strive.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711778/to-strive",
+      "sourceSha256": "02330dfd330a2a34e0c643681758352dc17d72818335529ec1b9b6a0f4f1f009",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "90700c65a27f09a0d46615a5e3abb496647dfb68a975e2bdf594d0dd083e0af0"
+    },
+    {
+      "cardId": 711779,
+      "name": "Trust the Corps",
+      "type": "Agenda",
+      "reference": "6/134",
+      "file": "711779-trust-the-corps.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711779-trust-the-corps.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711779/trust-the-corps",
+      "sourceSha256": "9ce65c338aac50ba0a518e419d4eb2f7d34c9fa0812c9d99d466f27233da4f04",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "071c12ccf403d7f650e58b3f3b9134d379d0b663d61a33440d1dfb5e2c38f83f"
+    },
+    {
+      "cardId": 711780,
+      "name": "Tuzanor ",
+      "type": "Enhancement",
+      "reference": "93/134",
+      "file": "711780-tuzanor.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711780-tuzanor.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711780/tuzanor ",
+      "sourceSha256": "6e193a8516c7ba8578250b304da5f2232493777b991412e33f02a1a88913b7d2",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "fc68568da2384221d162ccc151d129f4c09f25d1abced4940da06dc6985efa80"
+    },
+    {
+      "cardId": 711781,
+      "name": "Undermined",
+      "type": "Event",
+      "reference": "119/134",
+      "file": "711781-undermined.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711781-undermined.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711781/undermined",
+      "sourceSha256": "90932617b1ebb054c08a504cc871c4f8aeaca80dc0dffc87aaf6a184b5b203ac",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9eb04f07f637600697068979c28a5e886e94d6b7047f867fc2fb931743d612b9"
+    },
+    {
+      "cardId": 711782,
+      "name": "Unyeilding",
+      "type": "Contingency",
+      "reference": "82/134",
+      "file": "711782-unyeilding.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711782-unyeilding.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711782/unyeilding",
+      "sourceSha256": "7efde2a866daf5c4ecd4b844949db8668168cae631c7ea9eee5416bb0b086d2f",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "6fbb2a9304d4e9d03f6e07b41480d5e3934e47a7ebab5d3c4e7dbf9e28bf14f5"
+    },
+    {
+      "cardId": 711783,
+      "name": "Valen's Gift",
+      "type": "Agenda",
+      "reference": "12/134",
+      "file": "711783-valen-s-gift.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711783-valen-s-gift.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711783/valens-gift",
+      "sourceSha256": "92f95e19e31a9465861111732a5023e0d6ed0e1fd107cf1b07b6d51b55dec573",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "5b82c42011e04bf52224ba6eafa41689b14e15aac47634a676f90d8102f733f9"
+    },
+    {
+      "cardId": 711784,
+      "name": "Wade, Corporate Thug",
+      "type": "Character",
+      "reference": "58/134",
+      "file": "711784-wade-corporate-thug.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711784-wade-corporate-thug.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711784/wade-corporate-thug",
+      "sourceSha256": "5ad691a720ff8d77f203ef6ad32d99dbc03e4fd59febe84c88484015243f2dea",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "02120dd6d5e8955987a57acaef73d2cbf3d917ea35555d8e9adf300bd5a3f420"
+    },
+    {
+      "cardId": 711785,
+      "name": "We Serve the One",
+      "type": "Enhancement",
+      "reference": "94/134",
+      "file": "711785-we-serve-the-one.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711785-we-serve-the-one.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711785/we-serve-the-one",
+      "sourceSha256": "0c6ac2309f427c5b02bcd75dc4ef22006a8c4b7fa0eb70acf3e12855b80a4442",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "75ceca54c9cc97ef3eb58f3d1067db94b971b21d5b7c1af2ac636bf25a8fdf30"
+    },
+    {
+      "cardId": 711786,
+      "name": "Where No Others Will Enter",
+      "type": "Enhancement",
+      "reference": "95/134",
+      "file": "711786-where-no-others-will-enter.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711786-where-no-others-will-enter.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711786/where-no-others-will-enter",
+      "sourceSha256": "44b09b920758fc86a8055bd0f93496c1771da83e11496c88e8499f7ecdbb7fe7",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "81260618fa2b0904136f7668a2694e283170ca8550786771d9255f52ccc9978a"
+    },
+    {
+      "cardId": 711787,
+      "name": "White Star 2",
+      "type": "Enhancement",
+      "reference": "96/134",
+      "file": "711787-white-star-2.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711787-white-star-2.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711787/white-star-2",
+      "sourceSha256": "217adce0d4693103924a7a787f6438ca6e106a126f78b63808f3daf272f32388",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "0aacbcac2e409ba4a0cd0da6967ffa35c8f8b055f9e9ce934aefd63959b3ba5d"
+    },
+    {
+      "cardId": 711788,
+      "name": "White Star 27",
+      "type": "Enhancement",
+      "reference": "97/134",
+      "file": "711788-white-star-27.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711788-white-star-27.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711788/white-star-27",
+      "sourceSha256": "f70a0771fe576b2c4257ae56b2012f3ff5b90d7dbbbcf66a81e87b6233e6bf27",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c40bc0dcf81b3d4c6016724b31743568ae432290dae6787e9aae6343568ec5d5"
+    },
+    {
+      "cardId": 711789,
+      "name": "White Star 90",
+      "type": "Enhancement",
+      "reference": "98/134",
+      "file": "711789-white-star-90.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711789-white-star-90.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711789/white-star-90",
+      "sourceSha256": "d9340444cf33e2e8cffdd45fa4728016d5649dc19fed40ae5966c8b59299644e",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "5b0b2e5b961b2ea18392f6e37bec0615d61f8dad49ff7aec72c9a43edb06b0fd"
+    },
+    {
+      "cardId": 711790,
+      "name": "White Star Attack Wing",
+      "type": "Fleet",
+      "reference": "120/134",
+      "file": "711790-white-star-attack-wing.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711790-white-star-attack-wing.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711790/white-star-attack-wing",
+      "sourceSha256": "008fe6f352116e2f9463b9895fe16396338552be45ff285a5fdc487162240249",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "e3df8c65b4c7e7158a45abd9b8dae48c8b487447dd230528def54e4b2018908c"
+    },
+    {
+      "cardId": 711791,
+      "name": "White Star Patrol Wing",
+      "type": "Fleet",
+      "reference": "121/134",
+      "file": "711791-white-star-patrol-wing.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711791-white-star-patrol-wing.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711791/white-star-patrol-wing",
+      "sourceSha256": "83d9f52798a9381a701cdad2128099d80efd3977c0f39aa84577d5bb868c7ebc",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "185419c5b2733571a7b080977c8bb01ec93e6b0074a0b9a8965a45890c63e8aa"
+    },
+    {
+      "cardId": 711792,
+      "name": "White Star Recon Wing",
+      "type": "Fleet",
+      "reference": "122/134",
+      "file": "711792-white-star-recon-wing.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711792-white-star-recon-wing.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711792/white-star-recon-wing",
+      "sourceSha256": "d7d6d944c4f7a268c7a4b9c48563826cc2556b43c2ad2c0a8461b86ac59d9ea7",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "177810dc5429332c13b2fcb0a6e79c07d52587fee1c026ebc870d30e2e3496a2"
+    },
+    {
+      "cardId": 711793,
+      "name": "Zagros VII",
+      "type": "Location",
+      "reference": "134/134",
+      "file": "711793-zagros-vii.png",
+      "width": 590,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711793-zagros-vii.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711793/zagros-vii",
+      "sourceSha256": "2d30754f474c48adbec12698b1868b964add902e872475a04fd1946a895d3d93",
+      "cropBox": [
+        145,
+        145,
+        735,
+        550
+      ],
+      "sha256": "c876ff9c053d590fef22125d685826ca6f13b7ae8f0722dd211c26056cec46cd"
+    },
+    {
+      "cardId": 711794,
+      "name": "Zathras Fix",
+      "type": "Conflict",
+      "reference": "72/134",
+      "file": "711794-zathras-fix.png",
+      "width": 619,
+      "height": 405,
+      "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711794-zathras-fix.jpg",
+      "sourceUrl": "https://www.ccgtrader.net/card/711794/zathras-fix",
+      "sourceSha256": "c59e8e7f71e5f1d49626ba6f5f2525c704644b3aace55b1fc583a3803f6be622",
+      "cropBox": [
+        116,
+        145,
+        735,
+        550
+      ],
+      "sha256": "9b35dcf6d751a0ed30e4d2bb9f55d0bff0a5f0e282619e20ce233535a05bd039"
+    }
+  ]
+}

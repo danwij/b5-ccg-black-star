@@ -1,0 +1,1342 @@
+[
+  {
+    "cardId": 711660,
+    "name": "A Room Full of Narns",
+    "type": "Event",
+    "reference": "99/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711660-a-room-full-of-narns.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711660/a-room-full-of-narns",
+    "text": "Narn Event\nLimited. Requires 5 Narn characters with\nstrife marks. Neutralize a Narn character to\ntarget a supporting character with no\nattached cards or an aftermath, enhancement or group. Discard the target\nWhat is more dangerous than a room full of Narns?\nA single Narn with the key!\" - Minister Verano.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711661,
+    "name": "A Very Agreeable Thump",
+    "type": "Enhancement",
+    "reference": "85/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711661-a-very-agreeable-thump.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711661/a-very-agreeable-thump",
+    "text": "Global Enhancement\nRanger. Can only be sponsored by a Ranger\ncharacter.\nWhen participating in an attack. Ranger\nCharacters inflict damage from Strife Marks\nbefore any other damage is applied. Ranger\nOne applies all of his damage first during\nattacks. Ranger characters cannot gain Strife\nMarks from non-Ranger cards.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711662,
+    "name": "Abrahamo Lincolni",
+    "type": "Contingency",
+    "reference": "74/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711662-abrahamo-lincolni.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711662/abrahamo-lincolni",
+    "text": "Agenda Contingency\nReveal when it is not your action\nand a supporting row character\nbecomes neutralized to return that\ncharacter to its owner's hand.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711663,
+    "name": "Age of Prosperity",
+    "type": "Enhancement",
+    "reference": "86/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711663-age-of-prosperity.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711663/age-of-prosperity",
+    "text": "Global Enhancement\nCorporate. Explorer. If you have fewer cards in\nyour hand than each other player, you may\nsponsor this card for free.\nAll players who draw any number of free cards\nduring the draw round must draw one additional\ncard.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711664,
+    "name": "Amanda Carter",
+    "type": "Character",
+    "reference": "42/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711664-amanda-carter.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711664/amanda-carter",
+    "text": "Neutral Character\nCorporate. While Amanda Carter is in\nyour inner circle your agenda can't be\ntargeted by any effect without your permission and she gets +1 to all abilities.\nA descendent of one of the original Mars colonists",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711665,
+    "name": "Ambassador Cotto (replace)",
+    "type": "Character",
+    "reference": "13/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711665-ambassador-cotto-replace.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711665/ambassador-cotto replace",
+    "text": "Centauri Character\nNeutralize your Emperor Mollari II to replace\nAttaché Cotto, transferring all attached cards\nand marks.\nCan't be attacked by Techno-mage characters.\nAction: Rotate a Techno-mage character to give\nAmbassador Cotto +1 to all abilities and +1\ndamage resistance (sustainable).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711666,
+    "name": "Ambassador Cotto (starting)",
+    "type": "Character",
+    "reference": "14/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711666-ambassador-cotto-starting.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711666/ambassador-cotto starting",
+    "text": "Centauri Character\nCentauri Starting Ambassador.\nAt the start of the game, reduce your\nmutal tensions with the Narn by 2.\nTechno-mage characters in your faction\nmay act as your ambassador's assistant.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711667,
+    "name": "Ambassador Ta'Lon",
+    "type": "Character",
+    "reference": "39/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711667-ambassador-ta-lon.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711667/ambassador-talon",
+    "text": "Narn Character\nNarn Starting Ambassador. Warrior\nWhen this character rotates to oppose an\nintrigue conflict you may inflict up to 2 damage\non any un-neutralized character that is supporting the conflict.\nDamage resistance +1 while supporting a\nconflict.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711668,
+    "name": "AnlaShok na Ivanova",
+    "type": "Character",
+    "reference": "17/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711668-anlashok-na-ivanova.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711668/anlashok-na-ivanova",
+    "text": "Human Character\nRanger One. Must replace General Ivanova\ntransferring all attached cards and marks.\nCannot be attacked unless she has attacked\nthis turn.\nWhen you win a conflict with no participation\nrestrictions that did not directly cause you to\ngain influence or power you may rotate this\ncharacter to gain +1 influence, reduce your\nunrest by 1 and draw a card.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711669,
+    "name": "Anla'shok na Lenonn",
+    "type": "Character",
+    "reference": "27/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711669-anla-shok-na-lenonn.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711669/anlashok-na-lenonn",
+    "text": "Minbari Character\nRanger One. Can be sponsored at normal\ncost by a Ranger character ignoring all\nother cost reductions.\nAction: Discard this character to add 5\nopposition to a conflict.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711670,
+    "name": "Application Of Terror",
+    "type": "Aftermath",
+    "reference": "2/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711670-application-of-terror.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711670/application-of-terror",
+    "text": "Won Aftermath\nRanger. Play if your unneutralized Ranger\ncharacter attacked and neutralized a character opposing this conflict.\nRanger characters inflict +1 damage\nduring attacks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711671,
+    "name": "Babylon 5 Merchant",
+    "type": "Character",
+    "reference": "43/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711671-babylon-5-merchant.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711671/babylon-5-merchant",
+    "text": "Neutral Character\nCorporate. multiple. If Babylon 5s\ninfluence is at least 10 you may\napply 1 additional influence this turn",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711672,
+    "name": "Bankruptcy Restructuring",
+    "type": "Contingency",
+    "reference": "75/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711672-bankruptcy-restructuring.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711672/bankruptcy-restructuring",
+    "text": "Character Contingency\nCorporate. Target your corporate ambassador. Reveal when a conflict initiated by\nan opponent causes you to lose influence\nor power. The initiator must apply all\nunspent influence for no effect and you may\ndraw up to 3 cards.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711673,
+    "name": "Boardroom Coup",
+    "type": "Conflict",
+    "reference": "61/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711673-boardroom-coup.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711673/boardroom-coup",
+    "text": "Intrigue Conflict\nCorporate. Psi may be used in this conflict. Corporate characters apply double ability at resolution. Target a non-Drakh ambassador of any\ncorporate faction (including yours) and select a\ncorporate character in the same Inner Circle that\nhas a higher printed influence cost than the\ntarget.\nWon: the selected character becomes the faction's new ambassador (if possible) and the target's controller gains +1 power.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711674,
+    "name": "Branmer",
+    "type": "Character",
+    "reference": "28/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711674-branmer.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711674/branmer",
+    "text": "Minbari Character\nReligious Caste. Grey Council Member.\nMinbari Warleader.\nThis character gets +1 Leadership while leading\na Minbari fleet\nWhile leading the warleader's fleet, the fleet gets\n+1 damage resistance.\nEnraged by the death of Dukhat, Branmer became\nthe first religious caste Minbari ever to ascend to\nthe station of Minbari Warleader.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711675,
+    "name": "Business Deal",
+    "type": "Conflict",
+    "reference": "62/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711675-business-deal.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711675/business-deal",
+    "text": "Diplomacy Conflict\nCorporate. Target a faction with whom you\nhave a mutual tension of 2 or less.Corporate\ncharacters supporting this conflict cannot be\nattacked unless you are winning by 10 or more.\nWon: you draw 4 cards and target draws 3\ncards.\nWon by 10: Return this card to its owner's hand.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711676,
+    "name": "Business Plan",
+    "type": "Agenda",
+    "reference": "7/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711676-business-plan.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711676/business-plan",
+    "text": "Agenda\nCorporate only.\nMay be sponsored for free.\nYou may sponsor and promote corporate cards\nat -1 cost\nAt the beginning of the turn, this card gains a\ncredit token.\nAction: Rotate to sponsor or promote a corporate card.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711677,
+    "name": "By Any Means Necessary",
+    "type": "Conflict",
+    "reference": "63/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711677-by-any-means-necessary.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711677/by-any-means-necessary",
+    "text": "Intrigue Conflict\nCorporate. Corporate characters apply double\nability at resolution. Target an opponent.\nWon: the target must apply half of their influence during the next Ready Round for no\neffect; in addition, if your target is a Corporate\nFaction, the target loses 1 influence.\nWon by 5: you gain +1 influence.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711678,
+    "name": "Calieer",
+    "type": "Character",
+    "reference": "29/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711678-calieer.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711678/calieer",
+    "text": "Minbari Character\nReligious caste. When a conflict resolves you\nmay rotate Calieer and target a participant\nreligious caste Minbari; target gets +2 to an\nability of your choice. Cant be sustained.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711679,
+    "name": "Captain Jack",
+    "type": "Character",
+    "reference": "44/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711679-captain-jack.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711679/captain-jack",
+    "text": "Neutral Character\nCannot be promoted. When attacking, this\ncharacter inflicts additional damage equal to\nthe combined number of doom marks on him\nand his target.\nAction: Any Drakh player may rotate and neutralize Captain Jack to neutralize a target character with a doom mark that is not in a Drakh\nfaction and has no shadow marks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711680,
+    "name": "Captain Montoya",
+    "type": "Character",
+    "reference": "45/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711680-captain-montoya.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711680/captain-montoya",
+    "text": "Neutral Character\nRanger.\nIf this character is supporting a conflict or leading\na Babylon 5 fleet that is supporting a conflict,\napply +1 support at resolution for each other\nun-neutralized ranger character that is supporting\nthat conflict or leading a Babylon 5 fleet that is\nsupporting that conflict",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711681,
+    "name": "Card Shark",
+    "type": "Enhancement",
+    "reference": "83/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711681-card-shark.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711681/card-shark",
+    "text": "Centauri Character Enhancement\nTarget character gets +2 Intrigue.\nAction: Discard this enhancement to take\nthe bottom card of your deck and place it in\nyour hand OR to remove the bottom card\nof a target opponent's deck or discard pile\nfrom the game. (This does not effect other\ncopies of that card).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711682,
+    "name": "Cashflow Crisis",
+    "type": "Event",
+    "reference": "101/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711682-cashflow-crisis.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711682/cashflow-crisis",
+    "text": "Event\nCorporate. Rotate a corporate character\nor group to play this card.\nUntil the end of the action round, while\nany player has less than four unspent\ninfluence the only action he or she can\ntake is to pass.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711683,
+    "name": "Centauri Dealer",
+    "type": "Character",
+    "reference": "15/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711683-centauri-dealer.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711683/centauri-dealer",
+    "text": "Centauri Character\nMultiple. Corporate.\nAction: Rotate and target an opponent\nwith unspent influence: target applies 1\ninfluence for no effect and you may\nrestore 1 influence.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711684,
+    "name": "CEO Lise Hampton Edgars",
+    "type": "Character",
+    "reference": "18/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711684-ceo-lise-hampton-edgars.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711684/ceo-lise-hampton-edgars",
+    "text": "Human Character\nCorporate. May replace any version of Lise\nwith a lower printed cost transferring all\nattached cards and marks. May be replaced by\nLise Hampton Edgars Garibaldi transferring all\nattached cards and marks.\nWhile this character is in your inner circle, other\nplayers can't bid on mercenary cards in your\nfaction and your cost to sponsor enhancements\nis reduced by 1.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711685,
+    "name": "CEO William Edgars",
+    "type": "Character",
+    "reference": "46/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711685-ceo-william-edgars.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711685/ceo-william-edgars",
+    "text": "Neutral Character\nCorporate.\nAction: Apply 5 influence to replace this character with William Edgars transferring the bold-face text corporate, all marks and attached\ncards.\nDiscard all Psi Corp cards in your faction (at all\ntimes).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711686,
+    "name": "Chaos Theory",
+    "type": "Event",
+    "reference": "102/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711686-chaos-theory.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711686/chaos-theory",
+    "text": "Event\nRequires 5 Shadow Marks.\nTarget a conflict. Unless any player purges\n3 Vorlon marks, target conflict loses all\nparticipation restrictions and all abilities\nmay be used in it.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711687,
+    "name": "Concealed Fighting Pike",
+    "type": "Contingency",
+    "reference": "76/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711687-concealed-fighting-pike.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711687/concealed-fighting-pike",
+    "text": "Character Contingency\nRanger. Target a Ranger or Minbari. Reveal\nwhen the target attacks or is attacked. This\ncard becomes a Character Enhancement that\nreads: \"Ranger. Weapon. Can't be used with\nany other Weapon enhancement. Character\ngains a Strife Mark. Character gains an\nadditional Strife Mark while participating in an\nIntrigue conflict.\"",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711688,
+    "name": "Corporate Espionage",
+    "type": "Conflict",
+    "reference": "64/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711688-corporate-espionage.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711688/corporate-espionage",
+    "text": "Intrigue Conflict\nCorporate. Rotate an inner-circle corporate\ncharacter with intrigue to initiate this conflict. Psi may be used. Target an opponent.\nWon: the target randomly discards a card\nfrom their hand.\nWon by 5: gain +1 power",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711689,
+    "name": "Corporate HQ",
+    "type": "Location",
+    "reference": "130/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711689-corporate-hq.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711689/corporate-hq",
+    "text": "Location\nCorporate only. Multiple. Limit one per player.\nPlace 1 credit token here each ready round and\neach time you win a conflict.\nAction: Rotate, target a non-corporate character or group you control and discard a number\nof credit tokens equal to the target's printed\ncost; the target gains the text corporate\n(permanently).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711690,
+    "name": "Dark Dreams",
+    "type": "Aftermath",
+    "reference": "1/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711690-dark-dreams.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711690/dark-dreams",
+    "text": "Drakh Won Aftermath\nTarget a Drakh Ambassador.\nAction: rotate to give a Drakh Ambassador +1 to all abilities or to ignore the ISA\npower requirement. This action can't be\nsustained.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711691,
+    "name": "Dawn of a New Age",
+    "type": "event",
+    "reference": "103/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711691-dawn-of-a-new-age.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711691/dawn-of-a-new-age",
+    "text": "Event\nIrrevocable. Can't be played if the ISA exists.\nTarget all factions with whom you have mutual\ntensions of 1 who are eligible to join the ISA.\nApply more diplomacy than their combined\npower. The ISA forms with you as the founder\nand all targets as members. Place the Interstellar\nAlliance Aftermath in play (from anywhere in or\nout of the game if necessary).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711692,
+    "name": "Disarm",
+    "type": "Contingency",
+    "reference": "77/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711692-disarm.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711692/disarm",
+    "text": "Character Contingency\nRanger. Target a Ranger character. Reveal\nwhen a Ranger character becomes involved\nin an attack against a character with a\nWeapon Enhancement. For the rest of the\nturn, that weapon's text is blanked.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711693,
+    "name": "Drozak",
+    "type": "Character",
+    "reference": "59/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711693-drozak.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711693/drozak",
+    "text": "Non-Aligned Character\nDrazi.\nRanger characters may sponsor Drozak\nfor normal cost.\nWhile being led by this character, Babylon\n5 fleets gain +1 damage resistance.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711694,
+    "name": "E.A.S. Cortez",
+    "type": "Fleet",
+    "reference": "123/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711694-e-a-s-cortez.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711694/eas-cortez",
+    "text": "Human Fleet\nExplorer. Cannot attack or oppose. Gets\nMilitary +4 while participating in Explorer\nconflicts.\nAction: Rotate and target an opponent to\nlook at a number of cards on the top of the\ntarget's deck equal to this fleet's Military.\nReturn them in the same order",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711695,
+    "name": "Edgars Industries",
+    "type": "Group",
+    "reference": "125/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711695-edgars-industries.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711695/edgars-industries",
+    "text": "Group\nCorporate. May be sponsored at -4 cost by\nany version of William Edgars. Your\nambassador gains a Conspiracy Mark. Your\ninner circle, corporate characters get +1\nintrigue. Discard this card if you are a Psi\nCorps faction. Discard (at all times) all non-mercenary teeps you control. Your influence\nrating is increased by 2 while the Anti-Telepath\nVirus global aftermath is in play.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711696,
+    "name": "Efficiency Drive",
+    "type": "Aftermath",
+    "reference": "3/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711696-efficiency-drive.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711696/efficiency-drive",
+    "text": "Won Aftermath\nCorporate. Play on a conflict initiated\nby a corporate card. Draw 2 cards plus,\nif you are a corporate faction, one card\nfrom your crusade pile. (Discard this\naftermath after play.)",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711697,
+    "name": "Emperor Cotto",
+    "type": "Character",
+    "reference": "16/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711697-emperor-cotto.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711697/emperor-cotto",
+    "text": "Centauri Emperor\nRotate three inner-circle Techno-mage characters\nand Amabassador Cotto to replace Ambassador\nCotto transferring all attached cards and marks OR\nto replace a Centauri Emperor. Remove\nAmbassador Cotto from play.\nAll Techno-mage characters in play become your\nambassador's assistants.\nCount +1 Power for each player who controls a\nTechno-mage (including yourself).\n'Me? Centauri Emperor! Ha ha ha ha...\" - Vir",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711698,
+    "name": "Enduring Service",
+    "type": "Event",
+    "reference": "104/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711698-enduring-service.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711698/enduring-service",
+    "text": "Event\nRanger.\nRotate a Ranger character to take a\nRanger card from your discard pile\ninto your hand then remove this event\nfrom the game..",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711699,
+    "name": "Entil'Zha Sheridan",
+    "type": "Character",
+    "reference": "19/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711699-entil-zha-sheridan.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711699/entilzha-sheridan",
+    "text": "Human Character\nRanger One. Irrevocable. Must replace your\nPresident Sheridan while you are in the ISA;\ntransfer all attached cards and marks. Place\nthree fate tokens on him when played.\nAction: sponsor a ranger card for free (limit once\nper turn).\nAt the beginning of each turn remove a fate\ntoken from him. If at the end of any turn this\ncharacter has no fate tokens on him, you are\neliminated from the game.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711700,
+    "name": "Ericsson",
+    "type": "Character",
+    "reference": "20/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711700-ericsson.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711700/ericsson",
+    "text": "Human Character\nRanger.\nAction: while leading an unneutralized\nBabylon 5 Fleet that is participating in a\nconflict, remove Ericsson from play and\ndiscard the fleet to cancel that conflict (the\nconflict does not resolve).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711701,
+    "name": "Extortion",
+    "type": "Conflict",
+    "reference": "65/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711701-extortion.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711701/extortion",
+    "text": "Conflict\nUnopposable. Corporate. No abilities can be used.\nAny player may be supported.\nAction: Any player may apply influence to add an\nequal amount of support (for any side) to this\nconflict.\nWon: The player with the single highest support\ngains +1 influence. No additional influence may be\ngained from this conflict by any means\n(homeworlds, contingencies, aftermaths etc).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711702,
+    "name": "Faceless Executive",
+    "type": "Character",
+    "reference": "47/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711702-faceless-executive.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711702/faceless-executive",
+    "text": "Neutral Character\nCorporate. Multiple.\nIf you reveal Faceless Executive as your starting ambassador. you start the game with an\nadditional card in your opening hand but all\nthe cards must be corporate. (All other\nopening hand restrictions still apply).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711703,
+    "name": "Findell",
+    "type": "Character",
+    "reference": "48/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711703-findell.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711703/findell",
+    "text": "Neutral Character\nRanger.\nIf your ambassador is a ranger (or you\ncontrol ranger one) you may sponsor\nranger characters and groups of any race\nat printed cost ignoring all other cost\nmodifications.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711704,
+    "name": "Flashy Maneuvers",
+    "type": "Contingency",
+    "reference": "78/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711704-flashy-maneuvers.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711704/flashy-maneuvers",
+    "text": "Character Contingency\nRanger. Target a Ranger character.\nReveal when a Babylon 5 or United fleet\nbeing led by this character is attacked.\nThe fleet applies its damage first.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711705,
+    "name": "FutureCorp",
+    "type": "Group",
+    "reference": "126/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711705-futurecorp.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711705/futurecorp",
+    "text": "Group\nCorporate. May be sponsored for -4 cost by\nany version of Taro Isogi. Your inner circle\ncorporate characters get +1 Diplomacy.\nWhile you are an ISA member your influence\nrating is increased by 1 if you are a corporate\nfaction and your mutual tensions with all ISA\nmembers are at 1.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711706,
+    "name": "Garibaldi",
+    "type": "Character",
+    "reference": "49/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711706-garibaldi.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711706/garibaldi",
+    "text": "Neutral Character\nSpymaster. May replace any version of Garibaldi with a lower printed influence cost while he\nis in an ISA faction and has no doom marks.\nDiscard him if he is not in an ISA faction or has\nmore than one doom mark.\nDuring the conflict round, you may look at one\nunrevealed conflict card and Garibaldi may\noppose that conflict using intrigue.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711707,
+    "name": "G'Dan",
+    "type": "Character",
+    "reference": "40/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711707-g-dan.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711707/gdan",
+    "text": "Narn Character\nCorporate. You may apply 1 additional\ninfluence each turn, for each opponent\nwith at least one weapon or fleet\nenhancement in their faction at the\nbeginning of the turn.\nArms dealer from \"And the Rock Cried Out\"",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711708,
+    "name": "Give Them What They Want",
+    "type": "conflict",
+    "reference": "66/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711708-give-them-what-they-want.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711708/give-them-what-they-want",
+    "text": "Intrigue Conflict\nNightwatch. Rotate a Nightwatch fleet or Inner\nCircle Nightwatch character to initiate. Your\nambassador gains a doom mark. Target an\nopponent of another race.\nWon: Each un-neutralized character of that race\ntakes one damage.\nWon by 5: gain +1 power.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711709,
+    "name": "G'Kar",
+    "type": "Character",
+    "reference": "41/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711709-g-kar.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711709/gkar",
+    "text": "Narn Character\nNarn Starting Ambassador.\nYou begin the game with a copy of\n\"Interstellar Alliance\" and one\nEnhancement with boldface text \"ISA\" in\nyour starting hand as additional cards.\nThese do not count against standard\nstarting hand limits.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711710,
+    "name": "Guinevere Corey",
+    "type": "Character",
+    "reference": "21/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711710-guinevere-corey.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711710/guinevere-corey",
+    "text": "Human Character\nCorporate.\nAction: target a ready non-ambassador character and rotate Guinevere Corey to rotate the\ntarget for no effect unless its controller applies\ninfluence equal to Guinevere Corey's intrigue.\n(Can't be sustained.)\n\"Are you expected?\"\n\"No. Dreaded. \"\n- Corey puts Zak in his place.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711711,
+    "name": "Heart of Darkness",
+    "type": "Group",
+    "reference": "124/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711711-heart-of-darkness.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711711/heart-of-darkness",
+    "text": "Drakh Group\nAction: Rotate to sponsor or promote\na Drakh character (as if this card\nwere an inner circle character).\nWhen a conflict targeting a Drakh\ncharacter resolves you may add +1\nopposition for each Drakh character\nin play.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711712,
+    "name": "Hope for Victory",
+    "type": "Agenda",
+    "reference": "8/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711712-hope-for-victory.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711712/hope-for-victory",
+    "text": "Agenda\nRanger. Can't be played or revealed if Babylon 5 influence is greater than Shadow or Vorlon influence. Remove all copies of Alliance of Races from the game.\nAction: Rotate this agenda to ready a target non-participant ranger character.\nRotate when you win a conflict; Babylon 5 gains +1 influence\nIf you control Ranger One, Babylon 5 has at least 20 influence and more influence than The Shadows and The Vorlons, then you score a standard victory this turn.\n\"The Babylon Project was our last, best hope for peace. It failed.\" - Susan Ivanova.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711713,
+    "name": "IPX",
+    "type": "Group",
+    "reference": "127/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711713-ipx.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711713/ipx",
+    "text": "Group\nCorporate. Explorer. Can only be sponsored by\na corporate character. Your explorer characters\nget +1 Intrigue.\nAction: Rotate, apply 2 influence and discard a\ncard from your hand to draw a card from your\ndeck or Explorer pile.\nCount +1 power if you are a Corporate Faction\nand you control more Explorer cards than all\nother players combined.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711714,
+    "name": "Jack",
+    "type": "Character",
+    "reference": "22/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711714-jack.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711714/jack",
+    "text": "Human Character\nPsi Corps. Requires 3 Conspiracy\nmarks.\nCan participate in leadership conflicts\nusing intrigue.\nCan't attack Psi Corps characters or\ncharacters with Conspiracy marks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711715,
+    "name": "Jeffrey Sinclair - AS",
+    "type": "Character",
+    "reference": "23/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711715-jeffrey-sinclair-as.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711715/jeffrey-sinclair-as",
+    "text": "Human Character\nHuman Babylon Project Starting\nAmbassador. Ranger.\nAction: Rotate to sponsor a Minbari ranger card\nat printed cost ignoring all other cost modifications.\nAction: Rotate and purge a Vorlon mark to\nreplace Jeffrey Sinclair with Entil'Zha unless a\nMinbari player rotates their ambassador.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711716,
+    "name": "Ka'tok",
+    "type": "enhancement",
+    "reference": "84/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711716-ka-tok.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711716/katok",
+    "text": "Narn Character Enhancement\nWeapon. Katok. Discard all other Weapon\ncards attached to this character. Can be sponsored for free if the target is a Narn Warrior.\nAttached character gains a strife mark.\nAction: If attached character is not participating\nin a conflict, Rotate Katok to ready him.\nWhen Ka'Tok is readied. attached character\ntakes 1 damage.\nIt cannot be sheathed until it has drawn blood.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711717,
+    "name": "Last Man Standing",
+    "type": "conflict",
+    "reference": "67/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711717-last-man-standing.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711717/last-man-standing",
+    "text": "Intrigue Conflict\nLeadership may be used.\nResolution: All non-participant characters take 1\ndamage.\nWon: All participant Characters take 1 damage.\nWon by 5: All characters in play take 1 damage\nand you gain +1 influence.\n\"In 5 minutes time I'll be the only person at this\ntable still standing. 5 Minutes after that I'll be\nthe only person in this room still standing. \"\n-Marcus gathers information.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711718,
+    "name": "Make Money Fast",
+    "type": "Event",
+    "reference": "105/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711718-make-money-fast.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711718/make-money-fast",
+    "text": "Event\nCorporate.\nRotate a corporate character or group\nand target a faction (including yourself).\nThe target may restore up to 3 points of\ninfluence, (up to 5 if it is a corporate\nfaction).\n\"We're not some deep space franchise. This\nstation is about something. \" - Ivanova",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711719,
+    "name": "Marcus",
+    "type": "Character",
+    "reference": "50/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711719-marcus.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711719/marcus",
+    "text": "Neutral Character\nRanger. May replace Marcus Cole, transferring all attached cards and marks. Promote Marcus when he enters play.\nDamage applied to Marcus does not reduce his abilities, unless it is enough to neutralize him.\nWhen Ranger One, your ambassador or any version of Ivanova is attacked you may rotate Marcus to make him the target of the attack instead.\n\"You still haven't forgiven yourself for being alive.\"\nDelenn to Marcus",
+    "disclaimerRemoved": false
+  },
+  {
+    "cardId": 711720,
+    "name": "Market Dominance",
+    "type": "Agenda",
+    "reference": "9/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711720-market-dominance.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711720/market-dominance",
+    "text": "Agenda\nCorporate.\nAction: rotate this agenda and X corporate\ngroups to restore X influence.\nCount +1 power for each ready corporate group\nyou control while you control more corporate\ncards than all other players combined. Limit +5\npower from this agenda.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711721,
+    "name": "Masterful Plan",
+    "type": "Contingency",
+    "reference": "79/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711721-masterful-plan.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711721/masterful-plan",
+    "text": "Agenda Contingency\nTarget your Drakh Agenda. Reveal when\nyou win a conflict. Replace this agenda\nwith a Drakh agenda from your hand\nwithout rotating a character, and ignoring\nall replacement restrictions.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711722,
+    "name": "Media Monopolist",
+    "type": "Agenda",
+    "reference": "10/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711722-media-monopolist.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711722/media-monopolist",
+    "text": "Agenda\nCorporate. Media. Your ambassador and\nInner Circle corporate characters count as\nmedia characters.\nYou can apply 1 additional influence each turn\nfor each media character in your inner circle.\nCount +1 Power while no other player controls\nany media cards and you have a ready, Inner\nCircle media character.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711723,
+    "name": "Minbari Worker",
+    "type": "Character",
+    "reference": "30/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711723-minbari-worker.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711723/minbari-worker",
+    "text": "Minbari Character\nMultiple. Worker Caste.\nWhen this character rotates to support or\noppose a conflict you may restore 1 point of\ninfluence.\n\"l do not ask questions, I only follow orders.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711724,
+    "name": "Mora'dum",
+    "type": "Conflict",
+    "reference": "68/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711724-mora-dum.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711724/moradum",
+    "text": "Leadership Conflict\nRanger. Requires you to rotate a ranger character\n(not Ranger One) when initiated. Target an opponent\nwho has won a conflict that has caused you (or an\nISA member) to lose influence or power. Rangers\ncan't attack supporting participants or oppose.\nWon: the ranger you rotated to initiate the conflict\ngains a strife mark and the target transfers 1 power\nto you.\nLost: neutralize the ranger you rotated and it loses\nits bold-face text ranger (permanently).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711725,
+    "name": "Morann",
+    "type": "Character",
+    "reference": "31/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711725-morann.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711725/morann",
+    "text": "Minbari Character\nWarrior Caste. Grey Council Member.\nMinbari players must apply 2 additional\ninfluence when they play a Ranger card. You\ncan apply 2 additional influence every turn for\neach state of war you are in at the beginning of\nthat turn.\nThe humans are a real enemy, an enemy I\ncan touch, see and kill.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711726,
+    "name": "Mr. Paretti",
+    "type": "Character",
+    "reference": "51/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711726-mr-paretti.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711726/mr-paretti",
+    "text": "Neutral Character\nCorporate.\nAction: Neutralize this character and\napply 3 influence plus one for each conspiracy mark already on him to give him a\nconspiracy mark.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711727,
+    "name": "Neoma Connoly",
+    "type": "Character",
+    "reference": "52/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711727-neoma-connoly.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711727/neoma-connoly",
+    "text": "Neutral Character\nIf you are a corporate faction discard this character at the start of the action round unless you\napply 3 influence.\nWhen this character rotates to oppose a conflict\ninitiated by a corporate card (or supported by a\ncorporate character), apply 3 automatic opposition.\nGets +2 damage resistance while being\nattacked by a corporate character",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711728,
+    "name": "Nhim/Grem",
+    "type": "Character",
+    "reference": "60/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711728-nhim-grem.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711728/nhimgrem",
+    "text": "Non-Aligned Character\nPak'Ma'Ra. Ranger.\nCannot attack or be attacked.\nNhim/Grem can participate in any conflict\nusing Intrigue, regardless of restrictions\non which race or faction may participate.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711729,
+    "name": "None Shall Pass",
+    "type": "Contingency",
+    "reference": "80/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711729-none-shall-pass.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711729/none-shall-pass",
+    "text": "Character Contingency\nRanger. Target a Ranger character. Reveal\nwhen the target rotates to support or oppose\na conflict: While this character remains\nunneutralized, no other characters can\nsupport or oppose this conflict and all attack\nrestrictions on the target and the conflict are\nremoved.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711730,
+    "name": "Nozakk",
+    "type": "Character",
+    "reference": "32/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711730-nozakk.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711730/nozakk",
+    "text": "Minbari Character\nRanger. When Nozakk rotates to attack a\nnon-Ranger character, immediately discard all\nnon-ranger weapon enhancements attached\nto that character (before the attack is\nresolved).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711731,
+    "name": "Oath of Honor",
+    "type": "Event",
+    "reference": "100/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711731-oath-of-honor.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711731/oath-of-honor",
+    "text": "Narn Event\nTarget Narn character-with no bold-face\ntext gains the bold-face text Warrior\nand a strife mark.\nAl carry my sword in my hand.\" Talon",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711732,
+    "name": "Off Planet Accounts",
+    "type": "Contingency",
+    "reference": "81/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711732-off-planet-accounts.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711732/off-planet-accounts",
+    "text": "Agenda Contingency\nCorporate. Target a Corporate agenda.\nReveal when a conflict targeting you\ninitiated by another player wins and causes\nyou to lose influence or power. Next turn,\nyou may apply an additional amount of\ninfluence equal to your current influence\nrating.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711733,
+    "name": "Order",
+    "type": "Event",
+    "reference": "106/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711733-order.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711733/order",
+    "text": "Event\nRequires 5 Vorlon Marks.\nTarget a conflict. Unless a player purges 3\nshadow marks, no more cards can participate in the target conflict.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711734,
+    "name": "Orin Zento",
+    "type": "Character",
+    "reference": "24/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711734-orin-zento.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711734/orin-zento",
+    "text": "Human Character\nCorporate.\nGets +2 to all abilities while participating in a conflict initiated by a\ncorporate card.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711735,
+    "name": "Out-fought",
+    "type": "Event",
+    "reference": "107/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711735-out-fought.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711735/out-fought",
+    "text": "Event\nIf you are winning a military conflict\nrotate a fleet to rotate a target fleet\nthat could participate in that conflict\n(and inflict 1 damage to the target if\nyou are winning by 5).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711736,
+    "name": "Out-led",
+    "type": "Event",
+    "reference": "108/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711736-out-led.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711736/out-led",
+    "text": "Event\nIf you are winning a leadership conflict, draw 2 cards. Draw an additional\ncard if you are winning by 5.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711737,
+    "name": "Out-maneuvered",
+    "type": "Event",
+    "reference": "109/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711737-out-maneuvered.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711737/out-maneuvered",
+    "text": "Event\nIf you are winning a diplomacy\nconflict rotate a target character with\ndiplomacy. (If you are winning by 5\nyou may also inflict 1 damage to the\ntarget).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711738,
+    "name": "Out-thought",
+    "type": "Event",
+    "reference": "110/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711738-out-thought.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711738/out-thought",
+    "text": "Event\nIf you are winning a Psi conflict apply 5\nopposition to a different conflict. (If you\nare winning it by 5, you may also rotate\na target character with a highest ability\nthat is less than the Psi of one of your\nready teeps)",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711739,
+    "name": "Out-witted",
+    "type": "Event",
+    "reference": "111/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711739-out-witted.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711739/out-witted",
+    "text": "Event\nIf you are winning an intrigue conflict\ninflict 2 damage to a target character (or\n3 points if you are winning by 5).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711740,
+    "name": "Postal Service",
+    "type": "Group",
+    "reference": "128/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711740-postal-service.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711740/postal-service",
+    "text": "Group\nCorporate.\nAction: Rotate, apply 2 influence and target a\nplayer (including yourself). Target discards the\ntop card of their deck. If it is a corporate card the\ntarget may immediately apply 3 influence to take\nthat card into their hand.\nAny time an opponent takes a card into their\nhand during the action round, ready this group.\n\"Never mess with the post office\"\n- Garibaldi gets some advice.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711741,
+    "name": "President Delenn",
+    "type": "Character",
+    "reference": "33/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711741-president-delenn.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711741/president-delenn",
+    "text": "Minbari Character\nISA. Replace Entil'Zha Delenn while she is in\nthe ISA; transfer all attached cards and marks.\nWhile she is in an ISA faction, the last line of the\nInterstellar Alliance Aftermath is blanked.\nAt resolution of any Diplomacy conflict initiated\nby an ISA member you may add 5 support if this\ncharacter is un-neutralized.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711742,
+    "name": "Ranger Banner",
+    "type": "Enhancement",
+    "reference": "87/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711742-ranger-banner.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711742/ranger-banner",
+    "text": "Global Enhancement\nRanger.\nEach time a ranger character rotates to\nsupport a conflict, the conflict gains +1\nsupport.\nEach time a Babylon 5 or United Fleet with a\nRanger leader rotates to oppose a military\nconflict, that conflict gains +2 opposition.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711743,
+    "name": "Ranger Fighting Pike",
+    "type": "Enhancement",
+    "reference": "88/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711743-ranger-fighting-pike.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711743/ranger-fighting-pike",
+    "text": "Character Enhancement\nWeapon. Ranger. Can't be used with any other\nWeapon Enhancement\nTarget a Ranger character Character gains a\nStrife Mark. Character gains an additional Strife\nMark while participating in a Ranger conflict or\nduring an attack against a character with\nShadow Marks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711744,
+    "name": "Ranger Infiltrator",
+    "type": "Character",
+    "reference": "53/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711744-ranger-infiltrator.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711744/ranger-infiltrator",
+    "text": "Neutral Character\nRanger. Multiple.\nWhen supporting or opposing a conflict\nusing Leadership, this character adds his\nIntrigue at resolution.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711745,
+    "name": "Ranger Operative",
+    "type": "Character",
+    "reference": "54/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711745-ranger-operative.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711745/ranger-operative",
+    "text": "Neutral Character\nRanger. Multiple.\nWhen supporting or opposing a conflict\nusing Intrigue, Ranger Operative adds\nhis Leadership at resolution.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711746,
+    "name": "Ranger Pin",
+    "type": "Aftermath",
+    "reference": "4/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711746-ranger-pin.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711746/ranger-pin",
+    "text": "Participant Aftermath\nRanger.\nTarget a participant ranger character.\nTarget gains +1 damage resistance and\na strife mark.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711747,
+    "name": "Ranger Sakai",
+    "type": "Character",
+    "reference": "55/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711747-ranger-sakai.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711747/ranger-sakai",
+    "text": "Neutral Character\nRanger. Explorer.\nMay replace Catherine Sakai.\nMay act as your ambassador's assistant if your\nambassador is any version of Jeffrey Sinclair.\nAction: Rotate and apply 5 influence to search\nyour deck for the first location you find and put\nit in your hand. (Reshuffle).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711748,
+    "name": "Rastenn",
+    "type": "Character",
+    "reference": "34/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711748-rastenn.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711748/rastenn",
+    "text": "Minbari Character\nRanger. If Rastenn is attacked while\nhe is supporting a conflict you may\nremove him from the conflict to cancel\nthe attack (both characters remain\nrotated).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711749,
+    "name": "Ratings Battle",
+    "type": "Conflict",
+    "reference": "69/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711749-ratings-battle.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711749/ratings-battle",
+    "text": "Intrigue Conflict\nMedia. Rotate an Inner Circle media character\nto initiate this conflict. Media characters may\nparticipate in this conflict using their highest\nability. Target an opponent who controls fewer\nmedia cards than you.\nWon by 5: Gain +1 influence and you may\nreturn one media character or group controlled\nby the target to its owner's hand.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711750,
+    "name": "Sech Durhan",
+    "type": "Character",
+    "reference": "35/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711750-sech-durhan.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711750/sech-durhan",
+    "text": "Minbari Character\nRanger.\nSech Durhan applies his damage first during\nattacks.\nAll Ranger characters bearing a Fighting Pike\nweapon enhancement inflict +1 damage during\nattacks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711751,
+    "name": "Sech Turval",
+    "type": "Character",
+    "reference": "36/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711751-sech-turval.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711751/sech-turval",
+    "text": "Minbari Character\nRanger.\nDamage done to Sech Turval does not reduce\nhis abilities unless it is enough to neutralize\nhim.\nAction: apply 3 influence and target a Ranger\ncharacter; the target may participate in\nDiplomacy conflicts using its highest ability\n(controller's choice if tied).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711752,
+    "name": "Sheedos",
+    "type": "Character",
+    "reference": "37/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711752-sheedos.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711752/sheedos",
+    "text": "Minbari Character\nWarrior Caste.\nThis character gains +2 to all\nabilities while you are at war.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711753,
+    "name": "Sleeping In Light",
+    "type": "Aftermath",
+    "reference": "5/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711753-sleeping-in-light.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711753/sleeping-in light",
+    "text": "Won Aftermath\nIrrevocable. Rotate your Entil'zha Sheridan if he\nhas no fate tokens and no doom marks to play\nthis card on a conflict you initiated. All effects that\nwould cause a player to not check for victory, or\nbe unable to check for victory, are cancelled. All\nISA players score a Major Victory this turn.\n(Discard this aftermath after play.)",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711754,
+    "name": "Stephen Franklin, DXb",
+    "type": "Character",
+    "reference": "25/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711754-stephen-franklin-dxb.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711754/stephen-franklin-dxb",
+    "text": "Human Character\nRemove all versions of this character with a\nlower printed cost from the game. Can be\nsponsored at normal cost by an ISA member.\nThis character gets +3 to all abilities and +5\ndamage resistance while opposing a conflict\ninitiated by a faction with Shadow Marks.\nAction: Rotate to heal two other characters\nonce each OR one other character twice.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711755,
+    "name": "Stevens",
+    "type": "Character",
+    "reference": "26/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711755-stevens.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711755/stevens",
+    "text": "Human Character\nPsi Corps. Psi Cop. Media.\nRequires 1 Conspiracy mark to sponsor.\nAction: Rotate, neutralize and purge a conspiracy mark from Stevens to give a Psi Cop\nor Media character you control a shadow\nmark.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711756,
+    "name": "Strong-Arm tactics",
+    "type": "event",
+    "reference": "112/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711756-strong-arm-tactics.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711756/strong-arm-tactics",
+    "text": "Event\nIrrevocable. ISA. Can only be played by\nan ISA member. Target a non-ISA faction\nthat can join the ISA with whom you have a\nmutual tension of 5 and apply any amount\nof military. Unless the target applies more\nmilitary than you, the target joins the ISA.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711757,
+    "name": "Subsidiary(1)",
+    "type": "Location",
+    "reference": "131/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711757-subsidiary-1.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711757/subsidiary1",
+    "text": "Location\nCorporate only. Multiple. Place 5 credit tokens\non this card when it enters play. At the end of the\nturn you may apply X influence to place X credit\ntokens on this card.\nAction: Rotate, discard X credit tokens and target\na player (including yourself). You may restore X\nof the target's spent influence OR cause the\ntarget to apply 1 influence for each 2 Credit\nTokens you discarded.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711758,
+    "name": "Subsidiary(2)",
+    "type": "Location",
+    "reference": "132/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711758-subsidiary-2.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711758/subsidiary2",
+    "text": "Location\nCorporate only. Multiple. Place 5 credit tokens\non this card when it enters play.\nAction: Rotate, discard X credit tokens and\ntarget a conflict initiated by a corporate card (or\na conflict targeting you that was initiated by\nanother player.) Add support or opposition to the\ntarget conflict equal to X.\nWhen you win a conflict, place 2 credit tokens on\nthis card.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711760,
+    "name": "Subsidiary(3)",
+    "type": "Location",
+    "reference": "133/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711760-subsidiary-3.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711760/subsidiary3",
+    "text": "Location\nCorporate only. Multiple. Place 5 credit\ntokens on this card when it enters play.\nDuring the ready round place 1 Credit\nToken on this card.\nAction: Rotate and discard 3 Credit\nTokens to draw a card.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711761,
+    "name": "Successful IPO",
+    "type": "Enhancement",
+    "reference": "89/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711761-successful-ipo.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711761/successful-ipo",
+    "text": "Faction Enhancement\nCorporate. Place 3 credit tokens on this card when\nit enters play Each ready round, remove a Credit\ntoken from this card. If there are no credit tokens on\nthis card at the end of the action round, discard it.\nAction: any player may apply 4 influence to add or\nremove 1 credit token from this card. (Limit once per\nturn per player).\nYour influence rating is increased by +1.\nThe Holy Church of Elvis was the corporate\nsuccess Story of the 23rd century.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711762,
+    "name": "Superiority",
+    "type": "Event",
+    "reference": "113/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711762-superiority.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711762/superiority",
+    "text": "Event\nRotate a character to support or oppose\na conflict (that it can participate in) and\ninflict 1 point of damage to a target participant character in that conflict (or 2\npoints if the character you rotated is\nWarrior Caste).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711763,
+    "name": "Survival Training",
+    "type": "Enhancement",
+    "reference": "90/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711763-survival-training.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711763/survival-training",
+    "text": "Faction Enhancement\nRanger.\nAction: Rotate and target a Ranger\ncharacter. While this card is rotated the\ntarget is not discarded when neutralized\nand may rotate to heal like an inner circle\ncharacter. (This action can be sustained.)",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711764,
+    "name": "Swat!",
+    "type": "Contingency",
+    "reference": "73/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711764-swat.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711764/swat",
+    "text": "Centauri Character Contingency\nReveal when an opponent sponsors or\npromotes a character without a destiny\nmark to rotate that character. When\nrevealed you may apply 5 influence to\nreturn this contingency to your hand.\n\"I must kill it before it acquires language\nskills. \" - Londo explains himself.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711765,
+    "name": "Take What They Want",
+    "type": "Conflict",
+    "reference": "70/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711765-take-what-they-want.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711765/take-what-they-want",
+    "text": "Intrigue Conflict\nPsi Corps. Rotate an Inner Circle Psi-Cop character to initiate this conflict.\nTarget an opponent. Psi Cop characters\nmay participate in this conflict using Psi.\nWon by 5: Target transfers one power to\nyou.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711766,
+    "name": "Tannier",
+    "type": "Character",
+    "reference": "38/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711766-tannier.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711766/tannier",
+    "text": "Minbari Character\nRanger.\nWhen Tannier attacks a character\nthat has a Doom mark, he inflicts +2\ndamage.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711767,
+    "name": "Taro Isogi",
+    "type": "Character",
+    "reference": "56/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711767-taro-isogi.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711767/taro-isogi",
+    "text": "Neutral Character\nCorporate.\nWhen you initiate a Corporate conflict\nit gains +1 support if Taro Isogi is\nready.\nC.E.O of Future corp.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711768,
+    "name": "Tessa Halloran",
+    "type": "Character",
+    "reference": "57/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711768-tessa-halloran.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711768/tessa-halloran",
+    "text": "Neutral Character\nSpymaster. Discard Number One. Can only be\nsponsored by ISA members.\nYou may sponsor Mars Colony for free (even if\nyou are not a human faction).\nWhile this character is your only participant in a\ngiven conflict she can't be attacked.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711769,
+    "name": "The Almighty Credit",
+    "type": "Event",
+    "reference": "114/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711769-the-almighty-credit.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711769/the-almighty-credit",
+    "text": "Event\nCorporate. Rotate a corporate character\nor group, discard X credit tokens and apply\nY influence to target a conflict initiated by a\ncorporate card or conflict without participation restrictions; the target conflict gets +X\n+Y support (or opposition - your choice)\n\"Welcome to Babylon 5 - the last best\nchoice for a quick buck. - Ivanova",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711770,
+    "name": "The Bottom Line",
+    "type": "Conflict",
+    "reference": "71/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711770-the-bottom-line.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711770/the-bottom-line",
+    "text": "Diplomacy Conflict\nCorporate. Requires you to rotate an inner\ncircle corporate character when initiated.\nResolution: you may apply any amount of\ninfluence to add an equal amount of support\nto this conflict.\nWon by 5: Gain +1 influence.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711771,
+    "name": "The Misalliance",
+    "type": "Agenda",
+    "reference": "11/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711771-the-misalliance.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711771/the-misalliance",
+    "text": "Agenda\nISA. Discard this agenda if you are an ISA\nmember. Cancel all non-war states between you\nand ISA members (at all times). You can't play\nShow the Colors or any card which could create\na non-war state between you and an ISA\nmember. You may ignore the power requirement\nrequired for victory caused by the ISA, While the\nISA is in existence, count +1 power for each\nnon-ISA player except yourself.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711772,
+    "name": "The Rush Act",
+    "type": "Event",
+    "reference": "115/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711772-the-rush-act.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711772/the-rush-act",
+    "text": "Event\nCorporate\nRotate an inner-circle corporate character\nand target a faction. Non-corporate\ncharacters in the target faction can't rotate\nexcept to heal or to participate in a conflict.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711773,
+    "name": "The Universe Today",
+    "type": "Group",
+    "reference": "129/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711773-the-universe-today.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711773/the-universe-today",
+    "text": "Group\nMedia. Corporate. May be sponsored for -3\ncost by a media character. Your cost to sponsor\nmedia characters is reduced by 1.\nAction: Rotate, apply 3 influence and target an\nopponent who controls fewer media cards than\nyou. Look at a card at random from target's\nhand. If it has a printed cost you may discard it\nOR restore 4 influence.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711774,
+    "name": "The Wealth of Planets",
+    "type": "Event",
+    "reference": "116/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711774-the-wealth-of-planets.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711774/the-wealth-of-planets",
+    "text": "Event\nCorporate. Limited.\nRequires you to rotate 3 locations when played.\nAt the end of the resolution round, if you control\nmore corporate cards than all other players\ncombined you may neutralize up to 5 ready\nInner Circle corporate characters to count +1\nPower for each character so neutralized.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711775,
+    "name": "The Zocalo",
+    "type": "Enhancement",
+    "reference": "91/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711775-the-zocalo.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711775/the-zocalo",
+    "text": "Babylon 5 Enhancement\nAny player may use this enhancement once\nper turn.\nAction: Rotate a corporate character or group\nand discard 1 corporate card (or 2 non-corporate cards) from your hand to draw a card\nfrom your deck or Crusade: Corporate pile.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711776,
+    "name": "To Find",
+    "type": "Event",
+    "reference": "117/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711776-to-find.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711776/to-find",
+    "text": "Event\nRanger. Rotate an inner-circle Ranger\ncharacter to search your deck for a\nnon-homeworld location that you could\nsponsor and put it into play.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711777,
+    "name": "To Seek",
+    "type": "Event",
+    "reference": "118/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711777-to-seek.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711777/to-seek",
+    "text": "Event\nRanger.\nRotate your Inner Circle Ranger character to search your deck for a Ranger\ncard or card with Ranger in its effect\ntext and take it into your hand.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711778,
+    "name": "To Strive",
+    "type": "Enhancement",
+    "reference": "92/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711778-to-strive.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711778/to-strive",
+    "text": "Global Enhancement\nRanger.\nCan only be sponsored by a Ranger character\nRanger characters with a strife mark get +1\ndamage resistance.\nRanger One's abilities are not reduced by\ndamage, unless that damage is enough to\nneutralize him (or her).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711779,
+    "name": "Trust the Corps",
+    "type": "Agenda",
+    "reference": "6/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711779-trust-the-corps.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711779/trust-the-corps",
+    "text": "Human Agenda\nPsi Corps. Media. Your ambassador gains the\ntext media (permanently). You can apply 1\nadditional influence each turn for each Psi\nCop character in your inner circle. Psi Cop\ncharacters can use Psi to participate in media\nconflicts.\nAction: neutralize a Psi Cop and purge a Conspiracy mark to target a Diplomacy conflict with\nno participation restrictions. Target gains the\nbold-face text \"media\".",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711780,
+    "name": "Tuzanor ",
+    "type": "Enhancement",
+    "reference": "93/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711780-tuzanor.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711780/tuzanor ",
+    "text": "Global Enhancement\nRanger. Can only be sponsored by a ranger\ncharacter. Each player with no shadow marks\nmay use this enhancement once per turn.\nAction: neutralize your ready non-ranger character text to give it the bold-face text ranger\n(permanently).\n\"To Dream in the City of Sorrows is to dream of a\nbetter future.'",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711781,
+    "name": "Undermined",
+    "type": "Event",
+    "reference": "119/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711781-undermined.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711781/undermined",
+    "text": "Event\nISA. Irrevocable. Can't be played by an ISA\nmember. Target an ISA faction with an\nunrest of 5 and apply any amount of\nintrigue. Unless the target applies more\nintrigue the target is expelled from the ISA\nand can't rejoin this turn.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711782,
+    "name": "Unyeilding",
+    "type": "Contingency",
+    "reference": "82/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711782-unyeilding.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711782/unyeilding",
+    "text": "Character Contingency\nRanger. Target a ranger character. Reveal\nwhen it is not your action and a ranger\ncharacter becomes damaged without\nbeing neutralized. Remove 1 damage from\neach un-neutralized ranger character in\nplay.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711783,
+    "name": "Valen's Gift",
+    "type": "Agenda",
+    "reference": "12/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711783-valen-s-gift.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711783/valens-gift",
+    "text": "Agenda\nRanger. May be sponsored for free if your\nambassador is Minbari or has a Vorlon mark.\nAction: Neutralize your ambassador to sponsor\na ranger character at -4 cost\nAction: once per game, discard Valen's Gift to\npromote a ranger character for free then search\nyour deck for a Ranger or Minbari card and take\nit into your hand: you can't be targeted by\nDoomed Expedition for the rest of this turn.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711784,
+    "name": "Wade, Corporate Thug",
+    "type": "Character",
+    "reference": "58/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711784-wade-corporate-thug.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711784/wade-corporate-thug",
+    "text": "Neutral Character\nCorporate.\nCorporate Faction ambassador's\nassistant.\nMay be replaced by Wade, transferring\nthe bold-faced text corporate, all\nattached cards and marks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711785,
+    "name": "We Serve the One",
+    "type": "Enhancement",
+    "reference": "94/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711785-we-serve-the-one.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711785/we-serve-the-one",
+    "text": "Global Enhancement\nRanger. Ranger characters in Ranger\nOne's faction may sponsor Ranger\ncards of any race at normal cost (but\nno other cost reductions can be\napplied if this ability is used).",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711786,
+    "name": "Where No Others Will Enter",
+    "type": "Enhancement",
+    "reference": "95/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711786-where-no-others-will-enter.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711786/where-no-others-will-enter",
+    "text": "Global Enhancement\nRanger.\nAction: any player may apply 5 influence and\ntarget a Ranger character (or Babylon 5 fleet\nthat is being led by a ranger character). For\nthe rest of the turn, the target may participate\nin any conflict that excludes his race or\nfaction. (All other restrictions on the conflict\nmust still be obeyed.)",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711787,
+    "name": "White Star 2",
+    "type": "Enhancement",
+    "reference": "96/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711787-white-star-2.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711787/white-star-2",
+    "text": "Fleet Enhancement\nLimited. Flagship. Ranger. Squadron.\nYou can only control one Flagship at a time. You\ncan move this enhancement to any other valid\nfleet you control during the Ready round. Can\nonly target Babylon 5 or United Fleets. The\ntarget fleet gets +2 Military, and while being led\nby a ranger character, the fleet gains Strife\nMarks equal to the Strife Marks on its leader(s)\nand +1 Military for each leader.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711788,
+    "name": "White Star 27",
+    "type": "Enhancement",
+    "reference": "97/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711788-white-star-27.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711788/white-star-27",
+    "text": "Fleet Enhancement\nLimited. Ranger. Squadron.\nCan only target Babylon 5 or United\nFleets.\nTarget fleet gets +1 military and applies\nstrife mark damage first during attacks.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711789,
+    "name": "White Star 90",
+    "type": "Enhancement",
+    "reference": "98/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711789-white-star-90.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711789/white-star-90",
+    "text": "Fleet Enhancement\nLimited. Ranger. Squadron.\nCan only target Babylon 5 or United\nFleets.\nTarget fleet gets +2 military and +1\ndamage resistance.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711790,
+    "name": "White Star Attack Wing",
+    "type": "Fleet",
+    "reference": "120/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711790-white-star-attack-wing.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711790/white-star-attack-wing",
+    "text": "Babylon 5 Fleet\nRanger. Can be sponsored by a Ranger\ncharacter at printed cost.\nThis fleet gains +2 damage resistance,\nand ignores damage from an opponent's\nStrife Marks while it is attacking.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711791,
+    "name": "White Star Patrol Wing",
+    "type": "Fleet",
+    "reference": "121/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711791-white-star-patrol-wing.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711791/white-star-patrol-wing",
+    "text": "Babylon 5 Fleet\nRanger. Can be sponsored by a Ranger\ncharacter at printed cost\nDamage resistance +2 while supporting or\nopposing a conflict.\nApplies +4 ability when opposing a Military\nConflict that would directly cause Babylon 5 or a\nfaction with a Ranger ambassador to lose\ninfluence if it succeeded.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711792,
+    "name": "White Star Recon Wing",
+    "type": "Fleet",
+    "reference": "122/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711792-white-star-recon-wing.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711792/white-star-recon-wing",
+    "text": "Babylon 5 Fleet\nRanger. multiple. Can be sponsored by a\nRanger character at printed cost.\nCan't attack.\nWhen this fleet rotates to oppose a Military\nconflict initiated by another player, that\nplayer must reveal his hand to you.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711793,
+    "name": "Zagros VII",
+    "type": "Location",
+    "reference": "134/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711793-zagros-vii.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711793/zagros-vii",
+    "text": "Location\nRanger. When sponsored, you may take a\ncopy of Ranger Training from outside the\ngame and attach it to Zagros VII for free.\nAction: if you control a ranger character,\nrotate Zagros VII to force a target player with\na Shadow mark to purge a shadow mark\nunless he or she applies 3 influence.",
+    "disclaimerRemoved": true
+  },
+  {
+    "cardId": 711794,
+    "name": "Zathras Fix",
+    "type": "Conflict",
+    "reference": "72/134",
+    "sourceImage": "tools/import/out/ccgtrader-source/images/2193-bb5-ccg-anlashok/711794-zathras-fix.jpg",
+    "sourceUrl": "https://www.ccgtrader.net/card/711794/zathras-fix",
+    "text": "Intrigue Conflict\nOnly Zathras work in this conflict (no other\ncards can participate).\nIf Zathras win conflict by 5. conflict becomes a\nfaction enhancement with the text: \"Action:\nrotate this enhancement and Zathras (tut tut\nwhy always Zathras?) to apply 5 support to a\ntarget Babylon 4 conflict.\"",
+    "disclaimerRemoved": true
+  }
+]

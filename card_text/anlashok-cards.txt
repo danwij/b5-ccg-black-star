@@ -1,0 +1,1652 @@
+ANLASHOK — CARD TEXT
+134 cards. OCR transcription of locally saved CCGTrader scans.
+Includes printed type, rules and flavor text. Ability/cost/mark icons are not transcribed.
+Dream-card disclaimers omitted. OCR with manual corrections and spot checks; not a fully proofread edition.
+Source scans remain authoritative. Printed wording is retained without applying errata.
+
+========================================================================
+A Room Full of Narns | 99/134 | CCGTrader 711660
+https://www.ccgtrader.net/card/711660/a-room-full-of-narns
+
+Narn Event
+Limited. Requires 5 Narn characters with
+strife marks. Neutralize a Narn character to
+target a supporting character with no
+attached cards or an aftermath, enhancement or group. Discard the target
+What is more dangerous than a room full of Narns?
+A single Narn with the key!" - Minister Verano.
+
+========================================================================
+A Very Agreeable Thump | 85/134 | CCGTrader 711661
+https://www.ccgtrader.net/card/711661/a-very-agreeable-thump
+
+Global Enhancement
+Ranger. Can only be sponsored by a Ranger
+character.
+When participating in an attack. Ranger
+Characters inflict damage from Strife Marks
+before any other damage is applied. Ranger
+One applies all of his damage first during
+attacks. Ranger characters cannot gain Strife
+Marks from non-Ranger cards.
+
+========================================================================
+Abrahamo Lincolni | 74/134 | CCGTrader 711662
+https://www.ccgtrader.net/card/711662/abrahamo-lincolni
+
+Agenda Contingency
+Reveal when it is not your action
+and a supporting row character
+becomes neutralized to return that
+character to its owner's hand.
+
+========================================================================
+Age of Prosperity | 86/134 | CCGTrader 711663
+https://www.ccgtrader.net/card/711663/age-of-prosperity
+
+Global Enhancement
+Corporate. Explorer. If you have fewer cards in
+your hand than each other player, you may
+sponsor this card for free.
+All players who draw any number of free cards
+during the draw round must draw one additional
+card.
+
+========================================================================
+Amanda Carter | 42/134 | CCGTrader 711664
+https://www.ccgtrader.net/card/711664/amanda-carter
+
+Neutral Character
+Corporate. While Amanda Carter is in
+your inner circle your agenda can't be
+targeted by any effect without your permission and she gets +1 to all abilities.
+A descendent of one of the original Mars colonists
+
+========================================================================
+Ambassador Cotto (replace) | 13/134 | CCGTrader 711665
+https://www.ccgtrader.net/card/711665/ambassador-cotto replace
+
+Centauri Character
+Neutralize your Emperor Mollari II to replace
+Attaché Cotto, transferring all attached cards
+and marks.
+Can't be attacked by Techno-mage characters.
+Action: Rotate a Techno-mage character to give
+Ambassador Cotto +1 to all abilities and +1
+damage resistance (sustainable).
+
+========================================================================
+Ambassador Cotto (starting) | 14/134 | CCGTrader 711666
+https://www.ccgtrader.net/card/711666/ambassador-cotto starting
+
+Centauri Character
+Centauri Starting Ambassador.
+At the start of the game, reduce your
+mutal tensions with the Narn by 2.
+Techno-mage characters in your faction
+may act as your ambassador's assistant.
+
+========================================================================
+Ambassador Ta'Lon | 39/134 | CCGTrader 711667
+https://www.ccgtrader.net/card/711667/ambassador-talon
+
+Narn Character
+Narn Starting Ambassador. Warrior
+When this character rotates to oppose an
+intrigue conflict you may inflict up to 2 damage
+on any un-neutralized character that is supporting the conflict.
+Damage resistance +1 while supporting a
+conflict.
+
+========================================================================
+AnlaShok na Ivanova | 17/134 | CCGTrader 711668
+https://www.ccgtrader.net/card/711668/anlashok-na-ivanova
+
+Human Character
+Ranger One. Must replace General Ivanova
+transferring all attached cards and marks.
+Cannot be attacked unless she has attacked
+this turn.
+When you win a conflict with no participation
+restrictions that did not directly cause you to
+gain influence or power you may rotate this
+character to gain +1 influence, reduce your
+unrest by 1 and draw a card.
+
+========================================================================
+Anla'shok na Lenonn | 27/134 | CCGTrader 711669
+https://www.ccgtrader.net/card/711669/anlashok-na-lenonn
+
+Minbari Character
+Ranger One. Can be sponsored at normal
+cost by a Ranger character ignoring all
+other cost reductions.
+Action: Discard this character to add 5
+opposition to a conflict.
+
+========================================================================
+Application Of Terror | 2/134 | CCGTrader 711670
+https://www.ccgtrader.net/card/711670/application-of-terror
+
+Won Aftermath
+Ranger. Play if your unneutralized Ranger
+character attacked and neutralized a character opposing this conflict.
+Ranger characters inflict +1 damage
+during attacks.
+
+========================================================================
+Babylon 5 Merchant | 43/134 | CCGTrader 711671
+https://www.ccgtrader.net/card/711671/babylon-5-merchant
+
+Neutral Character
+Corporate. multiple. If Babylon 5s
+influence is at least 10 you may
+apply 1 additional influence this turn
+
+========================================================================
+Bankruptcy Restructuring | 75/134 | CCGTrader 711672
+https://www.ccgtrader.net/card/711672/bankruptcy-restructuring
+
+Character Contingency
+Corporate. Target your corporate ambassador. Reveal when a conflict initiated by
+an opponent causes you to lose influence
+or power. The initiator must apply all
+unspent influence for no effect and you may
+draw up to 3 cards.
+
+========================================================================
+Boardroom Coup | 61/134 | CCGTrader 711673
+https://www.ccgtrader.net/card/711673/boardroom-coup
+
+Intrigue Conflict
+Corporate. Psi may be used in this conflict. Corporate characters apply double ability at resolution. Target a non-Drakh ambassador of any
+corporate faction (including yours) and select a
+corporate character in the same Inner Circle that
+has a higher printed influence cost than the
+target.
+Won: the selected character becomes the faction's new ambassador (if possible) and the target's controller gains +1 power.
+
+========================================================================
+Branmer | 28/134 | CCGTrader 711674
+https://www.ccgtrader.net/card/711674/branmer
+
+Minbari Character
+Religious Caste. Grey Council Member.
+Minbari Warleader.
+This character gets +1 Leadership while leading
+a Minbari fleet
+While leading the warleader's fleet, the fleet gets
++1 damage resistance.
+Enraged by the death of Dukhat, Branmer became
+the first religious caste Minbari ever to ascend to
+the station of Minbari Warleader.
+
+========================================================================
+Business Deal | 62/134 | CCGTrader 711675
+https://www.ccgtrader.net/card/711675/business-deal
+
+Diplomacy Conflict
+Corporate. Target a faction with whom you
+have a mutual tension of 2 or less.Corporate
+characters supporting this conflict cannot be
+attacked unless you are winning by 10 or more.
+Won: you draw 4 cards and target draws 3
+cards.
+Won by 10: Return this card to its owner's hand.
+
+========================================================================
+Business Plan | 7/134 | CCGTrader 711676
+https://www.ccgtrader.net/card/711676/business-plan
+
+Agenda
+Corporate only.
+May be sponsored for free.
+You may sponsor and promote corporate cards
+at -1 cost
+At the beginning of the turn, this card gains a
+credit token.
+Action: Rotate to sponsor or promote a corporate card.
+
+========================================================================
+By Any Means Necessary | 63/134 | CCGTrader 711677
+https://www.ccgtrader.net/card/711677/by-any-means-necessary
+
+Intrigue Conflict
+Corporate. Corporate characters apply double
+ability at resolution. Target an opponent.
+Won: the target must apply half of their influence during the next Ready Round for no
+effect; in addition, if your target is a Corporate
+Faction, the target loses 1 influence.
+Won by 5: you gain +1 influence.
+
+========================================================================
+Calieer | 29/134 | CCGTrader 711678
+https://www.ccgtrader.net/card/711678/calieer
+
+Minbari Character
+Religious caste. When a conflict resolves you
+may rotate Calieer and target a participant
+religious caste Minbari; target gets +2 to an
+ability of your choice. Cant be sustained.
+
+========================================================================
+Captain Jack | 44/134 | CCGTrader 711679
+https://www.ccgtrader.net/card/711679/captain-jack
+
+Neutral Character
+Cannot be promoted. When attacking, this
+character inflicts additional damage equal to
+the combined number of doom marks on him
+and his target.
+Action: Any Drakh player may rotate and neutralize Captain Jack to neutralize a target character with a doom mark that is not in a Drakh
+faction and has no shadow marks.
+
+========================================================================
+Captain Montoya | 45/134 | CCGTrader 711680
+https://www.ccgtrader.net/card/711680/captain-montoya
+
+Neutral Character
+Ranger.
+If this character is supporting a conflict or leading
+a Babylon 5 fleet that is supporting a conflict,
+apply +1 support at resolution for each other
+un-neutralized ranger character that is supporting
+that conflict or leading a Babylon 5 fleet that is
+supporting that conflict
+
+========================================================================
+Card Shark | 83/134 | CCGTrader 711681
+https://www.ccgtrader.net/card/711681/card-shark
+
+Centauri Character Enhancement
+Target character gets +2 Intrigue.
+Action: Discard this enhancement to take
+the bottom card of your deck and place it in
+your hand OR to remove the bottom card
+of a target opponent's deck or discard pile
+from the game. (This does not effect other
+copies of that card).
+
+========================================================================
+Cashflow Crisis | 101/134 | CCGTrader 711682
+https://www.ccgtrader.net/card/711682/cashflow-crisis
+
+Event
+Corporate. Rotate a corporate character
+or group to play this card.
+Until the end of the action round, while
+any player has less than four unspent
+influence the only action he or she can
+take is to pass.
+
+========================================================================
+Centauri Dealer | 15/134 | CCGTrader 711683
+https://www.ccgtrader.net/card/711683/centauri-dealer
+
+Centauri Character
+Multiple. Corporate.
+Action: Rotate and target an opponent
+with unspent influence: target applies 1
+influence for no effect and you may
+restore 1 influence.
+
+========================================================================
+CEO Lise Hampton Edgars | 18/134 | CCGTrader 711684
+https://www.ccgtrader.net/card/711684/ceo-lise-hampton-edgars
+
+Human Character
+Corporate. May replace any version of Lise
+with a lower printed cost transferring all
+attached cards and marks. May be replaced by
+Lise Hampton Edgars Garibaldi transferring all
+attached cards and marks.
+While this character is in your inner circle, other
+players can't bid on mercenary cards in your
+faction and your cost to sponsor enhancements
+is reduced by 1.
+
+========================================================================
+CEO William Edgars | 46/134 | CCGTrader 711685
+https://www.ccgtrader.net/card/711685/ceo-william-edgars
+
+Neutral Character
+Corporate.
+Action: Apply 5 influence to replace this character with William Edgars transferring the bold-face text corporate, all marks and attached
+cards.
+Discard all Psi Corp cards in your faction (at all
+times).
+
+========================================================================
+Chaos Theory | 102/134 | CCGTrader 711686
+https://www.ccgtrader.net/card/711686/chaos-theory
+
+Event
+Requires 5 Shadow Marks.
+Target a conflict. Unless any player purges
+3 Vorlon marks, target conflict loses all
+participation restrictions and all abilities
+may be used in it.
+
+========================================================================
+Concealed Fighting Pike | 76/134 | CCGTrader 711687
+https://www.ccgtrader.net/card/711687/concealed-fighting-pike
+
+Character Contingency
+Ranger. Target a Ranger or Minbari. Reveal
+when the target attacks or is attacked. This
+card becomes a Character Enhancement that
+reads: "Ranger. Weapon. Can't be used with
+any other Weapon enhancement. Character
+gains a Strife Mark. Character gains an
+additional Strife Mark while participating in an
+Intrigue conflict."
+
+========================================================================
+Corporate Espionage | 64/134 | CCGTrader 711688
+https://www.ccgtrader.net/card/711688/corporate-espionage
+
+Intrigue Conflict
+Corporate. Rotate an inner-circle corporate
+character with intrigue to initiate this conflict. Psi may be used. Target an opponent.
+Won: the target randomly discards a card
+from their hand.
+Won by 5: gain +1 power
+
+========================================================================
+Corporate HQ | 130/134 | CCGTrader 711689
+https://www.ccgtrader.net/card/711689/corporate-hq
+
+Location
+Corporate only. Multiple. Limit one per player.
+Place 1 credit token here each ready round and
+each time you win a conflict.
+Action: Rotate, target a non-corporate character or group you control and discard a number
+of credit tokens equal to the target's printed
+cost; the target gains the text corporate
+(permanently).
+
+========================================================================
+Dark Dreams | 1/134 | CCGTrader 711690
+https://www.ccgtrader.net/card/711690/dark-dreams
+
+Drakh Won Aftermath
+Target a Drakh Ambassador.
+Action: rotate to give a Drakh Ambassador +1 to all abilities or to ignore the ISA
+power requirement. This action can't be
+sustained.
+
+========================================================================
+Dawn of a New Age | 103/134 | CCGTrader 711691
+https://www.ccgtrader.net/card/711691/dawn-of-a-new-age
+
+Event
+Irrevocable. Can't be played if the ISA exists.
+Target all factions with whom you have mutual
+tensions of 1 who are eligible to join the ISA.
+Apply more diplomacy than their combined
+power. The ISA forms with you as the founder
+and all targets as members. Place the Interstellar
+Alliance Aftermath in play (from anywhere in or
+out of the game if necessary).
+
+========================================================================
+Disarm | 77/134 | CCGTrader 711692
+https://www.ccgtrader.net/card/711692/disarm
+
+Character Contingency
+Ranger. Target a Ranger character. Reveal
+when a Ranger character becomes involved
+in an attack against a character with a
+Weapon Enhancement. For the rest of the
+turn, that weapon's text is blanked.
+
+========================================================================
+Drozak | 59/134 | CCGTrader 711693
+https://www.ccgtrader.net/card/711693/drozak
+
+Non-Aligned Character
+Drazi.
+Ranger characters may sponsor Drozak
+for normal cost.
+While being led by this character, Babylon
+5 fleets gain +1 damage resistance.
+
+========================================================================
+E.A.S. Cortez | 123/134 | CCGTrader 711694
+https://www.ccgtrader.net/card/711694/eas-cortez
+
+Human Fleet
+Explorer. Cannot attack or oppose. Gets
+Military +4 while participating in Explorer
+conflicts.
+Action: Rotate and target an opponent to
+look at a number of cards on the top of the
+target's deck equal to this fleet's Military.
+Return them in the same order
+
+========================================================================
+Edgars Industries | 125/134 | CCGTrader 711695
+https://www.ccgtrader.net/card/711695/edgars-industries
+
+Group
+Corporate. May be sponsored at -4 cost by
+any version of William Edgars. Your
+ambassador gains a Conspiracy Mark. Your
+inner circle, corporate characters get +1
+intrigue. Discard this card if you are a Psi
+Corps faction. Discard (at all times) all non-mercenary teeps you control. Your influence
+rating is increased by 2 while the Anti-Telepath
+Virus global aftermath is in play.
+
+========================================================================
+Efficiency Drive | 3/134 | CCGTrader 711696
+https://www.ccgtrader.net/card/711696/efficiency-drive
+
+Won Aftermath
+Corporate. Play on a conflict initiated
+by a corporate card. Draw 2 cards plus,
+if you are a corporate faction, one card
+from your crusade pile. (Discard this
+aftermath after play.)
+
+========================================================================
+Emperor Cotto | 16/134 | CCGTrader 711697
+https://www.ccgtrader.net/card/711697/emperor-cotto
+
+Centauri Emperor
+Rotate three inner-circle Techno-mage characters
+and Amabassador Cotto to replace Ambassador
+Cotto transferring all attached cards and marks OR
+to replace a Centauri Emperor. Remove
+Ambassador Cotto from play.
+All Techno-mage characters in play become your
+ambassador's assistants.
+Count +1 Power for each player who controls a
+Techno-mage (including yourself).
+'Me? Centauri Emperor! Ha ha ha ha..." - Vir
+
+========================================================================
+Enduring Service | 104/134 | CCGTrader 711698
+https://www.ccgtrader.net/card/711698/enduring-service
+
+Event
+Ranger.
+Rotate a Ranger character to take a
+Ranger card from your discard pile
+into your hand then remove this event
+from the game..
+
+========================================================================
+Entil'Zha Sheridan | 19/134 | CCGTrader 711699
+https://www.ccgtrader.net/card/711699/entilzha-sheridan
+
+Human Character
+Ranger One. Irrevocable. Must replace your
+President Sheridan while you are in the ISA;
+transfer all attached cards and marks. Place
+three fate tokens on him when played.
+Action: sponsor a ranger card for free (limit once
+per turn).
+At the beginning of each turn remove a fate
+token from him. If at the end of any turn this
+character has no fate tokens on him, you are
+eliminated from the game.
+
+========================================================================
+Ericsson | 20/134 | CCGTrader 711700
+https://www.ccgtrader.net/card/711700/ericsson
+
+Human Character
+Ranger.
+Action: while leading an unneutralized
+Babylon 5 Fleet that is participating in a
+conflict, remove Ericsson from play and
+discard the fleet to cancel that conflict (the
+conflict does not resolve).
+
+========================================================================
+Extortion | 65/134 | CCGTrader 711701
+https://www.ccgtrader.net/card/711701/extortion
+
+Conflict
+Unopposable. Corporate. No abilities can be used.
+Any player may be supported.
+Action: Any player may apply influence to add an
+equal amount of support (for any side) to this
+conflict.
+Won: The player with the single highest support
+gains +1 influence. No additional influence may be
+gained from this conflict by any means
+(homeworlds, contingencies, aftermaths etc).
+
+========================================================================
+Faceless Executive | 47/134 | CCGTrader 711702
+https://www.ccgtrader.net/card/711702/faceless-executive
+
+Neutral Character
+Corporate. Multiple.
+If you reveal Faceless Executive as your starting ambassador. you start the game with an
+additional card in your opening hand but all
+the cards must be corporate. (All other
+opening hand restrictions still apply).
+
+========================================================================
+Findell | 48/134 | CCGTrader 711703
+https://www.ccgtrader.net/card/711703/findell
+
+Neutral Character
+Ranger.
+If your ambassador is a ranger (or you
+control ranger one) you may sponsor
+ranger characters and groups of any race
+at printed cost ignoring all other cost
+modifications.
+
+========================================================================
+Flashy Maneuvers | 78/134 | CCGTrader 711704
+https://www.ccgtrader.net/card/711704/flashy-maneuvers
+
+Character Contingency
+Ranger. Target a Ranger character.
+Reveal when a Babylon 5 or United fleet
+being led by this character is attacked.
+The fleet applies its damage first.
+
+========================================================================
+FutureCorp | 126/134 | CCGTrader 711705
+https://www.ccgtrader.net/card/711705/futurecorp
+
+Group
+Corporate. May be sponsored for -4 cost by
+any version of Taro Isogi. Your inner circle
+corporate characters get +1 Diplomacy.
+While you are an ISA member your influence
+rating is increased by 1 if you are a corporate
+faction and your mutual tensions with all ISA
+members are at 1.
+
+========================================================================
+Garibaldi | 49/134 | CCGTrader 711706
+https://www.ccgtrader.net/card/711706/garibaldi
+
+Neutral Character
+Spymaster. May replace any version of Garibaldi with a lower printed influence cost while he
+is in an ISA faction and has no doom marks.
+Discard him if he is not in an ISA faction or has
+more than one doom mark.
+During the conflict round, you may look at one
+unrevealed conflict card and Garibaldi may
+oppose that conflict using intrigue.
+
+========================================================================
+G'Dan | 40/134 | CCGTrader 711707
+https://www.ccgtrader.net/card/711707/gdan
+
+Narn Character
+Corporate. You may apply 1 additional
+influence each turn, for each opponent
+with at least one weapon or fleet
+enhancement in their faction at the
+beginning of the turn.
+Arms dealer from "And the Rock Cried Out"
+
+========================================================================
+Give Them What They Want | 66/134 | CCGTrader 711708
+https://www.ccgtrader.net/card/711708/give-them-what-they-want
+
+Intrigue Conflict
+Nightwatch. Rotate a Nightwatch fleet or Inner
+Circle Nightwatch character to initiate. Your
+ambassador gains a doom mark. Target an
+opponent of another race.
+Won: Each un-neutralized character of that race
+takes one damage.
+Won by 5: gain +1 power.
+
+========================================================================
+G'Kar | 41/134 | CCGTrader 711709
+https://www.ccgtrader.net/card/711709/gkar
+
+Narn Character
+Narn Starting Ambassador.
+You begin the game with a copy of
+"Interstellar Alliance" and one
+Enhancement with boldface text "ISA" in
+your starting hand as additional cards.
+These do not count against standard
+starting hand limits.
+
+========================================================================
+Guinevere Corey | 21/134 | CCGTrader 711710
+https://www.ccgtrader.net/card/711710/guinevere-corey
+
+Human Character
+Corporate.
+Action: target a ready non-ambassador character and rotate Guinevere Corey to rotate the
+target for no effect unless its controller applies
+influence equal to Guinevere Corey's intrigue.
+(Can't be sustained.)
+"Are you expected?"
+"No. Dreaded. "
+- Corey puts Zak in his place.
+
+========================================================================
+Heart of Darkness | 124/134 | CCGTrader 711711
+https://www.ccgtrader.net/card/711711/heart-of-darkness
+
+Drakh Group
+Action: Rotate to sponsor or promote
+a Drakh character (as if this card
+were an inner circle character).
+When a conflict targeting a Drakh
+character resolves you may add +1
+opposition for each Drakh character
+in play.
+
+========================================================================
+Hope for Victory | 8/134 | CCGTrader 711712
+https://www.ccgtrader.net/card/711712/hope-for-victory
+
+Agenda
+Ranger. Can't be played or revealed if Babylon 5 influence is greater than Shadow or Vorlon influence. Remove all copies of Alliance of Races from the game.
+Action: Rotate this agenda to ready a target non-participant ranger character.
+Rotate when you win a conflict; Babylon 5 gains +1 influence
+If you control Ranger One, Babylon 5 has at least 20 influence and more influence than The Shadows and The Vorlons, then you score a standard victory this turn.
+"The Babylon Project was our last, best hope for peace. It failed." - Susan Ivanova.
+
+========================================================================
+IPX | 127/134 | CCGTrader 711713
+https://www.ccgtrader.net/card/711713/ipx
+
+Group
+Corporate. Explorer. Can only be sponsored by
+a corporate character. Your explorer characters
+get +1 Intrigue.
+Action: Rotate, apply 2 influence and discard a
+card from your hand to draw a card from your
+deck or Explorer pile.
+Count +1 power if you are a Corporate Faction
+and you control more Explorer cards than all
+other players combined.
+
+========================================================================
+Jack | 22/134 | CCGTrader 711714
+https://www.ccgtrader.net/card/711714/jack
+
+Human Character
+Psi Corps. Requires 3 Conspiracy
+marks.
+Can participate in leadership conflicts
+using intrigue.
+Can't attack Psi Corps characters or
+characters with Conspiracy marks.
+
+========================================================================
+Jeffrey Sinclair - AS | 23/134 | CCGTrader 711715
+https://www.ccgtrader.net/card/711715/jeffrey-sinclair-as
+
+Human Character
+Human Babylon Project Starting
+Ambassador. Ranger.
+Action: Rotate to sponsor a Minbari ranger card
+at printed cost ignoring all other cost modifications.
+Action: Rotate and purge a Vorlon mark to
+replace Jeffrey Sinclair with Entil'Zha unless a
+Minbari player rotates their ambassador.
+
+========================================================================
+Ka'tok | 84/134 | CCGTrader 711716
+https://www.ccgtrader.net/card/711716/katok
+
+Narn Character Enhancement
+Weapon. Katok. Discard all other Weapon
+cards attached to this character. Can be sponsored for free if the target is a Narn Warrior.
+Attached character gains a strife mark.
+Action: If attached character is not participating
+in a conflict, Rotate Katok to ready him.
+When Ka'Tok is readied. attached character
+takes 1 damage.
+It cannot be sheathed until it has drawn blood.
+
+========================================================================
+Last Man Standing | 67/134 | CCGTrader 711717
+https://www.ccgtrader.net/card/711717/last-man-standing
+
+Intrigue Conflict
+Leadership may be used.
+Resolution: All non-participant characters take 1
+damage.
+Won: All participant Characters take 1 damage.
+Won by 5: All characters in play take 1 damage
+and you gain +1 influence.
+"In 5 minutes time I'll be the only person at this
+table still standing. 5 Minutes after that I'll be
+the only person in this room still standing. "
+-Marcus gathers information.
+
+========================================================================
+Make Money Fast | 105/134 | CCGTrader 711718
+https://www.ccgtrader.net/card/711718/make-money-fast
+
+Event
+Corporate.
+Rotate a corporate character or group
+and target a faction (including yourself).
+The target may restore up to 3 points of
+influence, (up to 5 if it is a corporate
+faction).
+"We're not some deep space franchise. This
+station is about something. " - Ivanova
+
+========================================================================
+Marcus | 50/134 | CCGTrader 711719
+https://www.ccgtrader.net/card/711719/marcus
+
+Neutral Character
+Ranger. May replace Marcus Cole, transferring all attached cards and marks. Promote Marcus when he enters play.
+Damage applied to Marcus does not reduce his abilities, unless it is enough to neutralize him.
+When Ranger One, your ambassador or any version of Ivanova is attacked you may rotate Marcus to make him the target of the attack instead.
+"You still haven't forgiven yourself for being alive."
+Delenn to Marcus
+
+========================================================================
+Market Dominance | 9/134 | CCGTrader 711720
+https://www.ccgtrader.net/card/711720/market-dominance
+
+Agenda
+Corporate.
+Action: rotate this agenda and X corporate
+groups to restore X influence.
+Count +1 power for each ready corporate group
+you control while you control more corporate
+cards than all other players combined. Limit +5
+power from this agenda.
+
+========================================================================
+Masterful Plan | 79/134 | CCGTrader 711721
+https://www.ccgtrader.net/card/711721/masterful-plan
+
+Agenda Contingency
+Target your Drakh Agenda. Reveal when
+you win a conflict. Replace this agenda
+with a Drakh agenda from your hand
+without rotating a character, and ignoring
+all replacement restrictions.
+
+========================================================================
+Media Monopolist | 10/134 | CCGTrader 711722
+https://www.ccgtrader.net/card/711722/media-monopolist
+
+Agenda
+Corporate. Media. Your ambassador and
+Inner Circle corporate characters count as
+media characters.
+You can apply 1 additional influence each turn
+for each media character in your inner circle.
+Count +1 Power while no other player controls
+any media cards and you have a ready, Inner
+Circle media character.
+
+========================================================================
+Minbari Worker | 30/134 | CCGTrader 711723
+https://www.ccgtrader.net/card/711723/minbari-worker
+
+Minbari Character
+Multiple. Worker Caste.
+When this character rotates to support or
+oppose a conflict you may restore 1 point of
+influence.
+"l do not ask questions, I only follow orders.
+
+========================================================================
+Mora'dum | 68/134 | CCGTrader 711724
+https://www.ccgtrader.net/card/711724/moradum
+
+Leadership Conflict
+Ranger. Requires you to rotate a ranger character
+(not Ranger One) when initiated. Target an opponent
+who has won a conflict that has caused you (or an
+ISA member) to lose influence or power. Rangers
+can't attack supporting participants or oppose.
+Won: the ranger you rotated to initiate the conflict
+gains a strife mark and the target transfers 1 power
+to you.
+Lost: neutralize the ranger you rotated and it loses
+its bold-face text ranger (permanently).
+
+========================================================================
+Morann | 31/134 | CCGTrader 711725
+https://www.ccgtrader.net/card/711725/morann
+
+Minbari Character
+Warrior Caste. Grey Council Member.
+Minbari players must apply 2 additional
+influence when they play a Ranger card. You
+can apply 2 additional influence every turn for
+each state of war you are in at the beginning of
+that turn.
+The humans are a real enemy, an enemy I
+can touch, see and kill.
+
+========================================================================
+Mr. Paretti | 51/134 | CCGTrader 711726
+https://www.ccgtrader.net/card/711726/mr-paretti
+
+Neutral Character
+Corporate.
+Action: Neutralize this character and
+apply 3 influence plus one for each conspiracy mark already on him to give him a
+conspiracy mark.
+
+========================================================================
+Neoma Connoly | 52/134 | CCGTrader 711727
+https://www.ccgtrader.net/card/711727/neoma-connoly
+
+Neutral Character
+If you are a corporate faction discard this character at the start of the action round unless you
+apply 3 influence.
+When this character rotates to oppose a conflict
+initiated by a corporate card (or supported by a
+corporate character), apply 3 automatic opposition.
+Gets +2 damage resistance while being
+attacked by a corporate character
+
+========================================================================
+Nhim/Grem | 60/134 | CCGTrader 711728
+https://www.ccgtrader.net/card/711728/nhimgrem
+
+Non-Aligned Character
+Pak'Ma'Ra. Ranger.
+Cannot attack or be attacked.
+Nhim/Grem can participate in any conflict
+using Intrigue, regardless of restrictions
+on which race or faction may participate.
+
+========================================================================
+None Shall Pass | 80/134 | CCGTrader 711729
+https://www.ccgtrader.net/card/711729/none-shall-pass
+
+Character Contingency
+Ranger. Target a Ranger character. Reveal
+when the target rotates to support or oppose
+a conflict: While this character remains
+unneutralized, no other characters can
+support or oppose this conflict and all attack
+restrictions on the target and the conflict are
+removed.
+
+========================================================================
+Nozakk | 32/134 | CCGTrader 711730
+https://www.ccgtrader.net/card/711730/nozakk
+
+Minbari Character
+Ranger. When Nozakk rotates to attack a
+non-Ranger character, immediately discard all
+non-ranger weapon enhancements attached
+to that character (before the attack is
+resolved).
+
+========================================================================
+Oath of Honor | 100/134 | CCGTrader 711731
+https://www.ccgtrader.net/card/711731/oath-of-honor
+
+Narn Event
+Target Narn character-with no bold-face
+text gains the bold-face text Warrior
+and a strife mark.
+Al carry my sword in my hand." Talon
+
+========================================================================
+Off Planet Accounts | 81/134 | CCGTrader 711732
+https://www.ccgtrader.net/card/711732/off-planet-accounts
+
+Agenda Contingency
+Corporate. Target a Corporate agenda.
+Reveal when a conflict targeting you
+initiated by another player wins and causes
+you to lose influence or power. Next turn,
+you may apply an additional amount of
+influence equal to your current influence
+rating.
+
+========================================================================
+Order | 106/134 | CCGTrader 711733
+https://www.ccgtrader.net/card/711733/order
+
+Event
+Requires 5 Vorlon Marks.
+Target a conflict. Unless a player purges 3
+shadow marks, no more cards can participate in the target conflict.
+
+========================================================================
+Orin Zento | 24/134 | CCGTrader 711734
+https://www.ccgtrader.net/card/711734/orin-zento
+
+Human Character
+Corporate.
+Gets +2 to all abilities while participating in a conflict initiated by a
+corporate card.
+
+========================================================================
+Out-fought | 107/134 | CCGTrader 711735
+https://www.ccgtrader.net/card/711735/out-fought
+
+Event
+If you are winning a military conflict
+rotate a fleet to rotate a target fleet
+that could participate in that conflict
+(and inflict 1 damage to the target if
+you are winning by 5).
+
+========================================================================
+Out-led | 108/134 | CCGTrader 711736
+https://www.ccgtrader.net/card/711736/out-led
+
+Event
+If you are winning a leadership conflict, draw 2 cards. Draw an additional
+card if you are winning by 5.
+
+========================================================================
+Out-maneuvered | 109/134 | CCGTrader 711737
+https://www.ccgtrader.net/card/711737/out-maneuvered
+
+Event
+If you are winning a diplomacy
+conflict rotate a target character with
+diplomacy. (If you are winning by 5
+you may also inflict 1 damage to the
+target).
+
+========================================================================
+Out-thought | 110/134 | CCGTrader 711738
+https://www.ccgtrader.net/card/711738/out-thought
+
+Event
+If you are winning a Psi conflict apply 5
+opposition to a different conflict. (If you
+are winning it by 5, you may also rotate
+a target character with a highest ability
+that is less than the Psi of one of your
+ready teeps)
+
+========================================================================
+Out-witted | 111/134 | CCGTrader 711739
+https://www.ccgtrader.net/card/711739/out-witted
+
+Event
+If you are winning an intrigue conflict
+inflict 2 damage to a target character (or
+3 points if you are winning by 5).
+
+========================================================================
+Postal Service | 128/134 | CCGTrader 711740
+https://www.ccgtrader.net/card/711740/postal-service
+
+Group
+Corporate.
+Action: Rotate, apply 2 influence and target a
+player (including yourself). Target discards the
+top card of their deck. If it is a corporate card the
+target may immediately apply 3 influence to take
+that card into their hand.
+Any time an opponent takes a card into their
+hand during the action round, ready this group.
+"Never mess with the post office"
+- Garibaldi gets some advice.
+
+========================================================================
+President Delenn | 33/134 | CCGTrader 711741
+https://www.ccgtrader.net/card/711741/president-delenn
+
+Minbari Character
+ISA. Replace Entil'Zha Delenn while she is in
+the ISA; transfer all attached cards and marks.
+While she is in an ISA faction, the last line of the
+Interstellar Alliance Aftermath is blanked.
+At resolution of any Diplomacy conflict initiated
+by an ISA member you may add 5 support if this
+character is un-neutralized.
+
+========================================================================
+Ranger Banner | 87/134 | CCGTrader 711742
+https://www.ccgtrader.net/card/711742/ranger-banner
+
+Global Enhancement
+Ranger.
+Each time a ranger character rotates to
+support a conflict, the conflict gains +1
+support.
+Each time a Babylon 5 or United Fleet with a
+Ranger leader rotates to oppose a military
+conflict, that conflict gains +2 opposition.
+
+========================================================================
+Ranger Fighting Pike | 88/134 | CCGTrader 711743
+https://www.ccgtrader.net/card/711743/ranger-fighting-pike
+
+Character Enhancement
+Weapon. Ranger. Can't be used with any other
+Weapon Enhancement
+Target a Ranger character Character gains a
+Strife Mark. Character gains an additional Strife
+Mark while participating in a Ranger conflict or
+during an attack against a character with
+Shadow Marks.
+
+========================================================================
+Ranger Infiltrator | 53/134 | CCGTrader 711744
+https://www.ccgtrader.net/card/711744/ranger-infiltrator
+
+Neutral Character
+Ranger. Multiple.
+When supporting or opposing a conflict
+using Leadership, this character adds his
+Intrigue at resolution.
+
+========================================================================
+Ranger Operative | 54/134 | CCGTrader 711745
+https://www.ccgtrader.net/card/711745/ranger-operative
+
+Neutral Character
+Ranger. Multiple.
+When supporting or opposing a conflict
+using Intrigue, Ranger Operative adds
+his Leadership at resolution.
+
+========================================================================
+Ranger Pin | 4/134 | CCGTrader 711746
+https://www.ccgtrader.net/card/711746/ranger-pin
+
+Participant Aftermath
+Ranger.
+Target a participant ranger character.
+Target gains +1 damage resistance and
+a strife mark.
+
+========================================================================
+Ranger Sakai | 55/134 | CCGTrader 711747
+https://www.ccgtrader.net/card/711747/ranger-sakai
+
+Neutral Character
+Ranger. Explorer.
+May replace Catherine Sakai.
+May act as your ambassador's assistant if your
+ambassador is any version of Jeffrey Sinclair.
+Action: Rotate and apply 5 influence to search
+your deck for the first location you find and put
+it in your hand. (Reshuffle).
+
+========================================================================
+Rastenn | 34/134 | CCGTrader 711748
+https://www.ccgtrader.net/card/711748/rastenn
+
+Minbari Character
+Ranger. If Rastenn is attacked while
+he is supporting a conflict you may
+remove him from the conflict to cancel
+the attack (both characters remain
+rotated).
+
+========================================================================
+Ratings Battle | 69/134 | CCGTrader 711749
+https://www.ccgtrader.net/card/711749/ratings-battle
+
+Intrigue Conflict
+Media. Rotate an Inner Circle media character
+to initiate this conflict. Media characters may
+participate in this conflict using their highest
+ability. Target an opponent who controls fewer
+media cards than you.
+Won by 5: Gain +1 influence and you may
+return one media character or group controlled
+by the target to its owner's hand.
+
+========================================================================
+Sech Durhan | 35/134 | CCGTrader 711750
+https://www.ccgtrader.net/card/711750/sech-durhan
+
+Minbari Character
+Ranger.
+Sech Durhan applies his damage first during
+attacks.
+All Ranger characters bearing a Fighting Pike
+weapon enhancement inflict +1 damage during
+attacks.
+
+========================================================================
+Sech Turval | 36/134 | CCGTrader 711751
+https://www.ccgtrader.net/card/711751/sech-turval
+
+Minbari Character
+Ranger.
+Damage done to Sech Turval does not reduce
+his abilities unless it is enough to neutralize
+him.
+Action: apply 3 influence and target a Ranger
+character; the target may participate in
+Diplomacy conflicts using its highest ability
+(controller's choice if tied).
+
+========================================================================
+Sheedos | 37/134 | CCGTrader 711752
+https://www.ccgtrader.net/card/711752/sheedos
+
+Minbari Character
+Warrior Caste.
+This character gains +2 to all
+abilities while you are at war.
+
+========================================================================
+Sleeping In Light | 5/134 | CCGTrader 711753
+https://www.ccgtrader.net/card/711753/sleeping-in light
+
+Won Aftermath
+Irrevocable. Rotate your Entil'zha Sheridan if he
+has no fate tokens and no doom marks to play
+this card on a conflict you initiated. All effects that
+would cause a player to not check for victory, or
+be unable to check for victory, are cancelled. All
+ISA players score a Major Victory this turn.
+(Discard this aftermath after play.)
+
+========================================================================
+Stephen Franklin, DXb | 25/134 | CCGTrader 711754
+https://www.ccgtrader.net/card/711754/stephen-franklin-dxb
+
+Human Character
+Remove all versions of this character with a
+lower printed cost from the game. Can be
+sponsored at normal cost by an ISA member.
+This character gets +3 to all abilities and +5
+damage resistance while opposing a conflict
+initiated by a faction with Shadow Marks.
+Action: Rotate to heal two other characters
+once each OR one other character twice.
+
+========================================================================
+Stevens | 26/134 | CCGTrader 711755
+https://www.ccgtrader.net/card/711755/stevens
+
+Human Character
+Psi Corps. Psi Cop. Media.
+Requires 1 Conspiracy mark to sponsor.
+Action: Rotate, neutralize and purge a conspiracy mark from Stevens to give a Psi Cop
+or Media character you control a shadow
+mark.
+
+========================================================================
+Strong-Arm tactics | 112/134 | CCGTrader 711756
+https://www.ccgtrader.net/card/711756/strong-arm-tactics
+
+Event
+Irrevocable. ISA. Can only be played by
+an ISA member. Target a non-ISA faction
+that can join the ISA with whom you have a
+mutual tension of 5 and apply any amount
+of military. Unless the target applies more
+military than you, the target joins the ISA.
+
+========================================================================
+Subsidiary(1) | 131/134 | CCGTrader 711757
+https://www.ccgtrader.net/card/711757/subsidiary1
+
+Location
+Corporate only. Multiple. Place 5 credit tokens
+on this card when it enters play. At the end of the
+turn you may apply X influence to place X credit
+tokens on this card.
+Action: Rotate, discard X credit tokens and target
+a player (including yourself). You may restore X
+of the target's spent influence OR cause the
+target to apply 1 influence for each 2 Credit
+Tokens you discarded.
+
+========================================================================
+Subsidiary(2) | 132/134 | CCGTrader 711758
+https://www.ccgtrader.net/card/711758/subsidiary2
+
+Location
+Corporate only. Multiple. Place 5 credit tokens
+on this card when it enters play.
+Action: Rotate, discard X credit tokens and
+target a conflict initiated by a corporate card (or
+a conflict targeting you that was initiated by
+another player.) Add support or opposition to the
+target conflict equal to X.
+When you win a conflict, place 2 credit tokens on
+this card.
+
+========================================================================
+Subsidiary(3) | 133/134 | CCGTrader 711760
+https://www.ccgtrader.net/card/711760/subsidiary3
+
+Location
+Corporate only. Multiple. Place 5 credit
+tokens on this card when it enters play.
+During the ready round place 1 Credit
+Token on this card.
+Action: Rotate and discard 3 Credit
+Tokens to draw a card.
+
+========================================================================
+Successful IPO | 89/134 | CCGTrader 711761
+https://www.ccgtrader.net/card/711761/successful-ipo
+
+Faction Enhancement
+Corporate. Place 3 credit tokens on this card when
+it enters play Each ready round, remove a Credit
+token from this card. If there are no credit tokens on
+this card at the end of the action round, discard it.
+Action: any player may apply 4 influence to add or
+remove 1 credit token from this card. (Limit once per
+turn per player).
+Your influence rating is increased by +1.
+The Holy Church of Elvis was the corporate
+success Story of the 23rd century.
+
+========================================================================
+Superiority | 113/134 | CCGTrader 711762
+https://www.ccgtrader.net/card/711762/superiority
+
+Event
+Rotate a character to support or oppose
+a conflict (that it can participate in) and
+inflict 1 point of damage to a target participant character in that conflict (or 2
+points if the character you rotated is
+Warrior Caste).
+
+========================================================================
+Survival Training | 90/134 | CCGTrader 711763
+https://www.ccgtrader.net/card/711763/survival-training
+
+Faction Enhancement
+Ranger.
+Action: Rotate and target a Ranger
+character. While this card is rotated the
+target is not discarded when neutralized
+and may rotate to heal like an inner circle
+character. (This action can be sustained.)
+
+========================================================================
+Swat! | 73/134 | CCGTrader 711764
+https://www.ccgtrader.net/card/711764/swat
+
+Centauri Character Contingency
+Reveal when an opponent sponsors or
+promotes a character without a destiny
+mark to rotate that character. When
+revealed you may apply 5 influence to
+return this contingency to your hand.
+"I must kill it before it acquires language
+skills. " - Londo explains himself.
+
+========================================================================
+Take What They Want | 70/134 | CCGTrader 711765
+https://www.ccgtrader.net/card/711765/take-what-they-want
+
+Intrigue Conflict
+Psi Corps. Rotate an Inner Circle Psi-Cop character to initiate this conflict.
+Target an opponent. Psi Cop characters
+may participate in this conflict using Psi.
+Won by 5: Target transfers one power to
+you.
+
+========================================================================
+Tannier | 38/134 | CCGTrader 711766
+https://www.ccgtrader.net/card/711766/tannier
+
+Minbari Character
+Ranger.
+When Tannier attacks a character
+that has a Doom mark, he inflicts +2
+damage.
+
+========================================================================
+Taro Isogi | 56/134 | CCGTrader 711767
+https://www.ccgtrader.net/card/711767/taro-isogi
+
+Neutral Character
+Corporate.
+When you initiate a Corporate conflict
+it gains +1 support if Taro Isogi is
+ready.
+C.E.O of Future corp.
+
+========================================================================
+Tessa Halloran | 57/134 | CCGTrader 711768
+https://www.ccgtrader.net/card/711768/tessa-halloran
+
+Neutral Character
+Spymaster. Discard Number One. Can only be
+sponsored by ISA members.
+You may sponsor Mars Colony for free (even if
+you are not a human faction).
+While this character is your only participant in a
+given conflict she can't be attacked.
+
+========================================================================
+The Almighty Credit | 114/134 | CCGTrader 711769
+https://www.ccgtrader.net/card/711769/the-almighty-credit
+
+Event
+Corporate. Rotate a corporate character
+or group, discard X credit tokens and apply
+Y influence to target a conflict initiated by a
+corporate card or conflict without participation restrictions; the target conflict gets +X
++Y support (or opposition - your choice)
+"Welcome to Babylon 5 - the last best
+choice for a quick buck. - Ivanova
+
+========================================================================
+The Bottom Line | 71/134 | CCGTrader 711770
+https://www.ccgtrader.net/card/711770/the-bottom-line
+
+Diplomacy Conflict
+Corporate. Requires you to rotate an inner
+circle corporate character when initiated.
+Resolution: you may apply any amount of
+influence to add an equal amount of support
+to this conflict.
+Won by 5: Gain +1 influence.
+
+========================================================================
+The Misalliance | 11/134 | CCGTrader 711771
+https://www.ccgtrader.net/card/711771/the-misalliance
+
+Agenda
+ISA. Discard this agenda if you are an ISA
+member. Cancel all non-war states between you
+and ISA members (at all times). You can't play
+Show the Colors or any card which could create
+a non-war state between you and an ISA
+member. You may ignore the power requirement
+required for victory caused by the ISA, While the
+ISA is in existence, count +1 power for each
+non-ISA player except yourself.
+
+========================================================================
+The Rush Act | 115/134 | CCGTrader 711772
+https://www.ccgtrader.net/card/711772/the-rush-act
+
+Event
+Corporate
+Rotate an inner-circle corporate character
+and target a faction. Non-corporate
+characters in the target faction can't rotate
+except to heal or to participate in a conflict.
+
+========================================================================
+The Universe Today | 129/134 | CCGTrader 711773
+https://www.ccgtrader.net/card/711773/the-universe-today
+
+Group
+Media. Corporate. May be sponsored for -3
+cost by a media character. Your cost to sponsor
+media characters is reduced by 1.
+Action: Rotate, apply 3 influence and target an
+opponent who controls fewer media cards than
+you. Look at a card at random from target's
+hand. If it has a printed cost you may discard it
+OR restore 4 influence.
+
+========================================================================
+The Wealth of Planets | 116/134 | CCGTrader 711774
+https://www.ccgtrader.net/card/711774/the-wealth-of-planets
+
+Event
+Corporate. Limited.
+Requires you to rotate 3 locations when played.
+At the end of the resolution round, if you control
+more corporate cards than all other players
+combined you may neutralize up to 5 ready
+Inner Circle corporate characters to count +1
+Power for each character so neutralized.
+
+========================================================================
+The Zocalo | 91/134 | CCGTrader 711775
+https://www.ccgtrader.net/card/711775/the-zocalo
+
+Babylon 5 Enhancement
+Any player may use this enhancement once
+per turn.
+Action: Rotate a corporate character or group
+and discard 1 corporate card (or 2 non-corporate cards) from your hand to draw a card
+from your deck or Crusade: Corporate pile.
+
+========================================================================
+To Find | 117/134 | CCGTrader 711776
+https://www.ccgtrader.net/card/711776/to-find
+
+Event
+Ranger. Rotate an inner-circle Ranger
+character to search your deck for a
+non-homeworld location that you could
+sponsor and put it into play.
+
+========================================================================
+To Seek | 118/134 | CCGTrader 711777
+https://www.ccgtrader.net/card/711777/to-seek
+
+Event
+Ranger.
+Rotate your Inner Circle Ranger character to search your deck for a Ranger
+card or card with Ranger in its effect
+text and take it into your hand.
+
+========================================================================
+To Strive | 92/134 | CCGTrader 711778
+https://www.ccgtrader.net/card/711778/to-strive
+
+Global Enhancement
+Ranger.
+Can only be sponsored by a Ranger character
+Ranger characters with a strife mark get +1
+damage resistance.
+Ranger One's abilities are not reduced by
+damage, unless that damage is enough to
+neutralize him (or her).
+
+========================================================================
+Trust the Corps | 6/134 | CCGTrader 711779
+https://www.ccgtrader.net/card/711779/trust-the-corps
+
+Human Agenda
+Psi Corps. Media. Your ambassador gains the
+text media (permanently). You can apply 1
+additional influence each turn for each Psi
+Cop character in your inner circle. Psi Cop
+characters can use Psi to participate in media
+conflicts.
+Action: neutralize a Psi Cop and purge a Conspiracy mark to target a Diplomacy conflict with
+no participation restrictions. Target gains the
+bold-face text "media".
+
+========================================================================
+Tuzanor  | 93/134 | CCGTrader 711780
+https://www.ccgtrader.net/card/711780/tuzanor 
+
+Global Enhancement
+Ranger. Can only be sponsored by a ranger
+character. Each player with no shadow marks
+may use this enhancement once per turn.
+Action: neutralize your ready non-ranger character text to give it the bold-face text ranger
+(permanently).
+"To Dream in the City of Sorrows is to dream of a
+better future.'
+
+========================================================================
+Undermined | 119/134 | CCGTrader 711781
+https://www.ccgtrader.net/card/711781/undermined
+
+Event
+ISA. Irrevocable. Can't be played by an ISA
+member. Target an ISA faction with an
+unrest of 5 and apply any amount of
+intrigue. Unless the target applies more
+intrigue the target is expelled from the ISA
+and can't rejoin this turn.
+
+========================================================================
+Unyeilding | 82/134 | CCGTrader 711782
+https://www.ccgtrader.net/card/711782/unyeilding
+
+Character Contingency
+Ranger. Target a ranger character. Reveal
+when it is not your action and a ranger
+character becomes damaged without
+being neutralized. Remove 1 damage from
+each un-neutralized ranger character in
+play.
+
+========================================================================
+Valen's Gift | 12/134 | CCGTrader 711783
+https://www.ccgtrader.net/card/711783/valens-gift
+
+Agenda
+Ranger. May be sponsored for free if your
+ambassador is Minbari or has a Vorlon mark.
+Action: Neutralize your ambassador to sponsor
+a ranger character at -4 cost
+Action: once per game, discard Valen's Gift to
+promote a ranger character for free then search
+your deck for a Ranger or Minbari card and take
+it into your hand: you can't be targeted by
+Doomed Expedition for the rest of this turn.
+
+========================================================================
+Wade, Corporate Thug | 58/134 | CCGTrader 711784
+https://www.ccgtrader.net/card/711784/wade-corporate-thug
+
+Neutral Character
+Corporate.
+Corporate Faction ambassador's
+assistant.
+May be replaced by Wade, transferring
+the bold-faced text corporate, all
+attached cards and marks.
+
+========================================================================
+We Serve the One | 94/134 | CCGTrader 711785
+https://www.ccgtrader.net/card/711785/we-serve-the-one
+
+Global Enhancement
+Ranger. Ranger characters in Ranger
+One's faction may sponsor Ranger
+cards of any race at normal cost (but
+no other cost reductions can be
+applied if this ability is used).
+
+========================================================================
+Where No Others Will Enter | 95/134 | CCGTrader 711786
+https://www.ccgtrader.net/card/711786/where-no-others-will-enter
+
+Global Enhancement
+Ranger.
+Action: any player may apply 5 influence and
+target a Ranger character (or Babylon 5 fleet
+that is being led by a ranger character). For
+the rest of the turn, the target may participate
+in any conflict that excludes his race or
+faction. (All other restrictions on the conflict
+must still be obeyed.)
+
+========================================================================
+White Star 2 | 96/134 | CCGTrader 711787
+https://www.ccgtrader.net/card/711787/white-star-2
+
+Fleet Enhancement
+Limited. Flagship. Ranger. Squadron.
+You can only control one Flagship at a time. You
+can move this enhancement to any other valid
+fleet you control during the Ready round. Can
+only target Babylon 5 or United Fleets. The
+target fleet gets +2 Military, and while being led
+by a ranger character, the fleet gains Strife
+Marks equal to the Strife Marks on its leader(s)
+and +1 Military for each leader.
+
+========================================================================
+White Star 27 | 97/134 | CCGTrader 711788
+https://www.ccgtrader.net/card/711788/white-star-27
+
+Fleet Enhancement
+Limited. Ranger. Squadron.
+Can only target Babylon 5 or United
+Fleets.
+Target fleet gets +1 military and applies
+strife mark damage first during attacks.
+
+========================================================================
+White Star 90 | 98/134 | CCGTrader 711789
+https://www.ccgtrader.net/card/711789/white-star-90
+
+Fleet Enhancement
+Limited. Ranger. Squadron.
+Can only target Babylon 5 or United
+Fleets.
+Target fleet gets +2 military and +1
+damage resistance.
+
+========================================================================
+White Star Attack Wing | 120/134 | CCGTrader 711790
+https://www.ccgtrader.net/card/711790/white-star-attack-wing
+
+Babylon 5 Fleet
+Ranger. Can be sponsored by a Ranger
+character at printed cost.
+This fleet gains +2 damage resistance,
+and ignores damage from an opponent's
+Strife Marks while it is attacking.
+
+========================================================================
+White Star Patrol Wing | 121/134 | CCGTrader 711791
+https://www.ccgtrader.net/card/711791/white-star-patrol-wing
+
+Babylon 5 Fleet
+Ranger. Can be sponsored by a Ranger
+character at printed cost
+Damage resistance +2 while supporting or
+opposing a conflict.
+Applies +4 ability when opposing a Military
+Conflict that would directly cause Babylon 5 or a
+faction with a Ranger ambassador to lose
+influence if it succeeded.
+
+========================================================================
+White Star Recon Wing | 122/134 | CCGTrader 711792
+https://www.ccgtrader.net/card/711792/white-star-recon-wing
+
+Babylon 5 Fleet
+Ranger. multiple. Can be sponsored by a
+Ranger character at printed cost.
+Can't attack.
+When this fleet rotates to oppose a Military
+conflict initiated by another player, that
+player must reveal his hand to you.
+
+========================================================================
+Zagros VII | 134/134 | CCGTrader 711793
+https://www.ccgtrader.net/card/711793/zagros-vii
+
+Location
+Ranger. When sponsored, you may take a
+copy of Ranger Training from outside the
+game and attach it to Zagros VII for free.
+Action: if you control a ranger character,
+rotate Zagros VII to force a target player with
+a Shadow mark to purge a shadow mark
+unless he or she applies 3 influence.
+
+========================================================================
+Zathras Fix | 72/134 | CCGTrader 711794
+https://www.ccgtrader.net/card/711794/zathras-fix
+
+Intrigue Conflict
+Only Zathras work in this conflict (no other
+cards can participate).
+If Zathras win conflict by 5. conflict becomes a
+faction enhancement with the text: "Action:
+rotate this enhancement and Zathras (tut tut
+why always Zathras?) to apply 5 support to a
+target Babylon 4 conflict."
+
