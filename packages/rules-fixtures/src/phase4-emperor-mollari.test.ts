@@ -152,3 +152,17 @@ describe("Emperor Mollari three: R1 replacement/costs/victory; R2:p36:e9-e11",()
  });
 
 });
+
+for(const restart of [false,true])it(`447 transfer ignores observer bookkeeping but preserves its contextual grant${restart?" after restart":""}`,()=>{
+ const s=emperorSetup();s.prior.contextualMarkGrants=[{id:"observer",recipientGeneration:s.prior.entryGeneration,mark:"destiny",amount:2,purged:1,source:{id:s.host.id,generation:s.host.entryGeneration},untilTurn:s.engine.state.turn}];
+ must(chooseAction(s.engine,HUMAN,`replace:${s.prior.id}:${s.subject.id}`));
+ const engine=restart?emperorSnapshot(s):s.engine,p=engine.state.pending!,grant=engine.state.instances[s.prior.id].contextualMarkGrants![0];expect(grant.gainWasActive).toBe(true);grant.gainPending=false;
+ must(command(engine,HUMAN,"submitChoice",{decisionId:p.decisionId,optionIds:["context:0:0"]}));
+ const subject=engine.state.instances[s.subject.id];expect(subject.zone).toBe("innerCircle");expect(engine["markTotal"](subject,"destiny")).toBe(1);expect(subject.contextualMarkGrants![0].purged).toBe(1);
+});
+for(const field of ["purged","source","untilTurn"] as const)for(const restart of [false,true])it(`447 rejects semantic contextual ${field} mutation${restart?" after restart":""}`,()=>{
+ const s=emperorSetup();s.prior.contextualMarkGrants=[{id:"semantic",recipientGeneration:s.prior.entryGeneration,mark:"destiny",amount:3,purged:0,source:{id:s.host.id,generation:s.host.entryGeneration},untilTurn:s.engine.state.turn}];
+ must(chooseAction(s.engine,HUMAN,`replace:${s.prior.id}:${s.subject.id}`));const engine=restart?emperorSnapshot(s):s.engine,p=engine.state.pending!,prior=engine.state.instances[s.prior.id],grant=prior.contextualMarkGrants![0],before=engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence;
+ if(field==="source")grant.source!.generation++;else if(field==="purged")grant.purged++;else grant.untilTurn!++;
+ expect(command(engine,HUMAN,"submitChoice",{decisionId:p.decisionId,optionIds:["context:0:0"]}).ok).toBe(false);expect(engine.state.instances[s.subject.id].zone).toBe("hand");expect(engine.state.instances[s.prior.id].zone).toBe("innerCircle");expect(engine.state.factions.find(f=>f.seatId===HUMAN)!.appliedInfluence).toBe(before);expect(engine.state.pending!.decisionId).toBe(p.decisionId);
+});

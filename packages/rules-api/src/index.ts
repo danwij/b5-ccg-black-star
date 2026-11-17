@@ -590,6 +590,7 @@ export interface DamageProtectionReadout {
 }
 
 export interface PublicCard {
+  racialLoyalties?:string[];
   /** Effective rules text is blanked; identity, stats and public status remain readable. */
   textBlanked?: boolean;
   /** Engine-derived, recipient-safe protection from attacks; never a printed mark. */
@@ -818,6 +819,7 @@ export interface PublicHealingExport {
   factions: Array<{ seatId: string; factionId: string; race: string; displayName: string; designations:string[]; influenceRating: number; appliedInfluence: number; ambassadorInstanceId: string | null; temporaryInfluence: number }>;
   world: {
     scalars: Record<string, number | string | boolean | null>;
+    reactionPresidentConflictSeat?: {turn:number;actor?:string};
     usedRecruitIdentities: string[];
     sponsoredCardHistory:Array<{definitionId:string;playerSeat:string;turn:number}>;
     tensions: Record<string,number>; civilWarRaces:string[]; initiative:string[]; passMarks:string[];
@@ -844,7 +846,7 @@ export interface PublicHealingExport {
     modifiers: Array<{ sourceRef: string; sourceGeneration?: number; cardActionId?: string; sustainActionId?: string; perMark?:MarkName;perMarkAmount?:number;family?:string;assistantPrintedExtra?:number; ability: AbilityName; amount: number;
       until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
-  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
+  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; initiatedPhase?:PhaseName; reactionPresidentSeat?:string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
     commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; usedOwnPsi?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };

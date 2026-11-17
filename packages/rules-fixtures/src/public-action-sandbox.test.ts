@@ -2,7 +2,7 @@ import {restorePublicWorld} from "../../engine-kernel/src/public-world-state";
 import { OWNER_POOL } from "@b5/card-catalog";
 import { injectCard } from "./card-matrix/inject";
 import { expect, it, vi } from "vitest";
-import { exportPublicHealing, simulatePublicHealing, NativePlanningAgent, HeuristicAgent, runSeatAgents, inspectPublicReconstruction } from "@b5/engine-kernel";
+import { Engine, exportPublicHealing, simulatePublicHealing, NativePlanningAgent, HeuristicAgent, runSeatAgents, inspectPublicReconstruction } from "@b5/engine-kernel";
 import { startAction, HUMAN, NARN, cards, must, play } from "./helpers";
 import { chooseAction, conflictFor } from "./passive-wave-fixtures";
 
@@ -540,3 +540,34 @@ it("rejects malformed or unreviewed beginning-turn rating records in planning ex
  (engine.state.factions[0].beginningTurnRating as any).unknown=true;const issues:string[]=[];expect(exportPublicHealing(engine,HUMAN,catalog,issues)).toBeUndefined();expect(issues).toContain("Unreconstructed public section: beginningTurnRating.");
 });
 it("plain public simulations ignore private Taunts receipts and never certify its event action",()=>{const engine=startAction(),catalog=engine["deps"].catalog,amb=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],definition=OWNER_POOL.find(d=>d.id==="owner:1451")!,target=cards(engine.state,NARN,"fixture.narn.cruiser")[0];catalog.set(definition.id,definition);const event=injectCard(engine,HUMAN,definition,"hand");engine["moveZone"](target,"support");target.faceDown=false;amb.normalDamage=1;engine.state.ongoingSponsorships=[{actor:NARN,targetId:target.id,generation:target.entryGeneration,definitionId:target.definitionId,sequence:engine.state.sequence+1,paid:1}];engine["promptAction"](false);expect(engine.project(HUMAN).legalActions.some(o=>o.id===`play:${event.id}`)).toBe(true);const first=exportPublicHealing(engine,HUMAN,catalog)!;expect(first).toBeDefined();expect(first.options).not.toContain(`play:${event.id}`);engine.state.ongoingSponsorships[0].paid=9;const second=exportPublicHealing(engine,HUMAN,catalog)!;expect(second).toEqual(first);expect(JSON.stringify(first)).not.toContain("ongoingSponsorships");expect(()=>simulatePublicHealing(first,`play:${event.id}`,first.binding,catalog.values())).toThrow();});
+it("roundtrips Conflict Round presidency history including the no-holder snapshot",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];target.normalDamage=1;engine["promptAction"](false);
+ expect(engine.state.reactionPresidentConflictSeat).toEqual({turn:engine.state.turn,actor:undefined});
+ for(const snapshot of [{turn:engine.state.turn},{turn:engine.state.turn,actor:NARN}]){
+  engine.state.reactionPresidentConflictSeat=snapshot;
+  const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();expect(packet.world.reactionPresidentConflictSeat).toEqual(snapshot);
+  const restored=startAction();restorePublicWorld(restored.state,JSON.parse(JSON.stringify(packet.world)));expect(restored.state.reactionPresidentConflictSeat).toEqual(snapshot);
+  const outcome=simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`heal:${target.id}`,packet.binding,catalog.values());expect(outcome.cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(0);
+ }
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;delete packet.world.reactionPresidentConflictSeat;restorePublicWorld(engine.state,packet.world);expect(engine.state.reactionPresidentConflictSeat).toBeUndefined();
+});
+it("rejects forged Conflict Round presidency records on public export and restore",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];target.normalDamage=1;engine["promptAction"](false);const packet=exportPublicHealing(engine,HUMAN,catalog)!;
+ for(const invalid of [null,[],{turn:-1},{turn:engine.state.turn+1},{turn:1.5},{turn:"1"},{turn:1,actor:"unknown-seat"},{turn:1,actor:null},{turn:1,unknown:true}]){
+  const altered=JSON.parse(JSON.stringify(packet));altered.world.reactionPresidentConflictSeat=invalid;
+  expect(()=>restorePublicWorld(startAction().state,altered.world)).toThrow("Invalid Conflict Round presidency snapshot");
+  engine.state.reactionPresidentConflictSeat=invalid as any;const issues:string[]=[];expect(exportPublicHealing(engine,HUMAN,catalog,issues)).toBeUndefined();expect(issues).toContain("Unreconstructed public section: reactionPresidentConflictSeat.");
+ }
+});
+
+it("preserves public conflict initiation history in the isolated native engine",()=>{
+ const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}),catalog=engine["deps"].catalog,conflict=engine.state.conflicts[0],actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
+ expect(conflict.initiatedPhase).toBe("conflict");conflict.reactionPresidentSeat=NARN;
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet.conflicts![0]).toMatchObject({initiatedPhase:"conflict",reactionPresidentSeat:NARN});
+ const apply=Engine.prototype.apply,observed:Array<{phase:unknown;president:unknown}>=[],spy=vi.spyOn(Engine.prototype,"apply").mockImplementation(function(this:Engine,...args){observed.push({phase:this.state.conflicts[0]?.initiatedPhase,president:this.state.conflicts[0]?.reactionPresidentSeat});return apply.apply(this,args);});
+ try{simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());expect(observed[0]).toEqual({phase:"conflict",president:NARN});}finally{spy.mockRestore();}
+ for(const invalid of [{initiatedPhase:"unknown"},{initiatedPhase:null},{reactionPresidentSeat:"unknown-seat"},{reactionPresidentSeat:null}]){
+  const altered=JSON.parse(JSON.stringify(packet));Object.assign(altered.conflicts[0],invalid);expect(()=>simulatePublicHealing(altered,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values())).toThrow("Invalid public conflict history");
+ }
+ conflict.initiatedPhase="unknown" as any;const issues:string[]=[];expect(exportPublicHealing(engine,HUMAN,catalog,issues)).toBeUndefined();expect(issues).toContain("Invalid public conflict history.");
+});

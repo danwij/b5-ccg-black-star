@@ -70,8 +70,9 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
   }
   if (!validActionGraph(cards,actions,catalog)) return reject("Unsupported public state or dependency.");
   const conflicts: NonNullable<PublicHealingExport["conflicts"]> = [];
-  const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
+  const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "initiatedPhase", "reactionPresidentSeat", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
   for (const c of state.conflicts) {
+    if(!validConflictHistory(c,state.factions.map(f=>f.seatId)))return reject("Invalid public conflict history.");
     if (!["diplomacy", "intrigue", "military", "psi", "leadership"].includes(c.type) || c.faceDown || c.status !== "initiated" || c.multiSide || c.war ||
         Object.entries(c).some(([key,value]) => !harmless.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && !(typeof value === "object" && Object.keys(value).length === 0))) return reject("Unsupported public state or dependency.");
     const source = c.cardInstanceId ? state.instances[c.cardInstanceId] : undefined;
@@ -81,7 +82,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
     const behavior = getBehavior(c.behaviorId)?.conflict;
     if (behavior && Object.entries(behavior).some(([key,value]) => !["conflictType", "onWin", "onLose", "rewardMargin"].includes(key) && value !== null && value !== undefined && value !== false && value !== 0)) return reject("Unsupported public state or dependency.");
     if (c.commitments.some(e => !["support", "oppose", "leader"].includes(e.role) || (e.entryGeneration !== undefined && e.entryGeneration !== state.instances[e.instanceId]?.entryGeneration) || Object.entries(e).some(([key,value]) => !["instanceId","seatId","sideSeat","role","sourceAbility","asAbility","entryGeneration","cardActionId","leadingFleetId","halfContribution","usedOwnPsi"].includes(key) && value !== undefined && value !== false && value !== null && !(Array.isArray(value) && value.length === 0)) || (e.cardActionId && !actions.some(a=>a.id===e.cardActionId && a.sourceId===e.instanceId)) || !cards.some(card => card.ref === e.instanceId))) return reject("Unsupported public state or dependency.");
-    conflicts.push({ id:c.id, type:c.type as import("@b5/rules-api").AbilityName, initiator:c.initiatorSeat, behaviorId:c.behaviorId, requiredMargin:c.rewardMargin, source: source ? { ref:source.id, generation:source.entryGeneration } : undefined, declaredTurn:c.declaredTurn, initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,
+    conflicts.push({ id:c.id, type:c.type as import("@b5/rules-api").AbilityName, initiator:c.initiatorSeat, behaviorId:c.behaviorId, requiredMargin:c.rewardMargin, source: source ? { ref:source.id, generation:source.entryGeneration } : undefined, declaredTurn:c.declaredTurn, initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, initiatedPhase:c.initiatedPhase, reactionPresidentSeat:c.reactionPresidentSeat, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,
       commitments:c.commitments.map(e=>({ref:e.instanceId,seat:e.seatId,role:e.role as "support"|"oppose"|"leader",ability:e.asAbility,sourceAbility:e.sourceAbility,sideSeat:e.sideSeat,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId})) });
   }
   const options = view.pending?.decision?.options.filter(o => (o.id.startsWith("sponsor:") && cards.some(c=>c.ref===o.id.slice(8) && c.zone==="hand") && o.sponsorshipQuotes?.length || o.id.startsWith("assist:") || o.id.startsWith("lead:") || o.id.startsWith("support:") || o.id.startsWith("oppose:") || o.id.startsWith("heal:") || o.id.startsWith("repair:") && state.instances[o.id.slice(7)].normalDamage <= view.factions.find(f => f.seatId === recipient)!.availableInfluence)).map(o => o.id) ?? [];
@@ -98,6 +99,7 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
   if (!packet.options.includes(option) || !supportedAction(option)) throw new Error("Unsupported simulation action.");
   const catalog = new Map([...definitions].map(d => [d.id, structuredClone(d)]));
   for (const conflict of packet.conflicts ?? []) {
+    if(!validConflictHistory(conflict,packet.factions.map(f=>f.seatId)))throw new Error("Invalid public conflict history.");
     if (!conflict.source) continue;
     const source = packet.cards.find(card => card.ref === conflict.source!.ref);
     if (!source || source.zone !== "support" || source.generation !== conflict.source.generation || source.controller !== conflict.initiator ||
@@ -137,7 +139,7 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
   }
   restorePublicWorld(engine.state,packet.world);
   engine.state.conflicts = (packet.conflicts ?? []).map(c => ({ id:c.id, origin:"card", initiatorSeat:c.initiator, type:c.type, behaviorId:c.behaviorId,
-    cardInstanceId:c.source?.ref ?? null,declarationSourceGeneration:c.source?.generation,declarationBlankedAtReveal:c.source ? false : undefined,declaredTurn:c.declaredTurn,initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,revealedCardId:null,faceDown:false,status:"initiated",resolveFirst:false,rewardMargin:c.requiredMargin,multiSide:false,war:false,automaticOpposition:0,
+    cardInstanceId:c.source?.ref ?? null,declarationSourceGeneration:c.source?.generation,declarationBlankedAtReveal:c.source ? false : undefined,declaredTurn:c.declaredTurn,initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, initiatedPhase:c.initiatedPhase, reactionPresidentSeat:c.reactionPresidentSeat, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,revealedCardId:null,faceDown:false,status:"initiated",resolveFirst:false,rewardMargin:c.requiredMargin,multiSide:false,war:false,automaticOpposition:0,
     targetLocationId:null,targetCardId:null,alternateParticipationAbilities:[],participantHalfDamageSeats:[],
     commitments:c.commitments.map(e=>({instanceId:e.ref,seatId:e.seat,sideSeat:e.sideSeat,role:e.role,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId,entryGeneration:engine.state.instances[e.ref].entryGeneration,sourceAbility:e.sourceAbility,asAbility:e.ability,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi})),
     won:null,rewardThresholdMet:null,contested:null,support:0,opposition:0,sides:{},declarationOrder:0,immediateAftermaths:[],selectedFilter:null,locationsCapturedIds:[],locationsNeutralizedIds:[] }));
@@ -296,3 +298,5 @@ function cloneBoost(boost:CardInstance["sustainedAbility"]):CardInstance["sustai
   return {id:boost.id,generation:boost.generation,targets:boost.targets.map(t=>({id:t.id,generation:t.generation})),
     spec:{...structuredClone(Object.fromEntries(BOOST_FIELDS.filter(key=>key in boost.spec).map(key=>[key,boost.spec[key as keyof typeof boost.spec]]))),kind:boost.spec.kind} as typeof boost.spec};
 }
+
+function validConflictHistory(value:{initiatedPhase?:unknown;reactionPresidentSeat?:unknown},seats:readonly string[]):boolean{return (value.initiatedPhase===undefined||["setup","ready","conflict","action","resolution","draw","finished"].includes(String(value.initiatedPhase))&&typeof value.initiatedPhase==="string")&&(value.reactionPresidentSeat===undefined||typeof value.reactionPresidentSeat==="string"&&seats.includes(value.reactionPresidentSeat));}

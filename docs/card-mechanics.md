@@ -3529,3 +3529,12 @@ The [twenty-card worksheets](responses-and-lifetimes-twenty.md) describe conflic
 ## Choices, economy and lasting effects
 
 The [twenty-card worksheets](choices-and-lasting-effects-twenty.md) cover gross application caps, typed searches, optional command replay, vote-based power limits, agenda caps and independent converted-conflict lifetimes. Common payment, mark, participation, discard, entry and projection helpers enforce the boundaries.
+
+
+## Restricted entry, reactions and multiple loyalty
+
+See [costs/reactions worksheets](costs-reactions-twenty.md) for the twenty exact owner printings. Mr. Morden's allowance uses scoped private quotations and explicit actual-payment receipts; ordinary applications and card purchases cannot consume it. Temporary Aid tests entry requirements and adds its independent fee without producing marks. Unsung Hero intercepts actual acquisition, including attached/contextual grants, and retains provider depletion and Kosh's original purge obligation. Pure/read-only projections do not create gains or choices.
+
+Character loyalty is a set through `effectiveLoyalties`/`cardLoyalTo`/shared-membership queries. A legacy `.race` value does not replace membership tests. Pak supplies four explicit loyalties; Na’Far still overrides them. Printed race, faction race and Non-Aligned species remain separate, and hidden cards do not reveal the loyalty set. Implants' Psi protection follows live source, leader and ability provenance instead of suppressing ordinary non-Psi effects.
+
+Individual Ready skips preserve the affected player's actual rotation, wounds and spent influence while shared turn/declaration bookkeeping proceeds. Choice-bearing Presidency rewards keep attachment and skip receipts separate; a stolen reward receives an authoritative target choice through guarded replay.

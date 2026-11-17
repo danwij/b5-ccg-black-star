@@ -203,6 +203,12 @@ export interface CardInstance {
   /** Entry-local acquired text; independent of the sponsor after the grant. */
   sponsoredIrrevocable?: {sourceId: string; sourceGeneration: number};
   chosenAttackTargetLabel?: string;
+  searchMagicSupport?:{turn:number;generation:number};
+  reactionNuclearBlanks?:Array<{id:string;generation:number;rotation:number}>;
+  reactionOpposeOnly?:Array<{id:string;turn:number;conflictId:string}>;
+  reactionEntryApplications?:{generation:number;turn:number;rows:Array<{id:string;sourceId:string;generation:number;turn:number;amount:number}>};
+  aidEntryPaid?:{turn:number;generation:number;amount:number};
+  unsungHostDiversions?:{generation:number;hostId:string;hostGeneration:number;marks:Partial<Record<MarkName,number>>};
   contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
   convertedCardType?: "aftermath" | "enhancement";
@@ -368,6 +374,10 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  reactionBudgetQuote?:{cardId:string;amount:number;active:boolean};
+  reactionShadowUses?:Array<{id:string;sourceId:string;generation:number;turn:number;amount:number}>;
+  reactionNexusRating?:number;
+  reactionReadySkips?:number[];
   martialLawState?:{desired:number;applied:number};
   continuityApplication?:{turn:number;applied:number;limit?:number};
 
@@ -445,6 +455,10 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  initiatedPhase?:MatchState["phase"];
+  searchMagicSupport?:number;
+  reactionNexusSettled?:boolean;
+  reactionPresidentSeat?:string;
   continuityCompensationTarget?:{id:string;generation:number;seat:string;identityKey:string};
   responseTerror?:Array<{actor:string;sourceId:string;generation:number;actionId?:string}>;
   responseConfrontation?:boolean;
@@ -639,7 +653,7 @@ export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRet
   | "neutralizationBlanking"
   | "supportingControl" | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
-  | "conflictCardTarget" | "babylonDestroyed"
+  | "reactionNuclearBlank" | "racePsiWard" | "reactionRestriction" | "reactionPurse" | "reactionChange" | "conflictCardTarget" | "babylonDestroyed"
   | "conflictControl"
   | "conflictOrder"
   | "traitGrant"
@@ -711,6 +725,10 @@ export interface OperationRecord {
   neutralizationSequence?:number;
   rowReceipt?:{before:CardInstance["zone"];after:CardInstance["zone"];revision:number;controller:string};
   generatedConflicts?:Array<{id:string;cardId?:string;generation?:number}>;
+  reactionAttachment?:{id:string;generation:number;before:{zone:CardInstance["zone"];controller:string;host:string|null;hostGeneration?:number};after:{controller:string;host:string}};
+  reactionPurse?:Array<{id:string;sourceId:string;generation:number;turn:number;amount:number}>;
+  reactionFactionReadySkip?:{actor:string;turn:number};
+  reactionRetarget?:{id:string;revision:number;key:"targetCardId"|"targetLocationId"|"targetFactionSeat"|"targetRace"|"targetConflictId";before:string;after:string;beforeGeneration?:number;afterGeneration?:number};
   conflictCardTarget?:{id:string;revision:number;beforeId:string;beforeGeneration:number;afterId:string;afterGeneration:number;turn:number};
   conflictControlReceipt?:{id:string;revision:number;turn:number;status:ConflictState["status"];target:string|null;afterTarget:string|null;mode:"cancel"|"retarget"|"discard-empty";cardId?:string;generation?:number;zone?:CardInstance["zone"];negated?:ConflictState["initiationOperations"]};
   removedPrinted?: number;
@@ -880,6 +898,7 @@ export interface GrantLink {
 }
 
 export interface TurnRuleEffect {
+  aidDisabled?:boolean;
   conflictId?:string;
   amount?:number;
   discountUsed?:boolean;
@@ -957,6 +976,12 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  racePsiConflictWards?:Array<{id:string;actor:string;target:string;turn:number}>;
+  searchSignsUses?:string[];
+  searchMeddleTargets?:Array<{target:string;turn:number}>;
+  reactionPresidentConflictSeat?:{turn:number;actor?:string};
+  reactionPredictions?:Array<{actor:string;sourceId:string;sourceGeneration:number;turn:number;answers:Array<{id:string;success:boolean}>;settled?:boolean}>;
+  reactionDues?:Array<{actor:string;turn:number;amount:number;settled?:boolean}>;
   mobilizationInitiation?:{conflictId:string;actor:string;target:string;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number};
   mobilizationResolutionTurn?:number;
   babylonDestroyedCount?:number;
@@ -1243,7 +1268,7 @@ export interface MatchState {
   currentArgs: Record<string, unknown>;
   deckBottomsArePrivate: true;
   /** Active ordinary attack while contingency response windows run (postAttack). */
-  pendingDiscardRetrieval?: { eventOperationId?:string;afterDuel?:{conflictId:string;operationId:string};soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
+  pendingDiscardRetrieval?: { reactionAction?:string; eventOperationId?:string;afterDuel?:{conflictId:string;operationId:string};soulReturn?:{sourceId:string;playId?:string}; assemblyReturn?:boolean; afterTargetedConflict?:{conflictId:string;sourceId:string}; cardId: string; seatId: string; generation?:number; ownerSeat?:string };
   aftermathRecoveryQueue?:{actor:string;sourceId:string;playId?:string;entries:Array<{id:string;generation:number}>};
   damageCommandContinuation?: DamageCommandContinuation;
   /** Frozen exchange packets and a serializable continuation; no damage commits while choices wait. */
@@ -1272,9 +1297,12 @@ export interface MatchState {
     responseCanceled?:boolean;
     mageReactionOffers?:string[];
     takeOverResistance?:number;
+    reactionProtection?:number;
+    reactionLocationWard?:boolean;
     interruptDeclined?:string[];
     historyId?:string;
     withdrawalDeclined?:string[]; priorCommitments?:Commitment[];
+    attackerLoyalties?:Array<string|null>;targetLoyalties?:Array<string|null>;
     attackerRace?: string|null; targetRace?: string|null; targetType?: import("@b5/rules-api").CardType;
     returnSource?: AbilityName;
     attackerId: string; targetId: string; conflictId: string;

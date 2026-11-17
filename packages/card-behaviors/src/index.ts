@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "meddling-fleet-tax" | "influence-gain-ban" | "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws" | "balance";
+export type TurnRuleKind = "temporary-aid"|"meddling-fleet-tax" | "influence-gain-ban" | "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws" | "balance";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -60,7 +60,7 @@ export type OngoingCardPolicy = "galen"|"galen-ship"|"exodus"|"mothership"|"lobb
 
 export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"getaway"|"gathering"|"priorities"|"recalled"|"prohibited"|"round-table"|"toast"|"lorien"|"why-here"|"first-one"|"kulan"|"grey-council"|"ivanova"|"power-supreme"|"terror"|"hope"|"steal-b4";
 
-export type ContinuityCardPolicy = "mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage";
+export type ContinuityCardPolicy = "nexus-win"|"contest-president"|"master-plan"|"misdirection"|"nuclear-bluff"|"surprising"|"mindwalkers"|"morden"|"magic-rock"|"meddle-unknown"|"no-return"|"implants"|"signs"|"strike-back"|"nexus"|"temporary-aid"|"thomas"|"under-protection"|"unity"|"unsung"|"pak"|"mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage";
 
 export type EffectOp =
   | {op:"continuityCard";kind:ContinuityCardPolicy}
@@ -240,7 +240,7 @@ export type EffectOp =
   | { op: "dealDamage"; amount: number; attack: boolean }
   /** Kidnapping: deal (support − opposition) normal damage to targets[0]. */
   | { op: "dealDamageEqualToWinMargin"; attack?: boolean }
-  | { op: "addMark"; mark: MarkName; amount: number; ongoing?: boolean; toActorAmbassador?: boolean }
+  | { op: "addMark"; mark: MarkName; amount: number; ongoing?: boolean; toActorAmbassador?: boolean; suppressFirstNewBonus?: boolean }
   /** Failed Goals: discard the targeted seat's agenda (optionally non-major only). */
   | { op: "discardTargetAgenda"; requireNonMajor?: boolean }
   /** Forget Something?: return conflict target card to its owner's deck and reshuffle. */
@@ -677,7 +677,7 @@ export interface EventBehavior {
   irrevocableIfInitiatorMarked?:boolean;
   firstActionOnly?:boolean;
   immediateConflictDeclaration?:boolean;
-  conflictControl?:"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty"|"early-racial-cancel"|"empty-mutual-peace"|"targeted-warning"|"psi-diplomacy";
+  conflictControl?:"strike-back"|"agenda-no-gain"|"generated-cancel"|"retarget-faction"|"discard-own-empty"|"early-racial-cancel"|"empty-mutual-peace"|"targeted-warning"|"psi-diplomacy";
   reorderConflicts?:boolean;
   minTargetUnrest?: number;
   targetFactionMark?: MarkName;
@@ -815,6 +815,10 @@ export interface EventBehavior {
 
 /** Activated character or enhancement ability (rotate + optional payments). */
 export interface SustainedBoostSpec {
+  blankText?:boolean;
+  mindwalkers?:boolean;
+  permissionSourceId?:string;
+  permissionSourceGeneration?:number;
   psiContribution?: number;
   psiAttackedPenalty?: number;
   /** A fixed ongoing bonus is not interrupted by neutralization (R1). */
@@ -1700,6 +1704,8 @@ export interface EnhancementBehavior {
   babylonDrawLoss?:number;
   participantCapAtUnrest?: {unrest:number;cap:number};
   hostRace?: string;
+  hostLoyalties?:string[];
+  hostImplantsPsiWard?:boolean;
   requireHostRaces?: string[];
   hostControllerInfluence?: number;
   opponentCharacterDamageBeforeAttack?: number;
@@ -3004,6 +3010,27 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id":"enhancement.martial-law","enhancement":{"continuityPolicy":"martial","targetFaction":true,"targetSelfFaction":true,"onSponsored":[{"op":"continuityCard","kind":"martial"}]}}),
   behavior({"id":"location.oqmrritkz","location":{"continuityPolicy":"oqm"}}),
   behavior({"id":"enhancement.master-manipulation","enhancement":{"continuityPolicy":"master-manipulation","attachTo":"character","requireHostAmbassador":true,"hostMarks":{"conspiracy":1},"activated":{"rotate":false,"allowRotated":true,"target":"character","validateTargets":true,"purgeFactionMarkCost":{"mark":"conspiracy","amount":1},"ops":[{"op":"continuityCard","kind":"master-rotate"}]}}}),
+  behavior({"id":"enhancement.shadow-implants","enhancement":{"continuityPolicy":"implants","attachTo":"character","allowNeutralizedHost":true,"uniquePerHost":true,"sponsorMarksRequired":{"mark":"shadow","amount":3},"hostRace":"Shadow","hostGrantsPrintedMarks":true,"hostImplantsPsiWard":true}}),
+  behavior({"id":"enhancement.whos-your-pak","enhancement":{"continuityPolicy":"pak","attachTo":"character","hostControl":"any","allowNeutralizedHost":true,"uniquePerHost":true,"hostEntrySpecies":"Pak'ma'ra","hostLoyalties":["Centauri","Human","Minbari","Narn"],"hostGrantsPrintedMarks":true,"hostBoldTraits":["Media"],"activated":{"rotate":false,"allowRotated":true,"target":"faction","discardSelf":true,"validateTargets":true,"ops":[{"op":"continuityCard","kind":"pak"}]}}}),
+  behavior({"id":"aftermath.galens-magic-rock","aftermath":{"continuityPolicy":"magic-rock","needsWon":null,"needsParticipant":true,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"remainsInPlay":true,"target":"any-participant","participantTypes":["character"],"allowParticipantLeaders":true,"requireBoldTrait":"Techno-mage","requireTargetOwnController":true,"validateTargetEntries":true,"ops":[]}}),
+  behavior({"id":"contingency.meddling-unknown","contingency":{"continuityPolicy":"meddle-unknown","trigger":"actionReveal","attachTo":"character","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"contingency.signs-portents","contingency":{"continuityPolicy":"signs","trigger":"cardPlay","attachTo":"character","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"enhancement.unsung-hero","enhancement":{"continuityPolicy":"unsung","attachTo":"character","hostControl":"any"}}),
+  behavior({"id":"event.temporary-aid","event":{"continuityPolicy":"temporary-aid","influenceCost":0,"target":"none","forbidActorMarks":["shadow","vorlon"],"recordEffects":true,"ops":[{"op":"turnRule","kind":"temporary-aid"}]}}),
+  behavior({"id":"contingency.no-one-returns","contingency":{"continuityPolicy":"no-return","trigger":"hostAboutToBeAttacked","attachTo":"location","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"contingency.unity","contingency":{"continuityPolicy":"unity","trigger":"actionReveal","attachTo":"character","requiresConflictCard":false,"ops":[]}}),
+  behavior({"id":"contingency.under-protection","contingency":{"continuityPolicy":"under-protection","trigger":"hostAboutToBeAttacked","attachTo":"fleet","requiresConflictCard":false,"ops":[{"op":"continuityCard","kind":"under-protection"}]}}),
+  behavior({"id":"event.strike-back","event":{"continuityPolicy":"strike-back","conflictControl":"strike-back","influenceCost":2,"target":"conflict","requireFactionMarks":{"mark":"conspiracy","amount":3},"recordEffects":true,"ops":[{"op":"continuityCard","kind":"strike-back"}]}}),
+  behavior({"id":"agenda.subvert-nexus","agenda":{"continuityPolicy":"nexus","hidden":false,"major":true,"blocksStandardVictory":false,"activated":{"rotate":true,"target":"character","requireTargetMark":"destiny","validateTargets":true,"ops":[{"op":"continuityCard","kind":"nexus"}]}}}),
+  behavior({"id":"conflict.subvert-nexus","conflict":{"conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"targetCharacter":{"supporting":false},"validateTargetEntries":true}}),
+  behavior({"id":"enhancement.mindwalkers","enhancement":{"continuityPolicy":"mindwalkers","global":true}}),
+  behavior({id:"character.mr-morden",character:{continuityPolicy:"morden",mustReplaceNamed:["Morden"],canReplaceNamed:["Morden"],replaceEntryOnly:true,transferReplacementAttachments:true,replacementAttachmentTypes:["enhancement","aftermath"],abilityPerOwnMark:{ability:"intrigue",mark:"shadow",amount:1}}}),
+  behavior({"id":"character.thomas","character":{"continuityPolicy":"thomas"}}),
+  behavior({"id":"conflict.contest-presidency","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"validateTargetEntries":false,"continuityPolicy":"contest-president","conflictType":"diplomacy","targetAnyInPlay":true,"targetAssetTypes":["enhancement"],"onWin":[{"op":"continuityCard","kind":"contest-president"}]}}),
+  behavior({"id":"enhancement.master-plan","enhancement":{"continuityPolicy":"master-plan","targetFaction":true,"targetSelfFaction":true}}),
+  behavior({"id":"aftermath.misdirection","aftermath":{"continuityPolicy":"misdirection","remainsInPlay":true,"needsWon":true,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"target":"character","requireTargetOwnController":true,"ops":[]}}),
+  behavior({"id":"conflict.nuclear-bluff","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"validateTargetEntries":true,"continuityPolicy":"nuclear-bluff","conflictType":"intrigue","targetAnyInPlay":true,"targetAssetTypes":["group"],"psiAttackSustain":true,"onWin":[{"op":"continuityCard","kind":"nuclear-bluff"}]}}),
+  behavior({"id":"enhancement.surprising-allies","enhancement":{"continuityPolicy":"surprising","attachTo":"character","hostControl":"any"}}),
   behavior({"id":"contingency.overwhelmed","contingency":{"continuityPolicy":"overwhelmed","attachTo":"agenda","trigger":"conflictInitiated","requiresConflictCard":false,"ops":[{"op":"continuityCard","kind":"overwhelmed"}]}}),
   behavior({"id":"conflict.mindwipe","conflict":{"continuityPolicy":"mindwipe","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"chooseAlternateParticipation":true,"allowAlternateParticipation":["psi"],"targetCharacter":{"supporting":false,"notAmbassador":true},"validateTargetEntries":true,"onWin":[{"op":"continuityCard","kind":"mindwipe"}]}}),
   behavior({"id":"enhancement.cyborg-reconstruction","enhancement":{"continuityPolicy":"cyborg","attachTo":"character","forbidAmbassador":true,"untargetableByEvents":true}}),
@@ -4317,7 +4344,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({ id: "event.competing-interests", event: { influenceCost: 5, target: "none", recordEffects: true, ops: [{ op: "rotateOwnMarkedCharacters", mark: "vorlon" }, { op: "turnRule", kind: "ban-own-vorlon-plays" }, { op: "purgeEachFactionMarkHalfActor", mark: "vorlon" }] } }),
   behavior({ id: "event.conflicting-desires", event: { influenceCost: 5, target: "none", recordEffects: true, ops: [{ op: "rotateOwnMarkedCharacters", mark: "shadow" }, { op: "turnRule", kind: "ban-own-shadow-plays" }, { op: "purgeEachFactionMarkHalfActor", mark: "shadow" }] } }),
   behavior({ id: "conflict.attack-the-shadows", conflict: { conflictType: "untyped", resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue", "psi", "leadership", "military"], forbidOwnFactionMarks: { mark: "shadow" }, validateTargetEntries: true, targetFaction: { otherFaction: true, requireFactionMarks: { mark: "shadow", amount: 1 } }, onWin: [{ op: "transferInfluenceFromTarget", amount: 1 }, { op: "purgeFactionMark", mark: "shadow", amount: 2, who: "target", upTo: true }, { op: "returnConflictToHand" }], onLose: [{ op: "powerBonus", amount: -1 }, { op: "loseInfluence", amount: 1, who: "actor" }, { op: "gainShadowInfluence", amount: 1 }] } }),
-  behavior({ id: "conflict.resist-the-vorlons", conflict: { conflictType: "untyped", resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue", "psi", "leadership", "military"], forbidOwnFactionMarks: { mark: "vorlon" }, validateTargetEntries: true, targetFaction: { otherFaction: true, requireFactionMarks: { mark: "vorlon", amount: 1 } }, onWin: [{ op: "transferInfluenceFromTarget", amount: 1 }, { op: "purgeFactionMark", mark: "vorlon", amount: 2, who: "target", upTo: true }, { op: "returnConflictToHand" }], onLose: [{ op: "powerBonus", amount: -1 }, { op: "loseInfluence", amount: 1, who: "actor" }, { op: "gainVorlonInfluence", amount: 1 }] } }),
+  behavior({ id: "conflict.resist-the-vorlons", conflict: { conflictType: "untyped", resolveFirst: false, rewardMargin: null, multiSide: false, war: false, automaticOpposition: 0, chooseAlternateParticipation: true, allowAlternateParticipation: ["diplomacy", "intrigue", "psi", "leadership", "military"], forbidOwnFactionMarks: { mark: "vorlon" }, validateTargetEntries: true, targetFaction: { otherFaction: false, requireFactionMarks: { mark: "vorlon", amount: 1 } }, onWin: [{ op: "transferInfluenceFromTarget", amount: 1 }, { op: "purgeFactionMark", mark: "vorlon", amount: 2, who: "target", upTo: true }, { op: "returnConflictToHand" }], onLose: [{ op: "powerBonus", amount: -1 }, { op: "loseInfluence", amount: 1, who: "actor" }, { op: "gainVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.the-greater-good", event: { influenceCost: 0, target: "none", purgeMarkCost: "destiny", ops: [{ op: "gainBabylonInfluence", amount: 1 }, { op: "loseShadowInfluence", amount: 1 }, { op: "loseVorlonInfluence", amount: 1 }] } }),
   behavior({ id: "event.purge-strife", event: { influenceCost: 0, target: "character", ops: [{ op: "purgeMark", mark: "strife", amount: 1 }] } }),
   behavior({ id: "event.boost-diplomacy", event: { influenceCost: 0, target: "character", ops: [{ op: "continuousAbility", ability: "diplomacy", amount: 2, until: "endOfTurn" }] } }),

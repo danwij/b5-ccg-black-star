@@ -33,6 +33,28 @@ export function protection(s:ConversionSetup){
 }
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
+ const nativeChoice=(id:string)=>{const pending=structuredClone(s.engine.state.pending),r=submit(s,id);if(!r.ok)throw new Error(JSON.stringify({peer:peer.id,id,error:r.error,pending}));};
+ if(peer.id==="owner:1221"){
+  s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.resolvedTurn=s.engine.state.turn;
+  aftermathWindow(s);nativeChoice(`aftermath:${af.id}`);if(s.engine.state.pending?.resume.flow==="aftermath-target")nativeChoice(`seat:${HUMAN}`);
+  expect(s.engine.state.instances[af.id].zone).toBe("support");
+  if(s.engine.state.pending?.resume.flow!=="resolution-service")s.engine["promptResolutionService"]();
+  expect(s.engine.state.pending?.resume.flow).toBe("resolution-service");nativeChoice(s.inner.id);expect(s.engine.state.instances[s.inner.id].zone).toBe("discard");expect(s.engine.state.shadowWarBans).toContain(s.engine.state.turn+1);return;
+ }
+ if(peer.id==="owner:1545"){
+  s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.member.rotated=true;s.member.neutralized=false;s.victim.rotated=true;s.victim.neutralized=false;
+  s.conflict.commitments=[{instanceId:s.member.id,entryGeneration:s.member.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"intrigue",asAbility:"intrigue"},{instanceId:s.victim.id,entryGeneration:s.victim.entryGeneration,seatId:NARN,sideSeat:NARN,role:"oppose",sourceAbility:"intrigue",asAbility:"intrigue"}];
+  s.engine["withConflictBenefit"](s.conflict,()=>{s.engine["applyOps"](HUMAN,s.subject,[{op:"gainInfluence",amount:1}],[]);s.engine["applyOps"](NARN,s.subject,[{op:"gainInfluence",amount:1}],[]);});
+  aftermathWindow(s);nativeChoice(`aftermath:${af.id}`);if(s.engine.state.pending?.resume.kind==="toast-seats")nativeChoice(`${HUMAN}|${NARN}`);if(s.engine.state.pending?.resume.kind==="toast-character")nativeChoice(s.victim.id);if(s.engine.state.pending?.resume.kind==="toast-character")nativeChoice(s.member.id);expect(s.engine.state.instances[s.member.id].zone).toBe("innerCircle");expect(s.engine.state.instances[s.victim.id].zone).toBe("innerCircle");return;
+ }
+ if(peer.id==="owner:271"){
+  s.conflict.status="resolved";s.conflict.won=false;s.conflict.rewardThresholdMet=false;s.host.marks.shadow=5;s.member.marks.shadow=2;s.engine.state.shadowInfluence=200;const rating=s.seat.influenceRating;
+  aftermathWindow(s);nativeChoice(`aftermath:${af.id}`);if(s.engine.state.pending?.resume.flow==="aftermath-target")nativeChoice(`seat:${HUMAN}`);
+  if(s.engine.state.pending?.resume.flow==="consumed-choice"&&s.engine.state.pending.resume.stage==="character")nativeChoice(s.member.id);
+  if(s.engine.state.pending?.resume.flow==="consumed-choice")nativeChoice("purge");
+  expect(s.engine.state.instances[s.fleet.id].zone).toBe("discard");expect(s.engine.state.instances[s.member.id].zone).toBe("discard");expect(s.seat.influenceRating).toBe(rating-3);expect(s.engine.state.shadowInfluence).toBe(201);expect(s.engine.state.instances[af.id].zone).toBe("discard");return;
+ }
+
  if(peer.id==="owner:1220"){
   s.conflict.type="military";s.conflict.status="resolved";s.conflict.won=true;s.conflict.rewardThresholdMet=true;s.conflict.war=true;
   const rating=s.other.influenceRating,babylon=s.engine.state.babylon5Influence;

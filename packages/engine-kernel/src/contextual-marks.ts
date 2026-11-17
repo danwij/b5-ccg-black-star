@@ -1,3 +1,4 @@
+import {effectiveRace,cardLoyalTo,effectivePrintedAbility,preDamageAbility} from "./stats";
 import {actionActive} from "./action-lifetime";
 import type { CardDefinition, MarkName } from "@b5/rules-api";
 import type { CardInstance, MatchState } from "./model";
@@ -8,12 +9,15 @@ export interface MarkEntryRef { id: string; generation: number }
 export interface ContextualMarkGrant {
   id: string;
   originId?: string;
+  gainPending?:boolean;
+  gainWasActive?:boolean;
   recipientGeneration: number;
   mark: MarkName;
   amount: number;
   purged: number;
   source?: MarkEntryRef;
   sharedController?: boolean;
+  thomas?:boolean;
   untilTurn?: number;
   participatingIn?: string;
   maxPrintedMilitary?:number;
@@ -30,6 +34,7 @@ export function contextualMarkActive(
   if (grant.untilTurn !== undefined && state.turn > grant.untilTurn) return false;
   if (grant.source) {
     const source = state.instances[grant.source.id];
+    if(grant.thomas){const definition=catalog?.get(recipient.definitionId);if(source?.controllerSeat!==recipient.controllerSeat||!definition||definition.primaryType!=="character"||!catalog||!cardLoyalTo(recipient,definition,"Neutral",state,catalog)||effectivePrintedAbility(recipient,definition,"psi",state,catalog)>8||preDamageAbility(state,{...recipient,neutralized:false},definition,"psi",catalog)<=0)return false;}
     if (grant.sharedController) {
       const host = source?.attachedTo ? state.instances[source.attachedTo] : undefined;
       if (!source || source.controllerSeat !== recipient.controllerSeat || !host || !inPlay(host) || source.aftermathControl?.hostGeneration !== host.entryGeneration) return false;

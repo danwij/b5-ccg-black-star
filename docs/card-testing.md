@@ -169,3 +169,8 @@ Run `npm run audit:fixtures` after fixture or behavior changes to refresh `docs/
 The pool-wide blanking and activation-zone audit files supplement per-card fixtures with shared invariants and native attack/command checks. The matrix's replay supplement requires a real pass to change the opportunity, then restores and repeats it on the same engine, comparing state and both views. See [the enabled-card audit record](enabled-card-fixture-audit.md) for scope and source oracles.
 
 For these new probe families, `npm run test:fixtures:mutations` runs effect-suppression and known-legal-rejection checks in an editable validation workspace. `npm run test:fixtures:mutations -- --boundaries` checks the pool-wide probes. Each run retains its baseline, exact mutation, hashes, intended failing assertions, and restored-baseline result under its own `.test-results` directory. Mutation checks do not run automatically during ordinary validation and cannot run against a production or frozen source tree.
+
+
+## Costs, reactions and loyalty batch
+
+The [twenty-card worksheets](costs-reactions-twenty.md) link exact printing guards, native command/restart cases, actual peer fixtures and same-engine restore/replay. Guarded optional responses preserve the original action actor and private checkpoint. Ready skips, restricted-entry influence versus card purchases, redirected mark lifetime/reversal and multi-loyalty admission have independent distinguishing assertions. New probe families require effect-suppression and known-legal rejection checks, restored byte hashes, full-pool counterpart preflight and the unfiltered validation workspace gate.

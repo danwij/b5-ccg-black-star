@@ -36,3 +36,11 @@ describe("native contextual Coordinated Fire scoring",()=>{
   expect(score(s).score).toBeLessThan(before);
  });
 });
+
+it("rebuilds public loyalty snapshots and refuses changed joint-attack provenance",()=>{
+ const s=coordinatedSetup();beginCoordinated(s);const contexts=s.engine.state.coordinatedAttack!.contexts;
+ expect(contexts[0].attackerLoyalties).toEqual(["Human"]);expect(contexts[0].targetLoyalties).toEqual(["Narn"]);
+ expect(s.engine["coordinatedFirePreviews"](NARN,s.event,undefined,undefined,s.a.id)).toHaveLength(1);
+ contexts[0].attackerLoyalties=["Shadow"];expect(s.engine["coordinatedFirePreviews"](NARN,s.event,undefined,undefined,s.a.id)).toBeUndefined();
+ contexts[0].attackerLoyalties=["Human"];contexts[0].targetLoyalties=["Shadow"];expect(s.engine["coordinatedFirePreviews"](NARN,s.event,undefined,undefined,s.a.id)).toBeUndefined();
+});

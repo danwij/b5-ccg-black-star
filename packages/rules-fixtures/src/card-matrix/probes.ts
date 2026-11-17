@@ -1,3 +1,9 @@
+import {reactionIds as reactionTwentyIds,propertyReaction} from "../reactions-twenty-fixtures";
+import {probeReactionPeer} from "../reaction-peer-fixtures";
+import {probeMordenPeer} from "../morden-peer-fixtures";
+import {searchReactionIds,probeSearchReaction,propertySearchReaction} from "../search-reactions-fixtures";
+import {racePsiIds,probeRacePsi,propertyRacePsi} from "../race-psi-fixtures";
+import {markPaymentIds,probeMarkPayment,propertyMarkPayment} from "../mark-payment-twenty-fixtures";
 import {responseTwentyIds,probeResponse as probeResponseTwenty,propertyResponse} from "../responses-twenty-fixtures";
 import {probeSampledBoundary} from "../sampled-printing-boundaries";
 import {mobilizationIds,probeMobilization,propertyMobilization} from "../mobilization-twenty-fixtures";
@@ -461,6 +467,12 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card);return;}
+  if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card);return;}
+  if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card);return;}
+  if(markPaymentIds.includes(plan.card.id)){probeMarkPayment(plan.card);return;}
+
   if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card);return;}
   if(responseTwentyIds.includes(plan.card.id)){probeResponseTwenty(plan.card);return;}
@@ -675,6 +687,12 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card);return;}
+  if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card);return;}
+  if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card);return;}
+  if(markPaymentIds.includes(plan.card.id)){probeMarkPayment(plan.card);return;}
+
   if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card);return;}
   if(responseTwentyIds.includes(plan.card.id)){probeResponseTwenty(plan.card);return;}
@@ -2871,6 +2889,12 @@ export function probeMechanism(plan: CardTestPlan): void {
  * Asserts type eligibility and, for fleet-AOE aftermaths, that each fleet is a participant target.
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
+  if(plan.card.id==="owner:947"){probeMordenPeer(plan.card,counterpart);return;}
+  if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card,counterpart);return;}
+  if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card,counterpart);return;}
+  if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card,counterpart);return;}
+  if(markPaymentIds.includes(plan.card.id)){probeMarkPayment(plan.card,counterpart);return;}
+
   if(probeSampledBoundary(plan,counterpart,()=>probeMechanism(plan)))return;
   if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card,counterpart);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card,counterpart);return;}
@@ -3369,6 +3393,11 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(reactionTwentyIds.includes(plan.card.id)){propertyReaction(plan.card);return;}
+  if(searchReactionIds.includes(plan.card.id)){propertySearchReaction(plan.card);return;}
+  if(racePsiIds.includes(plan.card.id)){propertyRacePsi(plan.card);return;}
+  if(markPaymentIds.includes(plan.card.id)){propertyMarkPayment(plan.card);return;}
+
   probeCommandReplay(plan.card);
   probeExistingProperty(plan);
 }

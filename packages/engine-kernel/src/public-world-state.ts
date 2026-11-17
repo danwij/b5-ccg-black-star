@@ -10,14 +10,14 @@ export const FACTION_SCALARS = ["unrest","standardVictoryEligible","powerBonus",
   "conflictDeclared","drakh","psiCorps","homeFaction","voteWeight","lastPassSequence","lastSubstantiveSequence",
   "eliminated","forfeitCause","lastTargetOfWonWarTurn","diplomaticRatingBonus","directRatingBonusApplied","bankedSponsorshipDiscount",
   "extraCardConflictUsed","extraCardConflictsUsed","openDeclarationsDeclinedTurn","recaptureDeclinedTurn","printedConflictDeclinedTurn"] as const;
-export const WORLD_FIELDS = [...WORLD_SCALARS,"tensions","civilWarRaces","relations","isa","participationHistory","actionBans","conflictVictories","actionOrdinal","actionChances","passMarks","sponsoredCardHistory","turnRules","actionGrants","actionControls","participationEffects"];
+export const WORLD_FIELDS = [...WORLD_SCALARS,"reactionPresidentConflictSeat","tensions","civilWarRaces","relations","isa","participationHistory","actionBans","conflictVictories","actionOrdinal","actionChances","passMarks","sponsoredCardHistory","turnRules","actionGrants","actionControls","participationEffects"];
 
 function scalars(source:object, keys:readonly string[]): World["scalars"] {
   const record=source as Record<string,unknown>;
   return Object.fromEntries(keys.flatMap(key=>record[key]===undefined?[]:[[key,record[key]]])) as World["scalars"];
 }
 export function exportPublicWorld(state:MatchState, recruitIdentities:readonly string[]=[]):World {
-  return structuredClone({sponsoredCardHistory:(state.sponsoredCardHistory??[]).map(h=>({definitionId:h.definitionId,playerSeat:h.playerSeat,turn:h.turn})),usedRecruitIdentities:state.usedUnique.filter(identity=>recruitIdentities.includes(identity)),scalars:scalars(state,WORLD_SCALARS),tensions:{...state.tensions},civilWarRaces:[...state.civilWarRaces],initiative:[...state.initiative],passMarks:[...state.passMarks],
+  return structuredClone({reactionPresidentConflictSeat:state.reactionPresidentConflictSeat?{turn:state.reactionPresidentConflictSeat.turn,...(state.reactionPresidentConflictSeat.actor!==undefined?{actor:state.reactionPresidentConflictSeat.actor}:{})}:undefined,sponsoredCardHistory:(state.sponsoredCardHistory??[]).map(h=>({definitionId:h.definitionId,playerSeat:h.playerSeat,turn:h.turn})),usedRecruitIdentities:state.usedUnique.filter(identity=>recruitIdentities.includes(identity)),scalars:scalars(state,WORLD_SCALARS),tensions:{...state.tensions},civilWarRaces:[...state.civilWarRaces],initiative:[...state.initiative],passMarks:[...state.passMarks],
     isa:{exists:state.isa.exists,founderSeat:state.isa.founderSeat,members:[...state.isa.members]},
     relations:state.relations.map(r=>({id:r.id,kind:r.kind,parties:[...r.parties],duringCivilWar:r.duringCivilWar,civilWarRacesAtCreation:r.civilWarRacesAtCreation?[...r.civilWarRacesAtCreation]:undefined,ratingBonus:r.ratingBonus,
       treaty:r.treaty?{id:r.treaty.id,races:[...r.treaty.races],partners:[...r.treaty.partners],sourceId:r.treaty.sourceId}:undefined})),
@@ -35,11 +35,13 @@ export function exportPublicWorld(state:MatchState, recruitIdentities:readonly s
 }
 export function restorePublicWorld(state:MatchState, world:World):void {
   if(publicEffectKindProblem(world))throw new Error("Unsupported public effect kind.");
+  if(world.reactionPresidentConflictSeat!==undefined&&!validPresidentSnapshot(world.reactionPresidentConflictSeat,state.factions.map(f=>f.seatId),state.turn))throw new Error("Invalid Conflict Round presidency snapshot.");
   const assign=(target:object, values:World["scalars"], keys:readonly string[])=>{
     if(Object.entries(values).some(([key,value])=>!keys.includes(key) || value!==null && !["number","string","boolean"].includes(typeof value) || typeof value==="number" && !Number.isFinite(value)))throw new Error("Invalid public world field.");
     Object.assign(target,values);
   };
   assign(state,world.scalars,WORLD_SCALARS);
+  if(world.reactionPresidentConflictSeat)state.reactionPresidentConflictSeat={...world.reactionPresidentConflictSeat};else delete state.reactionPresidentConflictSeat;
   state.usedUnique=[...world.usedRecruitIdentities];
   state.sponsoredCardHistory=structuredClone(world.sponsoredCardHistory);
   state.tensions={...world.tensions};state.civilWarRaces=[...world.civilWarRaces];state.initiative=[...world.initiative];state.passMarks=[...world.passMarks];
@@ -58,6 +60,7 @@ export function restorePublicWorld(state:MatchState, world:World):void {
 /** New state fields must be reviewed, rather than silently dropped by an older serializer. */
 export function publicWorldProblem(state:MatchState):string|undefined {
   const kindProblem=publicEffectKindProblem(state);if(kindProblem)return kindProblem;
+  if(state.reactionPresidentConflictSeat!==undefined&&!validPresidentSnapshot(state.reactionPresidentConflictSeat,state.factions.map(f=>f.seatId),state.turn))return "reactionPresidentConflictSeat";
   if(state.factions.some(f=>f.beginningTurnRating && !validBeginningRating(f.beginningTurnRating)))return "beginningTurnRating";
   const extra=(entries:readonly object[], allowed:readonly string[])=>entries.some(entry=>Object.entries(entry).some(([key,value])=>value!==undefined && !allowed.includes(key)));
   const sections:Array<[string,readonly object[],string[]]>=[
@@ -88,3 +91,5 @@ function publicEffectKindProblem(world:{turnRules?:readonly {kind:string}[];acti
 }
 
 function validBeginningRating(value:{turn:number;rating:number}):boolean{return Object.keys(value).every(key=>key==="turn" || key==="rating") && Number.isInteger(value.turn) && value.turn>=0 && Number.isFinite(value.rating) && value.rating>=0;}
+
+function validPresidentSnapshot(value:unknown,seats:readonly string[],turn:number):boolean{if(!value||typeof value!=="object"||Array.isArray(value))return false;const record=value as Record<string,unknown>;return Object.keys(record).every(key=>key==="turn"||key==="actor")&&Number.isInteger(record.turn)&&Number(record.turn)>=0&&Number(record.turn)<=turn&&(record.actor===undefined||typeof record.actor==="string"&&seats.includes(record.actor));}

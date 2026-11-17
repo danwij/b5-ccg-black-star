@@ -14350,7 +14350,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Only an ISA member may initiate this conflict. Target the ISA President Enhancement. If successful, move the ISA President Enhancement to a legal target of your choice (take it from a discard pile if necessary), and the player who controlled the ISA President during the Conflict Round must skip the Ready Round next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.contest-presidency"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "contest_the_presidency.webp"
@@ -14367,9 +14369,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.contest-presidency; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29948,7 +29950,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a participant Techno-mage character you control. When it is your turn to declare a conflict during the conflict round, you may discard this card to search your deck or Crusade Pile for a conflict you could initiate and take it into your hand. You may then initiate it as normal with +10 automatic support."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.galens-magic-rock"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "galen's_magic_rock.webp"
@@ -29965,9 +29969,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.galens-magic-rock; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45937,7 +45941,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If your ambassador does not have a Conspiracy Mark, discard this enhancement. As your first action, you may rotate a teep and predict (aloud) which of this turn's opposable conflicts will succeed and which will fail (you must make a prediction for each such conflict in play). For each correct prediction, you may apply 3 additional influence next turn. For each incorrect prediction, apply 3 influence for no effect during next turn's Ready Round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.master-plan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "master_plan.webp"
@@ -45954,9 +45960,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.master-plan; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46481,7 +46487,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on your ambassador or a Techno-mage character. Reveal during the Draw Round and target a player who, through a card he played this turn, will cause a round of play next turn to be skipped for all players. That player loses 2 influence and you may draw 4 cards. Each player may only be targeted with this card once per turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.meddling-unknown"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "meddling_with_the_unknown.webp"
@@ -46498,9 +46506,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.meddling-unknown; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47942,7 +47950,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "As an action, any teep may rotate to target a Neutral or Shadow character that has Shadow Marks. The target's printed cost must be less than the rotating teep's Psi. While targeted, the character's effect text is blanked. This action may be sustained. Characters in the target's faction may attack the rotated teep using Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.mindwalkers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mindwalkers.webp"
@@ -47959,9 +47969,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.mindwalkers; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48416,7 +48426,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control. As your first action, you may discard this aftermath and rotate 3 ready Inner Circle characters with Conspiracy Marks to change the target of a conflict to any other valid target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.misdirection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "misdirection.webp"
@@ -48433,9 +48445,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.misdirection; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49525,7 +49537,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May not be sponsored. Must replace Morden, transferring all aftermaths and enhancements. Mr. Morden gains +1 Intrigue for each Shadow Mark he has. Each turn, every player may spend an additional amount of influence equal to the number of Shadow Marks they have. This influence can only be spent to bring into play cards which require Shadow marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.mr-morden"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mr._morden.webp"
@@ -49542,9 +49556,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.mr-morden; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -52569,7 +52583,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when a fleet attacks the target location or supports a conflict targeting that location. The location takes no damage during the attack. If the target location has greater Military than the fleet, neutralize and discard the fleet and its leaders. If the leader is an ambassador, he is instead neutralized with 3 severe damage."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.no-one-returns"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "no_one_returns.webp"
@@ -52586,9 +52602,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.no-one-returns; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53644,7 +53660,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. Target a group. The first character you rotate to support this conflict must have Intrigue at least as high as half of the target's influence cost. If successful, rotate the group, and it cannot ready as long as the first character you rotated to support this conflict sustains his action. The target's effect text is blanked until it is ready. Also, if successful, this card becomes a Won Aftermath targeting your faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.nuclear-bluff"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nuclear_bluff.webp"
@@ -53661,9 +53679,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.nuclear-bluff; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69579,7 +69597,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Shadow Marks to sponsor.  Target a character you control.  The target character is now loyal to the Shadows.  The target character gains a Shadow Mark.  If the target character has Psi above 0, any Shadow fleet he leads is immune to effects generated by Psi abilities, and opposing fleets gain no benefit during attacks from Psi."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shadow-implants"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_implants.webp"
@@ -69596,9 +69616,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.shadow-implants; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71226,7 +71246,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character with a Vorlon Mark. Each player may reveal this card only once per game. Reveal when a card picturing a Shadow Mark is played. Search through your deck and take up to 3 cards, of different types, into your hand.  All of the cards you select must picture or require Vorlon Marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.signs-portents"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "signs_and_portents.webp"
@@ -71243,9 +71265,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, search-shuffle, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.signs-portents; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -73879,7 +73901,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Conspiracy Marks. Target a conflict that was initiated by another player during this action round. Ready one of your characters who has not participated in this conflict for every 5 points of support the target currently has. The only action those characters may take during the rest of this turn is to oppose the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.strike-back"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strike_back.webp"
@@ -73896,9 +73920,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.strike-back; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74288,7 +74312,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to initiate an Intrigue Conflict targeting a character with a Destiny Mark. If successful, transfer a Destiny Mark from the target to your ambassador. Count +1 to your influence rating for each 3 Destiny Marks in your faction. If you have at least 15 power, more power than any other player, and no other player has any Destiny Marks, you score a major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.subvert-nexus"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "subvert_the_nexus.webp"
@@ -74305,9 +74331,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.subvert-nexus; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75012,7 +75038,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a supporting character controlled by another player. As an action, any player may rotate a character with a Conspiracy Mark and/or a Destiny Mark to place a Covert Token on this enhancement. If the number of Covert Tokens on this card is higher than the target's printed cost (doubled if the target is not Neutral), place the target in the supporting row of the player who sponsored this card, then discard this enhancement."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.surprising-allies"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "surprising_allies.webp"
@@ -75029,9 +75057,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.surprising-allies; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76649,7 +76677,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If you have no Shadow Marks and no Vorlon Marks, then for the rest of the turn you may apply 1 influence per mark to ignore Shadow or Vorlon Mark restrictions on each card you play, up to a limit of the number of such marks on characters in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.temporary-aid"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "temporary_aid.webp"
@@ -76666,9 +76696,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.temporary-aid; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80157,7 +80187,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "All Neutral teeps you control that have 8 or fewer printed Psi gain a Strife Mark (including Thomas). At the end of resolution, if any conflicts resolved this turn that did not have participation restrictions, and you did not attack this turn, discard Thomas and neutralize a number of your Inner Circle characters equal to the number of Strife Marks on Thomas (or all characters in your Inner Circle)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.thomas"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thomas.webp"
@@ -80174,9 +80206,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.thomas; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82544,7 +82576,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal and rotate the target when a fleet in another player's faction attacks a fleet in a third faction. Reduce the damage that each fleet inflicts upon the other by an amount equal to your fleet's Military. Increase your mutual tensions with the attacker by one and decrease your mutual tensions with the attacked faction's race by one."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.under-protection"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "under_our_protection.webp"
@@ -82561,9 +82595,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.under-protection; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83404,7 +83438,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an Inner Circle Character.  Reveal if your Unrest is 1, it is another player's action, and he is performing an action that will increase your Unrest. Cancel the increase to your Unrest. If the other player was playing an event that would raise your Unrest, increase his Unrest by 1. If this Contingency was underneath a Drakh or Gaim character, draw 2 cards. You may apply 11 influence as an action to return this card to your hand from your discard pile."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.unity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unity.webp"
@@ -83421,9 +83457,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.unity; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83916,7 +83952,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever the target character gains a mark, you may apply 10 Influence to cause the mark to instead be gained by any character of your choice."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.unsung-hero"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unsung_hero.webp"
@@ -83933,9 +83971,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: enhancement.unsung-hero; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -88271,7 +88309,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Pak'ma'ra Character. The target gains a Destiny Mark, the effect text \"Media\" (boldface), and becomes loyal to the Centauri, Human, Minbari, and Narn while targeted by this enhancement. As an action, discard this enhancement and designate another player; that player cannot target you with conflicts next turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.whos-your-pak"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "who's_your_little_pak'ma'ra.webp"
@@ -88288,9 +88328,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: enhancement.whos-your-pak; docs/costs-reactions-twenty.md; phase4-reactions-twenty/review, search-reactions, race-psi and mark-payment native/restart fixtures; five-layer matrix, actual sampled peers, source worksheets and recipient-view replay.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
