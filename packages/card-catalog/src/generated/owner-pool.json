@@ -15750,7 +15750,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Target a non-Unique supporting character you control. When you sponsor this card, you may reduce any one of the target's base abilities to raise another non-zero base ability by an equal amount. Each Ready Round, place a damage token on the character. This damage cannot be healed in any way. If the target is neutralized, remove him from the game. This enhancement cannot be targeted by events."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.cyborg-reconstruction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "cyborg_reconstruction.webp"
@@ -15767,9 +15769,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17696,7 +17698,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play as your first action, as an additional conflict, and target an opposable Military Conflict you did not initiate. At the beginning of the Resolution Round, if this conflict has more support than opposition, and more support than the target conflict, the target conflict does not resolve. If Defuse the Situation succeeds by 20 or more, return it to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.defuse-the-situation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defuse_the_situation.webp"
@@ -17713,9 +17717,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18181,7 +18185,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player may be supported in this conflict.  Any player who generates a total of 10 or more below the highest generated total may not gain more than 1 influence per turn for the rest of the game. If any players suffer this effect, the conflict becomes a global aftermath affecting their factions. This effect is negated for any player if his homeworld is in play."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.demonstrative-victory"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "demonstrative_victory.webp"
@@ -18198,9 +18204,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -18494,7 +18500,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "This conflict has automatic opposition at resolution equal to five times babylon 5's influence. If successful, permanently reduce Babylon 5 influence to zero, raise all tensions by 1, and remove all Babylon 5 Aftermaths, Enhancements, and Fleets from the game. For the rest of the game no Babylon 5 votes may be called and no tension may fall below 2."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.destroy-babylon-five"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "destroy_babylon_5.webp"
@@ -18511,9 +18519,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -25985,7 +25993,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If the target fleet has no leader, rotate this enhancement and target any rotated character who is not leading a fleet.  That character may now, as an action, lead this fleet in addition to his previous action.  He may do so without rotating."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fast-transport"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fast_transport.webp"
@@ -26002,9 +26012,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -30200,7 +30210,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to play.  Your Ambassador gains a Shadow Mark.  Count each Disaffected character you control as 1 power. Disaffected characters in your Inner Circle may sponsor the First and Second Battle Fleets from their races at normal cost. Disaffected sponsoring bonuses also apply toward promoting for you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.gather-rebels"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "gather_rebels.webp"
@@ -30217,9 +30229,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33511,7 +33523,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Count each 2 Destiny Marks your characters have as 1 power.  Your ambassador gains +4 to each of his abilities while participating in any conflict which can result in your faction gaining a Destiny Mark.  Shadow Marks and Vorlon Marks on all characters for all factions count double."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.higher-calling"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "higher_calling.webp"
@@ -33528,9 +33542,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, agenda] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -35070,7 +35084,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Limited. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.isa-president"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "isa_president.webp"
@@ -35087,9 +35103,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil] wave=politics",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44712,7 +44728,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least 20 Military in ready fleets to sponsor this agenda.  Rotate as an action to initiate a Military conflict targeting one other Military conflict.  If, at the beginning of resolution, this conflict has more support than its target conflict, neither conflict resolves.  Each turn no Military conflict resolves, place a peace token on this agenda.  Whenever a Military conflict resolves, remove all peace tokens.  Count each peace token as 1 power"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.maintain-the-peace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "maintain_the_peace.webp"
@@ -44729,9 +44747,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45555,7 +45573,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your faction. Set your unrest to 5 when sponsored. You may rotate fleets to enforce martial lay.. While rotated (you may sustain), each 7 Military of fleets you rotate to enforce martial law lowers your unrest by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.martial-law"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "martial_law.webp"
@@ -45572,9 +45592,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -45863,7 +45883,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador. He gains a Conspiracy Mark. As an action, you may purge a Conspiracy Mark to rotate (for no effect) any character who has a Lost Aftermath. You may purge a Conspiracy Mark from any character you control to allow the character from whom the Mark was purged, or a fleet led by that character, to participate in a conflict that excludes your race or faction. (You must abide by all other restrictions in the conflict.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.master-manipulation"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "master_manipulation.webp"
@@ -45880,9 +45902,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, activated-rotate] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -46509,7 +46531,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Your ambassador gains a Doom Mark.  Apply 5 influence to initiate one conflict against a target race: Intrigue: If successful, the target's unrest increases by 1. Diplomacy: If successful, factions of the target race lose 1 influence. Military: If successful, the cost for all players to sponsor fleets of that race increases by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.meddling-with-others"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "meddling_with_others.webp"
@@ -46526,9 +46550,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -47968,7 +47992,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Psi may be used in this conflict. Target a non-Ambassador character with a Doom Mark. If successful, apply the target's influence cost. The character's owner must go through his deck until he finds the first character he could play with the same or lower cost. Replace the old character with the new, discarding all aftermaths and enhancements."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.mindwipe"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mindwipe.webp"
@@ -47985,9 +48011,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -48495,7 +48521,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on teep. Reveal at the start of the Resolution Round if this teep is the target of an Intrigue conflict. Change the target of the conflict to a mundane you control. You may not do this if the conflict is supported by a character with Intrigue higher than the Psi of this teep."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.mistaken-identity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mistaken_identity.webp"
@@ -48512,9 +48540,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54548,7 +54576,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location. When sponsoring a card, you may apply any amount of damage on Oqmrritkz, up to its current Military. For each 2 damage you apply, reduce the Cost to sponsor that card by one."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.oqmrritkz"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "oqmrritkz.webp"
@@ -54565,9 +54595,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -55217,7 +55247,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Reveal when you initiate a conflict that targets another faction. Rotate one of the target faction's characters or fleets (of your choice) that could participate in the conflict. The target player may immediately negate this effect by rotating his Ambassador or Ambassador's Assistant."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.overwhelmed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "overwhelmed.webp"
@@ -55234,9 +55266,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, contingency] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70016,7 +70048,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any player with 6 or more Shadow marks may sponsor this fleet at normal cost if the Shadow War is in effect. This fleet has 4 damage resistance. May only be targeted by Shadow enhancements. May only be led by Shadow characters. You may only rotate this fleet to support a Military conflict requiring Shadow marks, to attack, or to repair.."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.shadow-war-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_war_fleet.webp"
@@ -70033,9 +70067,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -70166,7 +70200,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by a Ranger character.  Whenever a character would gain a Shadow Mark, his controller must apply 3 influence or purge that mark.  Any Ranger character may, as an action, rotate to support this enhancement.  If no Ranger supports it during the turn, discard this enhancement at the end of the action round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shadowwatch"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadowwatch.webp"
@@ -70183,9 +70219,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70440,7 +70476,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you must discard a Drazi fleet, character or location, you may apply influence equal to the card's influence cost to return the card to your hand instead."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.shambah-iii"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shambah_iii.webp"
@@ -70457,9 +70495,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75290,7 +75328,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.syria-planum"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "syria_planum.webp"
@@ -75307,9 +75347,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[psi-corps, activated-rotate] wave=politics",
+    "coverageNote": "Reviewed R1 and dated R2: docs/marks-sponsorship-permissions-twenty.md; native/restarted mobilization fixtures, client choices, review boundaries and all five matrix layers.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

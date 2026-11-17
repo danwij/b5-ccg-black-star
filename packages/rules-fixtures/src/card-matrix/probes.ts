@@ -1,5 +1,6 @@
 import {responseTwentyIds,probeResponse as probeResponseTwenty,propertyResponse} from "../responses-twenty-fixtures";
 import {probeSampledBoundary} from "../sampled-printing-boundaries";
+import {mobilizationIds,probeMobilization,propertyMobilization} from "../mobilization-twenty-fixtures";
 import {continuityIds,probeContinuity,propertyContinuity} from "../continuity-twenty-fixtures";
 import {ongoingIds,probeOngoing,propertyOngoing} from "../ongoing-twenty-fixtures";
 import {conditionIds,probeConditions,propertyConditions} from "../conditions-twenty-fixtures";
@@ -460,6 +461,7 @@ export function probeSpot(plan: CardTestPlan): void {
  * attack exchange / participation / influence floors.
  */
 export function probeCore(plan: CardTestPlan): void {
+  if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card);return;}
   if(responseTwentyIds.includes(plan.card.id)){probeResponseTwenty(plan.card);return;}
   if(cosmicBatchIds.includes(plan.card.id)){probeCosmicBatch(plan.card);return;}
@@ -673,6 +675,7 @@ export function probeCore(plan: CardTestPlan): void {
  * Also asserts the nearest illegal neighbor when a target kind exists.
  */
 export function probeMechanism(plan: CardTestPlan): void {
+  if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card);return;}
   if(responseTwentyIds.includes(plan.card.id)){probeResponseTwenty(plan.card);return;}
   if(auditedFixtureIds.has(plan.card.id)){probeAuditedCard(plan.card);return;}
@@ -2869,6 +2872,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(probeSampledBoundary(plan,counterpart,()=>probeMechanism(plan)))return;
+  if(mobilizationIds.includes(plan.card.id)){probeMobilization(plan.card,counterpart);return;}
   if(continuityIds.includes(plan.card.id)){probeContinuity(plan.card,counterpart);return;}
   if(responseTwentyIds.includes(plan.card.id)){probeResponseTwenty(plan.card,counterpart);return;}
   if(auditedFixtureIds.has(plan.card.id)){probeAuditedCard(plan.card,counterpart);return;}
@@ -3370,6 +3374,7 @@ export function probeProperty(plan: CardTestPlan): void {
 }
 
 function probeExistingProperty(plan: CardTestPlan): void {
+  if(mobilizationIds.includes(plan.card.id)){propertyMobilization(plan.card);return;}
   if(continuityIds.includes(plan.card.id)){propertyContinuity(plan.card);return;}
   if(responseTwentyIds.includes(plan.card.id)){propertyResponse(plan.card);return;}
   if(cosmicBatchIds.includes(plan.card.id)){propertyCosmicBatch(plan.card);return;}

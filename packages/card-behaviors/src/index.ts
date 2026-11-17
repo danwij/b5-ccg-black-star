@@ -11,7 +11,7 @@ export type CombatRestriction = "no-attacks-on-actor-characters" | "no-psi-attac
 
 export type ConflictPolicyKind = "forbid-lost-aftermaths" | "stakes-marks" | "no-conflict-gains" | "dangerous-game" | "protect-aftermath" | "exclude-neutral" | "insufficient-support" | "intrigue-opposition" | "neutral-sponsor-cost";
 
-export type TurnRuleKind = "influence-gain-ban" | "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws" | "balance";
+export type TurnRuleKind = "meddling-fleet-tax" | "influence-gain-ban" | "allies-income-ban" | "agenda-lock" | "growing-distrust" | "liquidation-resolution" | "good-press" | "opposition-sponsor-discount" | "elder-gain-limit" | "automatic-conflict-support" | "protect-babylon-loss" | "next-card-saving" | "ban-shadow-plays" | "ban-vorlon-plays" | "ban-own-shadow-plays" | "ban-own-vorlon-plays" | "discard-enhancement-eot" | "ignore-character-strife" | "no-conflict-income" | "open-conflict-declarations" | "no-victory-checks" | "event-cost-surcharge" | "no-free-draws" | "relaxation" | "doom-rotation-damage" | "same-race-attack-damage" | "fleet-severe-to-leader" | "unrest-play-surcharge" | "halve-sponsored-abilities" | "location-sponsorship" | "extra-card-conflict" | "catchup-draw" | "ignore-player-power" | "avert-tension" | "block-transfers" | "bogged-down" | "ignore-aftermath-outcome" | "no-conflicts" | "open-season" | "military-elder-fleets-only" | "no-draws" | "balance";
 
 
 export interface AbilityConversion { source: AbilityName; as: AbilityName; whenTrait?:string; }
@@ -60,7 +60,7 @@ export type OngoingCardPolicy = "galen"|"galen-ship"|"exodus"|"mothership"|"lobb
 
 export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"getaway"|"gathering"|"priorities"|"recalled"|"prohibited"|"round-table"|"toast"|"lorien"|"why-here"|"first-one"|"kulan"|"grey-council"|"ivanova"|"power-supreme"|"terror"|"hope"|"steal-b4";
 
-export type ContinuityCardPolicy = "balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage";
+export type ContinuityCardPolicy = "mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage";
 
 export type EffectOp =
   | {op:"continuityCard";kind:ContinuityCardPolicy}
@@ -287,7 +287,7 @@ export type EffectOp =
   | { op: "reorderConflicts" }
   | { op: "immediateConflictDeclaration" }
   | { op: "controlConflict"; mode:"cancel"|"retarget"|"discard-empty" }
-  | { op: "generateConflict"; conflictType: string; resolveFirst?: boolean; rewardMargin?: number; initiationCost?:number }
+  | { op: "generateConflict"; conflictType: string; resolveFirst?: boolean; rewardMargin?: number; initiationCost?:number; behaviorId?:string; multiSide?:boolean; automaticOpposition?:number }
   | { op: "reverseLastGain" }
   | { op: "tryReverseBuild" }
   | { op: "reverseEventPlay" }
@@ -2635,7 +2635,7 @@ export interface AftermathBehavior {
 }
 
 /** Contingency reveal timing (R1 Contingency Cards; C28 one copy per occurrence). */
-export type ContingencyTrigger =
+export type ContingencyTrigger = "conflictInitiated" | "resolutionBegins"
   | "hostSupports"
   | "hostDiscarded"
   | "cardPlay"
@@ -2901,7 +2901,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
-  discardResponse?:{kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"};
+  discardResponse?:{kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"|"shambah"};
   playedMarkRequirements?:MarkName[];
   maxControlledCopies?: number;
   symbolicMarks?: boolean;
@@ -2982,6 +2982,35 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id":"agenda.steal-babylon4","agenda":{"responsePolicy":"steal-b4","hidden":false,"major":false,"blocksStandardVictory":false,"activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"responseCard","kind":"steal-b4"}]}}}),
   behavior({id:"fixture.responses.loss",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetFaction:{otherFaction:true},onWin:[{op:"loseInfluence",amount:1,who:"target"}]}}),
   behavior({id:"fixture.responses.any",conflict:{conflictType:"special",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","psi","leadership","military"],resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0}}),
+  behavior({"id":"enhancement.isa-president","enhancement":{"continuityPolicy":"isa-president","attachTo":"character","hostControl":"any","requireHostAmbassador":true,"hostBoldTraits":["ISA President"],"hostAbilities":[{"ability":"diplomacy","amount":4},{"ability":"intrigue","amount":2},{"ability":"leadership","amount":2}]}}),
+  behavior({"id":"location.syria-planum","location":{"continuityPolicy":"syria","activated":{"rotate":true,"target":"conflict","conflictType":"military","conflictMustTargetController":true,"validateTargets":true,"ops":[{"op":"continuityCard","kind":"syria"}]}}}),
+  behavior({"id":"agenda.gather-rebels","agenda":{"continuityPolicy":"gather","hidden":false,"major":false,"blocksStandardVictory":false,"sponsorMarksRequired":{"mark":"shadow","amount":2},"ambassadorMarks":{"shadow":1}}}),
+  behavior({"id":"agenda.meddling-with-others","agenda":{"continuityPolicy":"meddle","hidden":false,"major":false,"blocksStandardVictory":false,"ambassadorMarks":{"doom":1},"declarationConflict":{"type":"intrigue","cost":5,"behaviorId":"conflict.meddling-intrigue","targeted":true}}}),
+  behavior({"id":"enhancement.shadowwatch","enhancement":{"continuityPolicy":"shadowwatch","global":true,"requireSponsorTrait":"Ranger"}}),
+  behavior({"id":"conflict.meddling-intrigue","conflict":{"continuityPolicy":"meddle-win","conflictType":"intrigue","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[{"op":"continuityCard","kind":"meddle-win"}]}}),
+  behavior({"id":"conflict.meddling-diplomacy","conflict":{"continuityPolicy":"meddle-win","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[{"op":"continuityCard","kind":"meddle-win"}]}}),
+  behavior({"id":"conflict.meddling-military","conflict":{"continuityPolicy":"meddle-win","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[{"op":"continuityCard","kind":"meddle-win"}]}}),
+  behavior({id:"fixture.mobilization.gain-three",event:{influenceCost:0,target:"none",recordEffects:true,ops:[{op:"gainInfluence",amount:3}]}}),
+  behavior({id:"fixture.mobilization.character-target",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetCharacter:{supporting:false,otherController:true},validateTargetEntries:true,onWin:[]}}),
+  behavior({"id":"fixture.mobilization.race-conflict","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"conflictType":"intrigue","participationRequireInitiatorRace":true}}),
+  behavior({"id":"fixture.mobilization.faction-conflict","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"conflictType":"diplomacy","targetFaction":{"otherFaction":true}}}),
+  behavior({id:"fixture.mobilization.shadow",event:{influenceCost:0,target:"controlled-character",recordEffects:true,ops:[{op:"addMark",mark:"shadow",amount:1}]}}),
+  behavior({"id":"conflict.defuse-the-situation","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"continuityPolicy":"defuse","conflictType":"diplomacy","firstActionOnly":true,"onWin":[],"winMarginOps":{"atLeast":20,"ops":[{"op":"returnConflictToHand"}]}}}),
+  behavior({"id":"agenda.maintain-the-peace","agenda":{"continuityPolicy":"maintain","hidden":false,"major":false,"blocksStandardVictory":false,"activated":{"rotate":true,"target":"conflict","conflictType":"military","validateTargets":true,"ops":[{"op":"continuityCard","kind":"maintain-create"}]}}}),
+  behavior({"id":"conflict.maintain-peace","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"continuityPolicy":"maintain","conflictType":"military","onWin":[]}}),
+  behavior({"id":"conflict.demonstrative-victory","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":true,"war":false,"automaticOpposition":0,"continuityPolicy":"demonstrative","conflictType":"diplomacy","chooseSupportedSide":true,"onWin":[]}}),
+  behavior({"id":"conflict.destroy-babylon-five","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"continuityPolicy":"destroy-babylon","conflictType":"military","onWin":[{"op":"continuityCard","kind":"destroy-babylon"}]}}),
+  behavior({"id":"contingency.mistaken-identity","contingency":{"continuityPolicy":"mistaken","attachTo":"character","requireHostTeep":true,"trigger":"resolutionBegins","requiresConflictCard":false,"ops":[{"op":"continuityCard","kind":"mistaken"}]}}),
+  behavior({"id":"enhancement.martial-law","enhancement":{"continuityPolicy":"martial","targetFaction":true,"targetSelfFaction":true,"onSponsored":[{"op":"continuityCard","kind":"martial"}]}}),
+  behavior({"id":"location.oqmrritkz","location":{"continuityPolicy":"oqm"}}),
+  behavior({"id":"enhancement.master-manipulation","enhancement":{"continuityPolicy":"master-manipulation","attachTo":"character","requireHostAmbassador":true,"hostMarks":{"conspiracy":1},"activated":{"rotate":false,"allowRotated":true,"target":"character","validateTargets":true,"purgeFactionMarkCost":{"mark":"conspiracy","amount":1},"ops":[{"op":"continuityCard","kind":"master-rotate"}]}}}),
+  behavior({"id":"contingency.overwhelmed","contingency":{"continuityPolicy":"overwhelmed","attachTo":"agenda","trigger":"conflictInitiated","requiresConflictCard":false,"ops":[{"op":"continuityCard","kind":"overwhelmed"}]}}),
+  behavior({"id":"conflict.mindwipe","conflict":{"continuityPolicy":"mindwipe","conflictType":"diplomacy","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"chooseAlternateParticipation":true,"allowAlternateParticipation":["psi"],"targetCharacter":{"supporting":false,"notAmbassador":true},"validateTargetEntries":true,"onWin":[{"op":"continuityCard","kind":"mindwipe"}]}}),
+  behavior({"id":"enhancement.cyborg-reconstruction","enhancement":{"continuityPolicy":"cyborg","attachTo":"character","forbidAmbassador":true,"untargetableByEvents":true}}),
+  behavior({"id":"enhancement.fast-transport","enhancement":{"continuityPolicy":"fast-transport","attachTo":"fleet","activated":{"rotate":true,"target":"none","validateTargets":true,"ops":[{"op":"continuityCard","kind":"fast-transport"}]}}}),
+  behavior({"id":"agenda.higher-calling","agenda":{"continuityPolicy":"higher-calling","hidden":false,"major":false,"blocksStandardVictory":false}}),
+  behavior({"id":"fleet.shadow-war-fleet","fleet":{"continuityPolicy":"shadow-war-fleet","sponsorDuringShadowWar":true,"sponsorMarksRequired":{"mark":"shadow","amount":6},"sponsorAnyFaction":true,"attackDamageResist":4,"enhancementRace":"Shadow","leaderRace":"Shadow","rotationOnlyAttackRepairOrMarkedSupport":true,"supportMilitaryMark":"shadow"}}),
+  behavior({"id":"location.shambah-iii","location":{"continuityPolicy":"shambah"},"discardResponse":{"kind":"shambah"}}),
   behavior({"id":"event.balance","event":{"continuityPolicy":"balance","influenceCost":0,"target":"none","recordEffects":true,"ops":[{"op":"continuityCard","kind":"balance"}]}}),
   behavior({"id":"enhancement.ancient-enemies","enhancement":{"continuityPolicy":"ancient","global":true}}),
   behavior({"id":"character.ranger-lennier","character":{"continuityPolicy":"ranger-lennier","mustReplaceNamed":["Lennier"],"canReplaceNamed":["Lennier"],"transferAllReplacementAttachments":true,"transferReplacementMarks":true,"damageProtection":{"kind":"redirect-to-self","targetNames":["Delenn","Delenn Transformed","Delenn the Legend","Entil'zha Delenn"],"rotateOnRedirect":true}}}),

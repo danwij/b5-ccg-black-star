@@ -3,17 +3,17 @@
   "rulesetId": "published-original-v1",
   "note": "Source references locate assertions for human review. They do not certify every rule clause, native path, lifetime, or sampled pairing. Passing validation is recorded separately.",
   "counts": {
-    "enabled": 1592,
-    "owner": 1579,
+    "enabled": 1612,
+    "owner": 1599,
     "published": 13,
     "printedBodyAndTraits": 43,
     "needingFixtureReview": 0
   },
   "sourceHashes": {
-    "packages/card-behaviors/src/index.ts": "9c3febd7c5afcbb3b1905de7e734d47b69131ca4e0fe626247f6973b2cb3a51e",
-    "packages/card-catalog/src/generated/owner-pool.json": "dea2c4cb4220605f2853b3f009a17c2e22d01906a7e06a8c03c09b372c6b9626",
-    "packages/engine-kernel/src/engine.ts": "d2c07851cb216f3d87bd5a30a132317d65a8b9d371191b371e06b92804fc5206",
-    "packages/engine-kernel/src/stats.ts": "c0b0c79da9fa24ef7f7fc72512f33f4335892ea1f9d8e51aea3c035fe6581ddf",
+    "packages/card-behaviors/src/index.ts": "8108102aa59c46fad4a39d3772c88e1148893cbf7eb62fb9641324b2eb8fc6aa",
+    "packages/card-catalog/src/generated/owner-pool.json": "035a020eee1a0cda10219173080d613e2aea881000f12ec88bf52783b0e9597b",
+    "packages/engine-kernel/src/engine.ts": "e165f1bc57faeac3a3d427db38514211d55ce3ebc930728e886e6999d1b91496",
+    "packages/engine-kernel/src/stats.ts": "e689388222e5322346d92518ab4285043db075907cc3b4580d0f84dd5d278625",
     "packages/rules-fixtures/src/ability-control-fixtures.ts": "2ef951ce121e29df6b016da8d737f84b0dffda19a59881af524d0c695bfa0fbe",
     "packages/rules-fixtures/src/ability-conversion-fixtures.ts": "4dfcab08c7b9730792ca6bf6816e9e53f82756a2940bbd628f0313180019937d",
     "packages/rules-fixtures/src/ability-read-cache.test.ts": "7b668f8795a63058addbf26517560c048d38bdb679866b94863f7303e9677ac0",
@@ -39,7 +39,7 @@
     "packages/rules-fixtures/src/assembly-five-fixtures.ts": "b61d2f2202318c7fbac37792e148394071ea4cc181da6b28aba7ab4eaba29749",
     "packages/rules-fixtures/src/assistant-fixtures.ts": "78e14e642691393f0cc73f6e185e3bbed0dac9360a20b01ea8722547f6a19f1c",
     "packages/rules-fixtures/src/attachment-combat-fixtures.ts": "a3556a18b1f8504196e7f1333099da6a9216bc033287bd1d5379726c3b50fbee",
-    "packages/rules-fixtures/src/attachment-policies-five-fixtures.ts": "a124c5ca9d736d38b842977f47e9d4e676c7d1667c758a27718b51492572de59",
+    "packages/rules-fixtures/src/attachment-policies-five-fixtures.ts": "a18aa35d1e8a582f051496898f2eea475dcc92154e5cf74b09116f34b00088a4",
     "packages/rules-fixtures/src/attachment-projection-continuity.test.ts": "f63d518ec99d0cc50e051c9cd1fa8ae694774c300846234e04aa37676dd735b8",
     "packages/rules-fixtures/src/attachment-query.test.ts": "1a3221ee06605631788b4757c787688b3d8ad4b2019f257460aa55f4b187983e",
     "packages/rules-fixtures/src/attack-contribution.test.ts": "e27028cecb36cf14e83978a520fdf10d1b6ddddfc6a1e0ba0b8d025b3fe3e984",
@@ -77,8 +77,8 @@
     "packages/rules-fixtures/src/card-matrix/index.ts": "4cd3bac9ebb8bab02f47455253e0d5ad5a77569f794417b3ebf2160fc5805a2f",
     "packages/rules-fixtures/src/card-matrix/inject.ts": "87391e78f3c54cf68502eb2d29d3f847282c3292448f6844854d494d80626a3c",
     "packages/rules-fixtures/src/card-matrix/layers.ts": "d9f930e25508f0f087036f8f4fd2009ab1bf39842c186ff3e0219950bb12dc90",
-    "packages/rules-fixtures/src/card-matrix/plan.ts": "34fd306bcab24fef43520ecae54d3aa4da5466aded4771155f077b25fbf86d44",
-    "packages/rules-fixtures/src/card-matrix/probes.ts": "350c1b289e5e2c9a33eb5a42beb3285e62a774ca50a43e8ec68bce0b02ae7b89",
+    "packages/rules-fixtures/src/card-matrix/plan.ts": "bab20b4f821b0e32cad520719ba0b51758f3fcd11fdbba473cf23607c564963a",
+    "packages/rules-fixtures/src/card-matrix/probes.ts": "764fb4cc5802910787285b4dd947846bd54009f7d30ed59f23c33ce08d3b8214",
     "packages/rules-fixtures/src/card-matrix/register-shard.ts": "dd82ddf5812d54391f5f35587cbdf64cd52530eb8c7327bc5ece241aa02b65b0",
     "packages/rules-fixtures/src/card-matrix/replay.ts": "9a6cf3261b5fb80528990a314e97cbcecad76aefc6228ee9bd5697c781209dc4",
     "packages/rules-fixtures/src/card-matrix/shards.test.ts": "dcd51d307c6bc899a06406736257a77d8a1533cd8a02d7b3267d62e5cfc8e1b2",
@@ -186,8 +186,8 @@
     "packages/rules-fixtures/src/emperor-mollari-fixtures.ts": "ddd7b2ac6ed77886361bfd65077abb50550ad263b63e970e192c3f4cbef10308",
     "packages/rules-fixtures/src/enabled-card-audit.test.ts": "2f72b105a7e2eb32900c988c0bfdbb4bbff27f09692ee417f8f812b735be2cab",
     "packages/rules-fixtures/src/enhancement-policy-five-fixtures.ts": "ae10cca38a9f70ed8395ef4209f6f36fc1e8c7fae2962a2d3c9c0fd8dd2a0366",
-    "packages/rules-fixtures/src/enhancement-policy-fixtures.ts": "b179d639cddc285e3f4cfee8a5f42045ec628f08e01aa8c73c8aa5edbf442023",
-    "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts": "f5c34c2dbd76fe342f67655ab16c72e0af2952aa827b2fc8fe6dad4c01a2ad44",
+    "packages/rules-fixtures/src/enhancement-policy-fixtures.ts": "6cc5be5d844c0b5dd15bcf2730c1f971def4cd3682a6a2da4cc7ee255ab0fd95",
+    "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts": "2a7f0c26e5b3cd78ef15c3133ebe079609bf5c0081e85c680c00405f58c7de9a",
     "packages/rules-fixtures/src/entry-economy-five-fixtures.ts": "d1c7865dc9e8585b910711f6bb733cfa72b0fc96eae786bfb2356268dffaad9d",
     "packages/rules-fixtures/src/entry-policies-five-fixtures.ts": "a9b0f4ae75de759bc1b68cb59e8c5572b289c25f537cbbd9b464ee892d82da3c",
     "packages/rules-fixtures/src/event-interventions-five-fixtures.ts": "bc4222514378ec742978a00b7afa0233beeddbd3faa866923ac98e0fc7c74626",
@@ -298,6 +298,8 @@
     "packages/rules-fixtures/src/mark-preview-query.test.ts": "636305e8a093ee17425a37d631c89038fac1cfd329eaf37cb9ec30d6b0a38c6a",
     "packages/rules-fixtures/src/medical-services-five-fixtures.ts": "3c408ab4059035cf1c6951b12b212fd228297bbb38d8d9ea722ef64018cec94b",
     "packages/rules-fixtures/src/merchant-damage-investigation.test.ts": "adc3f03edb9414468233e5f9bf3d2f4eecfe596149ef24a3c38e612ecbbb4e2e",
+    "packages/rules-fixtures/src/mobilization-peer-fixtures.ts": "bc3fc3a48f15cfc45e40147c0c8cabad3f2f142d85044a2d0ed2bdc54407ae03",
+    "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts": "4e19616d64062593690ecc1f3d20d75e54ced21656f861376e3df388b06b0267",
     "packages/rules-fixtures/src/multilateral-five-fixtures.ts": "229ea0faab160f103efc6bfcba5c566c70ba9d5f2a1751f28f620b07c970d27e",
     "packages/rules-fixtures/src/naparishu-promotion.test.ts": "54070ae3e748b3e765bce7b6ccf5f7292bdc36482c4f7a2c9d146a913b7e2003",
     "packages/rules-fixtures/src/near-ready-decks-five-fixtures.ts": "4c0976bcd4433f496d43c6270b2fde798d46e0a04b18e28c1c78409a89ce164a",
@@ -308,7 +310,7 @@
     "packages/rules-fixtures/src/non-aligned-assistance.test.ts": "82fca42032dc5cc351b9dbcb55cbe87a2bcb06c24aa3b8ab89412a73f462f42a",
     "packages/rules-fixtures/src/normalized-character-roles.test.ts": "37f5ac48baa0b14712ead4c07f3dde7ad4a59b9ca869a135eb9a7bf3a37057ca",
     "packages/rules-fixtures/src/obligation-five-fixtures.ts": "8b4ce28ebcebdf06d1546c761dd4f32107fc18856d9b5052edb3b2de67e740d2",
-    "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts": "0a7b6f0610822a227ece46e8b043bec7f29077a33637b4e8a648aef2fc4cdf15",
+    "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts": "f243eb9c401b3ac30da99a1c50493849e0cbd7392a9ac9ec91afd6beda92bc6f",
     "packages/rules-fixtures/src/ordered-combat-fixtures.ts": "794efdffc01126b88a87330fa741812877ed05db0869a20b492f8ba7ac3fa9d8",
     "packages/rules-fixtures/src/ordered-discard-card-fixtures.ts": "85669b951b245c7ff029dd4ba9abf9e411e243166c279cb040288535b02d4de0",
     "packages/rules-fixtures/src/outside-attack-fixtures.ts": "196441ac0e37fe7bb3d6fc550fdab555f5fc7d37c1ea99b6dbd454793c115162",
@@ -335,7 +337,7 @@
     "packages/rules-fixtures/src/permission-actions-five-fixtures.ts": "2b413e018baae359293d1755707ca356be2d0c1ff0254108d95098fe4150ad65",
     "packages/rules-fixtures/src/persistent-conversion-five-fixtures.ts": "83bc0744b3a26ba90ee6731d2d090a4788ea1c406e7690e38af78e87af1a78da",
     "packages/rules-fixtures/src/persistent-enhancement-five-fixtures.ts": "69910ef6daa18fe7a3eab3e6711bb58cb6d28acb2f7f365cf641330421123c86",
-    "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts": "834cf8e002f22a0de617719ddb4b393fad826de670cbe9130236fbbe61a52a99",
+    "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts": "f895a862ca9b99812f7add55ad2516461958a0331709f5ce8b94e7113c86e16a",
     "packages/rules-fixtures/src/phase3-match.test.ts": "5bb77e8b6d90cf599cc7ce19759c347052d8fce42f360e1bea3a053a4bfe4535",
     "packages/rules-fixtures/src/phase3-politics.test.ts": "17688c5647dacc517bdd08d420ba66f67b69840bf4755d0d371a1a9e6f9f1722",
     "packages/rules-fixtures/src/phase4-abbut.test.ts": "f062cd70c6caec3fac3cd429be508d6da20cf4909a3fcfb47d76d1e2ed3ff48e",
@@ -426,7 +428,7 @@
     "packages/rules-fixtures/src/phase4-continuity-lasting-five.test.ts": "15044c60a1d3b43bfd9d1a108eddf27593ec1e3508910832262c87d1e0bcfae1",
     "packages/rules-fixtures/src/phase4-continuity-rounds-five.test.ts": "c24f18c22285d44fa130e6b934bb7c4dd87c65810055e8bf91140f4f040de76d",
     "packages/rules-fixtures/src/phase4-continuity-searches-five.test.ts": "9cf67dfe9f48d19e298533983c64296bd047f71c65106bc280700f35e7b1e312",
-    "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts": "6c9752928a958b5724dd4de376945aa2926e878de3103b2a171299d71e2eedc0",
+    "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts": "376df246dc65cfe879f0e75086abf22d384b3ace8dc24387bd9364055964ceb5",
     "packages/rules-fixtures/src/phase4-continuous-sources.test.ts": "ba9f1bb8b282200b2084293db509c24a7372a1c8ab5fc018351eaf27c3444f63",
     "packages/rules-fixtures/src/phase4-conversion-batch.test.ts": "6b6e25a9de54c7359f5848378251a4956c080b9d5d58b72b2184d4c671f3050e",
     "packages/rules-fixtures/src/phase4-coordinated-fire.test.ts": "1ff11c1bc8e3d453d1267dc57d20efdcdb163700cb0b2d04671faad07da9cc27",
@@ -461,7 +463,7 @@
     "packages/rules-fixtures/src/phase4-discard-order-foundation.test.ts": "9048c54ad8b18eb73b3de128379a2c0db560569f20a9395d9f24fd70fc08d227",
     "packages/rules-fixtures/src/phase4-discard-recovery-cards.test.ts": "334c4daba833f852a662710dfc5238a81aacfa8bf3907902bd43902e5974cb20",
     "packages/rules-fixtures/src/phase4-discard-recovery-foundation.test.ts": "9d16e23bfce04d05b5f9a944dbb0633df1ce60eafadf0a5877e37250d4663821",
-    "packages/rules-fixtures/src/phase4-drakh-completion-five.test.ts": "06ad997c3080b24744795b676dbb2856c216585f997a7cabea560fd834d36033",
+    "packages/rules-fixtures/src/phase4-drakh-completion-five.test.ts": "e53a6964938855dd8696d0b190e216240e1124a6e11ec1874d253c93b9949d9d",
     "packages/rules-fixtures/src/phase4-drakh-search-five.test.ts": "d35f2dc26f52b848cff1310f25bae05d5302f092130f6633f5c4b30afe8bec24",
     "packages/rules-fixtures/src/phase4-draw-policy-foundation.test.ts": "95f9968cb237c2fd73c77374fa815110366322c55db0ab6f200a4f359e864d73",
     "packages/rules-fixtures/src/phase4-draw-policy.test.ts": "bc97e456bbd3c67405a0282f7f321f7d43dc0d90ec4c200b257d41290de4c0db",
@@ -532,6 +534,8 @@
     "packages/rules-fixtures/src/phase4-mark-offers.test.ts": "89e087039bfe52255795a43f94c21f8c8e08ec9ac678450e03606c720bfe39aa",
     "packages/rules-fixtures/src/phase4-mark-pressure-five.test.ts": "9e3d0d88b3c1888fa1afe8613fcafd730092a135d7594375440501250468c05d",
     "packages/rules-fixtures/src/phase4-medical-services-five.test.ts": "ef39e6df224e91a6fbe88d689ebbf0c8a8c487065bb0ea2d0d1c01fe7ae7b853",
+    "packages/rules-fixtures/src/phase4-mobilization-review.test.ts": "dfd058cf46411361f8981ca786aebdfb6ef1bd0a139cf661eb44bca0a340ec50",
+    "packages/rules-fixtures/src/phase4-mobilization-twenty.test.ts": "fa3a199b4b6bc9a5d280ca4a6faef8a39a5a70783f7751f7085b345230eb2366",
     "packages/rules-fixtures/src/phase4-modifiers.test.ts": "9f47f1067fe1d1d017fb3df3baf6724ca6a498911ffdbbc6ddd3069b9cc3faf9",
     "packages/rules-fixtures/src/phase4-multilateral-five.test.ts": "10d508458d9732fe4ef8c63133c03066032a1f247cd648ca4ce7a320e6bdb6bd",
     "packages/rules-fixtures/src/phase4-near-ready-decks-five.test.ts": "768d5ac6b1e9c55475b5b42dfc06e076d4c567cc8617dfc4f13f968c752118e8",
@@ -694,7 +698,7 @@
     "packages/rules-fixtures/src/resolution-reactions-five-fixtures.ts": "c5a8fef8b5220393a842f46e07c0b090221a43ae4bc00bcc8664028f0410901c",
     "packages/rules-fixtures/src/response-agendas-five-fixtures.ts": "00c1707b923f0fff5dad8553a5cef0bfddb383cb209c256aeb17ec408ca8aca1",
     "packages/rules-fixtures/src/response-characters-five-fixtures.ts": "23c69c8737c4e4f4593e0adb652105a4bd36ae34e8c1c390f45527e137ea003b",
-    "packages/rules-fixtures/src/response-interactions.ts": "ca26e1e923e90c799069023db83a549dffa988a7beddf77e24415b6ffa92e0d7",
+    "packages/rules-fixtures/src/response-interactions.ts": "30435d299e56cc2afc2c311cdcefa04f2ee19c68e45b0bdb97df4c0007d053f2",
     "packages/rules-fixtures/src/response-zones-five-fixtures.ts": "4e5e54e9166d02c59209df324298f14d4e17c6a7fde94c32c0442b3618c9495f",
     "packages/rules-fixtures/src/responses-twenty-fixtures.ts": "47087bf4252d9f5adddc795369496665c7cd018c4c4fa7d2c86a246510a95150",
     "packages/rules-fixtures/src/revival-five-fixtures.ts": "e373dda364f23ed124a7e3b94918e44050f7ff8fe7ad57ae3bbc334e1d121892",
@@ -704,7 +708,7 @@
     "packages/rules-fixtures/src/rotation-reactions-five-fixtures.ts": "ae771950dbb3e4bc5bb0219b8420bbef4fa9ac644e3e01eaa0b8af8b009fd8fd",
     "packages/rules-fixtures/src/rules.test.ts": "851fee3c062751e4aeddebca945362192a7cae11da0c9ea0caeaa18613b0de58",
     "packages/rules-fixtures/src/sampled-continuation.test.ts": "2267a94f0155e5777311153a3d67851be0c8ea7fe07d5c5445adb79be1c526e2",
-    "packages/rules-fixtures/src/sampled-printing-boundaries.ts": "553364feaf32094d7a53d87b4e05869b99a8937fd0a7db91777ebad80d76efa4",
+    "packages/rules-fixtures/src/sampled-printing-boundaries.ts": "3ca02238d5f0f2ac0f5ff2328c731823efbf88ffa4624db95fccf07300661166",
     "packages/rules-fixtures/src/scenario-profile.ts": "115d0ce180e8d1473ff047e9185cff11943e81f17246e9cecb4cfccb4f27cc70",
     "packages/rules-fixtures/src/scoped-event-fixtures.ts": "d31fe8aed77e0e11c5e0bcd9d998e77192681e19f026e892871a94aa5f178f99",
     "packages/rules-fixtures/src/scoped-query-reuse.test.ts": "96512a10663c3e7dc115c584813180643c5e99d9ab10775e818fcb77ca2efbb9",
@@ -729,7 +733,7 @@
     "packages/rules-fixtures/src/sponsorship-query.test.ts": "9a80e2081b9c61efdb9e8953403df27617151a89f6611eb1ebc352b1f173b8f0",
     "packages/rules-fixtures/src/sponsorship-round-fixtures.ts": "036c6a9d0c234b66baa505fa613513d93052c2912f65a5ee8cb56828cfac9eae",
     "packages/rules-fixtures/src/succession-five-fixtures.ts": "378c30cce0d3bb342c378e4e0d708c363b524f9294e8507f3a14df3efb3bee17",
-    "packages/rules-fixtures/src/successors-five-fixtures.ts": "618f36c7aa5fe029434da71c7bd58ebb38e0468bc8b397ca5237011fcba8257d",
+    "packages/rules-fixtures/src/successors-five-fixtures.ts": "bb0ead9ee75807bb8ac49cfa593a35d7bfdd6fa063e4c3165b92d2bc0a90bb7c",
     "packages/rules-fixtures/src/sustained-boost-fixtures.ts": "5bf8161cf14c4486a8deea7b93c2c5c68de18fb8f808c340e8f3db0e0570b057",
     "packages/rules-fixtures/src/table-policy-fixtures.ts": "5a485e8176eec848812362262312a5a3a47cc71648bceb2a7de7a471084ca7c5",
     "packages/rules-fixtures/src/table-politics-five-fixtures.ts": "a5bff06fe927d73b62b06aca795b60fa9d29e210446b59127b70d111a6c51f3e",
@@ -3565,11 +3569,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 7
+          "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 23
+          "line": 24
         },
         {
           "file": "packages/rules-fixtures/src/phase4-persistent-fleet-five.test.ts",
@@ -9135,7 +9139,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 20
+          "line": 21
         },
         {
           "file": "packages/rules-fixtures/src/phase4-fleet-opportunities-five.test.ts",
@@ -12763,11 +12767,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 81
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 107
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/phase4-enhancement-timing-five.test.ts",
@@ -17632,15 +17636,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 50
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 83
+          "line": 84
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 107
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/phase4-enhancement-timing-five.test.ts",
@@ -18314,15 +18318,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 7
-        },
-        {
-          "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
           "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 22
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
+          "line": 23
         },
         {
           "file": "packages/rules-fixtures/src/phase4-persistent-fleet-five.test.ts",
@@ -18954,6 +18958,53 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ability-services-five.test.ts",
           "line": 24
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:302",
+      "name": "Cyborg Reconstruction",
+      "type": "enhancement",
+      "behaviorId": "enhancement.cyborg-reconstruction",
+      "effectiveText": "Irrevocable. Target a non-Unique supporting character you control. When you sponsor this card, you may reduce any one of the target's base abilities to raise another non-zero base ability by an equal amount. Each Ready Round, place a damage token on the character. This damage cannot be healed in any way. If the target is neutralized, remove him from the game. This enhancement cannot be targeted by events.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.attachTo",
+        "enhancement.continuityPolicy",
+        "enhancement.forbidAmbassador",
+        "enhancement.untargetableByEvents"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.cyborg-reconstruction"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -20064,6 +20115,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-peace-and-order-five.test.ts",
           "line": 53
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -20979,11 +21034,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 94
+          "line": 95
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 107
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/home-council-five-fixtures.ts",
@@ -21074,6 +21129,52 @@
         {
           "file": "packages/rules-fixtures/src/phase4-permissions-reactions-twenty-review.test.ts",
           "line": 28
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:340",
+      "name": "Defuse the Situation",
+      "type": "conflict",
+      "behaviorId": "conflict.defuse-the-situation",
+      "effectiveText": "Play as your first action, as an additional conflict, and target an opposable Military Conflict you did not initiate. At the beginning of the Resolution Round, if this conflict has more support than opposition, and more support than the target conflict, the target conflict does not resolve. If Defuse the Situation succeeds by 20 or more, return it to your hand.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.continuityPolicy",
+        "conflict.firstActionOnly",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war",
+        "conflict.winMarginOps.atLeast",
+        "conflict.winMarginOps.ops[].op"
+      ],
+      "mechanisms": [
+        "behavior:conflict.defuse-the-situation",
+        "op:returnConflictToHand"
+      ],
+      "interactionTypes": [
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 13
         }
       ],
       "classification": "fixture-source-linked"
@@ -21586,6 +21687,45 @@
       "classification": "printed-body-and-traits"
     },
     {
+      "id": "owner:349",
+      "name": "Demonstrative Victory",
+      "type": "conflict",
+      "behaviorId": "conflict.demonstrative-victory",
+      "effectiveText": "Any player may be supported in this conflict.  Any player who generates a total of 10 or more below the highest generated total may not gain more than 1 influence per turn for the rest of the game. If any players suffer this effect, the conflict becomes a global aftermath affecting their factions. This effect is negated for any player if his homeworld is in play.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.chooseSupportedSide",
+        "conflict.conflictType",
+        "conflict.continuityPolicy",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.demonstrative-victory"
+      ],
+      "interactionTypes": [
+        "location"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 24
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:350",
       "name": "Den'sha",
       "type": "conflict",
@@ -21830,6 +21970,49 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:355",
+      "name": "Destroy Babylon 5",
+      "type": "conflict",
+      "behaviorId": "conflict.destroy-babylon-five",
+      "effectiveText": "This conflict has automatic opposition at resolution equal to five times babylon 5's influence. If successful, permanently reduce Babylon 5 influence to zero, raise all tensions by 1, and remove all Babylon 5 Aftermaths, Enhancements, and Fleets from the game. For the rest of the game no Babylon 5 votes may be called and no tension may fall below 2.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.continuityPolicy",
+        "conflict.multiSide",
+        "conflict.onWin[].kind",
+        "conflict.onWin[].op",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.destroy-babylon-five",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "aftermath",
+        "enhancement",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 25
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 25
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:356",
       "name": "Destroy Them From Within",
       "type": "aftermath",
@@ -21993,11 +22176,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 7
+          "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 24
+          "line": 25
         },
         {
           "file": "packages/rules-fixtures/src/phase4-persistent-fleet-five.test.ts",
@@ -27994,6 +28177,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-outside-attacks.test.ts",
           "line": 40
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -28558,7 +28745,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 24
+          "line": 25
         },
         {
           "file": "packages/rules-fixtures/src/phase4-combat-consequences-five.test.ts",
@@ -30369,6 +30556,50 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:498",
+      "name": "Fast Transport",
+      "type": "enhancement",
+      "behaviorId": "enhancement.fast-transport",
+      "effectiveText": "If the target fleet has no leader, rotate this enhancement and target any rotated character who is not leading a fleet.  That character may now, as an action, lead this fleet in addition to his previous action.  He may do so without rotating.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.activated.ops[].kind",
+        "enhancement.activated.ops[].op",
+        "enhancement.activated.rotate",
+        "enhancement.activated.target",
+        "enhancement.activated.validateTargets",
+        "enhancement.attachTo",
+        "enhancement.continuityPolicy"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.fast-transport",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 10
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:500",
       "name": "Fate Calls",
       "type": "conflict",
@@ -30987,6 +31218,10 @@
         {
           "file": "packages/rules-fixtures/src/highest-participation-preview.test.ts",
           "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 19
         }
       ],
       "classification": "printed-body-and-traits"
@@ -31019,6 +31254,10 @@
         {
           "file": "packages/rules-fixtures/src/highest-participation-preview.test.ts",
           "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 19
         }
       ],
       "classification": "printed-body-and-traits"
@@ -31047,6 +31286,10 @@
         {
           "file": "packages/rules-fixtures/src/highest-participation-preview.test.ts",
           "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 19
         }
       ],
       "classification": "printed-body-and-traits"
@@ -31075,6 +31318,10 @@
         {
           "file": "packages/rules-fixtures/src/highest-participation-preview.test.ts",
           "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 19
         }
       ],
       "classification": "printed-body-and-traits"
@@ -34927,6 +35174,46 @@
         {
           "file": "packages/rules-fixtures/src/search-services-five-fixtures.ts",
           "line": 32
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:579",
+      "name": "Gather Rebels",
+      "type": "agenda",
+      "behaviorId": "agenda.gather-rebels",
+      "effectiveText": "Requires 2 Shadow Marks to play.  Your Ambassador gains a Shadow Mark.  Count each Disaffected character you control as 1 power. Disaffected characters in your Inner Circle may sponsor the First and Second Battle Fleets from their races at normal cost. Disaffected sponsoring bonuses also apply toward promoting for you.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.ambassadorMarks.shadow",
+        "agenda.blocksStandardVictory",
+        "agenda.continuityPolicy",
+        "agenda.hidden",
+        "agenda.major",
+        "agenda.sponsorMarksRequired.amount",
+        "agenda.sponsorMarksRequired.mark"
+      ],
+      "mechanisms": [
+        "behavior:agenda.gather-rebels",
+        "flag:agendaBestowedMarks"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 19
         }
       ],
       "classification": "fixture-source-linked"
@@ -38969,15 +39256,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 7
+          "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 12
+          "line": 13
         },
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 25
+          "line": 26
         },
         {
           "file": "packages/rules-fixtures/src/phase4-persistent-fleet-five.test.ts",
@@ -39010,6 +39297,54 @@
         {
           "file": "packages/rules-fixtures/src/phase4-zathras-family-five.test.ts",
           "line": 41
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:642",
+      "name": "Higher Calling",
+      "type": "agenda",
+      "behaviorId": "agenda.higher-calling",
+      "effectiveText": "Count each 2 Destiny Marks your characters have as 1 power.  Your ambassador gains +4 to each of his abilities while participating in any conflict which can result in your faction gaining a Destiny Mark.  Shadow Marks and Vorlon Marks on all characters for all factions count double.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.blocksStandardVictory",
+        "agenda.continuityPolicy",
+        "agenda.hidden",
+        "agenda.major"
+      ],
+      "mechanisms": [
+        "behavior:agenda.higher-calling"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-replacement-services.test.ts",
+          "line": 25
         }
       ],
       "classification": "fixture-source-linked"
@@ -40594,6 +40929,53 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:671",
+      "name": "ISA President",
+      "type": "enhancement",
+      "behaviorId": "enhancement.isa-president",
+      "effectiveText": "Irrevocable. Limited. Target the ambassador of an ISA member. The target gains +4 Diplomacy, +2 Intrigue, +2 Leadership, and the text ISA President. The target's controller gets an additional vote in ISA Votes. The target may participate in any conflict that targets or was initiated by an ISA member, regardless of restrictions on which race or faction may participate. Discard this card if you are not an ISA member.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.attachTo",
+        "enhancement.continuityPolicy",
+        "enhancement.hostAbilities[].ability",
+        "enhancement.hostAbilities[].amount",
+        "enhancement.hostBoldTraits[]",
+        "enhancement.hostControl",
+        "enhancement.requireHostAmbassador"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.isa-president"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-scoped-events.test.ts",
+          "line": 107
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-scoped-events.test.ts",
+          "line": 108
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:672",
       "name": "ISN Reporter",
       "type": "character",
@@ -41469,11 +41851,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 95
+          "line": 96
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 107
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/phase4-enhancement-timing-five.test.ts",
@@ -51360,6 +51742,52 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:855",
+      "name": "Maintain the Peace",
+      "type": "agenda",
+      "behaviorId": "agenda.maintain-the-peace",
+      "effectiveText": "You must have at least 20 Military in ready fleets to sponsor this agenda.  Rotate as an action to initiate a Military conflict targeting one other Military conflict.  If, at the beginning of resolution, this conflict has more support than its target conflict, neither conflict resolves.  Each turn no Military conflict resolves, place a peace token on this agenda.  Whenever a Military conflict resolves, remove all peace tokens.  Count each peace token as 1 power",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.activated.conflictType",
+        "agenda.activated.ops[].kind",
+        "agenda.activated.ops[].op",
+        "agenda.activated.rotate",
+        "agenda.activated.target",
+        "agenda.activated.validateTargets",
+        "agenda.blocksStandardVictory",
+        "agenda.continuityPolicy",
+        "agenda.hidden",
+        "agenda.major"
+      ],
+      "mechanisms": [
+        "behavior:agenda.maintain-the-peace"
+      ],
+      "interactionTypes": [
+        "fleet",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 14
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:856",
       "name": "Major Krantz",
       "type": "character",
@@ -52274,6 +52702,46 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:871",
+      "name": "Martial Law",
+      "type": "enhancement",
+      "behaviorId": "enhancement.martial-law",
+      "effectiveText": "Target your faction. Set your unrest to 5 when sponsored. You may rotate fleets to enforce martial lay.. While rotated (you may sustain), each 7 Military of fleets you rotate to enforce martial law lowers your unrest by 1.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.continuityPolicy",
+        "enhancement.onSponsored[].kind",
+        "enhancement.onSponsored[].op",
+        "enhancement.targetFaction",
+        "enhancement.targetSelfFaction"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.martial-law"
+      ],
+      "interactionTypes": [
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 15
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:872",
       "name": "Martyr",
       "type": "aftermath",
@@ -52573,6 +53041,57 @@
         {
           "file": "packages/rules-fixtures/src/phase4-mark-offers.test.ts",
           "line": 16
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:877",
+      "name": "Master Manipulation",
+      "type": "enhancement",
+      "behaviorId": "enhancement.master-manipulation",
+      "effectiveText": "Target your ambassador. He gains a Conspiracy Mark. As an action, you may purge a Conspiracy Mark to rotate (for no effect) any character who has a Lost Aftermath. You may purge a Conspiracy Mark from any character you control to allow the character from whom the Mark was purged, or a fleet led by that character, to participate in a conflict that excludes your race or faction. (You must abide by all other restrictions in the conflict.)",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.activated.allowRotated",
+        "enhancement.activated.ops[].kind",
+        "enhancement.activated.ops[].op",
+        "enhancement.activated.purgeFactionMarkCost.amount",
+        "enhancement.activated.purgeFactionMarkCost.mark",
+        "enhancement.activated.rotate",
+        "enhancement.activated.target",
+        "enhancement.activated.validateTargets",
+        "enhancement.attachTo",
+        "enhancement.continuityPolicy",
+        "enhancement.hostMarks.conspiracy",
+        "enhancement.requireHostAmbassador"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.master-manipulation",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "aftermath",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 29
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 29
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 17
         }
       ],
       "classification": "fixture-source-linked"
@@ -53024,6 +53543,47 @@
         {
           "file": "packages/rules-fixtures/src/shared-healing-five-fixtures.ts",
           "line": 30
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:889",
+      "name": "Meddling with Others",
+      "type": "agenda",
+      "behaviorId": "agenda.meddling-with-others",
+      "effectiveText": "Your ambassador gains a Doom Mark.  Apply 5 influence to initiate one conflict against a target race: Intrigue: If successful, the target's unrest increases by 1. Diplomacy: If successful, factions of the target race lose 1 influence. Military: If successful, the cost for all players to sponsor fleets of that race increases by 1.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.ambassadorMarks.doom",
+        "agenda.blocksStandardVictory",
+        "agenda.continuityPolicy",
+        "agenda.declarationConflict.behaviorId",
+        "agenda.declarationConflict.cost",
+        "agenda.declarationConflict.targeted",
+        "agenda.declarationConflict.type",
+        "agenda.hidden",
+        "agenda.major"
+      ],
+      "mechanisms": [
+        "behavior:agenda.meddling-with-others",
+        "flag:agendaBestowedMarks"
+      ],
+      "interactionTypes": [
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 20
         }
       ],
       "classification": "fixture-source-linked"
@@ -54535,6 +55095,64 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:917",
+      "name": "Mindwipe",
+      "type": "conflict",
+      "behaviorId": "conflict.mindwipe",
+      "effectiveText": "Psi may be used in this conflict. Target a non-Ambassador character with a Doom Mark. If successful, apply the target's influence cost. The character's owner must go through his deck until he finds the first character he could play with the same or lower cost. Replace the old character with the new, discarding all aftermaths and enhancements.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.allowAlternateParticipation[]",
+        "conflict.automaticOpposition",
+        "conflict.chooseAlternateParticipation",
+        "conflict.conflictType",
+        "conflict.continuityPolicy",
+        "conflict.multiSide",
+        "conflict.onWin[].kind",
+        "conflict.onWin[].op",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.targetCharacter.notAmbassador",
+        "conflict.targetCharacter.supporting",
+        "conflict.validateTargetEntries",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.mindwipe",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 31
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 31
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 21
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 26
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:918",
       "name": "Mines",
       "type": "enhancement",
@@ -55046,6 +55664,46 @@
         {
           "file": "packages/rules-fixtures/src/phase4-corps-combat.test.ts",
           "line": 30
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:927",
+      "name": "Mistaken Identity",
+      "type": "contingency",
+      "behaviorId": "contingency.mistaken-identity",
+      "effectiveText": "Play on teep. Reveal at the start of the Resolution Round if this teep is the target of an Intrigue conflict. Change the target of the conflict to a mundane you control. You may not do this if the conflict is supported by a character with Intrigue higher than the Psi of this teep.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.continuityPolicy",
+        "contingency.ops[].kind",
+        "contingency.ops[].op",
+        "contingency.requireHostTeep",
+        "contingency.requiresConflictCard",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.mistaken-identity",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 26
         }
       ],
       "classification": "fixture-source-linked"
@@ -56686,12 +57344,20 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/enhancement-policy-fixtures.ts",
+          "line": 52
+        },
+        {
           "file": "packages/rules-fixtures/src/finite-services-five-fixtures.ts",
           "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/finite-services-five-fixtures.ts",
           "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
+          "line": 38
         },
         {
           "file": "packages/rules-fixtures/src/phase4-recovery-faction-twenty-review.test.ts",
@@ -61742,6 +62408,47 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1043",
+      "name": "Oqmrritkz",
+      "type": "location",
+      "behaviorId": "location.oqmrritkz",
+      "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location. When sponsoring a card, you may apply any amount of damage on Oqmrritkz, up to its current Military. For each 2 damage you apply, reduce the Cost to sponsor that card by one.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "location.continuityPolicy"
+      ],
+      "mechanisms": [
+        "behavior:location.oqmrritkz"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "location",
+        "group",
+        "enhancement",
+        "agenda"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 28
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 28
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 16
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1044",
       "name": "Order Above All",
       "type": "agenda",
@@ -62448,6 +63155,59 @@
         {
           "file": "packages/rules-fixtures/src/phase4-continuous-sources.test.ts",
           "line": 88
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1056",
+      "name": "Overwhelmed",
+      "type": "contingency",
+      "behaviorId": "contingency.overwhelmed",
+      "effectiveText": "Reveal when you initiate a conflict that targets another faction. Rotate one of the target faction's characters or fleets (of your choice) that could participate in the conflict. The target player may immediately negate this effect by rotating his Ambassador or Ambassador's Assistant.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "contingency.attachTo",
+        "contingency.continuityPolicy",
+        "contingency.ops[].kind",
+        "contingency.ops[].op",
+        "contingency.requiresConflictCard",
+        "contingency.trigger"
+      ],
+      "mechanisms": [
+        "behavior:contingency.overwhelmed",
+        "op:continuityCard"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "conflict",
+        "agenda"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 30
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 30
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 20
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -64276,11 +65036,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 100
+          "line": 101
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 107
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/phase4-enhancement-timing-five.test.ts",
@@ -72880,6 +73640,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-peace-and-order-five.test.ts",
           "line": 44
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -74972,7 +75736,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
-          "line": 99
+          "line": 100
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-agent.test.ts",
@@ -74993,6 +75757,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-verdicts-five.test.ts",
           "line": 32
+        },
+        {
+          "file": "packages/rules-fixtures/src/response-interactions.ts",
+          "line": 26
         }
       ],
       "classification": "fixture-source-linked"
@@ -78537,7 +79305,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 7
+          "line": 8
         },
         {
           "file": "packages/rules-fixtures/src/phase4-persistent-fleet-five.test.ts",
@@ -79442,6 +80210,54 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1339",
+      "name": "Shadow War Fleet",
+      "type": "fleet",
+      "behaviorId": "fleet.shadow-war-fleet",
+      "effectiveText": "Any player with 6 or more Shadow marks may sponsor this fleet at normal cost if the Shadow War is in effect. This fleet has 4 damage resistance. May only be targeted by Shadow enhancements. May only be led by Shadow characters. You may only rotate this fleet to support a Military conflict requiring Shadow marks, to attack, or to repair..",
+      "clarificationIds": [],
+      "ruleFields": [
+        "fleet.attackDamageResist",
+        "fleet.continuityPolicy",
+        "fleet.enhancementRace",
+        "fleet.leaderRace",
+        "fleet.rotationOnlyAttackRepairOrMarkedSupport",
+        "fleet.sponsorAnyFaction",
+        "fleet.sponsorDuringShadowWar",
+        "fleet.sponsorMarksRequired.amount",
+        "fleet.sponsorMarksRequired.mark",
+        "fleet.supportMilitaryMark"
+      ],
+      "mechanisms": [
+        "behavior:fleet.shadow-war-fleet",
+        "flag:fleetAttackDamageResist"
+      ],
+      "interactionTypes": [
+        "character",
+        "enhancement",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 12
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1341",
       "name": "Shadows Fall",
       "type": "event",
@@ -79520,6 +80336,40 @@
         {
           "file": "packages/rules-fixtures/src/utility-event-fixtures.ts",
           "line": 77
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1342",
+      "name": "Shadowwatch",
+      "type": "enhancement",
+      "behaviorId": "enhancement.shadowwatch",
+      "effectiveText": "Must be sponsored by a Ranger character.  Whenever a character would gain a Shadow Mark, his controller must apply 3 influence or purge that mark.  Any Ranger character may, as an action, rotate to support this enhancement.  If no Ranger supports it during the turn, discard this enhancement at the end of the action round.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.continuityPolicy",
+        "enhancement.global",
+        "enhancement.requireSponsorTrait"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.shadowwatch"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 21
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 21
         }
       ],
       "classification": "fixture-source-linked"
@@ -79891,6 +80741,42 @@
         {
           "file": "packages/rules-fixtures/src/ready-action-fixtures.ts",
           "line": 33
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1347",
+      "name": "Shambah III",
+      "type": "location",
+      "behaviorId": "location.shambah-iii",
+      "effectiveText": "Location's Military may only be used to oppose conflicts targeting this location.  Whenever you must discard a Drazi fleet, character or location, you may apply influence equal to the card's influence cost to return the card to your hand instead.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "discardResponse.kind",
+        "location.continuityPolicy"
+      ],
+      "mechanisms": [
+        "behavior:location.shambah-iii",
+        "flag:discardResponse:shambah"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "location"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 16
         }
       ],
       "classification": "fixture-source-linked"
@@ -84876,6 +85762,46 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1440",
+      "name": "Syria Planum",
+      "type": "location",
+      "behaviorId": "location.syria-planum",
+      "effectiveText": "May only be sponsored by the Psi Corps faction. Location's Military may only be used to oppose conflicts targeting this location. You may rotate this card to apply opposition equal to this location's Military to a Military conflict that targets your faction or a card in your faction. (This does not cause Syria Planum to become a participant.) This location may be led (as if it were a fleet) using Psi or Leadership.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "location.activated.conflictMustTargetController",
+        "location.activated.conflictType",
+        "location.activated.ops[].kind",
+        "location.activated.ops[].op",
+        "location.activated.rotate",
+        "location.activated.target",
+        "location.activated.validateTargets",
+        "location.continuityPolicy"
+      ],
+      "mechanisms": [
+        "behavior:location.syria-planum"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
+          "line": 18
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1441",
       "name": "Ta'Lon",
       "type": "character",
@@ -89333,10 +90259,6 @@
           "line": 18
         },
         {
-          "file": "packages/rules-fixtures/src/persistent-fleet-five-fixtures.ts",
-          "line": 22
-        },
-        {
           "file": "packages/rules-fixtures/src/phase4-permissions-reactions-twenty-review.test.ts",
           "line": 23
         },
@@ -90879,6 +91801,10 @@
           "line": 14
         },
         {
+          "file": "packages/rules-fixtures/src/enhancement-policy-fixtures.ts",
+          "line": 52
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-conditional-locks-five.test.ts",
           "line": 12
         },
@@ -90893,6 +91819,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditional-locks-five.test.ts",
           "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 22
         }
       ],
       "classification": "fixture-source-linked"
@@ -92337,6 +93267,10 @@
         "enhancement"
       ],
       "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/attachment-policies-five-fixtures.ts",
+          "line": 20
+        },
         {
           "file": "packages/rules-fixtures/src/peace-and-order-five-fixtures.ts",
           "line": 9
@@ -103505,6 +104439,10 @@
       ],
       "interactionTypes": [],
       "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
+          "line": 21
+        },
         {
           "file": "packages/rules-fixtures/src/phase4-published.test.ts",
           "line": 153

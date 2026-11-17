@@ -37,7 +37,8 @@ export class DiscardResponses {
     if(kind==="venlesh"){if(source.id!==target.id || !origin.venlesh || origin.controller!==actor || origin.type!=="character")continue;}
     else{if(source.entryGeneration!==saved.generation || !this.h.inPlay(source)||source.faceDown||this.h.blanked(source)||this.h.behavior(source)?.discardResponse?.kind!==kind)continue;if(kind==="salvage"){const host=this.h.state.instances[source.attachedTo??""];if(!host||!this.h.inPlay(host)||host.controllerSeat!==actor)continue;}else if(source.controllerSeat!==actor)continue;}
     let cost=0,rotationCost=0;
-    if(kind==="civil-servants"){if(origin.type!=="character"||origin.identity!=="multiple"||origin.controller!==actor||origin.race!==origin.races[actor]||origin.printedMaximum>3||origin.cost===null)continue;cost=origin.cost;}
+    if(kind==="shambah"){if(origin.controller!==actor||origin.race!=="Drazi"||!["character","fleet","location"].includes(origin.type)||origin.cost===null)continue;cost=origin.cost;}
+    else if(kind==="civil-servants"){if(origin.type!=="character"||origin.identity!=="multiple"||origin.controller!==actor||origin.race!==origin.races[actor]||origin.printedMaximum>3||origin.cost===null)continue;cost=origin.cost;}
     else if(kind==="salvage"){if(origin.type!=="fleet"||origin.race!==origin.races[actor]||origin.printedMilitary>=7||origin.cost===null)continue;cost=origin.cost;}
     else if(kind==="lurkers"){if(origin.type!=="character"||origin.identity==="multiple"||origin.cost===null||source.rotated||source.neutralized||source.neutralizedAtTurn===this.h.state.turn||!this.h.canRotate(source,actor))continue;cost=Math.ceil(origin.cost/2);rotationCost=this.h.rotationCost(source);}
     else cost=3;

@@ -80,7 +80,8 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
-  leadAbility?:"diplomacy"|"leadership";
+  martialLaw?:{sourceId:string;sourceGeneration:number;actor:string};
+  leadAbility?:"diplomacy"|"leadership"|"psi";
   leadForResistance?:boolean;
   gameUseKey?:string;
   halfLeadership?: boolean;
@@ -116,6 +117,13 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  demonstrativeVictims?:string[];
+  shadowwatchSupport?:Array<{id:string;generation:number;actionId:string;turn:number}>;
+  masterRacePermission?:Array<{conflictId:string;generation:number;turn:number;sourceId:string;sourceGeneration:number}>;
+  oqmPayment?:{generation:number;sourceId:string;sourceGeneration:number;saving:number;damage:number;turn:number};
+  cyborgReconstruction?:Partial<Record<AbilityName,number>>;
+  cyborgDamage?:number;
+  fastTransport?:{fleetId:string;fleetGeneration:number;sourceId:string;sourceGeneration:number;turn:number;actionId:string;used?:boolean};
   continuityInjuryCovered?:boolean;
   continuityObserverTarget?:{seat:string;generation:number;agreed:boolean};
   continuityWithinPayment?:{turn:number;generation:number;useHost:boolean;hostId?:string;hostGeneration?:number};
@@ -360,6 +368,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  martialLawState?:{desired:number;applied:number};
   continuityApplication?:{turn:number;applied:number;limit?:number};
 
   gatheringDiscountUntilTurn?:number;
@@ -544,7 +553,7 @@ export interface ConflictState {
   discardSourceOnWin?: {id:string;generation:number};
   targetCardGeneration?: number;
   /** Instant applied strength, distinct from commitments and removed by its own reversal record. */
-  strengthAdjustments?: Array<{ contests?:boolean;actorSeat?:string;sourceGeneration?:number;cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; role: "support" | "oppose"; sideSeat?: string }>;
+  strengthAdjustments?: Array<{ contests?:boolean;actorSeat?:string;sourceGeneration?:number;cardActionId?:string; turn?:number; id: string; sourceInstanceId: string; amount: number; amountFromAbility?:AbilityName; role: "support" | "oppose"; sideSeat?: string }>;
   /** Outcome-triggered unrest is applied once, including when scoring opens a choice. */
   unrestOutcomeApplied?: boolean;
   /** Effective traits of the card that initiated this conflict, including generated conflicts. */
@@ -630,6 +639,7 @@ export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRet
   | "neutralizationBlanking"
   | "supportingControl" | "neutralizationState" | "rowTransition" | "influenceRestoration"
   | "conflictGeneration"
+  | "conflictCardTarget" | "babylonDestroyed"
   | "conflictControl"
   | "conflictOrder"
   | "traitGrant"
@@ -701,6 +711,7 @@ export interface OperationRecord {
   neutralizationSequence?:number;
   rowReceipt?:{before:CardInstance["zone"];after:CardInstance["zone"];revision:number;controller:string};
   generatedConflicts?:Array<{id:string;cardId?:string;generation?:number}>;
+  conflictCardTarget?:{id:string;revision:number;beforeId:string;beforeGeneration:number;afterId:string;afterGeneration:number;turn:number};
   conflictControlReceipt?:{id:string;revision:number;turn:number;status:ConflictState["status"];target:string|null;afterTarget:string|null;mode:"cancel"|"retarget"|"discard-empty";cardId?:string;generation?:number;zone?:CardInstance["zone"];negated?:ConflictState["initiationOperations"]};
   removedPrinted?: number;
   /** Direct delayed effect belongs to this turn rule, not to the action that triggered it. */
@@ -936,7 +947,7 @@ export interface DiscardOrigin {
  sources:Array<{id:string;generation:number;actor:string;kind:DiscardResponseOffer["kind"]}>;
 }
 export interface DiscardResponseOffer {
- id:string;kind:"civil-servants"|"lurkers"|"salvage"|"venlesh";sourceId:string;sourceGeneration:number;
+ id:string;kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"|"shambah";sourceId:string;sourceGeneration:number;
  targetId:string;targetGeneration:number;actor:string;cost:number;rotationCost:number;
 }
 export interface DiscardResponseBatch {
@@ -946,6 +957,9 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  mobilizationInitiation?:{conflictId:string;actor:string;target:string;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number};
+  mobilizationResolutionTurn?:number;
+  babylonDestroyedCount?:number;
   continuityRuleChoice?:(CommandDecisionFrame & {key:string;chooser:string;sourceId:string;generation:number;kind:string;options:string[]});
   continuityAnytimeResume?:{pending:PendingChoice|null};
   continuityNotOne?:{actor:string;sourceId:string;generation:number;turn:number;cursor:number;passes:number};
@@ -1046,7 +1060,7 @@ export interface MatchState {
   drawServiceUses?:Record<string,number>;
   drawRotationOffers?:Array<{id:string;sourceId:string;sourceGeneration:number;hostId:string;hostGeneration:number;rotation:number;actor:string;turn:number}>;
   drawRotationResume?:{pending:PendingChoice|null};
-  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean;normalSlot?:boolean;cardOnly?:boolean};
+  immediateDeclaration?:{actor:string;eventId:string;generation:number;beforeIds:string[];cursor:number;ordinal:number;choosing:boolean;normalSlot?:boolean;additionalAction?:boolean;cardOnly?:boolean};
   declarationSourceUses?:Array<{actor:string;turn:number;key:string}>;
   pendingDeclarationSource?:{actor:string;key:string};
   repeatConflictSeat?:string;

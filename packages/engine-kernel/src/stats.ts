@@ -157,13 +157,14 @@ export function factionMarkCount(state: MatchState, seat: FactionState, mark: Ma
       granted += (attached.marks[mark] ?? 0) + (definition(attached).printedMarks[mark] ?? 0) + (behavior(attached)?.enhancement?.hostMarks?.[mark] ?? 0) + temporary(attached);
     }
     total += Math.max(0, granted - (card.purgedAttachedMarks?.[mark] ?? 0));
+    if(higherCallingMultiplier(state,card,mark,catalog)>1)total+=rawCharacterMarkCount(state,card,mark,catalog);
     if(mark==="destiny"||mark==="doom"){const raw=rawCharacterMarkCount(state,card,mark,catalog);total+=sheridanMarkCount(state,card,mark,raw,()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog))-raw;}
   }
   return total;
 }
 
 /** Current possessed marks on one character, including source-bestowed and purged grants. */
-export function continuityPolicy(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>){const b=getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId]);return b?.character?.continuityPolicy??b?.enhancement?.continuityPolicy??b?.aftermath?.continuityPolicy??b?.group?.continuityPolicy??b?.location?.continuityPolicy??b?.event?.continuityPolicy;}
+export function continuityPolicy(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>){const b=getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId]);return b?.agenda?.continuityPolicy??b?.fleet?.continuityPolicy??b?.conflict?.continuityPolicy??b?.character?.continuityPolicy??b?.enhancement?.continuityPolicy??b?.aftermath?.continuityPolicy??b?.group?.continuityPolicy??b?.location?.continuityPolicy??b?.event?.continuityPolicy;}
 export function continuityCards(state:MatchState,catalog:Map<string,CardDefinition>,kind:import("@b5/card-behaviors").ContinuityCardPolicy){return activeStatSources(state).filter(c=>["support","innerCircle","agenda"].includes(c.zone)&&!c.faceDown&&continuityPolicy(state,c,catalog)===kind&&!cardTextBlanked(state,c,catalog));}
 export function continuityMarksSuppressed(state:MatchState,card:CardInstance,catalog:Map<string,CardDefinition>):boolean{return card.neutralized&&blankingAttachments(state,card.id).some(s=>s.attachedTo===card.id&&["support","innerCircle"].includes(s.zone)&&!s.faceDown&&continuityPolicy(state,s,catalog)==="injury"&&!cardTextBlanked(state,s,catalog));}
 export function continuityCultureCount(state:MatchState,entry:FactionState,catalog:Map<string,CardDefinition>):number{return continuityCards(state,catalog,"culture").filter(c=>state.factions.find(f=>f.seatId===c.enhancedFactionSeat)?.race===entry.race).length;}
@@ -173,7 +174,8 @@ export function continuityVictoryActive(state:MatchState){return continuityVicto
 export function withContinuityVictory<T>(state:MatchState,fn:()=>T):T{continuityVictoryStates.add(state);try{return fn();}finally{continuityVictoryStates.delete(state);}}
 function continuityVictoryPower(value:number,entry:FactionState,state?:MatchState,catalog?:Map<string,CardDefinition>):number{if(!state||!catalog||!continuityVictoryStates.has(state))return value;return continuityCards(state,catalog,"heavy").some(c=>c.effectCounters?.heavyActive===1&&!c.continuityHeavyExempt?.some(e=>e.generation===c.entryGeneration&&e.seat===entry.seatId&&(!e.operationId||state.operations.some(o=>o.id===e.operationId&&!o.reversed))))?Math.min(value,19):value;}
 
-export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {return sheridanMarkCount(state,card,mark,rawCharacterMarkCount(state,card,mark,catalog),()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog));}
+export function higherCallingMultiplier(state:MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number{return ["shadow","vorlon"].includes(mark)&&catalog.get(card.definitionId)?.primaryType==="character"&&["support","innerCircle"].includes(card.zone)&&continuityCards(state,catalog,"higher-calling").length?2:1;}
+export function characterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {return sheridanMarkCount(state,card,mark,rawCharacterMarkCount(state,card,mark,catalog),()=>rawCharacterMarkCount(state,card,"destiny",catalog),c=>!cardTextBlanked(state,c,catalog))*higherCallingMultiplier(state,card,mark,catalog);}
 function rawCharacterMarkCount(state: MatchState,card:CardInstance,mark:MarkName,catalog:Map<string,CardDefinition>):number {
   if(continuityMarksSuppressed(state,card,catalog))return 0;
   if(!cardTextBlanked(state,card,catalog) && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.ignoredMarks?.includes(mark))return 0;
@@ -542,6 +544,7 @@ export function gainInfluence(
     }
     entry=recipient;
   }
+  if(amount>0&&Object.values(state.instances).some(c=>["support","innerCircle"].includes(c.zone)&&!c.faceDown&&c.demonstrativeVictims?.includes(entry.seatId)&&!(opts?.catalog?cardTextBlanked(state,c,opts.catalog):c.suppressed))&&!(opts?.catalog&&Object.values(state.instances).some(c=>["support","innerCircle"].includes(c.zone)&&(c.racialHomeworldRace??effectiveRace(c,opts.catalog!.get(c.definitionId)!,state,opts.catalog))===entry.race&&(c.racialHomeworldRace||getBehavior(opts.catalog!.get(c.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.racialHomeworld))))amount=Math.min(amount,Math.max(0,1-state.operations.filter(o=>o.kind==="gainInfluence"&&o.seatId===entry.seatId&&o.effectTurn===state.turn&&o.amount>0).reduce((n,o)=>n+o.amount,0)));
   const qualifiesHeavy=amount>0&&opts?.conflictId&&opts.catalog&&powerOf(entry,state,opts.catalog)>=19;
   const operationId=`op-${state.nextSerial}`;
   if(qualifiesHeavy)for(const source of continuityCards(state,opts!.catalog!,"heavy"))if(source.effectCounters?.heavyActive===1)(source.continuityHeavyExempt??=[]).push({seat:entry.seatId,generation:source.entryGeneration,operationId});
@@ -729,7 +732,7 @@ export function baseAbility(
   catalog?:Map<string,CardDefinition>,
 ): number {
   if (card.zeroed) return 0;
-  const printed = effectivePrintedAbility(card,definition,ability,state,catalog);
+  const printed = Math.max(0,effectivePrintedAbility(card,definition,ability,state,catalog)+(state&&catalog?blankingAttachments(state,card.id).filter(s=>s.attachedTo===card.id&&["support","innerCircle"].includes(s.zone)&&!cardTextBlanked(state,s,catalog)).reduce((n,s)=>n+(s.cyborgReconstruction?.[ability]??0),0):0));
   const continuousAmount = (mod: CardInstance["continuous"][number]): number => {
     const scaled =
       mod.perMark && mod.perMarkAmount
@@ -796,6 +799,15 @@ export function preDamageAbility(state: MatchState, card: CardInstance, definiti
   return value;
 }
 
+function higherCallingDestiny(state:MatchState,c:MatchState["conflicts"][number],seatId:string,catalog:Map<string,CardDefinition>):boolean{
+ if((state.conflictPolicies??[]).some(p=>p.kind==="stakes-marks"&&p.conflictId===c.id&&p.startTurn<=state.turn&&p.endTurn>=state.turn))return true;
+ if(c.initiatorSeat!==seatId||c.declarationBlankedAtReveal)return false;
+ const rule=getBehavior(c.behaviorId)?.conflict;
+ const has=(ops:readonly import("@b5/card-behaviors").EffectOp[]):boolean=>ops.some(op=>op.op==="addMark"&&op.mark==="destiny"&&!!op.toActorAmbassador||("ops" in op&&Array.isArray(op.ops)&&has(op.ops)));
+ if(rule?.settlement==="destiny"||has([...(rule?.onWin??[]),...(rule?.onLose??[]),...(rule?.winMarginOps?.ops??[])]))return true;
+ const card=c.cardInstanceId&&state.instances[c.cardInstanceId],b4=!!card&&catalog.get(card.definitionId)?.subtypes.some(t=>/Babylon\s*4/i.test(t));
+ return !!b4&&controlled(state,seatId).some(s=>["support","innerCircle"].includes(s.zone)&&!cardTextBlanked(state,s,catalog)&&getBehavior(catalog.get(s.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.destinyOnBabylon4Win)&&c.commitments.some(e=>{const s=state.instances[e.instanceId];return s&&s.controllerSeat===seatId&&s.zone==="innerCircle"&&(e.entryGeneration===undefined||e.entryGeneration===s.entryGeneration)&&characterMarkCount(state,s,"destiny",catalog)===0;});
+}
 function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definition: CardDefinition, ability: AbilityName, catalog: Map<string, CardDefinition>, checkingTargets?: ReadonlySet<string>): number {
   // Reuse blanking checks only within this synchronous read; never across mutations.
   if (projectionBlanking.get(state)?.catalog !== catalog) return withProjectionStatCache(state, catalog, () => preDamageAbility(state, card, definition, ability, catalog, checkingTargets));
@@ -804,6 +816,8 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   const blocksIncrease = blankingAttachments(state, card.id).some(source => source.attachedTo === card.id && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(catalog.get(source.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state,catalog);
+  if(ability==="military"&&definition.primaryType==="location"&&getBehavior(definition.behaviorRefsByRuleset[state.manifest.rulesetId])?.location?.continuityPolicy==="syria")for(const leader of leadersForFleet(state,card.id)){if(leader.neutralized)continue;const a=[...(state.sourceActions??[])].reverse().find(a=>a.sourceId===leader.id&&a.generation===leader.entryGeneration&&a.leadingFleetId===card.id&&a.leadingFleetGeneration===card.entryGeneration&&actionActive(state,a.id));total+=currentAbility(state,leader,catalog.get(leader.definitionId)!,a?.leadAbility??"leadership",catalog);}
+  if(!blocksIncrease&&definition.primaryType==="character"&&card.id===state.factions.find(f=>f.seatId===card.controllerSeat)?.ambassadorInstanceId&&activeAgendaPolicies(state,card.controllerSeat,catalog).some(a=>a.continuityPolicy==="higher-calling")&&conflictsForCard(state,card.id).some(c=>["initiated","resolved"].includes(c.status)&&c.commitments.some(e=>e.instanceId===card.id&&(e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration))&&higherCallingDestiny(state,c,card.controllerSeat,catalog)))total+=4;
 
   if(!blocksIncrease&&card.zone==="innerCircle"&&definition.primaryType==="character"&&ability==="diplomacy")total+=Object.values(state.instances).filter(s=>s.controllerSeat===card.controllerSeat&&["support","innerCircle"].includes(s.zone)&&!cardTextBlanked(state,s,catalog)&&getBehavior(catalog.get(s.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.characterPolicy==="sprach").length;
   if(state.isa.exists&&state.isa.members.includes(card.controllerSeat))total-=2*state.conflicts.filter(c=>["initiated","resolved"].includes(c.status)&&!c.declarationBlankedAtReveal&&getBehavior(c.behaviorId)?.conflict?.cosmicOutcome==="arrogant"&&c.commitments.some(e=>e.instanceId===card.id&&(e.entryGeneration===undefined||e.entryGeneration===card.entryGeneration)&&actionActive(state,e.cardActionId))).length;
@@ -1670,6 +1684,9 @@ export function powerOf(
     if(agenda?.safetyInNumbers)sourcePower+=Math.floor(controlled(state,entry.seatId,"innerCircle").filter(card=>catalog.get(card.definitionId)?.primaryType==="character" && effectiveRace(card,catalog.get(card.definitionId)!,state,catalog)==="Non-Aligned" && hasCharacterTrait(card,catalog.get(card.definitionId)!,agenda.safetyInNumbers!.ambassadorTrait,state,catalog)).length/2);
     if(agenda?.powerPerIncomingOneRace)sourcePower+=tensionRaceCount(state,entry,false);
     if(agenda?.powerPerAlliance)sourcePower+=new Set(state.relations.filter(r=>r.kind==="alliance" && r.parties.includes(entry.seatId) && diplomaticStateActive(state,r)).map(r=>r.treaty?.id??r.id)).size;
+    if(agenda?.continuityPolicy==="maintain")sourcePower+=source.effectCounters?.peace??0;
+    if(agenda?.continuityPolicy==="gather")sourcePower+=controlled(state,entry.seatId).filter(c=>["support","innerCircle"].includes(c.zone)&&!!getBehavior(catalog.get(c.definitionId)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.character?.disaffectedSponsorRace).length;
+    if(agenda?.continuityPolicy==="higher-calling")sourcePower+=Math.floor(controlled(state,entry.seatId).filter(c=>["support","innerCircle"].includes(c.zone)&&catalog.get(c.definitionId)?.primaryType==="character").reduce((n,c)=>n+characterMarkCount(state,c,"destiny",catalog),0)/2);
     if(agenda?.powerPerFactionMark)sourcePower+=Math.floor(factionMarkCount(state,entry,agenda.powerPerFactionMark.mark,catalog)/agenda.powerPerFactionMark.per);
     if(agenda?.powerPerForeignLostAftermath){
       const count=activeStatSources(state).filter(card=>{

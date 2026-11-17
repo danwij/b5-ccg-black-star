@@ -2,9 +2,9 @@
   "ruleset": "published-original-v1",
   "assessmentDate": "2026-10-21",
   "scope": "Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.",
-  "blockedCount": 137,
-  "assessedBlockedCount": 9,
-  "unreviewedCount": 128,
+  "blockedCount": 117,
+  "assessedBlockedCount": 8,
+  "unreviewedCount": 109,
   "tasks": [
     {
       "id": "faction-sponsorship-discounts-four",
@@ -2645,7 +2645,7 @@
           "id": "owner:1339",
           "name": "Shadow War Fleet",
           "type": "fleet",
-          "coverage": "blocked",
+          "coverage": "enabled",
           "effectiveText": "Any player with 6 or more Shadow marks may sponsor this fleet at normal cost if the Shadow War is in effect. This fleet has 4 damage resistance. May only be targeted by Shadow enhancements. May only be led by Shadow characters. You may only rotate this fleet to support a Military conflict requiring Shadow marks, to attack, or to repair.."
         }
       ],
@@ -2653,7 +2653,7 @@
       "evidence": "Supplied owner:1339 text; R2:p108:e4-e6; docs/elder-fleets-five.md",
       "gap": "Keep blocked pending printing-specific evidence: supplied text permits marked Military support; older R2 e6 says it cannot support a conflict.",
       "acceptance": "Dated exact-printing adjudication followed by attack/support and restriction regression tests.",
-      "blockedCount": 1
+      "blockedCount": 0
     },
     {
       "id": "conditional-locks-five",
@@ -7016,12 +7016,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:302",
-      "name": "Cyborg Reconstruction",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:335",
       "name": "Defector Revealed",
       "type": "event",
@@ -7034,27 +7028,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:340",
-      "name": "Defuse the Situation",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:343",
       "name": "Delenn",
       "type": "character",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:349",
-      "name": "Demonstrative Victory",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:355",
-      "name": "Destroy Babylon 5",
-      "type": "conflict",
       "category": "unreviewed"
     },
     {
@@ -7073,12 +7049,6 @@
       "id": "owner:458",
       "name": "Errand of Mercy",
       "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:498",
-      "name": "Fast Transport",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7130,27 +7100,9 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:579",
-      "name": "Gather Rebels",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:633",
       "name": "Hidden Agent",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:642",
-      "name": "Higher Calling",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:671",
-      "name": "ISA President",
-      "type": "enhancement",
       "category": "unreviewed"
     },
     {
@@ -7196,24 +7148,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:855",
-      "name": "Maintain the Peace",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:871",
-      "name": "Martial Law",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:877",
-      "name": "Master Manipulation",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:878",
       "name": "Master Plan",
       "type": "enhancement",
@@ -7226,33 +7160,15 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:889",
-      "name": "Meddling with Others",
-      "type": "agenda",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:916",
       "name": "Mindwalkers",
       "type": "enhancement",
       "category": "unreviewed"
     },
     {
-      "id": "owner:917",
-      "name": "Mindwipe",
-      "type": "conflict",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:925",
       "name": "Misdirection",
       "type": "aftermath",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:927",
-      "name": "Mistaken Identity",
-      "type": "contingency",
       "category": "unreviewed"
     },
     {
@@ -7310,12 +7226,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1043",
-      "name": "Oqmrritkz",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1050",
       "name": "Our Own People First",
       "type": "agenda",
@@ -7324,12 +7234,6 @@
     {
       "id": "owner:1053",
       "name": "Outfoxed",
-      "type": "contingency",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1056",
-      "name": "Overwhelmed",
       "type": "contingency",
       "category": "unreviewed"
     },
@@ -7436,18 +7340,6 @@
       "category": "unreviewed"
     },
     {
-      "id": "owner:1342",
-      "name": "Shadowwatch",
-      "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1347",
-      "name": "Shambah III",
-      "type": "location",
-      "category": "unreviewed"
-    },
-    {
       "id": "owner:1361",
       "name": "Signs and Portents",
       "type": "contingency",
@@ -7499,12 +7391,6 @@
       "id": "owner:1438",
       "name": "Sworn to Shadows",
       "type": "enhancement",
-      "category": "unreviewed"
-    },
-    {
-      "id": "owner:1440",
-      "name": "Syria Planum",
-      "type": "location",
       "category": "unreviewed"
     },
     {

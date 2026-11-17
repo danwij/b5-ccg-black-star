@@ -4,7 +4,7 @@ Ruleset: published-original-v1. Initial assessment: 2026-10-21.
 
 Curated text-and-code assessments, initially the first three blocked printings of each primary type, expanded by shared mechanisms during implementation. Completed groups retain reusable evidence; planning-only groups are not adjudicated unlock estimates.
 
-Current generated pool: 137 blocked printings; 9 assessed; 128 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
+Current generated pool: 117 blocked printings; 8 assessed; 109 unreviewed. 181 work packages cover the assessed sample. These are not 181 missing engine primitives.
 
 ## How to use
 
@@ -1251,13 +1251,13 @@ Acceptance focus: Native sponsorship and choices, exact marks/locations/current 
 
 ### shadow-war-fleet-printing-audit
 
-Classification: extension-needed. Currently blocked: 1.
+Classification: extension-needed. Currently blocked: 0.
 
 Capability: Reconcile Shadow War Fleet support prohibition with supplied support permission.
 
 Cards:
 
-- Shadow War Fleet (owner:1339; fleet; blocked)
+- Shadow War Fleet (owner:1339; fleet; enabled)
 
 Existing code to inspect: Supplied owner:1339 text; R2:p108:e4-e6; docs/elder-fleets-five.md.
 
