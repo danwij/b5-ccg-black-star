@@ -44,7 +44,7 @@ export function runPressure(s:PressureSetup){
   s.seat.unrest=5;const before=s.seat.influenceRating;unrestPressure(s);expect(s.seat.unrest).toBe(5);expect(s.seat.influenceRating).toBe(before-2);expect(s.event.zone).toBe("discard");
  }else if(id==="owner:721"){
   const d=s.catalog.get(s.foreign.definitionId)!,protectedRace=s.seat.race;s.engine.state.tensions[`${protectedRace}->Narn`]=4;
-  if(d.id==="owner:1607"||d.id==="owner:344"){const before=s.other.appliedInfluence;expect(s.engine["sponsorCost"](s.other,d)).toBe("illegal");expect(pressureAction(s,`sponsor:${s.foreign.id}`,NARN).ok).toBe(false);expect(s.other.appliedInfluence).toBe(before);expect(s.foreign.zone).toBe("hand");}else{
+  if(d.id==="owner:1607"||d.id==="owner:344"||d.id==="owner:345"){const before=s.other.appliedInfluence;expect(s.engine["sponsorCost"](s.other,d)).toBe("illegal");expect(pressureAction(s,`sponsor:${s.foreign.id}`,NARN).ok).toBe(false);expect(s.other.appliedInfluence).toBe(before);expect(s.foreign.zone).toBe("hand");}else{
   const surcharge=d.printedRace===protectedRace?4:0;
   s.subject.suppressed=true;const unprotected=s.engine["sponsorCost"](s.other,d);s.subject.suppressed=false;expect(typeof unprotected).toBe("number");expect(s.engine["sponsorCost"](s.other,d)).toBe((unprotected as number)+surcharge);
   const reviewed=s.peerCard?["owner:1012","owner:1028","owner:1197","owner:1573","owner:33","owner:1582","owner:326","owner:1585","owner:332","owner:34"]:[];

@@ -1,3 +1,9 @@
+import {agendaRoundIds,probeAgendaRounds,propertyAgendaRounds} from "../agenda-rounds-five-fixtures";
+import {omenRefs,propertyOmen} from "../omen-five-fixtures";
+import {probeOmenPeer} from "../omen-peer-fixtures";
+import {politicsIds,probePolitics,propertyPolitics} from "../politics-rounds-fixtures";
+import {roundEventIds,probeRoundEvent,propertyRoundEvent} from "../round-event-fixtures";
+import {roundCharacterIds,probeRoundCharacter,propertyRoundCharacter} from "../round-character-fixtures";
 import {reactionIds as reactionTwentyIds,propertyReaction} from "../reactions-twenty-fixtures";
 import {probeReactionPeer} from "../reaction-peer-fixtures";
 import {probeMordenPeer} from "../morden-peer-fixtures";
@@ -468,6 +474,11 @@ export function probeSpot(plan: CardTestPlan): void {
  */
 export function probeCore(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card);return;}
+  if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card);return;}
+  if(politicsIds.includes(plan.card.id)){probePolitics(plan.card);return;}
+  if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card);return;}
+  if(roundCharacterIds.includes(plan.card.id)){probeRoundCharacter(plan.card);return;}
   if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card);return;}
   if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card);return;}
   if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card);return;}
@@ -688,6 +699,11 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card);return;}
+  if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card);return;}
+  if(politicsIds.includes(plan.card.id)){probePolitics(plan.card);return;}
+  if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card);return;}
+  if(roundCharacterIds.includes(plan.card.id)){probeRoundCharacter(plan.card);return;}
   if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card);return;}
   if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card);return;}
   if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card);return;}
@@ -2890,6 +2906,11 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card,counterpart);return;}
+  if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card,counterpart);return;}
+  if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card,counterpart);return;}
+  if(politicsIds.includes(plan.card.id)){probePolitics(plan.card,counterpart);return;}
+  if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card,counterpart);return;}
+  if(roundCharacterIds.includes(plan.card.id)){probeRoundCharacter(plan.card,counterpart);return;}
   if(reactionTwentyIds.includes(plan.card.id)){probeReactionPeer(plan.card,counterpart);return;}
   if(searchReactionIds.includes(plan.card.id)){probeSearchReaction(plan.card,counterpart);return;}
   if(racePsiIds.includes(plan.card.id)){probeRacePsi(plan.card,counterpart);return;}
@@ -3393,6 +3414,11 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(agendaRoundIds.includes(plan.card.id)){propertyAgendaRounds(plan.card);return;}
+  if(Object.keys(omenRefs).includes(plan.card.id)){propertyOmen(plan.card);return;}
+  if(politicsIds.includes(plan.card.id)){propertyPolitics(plan.card);return;}
+  if(roundEventIds.includes(plan.card.id)){propertyRoundEvent(plan.card);return;}
+  if(roundCharacterIds.includes(plan.card.id)){propertyRoundCharacter(plan.card);return;}
   if(reactionTwentyIds.includes(plan.card.id)){propertyReaction(plan.card);return;}
   if(searchReactionIds.includes(plan.card.id)){propertySearchReaction(plan.card);return;}
   if(racePsiIds.includes(plan.card.id)){propertyRacePsi(plan.card);return;}

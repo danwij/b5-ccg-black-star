@@ -1,4 +1,5 @@
 import {restorePublicWorld} from "../../engine-kernel/src/public-world-state";
+import {beginCardAction} from "../../engine-kernel/src/action-lifetime";
 import { OWNER_POOL } from "@b5/card-catalog";
 import { injectCard } from "./card-matrix/inject";
 import { expect, it, vi } from "vitest";
@@ -562,12 +563,28 @@ it("rejects forged Conflict Round presidency records on public export and restor
 
 it("preserves public conflict initiation history in the isolated native engine",()=>{
  const engine=startAction({humanThird:"fixture.conflict.diplomacy",declareHuman:true}),catalog=engine["deps"].catalog,conflict=engine.state.conflicts[0],actor=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
- expect(conflict.initiatedPhase).toBe("conflict");conflict.reactionPresidentSeat=NARN;
- const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet.conflicts![0]).toMatchObject({initiatedPhase:"conflict",reactionPresidentSeat:NARN});
- const apply=Engine.prototype.apply,observed:Array<{phase:unknown;president:unknown}>=[],spy=vi.spyOn(Engine.prototype,"apply").mockImplementation(function(this:Engine,...args){observed.push({phase:this.state.conflicts[0]?.initiatedPhase,president:this.state.conflicts[0]?.reactionPresidentSeat});return apply.apply(this,args);});
- try{simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());expect(observed[0]).toEqual({phase:"conflict",president:NARN});}finally{spy.mockRestore();}
- for(const invalid of [{initiatedPhase:"unknown"},{initiatedPhase:null},{reactionPresidentSeat:"unknown-seat"},{reactionPresidentSeat:null}]){
+ expect(conflict.initiatedPhase).toBe("conflict");expect(conflict.politicsInitiated).toBe(true);conflict.reactionPresidentSeat=NARN;conflict.agendaRoundSeparateReveal=true;conflict.agendaRoundInitiationDone=true;
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet.conflicts![0]).toMatchObject({initiatedPhase:"conflict",reactionPresidentSeat:NARN,politicsInitiated:true,agendaRoundSeparateReveal:true,agendaRoundInitiationDone:true});
+ const apply=Engine.prototype.apply,observed:Array<{phase:unknown;president:unknown;initiated:unknown;separate:unknown;done:unknown}>=[],spy=vi.spyOn(Engine.prototype,"apply").mockImplementation(function(this:Engine,...args){observed.push({phase:this.state.conflicts[0]?.initiatedPhase,president:this.state.conflicts[0]?.reactionPresidentSeat,initiated:this.state.conflicts[0]?.politicsInitiated,separate:this.state.conflicts[0]?.agendaRoundSeparateReveal,done:this.state.conflicts[0]?.agendaRoundInitiationDone});return apply.apply(this,args);});
+ try{simulatePublicHealing(JSON.parse(JSON.stringify(packet)),`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());expect(observed[0]).toEqual({phase:"conflict",president:NARN,initiated:true,separate:true,done:true});}finally{spy.mockRestore();}
+ for(const invalid of [{initiatedPhase:"unknown"},{initiatedPhase:null},{reactionPresidentSeat:"unknown-seat"},{reactionPresidentSeat:null},{politicsInitiated:"true"},{politicsInitiated:null},{agendaRoundSeparateReveal:"true"},{agendaRoundSeparateReveal:null},{agendaRoundInitiationDone:1},{agendaRoundInitiationDone:null}]){
   const altered=JSON.parse(JSON.stringify(packet));Object.assign(altered.conflicts[0],invalid);expect(()=>simulatePublicHealing(altered,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values())).toThrow("Invalid public conflict history");
  }
  conflict.initiatedPhase="unknown" as any;const issues:string[]=[];expect(exportPublicHealing(engine,HUMAN,catalog,issues)).toBeUndefined();expect(issues).toContain("Invalid public conflict history.");
+});
+
+it("roundtrips the typed Pacification sustain grant and rejects malformed nested provenance",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],definition={...catalog.get("fixture.human.officer")!,id:"fixture.planning-pacifier",identityKey:"fixture.planning-pacifier",printedAbilities:{psi:3},behaviorRefsByRuleset:{}};
+ catalog.set(definition.id,definition);const source=injectCard(engine,HUMAN,definition,"support");source.rotated=true;source.rotationSequence=engine.state.sequence;const action=beginCardAction(engine.state,source,"support"),boost={id:"planning-pacification",generation:source.entryGeneration,spec:{kind:"pacification" as const,whileRotated:true,pacification:{race:"Human",conflictId:"resolved-public-conflict",limit:2}},targets:[{id:source.id,generation:source.entryGeneration}]};source.sustainedAbility=boost;action.boost=boost;action.boostUntilTurn=engine.state.turn;target.normalDamage=1;engine["promptAction"](false);
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();const json=JSON.parse(JSON.stringify(packet));expect(json.actions.find((a:{id:string})=>a.id===action.id)).toMatchObject({boostUntilTurn:engine.state.turn,boost:{spec:{pacification:{race:"Human",conflictId:"resolved-public-conflict",limit:2}}}});
+ expect(simulatePublicHealing(json,`heal:${target.id}`,json.binding,catalog.values()).cards.find(c=>c.viewRef===target.id)!.normalDamage).toBe(0);
+ for(const invalid of [{race:"Human",conflictId:"x",limit:0},{race:"Human",conflictId:"x",limit:1,unknown:true},{race:"Human",conflictId:"",limit:1}]){const altered=JSON.parse(JSON.stringify(packet));altered.actions.find((a:{id:string})=>a.id===action.id).boost.spec.pacification=invalid;expect(()=>simulatePublicHealing(altered,`heal:${target.id}`,altered.binding,catalog.values())).toThrow();}
+});
+
+it("roundtrips public unrest attempt history counters without dropping Seeds eligibility",()=>{
+ const engine=startAction(),catalog=engine["deps"].catalog,target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];target.normalDamage=1;engine.state.changeLog=[{id:"public-unrest-history",kind:"unrest",unrestSeatId:NARN,before:2,turn:engine.state.turn,amount:1,sequence:engine.state.sequence,reversed:false,actionOrdinals:{[HUMAN]:2,[NARN]:3}}];engine["promptAction"](false);
+ const packet=exportPublicHealing(engine,HUMAN,catalog)!;expect(packet).toBeDefined();const json=JSON.parse(JSON.stringify(packet)),restored=startAction();restored.state.turn=engine.state.turn;restorePublicWorld(restored.state,json.world);expect(restored.state.changeLog).toEqual(engine.state.changeLog);
+ const apply=Engine.prototype.apply,observed:unknown[]=[],spy=vi.spyOn(Engine.prototype,"apply").mockImplementation(function(this:Engine,...args){observed.push(structuredClone(this.state.changeLog));return apply.apply(this,args);});
+ try{simulatePublicHealing(json,`heal:${target.id}`,json.binding,catalog.values());expect(observed[0]).toEqual(engine.state.changeLog);}finally{spy.mockRestore();}
+ for(const invalid of [{actionOrdinals:{"unknown-seat":1}},{actionOrdinals:{[HUMAN]:-1}},{actionOrdinals:{[HUMAN]:1.5}},{amount:"1"},{unrestSeatId:"unknown-seat"},{turn:engine.state.turn+1},{privateCardId:"hidden-card"}]){const altered=JSON.parse(JSON.stringify(packet));Object.assign(altered.world.changeLog[0],invalid);expect(()=>simulatePublicHealing(altered,`heal:${target.id}`,altered.binding,catalog.values())).toThrow("Invalid public directed-change history");}
 });

@@ -368,6 +368,26 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:75")return ["character"];
+  if(card.id==="owner:1053")return ["character", "event", "agenda", "contingency"];
+  if(card.id==="owner:1733")return ["character", "event", "conflict"];
+  if(card.id==="owner:691")return ["aftermath"];
+  if(card.id==="owner:1570")return ["character", "enhancement", "aftermath"];
+  if(card.id==="owner:233")return ["character", "location", "fleet"];
+  if(card.id==="owner:547")return ["character"];
+  if(card.id==="owner:558")return ["character", "fleet", "group", "location", "enhancement", "agenda", "event", "conflict", "aftermath", "contingency"];
+  if(card.id==="owner:1313")return ["character", "event"];
+  if(card.id==="owner:1316")return ["character", "conflict"];
+  if(card.id==="owner:1157")return ["character"];
+  if(card.id==="owner:1418")return ["character"];
+  if(card.id==="owner:1446")return ["character", "conflict"];
+  if(card.id==="owner:1501")return ["character", "conflict"];
+  if(card.id==="owner:1458")return ["character", "location"];
+  if(card.id==="owner:10")return ["character"];
+  if(card.id==="owner:264")return ["character"];
+  if(card.id==="owner:1370")return ["fleet"];
+  if(card.id==="owner:819")return ["character", "fleet", "group", "location", "enhancement", "agenda", "event", "conflict", "aftermath", "contingency"];
+  if(card.id==="owner:563")return ["character", "fleet", "group", "location", "enhancement", "agenda", "event", "conflict", "aftermath", "contingency"];
   if(card.id==="owner:275")return ["character", "enhancement"];
   if(card.id==="owner:574")return ["character", "conflict"];
   if(card.id==="owner:878")return ["character", "conflict"];
@@ -1328,6 +1348,9 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.event?.roundEvent)keys.add(`round-event:${behavior.event.roundEvent}`);
+  if(behavior.character?.roundCharacter)keys.add(`round-character:${behavior.character.roundCharacter}`);
+  if(behavior.agenda?.agendaRoundPolicy)keys.add(`agenda-round:${behavior.agenda.agendaRoundPolicy}`);
   if(behavior.crusade)keys.add("flag:crusadeSetup");
   if(behavior.conflict?.inspectionVerdict || behavior.conflict?.exposedDeadline)keys.add("flag:inspectionVerdict");
   if(behavior.fleet?.unitedFleet)keys.add("flag:unitedFleet");

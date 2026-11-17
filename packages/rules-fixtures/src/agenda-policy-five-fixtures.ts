@@ -48,6 +48,10 @@ export function probePolicyAgenda(d:CardDefinition,peer?:CardDefinition){const s
    if(peer.id==="owner:34")s.host.marks.conspiracy=4;
    if(peer.id==="owner:1235")s.host.marks.conspiracy=1; // Reprogramming Team is a Psi Corps group and needs quota.
    if(peer.id==="owner:1573"){const paid=s.seat.appliedInfluence;expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(paid);return;} // No existing Vorlon marks: Ulkesh cannot enter this faction.
+   if(peer.id==="owner:345"){ // This Delenn printing has no influence cost and cannot be normally sponsored.
+    const before=s.seat.appliedInfluence;expect(s.engine["sponsorCost"](s.seat,peer)).toBe("illegal");expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(before);
+    const neighbor=s.add(s.create("priced-after-delenn"),"hand");must(actionPolicy(s,`sponsor:${neighbor.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(submitPolicy(s,s.inner.id));settlePolicy(s);expect(s.engine.state.instances[neighbor.id].zone).toBe("support");expect(s.seat.appliedInfluence-before).toBe(4);return;
+   }
    const paid:Record<string,number>={"owner:365":8,"owner:33":10,"owner:1235":8,"owner:1028":10,"owner:1197":d.id==="owner:616"?4:6,"owner:1582":d.id==="owner:222"?8:10,"owner:326":6,"owner:1585":d.id==="owner:222"?7:9,"owner:332":12,"owner:1000":7,"owner:1243":7,"owner:1391":6,"owner:1524":6,"owner:428":4,"owner:34":d.id==="owner:222"?8:10};
    if(peer.id==="owner:1012"){expect(actionPolicy(s,`sponsor:${c.id}`).ok).toBe(false);expect(s.engine.state.instances[c.id].zone).toBe("hand");return;}
    if(peer.id==="owner:1391" || peer.id==="owner:332")s.host.marks.conspiracy=1;expect(paid[peer.id],`review sponsorship oracle for ${peer.id}`).toBeDefined();const before=s.seat.appliedInfluence;must(actionPolicy(s,`sponsor:${c.id}`));if(s.engine.state.pending?.resume.flow==="sponsor-pick")must(submitPolicy(s,s.inner.id));settlePolicy(s);expect(s.seat.appliedInfluence-before).toBe(paid[peer.id]);

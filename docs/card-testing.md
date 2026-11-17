@@ -174,3 +174,6 @@ For these new probe families, `npm run test:fixtures:mutations` runs effect-supp
 ## Costs, reactions and loyalty batch
 
 The [twenty-card worksheets](costs-reactions-twenty.md) link exact printing guards, native command/restart cases, actual peer fixtures and same-engine restore/replay. Guarded optional responses preserve the original action actor and private checkpoint. Ready skips, restricted-entry influence versus card purchases, redirected mark lifetime/reversal and multi-loyalty admission have independent distinguishing assertions. New probe families require effect-suppression and known-legal rejection checks, restored byte hashes, full-pool counterpart preflight and the unfiltered validation workspace gate.
+
+
+The [agenda/final-action/response worksheets](agendas-rounds-twenty.md) cover exact owner guards and Full Mobilization's guarded published erratum. Native normal/restart and public reconstruction checks distinguish reveal-before-initiation ordering, one-time resumed support, private searched prefixes, sustain quotas, actual benefit ownership, entry/capture revisions, secondary rewards and rule-based surrender income. Each new matrix family uses actual full-pool counterparts, independent assertions, same-engine restore/replay and both effect-suppression and legal-rejection mutation checks before the unfiltered validation gate.

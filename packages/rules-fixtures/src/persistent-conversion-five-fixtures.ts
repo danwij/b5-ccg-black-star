@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {nativeAcclaimCounterpart} from "./native-acclaim-counterpart";
 import {bodyAttachmentCounterpart} from "./body-attachment-counterpart";
 import {Engine} from "@b5/engine-kernel";
 import type {CardDefinition} from "@b5/rules-api";
@@ -22,9 +23,9 @@ export function checkConversionSnapshot(s:ReturnType<typeof conversionSetup>){co
 export function probeConversion(definition:CardDefinition,peer?:CardDefinition){
  const s=conversionSetup(definition.id),target=peer?.primaryType==="character"?injectCard(s.engine,HUMAN,peer,"innerCircle"):s.host;
  target.printedDelta.diplomacy=20;
- const attachment=peer && ["enhancement","aftermath"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,target):undefined;
+ const attachment=peer && ["enhancement","aftermath"].includes(peer.primaryType)?peer.id==="owner:27"?nativeAcclaimCounterpart(s.engine,injectCard(s.engine,HUMAN,peer,"hand"),target):bodyAttachmentCounterpart(s.engine,HUMAN,peer,target):undefined;
  if(peer?.primaryType==="agenda")injectCard(s.engine,HUMAN,peer,"agenda");
- winConversion(s,target);expect(s.engine["def"](s.subject).primaryType).toBe(["owner:665","owner:1136"].includes(definition.id)?"enhancement":"aftermath");
+ winConversion(s,target,peer?.id==="owner:27"?10:5);expect(s.engine["def"](s.subject).primaryType).toBe(["owner:665","owner:1136"].includes(definition.id)?"enhancement":"aftermath");
  if(definition.id==="owner:192"){activateConversion(s);expect(s.engine["victoryCheckBlocked"](s.seat)).toBe(true);expect(s.engine["victoryCheckBlocked"](s.other)).toBe(true);}
  else if(definition.id==="owner:665"||definition.id==="owner:1136"){
   const c=conflictFor(s.engine,target.id,"intrigue");c.commitments=[];

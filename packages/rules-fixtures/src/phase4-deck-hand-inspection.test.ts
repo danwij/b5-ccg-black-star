@@ -42,4 +42,16 @@ describe("Deck and hand inspection batch / R2:p94,p96-p97",()=>{
  it("Ranger Operations checks required marks even when no influence payment is required",()=>{const s=deckInspectionSetup("owner:1199"),top=topCharacter(s,{behaviorRefsByRuleset:{"published-original-v1":"character.sponsor-conspiracy-4"}});inspectChoice(s,"default");expect(top.zone).toBe("discard");});
  it("Ranger Operations leaves an otherwise eligible Drakh on top",()=>{const s=deckInspectionSetup("owner:1199"),top=topCharacter(s,{printedRace:"Drakh",subtypes:["Drakh"]});s.other.drakh=true;inspectChoice(s,"default");expect(top.zone).toBe("deck");expect(s.engine.state.deckOrder[NARN][0]).toBe(top.id);});
  it("Ranger Operations rejects unaffordable activation before revealing",()=>{const s=deckInspectionSetup("owner:1199"),top=topCharacter(s);s.seat.appliedInfluence=46;expect(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`).ok).toBe(false);expect(top.zone).toBe("deck");expect(s.subject.rotated).toBe(false);});
+
+// R2:p96:e12 sponsorship in all senses; RE2006p1 additional requirements survive free entry.
+for(const restart of [false,true])for(const [actorFee,recipientFee,recipientFunds]of [[0,0,0],[2,0,0],[0,3,3],[2,3,3],[0,3,2],[2,3,2]])it(`Ranger Operations keeps reveal and sponsorship payers distinct actor=${actorFee} recipient=${recipientFee} funds=${recipientFunds} restart=${restart}`,()=>{
+ const s=deckInspectionSetup("owner:1199"),top=topCharacter(s),topId=top.id,amb=s.other.ambassadorInstanceId!,fm=s.catalog.get("owner:558")!;
+ if(actorFee){injectCard(s.engine,HUMAN,fm,"agenda");s.seat.unrest=actorFee;}if(recipientFee){injectCard(s.engine,NARN,fm,"agenda");s.other.unrest=recipientFee;}
+ s.other.appliedInfluence=s.other.influenceRating-recipientFunds;s.engine.state.instances[amb].rotated=true;
+ if(restart)s.engine=new Engine(s.engine.state.matchId,s.engine.state.manifest,[],1,{catalog:s.catalog},JSON.parse(JSON.stringify(s.engine.snapshot())));
+ const human=s.engine.state.factions.find(f=>f.seatId===HUMAN)!,narn=s.engine.state.factions.find(f=>f.seatId===NARN)!,hBefore=human.appliedInfluence,nBefore=narn.appliedInfluence;inspectChoice(s,"default");const entered=s.engine.state.instances[topId],legal=recipientFunds>=recipientFee;
+ expect(human.appliedInfluence-hBefore).toBe(5+actorFee);expect(narn.appliedInfluence-nBefore).toBe(legal?recipientFee:0);expect(entered.zone).toBe(legal?"support":"discard");expect(entered.faceDown).toBe(false);expect(s.engine.state.instances[amb].rotated).toBe(true);
+ if(legal){expect(entered.lastEntryMethod).toBe("sponsor");expect(entered.sponsoredBySeat).toBe(NARN);expect(entered.rotated).toBe(false);expect(s.engine.state.sponsoredCardHistory?.some(h=>h.definitionId===entered.definitionId&&h.playerSeat===NARN)).toBe(true);}else expect(s.engine.state.sponsoredCardHistory?.some(h=>h.definitionId===entered.definitionId&&h.playerSeat===NARN)??false).toBe(false);
+});
+
 });

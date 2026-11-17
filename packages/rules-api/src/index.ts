@@ -803,7 +803,7 @@ export interface ReplayExport {
 
 export interface PublicSustainedBoost {
   id:string;generation:number;targets:Array<{id:string;generation:number}>;
-  spec:{kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock"|"sheridan-marks";
+  spec:{pacification?:{race:string;conflictId:string;limit:number};kind:"nonzero"|"sourceMilitary"|"sourcePsi"|"intrigue"|"ability"|"all"|"suppressStrife"|"readyLock"|"sheridan-marks"|"pacification";
     readyLock?:boolean;
     existingAbilitiesOnly?:boolean;
     damageResist?:number;assistant?:boolean;assistantPrintedBonus?:boolean;assistantPrintedExtra?:number;abilityAmounts?:Partial<Record<AbilityName,number>>;
@@ -833,9 +833,10 @@ export interface PublicHealingExport {
     participationHistory:Array<{sourceId:string;generation:number;turn:number;conflictId:string;supported?:boolean}>;
     actionBans:Array<{id:string;sourceId:string;generation:number;turn:number;key:string}>;
     conflictVictories:Array<{conflictId:string;seatId:string;turn:number}>;
+    changeLog?:Array<{id:string;kind:"tension"|"unrest";before?:number;turn?:number;tensionKey?:string;unrestSeatId?:string;amount:number;sequence:number;reversed:boolean;actionOrdinals?:Record<string,number>}>;
     lastChanceSequence:Record<string,number>; actionOrdinal:Record<string,number>;actionChances:Record<string,{turn:number;count:number}>;
   };
-  actions: Array<{id:string;sourceId:string;generation:number;turn:number;rotationSequence?:number;key:string;canceled:boolean;preserved:boolean;stopped?:boolean;dispositionRevision?:number;leadingFleetId?:string;leadingFleetGeneration?:number;assistance?:{ambassadorId:string;generation:number;seatId:string;mode:"abilities"|"discount"};boost?:PublicSustainedBoost}>;
+  actions: Array<{id:string;sourceId:string;generation:number;turn:number;rotationSequence?:number;boostUntilTurn?:number;key:string;canceled:boolean;preserved:boolean;stopped?:boolean;dispositionRevision?:number;leadingFleetId?:string;leadingFleetGeneration?:number;assistance?:{ambassadorId:string;generation:number;seatId:string;mode:"abilities"|"discount"};boost?:PublicSustainedBoost}>;
   cards: Array<{ ref: string; definitionId: string; owner: string; controller: string; zone: "support" | "innerCircle" | "hand" | "agenda"; rotated: boolean; lastEntryMethod?: "sponsor" | "promote" | "replace" | "returnToPlay" | "putIntoPlay" | "consultants" | null; sponsoredAtTurn?:number; sponsoredBySeat?:string; rotationPurpose?:{turn:number;action:"sponsor"|"promote"}; normalDamage: number; generation: number; severeDamage: number;
     marks: Partial<Record<MarkName,number>>; neutralized:boolean; neutralizedAtTurn:number|null; neutralizedAtGeneration?:number|null;
     status:{suppressed:boolean;zeroed:boolean;suppressedUntilTurn:number|null;suppressionClearedUntilEot:boolean;cannotHealUntilTurn?:number|null;normalDamageRemovedThisTurn?:number;suppressedBoldTraits:string[]};
@@ -846,7 +847,7 @@ export interface PublicHealingExport {
     modifiers: Array<{ sourceRef: string; sourceGeneration?: number; cardActionId?: string; sustainActionId?: string; perMark?:MarkName;perMarkAmount?:number;family?:string;assistantPrintedExtra?:number; ability: AbilityName; amount: number;
       until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
-  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; initiatedPhase?:PhaseName; reactionPresidentSeat?:string; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
+  conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; initiatedPhase?:PhaseName; reactionPresidentSeat?:string; politicsInitiated?:boolean; agendaRoundSeparateReveal?:boolean; agendaRoundInitiationDone?:boolean; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
     commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; usedOwnPsi?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };

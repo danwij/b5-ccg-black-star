@@ -48,10 +48,15 @@ it.each(["unchanged", "blanked", "neutralized", "transferred", "departed", "glob
   if (change === "floor") for (const seat of engine.state.factions) { seat.influenceRating = 4; seat.appliedInfluence = 4; seat.directRatingBonusApplied = 20; }
   const before = engine.snapshot();
   referenceReconciliation(engine);
+  // Independent fixture oracle: the active Defense provider sees one own Human
+  // location, or zero after that location transfers/departs; no Outfoxed exists.
+  if(change!=="blanked")s.agenda.omenDirectProviders=[{seat:HUMAN,generation:s.agenda.entryGeneration,raw:change==="transferred"||change==="departed"?0:1,canceled:0}];
   const expected = engine.snapshot(), views = [engine.project(HUMAN), engine.project(NARN), engine.project("spectator")];
+  expect(engine.snapshot()).toEqual(expected);
   engine.restore(before); engine["reconcileDirectRating"]();
   expect(engine.snapshot()).toEqual(expected);
   expect([engine.project(HUMAN), engine.project(NARN), engine.project("spectator")]).toEqual(views);
+  expect(engine.snapshot()).toEqual(expected);
   engine["reconcileDirectRating"](); expect(engine.snapshot()).toEqual(expected);
   if (change === "unchanged") {
     expect(factionOf(engine, HUMAN).directRatingBonusApplied).toBe(5);

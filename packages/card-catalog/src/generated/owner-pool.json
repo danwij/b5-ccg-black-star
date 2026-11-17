@@ -534,7 +534,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate a technomage.  When this action round is supposed to end, you may take one final action.  The action round then ends."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-final-statement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_final_statement.webp"
@@ -551,9 +553,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.a-final-statement; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3920,7 +3922,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Target your ambassador. Reveal when another player gains influence, if you have less than 10 influence and all other players have at least 10 influence.  Search your deck and take any one version of your ambassador and any one version of your ambassador's assistant into your hand; they must be the same personalities as your current ambassador and ambassador's assistant.  Your ambassador and ambassador's assistant each gain a Destiny Mark. (Shuffle your deck afterwards)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.and-so-it-begins"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "and_so_it_begins.webp"
@@ -3937,9 +3941,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, search-shuffle, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.and-so-it-begins; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12189,7 +12193,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Choose a Non-Aligned species. Your characters and locations of that species have all their printed abilities doubled. You cannot control Centauri, Human, Minbari, or Narn cards. Whenever you gain influence from a conflict and all participants from your faction in that conflict are from the selected species, gain +1 additional influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.chosen-of-god"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "chosen_of_god.webp"
@@ -12206,9 +12212,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.chosen-of-god; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13786,7 +13792,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 2 Shadow Marks to play.  The action round ends.  Apply any amount of influence when played.  When played, any player may apply more influence than you applied to continue the round."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.confusion-in-chaos"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "confusion_in_chaos.webp"
@@ -13803,9 +13811,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.confusion-in-chaos; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -28508,7 +28516,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each 5 Influence Babylon 5 has when sponsored, and each time Babylon 5 reaches a new multiple of 5 Influence, select one race. You may sponsor and promote characters of those races as if they were members of your race. If you use this effect, you cannot apply any other cost reduction. Count each selected race as 1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.forging-alliances"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "forging_alliances.webp"
@@ -28525,9 +28535,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.forging-alliances; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29074,14 +29084,25 @@
     "identityClass": "multiple",
     "printedText": "The cost for you to sponsor, play or promote any card is increased by an amount equal to your unrest.  You may sponsor and promote cards without rotating an Inner Circle character.  Rotate this agenda whenever you gain influence from a conflict to gain +1 additional influence.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "The cost for you to sponsor, play or promote any card is increased by an amount equal to your unrest.  You may sponsor and promote cards without rotating an Inner Circle character.  Rotate this agenda whenever you gain influence from a conflict to gain +1 additional influence."
+      "published-original-v1": "As an additional requirement to play, reveal or promote any card you must apply influence equal to your unrest. You may sponsor and promote cards without rotating an Inner Circle character. Whenever you gain influence from a conflict, if you are not a Drakh Faction, rotate this agenda to gain +1 Power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.full-mobilization"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "full_mobilization.webp"
     ],
     "provenance": [
+      {
+        "id": "RE-full-mobilization",
+        "title": "B5:CCG Engine Rules Summary: Errata to published cards",
+        "publicationDate": "2006-11-10",
+        "locator": "rule_books/2. Enginechanges.md p1, Full Mobilization",
+        "url": "rule_books/2. Enginechanges.md",
+        "category": "errata",
+        "use": "Published-card replacement text; raw owner text and artwork retained. Additional unrest application and optional non-Drakh power replace obsolete printed cost/influence wording."
+      },
       {
         "id": "owner:558",
         "title": "Owner card collection",
@@ -29093,9 +29114,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.full-mobilization; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -29456,7 +29477,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must replace G'Kar if he has a Shadow Mark, transferring all attached cards and marks. If he attacks and neutralizes a non-ambassador Shadow Character or a Neutral Character who has a Shadow Mark, that character immediately unneutralizes and becomes a supporting character for your faction. You may not control or play any other card with \"G'Quan\" in its title or effect text."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.gkar-forsaken"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "g'kar_forsaken.webp"
@@ -29473,9 +29496,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: character.gkar-forsaken; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -36070,7 +36093,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a conflict that was just resolved.  Go through your deck until you find the first aftermath playable on that conflict, then play it.  Shuffle your deck.  (Discard this aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.inevitable-destiny"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "inevitable_destiny.webp"
@@ -36087,9 +36112,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: aftermath.inevitable-destiny; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -42879,7 +42904,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You begin the game with 7 influence, but no other cards in your starting hand. For the first 3 cards you draw this game, immediately gain +1 influence for each card with \"Won\" in the card type. The first time you draw a card that pictures a mark (or marks), Londo Mollari gains 1 mark(s) of that type; ignore Shadow and Vorlon Marks for this ability."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.londo-mollari-gambler"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "londo_mollori_(gambler).webp"
@@ -42896,9 +42923,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: character.londo-mollari-gambler; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -55115,7 +55142,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on an Assistant to your Ambassador who has a printed cost of 4 or higher. Reveal when another player gains influence, or increases his influence rating, because of a Contingency, Event, or non-racial Agenda to cancel the influence gain or influence rating increase. The character on whom this card was played gains your choice of a Destiny Mark, Conspiracy Mark, or Strife Mark."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.outfoxed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "outfoxed.webp"
@@ -55132,9 +55161,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, contingency, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.outfoxed; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60567,7 +60596,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "For each 5 points by which this conflict succeeds, reduce your unrest by 1.  For each Psi character who sustains after supporting this conflict, your race's maximum unrest drops by 1 (from 5) while the character sustains.  No more than one character can sustain for each 5 by which this conflict succeeded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.psionic-pacification"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psionic_pacification.webp"
@@ -60584,9 +60615,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.psionic-pacification; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68702,7 +68733,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Increase your influence rating by +1 whenever it is another player's action and he gains a Doom Mark and/or his Unrest attempts to increase. Rotate this agenda and target a player whose Unrest increased since your last action to increase his Unrest by 1. Or rotate this agenda and target a character with 5 or more combined Doom, Shadow, and Vorlon Marks to neutralize that character. When you replace this agenda, you may return it to your hand instead of removing it from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.seeds-of-destruction"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seeds_of_destruction.webp"
@@ -68719,9 +68752,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.seeds-of-destruction; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -68857,7 +68890,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Pay 5 influence (in addition to other conflict requirements) to play a conflict card from another player's discard pile (as if it were from your hand).  Each time your faction neutralizes a character with an attack and the character is discarded that same turn, your neutralizing character gains a Doom Mark and your faction (permanently) gains +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.seizing-advantage"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "seizing_advantage.webp"
@@ -68874,9 +68909,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.seizing-advantage; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71708,7 +71743,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play at the same time as you rotate one of your fleets to support a conflict.  Apply influence equal to the cost of another player's fleet.  Rotate that fleet for no effect."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.sneak-attack"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sneak_attack.webp"
@@ -71725,9 +71762,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.sneak-attack; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74213,7 +74250,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player.  Intrigue may be used in this conflict.  You and the target may each select one character during resolution whose Psi counts double.  For each 10 by which this conflict succeeds, you may raise or lower one of the target's tensions or unrest by 1.  Each rating may only be adjusted by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.subtle-influences"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "subtle_influences.webp"
@@ -74230,9 +74269,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Enabled published-original-v1: conflict.subtle-influences; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -75666,7 +75705,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador and choose a race in a State of War toward whom you have a tension of 2 or less. Discard this aftermath if your tension towards that race is 4 or higher or your two races are in a State of War with each other. Each time a Military Conflict targets that race, you may raise your tension toward the initiator by 1; if this would raise your tension above 5, you may immediately declare war on him."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.taking-sides"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "taking_sides.webp"
@@ -75683,9 +75724,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Enabled published-original-v1: aftermath.taking-sides; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -76310,7 +76351,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Every Neutral teep you control gains +1 Psi for each Neutral teep you control. Rotate this agenda to initiate a Diplomacy conflict targeting a location controlled by another player. If this conflict succeeds by at least the location's military, place a Refuge Token on the location. When the number of Refuge Tokens equals or exceeds one fifth of the location's military, place the location into your supporting row. (You may use its effect text.) Count each location you control that was sponsored by another player as +1 power."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.telepath-colony"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "telepath_colony.webp"
@@ -76327,9 +76370,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: agenda.telepath-colony; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78528,7 +78571,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least 10 influence to sponsor this agenda.  If any effect would increase your tension toward another race beyond 5, your two races enter a state of war.  Your maximum unrest is lowered by 1 for each state of war your race is in.  If you force a faction to lose influence with a war conflict while that faction has 5 or less influence, that faction must unconditionally surrender to you."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.path-of-conquest"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_path_of_conquest.webp"
@@ -78545,9 +78590,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: agenda.path-of-conquest; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82111,7 +82156,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play on a teep. Reveal when a character you control is discarded. For each 4 points of Psi that this teep has, you may transfer 1 aftermath or enhancement from the discarded character to this teep."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.tunnel-life-death"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tunnel_of_life_&_death.webp"
@@ -82128,9 +82175,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, enhancement-attach, contingency] wave=replace-attach",
+    "coverageNote": "Enabled published-original-v1: contingency.tunnel-life-death; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -90651,7 +90698,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have at least two Destiny Marks and no Shadow or Vorlon Marks to play or reveal this card. Reveal to cancel an event which requires a Shadow or Vorlon Mark. Or reveal at the resolution of a conflict targeting you to apply opposition to that conflict equal to the number of Destiny Marks in your faction. You may apply 5 influence when you reveal this card to return it to your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.zog"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "zog.webp"
@@ -90668,9 +90717,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, contingency] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: contingency.zog; docs/agendas-rounds-twenty.md; native/restart fixtures, actual sampled peers, all five matrix layers and same-engine recipient-view replay; R1, scoped published RE and dated R2.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
