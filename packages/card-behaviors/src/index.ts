@@ -5752,6 +5752,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     enhancement: {
       attachTo: "character",
       exclusiveWeapon: true,
+      hostGrantsPrintedMarks: true,
     },
   }),
   behavior({
