@@ -13,8 +13,22 @@ export function beginCardAction(state: MatchState, source: CardInstance, key: st
     rotationSequence: source.rotated ? source.rotationSequence : undefined,
     key, canceled: false, preserved: false,
   };
+  const theo = source.leadersWorldTheo;
+  if (theo && !theo.used && theo.generation === source.entryGeneration && theo.turn === state.turn &&
+      source.neutralized && source.neutralizedAtTurn != null && source.neutralizedAtTurn < state.turn &&
+      !["rotation", "activate-cost"].includes(key)) action.theoNeutralizedAction = {
+    turn: state.turn, neutralizationSequence: source.neutralizedAtSequence ?? null,
+  };
   (state.sourceActions ??= []).push(action);
   return action;
+}
+
+/** Theo permits this performed action, while the physical body still has zero abilities. */
+export function theoActionNeutralizationAllowed(state: MatchState, source: CardInstance, actionId?: string): boolean {
+  const action = actionId && state.sourceActions?.find(entry => entry.id === actionId);
+  const permission = action && action.theoNeutralizedAction;
+  return !!action && !!permission && action.sourceId === source.id && action.generation === source.entryGeneration &&
+    permission.turn === state.turn && permission.neutralizationSequence === (source.neutralizedAtSequence ?? null);
 }
 
 /** Completed results and permanent changes are outside this lifetime. */
@@ -25,7 +39,7 @@ export function ongoingActionActive(state: MatchState, mod: ContinuousMod): bool
   if (!action || action.sourceId !== mod.sourceId || action.canceled || action.stopped) return false;
   if (mod.until === "endOfTurn") return true;
   const source = state.instances[action.sourceId];
-  if (!source || source.entryGeneration !== action.generation || (source.neutralized && !action.boost?.spec.worksWhileNeutralized)) return false;
+  if (!source || source.entryGeneration !== action.generation || (source.neutralized && !action.boost?.spec.worksWhileNeutralized && !theoActionNeutralizationAllowed(state,source,action.id))) return false;
   if (mod.until === "whileSourceInPlay") return ["support", "innerCircle", "agenda"].includes(source.zone);
   return (source.zone === "support" || source.zone === "innerCircle") &&
     (action.preserved || (source.rotated && source.rotationSequence === action.rotationSequence));

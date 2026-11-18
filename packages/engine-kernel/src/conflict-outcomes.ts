@@ -10,6 +10,7 @@ export function conflictResultOps(conflict:ResultConflict):EffectOp[]{
 export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState,seatId:string):boolean{
  if(conflict.declarationBlankedAtReveal)return false;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
+ if(behavior?.lateConflictKind==="machine")return true;
  if((behavior?.racialFleetSkirmish || behavior?.limitedStrike || behavior?.knowledgePowerChoice) && seatId===conflict.initiatorSeat)return true;
  if(behavior?.gunboatDiplomacy && (seatId===conflict.initiatorSeat || state.factions.find(f=>f.seatId===seatId)?.race===(conflict.targetRace??state.factions.find(f=>f.seatId===conflict.targetFactionSeat)?.race) && (!state.civilWarRaces.includes(state.factions.find(f=>f.seatId===seatId)!.race)||seatId===conflict.targetFactionSeat)))return true;
  if(behavior?.targetedResolution==="serendipity" && seatId===conflict.initiatorSeat)return true;
@@ -30,6 +31,7 @@ export function conflictCanRewardFaction(state:MatchState,conflict:ConflictState
 }
 export function conflictCanChangeBabylon(conflict:ResultConflict,direction:"gain"|"lose"):boolean{
  const policy=getBehavior(conflict.behaviorId)?.conflict;
+ if(!conflict.declarationBlankedAtReveal&&(direction==="lose"&&policy?.lateConflictKind==="raid"||direction==="gain"&&policy?.lateConflictKind==="machine"))return true;
  if(!conflict.declarationBlankedAtReveal&&direction==="lose"&&["attack-babylon","fusion"].includes(policy?.cosmicOutcome??""))return true;if(!conflict.declarationBlankedAtReveal && direction==="lose" && policy?.targetedResolution==="dogfight")return true;if(!conflict.declarationBlankedAtReveal && direction==="lose" && (policy?.limitedStrike || policy?.gunboatDiplomacy))return true;
  if(!conflict.declarationBlankedAtReveal && direction==="lose" && (getBehavior(conflict.behaviorId)?.conflict?.loseBabylonInfluencePerWinMargin??0)>0)return true;
  return conflictResultOps(conflict).some(op=>{
@@ -52,7 +54,8 @@ export function conflictCanRaiseTensions(conflict:ResultConflict&{war?:boolean})
  if(conflict.declarationBlankedAtReveal)return false;
  if(conflict.war)return true;
  const behavior=getBehavior(conflict.behaviorId)?.conflict;
-  if(behavior?.racialFleetSkirmish || behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension || behavior?.onInitiateMutualTensionWar)return true;
+  if(behavior?.lateConflictKind==="mercy"||behavior?.lateConflictKind==="raid")return true;
+ if(behavior?.racialFleetSkirmish || behavior?.verdict==="saber-rattling" || behavior?.offerTargetTension || behavior?.onInitiateMutualTensionWar)return true;
   return conflictResultOps(conflict).some(op=>{
   if(op.op==="raiseIncomingTensions")return true;
   if(op.op==="adjustTension"||op.op==="adjustTensionFromTargetRace"||op.op==="adjustTensionBetweenFactions"||op.op==="adjustMutualTensionWithRace"||op.op==="adjustAllTensions")return op.amount>0;

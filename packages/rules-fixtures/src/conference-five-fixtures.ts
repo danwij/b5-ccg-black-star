@@ -8,6 +8,7 @@ export const conferenceIds=["owner:189","owner:599","owner:870","owner:606","own
 export function conferenceSetup(id:string,peer?:CardDefinition){const s=targetedSetup(id);
  const location=s.add(peer?.primaryType==="location"?peer:s.create("loyal-location","location",{military:6},"Human"),NARN);s.other.race="Human";location.loyaltyRace="Human";
  const copy=injectCard(s.engine,HUMAN,s.catalog.get(location.definitionId)!,"hand");
+ if(id==="owner:599"&&peer?.id==="owner:1440"){s.seat.psiCorps=true;s.other.psiCorps=true;}
  const contingency=s.add(peer?.primaryType==="contingency"?peer:s.catalog.get("owner:158")!,NARN);contingency.faceDown=true;contingency.attachedTo=s.victim.id;contingency.contingencyHostGeneration=s.victim.entryGeneration;
  const af=s.add(peer?.primaryType==="aftermath"?peer:{...s.create("host-af","aftermath"),behaviorRefsByRuleset:{"published-original-v1":"aftermath.won"}},NARN);af.attachedTo=s.inner.id;
  const enhancement=s.add(peer?.primaryType==="enhancement"?peer:{...s.create("host-enhancement","enhancement"),behaviorRefsByRuleset:{}},NARN);enhancement.attachedTo=s.inner.id;

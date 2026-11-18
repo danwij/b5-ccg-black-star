@@ -19,10 +19,12 @@ export function replaceSuccession(s:ReturnType<typeof successionSetup>){must(cho
 export function probeSuccession(definition:CardDefinition,peer?:CardDefinition){
  const s=successionSetup(definition.id),attachment=peer&&["enhancement","aftermath","contingency"].includes(peer.primaryType)?bodyAttachmentCounterpart(s.engine,HUMAN,peer,s.prior):undefined;
 
+ // Native attachment entry keeps printed marks on its definition, not in native counters.
+ if(peer?.id==="owner:1229" && attachment){expect(peer.printedMarks.destiny).toBe(1);attachment.marks={};}
  s.prior.marks.destiny=2;const cost=s.engine["replacementInfluenceCost"](s.prior,s.subject);replaceSuccession(s);
  expect(s.subject.lastEntryMethod).toBe("replace");expect(s.prior.zone).toBe("removed");expect(s.seat.appliedInfluence).toBe(cost);expect(s.engine["markTotal"](s.subject,"destiny")).toBeGreaterThanOrEqual(2);
  if(attachment){expectBodyAttachment(s.engine.state.instances[attachment.id],s.subject);}
- if(definition.id==="owner:1134"){expect(s.engine["markTotal"](s.subject,"destiny")).toBe(4);expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);}
+ if(definition.id==="owner:1134"){expect(s.engine["markTotal"](s.subject,"destiny")).toBe(peer?.id==="owner:1229"?5:4);expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);}
  if(definition.id==="owner:67")expect(s.seat.ambassadorInstanceId).toBe(s.subject.id);
  if(definition.id==="owner:103"){must(chooseAction(s.engine,HUMAN,`assist:${s.subject.id}:abilities`));expect(s.subject.rotated).toBe(true);}
  if(definition.id==="owner:194"){const c=conflictFor(s.engine,s.host.id);c.war=true;c.won=true;const before=s.seat.influenceRating;s.seat.unrest=2;s.engine["applyCharacterOutcomeRewards"](c);expect(s.seat.influenceRating).toBe(before+1);expect(s.seat.unrest).toBe(1);}

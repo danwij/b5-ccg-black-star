@@ -36,6 +36,32 @@ export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
  const nativeChoice=(id:string)=>{const pending=structuredClone(s.engine.state.pending),r=submit(s,id);if(!r.ok)throw new Error(JSON.stringify({peer:peer.id,id,error:r.error,pending}));};
  if(peer.id==="owner:27"){nativeAcclaimCounterpart(s.engine,af,s.member);expect(s.engine.state.instances[af.id].attachedTo).toBe(s.member.id);return;}
+ if(peer.id==="owner:1229"){
+  // The actual Consolidated Position history is Diplomacy, never a Military victory.
+  expect(s.conflict.type).toBe("diplomacy");
+  const pause={...s.catalog.get("fixture.aftermath.destined")!,id:"fixture.consolidated-renown-pause",identityKey:"fixture.consolidated-renown-pause",behaviorRefsByRuleset:{"published-original-v1":"fixture.services.pause-aftermath"}};
+  s.catalog.set(pause.id,pause);s.add(pause,HUMAN,"hand");
+  aftermathWindow(s);
+  expect(s.engine.state.pending!.options.some(option=>option.id===`aftermath:${af.id}`)).toBe(false);
+  expect(submit(s,`aftermath:${af.id}`).ok).toBe(false);
+  expect(s.engine.state.instances[af.id].zone).toBe("hand");
+  return;
+ }
+ if(peer.id==="owner:1551"){
+  // Reconstitute the actual supporter history cleared by the earlier cleanup.
+  const target=s.member;
+  expect(s.catalog.get(target.definitionId)!.printedAbilities.psi).toBeGreaterThanOrEqual(13);
+  expect(s.engine["factionMarkTotal"](s.seat,"shadow")).toBe(0);
+  s.conflict.commitments=[{instanceId:target.id,entryGeneration:target.entryGeneration,seatId:HUMAN,sideSeat:HUMAN,role:"support",sourceAbility:"diplomacy",asAbility:"diplomacy"}];
+  const vorlon=s.engine["markTotal"](target,"vorlon"),strife=s.engine["markTotal"](target,"strife");
+  aftermathWindow(s);nativeChoice(`aftermath:${af.id}`);
+  if(s.engine.state.pending?.resume.flow==="aftermath-target")nativeChoice(target.id);
+  expect(s.engine.state.instances[af.id].attachedTo).toBe(target.id);
+  expect(s.engine["markTotal"](s.engine.state.instances[target.id],"vorlon")).toBe(vorlon+1);
+  expect(s.engine["markTotal"](s.engine.state.instances[target.id],"strife")).toBe(strife+1);
+  return;
+ }
+
  if(peer.id==="owner:1544"){
   // Actual printed Shadow requirement is absent; a discard-after-play printing is
   // never fabricated as a character attachment merely to exercise protection.

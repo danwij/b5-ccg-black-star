@@ -46,7 +46,7 @@ export function runGrowth(s:GrowthSetup){
  sponsorGrowth(s);const id=s.definition.id;
  if(id==="owner:185"){
    const peer=s.peer?.primaryType==="character"?s.victim:s.learner;peer.controllerSeat=HUMAN;
-   const type:AbilityName=s.peer?.id==="owner:1573"?"leadership":["owner:344","owner:345"].includes(s.peer?.id??"")?"diplomacy":"intrigue";
+   const type:AbilityName=s.peer?.id==="owner:1573"?"leadership":["owner:343","owner:344","owner:345"].includes(s.peer?.id??"")?"diplomacy":"intrigue";
    const c=conflictFor(s.engine,s.victim.id,type);c.commitments=[];c.alternateParticipationAbilities=["psi"];
    joinGrowth(s,s.subject.id,c);joinGrowth(s,peer.id,c);
    const enemy=injectCard(s.engine,NARN,s.create("attacker"),"support"),before=peer.normalDamage;
@@ -58,9 +58,22 @@ export function runGrowth(s:GrowthSetup){
    if(s.peer?.primaryType==="character")type=(Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0&&n!<5)?.[0]??Object.entries(s.peer.printedAbilities).find(([,n])=>n!>0)?.[0]??"leadership") as AbilityName;
    if(s.peer?.primaryType==="fleet"){fleet=s.peerCard!;fleet.zone="support";type="military";must(actionGrowth(s,`lead:${host.id}:${fleet.id}`));settleGrowth(s);}
    const c=conflictFor(s.engine,s.victim.id,type);c.commitments=[];
-   if(s.peer?.primaryType==="conflict"){c.cardInstanceId=s.peerCard!.id;c.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;c.type=(s.peer.subtypes[0]?.toLowerCase()??"untyped");c.alternateParticipationAbilities=getBehavior(c.behaviorId)?.conflict?.allowAlternateParticipation??[];type=(c.type==="untyped"?"diplomacy":c.type) as AbilityName;if(type==="military"){fleet=injectCard(s.engine,HUMAN,s.create("learner-fleet","fleet",{military:7}),"support");must(actionGrowth(s,`lead:${host.id}:${fleet.id}`));settleGrowth(s);}}
+   if(s.peer?.primaryType==="conflict"){
+     c.cardInstanceId=s.peerCard!.id;c.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;
+     c.type=(s.peer.subtypes[0]?.toLowerCase()??"untyped");c.alternateParticipationAbilities=getBehavior(c.behaviorId)?.conflict?.allowAlternateParticipation??[];
+     if(s.peer.id==="owner:1530"){
+       // Thirdspace is a combined Intrigue/Military conflict, not an ability named by its composite subtype.
+       // R2:p125:e1 excludes either single-type aftermath; this learner actually uses Intrigue.
+       s.engine["moveZone"](s.peerCard!,"support");s.peerCard!.faceDown=false;
+       c.type="untyped";c.recurringKind="thirdspace";c.chosenParticipationAbilities=["intrigue","military"];
+       c.alternateParticipationAbilities=["intrigue","military"];c.alternateOppositionAbilities=["intrigue","military"];
+       expect(s.engine.state.factions).toHaveLength(2);expect(s.engine["conflictStrength"](c).support).toBe(20);
+       type="intrigue";
+     }else type=(c.type==="untyped"?"diplomacy":c.type) as AbilityName;
+     if(type==="military"){fleet=injectCard(s.engine,HUMAN,s.create("learner-fleet","fleet",{military:7}),"support");must(actionGrowth(s,`lead:${host.id}:${fleet.id}`));settleGrowth(s);}
+   }
    const used=fleet?"leadership":type,printed=(s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(host.printedDelta[used]??0);
-   joinGrowth(s,fleet?.id??host.id,c);const neutralizedAtEntry=s.engine.state.instances[host.id].neutralized;c.automaticOpposition=100;finishGrowthConflict(s,c);expect((s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(s.engine.state.instances[host.id].printedDelta[used]??0)).toBe(printed<5&&!neutralizedAtEntry?printed+1:printed);expect(s.subject.zone).toBe(neutralizedAtEntry?"discard":"support");
+   joinGrowth(s,fleet?.id??host.id,c);if(s.peer?.id==="owner:1530")expect(c.commitments.find(entry=>entry.instanceId===host.id)?.sourceAbility).toBe("intrigue");const neutralizedAtEntry=s.engine.state.instances[host.id].neutralized;c.automaticOpposition=100;finishGrowthConflict(s,c);expect((s.catalog.get(host.definitionId)!.printedAbilities[used]??0)+(s.engine.state.instances[host.id].printedDelta[used]??0)).toBe(printed<5&&!neutralizedAtEntry?printed+1:printed);expect(s.subject.zone).toBe(neutralizedAtEntry?"discard":"support");
  }else if(id==="owner:540"){
    const c=forcedWar(s,1,s.peer?.primaryType==="fleet"?s.peerCard:undefined);finishGrowthConflict(s,c);expect(c.won).toBe(false);expect(c.rewardThresholdMet).toBe(false);
    if(s.peerCard&&s.peer?.primaryType==="conflict"){const actual=conflictFor(s.engine,s.victim.id,(s.peer.subtypes[0]?.toLowerCase()??"untyped") as AbilityName);actual.initiatorSeat=NARN;actual.targetFactionSeat=HUMAN;actual.cardInstanceId=s.peerCard.id;actual.behaviorId=s.peer.behaviorRefsByRuleset["published-original-v1"]!;actual.commitments=[];

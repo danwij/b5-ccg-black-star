@@ -9,6 +9,12 @@ const printedTypes: Record<string, string> = {
 
 // These printings have no fixed ability subtype. Their card text defines participation.
 const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
+  ["owner:458", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","leadership","military","psi"]}], // Errand of Mercy: printed any ability.
+  ["owner:1366", {conflictType:"intrigue",dualConflictType:"psi",multiSide:false}], // Sleeper Personality: printed distinct Intrigue and Psi; R2:p21:e11.
+  ["owner:1487", {conflictType:"diplomacy",dualConflictType:"military",multiSide:true,chooseSupportedSide:true}], // The Great Machine: two printed types, any supported faction.
+  ["owner:1530", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["intrigue","military"],allowAlternateOpposition:["intrigue","military"],initiationCost:10}], // Thirdspace: one composite ability conflict, not two distinct conflicts.
+  ["owner:1572", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","military"]}], // Tyranny Enthroned: printed three permitted abilities.
+
   ["owner:255",{conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","leadership","psi","military"]}], // Compensation explicitly permits any ability.
   ["owner:538", {conflictType:"untyped",conditionConflict:"force-back"}], // Force Them Back explicitly chooses Diplomacy or Military when declared.
   ["owner:476", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["intrigue"]}], // Expelled: supplied type has no fixed ability; its text permits Intrigue.
@@ -25,6 +31,17 @@ const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>
   ["owner:1702", { conflictType: "untyped", chooseParticipationAbilities: true }], // Work of the Wicked: choose 1–5 abilities.
 ]);
 
+// Exact imported subtype faces: the Thirdspace composite label must not silently become an unknown type.
+const reviewedDeclarationSubtypes = new Map<string,string[]>([
+  ["owner:458",[]], ["owner:1191",["Military"]], ["owner:1366",[]],
+  ["owner:1487",[]], ["owner:1530",["Intrigue and Military"]], ["owner:1572",[]],
+]);
+const reviewedDualTypes = new Map<string,{first:string;second:string;multiSide:boolean;chooseSide?:true}>([
+  ["owner:1191",{first:"military",second:"intrigue",multiSide:false}],
+  ["owner:1366",{first:"intrigue",second:"psi",multiSide:false}],
+  ["owner:1487",{first:"diplomacy",second:"military",multiSide:true,chooseSide:true}],
+]);
+
 const enabled = CATALOG.filter(card => card.primaryType === "conflict" && !card.id.startsWith("fixture."))
   .flatMap(card => Object.entries(card.coverageByRuleset)
     .filter(([, coverage]) => coverage === "enabled").map(([ruleset]) => ({ card, ruleset, name: card.name, id: card.id })));
@@ -34,6 +51,16 @@ describe("published conflict type consistency (R1 p18; specification §7.1/C17)"
     const conflict = getBehavior(card.behaviorRefsByRuleset[ruleset])?.conflict;
     expect(conflict, "An enabled conflict must have an executable conflict behavior.").toBeDefined();
     const printed = card.subtypes.map(subtype => printedTypes[subtype.toLowerCase()]).filter(Boolean);
+    if(reviewedDeclarationSubtypes.has(card.id))expect(card.subtypes).toEqual(reviewedDeclarationSubtypes.get(card.id));
+    const dual=reviewedDualTypes.get(card.id);
+    if(dual){
+      expect(conflict!.conflictType).toBe(dual.first);
+      expect(conflict!.dualConflictType).toBe(dual.second);
+      expect(conflict!.multiSide).toBe(dual.multiSide);
+      expect(conflict!.chooseSupportedSide).toBe(dual.chooseSide);
+      expect(conflict!.chooseAlternateParticipation).toBeUndefined();
+    }
+
     if (specialTypes.has(card.id)) {
       expect(printed).toEqual([]);
       expect(conflict).toMatchObject(specialTypes.get(card.id)!);

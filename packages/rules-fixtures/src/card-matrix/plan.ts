@@ -368,6 +368,18 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:69")return ["character","conflict"];
+  if(card.id==="owner:173")return ["character"];
+  if(card.id==="owner:235")return ["character","fleet","conflict","enhancement","aftermath","contingency"];
+  if(card.id==="owner:795")return ["location","character","agenda"];
+  if(card.id==="owner:1257")return ["conflict","location","agenda","character","fleet","group","enhancement","aftermath","contingency"];
+  if(card.id==="owner:1491")return ["character","enhancement","aftermath","conflict"];
+  if(card.id==="owner:118")return ["character","event","conflict","enhancement"];
+  if(card.id==="owner:397"||card.id==="owner:82")return ["character","fleet","group","location","enhancement","agenda","event","conflict","aftermath","contingency"];
+  if(card.id==="owner:1589")return ["conflict"];
+  if(card.id==="owner:504")return ["character","fleet","group","conflict"];
+  if(card.id==="owner:1014")return ["character"];
+  if(card.id==="owner:1719"||card.id==="owner:242")return ["character"];
   if(card.id==="owner:1050")return ["character","fleet"];
   if(card.id==="owner:503")return ["character","fleet","location"];
   if(card.id==="owner:1037")return ["fleet","conflict"];
@@ -1019,6 +1031,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if (card.id==="owner:1425") addType(into,"character");
   if (card.id==="owner:1385") for(const type of ["character","fleet","group","location","enhancement","event","aftermath","conflict","contingency","agenda"] as CardType[])addType(into,type);
   if (["owner:13","owner:19","owner:237","owner:1363","owner:1658"].includes(card.id)) {addType(into,"character");addType(into,"fleet");}
+  if(["owner:29","owner:458","owner:1191","owner:1366","owner:1487","owner:1572"].includes(card.id))return ["character","fleet"];
   if(card.id==="owner:190")return [];
   if(card.id==="owner:283")return ["location","agenda","conflict"];
   if(card.id==="owner:687")return ["character","contingency","conflict"];
@@ -1361,6 +1374,11 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.character?.leadersWorldCharacter)keys.add(`leaders-worlds:${behavior.character.leadersWorldCharacter}`);
+  if(behavior.group?.leadersWorldHive)keys.add("leaders-worlds:hive");
+  if(behavior.agenda?.leadersWorldBurn)keys.add("leaders-worlds:burn");
+  if(behavior.location?.leadersWorldRoam)keys.add("leaders-worlds:roam");
+  if(behavior.enhancement?.leadersWorldBackroom)keys.add("leaders-worlds:backroom");
   if(behavior.event?.roundEvent)keys.add(`round-event:${behavior.event.roundEvent}`);
   if(behavior.character?.roundCharacter)keys.add(`round-character:${behavior.character.roundCharacter}`);
   if(behavior.event?.entryPromotionEvent)keys.add(`entry-promotion:${behavior.event.entryPromotionEvent}`);
@@ -1369,6 +1387,7 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   if(behavior.group?.entryPromotionRumors)keys.add("entry-promotion:rumor");
   if(behavior.agenda?.agendaRoundPolicy)keys.add(`agenda-round:${behavior.agenda.agendaRoundPolicy}`);
   if(behavior.conflict?.recurringKind)keys.add(`recurring:${behavior.conflict.recurringKind}`);
+  if(behavior.event?.selection==="three-are-one")keys.add("selection:three-are-one");
   if(behavior.conflict?.timeJump)keys.add("flag:timeJump");
   if(behavior.crusade)keys.add("flag:crusadeSetup");
   if(behavior.conflict?.inspectionVerdict || behavior.conflict?.exposedDeadline)keys.add("flag:inspectionVerdict");

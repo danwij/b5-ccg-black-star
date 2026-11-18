@@ -26,13 +26,55 @@ export function probeAgendaVictory(d:CardDefinition,peer?:CardDefinition){const 
 export function propertyAgendaVictory(d:CardDefinition){const s=agendaVictorySetup(d.id),e=s.engine,before=e.snapshot();runAgendaVictory(s);const after={state:s.engine.snapshot(),h:s.engine.project(HUMAN),n:s.engine.project(NARN)};e.restore(before);runAgendaVictory(s);expect({state:s.engine.snapshot(),h:s.engine.project(HUMAN),n:s.engine.project(NARN)}).toEqual(after);serviceRestart(s);expect(s.engine.project(HUMAN)).toEqual(after.h);}
 
 
-function onslaughtConflictPeer(s:ServiceSetup,peer:CardDefinition,restart=false){sponsor(s,restart);const source=put(s,HUMAN,peer,"hand"),spec=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])!.conflict!;let target:string|undefined=NARN;
- if(peer.id==="owner:1006"){const contingency=put(s,NARN,s.make("agv-peer-contingency","contingency"));contingency.faceDown=true;contingency.attachedTo=s.other.ambassadorInstanceId!;}
- if(peer.id==="owner:110")target=put(s,NARN,s.make("agv-peer-pawn")).id;
- if(peer.id==="owner:1241")s.engine.state.instances[s.other.ambassadorInstanceId!].marks.vorlon=1;
- if(peer.id==="owner:1537")target=put(s,NARN,s.make("agv-future-conflict","conflict",{},[],"conflict.diplomacy"),"discard").id;
- if(peer.id==="owner:317"){s.host.marks.destiny=5;target=put(s,NARN,{...s.make("agv-kosh-victim"),printedRace:"Vorlon"}).id;}
- const c=declare(s,source.id,restart,target),participant=put(s,HUMAN,s.make("agv-peer-conflict-participant",c.type==="military"?"fleet":"character",{[c.type]:7},["Techno-mage"]));support(s,participant.id,c.id,restart);expect(s.engine.state.conflicts.find(x=>x.id===c.id)!.commitments.some(e=>e.instanceId===participant.id&&e.role==="support")).toBe(true);finish(s,restart);const resolved=s.engine.state.conflicts.find(x=>x.id===c.id)!;expect(resolved.behaviorId).toBe(peer.behaviorRefsByRuleset["published-original-v1"]);expect(resolved.type).toBe(spec.conflictType);expect(resolved.won).toBe(true);expect(s.subject.rotated).toBe(false);expect(Object.keys(s.subject.effectCounters??{}).some(key=>key.startsWith("onslaught-search:"))).toBe(false);expect(resolved.agendaVictoryWin).toBeUndefined();return s;}
+function onslaughtConflictPeer(s:ServiceSetup,peer:CardDefinition,restart=false){
+  sponsor(s,restart);
+  const source=put(s,HUMAN,peer,"hand"),spec=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])!.conflict!;
+  let target:string|undefined=NARN;
+  if(peer.id==="owner:1006"){const contingency=put(s,NARN,s.make("agv-peer-contingency","contingency"));contingency.faceDown=true;contingency.attachedTo=s.other.ambassadorInstanceId!;}
+  if(peer.id==="owner:110")target=put(s,NARN,s.make("agv-peer-pawn")).id;
+  if(peer.id==="owner:1241")s.engine.state.instances[s.other.ambassadorInstanceId!].marks.vorlon=1;
+  if(peer.id==="owner:1537")target=put(s,NARN,s.make("agv-future-conflict","conflict",{},[],"conflict.diplomacy"),"discard").id;
+  if(peer.id==="owner:317"){s.host.marks.destiny=5;target=put(s,NARN,{...s.make("agv-kosh-victim"),printedRace:"Vorlon"}).id;}
+  const searched=peer.id==="owner:297"?put(s,HUMAN,{...s.make("onslaught-crusade-loyal-fleet","fleet",{military:4}),printedRace:"Human"},"deck"):undefined;
+  const paid=s.seat.appliedInfluence,c=declare(s,source.id,restart,target);
+  const ability:AbilityName=c.type==="untyped"?(c.chosenParticipationAbilities?.[0]??spec.allowAlternateParticipation?.[0]??"diplomacy"):c.type as AbilityName;
+  if(peer.id==="owner:1530"){
+    expect(s.seat.appliedInfluence-paid).toBe(10);
+    expect(c.chosenParticipationAbilities).toEqual(["intrigue","military"]);
+    expect(s.engine["conflictStrength"](c).support).toBe(20);
+  }
+  const participant=put(s,HUMAN,s.make("agv-peer-conflict-participant",ability==="military"?"fleet":"character",{[ability]:7},["Techno-mage"]));
+  support(s,participant.id,c.id,restart);
+  expect(s.engine.state.conflicts.find(x=>x.id===c.id)!.commitments.some(e=>e.instanceId===participant.id&&e.role==="support")).toBe(true);
+  const rating=s.seat.influenceRating,other=s.other.influenceRating,b5=s.engine.state.babylon5Influence,tension=s.engine.state.tensions["Narn->Human"]??2;
+  finish(s,restart,searched?["rotate",searched.id]:[]);
+  const resolved=s.engine.state.conflicts.find(x=>x.id===c.id)!;
+  expect(resolved.behaviorId).toBe(peer.behaviorRefsByRuleset["published-original-v1"]);
+  expect(resolved.type).toBe(spec.conflictType);
+  expect(resolved.won).toBe(true);
+  if(peer.id==="owner:1530"){
+    expect(resolved.support).toBe(27);
+    expect(s.seat.influenceRating).toBe(rating-1);
+    expect(s.other.influenceRating).toBe(other-1);
+    expect(owned(s,source.id).effectCounters?.["thirdspace-tokens"]).toBe(2);
+    expect(owned(s,source.id).zone).toBe("support");
+    expect(s.engine.state.recurringConflicts?.some(r=>!r.done)).toBe(true);
+  }
+  if(peer.id==="owner:297"){
+    expect(resolved.targetFactionSeat).toBe(NARN);
+    expect(s.engine.state.babylon5Influence).toBe(b5+1);
+    expect(owned(s,source.id).zone).toBe("hand");
+  }
+  if(peer.id==="owner:1265"){
+    expect(s.seat.influenceRating).toBe(rating+1);
+    expect(s.engine.state.tensions["Narn->Human"]).toBe(Math.min(5,tension+1));
+  }
+  expect(s.subject.rotated).toBe(peer.id==="owner:297");
+  expect(Object.keys(s.subject.effectCounters??{}).some(key=>key.startsWith("onslaught-search:"))).toBe(peer.id==="owner:297");
+  if(searched)expect(owned(s,searched.id).zone).toBe("hand");
+  expect(resolved.agendaVictoryWin).toBeUndefined();
+  return s;
+}
 
 export function onslaughtSearch(restart=false){const s=agendaVictorySetup("owner:1037");sponsor(s,restart);const loyal=put(s,HUMAN,s.make("agv-searched-fleet","fleet",{military:4}),"deck"),foreign=put(s,HUMAN,{...s.make("agv-foreign-fleet","fleet",{military:9}),printedRace:"Narn"},"deck"),c=military(s,restart,NARN),fleet=put(s,HUMAN,s.make("agv-search-support","fleet",{military:7}));support(s,fleet.id,c.id,restart);finish(s,restart,["rotate",loyal.id]);expect(s.engine.state.conflicts.find(x=>x.id===c.id)!.targetFactionSeat).toBe(NARN);expect(owned(s,loyal.id).zone).toBe("hand");expect(owned(s,foreign.id).zone).toBe("deck");expect(s.subject.rotated).toBe(true);expect(JSON.stringify(s.engine.project(NARN))).not.toContain(loyal.id);return s;}
 export function onslaughtLoss(restart=false){const s=agendaVictorySetup("owner:1037");s.seat.influenceRating=12;s.other.influenceRating=10;sponsor(s,restart);put(s,HUMAN,s.make("agv-loss-ready-fleet","fleet",{military:50}));const c=declare(s,`declare-onslaught:${s.subjectId}:${s.subject.entryGeneration}`,restart),opponent=put(s,NARN,{...s.make("agv-loss-opponent","fleet",{military:2}),printedRace:"Narn"});action(s,`oppose:${opponent.id}:${c.id}`,NARN);settle(s,restart);finish(s,restart);expect(s.engine.state.conflicts.find(x=>x.id===c.id)!.won).toBe(false);expect(s.subject.zone).toBe("removed");put(s,HUMAN,s.make("agv-later-agenda-sponsor"),"innerCircle");const later=put(s,HUMAN,s.catalog.get("owner:1037")!,"hand");expect(s.engine["canSponsor"](s.seat,later)).toBe(true);return s;}

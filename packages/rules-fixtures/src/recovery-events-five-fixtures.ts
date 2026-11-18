@@ -30,7 +30,24 @@ export function probeRecoveryBatch(d:CardDefinition,peer?:CardDefinition){const 
  if(d.id==="owner:632"&&peer.primaryType==="character"){s.target.severeDamage=0;const spec=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.character;if((peer.printedAbilities.leadership??0)>0&&!(spec?.cannotLeadFleetNames??[]).includes(s.catalog.get(s.target.definitionId)!.name)){s.ownId=p.id;return runRecovery(s);}expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"heroic").some(q=>q.payerId===p.id)).toBe(false);return runRecovery(s);}
  if(d.id==="owner:1033"&&peer.primaryType==="character"){const spec=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.character;if(peer.printedCost!==null&&!peer.startingAmbassador&&!spec?.cannotPromote&&!spec?.cannotInnerCircle){s.ownId=p.id;const marks=s.host.marks.conspiracy??0;must(actionModifier(s,`play:${s.subject.id}`));settleRecovery(s);expect(p.zone).toBe("innerCircle");expect(s.host.marks.conspiracy).toBe(marks-Math.max(0,Math.ceil(peer.printedCost/3)-(peer.boldTraits.some(t=>/Nightwatch/i.test(t))?1:0)));return s;}expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"position").some(q=>q.targetId===p.id)).toBe(false);return runRecovery(s);}
  if(d.id==="owner:1563"&&peer.primaryType==="character"){s.conflict.commitments=s.conflict.commitments.filter(e=>e.instanceId!==s.targetId);const ability=Object.entries(peer.printedAbilities).filter(([a,n])=>a!=="military"&&n!>0).sort((a,z)=>z[1]!-a[1]!)[0]?.[0] as "diplomacy"|"intrigue"|"psi"|"leadership"|undefined;if(!ability){expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"triple").some(q=>q.targetId===p.id)).toBe(false);return runRecovery(recoverySetup(d.id));}s.conflict.type=ability;s.targetId=p.id;s.conflict.commitments.push({instanceId:p.id,entryGeneration:p.entryGeneration,seatId:NARN,sideSeat:NARN,role:"oppose",sourceAbility:ability,asAbility:ability});must(actionModifier(s,`play:${s.subject.id}`));settleRecovery(s);expect(s.conflict.commitments.find(e=>e.instanceId===p.id)!.role).toBe("support");return s;}
- if(d.id==="owner:1246"&&peer.primaryType==="agenda"){const major=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.agenda?.major??false;if(!major){s.engine["moveZone"](p,"agenda");expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);return runRecovery(recoverySetup(d.id));}s.engine["moveZone"](p,"discard");s.targetId=p.id;return runRecovery(s);}
+ if(d.id==="owner:1246"&&peer.primaryType==="agenda"){
+  const major=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.agenda?.major??false;
+  if(!major){s.engine["moveZone"](p,"agenda");expect(s.engine["eventPlayLegal"](HUMAN,s.subject)).toBe(false);return runRecovery(recoverySetup(d.id));}
+  s.engine["moveZone"](p,"discard");
+  if(peer.printedRace==="Drakh"&&!s.seat.drakh){
+    // Return to Ideals sponsors normally; a Human faction cannot sponsor this Drakh agenda.
+    const checkpoint=s.engine.snapshot(),witnessId=s.targetId,paid=s.seat.appliedInfluence,rotated=s.host.rotated;
+    for(const card of Object.values(s.engine.state.instances))if(card.ownerSeat===HUMAN&&card.zone==="discard"&&card.id!==p.id&&s.catalog.get(card.definitionId)!.primaryType==="agenda")s.engine["moveZone"](card,"removed");
+    expect(actionModifier(s,`play:${s.subject.id}`).ok).toBe(false);
+    expect(s.seat.appliedInfluence).toBe(paid);expect(s.host.rotated).toBe(rotated);
+    expect(s.engine.state.instances[p.id].zone).toBe("discard");expect(s.subject.zone).toBe("hand");
+    s.engine.restore(checkpoint);s.targetId=witnessId;
+    runRecovery(s);
+    expect(s.engine.state.instances[p.id].zone).toBe("discard");expect(s.engine.state.instances[p.id].definitionId).toBe(peer.id);
+    return s;
+  }
+  s.targetId=p.id;return runRecovery(s);
+ }
  if(d.id==="owner:1015"&&peer.primaryType==="aftermath"){const a=getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.aftermath;if(a&&["character","controlled-character","any-participant"].includes(a.target??"")){p.attachedTo=s.ownId;s.own.rotated=false;must(actionModifier(s,`play:${s.subject.id}`));const pending=s.engine.state.pending;if(pending?.resume.flow==="recovery-plan"){const plans=pending.resume.plans as Array<{targetId:string}>;must(chooseModifier(s,String(plans.findIndex(q=>q.targetId===p.id))));}settleRecovery(s);expect(p.zone).toBe("discard");expect(s.subject.zone).toBe("discard");return s;}}
  if(d.id==="owner:1015"){expect(s.engine["recoveryEventPlans"](HUMAN,s.subject,"not-dead").some(plan=>plan.targetId===p.id)).toBe(false);}
  if(peer.primaryType==="conflict"){s.conflict.cardInstanceId=p.id;s.conflict.revealedCardId=peer.id;}

@@ -44,8 +44,14 @@ export function probeParticipationUpgrade(id: string, counterpart?: CardDefiniti
     const spec = getBehavior(s.conflict.behaviorId)?.conflict;
     s.conflict.type = spec?.conflictType ?? "diplomacy";
     const card = id === "owner:932" ? s.host : s.subject, definition = s.engine["deps"].catalog.get(card.definitionId)!;
-    const ability = ["military", "diplomacy", "intrigue", "psi", "leadership"].includes(s.conflict.type) ? s.conflict.type as AbilityName : "diplomacy";
-    const hasAbility = (definition.printedAbilities[ability] ?? 0) > 0 || (id === "owner:620" && ability === "military");
+    if(counterpart.id==="owner:1530"){s.conflict.targetCardId=null;s.conflict.targetFactionSeat=null;s.conflict.chosenParticipationAbilities=["intrigue","military"];s.conflict.alternateParticipationAbilities=["intrigue","military"];s.conflict.alternateOppositionAbilities=["intrigue","military"];}
+    const ability = ["military", "diplomacy", "intrigue", "psi", "leadership"].includes(s.conflict.type)
+      ? s.conflict.type as AbilityName
+      : "diplomacy";
+    // Thirdspace permits either printed ability, but is not an ordinary Military conflict.
+    const hasAbility = counterpart.id === "owner:1530"
+      ? (definition.printedAbilities.intrigue ?? 0) > 0 || (definition.printedAbilities.military ?? 0) > 0
+      : (definition.printedAbilities[ability] ?? 0) > 0 || (id === "owner:620" && ability === "military");
     const traitAllowed = (!spec?.participationRequireBoldTrait || s.engine["effectiveBoldTraits"](card).some(trait => trait.toLowerCase().includes(spec.participationRequireBoldTrait!.toLowerCase()))) && (!spec?.participantAnyTraits || definition.primaryType==="character" && spec.participantAnyTraits.some(trait=>s.engine["effectiveBoldTraits"](card).some(actual=>actual.toLowerCase()===trait.toLowerCase())));
     if(spec?.opposeOnlyTargetRace)s.conflict.targetRace=s.engine.state.factions.find(seat=>seat.seatId===s.conflict.targetFactionSeat)!.race;
     const raceAllowed = (!spec?.participationRequireInitiatorRace || s.engine["race"](card)===s.engine.state.factions.find(f=>f.seatId===s.conflict.initiatorSeat)!.race) && (!spec?.participationRequireActorRaceFleets || (definition.primaryType === "fleet" && definition.printedRace === "Narn")) && (!spec?.opposeOnlyTargetRace || s.engine["race"](card)===s.conflict.targetRace);

@@ -1496,7 +1496,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Centauri, Human, Minbari, or Narn character whose race has no vote in Babylon 5 votes. Characters of that race apply double Diplomacy during the resolution of this conflict. If successful, this Conflict becomes an Aftermath targeting that character that allows the target's controller to vote for the target's race in Babylon 5 votes. Each race may only be targeted by this aftermath once per game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.acknowledge-legitimacy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "acknowledge_legitimacy.webp"
@@ -1513,9 +1515,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 29 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3615,7 +3617,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Kosh Naranek is discarded and cannot reenter play. Vorlon Influence must be 10 or higher and you must have 3 Vorlon Marks to sponsor. Unless specifically permitted, no effect can target Ambassador Kosh. All Vorlon Mark requirements for card play are reduced by 2 (to a minimum of 1). The player with the single most Vorlon Marks may rotate him to apply support or opposition to a Diplomacy conflict equal to that player's Vorlon Marks, or to cast the Vorlon vote during a Babylon 5 vote."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.ambassador-kosh"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "ambassador_kosh.webp"
@@ -3632,9 +3636,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 69 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -4295,7 +4299,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Limited. Target one of your characters. He gains a Doom Mark. During the ready round, rotate to reveal the top 5 cards in your deck. The target gains a number of Destiny, Doom, Conspiracy, and Strife Marks equal to those pictured on the revealed cards, but during the Draw Round he must purge the same number of Destiny, Conspiracy, and Strife Marks as he gained (or as many as possible of that type if he does not have enough). Return the revealed cards to the top of your deck in any order."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.apocalypse-box"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "apocalypse_box.webp"
@@ -4312,9 +4318,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 82 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -6180,7 +6186,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador.  During a vote, you may alter one \"abstain\" vote cast by an ambassador beside the Vorlons (whether actively played or not) to a \"yes\" or \"no\".  Apply any amount of influence when you do this. Any player may apply 1 more influence than you applied to return the vote to \"abstain\"."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.backroom-dealing"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "backroom_dealing.webp"
@@ -6197,9 +6205,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 118 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -9063,7 +9071,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate Brother Theo to allow a character who was neutralized on a previous turn to take an action (later this turn) as if he were not neutralized.The target's abilities are still considered to be 0."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.brother-theo"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "brother_theo.webp"
@@ -9080,9 +9090,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 173 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -12302,7 +12312,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must either: replace your G'Kar; or replace another faction's G'Kar if that faction lost influence last turn from a conflict initiated by another player. Transfer all attached cards. Citizen G'Kar's controller has no Babylon 5 vote. Citizen G'Kar, or any fleet he leads, may participate in any conflict (using the appropriate ability), regardless of restrictions on which race or faction may participate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.citizen-gkar"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "citizen_g'kar.webp"
@@ -12319,9 +12331,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 235 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -12660,7 +12672,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador character who was neutralized by one of your Corporate, Crusade, or Explorer characters during the conflict. The target of this aftermath cannot attack any card controlled by the player who played this aftermath, or participate in conflicts initiated by that player without that player's permission."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.collar-gun"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "collar_gun.webp"
@@ -12677,9 +12691,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 242 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -20709,7 +20723,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a player who, since your last action, searched his deck and took one or more cards into his hand as the same action. He must discard the card(s) he took from his deck. If the card that enabled him to search his deck is still in play at the end of the turn, he must return it to his hand, unless the card is his ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.doomed-expedition"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "doomed_expedition.webp"
@@ -20726,9 +20742,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle] wave=blocked",
+    "coverageNote": "Owner printing 397 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -23938,7 +23954,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must be an ISA member to initiate this conflict. Target a race with at least one faction in play that initiated a Military Conflict last turn. Any ability may be used in this conflict. If successful, increase all tensions toward the target race by 1, increase the target's Unrest by 1, and factions of the target race cannot sponsor any cards with Military or initiate Military Conflicts for a number of turns equal to that race's Unrest."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.errand-of-mercy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "errand_of_mercy.webp"
@@ -23955,9 +23973,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 458 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26320,7 +26338,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Apply 3 influence per action you have already taken this turn. Cancel a target conflict you initiated; if you initiated with a conflict card, return the card to your hand. Reveal a conflict card in your hand. You must initiate the revealed conflict at your next opportunity. Your first participant in the revealed conflict gains +5 to all his abilities while supporting the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.feint"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "feint.webp"
@@ -26337,9 +26357,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 504 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41703,7 +41723,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be blanked or discarded. You may sponsor racial locations into any faction of that race at printed cost. Rotate this card as an action to declare war on a race with whom you have a tension of 5. When you conquer a location, you may remove it from the game instead. Each time a location controlled by another player is discarded or removed from play, except by replacement, place a Burn Token on this card. If this card has 5 Burn Tokens, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.let-the-galaxy-burn"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "let_the_galaxy_burn.webp"
@@ -41720,9 +41742,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics",
+    "coverageNote": "Owner printing 795 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -53098,7 +53120,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "One of your characters attacks 2 legal targets simultaneously. He takes damage from both targets simultaneously as well.  Discard your character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.not-alone"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "not_alone.webp"
@@ -53115,9 +53139,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1014 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62364,7 +62388,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 5 loses 1 influence.  Target one race toward whom you have a tension of at least 3.  If successful, factions of the target race lose 1 influence.  There is an additional Intrigue conflict.  If you do not succeed at the Intrigue conflict, all players' tensions toward your race increase by 1."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.raid-shipping"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "raid_shipping.webp"
@@ -62381,9 +62407,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1191 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65815,7 +65841,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes the \"Homeworld\" (boldface) of that race. Each time you win a conflict with no participation restrictions that was initiated by a conflict card and that did not provide you influence or power, you may rotate this location to search your discard pile for any agenda, character, fleet, or group, and take it into your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "location.roam-the-stars"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "roam_the_stars.webp"
@@ -65832,9 +65860,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle, activated-rotate, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 1257 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -71567,7 +71595,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Initiates both an  Intrigue and a Psi conflict targeting one Inner Circle character who is not an ambassador. If both conflicts are successful, the target is demoted to a supporting character.  In addition, if you win the Psi conflict by 10 or more, the target becomes your supporting character until he is discarded."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.sleeper-personality"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "sleeper_personality.webp"
@@ -71584,9 +71614,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1366 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -77887,7 +77917,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Initiates both a Diplomacy and Military conflict. Any player may be supported in these conflicts. If one player has the highest total for both conflicts, he gains +3 influence; otherwise; Babylon 5 gains +3 influence.  The first player to discard one ready Inner Circle character generates +5 Diplomacy support for his side."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.the-great-machine"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_great_machine.webp"
@@ -77904,9 +77936,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1487 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -78090,7 +78122,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate The Hive and target two unneutralized Gaim characters in the same faction. Select one of the characters, other than the Gaim Ambassador, who becomes a Character Enhancement card on the second target, adding his printed abilities to the second target's current abilities. (The selected card is no longer a character.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.the-hive"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "the_hive.webp"
@@ -78107,9 +78141,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1491 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -82292,9 +82326,11 @@
     "identityClass": "unique",
     "printedText": "Unique. Cannot be initiated during the Action Round. You must control the ISA President. Diplomacy, Intrigue, and Military may be used in this conflict. If successful, this card becomes a Global Aftermath with these effects: the ISA President card is (re)attached to your ambassador and cannot be removed; you cast all votes in ISA votes; no ISA member can rotate your fleets for any reason; your characters and fleets each gain +1 to all non-zero abilities; count +1 power for each member of the ISA.",
     "effectiveTextByRuleset": {
-      "published-original-v1": "Unique. Cannot be initiated during the Action Round. You must control the ISA President. Diplomacy, Intrigue, and Military may be used in this conflict. If successful, this card becomes a Global Aftermath with these effects: the ISA President card is (re)attached to your ambassador and cannot be removed; you cast all votes in ISA votes; no ISA member can rotate your fleets for any reason; your characters and fleets each gain +1 to all non-zero abilities; count +1 power for each member of the ISA."
+      "published-original-v1": "Unique. Cannot be initiated during the Action Round. You must control the ISA President. Diplomacy, Intrigue, and Military may be used in this conflict. If successful, this card becomes a Global Aftermath with these effects: the ISA President card is (re)attached to your ambassador and cannot be removed; you cast all votes in ISA votes; no other ISA member can rotate your fleets for any reason; your characters and fleets each gain +1 to all non-zero abilities; count +1 power for each member of the ISA."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.tyranny-enthroned"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "tyranny_enthroned.webp"
@@ -82311,9 +82347,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[vote-isa-war-civil, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1572 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -83176,7 +83212,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another player. During the next Conflict round, if that player chooses not to initiate a conflict, you may play a conflict card for him which he must initiate. The selected conflict must be one the target player can validly initiate."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.unexpected-activity"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "unexpected_activity.webp"
@@ -83193,9 +83231,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 1589 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -90011,7 +90049,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target three of your characters. For the rest of this turn, each point of damage dealt to one of the characters may be applied to another of them instead. You choose when and how this happens. If any of the targets is neutralized, he is no longer targeted by this Event."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-three-are-one"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_three_are_one.webp"
@@ -90028,9 +90068,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack] wave=blocked",
+    "coverageNote": "Owner printing 1719 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

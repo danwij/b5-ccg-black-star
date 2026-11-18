@@ -3,17 +3,17 @@
   "rulesetId": "published-original-v1",
   "note": "Source references locate assertions for human review. They do not certify every rule clause, native path, lifetime, or sampled pairing. Passing validation is recorded separately.",
   "counts": {
-    "enabled": 1672,
-    "owner": 1659,
+    "enabled": 1692,
+    "owner": 1679,
     "published": 13,
     "printedBodyAndTraits": 43,
     "needingFixtureReview": 0
   },
   "sourceHashes": {
-    "packages/card-behaviors/src/index.ts": "c009ec5cc3fb37d4f6ffdad79e07b82a45b507bde60afa8cc42f8fed776cc549",
-    "packages/card-catalog/src/generated/owner-pool.json": "b53e87a705744f7fb8b873cbbde97646cce78473fc47e157f460df6d536c7f82",
-    "packages/engine-kernel/src/engine.ts": "f308f25cbcbe46ea04170d9cb8c25daa7ce51a0a275c6b289bc3cec6b9d34121",
-    "packages/engine-kernel/src/stats.ts": "827d8a6579fe48d996f6fd9811bf2fbb2148b20157ef18779d046fbe319ab03c",
+    "packages/card-behaviors/src/index.ts": "6c81375ea788669a0e568c62ed7ea72f12b9fc6ad5df2ae5af288e0affa3ebc9",
+    "packages/card-catalog/src/generated/owner-pool.json": "7b9170b6183de6107869b7ca36612ee49b50cb45a960a74c455129bc3b5a3fb6",
+    "packages/engine-kernel/src/engine.ts": "eaf9d88845d9dbcae10c5a98f66a08a7a20fc73bd210a7fe04fce2390e7df0fd",
+    "packages/engine-kernel/src/stats.ts": "5a49ca2db903a30848fb3a8f5c1288471d7d60262ddce116912114e8661a42af",
     "packages/rules-fixtures/src/ability-control-fixtures.ts": "2ef951ce121e29df6b016da8d737f84b0dffda19a59881af524d0c695bfa0fbe",
     "packages/rules-fixtures/src/ability-conversion-fixtures.ts": "4dfcab08c7b9730792ca6bf6816e9e53f82756a2940bbd628f0313180019937d",
     "packages/rules-fixtures/src/ability-read-cache.test.ts": "7b668f8795a63058addbf26517560c048d38bdb679866b94863f7303e9677ac0",
@@ -32,9 +32,9 @@
     "packages/rules-fixtures/src/aftermath-settlement-five-fixtures.ts": "9d89faba47f3cce4a9dfcc9031b7a80751e5083938a868ce9d1557a2f9561a84",
     "packages/rules-fixtures/src/aftermath-state-fixtures.ts": "06f16177e033f703d7a1619e7ac270b4fe933e1d2e28ec5dfc101d2c4aafa1f9",
     "packages/rules-fixtures/src/agenda-economy-fixtures.ts": "f22e5f825c9a4eae3dafa950bd6cb6b07c654fc617ae1662dff029fa1d6e93f5",
-    "packages/rules-fixtures/src/agenda-policy-five-fixtures.ts": "2013a6ba18aaa09b0f0d519110ba567d64150e18f369beaf95856a89f28ac088",
-    "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts": "aaa3cd7606f6fb5aa7322421e457b2212df6667bb98e60a46260392b9ba238b7",
-    "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts": "7396ebe422c0eb94a2d3586fc9f155daefff0e2e15a3b5967c23626698660050",
+    "packages/rules-fixtures/src/agenda-policy-five-fixtures.ts": "b12b174aeaf20a808e54dab1b960626a7e1fc527d9897b5a1bb77339e6dab69e",
+    "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts": "c27292a1d660c6dd6ae881714014319a3c707b93f683db2c7ed9d2ce2c2919b3",
+    "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts": "f87e50a4eb69d0196160fad6d557fe5d9df59ee94fa4edd293140d0c6ac0145f",
     "packages/rules-fixtures/src/applied-opposition-fixtures.ts": "70d1a9a40ad20370f2388e93a1a5ad515ec42d10d69729ff098fb5ee27425b6b",
     "packages/rules-fixtures/src/applied-opposition-regressions.test.ts": "fd160d74012ec073746461405b1f9f448aa54208abec3434054ad728e86d4eab",
     "packages/rules-fixtures/src/applied-strength-five-fixtures.ts": "df56575156b2ded8cc8f64c52a8ad9baee7275ffbe8250efe7af9e2796656b6e",
@@ -79,8 +79,8 @@
     "packages/rules-fixtures/src/card-matrix/index.ts": "4cd3bac9ebb8bab02f47455253e0d5ad5a77569f794417b3ebf2160fc5805a2f",
     "packages/rules-fixtures/src/card-matrix/inject.ts": "87391e78f3c54cf68502eb2d29d3f847282c3292448f6844854d494d80626a3c",
     "packages/rules-fixtures/src/card-matrix/layers.ts": "d9f930e25508f0f087036f8f4fd2009ab1bf39842c186ff3e0219950bb12dc90",
-    "packages/rules-fixtures/src/card-matrix/plan.ts": "6cf25ffdc9e90da83e92ad4cea25f0aaf549643f347687c29f5fb6b3f848bdb5",
-    "packages/rules-fixtures/src/card-matrix/probes.ts": "e6e50dfdef487bf057d67956af264469b47ff941798d1bb1d782982e3541affb",
+    "packages/rules-fixtures/src/card-matrix/plan.ts": "8bea9b9c560ea0690bfd47665d8ddd07188f7f70583e0ad8e76e40a4484c24e4",
+    "packages/rules-fixtures/src/card-matrix/probes.ts": "bd761c7945e975526418cfc76d9c68c74009337c4154e7dccf39f29294c76b82",
     "packages/rules-fixtures/src/card-matrix/register-shard.ts": "dd82ddf5812d54391f5f35587cbdf64cd52530eb8c7327bc5ece241aa02b65b0",
     "packages/rules-fixtures/src/card-matrix/replay.ts": "9a6cf3261b5fb80528990a314e97cbcecad76aefc6228ee9bd5697c781209dc4",
     "packages/rules-fixtures/src/card-matrix/shards.test.ts": "dcd51d307c6bc899a06406736257a77d8a1533cd8a02d7b3267d62e5cfc8e1b2",
@@ -103,14 +103,14 @@
     "packages/rules-fixtures/src/combat-event-fixtures.ts": "d98c2cd02f559d7eee0e23140e59a81f98e359f7684df0b5020ab834346d43c3",
     "packages/rules-fixtures/src/combat-permissions-five-fixtures.ts": "0bef5553ffb87446f26701c97d8ea5f2952022a9ffdf70ee3a1c6202252ba43e",
     "packages/rules-fixtures/src/combat-search-five-fixtures.ts": "df43b1957d9ec64a3755f4337c8503c9b33dad91a9f095ac665e57dd02d34481",
-    "packages/rules-fixtures/src/combat-search-five-peers.ts": "e05bb56ccd096cb7c81d84c32789d8dda8ac899d57c2ad7c994efec20f0f1b4a",
+    "packages/rules-fixtures/src/combat-search-five-peers.ts": "5cad347db288a2a587958a2d36fcad8daad50431135aa20560ca0723711e7464",
     "packages/rules-fixtures/src/command-checkpoint.test.ts": "a362ce7b0477d7d7e3fe02331d52121fa0b12fc8f1bf3f49e2ea7a70e284f175",
     "packages/rules-fixtures/src/command-support-five-fixtures.ts": "391385bcad047b74b4a22ef03942bb7cc47e5ff0dd2eccb20a999b2d5e9908e0",
     "packages/rules-fixtures/src/computer-controller.test.ts": "f097ff146332670f4559eb11aefc65fcb867d18f755a5c4949eedd3f85e9c787",
     "packages/rules-fixtures/src/computer-profile.test.ts": "c462cb209852ba9b95e78a6494f54b3c8463a763ec2568402cff33109599e2fc",
     "packages/rules-fixtures/src/conditional-locks-five-fixtures.ts": "f227fff65ddb0ff3b7a431e32e71526639f1805c927954880e64806f776e0f1a",
     "packages/rules-fixtures/src/conditions-twenty-fixtures.ts": "d2e9c40562d1f1cace9ed285082bfe30eeeeed1fb30580ef8ab64cfce892cd28",
-    "packages/rules-fixtures/src/conference-five-fixtures.ts": "8aa616f48fdf18c0282c235b587a33aa37599f0a76ef479845443b43d29432be",
+    "packages/rules-fixtures/src/conference-five-fixtures.ts": "519824528b08c98dc57f111e27f5b80eaa079d571b7e32eb54ec6db478426480",
     "packages/rules-fixtures/src/conflict-allegiance-five-fixtures.ts": "56bdcf6add9dcf6661ac24f4508a0a51e04db79f4f914befc44dab4eba6db7dd",
     "packages/rules-fixtures/src/conflict-benefit-choices-five-fixtures.ts": "fa2f8f735ca8e48fdba486389a72ba8e0b2f3c0d53d5894f37369ef0ad987872",
     "packages/rules-fixtures/src/conflict-boundaries-five-fixtures.ts": "b578c019e5805ef33cd3a5c4792d62ce127b2d28afa683d2e2dd6d241c57a7c6",
@@ -126,12 +126,12 @@
     "packages/rules-fixtures/src/conflict-resolution-lifecycle.test.ts": "68254d553ba76c8f2c93bc23b558486ba9d24dae4303f4feb5791795be05aee9",
     "packages/rules-fixtures/src/conflict-responses-five-fixtures.ts": "81e9b86b154441c218dc1b0c7067c387ddc20f3c9a44ded84cdf97c0a7d08c57",
     "packages/rules-fixtures/src/conflict-strength-preview.test.ts": "b9b90ddfed3adfe6a193f394c6a911c86f4c4b4117c8b4852ab7a4ef763d348d",
-    "packages/rules-fixtures/src/conflict-types.test.ts": "7b10c42453ff0b4f3e6d684f391adaef4f2db618f808596e4efbaa29324a33be",
+    "packages/rules-fixtures/src/conflict-types.test.ts": "4af607b17723011567a78a6d08322c46934d1d855afb36e2e9980dc43a317f7a",
     "packages/rules-fixtures/src/conflict-verdicts-five-fixtures.ts": "b2d6f1d5267c23a4b1c29d593f7b3f1e0c789a34a4eb2620922ccbdc59afc015",
     "packages/rules-fixtures/src/conquest-five-fixtures.ts": "b8c2b36dc7dca2cb56f7e339c1208e24041a583fdb3b38835f2b0bade410109c",
     "packages/rules-fixtures/src/contextual-strife-fixtures.ts": "c3718da18f6f855787510232a6f5b20c22035a68d73986f42b622bebd2a1df02",
     "packages/rules-fixtures/src/contingency-windows-five-fixtures.ts": "3ee2ab06a2932a1b223b9b53479417cbeff0074aa0d0c2d87b256cbb8a7b8c7b",
-    "packages/rules-fixtures/src/continuity-twenty-fixtures.ts": "a292e3cbcb4eaa147ae6f79d73d6e06177ce3c9c673c9bd2b1f1239e5001aebb",
+    "packages/rules-fixtures/src/continuity-twenty-fixtures.ts": "0c4ace4bffca1a3bb4813c42aff6fea1c1c42c8564fd689ba3d13bc55a4a6486",
     "packages/rules-fixtures/src/continuous-source-fixtures.ts": "287c9c69db560ed58b070134e46a51096c8433b2607b7cf52dd292e0ffed2b0f",
     "packages/rules-fixtures/src/coordinated-fire-fixtures.ts": "97963e6a06c99239a7710f254d0259c926b4c348030ee0f958f49ed26200aade",
     "packages/rules-fixtures/src/coordinated-fire-opening.test.ts": "c0e00588fb32024820e358a68b629db50bb23a150f953dcf1a792c7a537df810",
@@ -195,17 +195,17 @@
     "packages/rules-fixtures/src/entry-economy-five-fixtures.ts": "d1c7865dc9e8585b910711f6bb733cfa72b0fc96eae786bfb2356268dffaad9d",
     "packages/rules-fixtures/src/entry-policies-five-fixtures.ts": "a9b0f4ae75de759bc1b68cb59e8c5572b289c25f537cbbd9b464ee892d82da3c",
     "packages/rules-fixtures/src/entry-promotion-five-fixtures.ts": "bca713978143c80f1159fb8c75b1762e9f11f30eecb3cfd7d4b846e9831ea0ef",
-    "packages/rules-fixtures/src/entry-promotion-five-peers.ts": "b6ab5403311e0466e152eaec120a5dcf625bcfeb241461d7db3598c857f5ca9e",
+    "packages/rules-fixtures/src/entry-promotion-five-peers.ts": "7fe2df33814f0f1af4aa6ae4c8755066ae2bde206bec301d5875ab1a31248418",
     "packages/rules-fixtures/src/event-interventions-five-fixtures.ts": "bc4222514378ec742978a00b7afa0233beeddbd3faa866923ac98e0fc7c74626",
     "packages/rules-fixtures/src/event-offer-legality.test.ts": "e259ce2ad079bb921d3a1b640727656b2cc517f6065205aacc4ac597d660e128",
     "packages/rules-fixtures/src/event-selection-fixtures.ts": "34df80699c5d9b5c1c0740352a971494d8571046e00fd9c678b8f0f90ea30eae",
     "packages/rules-fixtures/src/faction-actions-five-fixtures.ts": "773308dab3e796a543a9217f166fb0802f14ce5660a93e118c5e2f6ff60749d5",
     "packages/rules-fixtures/src/faction-aura-fixtures.ts": "0997f0da93abbaea0435643afbf0e3e1fc9af99ecb7886ba1e508ce416f0ac03",
     "packages/rules-fixtures/src/faction-aura-regressions.test.ts": "d486e53dd77d20e15060b34dbdc40f2106848f8660151b9a99207b0ab06a6ac6",
-    "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts": "59201dfc6680262df418a7e2ab2fc4873afb40970ffc8d6b9afa3da51ff8bfc4",
+    "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts": "482c54b7fe1d2ad47c238e65481b18691d0f618b28408b45634a74cefa7d0c40",
     "packages/rules-fixtures/src/faction-cost-fixtures.ts": "9d8f566ecb49192bdf2a01b4221efa6ed79537c2db479c6e552244df8b24e60a",
     "packages/rules-fixtures/src/faction-group-fixtures.ts": "d36b3b6c1095932ddd8e832c717da78ffde694906db82fcab7dc5bcb818470fc",
-    "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts": "784cf3f27636a2bbb761e7f5cd7c45bb3a0a1da6f4e248063f4ba325aaba41d0",
+    "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts": "e7c437494bb511f9cb4c1b806c7346e646ab234ec5facc861fbf99a6efbad38f",
     "packages/rules-fixtures/src/faction-services-five-fixtures.ts": "79cef99d08b39a9f287d41adfb6a5cb78dd4daf9e35b32f6bef0f732aa0c2991",
     "packages/rules-fixtures/src/faction-stat-fixtures.ts": "cf7bc3838ea90211d4351ce9cc70dfe0f1b2f922f6243cc9a624ec3043587f6e",
     "packages/rules-fixtures/src/fast-learner-printed-layer.test.ts": "0473c938f4ab6f79e48e9d1e0dc083830c53d8b0a63af38d854b3665acb6d3ea",
@@ -222,7 +222,7 @@
     "packages/rules-fixtures/src/forecast-candidate-scans.test.ts": "78137af45031479a32aed411ce92192c55dd1be0ba2cf001112510f70f149032",
     "packages/rules-fixtures/src/future-economy-fixtures.ts": "44b7cf71bc4a424bc7301a630e9140b5cd67c3ea8ab71628dce32a549baafeb6",
     "packages/rules-fixtures/src/generated-conflict-cards.test.ts": "3daac50940a9d9a466acc37b0208c69279216a856d69af101648f4eb0976389e",
-    "packages/rules-fixtures/src/generic-event-costs.test.ts": "8db5563ad510967237889eebafac06e1e254835f3a475ee580313ce97fbaeadf",
+    "packages/rules-fixtures/src/generic-event-costs.test.ts": "56943e536ad5c74894942b5738024df9f58aee86d5a948dbbba80edd7a7960ab",
     "packages/rules-fixtures/src/group-activation-fixtures.ts": "a20548bde20eea9fdd1c77c963ceebc4bf243622af1ae8146c0dd585d188c04f",
     "packages/rules-fixtures/src/half-psi-fixtures.ts": "dbf2971a0211706f32fe6993b4dee31f881f9b27043df684c32c484704b02d95",
     "packages/rules-fixtures/src/hand-pressure-fixtures.ts": "05a523cde40673411f45fbaec89d0838587e9a14f00488f6e8faaf4c486516cd",
@@ -290,8 +290,11 @@
     "packages/rules-fixtures/src/isa-relay-admission-fixtures.ts": "ee922f6b74e723b8c5bf8927bc7935d5b1371e4cf6e788f15a25847ced57dab5",
     "packages/rules-fixtures/src/kalain-fixtures.ts": "cda95d94c0e607777ed7005d3cfb39630f598d0b26ff2f5d68386ff8b81bd20d",
     "packages/rules-fixtures/src/lasting-outcomes-five-fixtures.ts": "1e8d4b9cf838eec2c9011246483b13a1d484dcbfa45f3c30e9b83449d5fef6d4",
+    "packages/rules-fixtures/src/late-conflict-six-fixtures.ts": "fbf7f03bf43792e1fbf544d9b11d585c2b42a5a1765c3fab1cb5bbbce791fda5",
     "packages/rules-fixtures/src/latency-read-path.test.ts": "0ec0976d48c67d01c1f683788ed7e8cd2cde96e6ef68473034427eb58d02dfe3",
     "packages/rules-fixtures/src/lead-forecast-measurements.test.ts": "f5a5132e8ea67b8c9f0a45e1a98d5efdb91da6e663fe412946b879d7ef3a4d75",
+    "packages/rules-fixtures/src/leaders-worlds-fixtures.ts": "1b0da9f89c345a399e852fbc62f7c1ab5336b493f58fc4f7d72216b6621128a2",
+    "packages/rules-fixtures/src/leaders-worlds-peers.ts": "8a2f640e94104e80c011794b94b116458934fef408f766310dd24e828d2f3906",
     "packages/rules-fixtures/src/leadership-permission-fixtures.ts": "d85df92d6b79426d51d40b7e8eb7ce5f18b63afbecf44f9ceeddee779f0e8d69",
     "packages/rules-fixtures/src/learned-player.test.ts": "7801dcf6a22d02c9436abfea32f3f17f2526ef2d08ca34dedf2225fb0fba8981",
     "packages/rules-fixtures/src/location-action-fixtures.ts": "7009c2480c8a264254fec502845da1f90718a9cf06e51bcf572ecefcf33524c9",
@@ -307,7 +310,7 @@
     "packages/rules-fixtures/src/mark-preview-query.test.ts": "636305e8a093ee17425a37d631c89038fac1cfd329eaf37cb9ec30d6b0a38c6a",
     "packages/rules-fixtures/src/medical-services-five-fixtures.ts": "3c408ab4059035cf1c6951b12b212fd228297bbb38d8d9ea722ef64018cec94b",
     "packages/rules-fixtures/src/merchant-damage-investigation.test.ts": "adc3f03edb9414468233e5f9bf3d2f4eecfe596149ef24a3c38e612ecbbb4e2e",
-    "packages/rules-fixtures/src/mobilization-peer-fixtures.ts": "48f7b9809b41c2223e123750a3495d4f91d44b098c80031197fd2bc8ef52111c",
+    "packages/rules-fixtures/src/mobilization-peer-fixtures.ts": "edbf81cf256ac3ce98b4cf1ef54638cfaa1d4e94c34afe33cd5778a0ed6d2078",
     "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts": "4e19616d64062593690ecc1f3d20d75e54ced21656f861376e3df388b06b0267",
     "packages/rules-fixtures/src/morden-peer-fixtures.ts": "923606acc9e7a30b801f948870d54b791632f8d37a0e9b7b63385b3d3744dc65",
     "packages/rules-fixtures/src/multilateral-five-fixtures.ts": "229ea0faab160f103efc6bfcba5c566c70ba9d5f2a1751f28f620b07c970d27e",
@@ -322,8 +325,8 @@
     "packages/rules-fixtures/src/normalized-character-roles.test.ts": "37f5ac48baa0b14712ead4c07f3dde7ad4a59b9ca869a135eb9a7bf3a37057ca",
     "packages/rules-fixtures/src/obligation-five-fixtures.ts": "8b4ce28ebcebdf06d1546c761dd4f32107fc18856d9b5052edb3b2de67e740d2",
     "packages/rules-fixtures/src/omen-five-fixtures.ts": "eb37fbd798ac286c23cc220e518470b62e709b6fd0940633031aec9b77d78d95",
-    "packages/rules-fixtures/src/omen-peer-fixtures.ts": "6e977d2730d9cf2a4e26ff01b22691377bb16c86dcc6c0edd8e0b6c297ca244c",
-    "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts": "dfcaea7ff6161a71853a62379734dad2f7b7d94b94bb5770c5f5a3a664c227d4",
+    "packages/rules-fixtures/src/omen-peer-fixtures.ts": "ecec0160fd0f2b9472a8bff2ff5b8b6dc2b619a8fd4612f8dfb240b93c99c225",
+    "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts": "8a0e73b9a32c8fe9e6b6a4fcc932c04b6f7c89db60bcd8d8b89a8d3d7f13839f",
     "packages/rules-fixtures/src/ordered-combat-fixtures.ts": "794efdffc01126b88a87330fa741812877ed05db0869a20b492f8ba7ac3fa9d8",
     "packages/rules-fixtures/src/ordered-discard-card-fixtures.ts": "85669b951b245c7ff029dd4ba9abf9e411e243166c279cb040288535b02d4de0",
     "packages/rules-fixtures/src/outside-attack-fixtures.ts": "196441ac0e37fe7bb3d6fc550fdab555f5fc7d37c1ea99b6dbd454793c115162",
@@ -336,12 +339,12 @@
     "packages/rules-fixtures/src/participation-controls-five-fixtures.ts": "e35d3169ac75b889ae4819bfb4381f4eb7a85f62cf62ca4294a5313dc6d1c7f0",
     "packages/rules-fixtures/src/participation-events-five-fixtures.ts": "69311b572ef186313ef67ff58c5a8a16b9d6ebb5269e19f18416e236d693d57b",
     "packages/rules-fixtures/src/participation-events-lifecycle.test.ts": "1fb95669fbb18cef7ab877c78ef545b1911e27b05a39186f6f9ebfd6a28335f8",
-    "packages/rules-fixtures/src/participation-growth-five-fixtures.ts": "4cfa0a77642d99feb236f46acaf6574c05f23274e899e6b71005a9aa3f3c4fe1",
+    "packages/rules-fixtures/src/participation-growth-five-fixtures.ts": "d325918ab768f7133a17564e6eebe11b78c56f3fe43faaa277833f4f566c07a2",
     "packages/rules-fixtures/src/participation-passive-fixtures.ts": "2035d4e4e9ac10841cbeef19004e23c129d22175eb3c739eafeab6dc59e79864",
     "packages/rules-fixtures/src/participation-policy-five-fixtures.ts": "11b45136fd1ea71312a30da99e7cbbe4a4f14280e31c2bdf59c3ec14fd868121",
     "packages/rules-fixtures/src/participation-query.test.ts": "671f44672091caee915ef7e0d35e19c2ce96e11698854dc0e23bd460b23aeff4",
     "packages/rules-fixtures/src/participation-read-permissions.test.ts": "7cb7d3a77c475c0058177a83b2e5115bd557d5495ee2df7be020d1951c0004ae",
-    "packages/rules-fixtures/src/participation-upgrade-fixtures.ts": "c95a32a5c1b8257a64462458261284e7a82655e76bd9543c7e583421e1d56f61",
+    "packages/rules-fixtures/src/participation-upgrade-fixtures.ts": "51e3e92db5772f038d2a632a013c3f0c16393568611fcb64689d92678eb0593c",
     "packages/rules-fixtures/src/passive-conversion-five-fixtures.ts": "36fd023bad4d25e7064a4e0d1fb6f1a41a31cb929bad1eebe9ca4cc6f982a4af",
     "packages/rules-fixtures/src/passive-economy-fixtures.ts": "64ed96d507b97363cfc37accbb3d6fda23bd4c406695a9c7e7ca681432921d57",
     "packages/rules-fixtures/src/passive-wave-fixtures.ts": "fa69665706e950b5991f7687f16ceb11e2d9d506fdd73a66290b3a3d931c7a9f",
@@ -548,6 +551,8 @@
     "packages/rules-fixtures/src/phase4-isa-relay-foundation.test.ts": "1d93f2bad3d5a0cb1676db857be5d399e02a5c0943f2407065350b673839a161",
     "packages/rules-fixtures/src/phase4-kalain.test.ts": "fd3f68c54118de9cfc664cc4d10cde085059dc9d3f43974964697fea3ce21e03",
     "packages/rules-fixtures/src/phase4-lasting-outcomes-five.test.ts": "552cb572626800cd7a4d92eb9ba8b0fac6b7e6e43159312a8e04ab75b2ddea1f",
+    "packages/rules-fixtures/src/phase4-late-conflict-six.test.ts": "6240cc42dde70c6a932aeda7d553020d6a3d12a45d0ad2eb150a2e505136ac71",
+    "packages/rules-fixtures/src/phase4-leaders-worlds.test.ts": "2952524dd8e2a2c28851d634ad40bbbd43491f5e659c58586e7a79a8bbced263",
     "packages/rules-fixtures/src/phase4-leadership-permissions.test.ts": "11d50c33b3b1ffb494efa334dd8a012f173fdf182919f05c10549c1f893405bd",
     "packages/rules-fixtures/src/phase4-location-actions.test.ts": "a219bb769a7604d69b06a79932b080bea805502317db1e65d84559aa1295835f",
     "packages/rules-fixtures/src/phase4-mage-enhancements-five.test.ts": "fcd41e4ffe9daf7fbd537254d0430881ba3c30b6c5480ea9ba66d9393f07025a",
@@ -676,6 +681,21 @@
     "packages/rules-fixtures/src/phase4-table-politics-five.test.ts": "4b248414266143cc974a92677817525c143a99253fd512c20bf5e45c6f56bc9c",
     "packages/rules-fixtures/src/phase4-tactical-activations.test.ts": "e11b5400abfe5dec6aa8bf092d3bce44e1ed6852cb3a92c7559119093a5dfb7c",
     "packages/rules-fixtures/src/phase4-tactical-events-five.test.ts": "9d1d446be2fb2ed6025806f827fa7854f06d7721fd65871dcaec759f187221f3",
+    "packages/rules-fixtures/src/phase4-tactics-apocalypse-boundaries.test.ts": "f49187ea2a484c3f9643b7802993bbb7a9393ca955a8cfaa7181fc1a6173cc78",
+    "packages/rules-fixtures/src/phase4-tactics-apocalypse.test.ts": "5b9f4cf47e4cb80a42ff5fff3d09b0e182a82cdd2f258523da7d3484f4a89282",
+    "packages/rules-fixtures/src/phase4-tactics-collar-boundaries.test.ts": "51c5dd44a46b3f1fd6e4f4e8f856ce55eef5ae52f99915de837f6d5e79bbb870",
+    "packages/rules-fixtures/src/phase4-tactics-collar.test.ts": "263488dd196d9355de1792bb34dc7e44a85cee66ebe8a2093a9f3fefdee17732",
+    "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts": "99a3bd4c959eb86782deeae532aa37c41a7b2a34a666c67cca2c4278455f6624",
+    "packages/rules-fixtures/src/phase4-tactics-doomed-not-alone-boundaries.test.ts": "d87358e30e7623e0f3e38bcbc77e5eb9021b4e740a4510496f435a5d0a28ff5d",
+    "packages/rules-fixtures/src/phase4-tactics-doomed.test.ts": "a82ee813df442ee077c94114bb541b6d7ac5e74576b3c0ce6ed86bd70fa5a515",
+    "packages/rules-fixtures/src/phase4-tactics-feint-unexpected-boundaries.test.ts": "3f0c1ffab4f4eba28f299c1db915b07527cf34a82943e1dc3c8f8a4b3b68f3bf",
+    "packages/rules-fixtures/src/phase4-tactics-feint.test.ts": "e101abdeea569fdfdcdc7fe637b8b2663e34e9d9ff4f4e1951077082031aeb1c",
+    "packages/rules-fixtures/src/phase4-tactics-not-alone-costs.test.ts": "8ccf93efe16ee1640f2b9eecdc942a91ab2ae9e93e06a48763d5dab141036621",
+    "packages/rules-fixtures/src/phase4-tactics-not-alone-extra.test.ts": "19d07eb31ed9cc259cc52d2e85c53a4d2afbb10a7437d8890d403007c69b4c1a",
+    "packages/rules-fixtures/src/phase4-tactics-not-alone.test.ts": "a8532383049881a2637b0c68c60fbec2b30d3c2285e697baff7607083e6e534c",
+    "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts": "cb3b95b018f92d38cbe3108b6e464cf707a7ea64dc71b03d852de87208c3bdea",
+    "packages/rules-fixtures/src/phase4-tactics-three.test.ts": "3f32340eb46fda9a9ec4e7c0ffe693e3e722c2ad0a8c3a995361e767080f84a7",
+    "packages/rules-fixtures/src/phase4-tactics-unexpected.test.ts": "70bc4c715b7b45e66b7b62d6cfcb7d9be519bf0528f2fa83e2c8b8ddaf064576",
     "packages/rules-fixtures/src/phase4-target-conversion-five.test.ts": "ca1cbf00ea6207876a51b684386b33a32a80fd269970e197c25551dfcd431cc4",
     "packages/rules-fixtures/src/phase4-targeted-actions.test.ts": "173fe25dea51d61170d0574b55ebe4e4db7de58b9fc1a05eec653a822ee0475f",
     "packages/rules-fixtures/src/phase4-targeted-conflicts-five.test.ts": "2ee61190be53229d40e39553877aced5be9a9131d1a30526086c3a6f0d9468b4",
@@ -724,7 +744,7 @@
     "packages/rules-fixtures/src/racial-event-five-fixtures.ts": "ba17102ac395b3866d27a221d1800b35da137f32c2fc7639a21563e066adf33b",
     "packages/rules-fixtures/src/rangers-compatibility.test.ts": "419229c4d733a8121514f44cd612d3b3f827691f43f91b78ab8229f08567a0e2",
     "packages/rules-fixtures/src/ranked-conflicts-five-fixtures.ts": "c6fae09a29a118300adade84ced08a06a97b5a79c278fc2146d82541b98e990a",
-    "packages/rules-fixtures/src/reaction-peer-fixtures.ts": "3e4fa443c5a3b6b72c6c932d2435f1269c8d6b94acebc82af3adb6c691015c78",
+    "packages/rules-fixtures/src/reaction-peer-fixtures.ts": "99a21bb658a486bbe05d2c98d87968758e9d2cd77929f9e9c62fb544f588ad08",
     "packages/rules-fixtures/src/reactions-twenty-fixtures.ts": "da75106f5a45795129e7f60883e32b016c84eb3e6a48e7b711fea62773b1ed00",
     "packages/rules-fixtures/src/ready-action-fixtures.ts": "16ecb812ee978515d450e5013753cc8ee23d99c79891690ff34bf506ed399a85",
     "packages/rules-fixtures/src/ready-economy-fixtures.ts": "1e5252e6ce5a1c3cf4d7e8d9a7169c6def8a73d075a7b24fb057bd7cfd217d8b",
@@ -732,8 +752,8 @@
     "packages/rules-fixtures/src/reconstruction-contract.test.ts": "14925fbc304f72556f8db84f40a7ae081e0a50242f572dc89377a02d811c64ea",
     "packages/rules-fixtures/src/reconstruction-visibility.test.ts": "bfd213d4055fc61edf270efe4531e35e4195b78e2e8b1cb0c7bc0dbcd657066f",
     "packages/rules-fixtures/src/recovery-constraints-five-fixtures.ts": "f2e802e50c73a136943f042089070a32f3d95f597e0f4a6894e3996aae3a4754",
-    "packages/rules-fixtures/src/recovery-events-five-fixtures.ts": "09bff2ba84cb0f1f174a508cb094c44e8b2ae2abab70b0a3f584ba7da99a94ee",
-    "packages/rules-fixtures/src/recurring-five-fixtures.ts": "e9dfb10dab9489c52a1224623ef43890ba6135be522cf3689d2aff82221f6928",
+    "packages/rules-fixtures/src/recovery-events-five-fixtures.ts": "9c71076c818e2bca875d0eea31d9e41787d27c3f9688711318fca2f8b16116f1",
+    "packages/rules-fixtures/src/recurring-five-fixtures.ts": "34424d9f35e345e80e738152f29ed87907e36eb3e6220454a17b254afe577875",
     "packages/rules-fixtures/src/replacement-services-fixtures.ts": "69bf78bd0bb36b2ef466e987a1eef836e7e286f692a9cd835891567f7102508f",
     "packages/rules-fixtures/src/replay-projection.test.ts": "a28347b8311ff5cc9f5a71022009b1b4b7776bed9417d004804f77d4eec95320",
     "packages/rules-fixtures/src/requested-five-fixtures.ts": "4cc16d6cdaec674d7504fffffbdef172eaf2ef055b498f851c6868fe412e4005",
@@ -764,12 +784,12 @@
     "packages/rules-fixtures/src/scoped-event-fixtures.ts": "d31fe8aed77e0e11c5e0bcd9d998e77192681e19f026e892871a94aa5f178f99",
     "packages/rules-fixtures/src/scoped-query-reuse.test.ts": "96512a10663c3e7dc115c584813180643c5e99d9ab10775e818fcb77ca2efbb9",
     "packages/rules-fixtures/src/search-five-fixtures.ts": "fb26112da0cbfe5824c31acd2409d4cbb4f129b5ba67db7564cbe7d76ccf0d59",
-    "packages/rules-fixtures/src/search-reactions-fixtures.ts": "4eb20a72c04c6f3b331c14ab012c07e6492eefd1ad6cf2f9649ac90e5d047d90",
+    "packages/rules-fixtures/src/search-reactions-fixtures.ts": "663c1073a98e8a4f4e2998715ec3de965554f48fa08faa93d4f56faf527caa6a",
     "packages/rules-fixtures/src/search-recovery-five-fixtures.ts": "d10c495169b0b5b1acea1f8ecc2cec4419f751fa99c6e7651edd8bb24e69df6b",
     "packages/rules-fixtures/src/search-services-five-fixtures.ts": "b56d73d96d106c5e705d0ed0002d3802a5e4150bd7a34fbf3a54cab1f2d8dc72",
     "packages/rules-fixtures/src/security-fleet-fixtures.ts": "a0b33e0f7baa4611569d00d7e950ebbce2b3cd21620cdd2e5f02a6f07baddfc8",
     "packages/rules-fixtures/src/selective-conflicts-five-fixtures.ts": "d3a44c98ed2798ec934f20233dd9b3ad8bbe8d44afe3afa23c65f54993893988",
-    "packages/rules-fixtures/src/service-batch-fixtures.ts": "efaba07c3ecbbdd79a9f5386a33cf6514be20c44b77b44953f71623ac863749b",
+    "packages/rules-fixtures/src/service-batch-fixtures.ts": "9ff991f66749292a803ded60289245119244bdb7d7da70bff02e5fb5096f98b8",
     "packages/rules-fixtures/src/shared-healing-five-fixtures.ts": "908ac595e06f8f7d1687ac375c9cac550281f5a60d8c4e7b90feb86cf0db7e1f",
     "packages/rules-fixtures/src/source-economy-fixtures.ts": "2bd6988827cfd4365c169604c2e614e01946ce7ea1685504b56732a255995119",
     "packages/rules-fixtures/src/special-attack-fixtures.ts": "81476f2797fdab8056794e189a409ef8ae399b5da95b9f75d6b1541853c18b03",
@@ -779,21 +799,28 @@
     "packages/rules-fixtures/src/sponsor-authority-fixtures.ts": "3f5f048862b2fe1f80fbd3ff820daa807457e3bff5c277a79fc094daaefc989b",
     "packages/rules-fixtures/src/sponsor-resource-fixtures.ts": "b07e1adc0e57a35a0a9057a275d76c1df9ffbec5e3af5dc92fd1d1d1e2d853e8",
     "packages/rules-fixtures/src/sponsor-source-fixtures.ts": "2f9ad34ff719506b7dcad22e10903dce1db31a7fb54c41d8f288d33e336c02cd",
-    "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts": "7aea8b761e885f901607408f6bbde99a0323971e5b2ed1085fd4a3d37cd70d10",
+    "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts": "51b91dcabc8ea1069abe3b5bede301be9e5103f53524a9fd465fce6a4831c6a8",
     "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts": "e36053a798693344cb35508fc68f84173490868a2db0796d4db54940d8033263",
     "packages/rules-fixtures/src/sponsorship-permission-fixtures.ts": "c2afa28321d11ee59fc20ea95c599fcc46033c08093884b40bacc545dea2addd",
     "packages/rules-fixtures/src/sponsorship-query.test.ts": "9a80e2081b9c61efdb9e8953403df27617151a89f6611eb1ebc352b1f173b8f0",
     "packages/rules-fixtures/src/sponsorship-round-fixtures.ts": "036c6a9d0c234b66baa505fa613513d93052c2912f65a5ee8cb56828cfac9eae",
-    "packages/rules-fixtures/src/succession-five-fixtures.ts": "378c30cce0d3bb342c378e4e0d708c363b524f9294e8507f3a14df3efb3bee17",
-    "packages/rules-fixtures/src/successors-five-fixtures.ts": "631dc895855fc4635467e8e5d664b231764a57e184852dabb7f20a01f96537b5",
+    "packages/rules-fixtures/src/succession-five-fixtures.ts": "2ce2a7a5aacf7f9349ab352c3655efe457616d4b93c0f0ce2aa7162665677e3d",
+    "packages/rules-fixtures/src/successors-five-fixtures.ts": "a0267492c13d78cf5c9262d27ca74cc4919c6f2f6f6089a5e5497019065b2835",
     "packages/rules-fixtures/src/sustained-boost-fixtures.ts": "5bf8161cf14c4486a8deea7b93c2c5c68de18fb8f808c340e8f3db0e0570b057",
     "packages/rules-fixtures/src/table-policy-fixtures.ts": "5a485e8176eec848812362262312a5a3a47cc71648bceb2a7de7a471084ca7c5",
     "packages/rules-fixtures/src/table-politics-five-fixtures.ts": "a5bff06fe927d73b62b06aca795b60fa9d29e210446b59127b70d111a6c51f3e",
     "packages/rules-fixtures/src/tactical-activation-fixtures.ts": "a37ef06acb049b89520a1eda628917e3a2391a060536a1dc47d857b8eb9fee80",
     "packages/rules-fixtures/src/tactical-events-five-fixtures.ts": "ac12c89c11f8659e711968018a5c8278d5c33715c2efacbbbbfe0e081c2929e3",
+    "packages/rules-fixtures/src/tactics-apocalypse-fixtures.ts": "f64dada8ebf637791ae0485c1322af388159be40fdc67a5233af1dd1c5242a33",
+    "packages/rules-fixtures/src/tactics-collar-fixtures.ts": "56ab3da57856e0041163329647f1b3625eca55b417a33e04baba4760c3df6358",
+    "packages/rules-fixtures/src/tactics-doomed-fixtures.ts": "e428cacda132bdedfb49d68e300daaff34ca34afb5fe96f974f05484cb63f766",
+    "packages/rules-fixtures/src/tactics-feint-fixtures.ts": "87f5f827f05a3064b49e42b898858da975fafbab924c43006405c0cb72e56bc8",
+    "packages/rules-fixtures/src/tactics-not-alone-fixtures.ts": "a1692b821ea837b03893814a8a76dc12a8a993f88a0c0c4c11de137409535e1f",
+    "packages/rules-fixtures/src/tactics-three-fixtures.ts": "fdbb9f069c40420d0fcddce2305108bfef7b5b16ab449839a814a78e8bfbf068",
+    "packages/rules-fixtures/src/tactics-unexpected-fixtures.ts": "60d2d30b3053f433500107d1415c910fb52b02bfc5b02a533e87719928de098f",
     "packages/rules-fixtures/src/target-conversion-five-fixtures.ts": "cb5f1c985741d50865729323706679844aab4984a25113af90775649fe27df4c",
     "packages/rules-fixtures/src/targeted-action-fixtures.ts": "d65028aa2c328f83b1998d5f183215a501bc5cfb96ae7ad7e00302836977f0cf",
-    "packages/rules-fixtures/src/targeted-conflicts-five-fixtures.ts": "30ec2df8e7e7eefcaeceb62a180ec203ed1d9db6d8b8ae7c8d02e6675207d648",
+    "packages/rules-fixtures/src/targeted-conflicts-five-fixtures.ts": "24f41c03574a3bfaac8634aba783a6579565f5dae2f34b73e7cd903cc31d929a",
     "packages/rules-fixtures/src/targeted-penalty-fixtures.ts": "5025b195ad38fdeba2f0a69d3f00cb45bea4a8bd5574efe845722a06e87a984f",
     "packages/rules-fixtures/src/telepath-group-fixtures.ts": "98973f10dfe909e684a4494e63513c7f1513620a98b31cdfaf167a4eda358cda",
     "packages/rules-fixtures/src/tension-conflicts-fixtures.ts": "a504a2a770376959c3a90bf6db26008c0b0b4748e052c9e2693d0f169d511430",
@@ -860,15 +887,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 57
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 78
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/combat-search-five-fixtures.ts",
@@ -2392,6 +2419,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-sponsorship-permissions.test.ts",
           "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts",
+          "line": 21
         }
       ],
       "classification": "fixture-source-linked"
@@ -2423,7 +2454,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 87
+          "line": 114
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
@@ -2435,11 +2466,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 103
+          "line": 174
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 109
+          "line": 180
         },
         {
           "file": "packages/rules-fixtures/src/passive-conversion-five-fixtures.ts",
@@ -2534,6 +2565,63 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-modifiers-five.test.ts",
           "line": 4
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:29",
+      "name": "Acknowledge Legitimacy",
+      "type": "conflict",
+      "behaviorId": "conflict.acknowledge-legitimacy",
+      "effectiveText": "Target a Centauri, Human, Minbari, or Narn character whose race has no vote in Babylon 5 votes. Characters of that race apply double Diplomacy during the resolution of this conflict. If successful, this Conflict becomes an Aftermath targeting that character that allows the target's controller to vote for the target's race in Babylon 5 votes. Each race may only be targeted by this aftermath once per game.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.targetCharacter.supporting",
+        "conflict.validateTargetEntries",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.acknowledge-legitimacy"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 147
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 181
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 193
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 221
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 238
         }
       ],
       "classification": "fixture-source-linked"
@@ -3220,7 +3308,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 118
+          "line": 144
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-agent.test.ts",
@@ -3558,7 +3646,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 28
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/phase4-babylon-outcome-cards.test.ts",
@@ -3674,6 +3762,10 @@
         {
           "file": "packages/rules-fixtures/src/conquest-five-fixtures.ts",
           "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 229
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conquest-five.test.ts",
@@ -5188,11 +5280,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 26
+          "line": 28
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 32
+          "line": 34
         }
       ],
       "classification": "fixture-source-linked"
@@ -5229,6 +5321,88 @@
         {
           "file": "packages/rules-fixtures/src/phase4-deck-priority.test.ts",
           "line": 20
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:69",
+      "name": "Ambassador Kosh",
+      "type": "character",
+      "behaviorId": "character.ambassador-kosh",
+      "effectiveText": "Kosh Naranek is discarded and cannot reenter play. Vorlon Influence must be 10 or higher and you must have 3 Vorlon Marks to sponsor. Unless specifically permitted, no effect can target Ambassador Kosh. All Vorlon Mark requirements for card play are reduced by 2 (to a minimum of 1). The player with the single most Vorlon Marks may rotate him to apply support or opposition to a Diplomacy conflict equal to that player's Vorlon Marks, or to cast the Vorlon vote during a Babylon 5 vote.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.leadersWorldCharacter",
+        "character.sponsorAnyFaction",
+        "character.sponsorMarksRequired.amount",
+        "character.sponsorMarksRequired.mark"
+      ],
+      "mechanisms": [
+        "behavior:character.ambassador-kosh",
+        "flag:characterSponsorAnyFaction",
+        "leaders-worlds:kosh"
+      ],
+      "interactionTypes": [
+        "character",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/casualty-aftermaths-five-fixtures.ts",
+          "line": 33
+        },
+        {
+          "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
+          "line": 40
+        },
+        {
+          "file": "packages/rules-fixtures/src/homeworld-fixtures.ts",
+          "line": 34
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 83
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 91
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 255
+        },
+        {
+          "file": "packages/rules-fixtures/src/near-ready-decks-five-fixtures.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
+          "line": 82
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-casualty-aftermaths-five.test.ts",
+          "line": 33
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-near-ready-decks-five.test.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
+          "line": 1172
+        },
+        {
+          "file": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
+          "line": 151
+        },
+        {
+          "file": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
+          "line": 163
         }
       ],
       "classification": "fixture-source-linked"
@@ -5691,7 +5865,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 84
+          "line": 91
         },
         {
           "file": "packages/rules-fixtures/src/combat-search-five-fixtures.ts",
@@ -5715,11 +5889,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 100
+          "line": 171
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 101
+          "line": 172
         },
         {
           "file": "packages/rules-fixtures/src/phase4-no-return-attacks.test.ts",
@@ -5966,6 +6140,49 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:82",
+      "name": "Apocalypse Box",
+      "type": "enhancement",
+      "behaviorId": "enhancement.apocalypse-box",
+      "effectiveText": "Irrevocable. Limited. Target one of your characters. He gains a Doom Mark. During the ready round, rotate to reveal the top 5 cards in your deck. The target gains a number of Destiny, Doom, Conspiracy, and Strife Marks equal to those pictured on the revealed cards, but during the Draw Round he must purge the same number of Destiny, Conspiracy, and Strife Marks as he gained (or as many as possible of that type if he does not have enough). Return the revealed cards to the top of your deck in any order.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.apocalypseBox",
+        "enhancement.attachTo",
+        "enhancement.permanentHostMarksOnEntry.doom"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.apocalypse-box"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "group",
+        "location",
+        "enhancement",
+        "agenda",
+        "event",
+        "conflict",
+        "aftermath",
+        "contingency"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/command-support-five-fixtures.ts",
+          "line": 28
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-command-support-five.test.ts",
+          "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-apocalypse-fixtures.ts",
+          "line": 5
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:83",
       "name": "Approval of the Grey",
       "type": "aftermath",
@@ -6041,6 +6258,10 @@
         {
           "file": "packages/rules-fixtures/src/heuristic-lords-aftermaths.test.ts",
           "line": 100
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -7242,11 +7463,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 14
+          "line": 15
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 133
+          "line": 159
         },
         {
           "file": "packages/rules-fixtures/src/generic-event-costs.test.ts",
@@ -7415,11 +7636,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 27
+          "line": 29
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 36
+          "line": 38
         }
       ],
       "classification": "fixture-source-linked"
@@ -7748,7 +7969,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 20
+          "line": 26
         },
         {
           "file": "packages/rules-fixtures/src/elder-mark-pressure-fixtures.ts",
@@ -7876,11 +8097,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 64
+          "line": 70
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 31
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/combat-search-five-peers.ts",
@@ -7907,12 +8128,20 @@
           "line": 123
         },
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 247
+        },
+        {
           "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
           "line": 30
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 72
+          "line": 124
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -8371,6 +8600,36 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:118",
+      "name": "Backroom Dealing",
+      "type": "enhancement",
+      "behaviorId": "enhancement.backroom-dealing",
+      "effectiveText": "Target your ambassador.  During a vote, you may alter one \"abstain\" vote cast by an ambassador beside the Vorlons (whether actively played or not) to a \"yes\" or \"no\".  Apply any amount of influence when you do this. Any player may apply 1 more influence than you applied to return the vote to \"abstain\".",
+      "clarificationIds": [],
+      "ruleFields": [
+        "enhancement.attachTo",
+        "enhancement.leadersWorldBackroom",
+        "enhancement.requireHostAmbassador"
+      ],
+      "mechanisms": [
+        "behavior:enhancement.backroom-dealing",
+        "leaders-worlds:backroom"
+      ],
+      "interactionTypes": [
+        "character",
+        "event",
+        "conflict",
+        "enhancement"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 174
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:119",
       "name": "Balance",
       "type": "event",
@@ -8436,11 +8695,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/location-action-fixtures.ts",
@@ -8601,7 +8860,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 76
+          "line": 102
         },
         {
           "file": "packages/rules-fixtures/src/phase4-owner-pool.test.ts",
@@ -9807,11 +10066,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 280
+          "line": 281
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 299
+          "line": 300
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -11048,7 +11307,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 36
+          "line": 40
         },
         {
           "file": "packages/rules-fixtures/src/contingency-windows-five-fixtures.ts",
@@ -11195,7 +11454,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 11
+          "line": 12
         },
         {
           "file": "packages/rules-fixtures/src/contingency-windows-five-fixtures.ts",
@@ -11438,6 +11697,14 @@
         {
           "file": "packages/rules-fixtures/src/heuristic-agent.test.ts",
           "line": 265
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 45
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 46
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-policies.test.ts",
@@ -12009,7 +12276,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 59
+          "line": 69
         },
         {
           "file": "packages/rules-fixtures/src/development-fixtures.ts",
@@ -12181,6 +12448,35 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
           "line": 7
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:173",
+      "name": "Brother Theo",
+      "type": "character",
+      "behaviorId": "character.brother-theo",
+      "effectiveText": "Rotate Brother Theo to allow a character who was neutralized on a previous turn to take an action (later this turn) as if he were not neutralized.The target's abilities are still considered to be 0.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.leadersWorldCharacter"
+      ],
+      "mechanisms": [
+        "behavior:character.brother-theo",
+        "leaders-worlds:theo"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 256
         }
       ],
       "classification": "fixture-source-linked"
@@ -12966,6 +13262,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 107
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-rotation-reactions-five.test.ts",
           "line": 12
         },
@@ -13171,11 +13471,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 29
+          "line": 30
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 33
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conference-five.test.ts",
@@ -13511,15 +13811,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 28
+          "line": 30
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 38
+          "line": 40
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 46
+          "line": 48
         }
       ],
       "classification": "fixture-source-linked"
@@ -13867,15 +14167,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 29
+          "line": 31
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 40
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 47
+          "line": 49
         }
       ],
       "classification": "fixture-source-linked"
@@ -14093,15 +14393,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 92
+          "line": 118
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 95
+          "line": 121
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 98
+          "line": 124
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -14138,11 +14438,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 105
+          "line": 131
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 145
+          "line": 171
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -14183,15 +14483,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 79
+          "line": 105
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 81
+          "line": 107
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 83
+          "line": 109
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-recovery.test.ts",
@@ -14276,6 +14576,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-filtered-searches.test.ts",
           "line": 108
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-doomed-fixtures.ts",
+          "line": 38
         }
       ],
       "classification": "fixture-source-linked"
@@ -14825,7 +15129,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 71
+          "line": 97
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -15587,15 +15891,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 27
+          "line": 31
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 73
+          "line": 79
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 81
+          "line": 88
         },
         {
           "file": "packages/rules-fixtures/src/fast-learner-printed-layer.test.ts",
@@ -15688,6 +15992,49 @@
         {
           "file": "packages/rules-fixtures/src/transformation-five-fixtures.ts",
           "line": 43
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:235",
+      "name": "Citizen G'Kar",
+      "type": "character",
+      "behaviorId": "character.citizen-gkar",
+      "effectiveText": "Must either: replace your G'Kar; or replace another faction's G'Kar if that faction lost influence last turn from a conflict initiated by another player. Transfer all attached cards. Citizen G'Kar's controller has no Babylon 5 vote. Citizen G'Kar, or any fleet he leads, may participate in any conflict (using the appropriate ability), regardless of restrictions on which race or faction may participate.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "character.canReplaceNamed[]",
+        "character.leadersWorldCharacter",
+        "character.mustReplaceNamed[]",
+        "character.replaceForeignNamed",
+        "character.transferAllReplacementAttachments"
+      ],
+      "mechanisms": [
+        "behavior:character.citizen-gkar",
+        "flag:canReplaceNamed",
+        "leaders-worlds:citizen"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "conflict",
+        "enhancement",
+        "aftermath",
+        "contingency"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 251
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 257
         }
       ],
       "classification": "fixture-source-linked"
@@ -16059,6 +16406,43 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:242",
+      "name": "Collar Gun",
+      "type": "aftermath",
+      "behaviorId": "aftermath.collar-gun",
+      "effectiveText": "Target a non-ambassador character who was neutralized by one of your Corporate, Crusade, or Explorer characters during the conflict. The target of this aftermath cannot attack any card controlled by the player who played this aftermath, or participate in conflicts initiated by that player without that player's permission.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "aftermath.collarGun",
+        "aftermath.immediate",
+        "aftermath.needsParticipant",
+        "aftermath.needsSupported",
+        "aftermath.needsWon",
+        "aftermath.remainsInPlay",
+        "aftermath.requireNotAmbassador",
+        "aftermath.requireTargetNeutralized",
+        "aftermath.target",
+        "aftermath.useSelectedFilter"
+      ],
+      "mechanisms": [
+        "behavior:aftermath.collar-gun"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/tactics-collar-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-collar-fixtures.ts",
+          "line": 10
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:243",
       "name": "Colonial Fleet",
       "type": "fleet",
@@ -16274,11 +16658,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 103
+          "line": 109
         },
         {
           "file": "packages/rules-fixtures/src/phase4-participation-upgrades.test.ts",
@@ -16744,7 +17128,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 12
+          "line": 18
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
@@ -16752,11 +17136,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 33
+          "line": 43
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 56
+          "line": 66
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -17560,11 +17944,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 132
+          "line": 158
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 137
+          "line": 163
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
@@ -17642,7 +18026,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 107
+          "line": 152
         },
         {
           "file": "packages/rules-fixtures/src/inspection-fixtures.ts",
@@ -17707,6 +18091,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 107
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 114
+        },
+        {
           "file": "packages/rules-fixtures/src/conditions-twenty-fixtures.ts",
           "line": 7
         },
@@ -17716,7 +18108,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 57
+          "line": 83
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 151
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
@@ -18008,6 +18404,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 62
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 85
+        },
+        {
           "file": "packages/rules-fixtures/src/obligation-five-fixtures.ts",
           "line": 6
         },
@@ -18128,11 +18532,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 78
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/audit-protection-fixtures.ts",
@@ -18924,7 +19328,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 15
+          "line": 21
         },
         {
           "file": "packages/rules-fixtures/src/cosmic-conflicts-five-fixtures.ts",
@@ -19009,7 +19413,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 300
+          "line": 301
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -19453,6 +19857,22 @@
           "line": 15
         },
         {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 38
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 63
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 72
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 73
+        },
+        {
           "file": "packages/rules-fixtures/src/character-affinities-five-fixtures.ts",
           "line": 11
         },
@@ -19495,6 +19915,26 @@
         {
           "file": "packages/rules-fixtures/src/fleet-opportunities-five-fixtures.ts",
           "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 334
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 247
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 30
         },
         {
           "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
@@ -19569,8 +20009,20 @@
           "line": 2612
         },
         {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 18
+        },
+        {
           "file": "packages/rules-fixtures/src/resolution-contingencies-five-fixtures.ts",
           "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/search-reactions-fixtures.ts",
+          "line": 10
         }
       ],
       "classification": "fixture-source-linked"
@@ -19633,7 +20085,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 271
+          "line": 272
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -20471,11 +20923,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 52
+          "line": 58
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
@@ -20483,11 +20935,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 31
+          "line": 41
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 53
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -20495,11 +20947,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 91
+          "line": 143
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 92
+          "line": 144
         },
         {
           "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
@@ -20511,7 +20963,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 268
+          "line": 269
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -20555,7 +21007,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 50
+          "line": 60
         }
       ],
       "classification": "fixture-source-linked"
@@ -20596,7 +21048,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 34
+          "line": 37
         },
         {
           "file": "packages/rules-fixtures/src/attachment-policies-five-fixtures.ts",
@@ -20616,7 +21068,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 69
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/passive-conversion-five-fixtures.ts",
@@ -20762,11 +21214,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 72
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 73
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conversion-batch.test.ts",
@@ -21475,7 +21927,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         }
       ],
       "classification": "printed-body-and-traits"
@@ -21515,7 +21971,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 54
+          "line": 64
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -21946,7 +22402,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 257
+          "line": 258
         },
         {
           "file": "packages/rules-fixtures/src/vorlon-legacy-fixtures.ts",
@@ -22071,6 +22527,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 53
+        },
+        {
           "file": "packages/rules-fixtures/src/combat-permissions-five-fixtures.ts",
           "line": 6
         },
@@ -22083,8 +22543,16 @@
           "line": 18
         },
         {
+          "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
+          "line": 20
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-permissions-reactions-twenty-review.test.ts",
           "line": 28
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 30
         }
       ],
       "classification": "fixture-source-linked"
@@ -22163,7 +22631,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 16
+          "line": 22
         },
         {
           "file": "packages/rules-fixtures/src/influence-settlements-five-fixtures.ts",
@@ -22271,6 +22739,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-policy-five-fixtures.ts",
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 51
+        },
+        {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
           "line": 23
         },
@@ -22295,12 +22771,24 @@
           "line": 17
         },
         {
+          "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
+          "line": 47
+        },
+        {
           "file": "packages/rules-fixtures/src/heuristic-caste-trade.test.ts",
           "line": 33
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-caste-trade.test.ts",
           "line": 58
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
+          "line": 49
         },
         {
           "file": "packages/rules-fixtures/src/phase4-entry-promotion-boundaries.test.ts",
@@ -22437,7 +22925,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
@@ -22553,7 +23041,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 49
+          "line": 59
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -23087,23 +23575,23 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 32
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 34
+          "line": 44
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 35
+          "line": 45
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 55
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 57
+          "line": 67
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -23552,11 +24040,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 32
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 55
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/phase4-ability-state.test.ts",
@@ -23649,6 +24137,10 @@
         {
           "file": "packages/rules-fixtures/src/agenda-policy-five-fixtures.ts",
           "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-development.test.ts",
@@ -23936,11 +24428,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 91
+          "line": 120
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 97
+          "line": 126
         },
         {
           "file": "packages/rules-fixtures/src/mage-enhancements-five-fixtures.ts",
@@ -23948,11 +24440,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 34
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 44
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/phase4-resolution-reactions-five.test.ts",
@@ -24126,6 +24618,14 @@
         {
           "file": "packages/rules-fixtures/src/heuristic-ambassador-offers.test.ts",
           "line": 30
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 435
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 508
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-control-five.test.ts",
@@ -24572,7 +25072,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 151
+          "line": 177
         },
         {
           "file": "packages/rules-fixtures/src/host-tools-five-fixtures.ts",
@@ -24688,7 +25188,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
-          "line": 33
+          "line": 31
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 34
         }
       ],
       "classification": "fixture-source-linked"
@@ -25342,7 +25846,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 103
+          "line": 129
         },
         {
           "file": "packages/rules-fixtures/src/phase4-targeted-conflicts-five.test.ts",
@@ -25540,6 +26044,53 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:397",
+      "name": "Doomed Expedition",
+      "type": "event",
+      "behaviorId": "event.doomed-expedition",
+      "effectiveText": "Target a player who, since your last action, searched his deck and took one or more cards into his hand as the same action. He must discard the card(s) he took from his deck. If the card that enabled him to search his deck is still in play at the end of the turn, he must return it to his hand, unless the card is his ambassador.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.allowSelfFactionTarget",
+        "event.doomedExpedition",
+        "event.influenceCost",
+        "event.ops[].op",
+        "event.recordEffects",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.doomed-expedition",
+        "op:doomedExpedition"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "group",
+        "location",
+        "enhancement",
+        "agenda",
+        "event",
+        "conflict",
+        "aftermath",
+        "contingency"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
+          "line": 63
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-doomed-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-doomed-fixtures.ts",
+          "line": 8
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:398",
       "name": "Doomsday Weapon",
       "type": "enhancement",
@@ -25602,6 +26153,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 118
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 135
+        },
+        {
           "file": "packages/rules-fixtures/src/attack-reveal-fixtures.ts",
           "line": 12
         },
@@ -25628,6 +26187,14 @@
         {
           "file": "packages/rules-fixtures/src/attack-reveal-regressions.test.ts",
           "line": 113
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 61
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 73
         },
         {
           "file": "packages/rules-fixtures/src/phase4-attack-reveal.test.ts",
@@ -25699,6 +26266,10 @@
           "line": 35
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts",
+          "line": 11
+        },
+        {
           "file": "packages/rules-fixtures/src/shared-healing-five-fixtures.ts",
           "line": 5
         },
@@ -25764,6 +26335,10 @@
           "line": 35
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts",
+          "line": 11
+        },
+        {
           "file": "packages/rules-fixtures/src/shared-healing-five-fixtures.ts",
           "line": 5
         },
@@ -25818,6 +26393,14 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ordered-combat.test.ts",
           "line": 52
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-not-alone-fixtures.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-not-alone-fixtures.ts",
+          "line": 13
         }
       ],
       "classification": "fixture-source-linked"
@@ -27036,7 +27619,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 266
+          "line": 267
         }
       ],
       "classification": "fixture-source-linked"
@@ -27068,7 +27651,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/phase4-sponsor-resources.test.ts",
@@ -27904,7 +28487,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
-          "line": 34
+          "line": 35
         }
       ],
       "classification": "fixture-source-linked"
@@ -29063,7 +29646,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 49
+          "line": 59
         },
         {
           "file": "packages/rules-fixtures/src/elder-sponsorship-five-fixtures.ts",
@@ -29298,6 +29881,67 @@
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
           "line": 30
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:458",
+      "name": "Errand of Mercy",
+      "type": "conflict",
+      "behaviorId": "conflict.errand-of-mercy",
+      "effectiveText": "You must be an ISA member to initiate this conflict. Target a race with at least one faction in play that initiated a Military Conflict last turn. Any ability may be used in this conflict. If successful, increase all tensions toward the target race by 1, increase the target's Unrest by 1, and factions of the target race cannot sponsor any cards with Military or initiate Military Conflicts for a number of turns equal to that race's Unrest.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.allowAlternateParticipation[]",
+        "conflict.automaticOpposition",
+        "conflict.chooseAlternateParticipation",
+        "conflict.conflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.errand-of-mercy"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 153
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 181
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 258
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 365
         }
       ],
       "classification": "fixture-source-linked"
@@ -30394,7 +31038,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 14
+          "line": 20
         },
         {
           "file": "packages/rules-fixtures/src/council-policies-five-fixtures.ts",
@@ -31354,7 +31998,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 51
+          "line": 61
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -31396,7 +32040,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 45
+          "line": 87
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -31523,15 +32167,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 133
+          "line": 159
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 137
+          "line": 163
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 140
+          "line": 166
         },
         {
           "file": "packages/rules-fixtures/src/phase4-faction-conversion-five.test.ts",
@@ -31995,6 +32639,42 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:504",
+      "name": "Feint",
+      "type": "event",
+      "behaviorId": "event.feint",
+      "effectiveText": "Apply 3 influence per action you have already taken this turn. Cancel a target conflict you initiated; if you initiated with a conflict card, return the card to your hand. Reveal a conflict card in your hand. You must initiate the revealed conflict at your next opportunity. Your first participant in the revealed conflict gains +5 to all his abilities while supporting the conflict.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.feint",
+        "event.influenceCost",
+        "event.ops[].op",
+        "event.recordEffects",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.feint",
+        "op:feint"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet",
+        "group",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/tactics-feint-fixtures.ts",
+          "line": 9
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-feint-fixtures.ts",
+          "line": 10
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:505",
       "name": "Fifth Column",
       "type": "enhancement",
@@ -32150,7 +32830,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 17
+          "line": 23
         },
         {
           "file": "packages/rules-fixtures/src/influence-settlements-five-fixtures.ts",
@@ -33917,7 +34597,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 13
+          "line": 19
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
@@ -34161,7 +34841,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 64
+          "line": 77
         },
         {
           "file": "packages/rules-fixtures/src/phase4-participation-growth-five.test.ts",
@@ -34394,6 +35074,10 @@
           "line": 156
         },
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 272
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-character-growth-five.test.ts",
           "line": 29
         },
@@ -34608,7 +35292,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 44
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -34660,11 +35344,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 28
+          "line": 32
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 76
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/phase4-agenda-lifetimes.test.ts",
@@ -35390,19 +36074,23 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 35
+          "line": 27
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 43
+          "line": 39
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 102
+          "line": 47
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 106
+          "line": 147
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 151
         },
         {
           "file": "packages/rules-fixtures/src/isa-policy-matrix-fixtures.ts",
@@ -35945,6 +36633,14 @@
           "line": 19
         },
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 38
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 302
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-entry-economy-five.test.ts",
           "line": 20
         },
@@ -36037,6 +36733,10 @@
         {
           "file": "packages/rules-fixtures/src/coordinated-fire-opening.test.ts",
           "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 38
         },
         {
           "file": "packages/rules-fixtures/src/phase4-agenda-privileged-payments.test.ts",
@@ -36246,6 +36946,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 117
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-sustained-boosts.test.ts",
           "line": 41
         },
@@ -36390,6 +37094,10 @@
           "line": 68
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts",
+          "line": 9
+        },
+        {
           "file": "packages/rules-fixtures/src/round-event-boundaries.test.ts",
           "line": 7
         },
@@ -36460,6 +37168,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ongoing-twenty-review.test.ts",
           "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts",
+          "line": 9
         }
       ],
       "classification": "fixture-source-linked"
@@ -36632,6 +37344,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-ongoing-twenty-review.test.ts",
           "line": 64
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts",
+          "line": 10
         }
       ],
       "classification": "fixture-source-linked"
@@ -37891,11 +38607,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 89
+          "line": 95
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 98
+          "line": 104
         },
         {
           "file": "packages/rules-fixtures/src/phase4-participation-upgrades.test.ts",
@@ -38159,11 +38875,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 30
+          "line": 11
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 33
+          "line": 31
+        },
+        {
+          "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conference-five.test.ts",
@@ -38347,6 +39067,10 @@
         {
           "file": "packages/rules-fixtures/src/group-activation-fixtures.ts",
           "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 382
         },
         {
           "file": "packages/rules-fixtures/src/phase4-discard-recovery-cards.test.ts",
@@ -38659,15 +39383,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 17
+          "line": 18
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 27
+          "line": 28
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 33
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conference-five.test.ts",
@@ -39486,7 +40210,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 21
+          "line": 27
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-resolution-five.test.ts",
@@ -39528,11 +40252,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 92
+          "line": 121
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 98
+          "line": 127
         },
         {
           "file": "packages/rules-fixtures/src/enhancement-timing-five-fixtures.ts",
@@ -39540,11 +40264,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 35
+          "line": 64
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 46
+          "line": 88
         },
         {
           "file": "packages/rules-fixtures/src/phase4-contingency.test.ts",
@@ -39641,15 +40365,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 48
+          "line": 54
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 67
+          "line": 73
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 100
+          "line": 106
         },
         {
           "file": "packages/rules-fixtures/src/phase4-participation-upgrades.test.ts",
@@ -40044,7 +40768,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 52
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -40825,11 +41549,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 38
+          "line": 48
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 59
+          "line": 69
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -40968,7 +41692,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 30
+          "line": 57
         },
         {
           "file": "packages/rules-fixtures/src/phase4-mobilization-review.test.ts",
@@ -42605,6 +43329,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 169
+        },
+        {
           "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
           "line": 19
         },
@@ -43798,7 +44526,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 95
+          "line": 147
         },
         {
           "file": "packages/rules-fixtures/src/phase4-omen-five.test.ts",
@@ -44100,11 +44828,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 280
+          "line": 281
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 301
+          "line": 302
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -44614,12 +45342,16 @@
       ],
       "sourceReferences": [
         {
-          "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 34
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 130
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 59
+          "line": 44
+        },
+        {
+          "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
+          "line": 69
         },
         {
           "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
@@ -44628,6 +45360,10 @@
         {
           "file": "packages/rules-fixtures/src/generic-event-costs.test.ts",
           "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 70
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -44961,6 +45697,10 @@
       "interactionTypes": [],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 294
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-ready-economy.test.ts",
           "line": 21
         },
@@ -45180,6 +45920,10 @@
           "line": 33
         },
         {
+          "file": "packages/rules-fixtures/src/phase4-tactics-not-alone-costs.test.ts",
+          "line": 14
+        },
+        {
           "file": "packages/rules-fixtures/src/round-sneak-reservation.test.ts",
           "line": 5
         }
@@ -45287,6 +46031,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
           "line": 42
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-doomed-isabelle.test.ts",
+          "line": 7
         },
         {
           "file": "packages/rules-fixtures/src/race-psi-fixtures.ts",
@@ -45558,15 +46306,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 42
+          "line": 52
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 61
+          "line": 71
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 66
+          "line": 76
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -46250,6 +46998,10 @@
         {
           "file": "packages/rules-fixtures/src/command-support-five-fixtures.ts",
           "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 332
         }
       ],
       "classification": "fixture-source-linked"
@@ -46293,6 +47045,10 @@
         {
           "file": "packages/rules-fixtures/src/command-support-five-fixtures.ts",
           "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 332
         }
       ],
       "classification": "fixture-source-linked"
@@ -46327,7 +47083,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 38
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/combat-permissions-five-fixtures.ts",
@@ -46339,7 +47095,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 49
+          "line": 59
         },
         {
           "file": "packages/rules-fixtures/src/cosmic-power-agendas-fixtures.ts",
@@ -48238,6 +48994,18 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 49
+        },
+        {
           "file": "packages/rules-fixtures/src/mark-payment-twenty-fixtures.ts",
           "line": 30
         },
@@ -48533,11 +49301,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 32
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 55
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/phase4-ability-state.test.ts",
@@ -49696,19 +50464,19 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 34
+          "line": 44
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 35
+          "line": 45
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 36
+          "line": 46
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 57
+          "line": 67
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -49903,7 +50671,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 53
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/damage-protection-fixtures.ts",
@@ -49959,7 +50727,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 268
+          "line": 269
         }
       ],
       "classification": "fixture-source-linked"
@@ -50078,6 +50846,42 @@
         {
           "file": "packages/rules-fixtures/src/phase4-multilateral-five.test.ts",
           "line": 5
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:795",
+      "name": "Let the Galaxy Burn",
+      "type": "agenda",
+      "behaviorId": "agenda.let-the-galaxy-burn",
+      "effectiveText": "Cannot be blanked or discarded. You may sponsor racial locations into any faction of that race at printed cost. Rotate this card as an action to declare war on a race with whom you have a tension of 5. When you conquer a location, you may remove it from the game instead. Each time a location controlled by another player is discarded or removed from play, except by replacement, place a Burn Token on this card. If this card has 5 Burn Tokens, you score a Major Victory this turn.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "agenda.blocksStandardVictory",
+        "agenda.cannotBeBlanked",
+        "agenda.cannotBeDiscarded",
+        "agenda.hidden",
+        "agenda.leadersWorldBurn",
+        "agenda.major"
+      ],
+      "mechanisms": [
+        "behavior:agenda.let-the-galaxy-burn",
+        "leaders-worlds:burn"
+      ],
+      "interactionTypes": [
+        "location",
+        "character",
+        "agenda"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 258
         }
       ],
       "classification": "fixture-source-linked"
@@ -51117,7 +51921,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
-          "line": 33
+          "line": 34
         }
       ],
       "classification": "fixture-source-linked"
@@ -51210,7 +52014,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
-          "line": 32
+          "line": 33
         }
       ],
       "classification": "fixture-source-linked"
@@ -53543,6 +54347,10 @@
           "line": 36
         },
         {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 294
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-council-host-five.test.ts",
           "line": 6
         },
@@ -54637,15 +55445,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 14
+          "line": 15
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 31
+          "line": 32
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 33
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conference-five.test.ts",
@@ -54915,11 +55723,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 43
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 62
+          "line": 72
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -57520,6 +58328,10 @@
         {
           "file": "packages/rules-fixtures/src/search-services-five-fixtures.ts",
           "line": 40
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-apocalypse-fixtures.ts",
+          "line": 7
         }
       ],
       "classification": "fixture-source-linked"
@@ -58193,11 +59005,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 81
+          "line": 87
         },
         {
           "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
-          "line": 95
+          "line": 101
         },
         {
           "file": "packages/rules-fixtures/src/phase4-participation-upgrades.test.ts",
@@ -62299,7 +63111,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/group-activation-fixtures.ts",
@@ -62351,15 +63163,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
-        },
-        {
-          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 49
-        },
-        {
-          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
           "line": 53
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 59
         },
         {
           "file": "packages/rules-fixtures/src/conditional-locks-five-fixtures.ts",
@@ -62403,7 +63215,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 260
+          "line": 261
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -62500,31 +63312,31 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 84
+          "line": 91
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 87
+          "line": 114
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 102
+          "line": 128
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 107
+          "line": 133
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 108
+          "line": 134
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 100
+          "line": 171
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 109
+          "line": 180
         },
         {
           "file": "packages/rules-fixtures/src/phase4-medical-services-five.test.ts",
@@ -62607,27 +63419,27 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 84
+          "line": 91
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 87
+          "line": 114
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 106
+          "line": 132
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 107
+          "line": 133
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 108
+          "line": 134
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 101
+          "line": 172
         },
         {
           "file": "packages/rules-fixtures/src/phase4-aftermath-control-five.test.ts",
@@ -62703,19 +63515,27 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 90
+          "line": 119
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 95
+          "line": 124
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 152
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 241
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 33
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 40
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/phase4-no-return-attacks.test.ts",
@@ -62775,15 +63595,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 63
+          "line": 69
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 79
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 30
+          "line": 33
         },
         {
           "file": "packages/rules-fixtures/src/inspection-conflicts-fixtures.ts",
@@ -62800,6 +63620,14 @@
         {
           "file": "packages/rules-fixtures/src/inspection-conflicts-fixtures.ts",
           "line": 132
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 247
         },
         {
           "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
@@ -62883,15 +63711,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 19
+          "line": 32
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 21
+          "line": 35
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 30
+          "line": 57
         },
         {
           "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
@@ -63008,19 +63836,19 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 74
+          "line": 80
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 76
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -63051,6 +63879,10 @@
           "line": 42
         },
         {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-faction-stats.test.ts",
           "line": 36
         },
@@ -63072,7 +63904,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 262
+          "line": 263
         }
       ],
       "classification": "fixture-source-linked"
@@ -63121,6 +63953,39 @@
         {
           "file": "packages/rules-fixtures/src/phase4-permissions-reactions-twenty-review.test.ts",
           "line": 10
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1014",
+      "name": "Not Alone",
+      "type": "event",
+      "behaviorId": "event.not-alone",
+      "effectiveText": "One of your characters attacks 2 legal targets simultaneously. He takes damage from both targets simultaneously as well.  Discard your character.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.influenceCost",
+        "event.notAlone",
+        "event.ops[].op",
+        "event.recordEffects",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.not-alone",
+        "op:notAlone"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/tactics-not-alone-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-not-alone-fixtures.ts",
+          "line": 8
         }
       ],
       "classification": "fixture-source-linked"
@@ -63179,11 +64044,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/recovery-events-five-fixtures.ts",
-          "line": 34
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/recovery-events-five-fixtures.ts",
-          "line": 35
+          "line": 52
         }
       ],
       "classification": "fixture-source-linked"
@@ -63281,11 +64146,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 37
+          "line": 47
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 58
+          "line": 68
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -63459,7 +64324,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/combat-search-five-fixtures.ts",
@@ -63488,6 +64353,10 @@
         {
           "file": "packages/rules-fixtures/src/fleet-services-five-fixtures.ts",
           "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/phase4-combat-search-five.test.ts",
@@ -63760,11 +64629,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 53
+          "line": 59
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -63935,7 +64804,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 81
+          "line": 88
         },
         {
           "file": "packages/rules-fixtures/src/normalized-character-roles.test.ts",
@@ -64117,15 +64986,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 76
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/applied-strength-five-fixtures.ts",
@@ -64154,6 +65023,10 @@
         {
           "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
           "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/phase4-applied-strength-five.test.ts",
@@ -64309,15 +65182,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 48
+          "line": 54
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/cosmic-locations-fixtures.ts",
@@ -64782,15 +65655,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 37
+          "line": 79
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 38
+          "line": 80
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 46
+          "line": 88
         }
       ],
       "classification": "fixture-source-linked"
@@ -65514,6 +66387,10 @@
           "line": 33
         },
         {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 247
+        },
+        {
           "file": "packages/rules-fixtures/src/negation-windows-five-fixtures.ts",
           "line": 23
         },
@@ -65672,7 +66549,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 39
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/phase4-agenda-victory-rumor-boundary.test.ts",
@@ -65872,11 +66749,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 60
+          "line": 102
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 61
+          "line": 103
         },
         {
           "file": "packages/rules-fixtures/src/phase4-omen-five.test.ts",
@@ -66734,11 +67611,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 48
+          "line": 58
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 57
+          "line": 67
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -67561,7 +68438,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 18
+          "line": 24
         },
         {
           "file": "packages/rules-fixtures/src/phase4-target-conversion-five.test.ts",
@@ -67812,11 +68689,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 134
+          "line": 160
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 140
+          "line": 166
         },
         {
           "file": "packages/rules-fixtures/src/phase4-agenda-declaration-budget.test.ts",
@@ -69129,15 +70006,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 58
+          "line": 64
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 78
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/contextual-strife-fixtures.ts",
@@ -71077,11 +71954,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 25
-        },
-        {
-          "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 32
+          "line": 27
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
@@ -71089,7 +71962,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 35
+          "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
+          "line": 37
         }
       ],
       "classification": "fixture-source-linked"
@@ -72456,11 +73333,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 32
+          "line": 42
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 55
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/faction-services-five-fixtures.ts",
@@ -72879,7 +73756,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 86
+          "line": 113
         },
         {
           "file": "packages/rules-fixtures/src/conflict-boundaries-five-fixtures.ts",
@@ -72895,11 +73772,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 50
+          "line": 60
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 106
+          "line": 177
         },
         {
           "file": "packages/rules-fixtures/src/participation-events-lifecycle.test.ts",
@@ -73285,11 +74162,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 16
+          "line": 17
         },
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 26
+          "line": 27
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conference-five.test.ts",
@@ -73618,7 +74495,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 54
+          "line": 64
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -73817,7 +74694,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 22
+          "line": 28
         },
         {
           "file": "packages/rules-fixtures/src/conflict-verdicts-five-fixtures.ts",
@@ -74217,6 +75094,82 @@
         {
           "file": "packages/rules-fixtures/src/sponsor-resource-fixtures.ts",
           "line": 41
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1191",
+      "name": "Raid Shipping",
+      "type": "conflict",
+      "behaviorId": "conflict.raid-shipping",
+      "effectiveText": "Babylon 5 loses 1 influence.  Target one race toward whom you have a tension of at least 3.  If successful, factions of the target race lose 1 influence.  There is an additional Intrigue conflict.  If you do not succeed at the Intrigue conflict, all players' tensions toward your race increase by 1.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.dualConflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.raid-shipping"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 40
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 74
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 76
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 112
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 144
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 325
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 346
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 463
         }
       ],
       "classification": "fixture-source-linked"
@@ -74655,15 +75608,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 76
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
@@ -74672,6 +75625,10 @@
         {
           "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
           "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/passive-economy-fixtures.ts",
@@ -74801,7 +75758,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 53
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/phase4-character-policies.test.ts",
@@ -75130,7 +76087,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 103
+          "line": 129
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -75697,11 +76654,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 135
+          "line": 161
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 137
+          "line": 163
         },
         {
           "file": "packages/rules-fixtures/src/phase4-faction-conversion-five.test.ts",
@@ -75869,15 +76826,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 92
+          "line": 118
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 96
+          "line": 122
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 97
+          "line": 123
         },
         {
           "file": "packages/rules-fixtures/src/phase4-aftermath-response-five.test.ts",
@@ -76161,15 +77118,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 79
+          "line": 105
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 82
+          "line": 108
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 85
+          "line": 111
         },
         {
           "file": "packages/rules-fixtures/src/phase4-aftermath-actions.test.ts",
@@ -76237,7 +77194,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 65
+          "line": 91
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -76277,15 +77234,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 85
+          "line": 92
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 44
+          "line": 70
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 102
+          "line": 173
         },
         {
           "file": "packages/rules-fixtures/src/phase4-ongoing-twenty-review.test.ts",
@@ -76366,11 +77323,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 136
+          "line": 162
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 140
+          "line": 166
         },
         {
           "file": "packages/rules-fixtures/src/phase4-faction-conversion-five.test.ts",
@@ -76489,7 +77446,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/faction-group-fixtures.ts",
@@ -76899,6 +77856,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 93
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 114
+        },
+        {
           "file": "packages/rules-fixtures/src/casualty-aftermaths-five-fixtures.ts",
           "line": 8
         },
@@ -76917,6 +77882,14 @@
         {
           "file": "packages/rules-fixtures/src/casualty-aftermaths-five-fixtures.ts",
           "line": 34
+        },
+        {
+          "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
+          "line": 39
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 151
         },
         {
           "file": "packages/rules-fixtures/src/phase4-casualty-aftermaths-five.test.ts",
@@ -76949,6 +77922,18 @@
         {
           "file": "packages/rules-fixtures/src/phase4-casualty-aftermaths-five.test.ts",
           "line": 56
+        },
+        {
+          "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 30
         }
       ],
       "classification": "fixture-source-linked"
@@ -77073,11 +78058,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 49
+          "line": 55
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -77125,7 +78110,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 267
+          "line": 268
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -77449,7 +78434,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 266
+          "line": 267
         }
       ],
       "classification": "fixture-source-linked"
@@ -77621,15 +78606,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 64
+          "line": 70
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 79
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 32
+          "line": 35
         },
         {
           "file": "packages/rules-fixtures/src/heuristic-public-negation.test.ts",
@@ -77725,7 +78710,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 23
+          "line": 29
         },
         {
           "file": "packages/rules-fixtures/src/elder-mark-pressure-fixtures.ts",
@@ -78504,6 +79489,45 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1257",
+      "name": "Roam the Stars",
+      "type": "location",
+      "behaviorId": "location.roam-the-stars",
+      "effectiveText": "Multiple. May replace a Limited location that is the Homeworld of the race controlling it, transferring all attached cards. When played, this Location becomes the \"Homeworld\" (boldface) of that race. Each time you win a conflict with no participation restrictions that was initiated by a conflict card and that did not provide you influence or power, you may rotate this location to search your discard pile for any agenda, character, fleet, or group, and take it into your hand.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "location.leadersWorldRoam",
+        "location.loyaltyToControllerOnEntry",
+        "location.multipleHomeworld"
+      ],
+      "mechanisms": [
+        "behavior:location.roam-the-stars",
+        "leaders-worlds:roam"
+      ],
+      "interactionTypes": [
+        "conflict",
+        "location",
+        "agenda",
+        "character",
+        "fleet",
+        "group",
+        "enhancement",
+        "aftermath",
+        "contingency"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 259
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1258",
       "name": "Robert Conner",
       "type": "character",
@@ -78926,6 +79950,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 68
+        },
+        {
           "file": "packages/rules-fixtures/src/conflict-verdicts-five-fixtures.ts",
           "line": 5
         },
@@ -78946,6 +79974,22 @@
           "line": 265
         },
         {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 163
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 247
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 30
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-conflict-verdicts-five.test.ts",
           "line": 19
         },
@@ -78962,8 +80006,20 @@
           "line": 32
         },
         {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 18
+        },
+        {
           "file": "packages/rules-fixtures/src/response-interactions.ts",
           "line": 26
+        },
+        {
+          "file": "packages/rules-fixtures/src/search-reactions-fixtures.ts",
+          "line": 10
         }
       ],
       "classification": "fixture-source-linked"
@@ -79013,7 +80069,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 70
+          "line": 83
         },
         {
           "file": "packages/rules-fixtures/src/phase4-margin-outcomes.test.ts",
@@ -80122,23 +81178,23 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 59
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 60
+          "line": 66
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 78
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 108
+          "line": 153
         },
         {
           "file": "packages/rules-fixtures/src/deck-cycle-fixtures.ts",
@@ -80212,11 +81268,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 41
+          "line": 83
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 43
+          "line": 85
         }
       ],
       "classification": "fixture-source-linked"
@@ -80349,7 +81405,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/phase4-target-conversion-five.test.ts",
@@ -81504,7 +82564,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -81521,6 +82581,10 @@
         {
           "file": "packages/rules-fixtures/src/fleet-services-five-fixtures.ts",
           "line": 33
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/phase4-fleet-services-five.test.ts",
@@ -81851,7 +82915,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 83
+          "line": 96
         },
         {
           "file": "packages/rules-fixtures/src/phase4-applied-strength-five.test.ts",
@@ -81942,15 +83006,19 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 29
+          "line": 33
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 77
+          "line": 83
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 102
+          "line": 147
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 44
         },
         {
           "file": "packages/rules-fixtures/src/phase4-agenda-lifetimes.test.ts",
@@ -82120,11 +83188,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 30
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 79
+          "line": 86
         },
         {
           "file": "packages/rules-fixtures/src/isa-policy-matrix-fixtures.ts",
@@ -82507,11 +83575,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 19
+          "line": 32
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 24
+          "line": 38
         },
         {
           "file": "packages/rules-fixtures/src/peace-and-order-five-fixtures.ts",
@@ -82830,6 +83898,10 @@
         {
           "file": "packages/rules-fixtures/src/aftermath-state-fixtures.ts",
           "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 236
         },
         {
           "file": "packages/rules-fixtures/src/phase4-economy-policies.test.ts",
@@ -84040,15 +85112,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 93
+          "line": 122
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 96
+          "line": 125
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 100
+          "line": 145
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
@@ -84056,23 +85128,23 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 39
+          "line": 49
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 40
+          "line": 50
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 60
+          "line": 70
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 36
+          "line": 65
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 42
+          "line": 84
         },
         {
           "file": "packages/rules-fixtures/src/phase4-continuity-twenty-review.test.ts",
@@ -84631,6 +85703,10 @@
         {
           "file": "packages/rules-fixtures/src/ability-control-fixtures.ts",
           "line": 41
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 350
         },
         {
           "file": "packages/rules-fixtures/src/normalized-character-roles.test.ts",
@@ -85456,6 +86532,82 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1366",
+      "name": "Sleeper Personality",
+      "type": "conflict",
+      "behaviorId": "conflict.sleeper-personality",
+      "effectiveText": "Initiates both an  Intrigue and a Psi conflict targeting one Inner Circle character who is not an ambassador. If both conflicts are successful, the target is demoted to a supporting character.  In addition, if you win the Psi conflict by 10 or more, the target becomes your supporting character until he is discarded.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.conflictType",
+        "conflict.dualConflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.targetCharacter.innerCircle",
+        "conflict.targetCharacter.notAmbassador",
+        "conflict.targetCharacter.supporting",
+        "conflict.validateTargetEntries",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.sleeper-personality"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 41
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 74
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 113
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 144
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 326
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 345
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1367",
       "name": "Sleeping Z'ha'dum",
       "type": "location",
@@ -85481,11 +86633,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/cosmic-locations-fixtures.ts",
@@ -85918,7 +87070,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 50
+          "line": 56
         },
         {
           "file": "packages/rules-fixtures/src/permission-actions-five-fixtures.ts",
@@ -86935,11 +88087,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 48
+          "line": 54
         },
         {
           "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
@@ -89652,7 +90804,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 52
+          "line": 58
         },
         {
           "file": "packages/rules-fixtures/src/assistant-fixtures.ts",
@@ -89680,7 +90832,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 91
+          "line": 143
         },
         {
           "file": "packages/rules-fixtures/src/phase4-assistants.test.ts",
@@ -89811,6 +90963,18 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
+          "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
+          "line": 21
+        },
+        {
           "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
           "line": 22
         },
@@ -89821,6 +90985,14 @@
         {
           "file": "packages/rules-fixtures/src/mobilization-twenty-fixtures.ts",
           "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
+          "line": 38
+        },
+        {
+          "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
+          "line": 257
         }
       ],
       "classification": "fixture-source-linked"
@@ -90118,6 +91290,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-psi-corps-completion-five.test.ts",
           "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-feint-unexpected-boundaries.test.ts",
+          "line": 15
         }
       ],
       "classification": "fixture-source-linked"
@@ -90356,7 +91532,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/homeworld-services-five-fixtures.ts",
@@ -90674,11 +91850,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 91
+          "line": 120
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 35
+          "line": 46
         },
         {
           "file": "packages/rules-fixtures/src/conditions-twenty-fixtures.ts",
@@ -90722,7 +91898,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 34
+          "line": 63
         },
         {
           "file": "packages/rules-fixtures/src/permission-actions-five-fixtures.ts",
@@ -91982,7 +93158,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 71
+          "line": 84
         },
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
@@ -92975,6 +94151,107 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1487",
+      "name": "The Great Machine",
+      "type": "conflict",
+      "behaviorId": "conflict.the-great-machine",
+      "effectiveText": "Unique.  Initiates both a Diplomacy and Military conflict. Any player may be supported in these conflicts. If one player has the highest total for both conflicts, he gains +3 influence; otherwise; Babylon 5 gains +3 influence.  The first player to discard one ready Inner Circle character generates +5 Diplomacy support for his side.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.automaticOpposition",
+        "conflict.chooseSupportedSide",
+        "conflict.conflictType",
+        "conflict.dualConflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.the-great-machine"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 37
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 42
+        },
+        {
+          "file": "packages/rules-fixtures/src/drakh-completion-five-fixtures.ts",
+          "line": 36
+        },
+        {
+          "file": "packages/rules-fixtures/src/elder-aftermath-five-fixtures.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/elder-aftermath-five-fixtures.ts",
+          "line": 27
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 87
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 102
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 127
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 144
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 341
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 380
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 398
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 417
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 463
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-drakh-completion-five.test.ts",
+          "line": 19
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1488",
       "name": "The Great Maker",
       "type": "event",
@@ -93133,6 +94410,46 @@
         {
           "file": "packages/rules-fixtures/src/phase4-human-completion-five.test.ts",
           "line": 44
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1491",
+      "name": "The Hive",
+      "type": "group",
+      "behaviorId": "group.the-hive",
+      "effectiveText": "Rotate The Hive and target two unneutralized Gaim characters in the same faction. Select one of the characters, other than the Gaim Ambassador, who becomes a Character Enhancement card on the second target, adding his printed abilities to the second target's current abilities. (The selected card is no longer a character.)",
+      "clarificationIds": [],
+      "ruleFields": [
+        "group.leadersWorldHive"
+      ],
+      "mechanisms": [
+        "behavior:group.the-hive",
+        "leaders-worlds:hive"
+      ],
+      "interactionTypes": [
+        "character",
+        "enhancement",
+        "aftermath",
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/agenda-policy-five-fixtures.ts",
+          "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 53
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 18
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 260
         }
       ],
       "classification": "fixture-source-linked"
@@ -93847,7 +95164,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 261
+          "line": 262
         }
       ],
       "classification": "fixture-source-linked"
@@ -94134,7 +95451,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 258
+          "line": 259
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -94284,6 +95601,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
+          "line": 31
+        },
+        {
           "file": "packages/rules-fixtures/src/drakh-completion-five-fixtures.ts",
           "line": 8
         },
@@ -94330,6 +95651,18 @@
         {
           "file": "packages/rules-fixtures/src/heuristic-agent.test.ts",
           "line": 163
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 33
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 53
+        },
+        {
+          "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
+          "line": 38
         },
         {
           "file": "packages/rules-fixtures/src/phase4-drakh-completion-five.test.ts",
@@ -94394,6 +95727,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-resolution-policy-five.test.ts",
           "line": 43
+        },
+        {
+          "file": "packages/rules-fixtures/src/targeted-conflicts-five-fixtures.ts",
+          "line": 47
         }
       ],
       "classification": "fixture-source-linked"
@@ -94722,7 +96059,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 271
+          "line": 272
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -95107,7 +96444,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
         },
         {
           "file": "packages/rules-fixtures/src/contextual-strife-fixtures.ts",
@@ -95208,11 +96545,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 92
+          "line": 118
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 93
+          "line": 119
         },
         {
           "file": "packages/rules-fixtures/src/phase4-aftermath-control-five.test.ts",
@@ -95349,11 +96686,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 91
+          "line": 117
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 104
+          "line": 130
         },
         {
           "file": "packages/rules-fixtures/src/phase4-discard-destinations-five.test.ts",
@@ -95809,7 +97146,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 267
+          "line": 268
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
@@ -95894,6 +97231,70 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 71
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 86
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 41
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
+          "line": 55
+        },
+        {
+          "file": "packages/rules-fixtures/src/combat-search-five-peers.ts",
+          "line": 12
+        },
+        {
+          "file": "packages/rules-fixtures/src/combat-search-five-peers.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 15
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 37
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 247
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 22
+        },
+        {
+          "file": "packages/rules-fixtures/src/mobilization-peer-fixtures.ts",
+          "line": 30
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
+          "line": 64
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
+          "line": 76
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
+          "line": 47
+        },
+        {
+          "file": "packages/rules-fixtures/src/participation-upgrade-fixtures.ts",
+          "line": 52
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-recurring-five.test.ts",
           "line": 8
         },
@@ -95918,6 +97319,14 @@
           "line": 22
         },
         {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 13
+        },
+        {
+          "file": "packages/rules-fixtures/src/reaction-peer-fixtures.ts",
+          "line": 18
+        },
+        {
           "file": "packages/rules-fixtures/src/recurring-five-fixtures.ts",
           "line": 6
         },
@@ -95927,11 +97336,23 @@
         },
         {
           "file": "packages/rules-fixtures/src/recurring-five-fixtures.ts",
+          "line": 14
+        },
+        {
+          "file": "packages/rules-fixtures/src/recurring-five-fixtures.ts",
           "line": 15
         },
         {
           "file": "packages/rules-fixtures/src/recurring-five-fixtures.ts",
           "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/search-reactions-fixtures.ts",
+          "line": 10
+        },
+        {
+          "file": "packages/rules-fixtures/src/service-batch-fixtures.ts",
+          "line": 31
         }
       ],
       "classification": "fixture-source-linked"
@@ -96129,7 +97550,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 26
+          "line": 40
         },
         {
           "file": "packages/rules-fixtures/src/phase4-centauri-corps-five.test.ts",
@@ -96240,7 +97661,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 50
+          "line": 56
         },
         {
           "file": "packages/rules-fixtures/src/conditional-locks-five-fixtures.ts",
@@ -96319,7 +97740,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 33
+          "line": 36
         },
         {
           "file": "packages/rules-fixtures/src/phase4-recurring-five.test.ts",
@@ -96390,6 +97811,10 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 53
+        },
+        {
           "file": "packages/rules-fixtures/src/dynamic-resistance-fixtures.ts",
           "line": 8
         },
@@ -96412,6 +97837,10 @@
         {
           "file": "packages/rules-fixtures/src/dynamic-resistance-fixtures.ts",
           "line": 64
+        },
+        {
+          "file": "packages/rules-fixtures/src/entry-promotion-five-peers.ts",
+          "line": 20
         },
         {
           "file": "packages/rules-fixtures/src/phase4-dynamic-resistance.test.ts",
@@ -96460,6 +97889,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-dynamic-resistance.test.ts",
           "line": 61
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 30
         }
       ],
       "classification": "fixture-source-linked"
@@ -96545,11 +97978,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 79
+          "line": 105
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 86
+          "line": 112
         },
         {
           "file": "packages/rules-fixtures/src/phase4-combat.test.ts",
@@ -96836,19 +98269,23 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 86
+          "line": 113
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 87
+          "line": 114
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 46
+          "line": 88
         },
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 39
+          "line": 65
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 199
         },
         {
           "file": "packages/rules-fixtures/src/mage-enhancements-five-fixtures.ts",
@@ -96856,15 +98293,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 104
+          "line": 175
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 108
+          "line": 179
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 109
+          "line": 180
         },
         {
           "file": "packages/rules-fixtures/src/phase4-economy-policies.test.ts",
@@ -96933,7 +98370,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
-          "line": 51
+          "line": 77
         },
         {
           "file": "packages/rules-fixtures/src/response-interactions.ts",
@@ -97363,6 +98800,18 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 103
+        },
+        {
+          "file": "packages/rules-fixtures/src/faction-conversion-five-fixtures.ts",
+          "line": 50
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 151
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-shared-healing-five.test.ts",
           "line": 36
         },
@@ -97413,6 +98862,10 @@
         {
           "file": "packages/rules-fixtures/src/shared-healing-five-fixtures.ts",
           "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 30
         }
       ],
       "classification": "fixture-source-linked"
@@ -97520,6 +98973,10 @@
         {
           "file": "packages/rules-fixtures/src/human-completion-five-fixtures.ts",
           "line": 19
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 136
         },
         {
           "file": "packages/rules-fixtures/src/phase4-human-completion-five.test.ts",
@@ -97679,11 +99136,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 56
+          "line": 62
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 78
+          "line": 85
         },
         {
           "file": "packages/rules-fixtures/src/phase4-ready-economy.test.ts",
@@ -97749,8 +99206,36 @@
       "interactionTypes": [],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 48
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 62
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 84
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 85
+        },
+        {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 53
+          "line": 63
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 108
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 119
         },
         {
           "file": "packages/rules-fixtures/src/ongoing-twenty-fixtures.ts",
@@ -98633,11 +100118,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 87
+          "line": 139
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 90
+          "line": 142
         },
         {
           "file": "packages/rules-fixtures/src/phase4-omen-five.test.ts",
@@ -98713,6 +100198,63 @@
         {
           "file": "packages/rules-fixtures/src/phase4-primitives.test.ts",
           "line": 2252
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1572",
+      "name": "Tyranny Enthroned",
+      "type": "conflict",
+      "behaviorId": "conflict.tyranny-enthroned",
+      "effectiveText": "Unique. Cannot be initiated during the Action Round. You must control the ISA President. Diplomacy, Intrigue, and Military may be used in this conflict. If successful, this card becomes a Global Aftermath with these effects: the ISA President card is (re)attached to your ambassador and cannot be removed; you cast all votes in ISA votes; no other ISA member can rotate your fleets for any reason; your characters and fleets each gain +1 to all non-zero abilities; count +1 power for each member of the ISA.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "conflict.allowAlternateParticipation[]",
+        "conflict.automaticOpposition",
+        "conflict.chooseAlternateParticipation",
+        "conflict.conflictType",
+        "conflict.lateConflictKind",
+        "conflict.multiSide",
+        "conflict.resolveFirst",
+        "conflict.rewardMargin",
+        "conflict.war"
+      ],
+      "mechanisms": [
+        "behavior:conflict.tyranny-enthroned"
+      ],
+      "interactionTypes": [
+        "character",
+        "fleet"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 16
+        },
+        {
+          "file": "packages/rules-fixtures/src/conflict-types.test.ts",
+          "line": 37
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 8
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 167
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 272
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 350
         }
       ],
       "classification": "fixture-source-linked"
@@ -98860,7 +100402,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 259
+          "line": 260
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -99366,15 +100908,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 76
+          "line": 82
         },
         {
           "file": "packages/rules-fixtures/src/applied-strength-five-fixtures.ts",
@@ -99395,6 +100937,10 @@
         {
           "file": "packages/rules-fixtures/src/faction-pressure-five-fixtures.ts",
           "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/phase4-applied-strength-five.test.ts",
@@ -99804,6 +101350,39 @@
       "classification": "fixture-source-linked"
     },
     {
+      "id": "owner:1589",
+      "name": "Unexpected Activity",
+      "type": "event",
+      "behaviorId": "event.unexpected-activity",
+      "effectiveText": "Target another player. During the next Conflict round, if that player chooses not to initiate a conflict, you may play a conflict card for him which he must initiate. The selected conflict must be one the target player can validly initiate.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.influenceCost",
+        "event.ops[].op",
+        "event.recordEffects",
+        "event.target",
+        "event.unexpectedActivity"
+      ],
+      "mechanisms": [
+        "behavior:event.unexpected-activity",
+        "op:unexpectedActivity"
+      ],
+      "interactionTypes": [
+        "conflict"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/tactics-unexpected-fixtures.ts",
+          "line": 7
+        },
+        {
+          "file": "packages/rules-fixtures/src/tactics-unexpected-fixtures.ts",
+          "line": 8
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
       "id": "owner:1590",
       "name": "Unexpected Return",
       "type": "event",
@@ -99897,7 +101476,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 99
+          "line": 144
         },
         {
           "file": "packages/rules-fixtures/src/negation-windows-five-fixtures.ts",
@@ -99921,7 +101500,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 49
+          "line": 91
         },
         {
           "file": "packages/rules-fixtures/src/phase4-negation-windows-five.test.ts",
@@ -100141,6 +101720,26 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 117
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 128
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 145
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 60
+        },
+        {
+          "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
+          "line": 69
+        },
+        {
           "file": "packages/rules-fixtures/src/phase4-agenda-lifetimes.test.ts",
           "line": 13
         },
@@ -100155,6 +101754,14 @@
         {
           "file": "packages/rules-fixtures/src/reactions-twenty-fixtures.ts",
           "line": 17
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 23
+        },
+        {
+          "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
+          "line": 26
         }
       ],
       "classification": "fixture-source-linked"
@@ -101295,7 +102902,11 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 45
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 9
         },
         {
           "file": "packages/rules-fixtures/src/ordered-combat-fixtures.ts",
@@ -101351,6 +102962,26 @@
         {
           "file": "packages/rules-fixtures/src/discard-destinations-five-fixtures.ts",
           "line": 45
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 56
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 63
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 270
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-fixtures.ts",
+          "line": 351
+        },
+        {
+          "file": "packages/rules-fixtures/src/leaders-worlds-peers.ts",
+          "line": 118
         },
         {
           "file": "packages/rules-fixtures/src/phase4-discard-destinations-five.test.ts",
@@ -102289,19 +103920,19 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 274
+          "line": 275
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 277
+          "line": 278
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 288
+          "line": 289
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 302
+          "line": 303
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-regressions.test.ts",
@@ -102372,11 +104003,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 88
+          "line": 140
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 93
+          "line": 145
         },
         {
           "file": "packages/rules-fixtures/src/persistent-enhancement-five-fixtures.ts",
@@ -103168,7 +104799,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/agenda-victory-five-fixtures.ts",
-          "line": 34
+          "line": 37
         },
         {
           "file": "packages/rules-fixtures/src/babylon-fleet-fixtures.ts",
@@ -103248,7 +104879,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/participation-growth-five-fixtures.ts",
-          "line": 83
+          "line": 96
         },
         {
           "file": "packages/rules-fixtures/src/permission-actions-five-fixtures.ts",
@@ -104522,7 +106153,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/succession-five-fixtures.ts",
-          "line": 34
+          "line": 36
         }
       ],
       "classification": "fixture-source-linked"
@@ -105352,7 +106983,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 24
+          "line": 30
         },
         {
           "file": "packages/rules-fixtures/src/directed-participation-regressions.test.ts",
@@ -105602,7 +107233,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 19
+          "line": 25
         },
         {
           "file": "packages/rules-fixtures/src/phase4-ranked-conflicts-five.test.ts",
@@ -105907,7 +107538,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 81
+          "line": 88
         },
         {
           "file": "packages/rules-fixtures/src/phase4-race-psi.test.ts",
@@ -106117,7 +107748,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/sponsorship-discount-fixtures.ts",
-          "line": 261
+          "line": 262
         }
       ],
       "classification": "fixture-source-linked"
@@ -106507,6 +108138,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
           "line": 11
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-doomed-not-alone-boundaries.test.ts",
+          "line": 26
         }
       ],
       "classification": "fixture-source-linked"
@@ -106539,7 +108174,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 37
+          "line": 41
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conflict-control-effects.test.ts",
@@ -106701,7 +108336,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conflict-types.test.ts",
-          "line": 25
+          "line": 31
         },
         {
           "file": "packages/rules-fixtures/src/drakh-completion-five-fixtures.ts",
@@ -107027,7 +108662,7 @@
         },
         {
           "file": "packages/rules-fixtures/src/successors-five-fixtures.ts",
-          "line": 33
+          "line": 34
         }
       ],
       "classification": "fixture-source-linked"
@@ -107305,6 +108940,10 @@
         {
           "file": "packages/rules-fixtures/src/heuristic-replacement-development.test.ts",
           "line": 164
+        },
+        {
+          "file": "packages/rules-fixtures/src/late-conflict-six-fixtures.ts",
+          "line": 474
         },
         {
           "file": "packages/rules-fixtures/src/mark-event-fixtures.ts",
@@ -107705,6 +109344,36 @@
         {
           "file": "packages/rules-fixtures/src/racial-event-five-fixtures.ts",
           "line": 34
+        }
+      ],
+      "classification": "fixture-source-linked"
+    },
+    {
+      "id": "owner:1719",
+      "name": "You Three Are One",
+      "type": "event",
+      "behaviorId": "event.you-three-are-one",
+      "effectiveText": "Target three of your characters. For the rest of this turn, each point of damage dealt to one of the characters may be applied to another of them instead. You choose when and how this happens. If any of the targets is neutralized, he is no longer targeted by this Event.",
+      "clarificationIds": [],
+      "ruleFields": [
+        "event.influenceCost",
+        "event.recordEffects",
+        "event.selection",
+        "event.staysUntilEndOfTurn",
+        "event.target"
+      ],
+      "mechanisms": [
+        "behavior:event.you-three-are-one",
+        "event-selection:three-are-one",
+        "selection:three-are-one"
+      ],
+      "interactionTypes": [
+        "character"
+      ],
+      "sourceReferences": [
+        {
+          "file": "packages/rules-fixtures/src/tactics-three-fixtures.ts",
+          "line": 5
         }
       ],
       "classification": "fixture-source-linked"
@@ -108234,11 +109903,11 @@
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 37
+          "line": 47
         },
         {
           "file": "packages/rules-fixtures/src/continuity-twenty-fixtures.ts",
-          "line": 58
+          "line": 68
         },
         {
           "file": "packages/rules-fixtures/src/phase4-conditions-twenty-review.test.ts",
@@ -108499,6 +110168,14 @@
       ],
       "sourceReferences": [
         {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 51
+        },
+        {
+          "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
+          "line": 81
+        },
+        {
           "file": "packages/rules-fixtures/src/applied-strength-five-fixtures.ts",
           "line": 16
         },
@@ -108569,15 +110246,15 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 47
+          "line": 53
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 48
+          "line": 54
         },
         {
           "file": "packages/rules-fixtures/src/agenda-rounds-five-fixtures.ts",
-          "line": 75
+          "line": 81
         },
         {
           "file": "packages/rules-fixtures/src/cosmic-locations-fixtures.ts",
@@ -108690,15 +110367,15 @@
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 64
+          "line": 106
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 70
+          "line": 122
         },
         {
           "file": "packages/rules-fixtures/src/omen-peer-fixtures.ts",
-          "line": 81
+          "line": 133
         },
         {
           "file": "packages/rules-fixtures/src/phase4-omen-five.test.ts",
@@ -108839,7 +110516,7 @@
       "sourceReferences": [
         {
           "file": "packages/rules-fixtures/src/conference-five-fixtures.ts",
-          "line": 33
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-advanced-hidden-five.test.ts",
@@ -109578,6 +111255,10 @@
         {
           "file": "packages/rules-fixtures/src/phase4-table-policies.test.ts",
           "line": 24
+        },
+        {
+          "file": "packages/rules-fixtures/src/phase4-tactics-three-boundaries.test.ts",
+          "line": 34
         },
         {
           "file": "packages/rules-fixtures/src/phase4-targeted-actions.test.ts",
