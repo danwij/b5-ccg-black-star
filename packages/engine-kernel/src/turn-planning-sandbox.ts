@@ -1,3 +1,4 @@
+import { effectiveCatalogDefinition, effectiveInstanceDefinition } from "./copied-definition";
 import { withPlanningDeadline, isPlanningDeadline } from "./planning-deadline";
 import { getBehavior } from "@b5/card-behaviors";
 import { canonicalString, type CardDefinition, type DecisionAgent, type SeatObservation, type PublicStateReconstruction } from "@b5/rules-api";
@@ -239,7 +240,7 @@ export async function planTurn(input: Input, definitions: readonly CardDefinitio
     if (/^(support|oppose):/.test(id)) return true;
     if (!/^(sponsor|support|oppose|heal|repair|promote|lead|assist|play|activate):/.test(id)) return false;
     const ref = id.slice(id.indexOf(":")+1).split(":")[0], card = world.state.instances[ref];
-    const rule = card && getBehavior(catalog.get(card.definitionId)?.behaviorRefsByRuleset[view.manifest.rulesetId]);
+    const rule = card && getBehavior(effectiveCatalogDefinition(catalog, card, world.state)?.behaviorRefsByRuleset[view.manifest.rulesetId]);
     return !unknownEffect(rule);
   };
   const sponsorChoice = (world: Engine): string | undefined => {

@@ -81,6 +81,7 @@ export interface ContinuousMod {
 
 /** Identity of an activated action, independent of later rotations of its source. */
 export interface CardActionRecord {
+  weaknessAid?: {sourceId:string;sourceGeneration:number;fleetId:string;fleetGeneration:number};
   theoNeutralizedAction?:{turn:number;neutralizationSequence:number|null};
   martialLaw?:{sourceId:string;sourceGeneration:number;actor:string};
   leadAbility?:"diplomacy"|"leadership"|"psi";
@@ -119,6 +120,14 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  loyaltyPendingBid?: {contestId:string;generation:number;actor:string;turn:number};
+  /** Public, entry-local snapshot of a publicly copied printing; physical identity remains definitionId. */
+  hiddenAgentTarget?:string;
+  copiedCard?: {generation:number;scope:"all"|"drone"|"text";definition:import("@b5/rules-api").CardDefinition;source?:{id:string;generation:number};actionId?:string;grantingActionId?:string;grantingSource?:{id:string;generation:number}};
+  psychedelicBeneficiary?: {generation:number;seat:string};
+  psychedelicHostGeneration?: number;
+  alienTransferStamp?: string;
+  defenseTreaty?: {generation:number;seats:[string,string];races:[string,string];beneficiaries?:[string,string]};
   entryPromotionApplications?:{generation:number;amount:number};
   /** Private: may identify original unrevealed attachments. */
   leadersWorldHiveAttachments?:{generation:number;attachments:Array<{id:string;generation:number}>};
@@ -128,7 +137,7 @@ export interface CardInstance {
   entryPromotionChoice?:{generation:number;targetId:string;targetGeneration:number;incomingId:string;incomingGeneration:number;sponsorId?:string;sponsorGeneration?:number};
   plagueReturn?:{turn:number;target:string;generation:number;usedConflictId?:string};
   entryPromotionPresident?:{generation:number;profile:"john"|"reborn"};
-  combatSearchPlan?:{generation:number;amount?:number;allocations?:Array<{id:string;generation:number;kind:"fleet"|"conflict3"|"conflict7";amount:number}>;shot?:{purged:number;paid?:boolean;costs:Array<{id:string;generation:number;amount:number}>}};
+  combatSearchPlan?:{generation:number;amount?:number;allocations?:Array<{id:string;generation:number;kind:"fleet"|"conflict3"|"conflict7";amount:number}>;shot?:{purged:number;extraPaid?:boolean;paid?:boolean;costs:Array<{id:string;generation:number;amount:number}>}};
   demonstrativeVictims?:string[];
   shadowwatchSupport?:Array<{id:string;generation:number;actionId:string;turn:number}>;
   masterRacePermission?:Array<{conflictId:string;generation:number;turn:number;sourceId:string;sourceGeneration:number}>;
@@ -167,6 +176,13 @@ export interface CardInstance {
   goodPressSelection?:{turn:number;generation:number;use:boolean};
   retrievedSponsorHalf?:{turn:number;generation:number;actor:string};
   shadowWarSponsorship?:{actor:string;generation:number;actionId:string;turn:number};
+
+  /** Private pre-entry snapshot; only the settled public copiedCard is projected. */
+  changelingNet?: {generation:number;hostId:string;hostGeneration:number;mode:"copy"|"shield";actionId:string;hostActionId:string};
+  droneFleetPlan?: {generation:number;donorId:string;donorGeneration:number;definition:import("@b5/rules-api").CardDefinition};
+  /** Private hand-card permission source selection. */
+  shadowOfShadowSelectedSource?: {id:string;generation:number;cardGeneration:number};
+  shadowOfShadowAdmission?: {generation:number;actor:string;turn:number;sourceId:string;sourceGeneration:number};
   alwynAbility?:AbilityName;
   groupSuppressions?:Array<{id:string;generation:number;rotationSequence:number;actionId?:string;readyCost:number}>;
   providedHostMarksState?:{sourceGeneration:number;hostId:string;hostGeneration:number;active:boolean;marks:Partial<Record<MarkName,number>>};
@@ -396,6 +412,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  strikeHeartLorien?: boolean;
   plagueWins?:Record<string,number>;
   roundGambler?:{id:string;generation:number;cardsDrawn:number;marksSeen:boolean};
   reactionBudgetQuote?:{cardId:string;amount:number;active:boolean};
@@ -437,7 +454,7 @@ export interface FactionState {
   standardVictoryEligible: boolean;
   powerBonus: number;
   /** Permanent agenda gains keep their origin for source-specific power exclusions. */
-  permanentAgendaPower?: Array<{definitionId:string;amount:number}>;
+  permanentAgendaPower?: Array<{definitionId:string;amount:number;sourceId?:string;sourceGeneration?:number;printedRace?:string|null}>;
   thresholdReduction: number;
   sponsorDiscount: number;
   assistantDiscounts?: Array<{ consumed?:boolean; anySponsor?:boolean; printedExtra?:number;ambassadorId: string; generation: number; turn: number; amount: number; actionId: string }>;
@@ -479,6 +496,13 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  worldTargetRaces?:string[];
+  /** Private: an agenda donor may still be face down. */
+  copyConflictPlan?:{kind:"reverse"|"agenda";definition:import("@b5/rules-api").CardDefinition;sourceGeneration:number;destination?:string;destinationGeneration?:number};
+  copyConflictDone?:boolean;
+  controlRewardDone?: boolean;
+  treatyOppositionApplied?: boolean;
+  alienTransfer?: {sourceId:string;generation:number;from:string;stamp?:string};
   feintDutyId?:string;
   feintFirst?:{id:string;generation:number};
   lateConflictInitiationDone?: boolean;
@@ -690,7 +714,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "agendaConspiracy" | "copyAgendaEntry" | "controlConversion" | "controlAlienTransfer" | "controlAmbassador" | "loyaltyContest" | "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -759,6 +783,10 @@ export type OperationKind = "unexpectedActivity" | "feint" | "doomedReturn" | "l
   | "sponsorAction";
 
 export interface OperationRecord {
+  controlConversionController?: string;
+  controlConversionBefore?: {controller:string;factionSeat?:string;beneficiaries?:[string,string];psychedelic?:{generation:number;seat:string};operationId:string};
+  controlAlienTargets?: {before:string;after:string;beforeStamp?:string;afterStamp:string};
+  controlAmbassador?: {actor:string;before:{id:string;generation:number};after:{id:string;generation:number};attachments:Array<{id:string;generation:number}>;providers:Array<{id:string;generation:number}>};
   feintBefore?:{conflict:ConflictState;card?:CardInstance;generationAfter?:number};
   latePresidentBefore?:{host:string;generation:number;controller:string};
   latePresidentAfter?:{host:string;generation:number};
@@ -848,6 +876,7 @@ export interface OperationRecord {
   ability?: AbilityName;
   targetInstanceId?: string;
   sourceInstanceId?: string;
+  sourceGeneration?: number;
   until?: ContinuousMod["until"];
   createsPsi?: boolean;
   sponsorActionReceipt?: {
@@ -1035,6 +1064,9 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon"|"shot-dark";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  /** Private physical-card permission history; survives either card leaving and reentering. */
+  shadowOfShadowHistory?: Array<{actor:string;sourceId:string;cardId:string}>;
+  loyaltyContests?: Array<{id:string;sourceId:string;sourceGeneration:number;dueTurn:number;entries:Array<{id:string;generation:number;seat:string}>;bids:Record<string,number>;settled?:boolean}>;
   lateConflictCouncilUsedRaces?: string[];
   lateConflictSanctions?: Array<{id:string;seat:string;sourceId:string;sourceGeneration:number;untilTurn:number}>;
 
@@ -1128,6 +1160,9 @@ export interface MatchState {
   /** Private, exact one-card capability for the pending forced initiation only. */
   unexpectedDeclaration?:{actor:string;owner:string;cardId:string;generation:number;key:string;sourceId:string;grantId:string;turn:number};
   feintDuties?:Array<{id:string;actor:string;sourceId:string;cardId:string;generation:number;canceled?:boolean;conflictId?:string}>;
+  hiddenAgentSchedule?:{turn:number;settled:string[];checked:string[];stack:Array<{observer:string;watched:string;sourceId:string;generation:number;cursor:number}>};
+  worldGoneMad?:Array<{id:string;sourceId:string;actor:string;controller:string;targetId:string;generation:number;race:string;due:number;playId?:string;settled?:boolean}>;
+  fateIgnores?:Array<{sourceId:string;generation:number;actor:string;turn:number;actionId?:string}>;
   doomedSearches?:Array<{actor:string;sourceId:string;sourceGeneration:number;sequence:number;turn:number;cards:Array<{id:string;generation:number;key:string}>}>;
   doomedReturns?:Array<{id:string;sourceId:string;generation:number;eventId:string;actor:string;turn:number;canceled?:boolean;done?:boolean}>;
   apocalypsePurges?:Array<{hostId:string;generation:number;sourceId:string;turn:number;amounts:Partial<Record<MarkName,number>>;done?:boolean}>;
@@ -1285,7 +1320,7 @@ export interface MatchState {
   /** Shine in the Night: only this seat may declare conflicts while `turn` ≤ the paired until. */
   onlyInitiatorMayDeclareSeat: string | null;
   onlyInitiatorMayDeclareUntilTurn: number | null;
-  isa: { exists: boolean; founderSeat: string | null; members: string[] };
+  isa: { exists: boolean; founderSeat: string | null; members: string[]; sourceId?:string;generation?:number };
   observedMarkedPlays?:string[];
   promotionReactions?:Array<{sourceId:string;generation:number;actor:string;triggerId:string;triggerGeneration:number}>;
   promotionReactionResume?:{pending:PendingChoice|null};
@@ -1382,6 +1417,8 @@ export interface MatchState {
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
+    captainSearched?:string[];
+    captainProtection?:{targetId:string;generation:number;recipientId:string;recipientGeneration:number;prevent:boolean;redirected:boolean};
     combatSearchMainGunDone?:string[];
     combatSearchShot?:{sourceId:string;generation:number;multiplier:number;severeRemaining:number};
     responseCanceled?:boolean;

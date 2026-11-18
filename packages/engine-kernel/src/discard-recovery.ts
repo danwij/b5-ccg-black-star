@@ -1,3 +1,4 @@
+import { effectiveCatalogDefinition, effectiveInstanceDefinition } from "./copied-definition";
 import type {CardDefinition, CardType} from "@b5/rules-api";
 import type {CardInstance, MatchState} from "./model";
 import {orderedDiscard} from "./discard-order";
@@ -27,7 +28,7 @@ function validateQuery(query: DiscardRecoveryQuery): void {
 }
 
 function matches(card: CardInstance, query: DiscardRecoveryQuery, catalog: RecoveryCatalog): boolean {
-  const definition=catalog.get(card.definitionId);
+  const definition=effectiveCatalogDefinition(catalog, card);
   if (!definition) throw new Error("Discard recovery card definition is unavailable.");
   return (!query.types || query.types.includes(definition.primaryType)) &&
     (!query.names || query.names.includes(definition.name));

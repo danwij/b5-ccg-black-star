@@ -44,6 +44,8 @@ mkdirSync(output, { recursive: true });
 if (existsSync(resolve(root, "validation-workspace.json"))) {
   const temporary = resolve(output, "temp"); mkdirSync(temporary);
   env.TEMP = temporary; env.TMP = temporary; env.TMPDIR = temporary;
+  // Keep recorded test matches with this validation run.
+  env.REPLAY_DB_PATH = resolve(output, "replays.sqlite");
 }
 const stages = [];
 function run(name, commandArgs) {

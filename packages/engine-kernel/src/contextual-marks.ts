@@ -1,3 +1,4 @@
+import { effectiveCatalogDefinition, effectiveInstanceDefinition } from "./copied-definition";
 import {effectiveRace,cardLoyalTo,effectivePrintedAbility,preDamageAbility} from "./stats";
 import {actionActive} from "./action-lifetime";
 import type { CardDefinition, MarkName } from "@b5/rules-api";
@@ -34,7 +35,7 @@ export function contextualMarkActive(
   if (grant.untilTurn !== undefined && state.turn > grant.untilTurn) return false;
   if (grant.source) {
     const source = state.instances[grant.source.id];
-    if(grant.thomas){const definition=catalog?.get(recipient.definitionId);if(source?.controllerSeat!==recipient.controllerSeat||!definition||definition.primaryType!=="character"||!catalog||!cardLoyalTo(recipient,definition,"Neutral",state,catalog)||effectivePrintedAbility(recipient,definition,"psi",state,catalog)>8||preDamageAbility(state,{...recipient,neutralized:false},definition,"psi",catalog)<=0)return false;}
+    if(grant.thomas){const definition=effectiveCatalogDefinition(catalog, recipient, state);if(source?.controllerSeat!==recipient.controllerSeat||!definition||definition.primaryType!=="character"||!catalog||!cardLoyalTo(recipient,definition,"Neutral",state,catalog)||effectivePrintedAbility(recipient,definition,"psi",state,catalog)>8||preDamageAbility(state,{...recipient,neutralized:false},definition,"psi",catalog)<=0)return false;}
     if (grant.sharedController) {
       const host = source?.attachedTo ? state.instances[source.attachedTo] : undefined;
       if (!source || source.controllerSeat !== recipient.controllerSeat || !host || !inPlay(host) || source.aftermathControl?.hostGeneration !== host.entryGeneration) return false;
@@ -46,15 +47,15 @@ export function contextualMarkActive(
     if (!conflict || !["initiated", "resolved"].includes(conflict.status) || !conflict.commitments.some(entry =>
       entry.instanceId === recipient.id && (entry.entryGeneration === undefined || entry.entryGeneration === recipient.entryGeneration))) return false;
   }
-  if(grant.maxPrintedMilitary!==undefined){const definition=catalog?.get(recipient.definitionId);if(!definition || Math.max(0,(definition.printedAbilities.military??0)+(recipient.printedDelta.military??0))>grant.maxPrintedMilitary || !state.conflicts.find(c=>c.id===grant.participatingIn)?.commitments.some(e=>e.instanceId===recipient.id && (e.entryGeneration===undefined || e.entryGeneration===recipient.entryGeneration) && actionActive(state,e.cardActionId)))return false;}
+  if(grant.maxPrintedMilitary!==undefined){const definition=effectiveCatalogDefinition(catalog, recipient, state);if(!definition || Math.max(0,(definition.printedAbilities.military??0)+(recipient.printedDelta.military??0))>grant.maxPrintedMilitary || !state.conflicts.find(c=>c.id===grant.participatingIn)?.commitments.some(e=>e.instanceId===recipient.id && (e.entryGeneration===undefined || e.entryGeneration===recipient.entryGeneration) && actionActive(state,e.cardActionId)))return false;}
   if (grant.attacking) {
     const attack = state.attackContext;
     const target = attack && state.instances[attack.targetId];
     if (!attack || attack.attackerId !== recipient.id || !target || !inPlay(target)) return false;
     if (attack.attackerGeneration !== undefined && attack.attackerGeneration !== recipient.entryGeneration) return false;
     if (attack.targetGeneration !== undefined && attack.targetGeneration !== target.entryGeneration) return false;
-    if (grant.attacking.fleetOnly && catalog?.get(target.definitionId)?.primaryType !== "fleet") return false;
-    if (grant.attacking.characterOnly && catalog?.get(target.definitionId)?.primaryType !== "character") return false;
+    if (grant.attacking.fleetOnly && effectiveCatalogDefinition(catalog, target, state)?.primaryType !== "fleet") return false;
+    if (grant.attacking.characterOnly && effectiveCatalogDefinition(catalog, target, state)?.primaryType !== "character") return false;
     if (grant.attacking.kind === "seat") {
       if (target.controllerSeat !== grant.attacking.seatId) return false;
     } else if (target.id !== grant.attacking.entry.id || target.entryGeneration !== grant.attacking.entry.generation) return false;

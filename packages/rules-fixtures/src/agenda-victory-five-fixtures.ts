@@ -1,4 +1,5 @@
 import {expect} from "vitest";
+import {declareReverseEngineeringPeer} from "./reverse-engineering-peer-fixture";
 import {getBehavior} from "@b5/card-behaviors";
 import type {CardDefinition,AbilityName} from "@b5/rules-api";
 import {currentAbility,effectivePrintedAbility,hasCharacterTrait,powerOf,spendable,applyInfluence} from "../../engine-kernel/src/stats";
@@ -32,18 +33,19 @@ function onslaughtConflictPeer(s:ServiceSetup,peer:CardDefinition,restart=false)
   let target:string|undefined=NARN;
   if(peer.id==="owner:1006"){const contingency=put(s,NARN,s.make("agv-peer-contingency","contingency"));contingency.faceDown=true;contingency.attachedTo=s.other.ambassadorInstanceId!;}
   if(peer.id==="owner:110")target=put(s,NARN,s.make("agv-peer-pawn")).id;
+  if(peer.id==="owner:153")target=put(s,NARN,s.make("agv-peer-jumpgate","location",{military:4})).id;
   if(peer.id==="owner:1241")s.engine.state.instances[s.other.ambassadorInstanceId!].marks.vorlon=1;
   if(peer.id==="owner:1537")target=put(s,NARN,s.make("agv-future-conflict","conflict",{},[],"conflict.diplomacy"),"discard").id;
   if(peer.id==="owner:317"){s.host.marks.destiny=5;target=put(s,NARN,{...s.make("agv-kosh-victim"),printedRace:"Vorlon"}).id;}
   const searched=peer.id==="owner:297"?put(s,HUMAN,{...s.make("onslaught-crusade-loyal-fleet","fleet",{military:4}),printedRace:"Human"},"deck"):undefined;
-  const paid=s.seat.appliedInfluence,c=declare(s,source.id,restart,target);
+  const paid=s.seat.appliedInfluence,c=peer.id==="owner:1250"?declareReverseEngineeringPeer(s,"agv-peer-reverse",source,restart):declare(s,source.id,restart,target);
   const ability:AbilityName=c.type==="untyped"?(c.chosenParticipationAbilities?.[0]??spec.allowAlternateParticipation?.[0]??"diplomacy"):c.type as AbilityName;
   if(peer.id==="owner:1530"){
     expect(s.seat.appliedInfluence-paid).toBe(10);
     expect(c.chosenParticipationAbilities).toEqual(["intrigue","military"]);
     expect(s.engine["conflictStrength"](c).support).toBe(20);
   }
-  const participant=put(s,HUMAN,s.make("agv-peer-conflict-participant",ability==="military"?"fleet":"character",{[ability]:7},["Techno-mage"]));
+  const participant=put(s,HUMAN,s.make("agv-peer-conflict-participant",ability==="military"?"fleet":"character",{[ability]:peer.id==="owner:1250"?17:7},["Techno-mage"]));
   support(s,participant.id,c.id,restart);
   expect(s.engine.state.conflicts.find(x=>x.id===c.id)!.commitments.some(e=>e.instanceId===participant.id&&e.role==="support")).toBe(true);
   const rating=s.seat.influenceRating,other=s.other.influenceRating,b5=s.engine.state.babylon5Influence,tension=s.engine.state.tensions["Narn->Human"]??2;
@@ -72,6 +74,7 @@ function onslaughtConflictPeer(s:ServiceSetup,peer:CardDefinition,restart=false)
   expect(s.subject.rotated).toBe(peer.id==="owner:297");
   expect(Object.keys(s.subject.effectCounters??{}).some(key=>key.startsWith("onslaught-search:"))).toBe(peer.id==="owner:297");
   if(searched)expect(owned(s,searched.id).zone).toBe("hand");
+  if(peer.id==="owner:1250"){expect(owned(s,source.id).convertedCardType).toBe("enhancement");expect(owned(s,source.id).copiedCard?.definition.name).toBe("Defensive Tactics");expect(owned(s,source.id).attachedTo).toBe(resolved.copyConflictPlan?.destination?.slice(5));}
   expect(resolved.agendaVictoryWin).toBeUndefined();
   return s;
 }

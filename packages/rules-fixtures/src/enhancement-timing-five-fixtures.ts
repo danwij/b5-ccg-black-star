@@ -37,6 +37,9 @@ export function enterTiming(s:TimingSetup,restart=false){
 export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN){
  const enemy=actor===HUMAN?NARN:HUMAN,definition=peer,card=injectCard(s.engine,actor,definition,"hand"),effect=getBehavior(definition.behaviorRefsByRuleset["published-original-v1"])!.conflict!;
  const member=statPeer(s,"Human","character",10,enemy);member.marks.destiny=2;
+ const reverseDonor=peer.id==="owner:1250"?injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.id==="owner:339")!,"support"):undefined;
+ if(reverseDonor)reverseDonor.attachedTo=member.id;
+ const reverseHost=s.engine.state.factions.find(f=>f.seatId===actor)!.ambassadorInstanceId!;
  const kosh=effect.deathOfKosh?injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.id==="owner:69")!,"support"):undefined;if(kosh)s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===actor)!.ambassadorInstanceId!].marks.destiny=5;
  const fleet=statPeer(s,"Narn","fleet",5,enemy),location=injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.name==="Transfer Point Io")!,"support");
  if(effect.requireControlledTrait==="Techno-mage")injectCard(s.engine,actor,OWNER_POOL.find(c=>c.id==="owner:1454")!,"support");
@@ -48,11 +51,13 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  must(timingChoice(s,`declare:${card.id}`));
  for(let i=0;i<40&&s.engine.snapshot().phase!=="action";i++){
   const p=s.engine.state.pending;if(!p)break;
-  const target=kosh?kosh.id:effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
-  const offered=p.options.find(o=>o.id.includes(target));
+  const target=reverseDonor?reverseDonor.id:kosh?kosh.id:effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
+  const offered=reverseDonor&&p.resume.flow==="copy-enhancement-destination"?p.options.find(o=>o.id===`host:${reverseHost}`):p.options.find(o=>o.id.includes(target));
   if(offered)must(timingChoice(s,offered.id));else if(p.options.some(o=>o.id==="decline"))must(timingChoice(s,"decline"));else must(timingChoice(s,p.options[0].id));
  }
- const conflict=s.engine.state.conflicts.find(c=>c.cardInstanceId===card.id)!;expect(conflict).toBeDefined();expect(card.zone).toBe("support");return conflict;
+ const conflict=s.engine.state.conflicts.find(c=>c.cardInstanceId===card.id)!;expect(conflict).toBeDefined();expect(card.zone).toBe("support");
+ if(reverseDonor){expect(conflict.targetCardId).toBe(reverseDonor.id);expect(conflict.targetFactionSeat??null).toBeNull();expect(conflict.copyConflictPlan?.destination).toBe(`host:${reverseHost}`);}
+ return conflict;
 }
 export function timingResolution(s:TimingSetup,peer?:CardDefinition,won=true){
  const supportRace=peer && getBehavior(peer.behaviorRefsByRuleset["published-original-v1"])?.conflict?.participationRequireInitiatorRace?s.seat.race:"Narn";

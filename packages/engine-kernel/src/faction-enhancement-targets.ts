@@ -31,6 +31,7 @@ function relaySeats(state:MatchState,source:CardInstance,context:FactionEnhancem
  */
 export function factionEnhancementSeats(state:MatchState,source:CardInstance,context:FactionEnhancementTargetContext):string[]{
   if(!inPlay(source))return [];
+  if(source.defenseTreaty?.generation === source.entryGeneration) return [...new Set(source.defenseTreaty.beneficiaries ?? source.defenseTreaty.seats)].filter(seat => state.factions.some(faction => faction.seatId === seat && !faction.eliminated));
   if(source.isaEnhancementRelay)return relaySeats(state,source,context);
   const target=source.enhancedFactionSeat??context.defaultTarget?.(source);
   if(!target || !state.factions.some(faction=>faction.seatId===target && !faction.eliminated))return [];

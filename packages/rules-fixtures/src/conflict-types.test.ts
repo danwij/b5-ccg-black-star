@@ -9,6 +9,7 @@ const printedTypes: Record<string, string> = {
 
 // These printings have no fixed ability subtype. Their card text defines participation.
 const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>([
+  ["owner:784",{conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["military","psi"],allowAlternateOpposition:["military","psi"]}], // R2:p61:e6-e9: one composite, never two separate conflicts.
   ["owner:458", {conflictType:"untyped",chooseAlternateParticipation:true,allowAlternateParticipation:["diplomacy","intrigue","leadership","military","psi"]}], // Errand of Mercy: printed any ability.
   ["owner:1366", {conflictType:"intrigue",dualConflictType:"psi",multiSide:false}], // Sleeper Personality: printed distinct Intrigue and Psi; R2:p21:e11.
   ["owner:1487", {conflictType:"diplomacy",dualConflictType:"military",multiSide:true,chooseSupportedSide:true}], // The Great Machine: two printed types, any supported faction.
@@ -33,6 +34,7 @@ const specialTypes = new Map<string, Partial<NonNullable<Behavior["conflict"]>>>
 
 // Exact imported subtype faces: the Thirdspace composite label must not silently become an unknown type.
 const reviewedDeclarationSubtypes = new Map<string,string[]>([
+  ["owner:784",["Military and Psi"]],
   ["owner:458",[]], ["owner:1191",["Military"]], ["owner:1366",[]],
   ["owner:1487",[]], ["owner:1530",["Intrigue and Military"]], ["owner:1572",[]],
 ]);

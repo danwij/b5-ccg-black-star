@@ -30,6 +30,7 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"isaAdmission";seat:string}
   | {kind:"warCrimes";conflictId:string}
   | {kind:"activateLastHope"}
   | {kind:"activateHeavyResistance"}
@@ -115,6 +116,7 @@ export type EffectOp =
   | {op:"racialEvent";kind:"power-play"|"reputation"|"wisdom"}
   | {op:"participationPolicy";kind:ParticipationPolicyKind;requireInitiated?:boolean;oneConflict?:boolean}
   | {op:"scheduleDrawObligation";kind:"unique-conflict-winner"|"initiate-conflict";amount:number}
+  | {op:"loyaltyContest"}
   | {op:"demoteReversibly"}
   | {op:"neutralizeReversibly"}
   | {op:"eventStateTreatment";kind:"burnt"|"regroup"|"scapegoats"|"shadow-strike"|"vorlon-rescue"}
@@ -263,7 +265,13 @@ export type EffectOp =
   /** Witness Protection: if margin ≥ printed cost, put conflict discard target into your support. */
   | { op: "takeConflictTargetFromDiscardToSupportIfMarginGeCost" }
   | { op: "removeMark"; mark: MarkName; amount: number }
-  | { op: "purgeMark"; mark: MarkName; amount: number }
+  | { op: "purgeMark"; mark: MarkName; amount: number; exactQuantity?: boolean; upTo?:boolean }
+  | { op: "ignoreFateAwaits" }
+  | {op:"remainingTactics";kind:"world"|"expendable"|"isa"}
+  | {op:"isaAdmissionVote"}
+  | {op:"joinUsConflict"}
+  | {op:"joinUsMark"}
+  | {op:"hiddenAgent"}
   | {
       op: "continuousAbility";
       afterModifiers?: boolean;
@@ -555,7 +563,7 @@ export type EffectOp =
   | { op: "attachSelfAsEnhancementOnConflictTarget" }
   /** Supplement Security: leave this conflict card in support as an unattached faction enhancement. */
   | { op: "attachSelfAsFactionEnhancement" }
-  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string; uncontested?:boolean; supportPerUnrest?:number }
+  | { op: "convertConflict"; cardType:"enhancement"|"aftermath"; target:"faction"|"target-faction"|"conflict-target"|"ambassador"|"agenda"|"global"; subtypes:string[]; minimumMargin?:number; marginTokens?:string; uncontested?:boolean; supportPerUnrest?:number }
   | { op: "fullyHealCharacter"; recordUnneutralize?:boolean }
   | { op: "protectFactionParticipantsWhenAttacked"; amount:number }
   | { op:"damageAttackingParticipantCharactersBeforeExchange";amount:number }
@@ -638,6 +646,8 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  loyaltyContest?: boolean;
+  remainingTactics?: "world" | "expendable" | "isa";
   doomedExpedition?:boolean;
   notAlone?:boolean;
   feint?:boolean;
@@ -921,6 +931,8 @@ export interface ActivatedBehavior {
   medicalService?:MedicalServiceKind;
   otherPlayerInfluenceCost?:number;
   negateFreeTradeChaos?:number;
+  joinUsConflict?:boolean;
+  isaAdmission?:boolean;
   purgeFactionMarkCost?:{mark:MarkName;amount:number};
   targetSupportingWarLocation?:boolean;
   halfElderFleetBoost?:"shadow"|"vorlon";
@@ -1143,6 +1155,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  captainContingencySearch?: boolean;
   leadersWorldCharacter?:"kosh"|"theo"|"citizen";
   entryPromotionPresident?:boolean;
   entryPromotionDelenn?:boolean;
@@ -1574,6 +1587,9 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  cannotBeBlanked?: boolean;
+  conflictControl?: "weakness" | "treaty";
+  fateAwaits?: boolean;
   leadersWorldBackroom?:boolean;
   apocalypseBox?:boolean;
   permanentHostMarksOnEntry?:Partial<Record<MarkName,number>>;
@@ -1965,7 +1981,7 @@ export interface FleetBehavior {
   outsideAttackRaceReciprocal?: string;
   sponsorCostMultiplier?: number;
   readyFleetAttackRetaliation?: number;
-  neutralizedFleetRecovery?: {rotateTrait:string;requireWar:boolean};
+  neutralizedFleetRecovery?: {rotateTrait:string;requireWar:boolean;targetName?:string};
   discardAtDrawWhenDamaged?:boolean;
   sponsorRequireIsaMember?: boolean;
   sponsorOtherBabylonFleets?: number;
@@ -2070,6 +2086,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  conflictControl?: "alien" | "anarchy" | "weakness" | "psychedelic" | "heart" | "treaty";
+  requiresShadowWar?: boolean;
   lateConflictKind?: "legitimacy" | "mercy" | "raid" | "sleeper" | "machine" | "tyranny";
   dualConflictType?: string;
   timeJump?:boolean;
@@ -2357,6 +2375,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  conflictControl?: "alien" | "psychedelic";
+  hiddenAgent?: boolean;
   collarGun?: boolean;
   combatSearchPolicy?:CombatSearchPolicy;
   continuityPolicy?:ContinuityCardPolicy;
@@ -2772,6 +2792,7 @@ export interface ContingencyBehavior {
 }
 
 export interface AgendaBehavior {
+  comeJoinUs?:boolean;
   leadersWorldBurn?:boolean;
   agendaRoundPolicy?:"chosen"|"forging"|"mobilization"|"seeds"|"seizing";
   cannotBeDiscarded?:boolean;
@@ -2952,6 +2973,7 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  copyEntryKind?: "changeling" | "drone" | "reverse" | "shadow" | "agenda" | "mutual";
   discardResponse?:{kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"|"shambah"};
   playedMarkRequirements?:MarkName[];
   maxControlledCopies?: number;
@@ -2995,14 +3017,28 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"enhancement.changeling-net",copyEntryKind:"changeling",enhancement:{attachTo:"character",forbidAmbassador:true,uniquePerHost:true}}),
+  behavior({id:"fleet.drone-fleet",copyEntryKind:"drone",fleet:{}}),
+  behavior({id:"conflict.reverse-engineering",copyEntryKind:"reverse",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:10,validateTargetEntries:true,targetAnyInPlay:true,targetAssetTypes:["enhancement"],onWin:[]}}),
+  behavior({id:"conflict.we-think-alike",copyEntryKind:"agenda",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,allowAlternateOpposition:["diplomacy"],validateTargetEntries:false,targetAgenda:{},onWin:[]}}),
+  behavior({id:"enhancement.shadow-of-a-shadow",copyEntryKind:"shadow",enhancement:{targetFaction:true,targetSelfFaction:true}}),
+  behavior({id:"enhancement.mutual-defense",copyEntryKind:"mutual",enhancement:{global:true,requireIsaSponsor:true,cannotBeBlanked:true}}),
+  behavior({id:"fixture.control.cannot-promote",character:{cannotPromote:true}}),
+  behavior({id:"event.conflicting-loyalties",event:{loyaltyContest:true,influenceCost:10,target:"none",recordEffects:true,ops:[{op:"loyaltyContest"}]}}),
+  behavior({"id":"conflict.alien-takeover","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"alien","conflictType":"leadership","allowAlternateParticipation":["intrigue"],"allowAlternateOpposition":["intrigue"],"chooseAlternateParticipation":true,"targetFaction":{"otherFaction":true}},"aftermath":{"conflictControl":"alien","conflictConversionOnly":true,"needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[]}}),
+  behavior({"id":"conflict.anarchy","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"anarchy","conflictType":"diplomacy","targetFaction":{"otherFaction":true}}}),
+  behavior({"id":"conflict.learn-their-weakness","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"weakness","conflictType":"untyped","allowAlternateParticipation":["military","psi"],"allowAlternateOpposition":["military","psi"],"chooseAlternateParticipation":true},"enhancement":{"conflictControl":"weakness"}}),
+  behavior({"id":"conflict.psychedelic-program","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"psychedelic","conflictType":"psi","requireFactionMarks":{"mark":"conspiracy","amount":3},"validateTargetEntries":true,"targetCharacter":{"supporting":false,"notAmbassador":true,"otherController":true}},"aftermath":{"conflictControl":"psychedelic","conflictConversionOnly":true,"needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[]}}),
+  behavior({"id":"conflict.strike-at-the-heart","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"heart","conflictType":"diplomacy","allowAlternateParticipation":["intrigue"],"allowAlternateOpposition":["intrigue"],"chooseAlternateParticipation":true,"requiresShadowWar":true}}),
+  behavior({"id":"conflict.defense-treaty","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"discardUnlessConverted":true,"conflictControl":"treaty","conflictType":"diplomacy","targetFaction":{"otherFaction":true,"otherRace":true}},"enhancement":{"conflictControl":"treaty"}}),
   behavior({"id":"conflict.acknowledge-legitimacy","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"legitimacy","conflictType":"diplomacy","validateTargetEntries":true,"targetCharacter":{"supporting":false}}}),
   behavior({"id":"conflict.errand-of-mercy","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"mercy","conflictType":"untyped","chooseAlternateParticipation":true,"allowAlternateParticipation":["diplomacy","intrigue","leadership","military","psi"]}}),
   behavior({"id":"conflict.raid-shipping","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"raid","conflictType":"military","dualConflictType":"intrigue"}}),
   behavior({"id":"conflict.sleeper-personality","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"sleeper","conflictType":"intrigue","dualConflictType":"psi","validateTargetEntries":true,"targetCharacter":{"supporting":false,"innerCircle":true,"notAmbassador":true}}}),
   behavior({"id":"conflict.the-great-machine","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":true,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"machine","conflictType":"diplomacy","dualConflictType":"military","chooseSupportedSide":true}}),
   behavior({"id":"conflict.tyranny-enthroned","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"lateConflictKind":"tyranny","conflictType":"untyped","chooseAlternateParticipation":true,"allowAlternateParticipation":["diplomacy","intrigue","military"]}}),
-  behavior({"id":"conflict.shadow-cloud","conflict":{"recurringKind":"cloud","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"shadow","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
-  behavior({"id":"conflict.vorlon-planet-killer","conflict":{"recurringKind":"killer","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"vorlon","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.shadow-cloud","conflict":{"requiresShadowWar":true,"recurringKind":"cloud","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"shadow","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.vorlon-planet-killer","conflict":{"requiresShadowWar":true,"recurringKind":"killer","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"vorlon","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
   behavior({"id":"conflict.thirdspace","conflict":{"recurringKind":"thirdspace","chooseAlternateParticipation":true,"allowAlternateParticipation":["intrigue","military"],"allowAlternateOpposition":["intrigue","military"],"conflictType":"untyped","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":10}}),
   behavior({"id":"conflict.nanotech-plague","conflict":{"recurringKind":"plague","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":11,"requireFactionMarks":{"mark":"shadow","amount":5},"targetFaction":{"otherFaction":true},"validateTargetEntries":true}}),
   behavior({id:"enhancement.apocalypse-box",enhancement:{apocalypseBox:true,attachTo:"character",permanentHostMarksOnEntry:{doom:1}}}),
@@ -3133,6 +3169,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id":"aftermath.mass-carnage","aftermath":{"continuityPolicy":"carnage","needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":true,"useSelectedFilter":false,"ops":[{"op":"continuityCard","kind":"carnage"}]}}),
   behavior({id:"event.first-one-involvement",event:{combatSearchPolicy:"first-one",influenceCost:0,target:"none",chooseInfluence:"first-one",recordEffects:true,ops:[{op:"combatSearch",kind:"first-one"}]}}),
   behavior({id:"event.a-shot-in-the-dark",event:{combatSearchPolicy:"shot-dark",influenceCost:0,target:"none",tacticalEvent:"shot-dark",recordEffects:true,ops:[{op:"tacticalEvent",kind:"shot-dark"}]}}),
+  behavior({id:"character.captain-sheridan-combat",character:{captainContingencySearch:true,assumesSinclairReplacement:true,namedSuccessor:{name:"John Sheridan",cost:10,transferAllAttachments:true,transferMarks:true}}}),
+  behavior({id:"aftermath.hidden-agent",aftermath:{hiddenAgent:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"own-ambassador",ambassadorOnlyAttachment:true,validateTargetEntries:true,remainsInPlay:true,ops:[{op:"hiddenAgent"}]}}),
+  behavior({id:"agenda.come-join-us",agenda:{comeJoinUs:true,hidden:false,major:false,blocksStandardVictory:false,activated:{rotate:true,target:"any-in-play",joinUsConflict:true,validateTargets:true,ops:[{op:"joinUsConflict"}]}}}),
+  behavior({id:"conflict.come-join-us",conflict:{conflictType:"psi",allowAlternateOpposition:["intrigue"],resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,onWin:[{op:"joinUsMark"}]}}),
+  behavior({id:"event.a-world-gone-mad",event:{remainingTactics:"world",influenceCost:5,target:"character",recordEffects:true,ops:[{op:"remainingTactics",kind:"world"}]}}),
+  behavior({id:"event.you-are-expendable",event:{remainingTactics:"expendable",influenceCost:0,target:"none",irrevocable:true,recordEffects:true,ops:[{op:"remainingTactics",kind:"expendable"}]}}),
+  behavior({id:"event.interstellar-alliance",event:{remainingTactics:"isa",influenceCost:0,target:"none",irrevocable:true,recordEffects:true,ops:[{op:"remainingTactics",kind:"isa"}]},aftermath:{ops:[],needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,remainsInPlay:true,activated:{rotate:false,allowRotated:true,anyPlayer:true,isaAdmission:true,influenceCost:5,target:"none",ops:[{op:"isaAdmissionVote"}]}}}),
+  behavior({id:"enhancement.fate-awaits",enhancement:{global:true,fateAwaits:true,activated:{rotate:false,allowRotated:true,anyPlayer:true,influenceCost:5,target:"none",ops:[{op:"ignoreFateAwaits"}]}}}),
   behavior({id:"enhancement.main-gun",enhancement:{combatSearchPolicy:"main-gun",attachTo:"fleet",uniquePerHost:true}}),
   behavior({id:"contingency.psychic-trauma",contingency:{combatSearchPolicy:"trauma",attachTo:"character",requireHostTeep:true,requiresConflictCard:false,trigger:"hostOpposesUsingPsi",ops:[]}}),
   behavior({id:"aftermath.valen",aftermath:{combatSearchPolicy:"valen",needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireBabylon4Conflict:true,validateTargetEntries:true,ops:[{op:"combatSearch",kind:"valen"}]}}),
@@ -3226,7 +3270,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({"id":"conflict.blockade","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"military","conditionConflict":"blockade","validateTargetEntries":true,"targetFaction":{"otherFaction":true,"minTension":4},"onWin":[{"op":"conditionConflict","kind":"blockade"},{"op":"returnConflictToHand"}]}}),
   behavior({"id":"conflict.anti-telepath-virus","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"intrigue","conditionConflict":"virus","discardUnlessConverted":true,"onWin":[{"op":"conditionConflict","kind":"virus"},{"op":"convertConflict","cardType":"aftermath","target":"global","subtypes":[]}]},"aftermath":{"conflictConversionOnly":true,"needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[],"teepSponsorMultiplier":2,"generatedDiscardConflict":{"type":"diplomacy","automaticOpposition":0}}}),
   behavior({"id":"conflict.out-of-my-sky","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"military","conditionConflict":"out-sky","initiationCost":10,"validateTargetEntries":true,"targetFaction":{"otherFaction":true},"chooseAlternateParticipation":true,"allowAlternateParticipation":["diplomacy"],"onWin":[{"op":"gainInfluence","amount":1},{"op":"conditionConflict","kind":"out-sky"}]}}),
-  behavior({"id":"conflict.force-them-back","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"untyped","conditionConflict":"force-back","onWin":[{"op":"conditionConflict","kind":"force-back"}]}}),
+  behavior({"id":"conflict.force-them-back","conflict":{"requiresShadowWar":true,"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"untyped","conditionConflict":"force-back","onWin":[{"op":"conditionConflict","kind":"force-back"}]}}),
   behavior({"id":"agenda.eyes-and-ears","agenda":{"conditionAgenda":"eyes","hidden":false,"major":false,"blocksStandardVictory":false,"declarationConflict":{"type":"intrigue","cost":6,"behaviorId":"generated.eyes-and-ears"}}}),
   behavior({"id":"generated.eyes-and-ears","conflict":{"resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"conflictType":"intrigue","conditionConflict":"eyes","onWin":[{"op":"powerBonus","amount":1}]}}),
   behavior({"id":"agenda.local-supremacy","agenda":{"conditionAgenda":"supremacy","hidden":false,"major":false,"blocksStandardVictory":false,"activatedChoices":[{"choiceId":"tension","label":"Lose 1 influence: increase tension","conditionAction":"supremacy-tension","rotate":false,"allowRotated":true,"loseInfluenceCost":1,"target":"faction","allowSelfFactionTarget":false,"validateTargets":true,"ops":[{"op":"conditionAction","kind":"supremacy-tension"}]},{"choiceId":"unrest","label":"Lose 1 influence: increase unrest","conditionAction":"supremacy-unrest","rotate":false,"allowRotated":true,"loseInfluenceCost":1,"target":"faction","allowSelfFactionTarget":true,"validateTargets":true,"ops":[{"op":"conditionAction","kind":"supremacy-unrest"}]}]}}),
@@ -3785,7 +3829,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"enhancement.university-complex",enhancement:{attachTo:"location",hostControl:"any",entryHostLoyalToController:true,racialSingleAbilityRoles:{roles:["Aide","Agent","Captain"],amount:1}}}),
   behavior({id:"fleet.security-fleet",fleet:{sponsorMinRaceFactions:{race:"Non-Aligned",count:2},outsideAttackRaceReciprocal:"Non-Aligned"}}),
   behavior({id:"fleet.vree-saucers",fleet:{sponsorAnyFaction:true,sponsorCostMultiplier:2,readyFleetAttackRetaliation:1}}),
-  behavior({id:"fleet.nova-dreadnoughts",fleet:{neutralizedFleetRecovery:{rotateTrait:"General",requireWar:true}}}),
+  behavior({id:"fleet.nova-dreadnoughts",fleet:{neutralizedFleetRecovery:{rotateTrait:"General",requireWar:true,targetName:"Nova Dreadnoughts"}}}),
   behavior({id:"enhancement.babylon-5-war-council",enhancement:{sponsorForbidFactionMarks:["shadow","vorlon"],unmarkedFleetServices:{discount:1,repairPerInfluence:2}}}),
   behavior({id:"enhancement.arsenal-of-yesterdays",enhancement:{targetFaction:true,targetSelfFaction:true,characterEnhancementSponsor:true,ownCharacterEnhancementDiscount:{normal:1,traits:["Corporate","Explorer"],special:4}}}),
   behavior({id:"character.alyt-neroon",character:{canReplaceNamed:["Neroon"],mustReplaceNamed:["Neroon"],replacementTerms:{cost:10,ambassadorOnly:true},transferAllReplacementAttachments:true,transferReplacementMarks:true,sponsorDiscountWhileLeading:{fleetRace:"Minbari",characterTrait:"Warrior Caste",normal:1,leading:2}}}),
@@ -8218,8 +8262,28 @@ byId.set("event.gain-1", byId.get("event.gain-one")!);
 byId.set("event.lose-2", byId.get("event.lose-two")!);
 byId.set("event.transfer-1", byId.get("event.transfer-one")!);
 
+/** Self-contained references survive save/replay without a mutable runtime registry. */
+export function copiedTextBehaviorRef(donor:string,original:string|undefined,donorName:string,recipientName:string,text:string):string {
+  const upstream=donor.startsWith("copied-text:")?JSON.parse(donor.slice("copied-text:".length)) as {donor:string;costName?:string}:undefined;
+  const costName=upstream?.costName??donorName;
+  const escaped=costName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const namedRotation=costName!==recipientName && new RegExp(`\\bRotate\\s+${escaped}\\b[^.!?]*\\bto\\b`,"i").test(text);
+  return "copied-text:"+JSON.stringify({donor:upstream?.donor??donor,original,namedRotation,costName});
+}
 export function getBehavior(id: string | undefined): Behavior | undefined {
   if (!id) return undefined;
+  if(id.startsWith("copied-text:")) {
+    const spec=JSON.parse(id.slice("copied-text:".length)) as {donor:string;original?:string;namedRotation:boolean};
+    const donor=getBehavior(spec.donor),original=getBehavior(spec.original);
+    if(!donor?.character)return donor;
+    const character={...donor.character,inherentTraits:original?.character?.inherentTraits,personalityGroup:original?.character?.personalityGroup,personalityNames:original?.character?.personalityNames,drakhAmbassador:original?.character?.drakhAmbassador};
+    if(spec.namedRotation) {
+      if(character.activated?.rotate)delete character.activated;
+      character.activatedChoices=character.activatedChoices?.filter(action=>!action.rotate);
+      delete character.additionalConflictSource;
+    }
+    return {...donor,character};
+  }
   const priced = id.match(/^(event\.[\w-]+)@cost=(\d+)$/);
   if (priced && genericEventBehavior(priced[1]!)) {
     const base = byId.get(priced[1]!);

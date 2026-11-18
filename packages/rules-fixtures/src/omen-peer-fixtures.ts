@@ -7,6 +7,24 @@ import {serviceChoice,serviceConflict,serviceResolve} from "./finite-services-fi
 import {powerOf,currentAbility} from "../../engine-kernel/src/stats";
 function peerPrintHost(d:CardDefinition){return d.primaryType==="character"&&d.printedCost!==null&&d.printedCost>=4&&/Human Ambassador['’]s Assistant/i.test(d.printedText+" "+d.boldTraits.join(" "))&&!/cannot (?:be (?:the )?target of|host|have).{0,20}contingenc/i.test(d.printedText);}
 function spareAssistant(s:ReturnType<typeof omenSetup>){const d={...s.make("omen-spare-assistant","character",{intrigue:3},["Human Ambassador's Assistant."]),printedCost:4};return put(s,HUMAN,d);}
+function prepareOmenEventPeer(s:ReturnType<typeof omenSetup>,peer:CardDefinition,conflictId:string,rotatingId:string):string[] {
+ if(peer.id==="owner:1295") {
+  // Secret Strike requires no conflict initiated by its actor this turn.
+  s.engine.state.conflicts.find(c=>c.id===conflictId)!.initiatorSeat=HUMAN;
+  const declaration=put(s,NARN,s.catalog.get("fixture.conflict.diplomacy")!,"hand");
+  return [rotatingId,`declare:${declaration.id}`,HUMAN,s.hostId];
+ }
+ if(peer.id==="owner:1564") {
+  // Supply a real, recorded three-influence gain to its actual target.
+  const income=omenEvent(s,HUMAN,"fixture.omen.gain","omen-trivial-gains-target-income");
+  const before=s.seat.influenceRating;
+  action(s,`play:${income.id}`);omenDrive(s);
+  expect(s.seat.influenceRating-before).toBe(3);
+  expect(s.engine["turnInfluenceGains"](HUMAN)).toBe(3);
+  return [s.hostId,`seat:${HUMAN}`,HUMAN];
+ }
+ return [];
+}
 function outfoxedSourcePeer(peer:CardDefinition){
  const s=omenSetup("owner:1053"),host=omenAssistant(s);omenPlace(s,host.id);const sample=put(s,NARN,peer,"hand"),rating=s.other.influenceRating;
  const cancel={"omen-outfoxed":"reveal","omen-outfoxed-mark":"strife"};
@@ -27,7 +45,11 @@ function outfoxedSourcePeer(peer:CardDefinition){
    expect(s.engine.state.eventPlays.some(p=>p.sourceInstanceId===sample.id&&!p.reversed)).toBe(true);
    return s;
   }
-  action(s,`play:${sample.id}`,NARN);omenDrive(s,false,{},[nightwatch.id,c.id,"1",s.other.ambassadorInstanceId!]);expect(s.engine.state.eventPlays.some(p=>p.sourceInstanceId===sample.id&&p.definitionId===peer.id&&!p.reversed)).toBe(true);expect(s.other.influenceRating).toBe(rating);
+  const nativePreferred=prepareOmenEventPeer(s,peer,c.id,nightwatch.id),paid=s.other.appliedInfluence;
+  action(s,`play:${sample.id}`,NARN);omenDrive(s,false,{},[...nativePreferred,nightwatch.id,c.id,"1",s.other.ambassadorInstanceId!]);
+  expect(s.engine.state.eventPlays.some(p=>p.sourceInstanceId===sample.id&&p.definitionId===peer.id&&!p.reversed)).toBe(true);expect(s.other.influenceRating).toBe(rating);
+  if(peer.id==="owner:1295") {expect(owned(s,nightwatch.id).rotated).toBe(true);expect(s.other.appliedInfluence-paid).toBe(5);expect(s.engine.state.conflicts.some(c=>c.initiatorSeat===NARN&&c.status==="initiated")).toBe(true);}
+  if(peer.id==="owner:1564") {expect(s.other.appliedInfluence-paid).toBe(9);expect(s.engine["turnInfluenceGains"](HUMAN)).toBe(3);expect(s.seat.influenceRating).toBe(90);}
  }else if(peer.primaryType==="agenda"){
   if(peer.id==="owner:1007"){s.other.race="Human";s.other.psiCorps=true;}if(peer.id==="owner:1322")s.other.race="Minbari";
   if(peer.id==="owner:1508"){s.other.drakh=true;s.other.race="Drakh";}
@@ -54,6 +76,15 @@ function outfoxedSourcePeer(peer:CardDefinition){
    // Sponsoring this actual Drakh agenda causes no income occurrence.
    expect(s.other.influenceRating).toBe(rating);
    expect(owned(s,sample.id).zone).toBe("agenda");
+  }else if(peer.id==="owner:378") {
+   const ambassador=owned(s,s.other.ambassadorInstanceId!),marks=s.engine["markTotal"](ambassador,"vorlon"),paid=s.other.appliedInfluence;
+   action(s,`activate:${sample.id}`,NARN);omenDrive(s,false,{},["mark",ambassador.id]);
+   expect(s.engine["markTotal"](owned(s,ambassador.id),"vorlon")).toBe(marks+1);
+   expect(s.other.appliedInfluence-paid).toBe(7);expect(s.other.influenceRating).toBe(rating);
+  }else if(peer.id==="owner:63") {
+   const babylon=s.engine.state.babylon5Influence;
+   action(s,`babylon-transfer:${sample.id}`,NARN);omenDrive(s);
+   expect(s.engine.state.babylon5Influence).toBe(babylon+1);expect(s.other.influenceRating).toBe(rating-1);
   }else if(peer.id!=="owner:1007"){expect(peer.id).toBe("owner:642");const active=powerOf(s.other,s.engine.state,s.catalog);owned(s,sample.id).suppressed=true;expect(powerOf(s.other,s.engine.state,s.catalog)).toBe(active-2);owned(s,sample.id).suppressed=false;}
  }else{
   expect(peer.primaryType).toBe("contingency");let target=s.other.ambassadorInstanceId!,c:ReturnType<typeof serviceConflict>|undefined,member:ReturnType<typeof put>|undefined;
@@ -112,11 +143,14 @@ export function probeOmenPeer(d:CardDefinition,peer?:CardDefinition){if(!peer)re
     expect(s.other.appliedInfluence).toBe(paid);expect(owned(s,sample.id).zone).toBe("hand");
     s.engine.state.relations.push({id:"zog-peer-free-trade",kind:"free-trade",parties:[HUMAN,NARN]});
   }
+  const nativePreferred=prepareOmenEventPeer(s,peer,c.id,nightwatch.id);
   const peerRating=s.other.influenceRating,peerPaid=s.other.appliedInfluence;
   action(s,`play:${sample.id}`,NARN);
-  for(let n=0;n<60;n++){const p=s.engine.state.pending;if(!p||["action","discard","aftermath"].includes(p.kind))break;if(p.resume.flow==="card-play-negation"){expect(p.options.some(o=>o.id===`${s.subjectId}|zog`)).toBe(false);pick(s,"decline");}else omenDrive(s,false,{},[c.id,s.hostId,nightwatch.id,"0"]);}
+  for(let n=0;n<60;n++){const p=s.engine.state.pending;if(!p||["action","discard","aftermath"].includes(p.kind))break;if(p.resume.flow==="card-play-negation"){expect(p.options.some(o=>o.id===`${s.subjectId}|zog`)).toBe(false);pick(s,"decline");}else omenDrive(s,false,{},[...nativePreferred,c.id,s.hostId,nightwatch.id,"0"]);}
   expect(s.subject.faceDown).toBe(true);expect(s.engine.state.eventPlays.some(p=>p.definitionId===peer.id&&!p.reversed)).toBe(true);expect(owned(s,nw.id).definitionId).toBe(nw.definitionId);
   if(peer.id==="owner:1556"){expect(s.other.influenceRating-peerRating).toBe(1);expect(s.other.appliedInfluence-peerPaid).toBe(7);}
+  if(peer.id==="owner:1295"){expect(owned(s,nightwatch.id).rotated).toBe(true);expect(s.other.appliedInfluence-peerPaid).toBe(5);expect(s.engine.state.conflicts.some(c=>c.initiatorSeat===NARN&&c.status==="initiated")).toBe(true);}
+  if(peer.id==="owner:1564"){expect(s.other.appliedInfluence-peerPaid).toBe(9);expect(s.seat.influenceRating).toBe(90);}
   const actual=omenEvent(s,NARN,"fixture.omen.elder","omen-peer-positive-elder");owned(s,s.other.ambassadorInstanceId!).marks.shadow=1;const rating=s.other.influenceRating;action(s,`play:${actual.id}`,NARN);for(let n=0;n<12&&!s.engine.state.pending?.options.some(o=>o.id===`${s.subjectId}|zog`);n++)pick(s,"decline");pick(s,`${s.subjectId}|zog`);omenDrive(s,false,{"omen-zog-return":"discard"});expect(s.other.influenceRating).toBe(rating);expect(s.subject.zone).toBe("discard");return s;
  }
  if(d.id==="owner:1733"&&peer.primaryType==="conflict"){

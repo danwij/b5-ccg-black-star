@@ -368,6 +368,16 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(["owner:56","owner:71","owner:1414","owner:262"].includes(card.id)) return ["character"];
+  if(card.id === "owner:1159") return ["character","conflict"];
+  if(card.id === "owner:784") return ["character","fleet"];
+  if(card.id === "owner:337") return ["fleet"];
+  if(card.id==="owner:226")return ["character"];
+  if(card.id==="owner:414")return ["fleet"];
+  if(card.id==="owner:1250")return ["enhancement","character","fleet","location","agenda","group"];
+  if(card.id==="owner:1675")return ["agenda"];
+  if(card.id==="owner:1340")return ["character","fleet","conflict","enhancement"];
+  if(card.id==="owner:953")return ["fleet","character","conflict"];
   if(card.id==="owner:69")return ["character","conflict"];
   if(card.id==="owner:173")return ["character"];
   if(card.id==="owner:235")return ["character","fleet","conflict","enhancement","aftermath","contingency"];
@@ -379,6 +389,10 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(card.id==="owner:1589")return ["conflict"];
   if(card.id==="owner:504")return ["character","fleet","group","conflict"];
   if(card.id==="owner:1014")return ["character"];
+  if(["owner:22","owner:499","owner:633","owner:1712"].includes(card.id))return ["character"];
+  if(card.id==="owner:199")return ["character","fleet","contingency"];
+  if(card.id==="owner:249")return ["agenda"];
+  if(card.id==="owner:706")return ["conflict"];
   if(card.id==="owner:1719"||card.id==="owner:242")return ["character"];
   if(card.id==="owner:1050")return ["character","fleet"];
   if(card.id==="owner:503")return ["character","fleet","location"];
@@ -1374,6 +1388,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
 function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): string[] {
   if (vanilla || !behavior) return ["vanilla-body"];
   const keys = new Set<string>([`behavior:${behavior.id}`]);
+  if(behavior.copyEntryKind)keys.add(`copy-entry:${behavior.copyEntryKind}`);
   if(behavior.character?.leadersWorldCharacter)keys.add(`leaders-worlds:${behavior.character.leadersWorldCharacter}`);
   if(behavior.group?.leadersWorldHive)keys.add("leaders-worlds:hive");
   if(behavior.agenda?.leadersWorldBurn)keys.add("leaders-worlds:burn");

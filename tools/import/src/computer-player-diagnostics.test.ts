@@ -22,7 +22,10 @@ describe("computer-player diagnostics", () => {
     expect(traced.tacticalDecisions.every(row => row.options.every(option => option.factors?.reachableReward !== undefined || option.id.startsWith("attack:") || option.id.startsWith("sponsor:") && option.sourceType === "fleet"))).toBe(true);
     expect(traced.run).toMatchObject({ decisions: plain.decisions, decisionKinds: plain.decisionKinds, reason: plain.reason });
     expect(traced.final.factions.map(faction => ({ seat: faction.seatId, influence: faction.influenceRating, power: faction.power }))).toEqual(plain.factions);
-  }, 60000);
+    // This case runs two complete matches. Seed43 profiling (2026-11-18)
+    // measured31.5s isolated and64.7s with shared replay storage; allow suite contention.
+    // Evidence: remaining-twenty-20261118b/seed43-profile-summary.json.
+  }, 120000);
 
   it("counts stalled turns rather than repeated choices within a turn", () => {
     const rows = [row(1), ...Array.from({ length: 10 }, () => row(2)), row(3), row(4), row(5)];

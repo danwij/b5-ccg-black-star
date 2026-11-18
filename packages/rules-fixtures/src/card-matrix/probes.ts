@@ -1,6 +1,8 @@
+import {copyEntryIds,probeCopyEntry,propertyCopyEntry} from "../copy-entry-peers";
 import {leadersWorldsCardIds as leadersWorldsIds,probeLeadersWorlds,propertyLeadersWorlds} from "../leaders-worlds-peers";
 import {entryPromotionIds,propertyEntryPromotion} from "../entry-promotion-five-fixtures";
 import {probeEntryPromotion} from "../entry-promotion-five-peers";
+import {remainingTacticsRefs,probeRemainingTactics,propertyRemainingTactics} from "../remaining-tactics-fixtures";
 import {probeApocalypse,propertyApocalypse} from "../tactics-apocalypse-fixtures";
 import {probeFeint,propertyFeint} from "../tactics-feint-fixtures";
 import {probeNotAlone,propertyNotAlone} from "../tactics-not-alone-fixtures";
@@ -29,6 +31,7 @@ import {probeSampledBoundary} from "../sampled-printing-boundaries";
 import {mobilizationIds,probeMobilization,propertyMobilization} from "../mobilization-twenty-fixtures";
 import {continuityIds,probeContinuity,propertyContinuity} from "../continuity-twenty-fixtures";
 import {ongoingIds,probeOngoing,propertyOngoing} from "../ongoing-twenty-fixtures";
+import {controlConflictIds,probeControlConflict,propertyControlConflict} from "../conflict-control-seven-fixtures";
 import {lateConflictIds,probeLateConflict,propertyLateConflict} from "../late-conflict-six-fixtures";
 import {conditionIds,probeConditions,propertyConditions} from "../conditions-twenty-fixtures";
 import {finiteServiceIds,probeFiniteService,propertyFiniteService} from "../finite-services-five-fixtures";
@@ -489,6 +492,7 @@ export function probeSpot(plan: CardTestPlan): void {
  */
 export function probeCore(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card);return;}
   if(plan.card.id==="owner:1014"){probeNotAlone(plan.card);return;}
@@ -517,7 +521,9 @@ export function probeCore(plan: CardTestPlan): void {
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
   if(conditionIds.includes(plan.card.id)){probeConditions(plan.card);return;}
+  if(controlConflictIds.includes(plan.card.id)){probeControlConflict(plan.card);return;}
   if(lateConflictIds.includes(plan.card.id)){probeLateConflict(plan.card);return;}
+  if(copyEntryIds.includes(plan.card.id)){probeCopyEntry(plan.card);return;}
   if(leadersWorldsIds.includes(plan.card.id)){probeLeadersWorlds(plan.card);return;}
   if(ongoingIds.includes(plan.card.id)){probeOngoing(plan.card);return;}
   if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card);return;}
@@ -727,6 +733,7 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card);return;}
   if(plan.card.id==="owner:1014"){probeNotAlone(plan.card);return;}
@@ -756,7 +763,9 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card);return;}
   if(conditionIds.includes(plan.card.id)){probeConditions(plan.card);return;}
+  if(controlConflictIds.includes(plan.card.id)){probeControlConflict(plan.card);return;}
   if(lateConflictIds.includes(plan.card.id)){probeLateConflict(plan.card);return;}
+  if(copyEntryIds.includes(plan.card.id)){probeCopyEntry(plan.card);return;}
   if(leadersWorldsIds.includes(plan.card.id)){probeLeadersWorlds(plan.card);return;}
   if(ongoingIds.includes(plan.card.id)){probeOngoing(plan.card);return;}
   if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card);return;}
@@ -2947,6 +2956,7 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card,counterpart);return;}
+  if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card,counterpart);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card,counterpart);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card,counterpart);return;}
   if(plan.card.id==="owner:1014"){probeNotAlone(plan.card,counterpart);return;}
@@ -2977,7 +2987,9 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(nextCharacterPolicyIds.includes(plan.card.id)){probeNextCharacterPolicy(plan.card,counterpart);return;}
   if(fleetPolicyIds.includes(plan.card.id)){probeFleetPolicy(plan.card,counterpart);return;}
   if(conditionIds.includes(plan.card.id)){probeConditions(plan.card,counterpart);return;}
+  if(controlConflictIds.includes(plan.card.id)){probeControlConflict(plan.card,counterpart);return;}
   if(lateConflictIds.includes(plan.card.id)){probeLateConflict(plan.card,counterpart);return;}
+  if(copyEntryIds.includes(plan.card.id)){probeCopyEntry(plan.card,counterpart);return;}
   if(leadersWorldsIds.includes(plan.card.id)){probeLeadersWorlds(plan.card,counterpart);return;}
   if(ongoingIds.includes(plan.card.id)){probeOngoing(plan.card,counterpart);return;}
   if(finiteServiceIds.includes(plan.card.id)){probeFiniteService(plan.card,counterpart);return;}
@@ -3468,6 +3480,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(remainingTacticsRefs[plan.card.id]){propertyRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){propertyApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){propertyFeint(plan.card);return;}
   if(plan.card.id==="owner:1014"){propertyNotAlone(plan.card);return;}
@@ -3501,7 +3514,9 @@ function probeExistingProperty(plan: CardTestPlan): void {
   if(nextCharacterPolicyIds.includes(plan.card.id)){propertyNextCharacterPolicy(plan.card);return;}
   if(fleetPolicyIds.includes(plan.card.id)){propertyFleetPolicy(plan.card);return;}
   if(conditionIds.includes(plan.card.id)){propertyConditions(plan.card);return;}
+  if(controlConflictIds.includes(plan.card.id)){propertyControlConflict(plan.card);return;}
   if(lateConflictIds.includes(plan.card.id)){propertyLateConflict(plan.card);return;}
+  if(copyEntryIds.includes(plan.card.id)){propertyCopyEntry(plan.card);return;}
   if(leadersWorldsIds.includes(plan.card.id)){propertyLeadersWorlds(plan.card);return;}
   if(ongoingIds.includes(plan.card.id)){propertyOngoing(plan.card);return;}
   if(finiteServiceIds.includes(plan.card.id)){propertyFiniteService(plan.card);return;}

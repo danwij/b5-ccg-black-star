@@ -1142,7 +1142,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a non-ambassador character controlled by a player whose race has a tension of 5 toward a race in play. Next turn, the target must initiate and win a conflict targeting that race (or a player/faction of that race). If he does not, he must demote or discard the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-world-gone-mad"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_world_gone_mad.webp"
@@ -1159,9 +1161,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[complex-unclassified] wave=blocked",
+    "coverageNote": "Owner printing 22 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -2907,7 +2909,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. You must have 10 influence to initiate this conflict. Target another faction. Intrigue may be used in this conflict. If successful by 10 or more, this card becomes an Aftermath on the target with the following text: Your characters cannot be promoted. Rotate this Aftermath to initiate a Leadership Conflict targeting another player in which Intrigue may be used. If successful, transfer this aftermath to that faction."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.alien-takeover"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "alien_takeover.webp"
@@ -2924,9 +2928,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, aftermath-targeting, activated-rotate, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 56 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -3722,7 +3726,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a Non-Aligned player. You may not target yourself. If successful, the target must choose another species ambassador in his Inner Circle to become his new faction ambassador. (Transfer to the new faction ambassador all aftermaths, contingencies, enhancements, and marks that can only be attached to an ambassador.) If the target cannot choose a new faction ambassador, he must instead demote all of his Inner Circle characters except his ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.anarchy"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "anarchy.webp"
@@ -3739,9 +3745,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[contingency, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 71 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -10454,7 +10460,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "May be replaced by John Sheridan, transferring all attached cards and marks. John Sheridan is considered to have replaced Jeffrey Sinclair. Whenever Captain Sheridan, or a fleet he leads, is attacked, you may search through your deck until you come to the first Contingency you find that could be revealed if it had been under Captain Sheridan, or the fleet he leads, and immediately play and reveal it before resolving the attack. (Shuffle your deck afterwards.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.captain-sheridan-combat"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "captain_sheridan_(contingencies).webp"
@@ -10471,9 +10479,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, search-shuffle, contingency] wave=blocked",
+    "coverageNote": "Owner printing 199 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -11846,7 +11854,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique.  Target a non-ambassador character.  The target may rotate this enhancement to (while rotated) either treat the enhanced character as if he had the text of another character in play or cause the enhanced character to suffer no damage when attacked.  Each time this enhancement is rotated, flip a coin.  If the result is tails, remove the character from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.changeling-net"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "changeling_net.webp"
@@ -11863,9 +11873,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 226 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13035,7 +13045,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate to initiate a Psi Conflict targeting another agenda in play. Intrigue may be used to oppose this conflict. If successful, the agenda gains a Conspiracy Mark (which it confers to that faction's ambassador). Any agenda that gives a bonus to power gives you the same gain of power that it gives to its controller, up to a limit equal to the number of Conspiracy Marks on such an agenda."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.come-join-us"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "come_join_us.webp"
@@ -13052,9 +13064,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 249 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -13710,7 +13722,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Sponsor a limited character someone else has in play.  Both copies of the character become rotated supporting characters.  Whoever applies the most influence to promote the character on the next turn keeps the character, the other discards him (both discard if tied).  You must apply at least the amount you would normally require to promote the character."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.conflicting-loyalties"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "conflicting_loyalties.webp"
@@ -13727,9 +13741,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 262 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17576,7 +17590,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target another race. Apply your tension toward that race plus theirs toward your race as opposition. If successful, this card becomes a faction enhancement for each of you. You may each cause fleets of the other race to act as if they were under your control while you are the target of a Military conflict. If either player's tension reaches 5, discard this card."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.defense-treaty"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defense_treaty.webp"
@@ -17593,9 +17609,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 337 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -21625,7 +21641,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "When sponsored, target a fleet you control that is loyal to your race (even a Limited fleet). The cost to sponsor Drone Fleet is equal to the printed cost of the target. Drone Fleet gains the printed Military, cost, and effect text of the target."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "fleet.drone-fleet"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "drone_fleet.webp"
@@ -21642,9 +21660,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 414 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26081,7 +26099,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Any effect which requires the purging of a mark requires the purging of 2 marks of that type instead.  Any player may apply 5 influence to ignore this effect for the rest of the turn"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.fate-awaits"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "fate_awaits.webp"
@@ -26098,9 +26118,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy] wave=blocked",
+    "coverageNote": "Owner printing 499 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -33129,7 +33149,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target your ambassador.  Select another faction that participated in the conflict.  Discard any Hidden Agent that faction has affecting your faction.  The selected player must choose and show you his face-down conflict card before you choose your conflict each turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.hidden-agent"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "hidden_agent.webp"
@@ -33146,9 +33168,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 633 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -36893,7 +36915,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. If the ISA does not exist, target all non-Drakh factions. In any order you choose, ask each player whether or not he wishes to join the ISA. If at least one player in addition to yourself agrees to join: The ISA is formed, all players who agreed to join are members, you are the ISA Founder, and this card becomes an Irrevocable Global Aftermath with the following text: As an action, a non-Drakh player may apply 5 influence to call an ISA vote which, if it passes, admits that player to the ISA. Each ISA member counts +1 to his influence rating for each race that belongs to the ISA other than his own. ISA members cannot initiate Military Conflicts that either: target another ISA member or a card controlled by an ISA member; and/or could lower Babylon 5's influence. Each player who is not an ISA member has the amount of power he needs to win increased by +2 for each ISA member. If the ISA ever has only 1 member, discard this card; the ISA no longer exists."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.interstellar-alliance"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "interstellar_alliance.webp"
@@ -36910,9 +36934,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, aftermath-targeting] wave=politics",
+    "coverageNote": "Owner printing 706 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -41134,7 +41158,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "If successful, this conflict becomes a faction enhancement. Your characters with Psi may rotate to aid any fleet. That fleet gains damage resistance when in combat with Shadow Fleets equal to half the character's Psi. If a fleet your character is aiding is neutralized, that character is also neutralized."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.learn-their-weakness"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "learn_their_weakness.webp"
@@ -41151,9 +41177,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, activated-rotate, enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 784 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -49908,7 +49934,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must be sponsored by an ISA member. Cannot be blanked. As an action, any ISA member may rotate a leaderless fleet controlled by another ISA member to oppose a conflict targeting an ISA member or a card controlled by an ISA member (even a conflict initiated by the fleet's controller). As an action, any ISA member may rotate a leaderless fleet controlled by another ISA member to attack a fleet controlled by a non-ISA member with whom any ISA member is at war."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.mutual-defense"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "mutual_defense.webp"
@@ -49925,9 +49953,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, activated-rotate] wave=politics",
+    "coverageNote": "Owner printing 953 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -60744,7 +60772,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 3 Conspiracy marks. Target a non-ambassador character in another faction. If successful, this conflict becomes an aftermath on the target. When the target of this aftermath rotates to support or oppose a conflict, this aftermath's owner may immediately purge a Conspiracy Mark.  If he does so, he chooses whether the target supports or opposes that conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.psychedelic-program"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psychedelic_program.webp"
@@ -60761,9 +60791,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1159 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -65474,7 +65504,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an enhancement.  This conflict has 10 automatic opposition.  If successful, this conflict becomes a copy of that enhancement affecting a legal target of your choice (designated during the Conflict Round)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.reverse-engineering"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "reverse_engineering.webp"
@@ -65491,9 +65523,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[enhancement-attach, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1250 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -70213,7 +70245,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Remove 10 Chaos Tokens from this card to play a conflict or sponsor/replace a card, except an enhancement, that requires the Shadow War to be in effect.  You must meet and pay all other requirements and costs for the card. Once you use Shadow of a Shadow to play a card, you cannot use it to play that same card again."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.shadow-of-a-shadow"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_of_a_shadow.webp"
@@ -70230,9 +70264,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, vote-isa-war-civil, enhancement-attach] wave=politics",
+    "coverageNote": "Owner printing 1340 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -74101,7 +74135,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable.  Intrigue may be used in this conflict.  May only be initiated if the Shadow War is in progress and your ambassador must have 3 or more Destiny Marks.  Target the Shadows or the Vorlons.  If successful, your target loses 2 influence for each Destiny Mark in your faction, and you may now sponsor Lorien.  If unsuccessful, remove your ambassador from play; your ambassador's assistant becomes your new ambassador if in play; otherwise, you are eliminated from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.strike-at-the-heart"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "strike_at_the_heart.webp"
@@ -74118,9 +74154,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1414 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -87754,7 +87790,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target an agenda in play that you could sponsor or replace your current agenda with. Diplomacy may be used to oppose this conflict. If successful, this card becomes a copy of the target as printed in all respects and is your new Agenda (remove from play any Agenda you already had in play)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.we-think-alike"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "we_think_alike.webp"
@@ -87771,9 +87809,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, agenda, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1675 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -89697,7 +89735,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Cannot be played by a Drakh player. Search through your deck for a Drakh Ambassador who could be sponsored by a Drakh player and replace your ambassador with that Drakh Ambassador. This action overrides the normal restrictions against Drakh cards entering play. You may use any of the Drakh Ambassador's effect text as if you had just sponsored him. You are now a Drakh faction, as if you had just sponsored a Drakh Ambassador."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.you-are-expendable"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "you_are_expendable.webp"
@@ -89714,9 +89754,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace, search-shuffle] wave=replace-attach",
+    "coverageNote": "Owner printing 1712 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
