@@ -1,4 +1,8 @@
+import {finalProtectionExchangeBindings,finalProtectionExchangeBehavior} from "./final-protection-exchange-bindings";
 import {remainingTacticsBindings,remainingTacticsBehavior} from "./remaining-tactics-bindings";
+import {finalPaymentsCopyBindings,finalPaymentsCopyBehavior} from "./final-payments-copy-bindings";
+import {finalForeignActionsBindings,finalForeignActionsBehavior} from "./final-foreign-actions-bindings";
+import {finalTemporalBindings,finalTemporalBehavior} from "./final-temporal-bindings";
 import type { OwnerCardFace } from "./card-face";
 import {leadersWorldsBindings,leadersWorldsBehavior} from "./leaders-worlds-bindings";
 import {copyEntryBindings,copyEntryBehavior} from "./copy-entry-bindings";
@@ -2315,6 +2319,10 @@ function simpleEnhancementBehavior(card: OwnerCardFace): string | null {
 }
 
 function proposedBehavior(card: OwnerCardFace, buckets: MechanismBucket[]): string | null {
+  if(finalForeignActionsBindings.some(row=>row.id===card.id))return finalForeignActionsBehavior(card);
+  if(finalTemporalBindings.some(row=>row.id===card.id))return finalTemporalBehavior(card);
+  if(finalProtectionExchangeBindings.some(row=>row.id===card.id))return finalProtectionExchangeBehavior(card);
+  if(finalPaymentsCopyBindings.some(row=>row.id===card.id))return finalPaymentsCopyBehavior(card);
   if(remainingTacticsBindings.some(row=>row.id===card.id))return remainingTacticsBehavior(card);
   if(card.id==="owner:1589")return card.name==="Unexpected Activity" && card.printedCost===5 && normalizeText(card.rulesText)===normalizeText("Target another player. During the next Conflict round, if that player chooses not to initiate a conflict, you may play a conflict card for him which he must initiate. The selected conflict must be one the target player can validly initiate.") ? "event.unexpected-activity" : null;
   if(card.id==="owner:504")return card.name==="Feint" && card.printedCost===null && normalizeText(card.rulesText)===normalizeText("Apply 3 influence per action you have already taken this turn. Cancel a target conflict you initiated; if you initiated with a conflict card, return the card to your hand. Reveal a conflict card in your hand. You must initiate the revealed conflict at your next opportunity. Your first participant in the revealed conflict gains +5 to all his abilities while supporting the conflict.") ? "event.feint" : null;

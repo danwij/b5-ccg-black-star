@@ -66,6 +66,9 @@ export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"g
 export type ContinuityCardPolicy = "people-first"|"people-first-conflict"|"feast"|"onslaught"|"onslaught-conflict"|"search-home"|"war-crimes"|"pacification"|"subtle"|"taking-sides"|"path-conquest"|"colony"|"colony-conflict"|"nexus-win"|"contest-president"|"master-plan"|"misdirection"|"nuclear-bluff"|"surprising"|"mindwalkers"|"morden"|"magic-rock"|"meddle-unknown"|"no-return"|"implants"|"signs"|"strike-back"|"nexus"|"temporary-aid"|"thomas"|"under-protection"|"unity"|"unsung"|"pak"|"mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage"|"begins"|"outfoxed"|"zog"|"tunnel"|"inevitable";
 
 export type EffectOp =
+  | {op:"foreignCharacterAction";kind:"puppeteer"}
+  | {op:"finalTemporal";kind:"talks"|"third-age"}
+  | {op:"protectionExchange";kind:"abandoned"|"unstuck"}
   | {op:"doomedExpedition"}
   | {op:"notAlone"}
   | {op:"feint"}
@@ -646,6 +649,8 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  foreignAction?: "puppeteer";
+  finalTemporal?: "talks" | "third-age";
   loyaltyContest?: boolean;
   remainingTactics?: "world" | "expendable" | "isa";
   doomedExpedition?:boolean;
@@ -959,6 +964,7 @@ export interface ActivatedBehavior {
   requireConvertedType?: "enhancement"|"aftermath";
   /** Fixed strength or a chosen quantity of counters, with an explicit conflict side. */
   chosenConflictStrength?: {amount:number|"influence-gap"}|{token:string;spendAll?:boolean;discardWhenEmpty?:boolean};
+  requireConflictIsBabylon4?:boolean;
   restoreCharacter?:boolean;
   targetOtherZathras?:boolean;
   babylonSupport?:boolean;
@@ -1155,6 +1161,7 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  foreignAction?: "draal";
   captainContingencySearch?: boolean;
   leadersWorldCharacter?:"kosh"|"theo"|"citizen";
   entryPromotionPresident?:boolean;
@@ -1587,6 +1594,9 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  valarius?: boolean;
+  muddyWaters?: boolean;
+  foreignAction?: "racial" | "sworn" | "messiah";
   cannotBeBlanked?: boolean;
   conflictControl?: "weakness" | "treaty";
   fateAwaits?: boolean;
@@ -2375,6 +2385,8 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  abandoned?:boolean;
+  unstuckInTime?:boolean;
   conflictControl?: "alien" | "psychedelic";
   hiddenAgent?: boolean;
   collarGun?: boolean;
@@ -2973,6 +2985,8 @@ export interface LocationBehavior {
 }
 
 export interface Behavior {
+  finalPaymentKind?:"chip"|"corporation";
+  finalEventCopyKind?:"coincidence"|"premonition";
   copyEntryKind?: "changeling" | "drone" | "reverse" | "shadow" | "agenda" | "mutual";
   discardResponse?:{kind:"civil-servants"|"lurkers"|"salvage"|"venlesh"|"shambah"};
   playedMarkRequirements?:MarkName[];
@@ -3017,8 +3031,34 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({id:"character.draal-the-caretaker",character:{
+    foreignAction:"draal",activated:{rotate:true,target:"conflict",validateTargets:true,requireConflictIsBabylon4:true,chosenConflictStrength:{amount:5},ops:[]},canReplaceNamed:["Draal"],mustReplaceNamed:["Draal"],
+    transferReplacementAttachments:true
+  }}),
+  behavior({id:"event.puppeteer",event:{
+    foreignAction:"puppeteer",influenceCost:0,target:"character",requireNotAmbassador:true,
+    requireFactionMarks:{mark:"shadow",amount:7},marksRequired:7,
+    targetPrintedCostPayment:{multiplier:1},recordEffects:true,
+    ops:[{op:"foreignCharacterAction",kind:"puppeteer"}]
+  }}),
+  behavior({id:"enhancement.racial-ties",enhancement:{
+    foreignAction:"racial",attachTo:"character",hostControl:"any",allowNeutralizedHost:true
+  }}),
+  behavior({id:"enhancement.sworn-to-shadows",enhancement:{
+    foreignAction:"sworn",attachTo:"character",hostControl:"any",allowNeutralizedHost:true,
+    forbidAmbassador:true,requireHostMark:"shadow",hostGrantsPrintedMarks:true,
+    hostAbility:{ability:"intrigue",amount:2}
+  }}),
+  behavior({id:"enhancement.the-messiah-effect",enhancement:{
+    foreignAction:"messiah",irrevocable:true,attachTo:"character",hostControl:"any",
+    allowNeutralizedHost:true,requireHostAmbassador:true
+  }}),
   behavior({id:"enhancement.changeling-net",copyEntryKind:"changeling",enhancement:{attachTo:"character",forbidAmbassador:true,uniquePerHost:true}}),
   behavior({id:"fleet.drone-fleet",copyEntryKind:"drone",fleet:{}}),
+  behavior({id:"event.coincidence",finalEventCopyKind:"coincidence",event:{influenceCost:0,target:"none",recordEffects:true,ops:[]}}),
+  behavior({id:"enhancement.premonition",finalEventCopyKind:"premonition",enhancement:{targetFaction:true,targetSelfFaction:true}}),
+  behavior({id:"enhancement.credit-chip",finalPaymentKind:"chip",enhancement:{attachTo:"character"}}),
+  behavior({id:"group.interstellar-corporation",finalPaymentKind:"corporation",group:{}}),
   behavior({id:"conflict.reverse-engineering",copyEntryKind:"reverse",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:10,validateTargetEntries:true,targetAnyInPlay:true,targetAssetTypes:["enhancement"],onWin:[]}}),
   behavior({id:"conflict.we-think-alike",copyEntryKind:"agenda",conflict:{conflictType:"psi",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,allowAlternateOpposition:["diplomacy"],validateTargetEntries:false,targetAgenda:{},onWin:[]}}),
   behavior({id:"enhancement.shadow-of-a-shadow",copyEntryKind:"shadow",enhancement:{targetFaction:true,targetSelfFaction:true}}),
@@ -3175,10 +3215,16 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"conflict.come-join-us",conflict:{conflictType:"psi",allowAlternateOpposition:["intrigue"],resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,validateTargetEntries:true,onWin:[{op:"joinUsMark"}]}}),
   behavior({id:"event.a-world-gone-mad",event:{remainingTactics:"world",influenceCost:5,target:"character",recordEffects:true,ops:[{op:"remainingTactics",kind:"world"}]}}),
   behavior({id:"event.you-are-expendable",event:{remainingTactics:"expendable",influenceCost:0,target:"none",irrevocable:true,recordEffects:true,ops:[{op:"remainingTactics",kind:"expendable"}]}}),
+  behavior({id:"event.prolonged-talks",event:{finalTemporal:"talks",influenceCost:3,target:"conflict",conflictType:"diplomacy",recordEffects:true,ops:[{op:"finalTemporal",kind:"talks"}]}}),
+  behavior({id:"event.the-third-age",event:{finalTemporal:"third-age",influenceCost:0,target:"none",recordEffects:true,ops:[{op:"finalTemporal",kind:"third-age"}]}}),
   behavior({id:"event.interstellar-alliance",event:{remainingTactics:"isa",influenceCost:0,target:"none",irrevocable:true,recordEffects:true,ops:[{op:"remainingTactics",kind:"isa"}]},aftermath:{ops:[],needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,remainsInPlay:true,activated:{rotate:false,allowRotated:true,anyPlayer:true,isaAdmission:true,influenceCost:5,target:"none",ops:[{op:"isaAdmissionVote"}]}}}),
   behavior({id:"enhancement.fate-awaits",enhancement:{global:true,fateAwaits:true,activated:{rotate:false,allowRotated:true,anyPlayer:true,influenceCost:5,target:"none",ops:[{op:"ignoreFateAwaits"}]}}}),
   behavior({id:"enhancement.main-gun",enhancement:{combatSearchPolicy:"main-gun",attachTo:"fleet",uniquePerHost:true}}),
   behavior({id:"contingency.psychic-trauma",contingency:{combatSearchPolicy:"trauma",attachTo:"character",requireHostTeep:true,requiresConflictCard:false,trigger:"hostOpposesUsingPsi",ops:[]}}),
+  behavior({id:"conflict.muddy-the-waters",conflict:{conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,discardUnlessConverted:true,onWin:[{op:"convertConflict",cardType:"enhancement",target:"faction",subtypes:["Faction"]}]},enhancement:{muddyWaters:true}}),
+  behavior({id:"enhancement.valarius",enhancement:{attachTo:"fleet",requireHostRace:"Centauri",flagshipTransfer:"ready",allowNeutralizedHost:true,valarius:true}}),
+  behavior({id:"aftermath.abandoned",aftermath:{abandoned:true,needsWon:false,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character","fleet","location","group","enhancement","agenda","event","contingency","conflict","aftermath"],allowParticipantLeaders:true,validateTargetEntries:true,remainsInPlay:true,ops:[{op:"protectionExchange",kind:"abandoned"}]}}),
+  behavior({id:"aftermath.unstuck-in-time",aftermath:{unstuckInTime:true,needsWon:null,needsParticipant:true,anyPlayerMayPlay:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"any-participant",participantTypes:["character","fleet"],allowParticipantLeaders:true,requireNotAmbassador:true,requireBabylon4Conflict:true,validateTargetEntries:true,remainsInPlay:true,ops:[{op:"protectionExchange",kind:"unstuck"}]}}),
   behavior({id:"aftermath.valen",aftermath:{combatSearchPolicy:"valen",needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireBabylon4Conflict:true,validateTargetEntries:true,ops:[{op:"combatSearch",kind:"valen"}]}}),
   behavior({id:"fixture.services.pause-aftermath",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
   behavior({id:"fixture.late-conflict.cancel-other",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",ops:[{op:"cancelConflict"}]}}),
@@ -4986,6 +5032,7 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "event.vorlon-inf-1",
     event: {
       influenceCost: 0,
+      recordEffects: true,
       target: "controlled-character",
       ops: [
         { op: "gainVorlonInfluence", amount: 1 },

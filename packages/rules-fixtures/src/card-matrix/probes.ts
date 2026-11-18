@@ -1,8 +1,12 @@
+import {finalForeignActionIds,probeFinalForeignAction,propertyFinalForeignAction} from "../final-foreign-actions-peers";
+import {finalTemporalIds,probeFinalTemporal,propertyFinalTemporal} from "../final-temporal-fixtures";
 import {copyEntryIds,probeCopyEntry,propertyCopyEntry} from "../copy-entry-peers";
 import {leadersWorldsCardIds as leadersWorldsIds,probeLeadersWorlds,propertyLeadersWorlds} from "../leaders-worlds-peers";
 import {entryPromotionIds,propertyEntryPromotion} from "../entry-promotion-five-fixtures";
 import {probeEntryPromotion} from "../entry-promotion-five-peers";
+import {finalProtectionExchangeRefs,probeFinalProtectionExchange,protectionProperty} from "../final-protection-exchange-fixtures";
 import {remainingTacticsRefs,probeRemainingTactics,propertyRemainingTactics} from "../remaining-tactics-fixtures";
+import {finalPaymentsCopyIds,probeFinalPaymentsCopy,probeFinalPaymentsIllegal,propertyFinalPaymentsCopy} from "../final-payments-copy-peers";
 import {probeApocalypse,propertyApocalypse} from "../tactics-apocalypse-fixtures";
 import {probeFeint,propertyFeint} from "../tactics-feint-fixtures";
 import {probeNotAlone,propertyNotAlone} from "../tactics-not-alone-fixtures";
@@ -492,6 +496,10 @@ export function probeSpot(plan: CardTestPlan): void {
  */
 export function probeCore(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card);return;}
+  if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card);return;}
+  if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card);return;}
+  if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card);return;}
@@ -733,6 +741,10 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card);return;}
+  if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card);return;}
+  if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card);return;}
+  if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card);probeFinalPaymentsIllegal(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card);return;}
@@ -2956,6 +2968,10 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card,counterpart);return;}
+  if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card,counterpart);return;}
+  if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card,counterpart);return;}
+  if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card,counterpart);return;}
+  if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card,counterpart);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card,counterpart);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card,counterpart);return;}
   if(plan.card.id==="owner:504"){probeFeint(plan.card,counterpart);return;}
@@ -3480,6 +3496,10 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(finalForeignActionIds.includes(plan.card.id)){propertyFinalForeignAction(plan.card);return;}
+  if(finalTemporalIds.includes(plan.card.id)){propertyFinalTemporal(plan.card);return;}
+  if(finalProtectionExchangeRefs[plan.card.id]){protectionProperty(plan.card);return;}
+  if(finalPaymentsCopyIds.includes(plan.card.id)){propertyFinalPaymentsCopy(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){propertyRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){propertyApocalypse(plan.card);return;}
   if(plan.card.id==="owner:504"){propertyFeint(plan.card);return;}

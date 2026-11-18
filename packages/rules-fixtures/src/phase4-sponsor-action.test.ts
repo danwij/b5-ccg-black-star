@@ -182,9 +182,12 @@ describe("Sponsor and promote action window / R1 sponsorship and Drakh events; R
     // The all-card surcharge applies to the granting event (2) and character (5+2).
     expect(s.seat.appliedInfluence - before).toBe(9);
     const event=s.engine.state.eventPlays.find(entry=>entry.sourceInstanceId===s.subject.id)!;
-    expect(event.influencePaid).toBe(2);
+    // The completed combined event records its actual event2 plus sponsorship7 application.
+    expect(event.influencePaid).toBe(9);
+    expect(event.applicationContext?.amount).toBe(9);
     const receipt=event.operationIds.map(id=>s.engine.state.operations.find(op=>op.id===id)!).find(op=>op.kind==="sponsorAction")!;
     expect(receipt.ordinaryApplied).toBe(7);
+    expect(event.influencePaid-receipt.ordinaryApplied!).toBe(2);
     expect(s.seat.bankedSponsorshipDiscount).toBe(4);
     expect(s.engine["nextSponsorDiscount"](HUMAN)).toBe(0);
   });

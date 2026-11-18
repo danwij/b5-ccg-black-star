@@ -1,3 +1,4 @@
+import {configureCurrentConflictPeer} from "./final-conflict-peer-context";
 import {expect} from "vitest";
 import type {CardDefinition} from "@b5/rules-api";
 import {getBehavior} from "@b5/card-behaviors";
@@ -105,8 +106,9 @@ function mutualPeer(peer:CardDefinition) {
     } else if(peer.id==="owner:1250"){
       const target=put(s,HUMAN,s.catalog.get("owner:1024")!);target.enhancedFactionSeat=HUMAN;c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;
       c.copyConflictPlan={kind:"reverse",definition:structuredClone(s.catalog.get(target.definitionId)!),sourceGeneration:physical.entryGeneration,destination:"global"};
-    } else expect(peer.id).toBe("owner:290");
-    if(peer.id==="owner:153"){
+    } else if(["owner:1265","owner:1537","owner:317"].includes(peer.id))configureCurrentConflictPeer(s,c,peer,HUMAN);
+    else expect(peer.id).toBe("owner:290");
+    if(peer.id==="owner:153"||peer.id==="owner:1265"){
       copyEntryAct(s,`oppose:${fleet.id}:${c.id}`);copyEntrySettle(s);
       expect(c.commitments.some(entry=>entry.instanceId===fleet.id&&entry.seatId===HUMAN)).toBe(true);
     } else {

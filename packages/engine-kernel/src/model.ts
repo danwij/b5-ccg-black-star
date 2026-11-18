@@ -120,10 +120,18 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  eventDefinitionSnapshot?:import("@b5/rules-api").CardDefinition;
+  eventApplicationDraft?:EventApplicationContext;
+  eventApplicationStart?:{generation:number;index:number;sequence:number};
+  eventApplicationActual?:{generation:number;amount:number;entryAmount:number};
+  copiedApplication?:{generation:number;actor:string;kind:"coincidence"|"premonition";originalPlayId?:string;amount:number;context:EventApplicationContext;remaining?:number;premiumPaid?:boolean;entryKeys?:string[];funding?:{amount:number;remaining:number;context:EventApplicationContext}};
+  premonitionStored?:{generation:number;sourceId:string;sourceGeneration:number};
+  unstuckInTime?:{generation:number;definitionId:string;zone:"support"|"innerCircle"};
+  valariusFaction?:{generation:number;seatId:string;sourceId:string;sourceGeneration:number};
   loyaltyPendingBid?: {contestId:string;generation:number;actor:string;turn:number};
   /** Public, entry-local snapshot of a publicly copied printing; physical identity remains definitionId. */
   hiddenAgentTarget?:string;
-  copiedCard?: {generation:number;scope:"all"|"drone"|"text";definition:import("@b5/rules-api").CardDefinition;source?:{id:string;generation:number};actionId?:string;grantingActionId?:string;grantingSource?:{id:string;generation:number}};
+  copiedCard?: {generation:number;scope:"all"|"drone"|"text"|"event";definition:import("@b5/rules-api").CardDefinition;source?:{id:string;generation:number};actionId?:string;grantingActionId?:string;grantingSource?:{id:string;generation:number}};
   psychedelicBeneficiary?: {generation:number;seat:string};
   psychedelicHostGeneration?: number;
   alienTransferStamp?: string;
@@ -246,7 +254,7 @@ export interface CardInstance {
   unsungHostDiversions?:{generation:number;hostId:string;hostGeneration:number;marks:Partial<Record<MarkName,number>>};
   contextualMarkGrants?: import("./contextual-marks").ContextualMarkGrant[];
   activeIsaAftermathPolicy?: boolean;
-  convertedCardType?: "aftermath" | "enhancement";
+  convertedCardType?: "aftermath" | "enhancement" | "contingency";
   convertedSubtypes?:string[];
   conversionMargin?:number;
   readyCounterRound?:number;
@@ -496,6 +504,8 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  prolongedBase?:{recordId:string;support:number;opposition:number;sides:Record<string,number>};
+  prolongedSuccessor?:string;
   worldTargetRaces?:string[];
   /** Private: an agenda donor may still be face down. */
   copyConflictPlan?:{kind:"reverse"|"agenda";definition:import("@b5/rules-api").CardDefinition;sourceGeneration:number;destination?:string;destinationGeneration?:number};
@@ -655,7 +665,7 @@ export interface ConflictState {
   cardInstanceId: string | null;
   behaviorId: string;
   faceDown: boolean;
-  status: "declared" | "initiated" | "canceled" | "resolved";
+  status: "declared" | "initiated" | "canceled" | "resolved" | "postponed";
   resolveFirst: boolean;
   rewardMargin: number | null;
   multiSide: boolean;
@@ -714,7 +724,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "agendaConspiracy" | "copyAgendaEntry" | "controlConversion" | "controlAlienTransfer" | "controlAmbassador" | "loyaltyContest" | "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "foreignCharacterAction" | "prolongedTalks" | "agendaConspiracy" | "copyAgendaEntry" | "controlConversion" | "controlAlienTransfer" | "controlAmbassador" | "loyaltyContest" | "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -783,6 +793,8 @@ export type OperationKind = "agendaConspiracy" | "copyAgendaEntry" | "controlCon
   | "sponsorAction";
 
 export interface OperationRecord {
+  prolongedTransfer?:{beneficiary:string;operationId:string};
+  applicationPayments?:import("./final-payments").ApplicationPaymentRefund[];
   controlConversionController?: string;
   controlConversionBefore?: {controller:string;factionSeat?:string;beneficiaries?:[string,string];psychedelic?:{generation:number;seat:string};operationId:string};
   controlAlienTargets?: {before:string;after:string;beforeStamp?:string;afterStamp:string};
@@ -913,7 +925,17 @@ export interface AftermathPlayRecord {
 }
 
 /** Ledger entry for an event play (Not Meant to Be / REV). */
+export interface EventApplicationContext {
+  amount:number;
+  effectTextPaid?:number;
+  printedPaid?:number;
+  variableAmount?:number;
+  mode?:string;
+  copiedFrom?:string;
+}
 export interface EventPlayRecord {
+  effectiveDefinition?:import("@b5/rules-api").CardDefinition;
+  applicationContext?:EventApplicationContext;
   /** Printed prevention negates the effect without erasing the fact that this event was played. */
   prevented?:boolean;
   conflictIds?:string[];
@@ -928,6 +950,7 @@ export interface EventPlayRecord {
   sequence: number;
   /** Match turn when the event was played (Freedom of Choice). */
   turn?: number;
+  /** Total actually applied for the completed event, including a combined sponsorship effect; forced application effects are separate. */
   influencePaid: number;
   marksRequired: number;
   operationIds: string[];
@@ -1020,6 +1043,7 @@ export interface ConflictPolicyEffect {
 }
 
 export interface ParticipationEffect {
+ sourceId?:string;sourceGeneration?:number;
  immediate?:boolean;triggerActionId?:string;consumed?:boolean;
  id:string;kind:"suppress-support"|"resolution-psi"|"supply-only"|"next-fleet-half"|"block-entry"|"suppress-opposition"|"ban-ability"|"global-entry-ban";turn:number;sourceSeat:string;
  targetId?:string;generation?:number;conflictId?:string;ability?:AbilityName;actionId?:string;active?:boolean;
@@ -1064,6 +1088,20 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon"|"shot-dark";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  /** Private while the replacement conflict is selected from its controller's hand. */
+  muddyExchange?: {actor:string;turn:number;sourceId:string;sourceGeneration:number;oldCardId:string;oldCardGeneration:number;newCardId:string;newCardGeneration:number;beforeIds:string[];cursor:number};
+  premonitionReplays?:Array<{actor:string;eventId:string;generation:number;sequence:number;pending:PendingChoice|null;resumeStack:MatchState["resumeStack"];phase:MatchState["phase"];substep:string;cursor:number;activeSeat:string|null;actionOpportunitySeat?:string}>;
+  privateZoneCustody?:Record<string,{generation:number;seatId:string}>;
+  prolongedTalks?:Array<{id:string;actor:string;beneficiary?:string;sourceId:string;sourceGeneration:number;conflictId:string;turn:number;dueTurn:number;grantTurn:number;stage:"waiting"|"postponed"|"reinitiated"|"expired";revoked?:boolean;physicalGeneration?:number;totals?:{support:number;opposition:number;sides:Record<string,number>};reinitiatedConflictId?:string}>;
+  abandonedSources?:Array<{id:string;generation:number}>;
+  characterPayments?:Array<{key:string;actor:string;cardId:string;generation:number;remaining:number}>;
+  corporateDebts?:Array<{id:string;borrower:string;lender:string;amount:number;turn:number;sourceId:string;sourceGeneration:number;settled:boolean;paymentId?:string}>;
+  paymentReceipts?:Array<{id:string;actor:string;payer:string;amount:number;ordinary:number;temporary:number;restricted:Array<{id:string;amount:number}>;turn:number;sequence:number;characterId?:string;characterGeneration?:number;actionKey?:string;eventSourceId?:string;eventSourceGeneration?:number;discount?:number;refunded:boolean}>;
+  /** Private authority/chooser continuation; no physical ownership is reassigned. */
+  foreignCharacterAction?: import("./foreign-character-actions").ForeignCharacterAction;
+  /** Bounded private performed-action history for action-type restrictions. */
+  nativeCharacterActions?: import("./foreign-character-actions").NativeCharacterActionOccurrence[];
+  nativeCharacterRotations?: Array<{id:string;generation:number;turn:number;sequence:number}>;
   /** Private physical-card permission history; survives either card leaving and reentering. */
   shadowOfShadowHistory?: Array<{actor:string;sourceId:string;cardId:string}>;
   loyaltyContests?: Array<{id:string;sourceId:string;sourceGeneration:number;dueTurn:number;entries:Array<{id:string;generation:number;seat:string}>;bids:Record<string,number>;settled?:boolean}>;
@@ -1171,7 +1209,7 @@ export interface MatchState {
   globalShadowDiscounts?:Array<{amount:number;turn:number;sourceId:string;generation:number;cardActionId?:string}>;
   sheridanSucceededSinclair?:boolean;
   omenInevitable?:Array<{actor:string;sourceId:string;conflictId:string;selectedId:string;stage:"waiting"|"playing"}>;
-  cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};
+  cardPlayWindow?:{actor:string;sourceId:string;generation:number;kind:"event"|"aftermath";entry:"event"|"sponsor-target"|"arms-race"|"chaos"|"hindsight"|"aftermath";args:unknown[];targets:string[];factionTargets:string[];requiresShadow:boolean;requiresElder:boolean;marks:number;influence:number;nativeApplicationInfluence?:number;copiedRotationApplication?:boolean;rotations:Array<{id:string;generation:number}>;declined:string[];usedNames:string[];references:Record<string,number>;confirmed?:{id:string;generation:number};markCost?:{id:string;generation:number;mark:MarkName};costsPaid?:boolean};
   aftermathNegationBans?:Array<{name:string;seat:string;turn:number}>;
   verdictRevealPending?:boolean;
   verdictTensionResume?:{pending:PendingChoice|null;activeSeat:string|null};

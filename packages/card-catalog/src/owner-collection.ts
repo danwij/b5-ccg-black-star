@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { frameFile, imageSlugVariants, type OwnerCardFace, type CardRuling } from "./card-face";
 import printedCostReview from "../data/printed-cost-corrections.json";
+import {printingCopyright} from "./printing-copyright";
 
 const ABILITY_COLUMNS = [
   ["Diplomacy", "diplomacy"],
@@ -166,6 +167,7 @@ function toFace(
     subtype: tables.subtypes.get(Number(row.SubType)) ?? "",
     race,
     edition: tables.editions.get(Number(row.Edition)) ?? "",
+    ...printingCopyright(Number(row.KeyID),tables.editions.get(Number(row.Edition)),name),
     rarity: tables.rarities.get(Number(row.Rarity)) ?? "",
     printedCost,
     abilities,

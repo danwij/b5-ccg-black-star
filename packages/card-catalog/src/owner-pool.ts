@@ -278,6 +278,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     behaviorRefsByRuleset: behaviorId ? { [RULESET]: behaviorId } : {},
     clarificationIds: [],
     imageRefs: face.imageFile ? [face.imageFile] : [],
+    ...(face.printingCopyrightYear===undefined?{}:{printingCopyrightYear:face.printingCopyrightYear,printingCopyrightBasis:face.printingCopyrightBasis}),
     provenance: [
       ...deckPrioritySources(face.id,behaviorId),
       ...(fullMobilizationErrata?[{id:"RE-full-mobilization",title:"B5:CCG Engine Rules Summary: Errata to published cards",publicationDate:"2006-11-10",locator:"rule_books/2. Enginechanges.md p1, Full Mobilization",url:"rule_books/2. Enginechanges.md",category:"errata" as const,use:"Published-card replacement text; raw owner text and artwork retained. Additional unrest application and optional non-Drakh power replace obsolete printed cost/influence wording."}]:[]),
@@ -308,6 +309,7 @@ function toDefinition(face: OwnerCardFace, entry: TriageEntry): CardDefinition {
     marksGranted: {},
     grantOngoing: false,
     picturedMarksOnly: false,
+    ...(["owner:1138","owner:1511"].includes(face.id)&&coverage==="enabled"?{coverageNote:"Reviewed native temporal/draw rules: docs/final-temporal-cards.md; phase4-final-temporal.test.ts and all five matrix layers. Copyright approximation approved by the owner on 2026-11-18."}:{}),
   };
 }
 

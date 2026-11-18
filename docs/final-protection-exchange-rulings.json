@@ -1,0 +1,201 @@
+{
+  "ruleset": "published-original-v1",
+  "baseline": "c7fd967",
+  "reviewDate": "2026-11-18",
+  "r1": {
+    "path": "rule_books/1. B5r13.md",
+    "date": "2000-03-10",
+    "sha256": "453fa33bf570aa45769be4b046689e370f66a284ba021955d9fec907a5a9658e"
+  },
+  "re": {
+    "path": "rule_books/2. Enginechanges.md",
+    "date": "2006-11-10",
+    "scope": "published-card errata only; no named correction for four",
+    "sha256": "c451549b5417dd18aceeead5b1e91e06d936e4fd9f50b6ad29e5d11b8d80956d"
+  },
+  "r2": {
+    "sourceTitle": "Babylon 5 Rulings Update (compiled 2001-07-17)",
+    "sourceUrl": "https://obj.vassalengine.org/images/b/b1/Rulings.pdf",
+    "sha256": "3e054f5b18a8594b2ecdfb97b94ef3f1752d1bc541fa8ccddbfd107c82197779"
+  },
+  "matchedEntries": [
+    {
+      "id": "R2:p37:e8",
+      "subject": "Enhancement, Fleet",
+      "related": "",
+      "text": "If you used Black Omega Squadron in conjunction with Valarius since you target all Centauri fleets of the faction, all Centauri fleets in your faction gain 2 Damage Resistance. This works the same way for all Squadro Fleet enhancements.",
+      "rulingDate": "1999-08-24",
+      "page": 37
+    },
+    {
+      "id": "R2:p41:e8",
+      "subject": "Fast Transport",
+      "related": "",
+      "text": "If sponsored as a faction enhancement using the Valarius, Fast Transport may be used on any fleet in your faction. However, since it must be rotated to use its effect, it can only be used on one fleet per turn.",
+      "rulingDate": "1999-01-13",
+      "page": 41
+    },
+    {
+      "id": "R2:p70:e3",
+      "subject": "Mass Drivers",
+      "related": "Valarius",
+      "text": "If you use the Valarius to make Mass Drivers a faction enhancement, every fleet that uses the bonus causes increase in other players' tensions toward the fleets' controller.",
+      "rulingDate": "1999-03-01",
+      "page": 70
+    },
+    {
+      "id": "R2:p108:e2",
+      "subject": "Shadow Tech Upgrade",
+      "related": "Valarius",
+      "text": "Since the cost for Shadow Tech Upgrade is undefined (i.e. there is no influence cost bubble in the bottom righ corner), you cannot double it for purposes of the Valarius (Centauri Fleet Enhancement).",
+      "rulingDate": "1998-12-28",
+      "page": 108
+    },
+    {
+      "id": "R2:p113:e6",
+      "subject": "Squadron Fleet Enhancement",
+      "related": "",
+      "text": "If you used Black Omega Squadron in conjunction with Valarius since you target all Centauri fleets of the faction, all Centauri fleets in your faction gain 2 damage resistance. This works the same way for all Squadro Fleet enhancements.",
+      "rulingDate": "1999-08-24",
+      "page": 113
+    },
+    {
+      "id": "R2:p126:e6",
+      "subject": "Tolonius VII",
+      "related": "Valarius",
+      "text": "The effect of having both Tolonius VII and the Valarius in play is that you may sponsor fleet enhancements as faction enhancements for the printed cost of the enhancement.",
+      "rulingDate": "1999-03-01",
+      "page": 126
+    },
+    {
+      "id": "R2:p130:e10",
+      "subject": "Unstuck In Time",
+      "related": "",
+      "text": "If you play Unstuck In Time targeting a Fleet, any Leaders or Support Fleets that are rotating to Lead/Support that Fleet remain rotated for the turn, but will ready as normal during the Ready Round.",
+      "rulingDate": "2000-03-10",
+      "page": 130
+    },
+    {
+      "id": "R2:p130:e11",
+      "subject": "Unstuck In Time",
+      "related": "",
+      "text": "If your character has extra marks of some sort, the character does not have those marks when it re-enters p (Unstuck In Time transfers cards, not marks).",
+      "rulingDate": "1999-10-27",
+      "page": 130
+    },
+    {
+      "id": "R2:p131:e10",
+      "subject": "Valarius",
+      "related": "Black Omega Squadron",
+      "text": "You can use Black Omega Squadron in combination with Valarius as long as you have a Conspiracy Mark to sponsor Black Omega Squadron.",
+      "rulingDate": "2000-03-14",
+      "page": 131
+    },
+    {
+      "id": "R2:p132:e1",
+      "subject": "Valarius",
+      "related": "",
+      "text": "If you have a copy of a Fleet Enhancement acting as a Faction Enhancement targeting all Fleets, and a copy targeting a specific fleet, both Enhancements' effects text apply.",
+      "rulingDate": "1999-11-23",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e2",
+      "subject": "Valarius",
+      "related": "Black Omega Squadron",
+      "text": "If you use Valarius to sponsor Black Omega Squadron as a faction enhancement, it will target all of your fleets If you rotate Black Omega Squadron for damage resistance, all of your fleets now have 2 points of damage resistance.",
+      "rulingDate": "1999-08-24",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e3",
+      "subject": "Valarius",
+      "related": "Tolonius VII",
+      "text": "The effect of having both of these cards in play is that you may sponsor fleet enhancements as faction enhancements for the printed cost of the enhancement.",
+      "rulingDate": "1999-03-01",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e4",
+      "subject": "Valarius",
+      "related": "Tolonius VII",
+      "text": "The effect of having both the Valarius and Tolonius VII in play is that you may sponsor fleet enhancements as faction enhancements for the printed cost of the enhancement.",
+      "rulingDate": "1999-03-01",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e5",
+      "subject": "Valarius",
+      "related": "Mass Drivers",
+      "text": "If you use the Valarius to make Mass Drivers a faction enhancement, every fleet that uses the bonus causes increase in other players' tensions toward the fleets' controller.",
+      "rulingDate": "1999-03-01",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e6",
+      "subject": "Valarius",
+      "related": "Fast Transport",
+      "text": "If sponsored as a faction enhancement using the Valarius, Fast Transport may be used on any fleet in your faction. However, since it must be rotated to use its effect, it can only be used on one fleet per turn.",
+      "rulingDate": "1999-01-27",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e7",
+      "subject": "Valarius",
+      "related": "",
+      "text": "If the Valarius leaves play, all faction enhancements sponsored through the use of the Valarius stay in play.",
+      "rulingDate": "1999-01-27",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e8",
+      "subject": "Valarius",
+      "related": "",
+      "text": "You cannot sponsor multiple copies of the same enhancement as a Faction Enhancement using Valarius. Only one copy of an enhancement may target a given target (in this case, your faction is the target).",
+      "rulingDate": "1998-12-31",
+      "page": 132
+    },
+    {
+      "id": "R2:p132:e9",
+      "subject": "Valarius",
+      "related": "",
+      "text": "Enhancements which do not have a standard cost (such as Shadow Tech Upgrade and Recalled) cannot be used with Valarius.",
+      "rulingDate": "1998-12-28",
+      "page": 132
+    }
+  ],
+  "r3": "Parent repeated retrieval 2026-11-18: unavailable; see parent batch artifact",
+  "r4": {
+    "url": "https://b5quest.pbworks.com/f/rulings.pdf",
+    "use": "index only",
+    "review": "No Abandoned/Muddy/Unstuck match. Valarius indexed at PDF59 plus Squadron/Tolonius entries; dated R2 supplies authority."
+  },
+  "namedNoRuling": [
+    "Abandoned",
+    "Muddy the Waters"
+  ],
+  "status": "candidate implementation and native/matrix routes complete; final coordinated validation evidence is recorded by the batch gate",
+  "ownerReviewedDecisions": [
+    {
+      "id": "final-20261118-muddy-native-replacement",
+      "date": "2026-11-18",
+      "card": "owner:949",
+      "authority": "Explicit owner instruction; not an official historical ruling",
+      "text": "Replace the conflict using the new card’s normal requirements, costs, and target choices."
+    }
+  ],
+  "clarifications": [
+    {
+      "card": "owner:1604",
+      "date": "2026-11-18",
+      "basis": "Literal card trigger plus R1 sponsorship/other-entry distinction",
+      "text": "Drone Fleet copying is triggered when sponsored. Exact Unstuck replacement is not sponsorship and does not rerun its donor choice or sponsor cost."
+    },
+    {
+      "card": "owner:1604",
+      "date": "2026-11-18",
+      "basis": "R1 marks/abilities distinction; R2:p130:e11",
+      "text": "The inert copy retains intrinsic printed marks through the effective printing, grants no pictured-only requirements, and carries no original extra marks. Global and attachment mark modifiers cannot affect the placeholder."
+    }
+  ]
+}

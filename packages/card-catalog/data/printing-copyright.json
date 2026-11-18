@@ -1,0 +1,238 @@
+{
+  "basis": "owner-approved-edition",
+  "approvedAt": "2026-11-18",
+  "decision": "Owner explicitly approved edition-year approximation with explicit promo mappings; these are not verified printed copyright dates.",
+  "editionYears": {
+    "Premiere": 1997,
+    "Shadows": 1998,
+    "Great War": 1998,
+    "Deluxe": 1998,
+    "Psi Corps": 1999,
+    "Severed Dreams": 1999,
+    "Wheel of Fire": 2000,
+    "Crusade": 2000,
+    "Collectors Edition": 2001
+  },
+  "promoPrintings": {
+    "13": {
+      "name": "A Meeting of Minds",
+      "year": 1999
+    },
+    "93": {
+      "name": "Asimov Laws",
+      "year": 1998
+    },
+    "106": {
+      "name": "Attack Formation",
+      "year": 1998
+    },
+    "145": {
+      "name": "Blessings",
+      "year": 1997
+    },
+    "159": {
+      "name": "Bombing Run",
+      "year": 1997
+    },
+    "171": {
+      "name": "Brevari!",
+      "year": 1999
+    },
+    "172": {
+      "name": "Broken Allegiance",
+      "year": 1998
+    },
+    "178": {
+      "name": "Bureaucratic Controls",
+      "year": 1998
+    },
+    "197": {
+      "name": "Captain Pierce",
+      "year": 1997
+    },
+    "229": {
+      "name": "Charting the Course",
+      "year": 1998
+    },
+    "272": {
+      "name": "Contact First Ones",
+      "year": 1997
+    },
+    "295": {
+      "name": "Credit Chip",
+      "year": 1998
+    },
+    "300": {
+      "name": "Cultural Connections",
+      "year": 1997
+    },
+    "335": {
+      "name": "Defector Revealed",
+      "year": 1998
+    },
+    "337": {
+      "name": "Defense Treaty",
+      "year": 1998
+    },
+    "353": {
+      "name": "Destined to Be",
+      "year": 1997
+    },
+    "357": {
+      "name": "Destroy the Opposition",
+      "year": 1997
+    },
+    "377": {
+      "name": "Disarray",
+      "year": 1998
+    },
+    "389": {
+      "name": "Doctor Franklin",
+      "year": 1997
+    },
+    "392": {
+      "name": "Dodger",
+      "year": 1999
+    },
+    "433": {
+      "name": "Elder Statesman",
+      "year": 1999
+    },
+    "465": {
+      "name": "Evidence of Shadows",
+      "year": 1998
+    },
+    "469": {
+      "name": "Exhaustion",
+      "year": 1998
+    },
+    "522": {
+      "name": "Flarn",
+      "year": 2000
+    },
+    "534": {
+      "name": "For the Future",
+      "year": 1998
+    },
+    "570": {
+      "name": "Gaim Merchant",
+      "year": 1998
+    },
+    "688": {
+      "name": "Inconclusive Strike",
+      "year": 1998
+    },
+    "736": {
+      "name": "Join the Corps",
+      "year": 1999
+    },
+    "742": {
+      "name": "Junk Food",
+      "year": 2000
+    },
+    "767": {
+      "name": "Lack of Direction",
+      "year": 1997
+    },
+    "936": {
+      "name": "Monitored Deal",
+      "year": 1997
+    },
+    "964": {
+      "name": "Na'Toth",
+      "year": 1997
+    },
+    "1070": {
+      "name": "Past Victories",
+      "year": 1998
+    },
+    "1148": {
+      "name": "Psi Arbitrators",
+      "year": 1999
+    },
+    "1154": {
+      "name": "Psi Spies",
+      "year": 1999
+    },
+    "1246": {
+      "name": "Return to Ideals",
+      "year": 1998
+    },
+    "1260": {
+      "name": "Rogue Telepath",
+      "year": 1998
+    },
+    "1298": {
+      "name": "Secrets of Success",
+      "year": 1999
+    },
+    "1329": {
+      "name": "Shadow Contact",
+      "year": 1998
+    },
+    "1375": {
+      "name": "Solo Flight",
+      "year": 2000
+    },
+    "1387": {
+      "name": "Spoo",
+      "year": 1998
+    },
+    "1431": {
+      "name": "Suppress the Media",
+      "year": 1997
+    },
+    "1450": {
+      "name": "Taree",
+      "year": 1999
+    },
+    "1482": {
+      "name": "The Dreaming",
+      "year": 1999
+    },
+    "1493": {
+      "name": "The Just Suffer",
+      "year": 1998
+    },
+    "1511": {
+      "name": "The Third Age",
+      "year": 2000
+    },
+    "1540": {
+      "name": "Tip-Top Shape",
+      "year": 2000
+    },
+    "1603": {
+      "name": "Unrelenting Pressure",
+      "year": 1998
+    },
+    "1620": {
+      "name": "Veteran Fleet",
+      "year": 1998
+    },
+    "1724": {
+      "name": "Zathra's",
+      "year": 1998
+    },
+    "1733": {
+      "name": "Zog!",
+      "year": 2000
+    }
+  },
+  "linkedPrintingYears": {
+    "5": 2000,
+    "204": 1998,
+    "270": 1998,
+    "314": 1998,
+    "353": 1997,
+    "422": 1998,
+    "1009": 1998,
+    "1010": 1998,
+    "1011": 1998,
+    "1016": 1997,
+    "1351": 1998,
+    "1569": 1998,
+    "1666": 1999
+  },
+  "corroboration": "https://www.nslists.com/b5ccgpro.htm"
+}

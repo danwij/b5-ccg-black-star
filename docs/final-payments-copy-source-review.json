@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-18",
+  "ruleset": "published-original-v1",
+  "cards": [
+    "owner:240",
+    "owner:295",
+    "owner:707",
+    "owner:1128"
+  ],
+  "status": "implemented; coordinated validation in progress",
+  "sourceStack": {
+    "spec": "Babylon5_CCG_Canvas_Rules_Implementation_Spec.md: costs, action timing, effect identity, reversal and hidden choices",
+    "clarifications": "C12 event reversal; C13 dynamic conflict state; no named card-specific replacement ruling",
+    "R1": {
+      "title": "Babylon5 CCG Psi Corps v1.3b",
+      "date": "2000-03-10",
+      "path": "rule_books/1. B5r13.md",
+      "locators": [
+        "p8 Apply versus gain influence",
+        "p17 Events and Contingencies",
+        "p19-p22 Actions: sponsor, promote, build, rotate, participate, attack, event, heal and repair",
+        "glossary Irrevocable, Action, Apply"
+      ]
+    },
+    "RE": {
+      "date": "2006-11-10",
+      "path": "rule_books/2. Enginechanges.md",
+      "scope": "published-card errata only; no named correction for these four; Full Mobilization fee remains applicable"
+    },
+    "R2": [
+      {
+        "id": "R2:p55:e10",
+        "subject": "Irrevocable",
+        "related": "",
+        "text": "A card that is Irrevocable cannot be negated, cancelled, blanked nor can it have its effects reversed. It canno be targetted by a card that would directly cause it to be discarded. Neither Ja'Doc nor Premonition will work on an Irrevocable event.",
+        "rulingDate": "1999-11-05",
+        "page": 55
+      },
+      {
+        "id": "R2:p82:e2",
+        "subject": "Not Meant to Be",
+        "related": "Coincidence",
+        "text": "Not Meant To Be will not affect effects that targetted the effect being reversed. For example: A plays Short Term Gains. B plays Coincidence targetting A's Short Term Gains. C plays Not Meant To Be targetting A's Short Term Gains. B's Coincidence is not affected by the reversal of A's Short Term Gains effect.",
+        "rulingDate": "2000-01-14",
+        "page": 82
+      },
+      {
+        "id": "R2:p91:e4",
+        "subject": "Premonition",
+        "related": "Irrevocable",
+        "text": "A card that is irrevocable cannot be negated, cancelled, blanked nor can it have its effects reversed. It canno be targetted by a card that would directly cause it to be discarded. Premonition will not work on an Irrevocable event.",
+        "rulingDate": "1999-11-05",
+        "page": 91
+      },
+      {
+        "id": "R2:p91:e5",
+        "subject": "Premonition",
+        "related": "",
+        "text": "This card allows only one event card to be played under it. The event card must be played when the enhancement is sponsored.",
+        "rulingDate": "1999-03-17",
+        "page": 91
+      },
+      {
+        "id": "R2:p57:e6",
+        "subject": "Ja'Doc",
+        "related": "Unique",
+        "text": "If Ja'Doc cancels a Unique event, the event can be played again since it was not successfully played (it didn't really \"hit the table\").",
+        "rulingDate": "1998-12-09",
+        "page": 57
+      },
+      {
+        "id": "R2:p83:e7",
+        "subject": "Not Meant to Be",
+        "related": "",
+        "text": "A unique event targetted by Not Meant To Be can not be played again. Not Meant To Be reverses the effect of the card, not the fact that it was played.",
+        "rulingDate": "1998-12-09",
+        "page": 83
+      },
+      {
+        "id": "R2:p129:e10",
+        "subject": "Unique",
+        "related": "",
+        "text": "Unique means the card can only enter play once per game.",
+        "rulingDate": "1999-10-05",
+        "page": 129
+      }
+    ],
+    "R3": {
+      "url": "https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata",
+      "date": "2026-11-18",
+      "result": "parent access check inaccessible; no unseen correction claimed"
+    },
+    "R4": {
+      "url": "https://b5quest.pbworks.com/f/rulings.pdf",
+      "scope": "index only",
+      "result": "parent index check confirms Premonition one event at sponsorship; no named Coincidence, Credit Chip or Corporation"
+    }
+  },
+  "implementationQuestions": {
+    "CreditChip": "Bind optional -2 to actual host character action including IC sponsorship/promotion, not promoted target or faction event play. Scope all native character action cost components and foreign director context.",
+    "Corporation": "Permission and willing foreign payer are separate choices. Consume actual payer resources; future-turn exact reimbursement is separate from card action permissions and Monitored Deal.",
+    "Coincidence": "Capture effective event semantics/application context at original play. Copy survives reversal/physical departure of donor. Revalidate all requirements and choose new legal target; exact premium3 over original application.",
+    "Premonition": "Exactly one actual event is stored at sponsorship, privately. Matching same event identity during pre-effect negation only, Irrevocable excluded; optional replay uses native targets/requirements at original applied context."
+  },
+  "reviewedProjectInferences": {
+    "copiedApplication": {
+      "reviewDate": "2026-11-18",
+      "reviewer": "parent implementation lead",
+      "rule": "Original actual application provides virtual credit for copied base/effect application. New target required application must fit original credit; original numeric scaling stays independent of surcharges. All new mandatory entry surcharges and non-influence requirements execute now.",
+      "counterexamples": [
+        "new target above/below credit",
+        "original and current taxes",
+        "variable numerical scaling",
+        "original foreign payer",
+        "copy survives original reversal"
+      ]
+    },
+    "corporateFutureDebt": {
+      "rule": "Exact debt can be required only on a future turn during a legal lender action that can accommodate that exact application; preserve debt otherwise. No partial forgiveness, overpayment, rating transfer or ordinary spendable-credit mutation. Accepted requirement survives group departure.",
+      "status": "Reviewed inference from literal text and R1 normal cost eligibility; no card-specific dated ruling found"
+    }
+  },
+  "specialSponsorshipDecision": {
+    "reviewDate": "2026-11-18",
+    "sources": [
+      {
+        "id": "R1",
+        "locator": "Action22; Glossary Negate"
+      },
+      {
+        "id": "R2:p105:e3",
+        "date": "1999-12-22",
+        "passage": "Seductive Arguments is played as the same action in which you sponsor or promote the character."
+      },
+      {
+        "id": "R2:p105:e4",
+        "date": "1999-11-28",
+        "passage": "You don't need to rotate an Inner Circle character to use this card."
+      }
+    ],
+    "interpretation": "Completed sponsorship application counts in the completed donor snapshot. Negating the sponsorship effect before it occurs does not invent that unperformed application; zero original credit cannot cover a positive-cost stored replay.",
+    "confidence": "reviewed source inference",
+    "tests": [
+      "coincidenceSponsorAction",
+      "premonitionNegatedSponsorEffect"
+    ]
+  }
+}

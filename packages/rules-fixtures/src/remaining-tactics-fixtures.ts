@@ -1,3 +1,4 @@
+import {prepareCurrentConflictPeer} from "./final-conflict-peer-context";
 import {expect} from "vitest";
 import type {CardDefinition} from "@b5/rules-api";
 import {powerOf,effectiveInfluenceRating} from "../../engine-kernel/src/stats";
@@ -148,7 +149,7 @@ export function runRemainingIsa(s:RemainingTacticsSetup,restart=false,peer?:Card
     const donorHost=put(s,NARN,s.make("isa-peer-donor-fleet","fleet",{military:6})),copyHost=put(s,HUMAN,s.make("isa-peer-copy-fleet","fleet",{military:6}));
     const donor=put(s,NARN,s.catalog.get("owner:1338")!);donor.attachedTo=donorHost.id;
     const cont=put(s,NARN,s.catalog.get("owner:618")!,"hand");action(s,`place:${cont.id}`,NARN);remainingTacticsDrive(s,restart,[s.other.ambassadorInstanceId!]);
-    const sample=put(s,HUMAN,peer,"hand"),paid=s.seat.appliedInfluence;
+    const nativeContext=prepareCurrentConflictPeer(s,peer,HUMAN,NARN);const sample=put(s,HUMAN,peer,"hand"),paid=s.seat.appliedInfluence;
     s.engine.state.phase="conflict";s.engine.state.cursor=0;s.engine.state.pending=null;s.engine.state.conflicts=[];
     for(const f of s.engine.state.factions)f.conflictDeclared=false;s.engine["promptConflict"]();
     const result=serviceChoice(s,`declare:${sample.id}`,restart);
@@ -161,7 +162,7 @@ export function runRemainingIsa(s:RemainingTacticsSetup,restart=false,peer?:Card
     }else expect(result.ok).toBe(true);
     for(let n=0;n<100&&s.engine.state.phase==="conflict";n++){
       const p=s.engine.snapshot().pending;if(!p)break;
-      const id=p.kind==="declare"?"decline":[target.id,location.id,donor.id,`host:${copyHost.id}`,NARN,"none"].find(id=>p.options.some(o=>o.id===id))??p.options.find(o=>o.id==="decline")?.id??p.options[0].id;
+      const id=p.kind==="declare"?"decline":[nativeContext.targetId,target.id,location.id,donor.id,`host:${copyHost.id}`,NARN,"none"].find(id=>p.options.some(o=>o.id===id))??p.options.find(o=>o.id==="decline")?.id??p.options[0].id;
       pick(s,id,restart);
     }
     if(peer.id!=="owner:153"){

@@ -94,8 +94,25 @@ it("recruits a fleet then contributes its native military strength without touch
   must(chooseAction(engine,NARN,"pass"));
   const resumedIssues:string[]=[];
   const resumed=exportPublicHealing(engine,HUMAN,catalog,resumedIssues);
-  expect(resumedIssues).toEqual([]); expect(resumed).toBeDefined();
+  expect(resumedIssues,JSON.stringify(resumedIssues)).toEqual([]); expect(resumed).toBeDefined();
   expect(resumed!.cards.find(c=>c.ref===recruit.id)).toMatchObject({lastEntryMethod:"sponsor",sponsoredAtTurn:engine.state.turn,sponsoredBySeat:HUMAN});
+  expect(resumed).not.toHaveProperty("paymentReceipts");
+  const receipts=structuredClone(engine.state.paymentReceipts!);
+  expect(receipts.length).toBeGreaterThan(0);
+  for(const corruption of [
+    {unknownPrivateChoice:"concealed"},
+    {payer:NARN},
+    {refunded:true},
+    {amount:-1},
+    {restricted:[{id:"concealed-grant",amount:1}]},
+    {discount:2},
+    {eventSourceId:"private-event"}
+  ]) {
+    engine.state.paymentReceipts=structuredClone(receipts);
+    Object.assign(engine.state.paymentReceipts[0],corruption);
+    expect(inspectPublicReconstruction(engine,HUMAN,catalog).issues).toContain("Unsupported ordinary payment history.");
+  }
+  engine.state.paymentReceipts=receipts;
   const resumedResult=simulatePublicHealing(JSON.parse(JSON.stringify(resumed)),`support:${recruit.id}:${conflict.id}`,resumed!.binding,catalog.values());
   expect(resumedResult.conflicts[0].currentStrength).toEqual(result.conflicts[0].currentStrength);
   must(chooseAction(engine,HUMAN,`support:${recruit.id}:${conflict.id}`));
@@ -587,4 +604,51 @@ it("roundtrips public unrest attempt history counters without dropping Seeds eli
  const apply=Engine.prototype.apply,observed:unknown[]=[],spy=vi.spyOn(Engine.prototype,"apply").mockImplementation(function(this:Engine,...args){observed.push(structuredClone(this.state.changeLog));return apply.apply(this,args);});
  try{simulatePublicHealing(json,`heal:${target.id}`,json.binding,catalog.values());expect(observed[0]).toEqual(engine.state.changeLog);}finally{spy.mockRestore();}
  for(const invalid of [{actionOrdinals:{"unknown-seat":1}},{actionOrdinals:{[HUMAN]:-1}},{actionOrdinals:{[HUMAN]:1.5}},{amount:"1"},{unrestSeatId:"unknown-seat"},{turn:engine.state.turn+1},{privateCardId:"hidden-card"}]){const altered=JSON.parse(JSON.stringify(packet));Object.assign(altered.world.changeLog[0],invalid);expect(()=>simulatePublicHealing(altered,`heal:${target.id}`,altered.binding,catalog.values())).toThrow("Invalid public directed-change history");}
+});
+
+
+it("certifies only ordinary public native histories and refuses unknown or foreign provenance", () => {
+  const engine=startAction(), catalog=engine["deps"].catalog;
+  const definition={...catalog.get("fixture.human.diplomat")!,id:"fixture.history-assistant",boldTraits:["Human Ambassador's Assistant"]};
+  catalog.set(definition.id,definition);
+  const source=injectCard(engine,HUMAN,definition,"support");
+  engine["promptAction"](false);
+  must(chooseAction(engine,HUMAN,`assist:${source.id}:discount`));
+  must(chooseAction(engine,NARN,"pass"));
+  expect(engine.state.nativeCharacterActions?.length).toBeGreaterThan(0);
+  expect(engine.state.nativeCharacterRotations?.length).toBeGreaterThan(0);
+  const packet=exportPublicHealing(engine,HUMAN,catalog);
+  expect(packet).toBeDefined();
+  expect(packet).not.toHaveProperty("nativeCharacterActions");
+  expect(packet).not.toHaveProperty("nativeCharacterRotations");
+  const history=engine.state.nativeCharacterActions![0];
+  Object.assign(history,{unreviewedPrivateChoice:"hidden-source"});
+  expect(inspectPublicReconstruction(engine,HUMAN,catalog).issues).toContain("Unsupported native character action history.");
+  delete (history as unknown as Record<string,unknown>).unreviewedPrivateChoice;
+  const actor=history.actor;
+  history.actor=NARN;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  history.actor=actor;
+  const rotation=engine.state.nativeCharacterRotations![0];
+  const sequence=rotation.sequence;
+  rotation.sequence=-1;
+  expect(inspectPublicReconstruction(engine,HUMAN,catalog).issues).toContain("Unsupported native character rotation history.");
+  rotation.sequence=sequence;
+  Object.assign(rotation,{unreviewedPrivateChoice:"hidden-source"});
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  delete (rotation as unknown as Record<string,unknown>).unreviewedPrivateChoice;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeDefined();
+  for(const field of ["nativeCharacterActions","nativeCharacterRotations","paymentReceipts"] as const) {
+    const previous=engine.state[field];
+    (engine.state as unknown as Record<string,unknown>)[field]=null;
+    expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+    (engine.state as unknown as Record<string,unknown>)[field]=previous;
+  }
+  const messiah=OWNER_POOL.find(card=>card.id==="owner:1497")!;
+  catalog.set(messiah.id,messiah);
+  const enhancement=injectCard(engine,HUMAN,messiah,"support");
+  enhancement.attachedTo=cards(engine.state,HUMAN,"fixture.human.ambassador")[0].id;
+  engine["promptAction"](false);
+  // A real history-dependent consumer cannot be certified by omitting history.
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
 });

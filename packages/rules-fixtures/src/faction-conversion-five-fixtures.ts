@@ -1,5 +1,5 @@
 import {expect} from "vitest";
-import {nativeAcclaimCounterpart} from "./native-acclaim-counterpart";
+import {nativeAcclaimCounterpart,nativeCombatExperienceCounterpart} from "./native-acclaim-counterpart";
 import {getBehavior} from "@b5/card-behaviors";
 import {Engine} from "@b5/engine-kernel";
 import {injectCard} from "./power-basis-card-fixtures";
@@ -35,6 +35,7 @@ export function protection(s:ConversionSetup){
 export function usePeerAftermath(s:ConversionSetup){
  const af=s.actual!,peer=s.peer!;
  const nativeChoice=(id:string)=>{const pending=structuredClone(s.engine.state.pending),r=submit(s,id);if(!r.ok)throw new Error(JSON.stringify({peer:peer.id,id,error:r.error,pending}));};
+ if(peer.id==="owner:247"){nativeCombatExperienceCounterpart(s.engine,af,s.member);expect(s.engine.state.instances[af.id].zone).toBe("discard");expect(s.engine.state.instances[af.id].attachedTo).toBeNull();return;}
  if(peer.id==="owner:27"){nativeAcclaimCounterpart(s.engine,af,s.member);expect(s.engine.state.instances[af.id].attachedTo).toBe(s.member.id);return;}
  if(peer.id==="owner:1229"){
   // The actual Consolidated Position history is Diplomacy, never a Military victory.

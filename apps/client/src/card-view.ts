@@ -1,4 +1,5 @@
 import { MeasuredCardTextCache } from "./card-measured-text-fit";
+import {cardCopyrightLine} from "./card-copyright";
 import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
 import {
   ABILITY_STACK,
@@ -386,6 +387,9 @@ export async function composeCard(
     cost.y = COST_ANCHOR.y * scale;
     root.addChild(cost);
   }
+
+  const copyrightText=cardCopyrightLine(card);
+  if(copyrightText){const copyright=new Text({text:copyrightText,style:{fontFamily:"Arial",fontSize:7*scale,fill:"#f0ece1",stroke:{color:"#18201f",width:0.75*scale}}});copyright.label="card-copyright";copyright.anchor.set(0.5,1);copyright.x=CARD_FRAME_WIDTH*scale/2;copyright.y=(CARD_FRAME_HEIGHT-3)*scale;root.addChild(copyright);}
 
   return root;
 }

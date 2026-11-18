@@ -104,6 +104,9 @@ export interface CardRuling {
 }
 
 export interface OwnerCardFace {
+  /** Edition-based approximation approved by the owner; not an image transcription. */
+  printingCopyrightYear?:number;
+  printingCopyrightBasis?:"verified"|"owner-approved-edition";
   /** Admin catalogue projection: enabled rules with a resolvable behavior (or a vanilla body). */
   rulesImplemented?: boolean;
   /** Match-only counters, distinct from rules marks and printed traits. */

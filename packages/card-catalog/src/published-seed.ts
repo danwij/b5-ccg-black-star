@@ -1,5 +1,6 @@
 import type { CardDefinition, CoverageState } from "@b5/rules-api";
 import { ERRATA_OVERLAYS } from "./errata-overlays";
+import {printingCopyright} from "./printing-copyright";
 import { defineCard } from "./factory";
 
 const RULESET = "published-original-v1";
@@ -54,6 +55,7 @@ function published(input: {
   return {
     ...card,
     printingIds: [`owner:${overlay.printingId}`],
+    ...printingCopyright(overlay.printingId),
     provenance: overlay.sourceIds.map((id) => ({
       id,
       title: id,

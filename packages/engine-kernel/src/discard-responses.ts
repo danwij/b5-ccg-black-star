@@ -4,7 +4,7 @@ import type {CardInstance,DiscardOrigin,DiscardResponseOffer,DiscardResponseBatc
 import {faction,spendable,applyInfluence} from "./stats";
 
 export interface DiscardResponseHooks {
- state:MatchState;behavior(card:CardInstance):Behavior|undefined;def(card:CardInstance):CardDefinition;
+ state:MatchState;paymentAvailable(actor:string):number;pay(actor:string,amount:number):string|null;behavior(card:CardInstance):Behavior|undefined;def(card:CardInstance):CardDefinition;
  inPlay(card:CardInstance):boolean;blanked(card:CardInstance):boolean;race(card:CardInstance):string|null;
  canRotate(card:CardInstance,actor:string):boolean;rotationCost(card:CardInstance):number;turnOrder():string[];
  prompt(choice:PendingChoice):void;choice(input:Omit<PendingChoice,"decisionId">):PendingChoice;
@@ -42,7 +42,7 @@ export class DiscardResponses {
     else if(kind==="salvage"){if(origin.type!=="fleet"||origin.race!==origin.races[actor]||origin.printedMilitary>=7||origin.cost===null)continue;cost=origin.cost;}
     else if(kind==="lurkers"){if(origin.type!=="character"||origin.identity==="multiple"||origin.cost===null||source.rotated||source.neutralized||source.neutralizedAtTurn===this.h.state.turn||!this.h.canRotate(source,actor))continue;cost=Math.ceil(origin.cost/2);rotationCost=this.h.rotationCost(source);}
     else cost=3;
-    if(spendable(faction(this.h.state,actor))<cost+rotationCost)continue;
+    if(this.h.paymentAvailable(actor)<cost+rotationCost)continue;
     offers.push({id,kind,sourceId:source.id,sourceGeneration:source.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration,actor,cost,rotationCost});
    }
   }return offers;
@@ -52,7 +52,7 @@ export class DiscardResponses {
   if(state.pending?.resume.flow==="discard-response"||state.pending?.resume.flow==="venlesh-prevention")return true;
   while(state.discardResponses?.length){const batch=state.discardResponses[0];if(state.status!=="playing"){state.discardResponses=[];break;}
    const prevention=batch.prevention;
-   if(prevention){const target=state.instances[prevention.offer.targetId];if(!target||target.zone!=="discard"||target.entryGeneration!==prevention.offer.targetGeneration)throw new Error("The Venlesh discard entry changed.");const chooser=prevention.remaining.find(id=>!faction(state,id).eliminated&&spendable(faction(state,id))>=5);
+   if(prevention){const target=state.instances[prevention.offer.targetId];if(!target||target.zone!=="discard"||target.entryGeneration!==prevention.offer.targetGeneration)throw new Error("The Venlesh discard entry changed.");const chooser=prevention.remaining.find(id=>!faction(state,id).eliminated&&this.h.paymentAvailable(id)>=5);
     if(chooser){state.discardResponseResume??={pending:state.pending,activeSeat:state.activeSeat};this.h.prompt(this.h.choice({questionSourceId:target.id,chooserSeat:chooser,kind:"list",optional:true,visibility:"public",prompt:"Apply 5 influence to prevent Venlesh returning to its owner's hand?",publicPrompt:`${this.h.name(chooser)} may prevent Venlesh's return.`,options:[{id:"decline",label:"Do not prevent the return"},{id:"prevent",label:"Apply 5 influence and prevent the return"}],min:1,max:1,resume:{flow:"venlesh-prevention",batchId:batch.id,targetId:target.id,generation:target.entryGeneration}}));return true;}
     this.returnCard(target);delete batch.prevention;continue;
    }
@@ -66,7 +66,7 @@ export class DiscardResponses {
  finish(actor:string,pending:PendingChoice,optionId:string):void{
   const state=this.h.state,batch=state.discardResponses?.[0];if(!batch||batch.id!==pending.resume.batchId)throw new Error("That discard opportunity expired.");
   if(optionId==="decline")batch.declined.push(actor);
-  else{const quoted=(pending.resume.offers as DiscardResponseOffer[]).find(o=>o.id===optionId),offer=this.offers(batch).find(o=>o.id===optionId&&o.actor===actor);if(!offer||!quoted||offer.sourceGeneration!==quoted.sourceGeneration||offer.targetGeneration!==quoted.targetGeneration||offer.cost!==quoted.cost||offer.rotationCost!==quoted.rotationCost)throw new Error("That discard response changed.");const error=applyInfluence(faction(state,actor),offer.cost);if(error)throw new Error(error);batch.used.push(offer.id);
+  else{const quoted=(pending.resume.offers as DiscardResponseOffer[]).find(o=>o.id===optionId),offer=this.offers(batch).find(o=>o.id===optionId&&o.actor===actor);if(!offer||!quoted||offer.sourceGeneration!==quoted.sourceGeneration||offer.targetGeneration!==quoted.targetGeneration||offer.cost!==quoted.cost||offer.rotationCost!==quoted.rotationCost)throw new Error("That discard response changed.");const error=this.h.pay(actor,offer.cost);if(error)throw new Error(error);batch.used.push(offer.id);
    const target=state.instances[offer.targetId];if(offer.kind==="lurkers"){this.h.rotate(state.instances[offer.sourceId],actor);this.h.ban(this.h.def(target));this.h.remove(target,"removed");this.h.log("public",`${this.h.name(actor)} removes ${this.h.def(target).name} with Pak'ma'ra Lurkers.`);}
    else if(offer.kind==="venlesh")batch.prevention={offer,remaining:this.h.turnOrder().filter(id=>id!==actor)};
    else this.returnCard(target);
@@ -74,7 +74,7 @@ export class DiscardResponses {
  }
  prevent(actor:string,pending:PendingChoice,optionId:string):void{
   const state=this.h.state,batch=state.discardResponses?.[0],prevention=batch?.prevention,target=state.instances[String(pending.resume.targetId)];if(!batch||batch.id!==pending.resume.batchId||!prevention||!target||target.zone!=="discard"||target.entryGeneration!==pending.resume.generation||!prevention.remaining.includes(actor))throw new Error("That Venlesh response changed.");
-  if(optionId==="prevent"){const error=applyInfluence(faction(state,actor),5);if(error)throw new Error(error);delete batch.prevention;this.h.log("public",`${this.h.name(actor)} prevents Venlesh's return.`);}else if(optionId==="decline")prevention.remaining=prevention.remaining.filter(id=>id!==actor);else throw new Error("Choose whether to prevent the return.");this.process();
+  if(optionId==="prevent"){const error=this.h.pay(actor,5);if(error)throw new Error(error);delete batch.prevention;this.h.log("public",`${this.h.name(actor)} prevents Venlesh's return.`);}else if(optionId==="decline")prevention.remaining=prevention.remaining.filter(id=>id!==actor);else throw new Error("Choose whether to prevent the return.");this.process();
  }
  private returnCard(card:CardInstance):void{
   const state=this.h.state,id=card.id,generation=card.entryGeneration+1,owner=card.ownerSeat,name=this.h.def(card).name;this.h.move(card,"hand");const fresh=this.h.make(owner,card.definitionId,"hand");delete state.instances[fresh.id];for(const key of Object.keys(card))delete (card as unknown as Record<string,unknown>)[key];Object.assign(card,fresh,{id,entryGeneration:generation});state.instances[id]=card;this.h.log("public",`${name} returns to ${this.h.name(owner)}'s hand.`);

@@ -36,8 +36,8 @@ function ordinaryCopiedText(text:string,donor:CardDefinition):string {
   return result;
 }
 /** Copy scope is defined by the granting card, not by which consumers happen to read it. */
-export function composeCopiedDefinition(raw:CardDefinition,donor:CardDefinition,scope:"all"|"drone"|"text"):CardDefinition {
-  if(scope==="all")return {...structuredClone(donor),id:raw.id,printingIds:raw.printingIds,imageRefs:raw.imageRefs};
+export function composeCopiedDefinition(raw:CardDefinition,donor:CardDefinition,scope:"all"|"drone"|"text"|"event"):CardDefinition {
+  if(scope==="all")return {...structuredClone(donor),id:raw.id,printingIds:raw.printingIds,imageRefs:raw.imageRefs,printingCopyrightYear:raw.printingCopyrightYear,printingCopyrightBasis:raw.printingCopyrightBasis};
   const text={printedText:donor.printedText,effectiveTextByRuleset:structuredClone(donor.effectiveTextByRuleset),behaviorRefsByRuleset:structuredClone(donor.behaviorRefsByRuleset)};
   if(scope==="drone")return {...structuredClone(raw),...text,printedCost:donor.printedCost,undefinedInfluenceCost:donor.undefinedInfluenceCost,printedAbilities:{...raw.printedAbilities,military:donor.printedAbilities.military},identityClass:donor.identityClass,irrevocable:donor.irrevocable};
   const refs=Object.fromEntries(Object.entries(donor.behaviorRefsByRuleset).map(([ruleset,ref])=>[ruleset,copiedTextBehaviorRef(ref,raw.behaviorRefsByRuleset[ruleset],donor.name,raw.name,donor.effectiveTextByRuleset[ruleset]??donor.printedText)]));

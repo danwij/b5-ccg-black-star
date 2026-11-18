@@ -67,8 +67,10 @@ describe("Phase 4 owner-pool mapping", () => {
 
   it("rejects sponsoring a blocked owner card", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
-    const blocked = ownerPoolBlocked().find((card) => card.primaryType === "character");
-    expect(blocked).toBeTruthy();
+    const blocked = ownerPoolBlocked().find((card) => card.id === "owner:1148");
+    expect(blocked?.name).toBe("Psi Arbitrators");
+    expect(blocked?.primaryType).toBe("group");
+    expect(isEnabled(blocked!)).toBe(false);
     const serial = engine.state.nextSerial++;
     engine.state.instances[`blocked-${serial}`] = {
       linkedInstanceId: null,
@@ -190,18 +192,14 @@ describe("Phase 4 wave spot checks", () => {
     expect(linked.length).toBe(13);
   });
 
-  it("records blocked replace-attach, activated, and reversal cards with reasons", () => {
-    const replaceBlocked = OWNER_POOL.filter(
-      (card) =>
-        card.coverageByRuleset["published-original-v1"] === "blocked" &&
-        /enhancement-attach|sponsorship-replace|needs engine primitive/i.test(card.coverageNote),
-    );
-    const reversalBlocked = OWNER_POOL.filter(
-      (card) =>
-        card.coverageByRuleset["published-original-v1"] === "blocked" &&
-        /capture-control|outside-game|reversal|needs engine primitive/i.test(card.coverageNote),
-    );
-    expect(replaceBlocked.length + reversalBlocked.length).toBeGreaterThan(0);
+  it("keeps only the deliberately deferred Monitored Deal family blocked, with reasons", () => {
+    const blocked = ownerPoolBlocked();
+    expect(blocked.map(card => card.id).sort()).toEqual(["owner:1148", "owner:936"]);
+    expect(blocked.map(card => card.name).sort()).toEqual(["Monitored Deal", "Psi Arbitrators"]);
+    for (const card of blocked) {
+      expect(card.coverageNote).toMatch(/Blocked:/i);
+      expect(isEnabled(card)).toBe(false);
+    }
     expect(isEnabled(getCard("published.carrier-group")!)).toBe(true);
     expect(isEnabled(getCard("published.not-meant-to-be")!)).toBe(true);
   });

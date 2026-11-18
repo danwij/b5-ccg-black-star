@@ -1,3 +1,4 @@
+import {configureCurrentConflictPeer} from "./final-conflict-peer-context";
 import {expect} from "vitest";
 import {getBehavior} from "@b5/card-behaviors";
 import type {CardDefinition} from "@b5/rules-api";
@@ -152,6 +153,7 @@ function roamPeer(s: Setup, peer: CardDefinition): Setup {
     const contingency=put(s,NARN,s.catalog.get("owner:1005")!);contingency.attachedTo=put(s,NARN,s.make("peer-contingency-fleet","fleet",{military:5})).id;contingency.faceDown=true;
     const c=serviceConflict(s,"intrigue",peer);c.initiatorSeat=HUMAN;c.targetFactionSeat=NARN;
     c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;
+    if(["owner:1537","owner:317"].includes(peer.id))configureCurrentConflictPeer(s,c,peer,NARN);
     const option=`support:${supporter.id}:${c.id}`;
     if(s.engine["actionOptions"](HUMAN,false).some(choice=>choice.id===option)) {action(s,option);settle(s);}
     serviceResolve(s,s.engine.state.conflicts.find(conflict=>conflict.id===c.id)!);
@@ -238,6 +240,7 @@ function backroomPeer(s: Setup, peer: CardDefinition): Setup {
     const c=serviceConflict(s,"intrigue",peer);c.initiatorSeat=HUMAN;c.targetFactionSeat=NARN;
     const target=put(s,NARN,s.make("backroom-peer-target"));
     c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;
+    if(["owner:1537","owner:317"].includes(peer.id))configureCurrentConflictPeer(s,c,peer,NARN);
     const contingency=put(s,NARN,s.catalog.get("owner:1005")!);contingency.attachedTo=put(s,NARN,s.make("peer-contingency-fleet","fleet",{military:5})).id;contingency.faceDown=true;
     const participant=put(s,HUMAN,s.make("backroom-peer-participant",c.type==="military"?"fleet":"character",{diplomacy:8,intrigue:8,psi:8,leadership:8,military:8}));
     const support=`support:${participant.id}:${c.id}`;

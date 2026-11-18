@@ -1,0 +1,39 @@
+# Final payment actions and independent event copies
+
+Reviewed 2026-11-18 for published-original-v1. Cards: Coincidence (240), Credit Chip (295), Interstellar Corporation (707), Premonition (1128). Raw printing text, printed cost None, physical identity, copyright year/basis and artwork stay immutable. Exact guarded catalog bindings reject nearby wording, type, cost, race, abilities and marks.
+
+## Sources and adjudication
+
+R1 supplies Apply versus gain/loss, the action owner, sponsorship and event/Contingency timing. Published-card RE corrections take precedence; no named correction applies to these four. R2 Coincidence p82 entry2 (2000-01-14) establishes that reversing its original event does not reverse the copy. Premonition p91 entry5 (1999-03-17) stores exactly one event at sponsorship; p91 entry4 and p55 entry10 (1999-11-05) prohibit negating Irrevocable events. Negated events do not become completed eventPlays, although committed payment receipts survive; R2 Ja'Doc p57 entry6 (1998-12-09) explicitly distinguishes a negated Unique event from one successfully played. Parent access audit records inaccessible R3 and R4's one-event entry as index confirmation.
+
+Two reviewed project inferences are explicit rather than attributed to a dated ruling. A copied event receives the original application as virtual credit toward its base/effect application, retaining original numeric scaling; new mandatory card-entry surcharges and all non-influence requirements are actual current costs. A Corporation obligation is an exact future-turn application during a legal lender action accommodating the agreed amount; it is neither spendable credit nor a rating transfer, and remains outstanding otherwise.
+
+## Native mechanisms
+
+Credit Chip uses the actual native character performer, including the selected sponsoring/promoting Inner Circle character and foreign-directed actions. One discarded attachment supplies at most two influence across all components of that action. A replay-stable payment key includes action occurrence and source entry; preview scopes do not debit or discard. Faction event play receives no character discount merely because a character rotates as a printed requirement.
+
+Corporation asks the owner to propose a payer and exact quantity, then asks that payer whether to decline, gift, or require reimbursement. A required obligation needs separate borrower acceptance. Actual ordinary, temporary and restricted resources are debited from the actual payer; reversal receipts identify that payer. Refused unfunded applications return a native retry/abandon choice at the attempted-command transaction boundary. Abandonment preserves earlier committed grant fees and rotations, reopens the applicable foreign action menu, and does not replay earlier effects. Accepted debts survive departure of their granting group and settle only in a future turn for the exact amount.
+
+Coincidence selects an event completed since the actor's preceding action opportunity, snapshots its effective definition and original application, and re-enters the complete native event pipeline with new legal targets. The donor's later entry, departure or reversal is not a continuous dependency. Current taxes are actual separate costs; the original amount determines copied numeric scaling rather than the Coincidence premium. Forced-application effects are actual effects and are separate from the amount paid to play the event.
+
+Premonition is sponsored by a Techno-Mage or Seeress and immediately offers its controller a private choice of exactly one Event from hand. The attached card becomes a generation-bound face-down Contingency. The matching identity of another player's non-Irrevocable Event offers the ordinary negation window after costs commit. Revealing discards Premonition, negates the original, and offers play or discard of the stored card. A legal replay uses the original numeric application and new native choices; typed continuation state restores the interrupted action window afterward. Physical ownership remains distinct from private-zone custody if control has changed.
+
+Stored identities, copyright fields, copied drafts, payment rows, replay checkpoints and pending continuation data are absent from opponent projections and reconstructed public state. Completed effective event/application records and negotiated corporate debts are public.
+
+## Validation contract
+
+Native legal and closest-illegal scenarios run both normally and after restart. Catalog tests retain exact metadata and reject near matches. All four matrix routes and the same-engine restore property invoke these native mechanisms. Five counterparts per declared type come from the actual enabled full pool. Payment cards use each real sampled card as an actual Acolyte discard cost during character sponsorship; copy cards natively play actual sampled Events and use You Do Not Understand to move real sampled discard cards into the deck. Literal cost, mark, commitment, ownership and zone assertions are independent of implementation descriptor flags. Effect-off and known-legal-rejection mutations retain metadata and require failures through both native subjects and actual-peer witnesses.
+
+Validation passed. The [batch validation record](final-fifteen-card-rules.md#validation-and-promotion) gives the final focused, mutation and unfiltered gate results and their retained evidence.
+
+
+Special sponsorship boundary: R1 Action22 and Glossary Negate, with R2:p105:e2-e4 (1999-11-28/1999-12-22), distinguish Seductive Arguments' sponsorship effect from a requirement to apply influence to play the event. A completed native sponsorship applies3 and supplies a Coincidence donor amount3/premium6. If Premonition negates before that sponsorship effect, no character enters and no sponsorship influence was applied; original0 does not authorize a positive3 stored replay. The native normal/restart counterexample rejects that replay and retains the mandatory discard choice. No common cost prepayment or invented virtual application was added.
+
+
+Cross-family completion: a replayed Puppeteer retains its native foreign child menu and responses until that child completes. The child establishes a separate actual character-payment scope rather than consuming the parent event's exhausted copied application; existing foreign-frame payment keys are retained. Only after terminal foreign-frame cleanup does the saved Premonition window resume. The normal/restart witness asserts exact original2 and independent child3 applications, physical Narn control, completed build, frame teardown and saved-window restoration. Donor-reversal coverage additionally exposed and repaired Contact with Vorlons' missing mark receipt recording flag; actual markGrant receipts now let native Not Meant to Be reverse the donor mark while retaining the independent copy.
+
+
+Replay restoration boundary: the saved state after negating Narn's event contains exactly one ordinary Narn after-action continuation, with no already-published action prompt. Finishing the bonus replay restores and consumes that original continuation once, advancing to Human's next ordinary action. Native Contact replay/decline and the Puppeteer child case assert the same saved continuation, exact resulting cursor and pending chooser, empty continuation stack, and preserved payments. Comparing the final state directly with the pre-continuation Narn cursor would incorrectly prevent the consumed original action from advancing.
+
+
+Independent response applications retain their own provenance. Unsung Hero applies its actual10 through its enhancement response scope, so Contact records donor application1 while the acting player actually applies11 overall. Native Not Meant to Be charges1, reverses the redirected mark, and retains the already-paid Unsung10. Its affordability quote also uses actual available resources rather than the enclosing copied event credit.

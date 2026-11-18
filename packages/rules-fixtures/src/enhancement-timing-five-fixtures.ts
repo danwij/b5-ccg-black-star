@@ -1,3 +1,4 @@
+import {prepareCurrentConflictPeer} from "./final-conflict-peer-context";
 import {expect} from "vitest";
 import {Engine} from "@b5/engine-kernel";
 import {getBehavior} from "@b5/card-behaviors";
@@ -40,7 +41,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  const reverseDonor=peer.id==="owner:1250"?injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.id==="owner:339")!,"support"):undefined;
  if(reverseDonor)reverseDonor.attachedTo=member.id;
  const reverseHost=s.engine.state.factions.find(f=>f.seatId===actor)!.ambassadorInstanceId!;
- const kosh=effect.deathOfKosh?injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.id==="owner:69")!,"support"):undefined;if(kosh)s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===actor)!.ambassadorInstanceId!].marks.destiny=5;
+ const nativeContext=prepareCurrentConflictPeer(s,peer,actor,enemy);const kosh=effect.deathOfKosh?s.engine.state.instances[nativeContext.targetId!]:undefined;
  const fleet=statPeer(s,"Narn","fleet",5,enemy),location=injectCard(s.engine,enemy,OWNER_POOL.find(c=>c.name==="Transfer Point Io")!,"support");
  if(effect.requireControlledTrait==="Techno-mage")injectCard(s.engine,actor,OWNER_POOL.find(c=>c.id==="owner:1454")!,"support");
  if(effect.targetFaction?.requireFactionMarks?.mark==="vorlon"){s.engine.state.instances[s.engine.state.factions.find(f=>f.seatId===enemy)!.ambassadorInstanceId!].marks.vorlon=1;}
@@ -51,7 +52,7 @@ export function declareTimingPeer(s:TimingSetup,peer:CardDefinition,actor=HUMAN)
  must(timingChoice(s,`declare:${card.id}`));
  for(let i=0;i<40&&s.engine.snapshot().phase!=="action";i++){
   const p=s.engine.state.pending;if(!p)break;
-  const target=reverseDonor?reverseDonor.id:kosh?kosh.id:effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy;
+  const target=nativeContext.targetId??(reverseDonor?reverseDonor.id:kosh?kosh.id:effect.targetCharacter?member.id:effect.targetFleet?fleet.id:effect.targetLocation?location.id:s.definition.id==="owner:283"&&!effect.targetFaction?.otherFaction?actor:enemy);
   const offered=reverseDonor&&p.resume.flow==="copy-enhancement-destination"?p.options.find(o=>o.id===`host:${reverseHost}`):p.options.find(o=>o.id.includes(target));
   if(offered)must(timingChoice(s,offered.id));else if(p.options.some(o=>o.id==="decline"))must(timingChoice(s,"decline"));else must(timingChoice(s,p.options[0].id));
  }

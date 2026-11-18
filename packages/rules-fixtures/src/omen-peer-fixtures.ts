@@ -1,5 +1,7 @@
+import {configureCurrentConflictPeer} from "./final-conflict-peer-context";
 // Native paired scenarios retain the sampled printing in its declared interaction role.
 import {expect} from "vitest";
+import {prepareTripleCrossPeer} from "./triple-cross-peer-setup";
 import {getBehavior} from "@b5/card-behaviors";
 import type {CardDefinition} from "@b5/rules-api";
 import {omenSetup,runOmen,omenDrive,omenPlace,omenAssistant,omenEvent,omenResolved,HUMAN,NARN,put,owned,action,pick,chooseAction} from "./omen-five-fixtures";
@@ -8,6 +10,7 @@ import {powerOf,currentAbility} from "../../engine-kernel/src/stats";
 function peerPrintHost(d:CardDefinition){return d.primaryType==="character"&&d.printedCost!==null&&d.printedCost>=4&&/Human Ambassador['’]s Assistant/i.test(d.printedText+" "+d.boldTraits.join(" "))&&!/cannot (?:be (?:the )?target of|host|have).{0,20}contingenc/i.test(d.printedText);}
 function spareAssistant(s:ReturnType<typeof omenSetup>){const d={...s.make("omen-spare-assistant","character",{intrigue:3},["Human Ambassador's Assistant."]),printedCost:4};return put(s,HUMAN,d);}
 function prepareOmenEventPeer(s:ReturnType<typeof omenSetup>,peer:CardDefinition,conflictId:string,rotatingId:string):string[] {
+ if(peer.id==="owner:1563"){const actual=prepareTripleCrossPeer(s,NARN);return [actual.opponentId,"decline"];}
  if(peer.id==="owner:1295") {
   // Secret Strike requires no conflict initiated by its actor this turn.
   s.engine.state.conflicts.find(c=>c.id===conflictId)!.initiatorSeat=HUMAN;
@@ -156,12 +159,37 @@ export function probeOmenPeer(d:CardDefinition,peer?:CardDefinition){if(!peer)re
  if(d.id==="owner:1733"&&peer.primaryType==="conflict"){
   const s=omenSetup(d.id);s.seat.influenceRating=8;s.other.influenceRating=8;s.host.marks.destiny=3;omenPlace(s);const c=serviceConflict(s,undefined,peer),targeted=/\bTarget\s/i.test(peer.printedText);c.targetFactionSeat=targeted?HUMAN:null;
   if(peer.id==="owner:110"){const target=put(s,HUMAN,s.make("paired-zog-pawns"));c.targetFactionSeat=null;c.targetCardId=target.id;c.targetCardGeneration=target.entryGeneration;owned(s,s.other.ambassadorInstanceId!).marks.doom=1;}
+  const specialPeer=["owner:1537","owner:317"].includes(peer.id);
+  const context=specialPeer?configureCurrentConflictPeer(s,c,peer,HUMAN):{targets:[]};
+  // Time Jump targets a discard entry, not this faction. Death of Kosh's
+  // actual Vorlon targets prevent Zog's explicit no-Vorlon prerequisite.
+  const zogApplies=targeted&&!specialPeer;
   // Resist Control was legally initiated while its target had a Vorlon Mark; that
   // mark was purged before this resolution. Its target remains the same player.
   c.strengthAdjustments=[{id:"omen-paired-support",sourceInstanceId:c.cardInstanceId!,role:"support",sideSeat:NARN,amount:100}];s.engine.state.passMarks=[];s.engine.state.pending=null;s.engine["promptAction"](false);
   for(let n=0;n<8&&s.engine.state.phase==="action";n++){action(s,"pass",s.engine.state.pending!.chooserSeat);omenDrive(s,false,{"omen-zog-resolution":"reveal","omen-zog-return":"discard"});}
-  const actual=s.engine.state.conflicts.find(x=>x.id===c.id)!,opposition=()=>(actual.strengthAdjustments??[]).filter(x=>x.id.startsWith("zog-")).reduce((n,x)=>n+x.amount,0);expect(opposition()).toBe(targeted?3:0);expect(actual.status).toBe("resolved");expect(owned(s,c.cardInstanceId!).definitionId).toBe(peer.id);
-  if(!targeted){expect(s.subject.faceDown).toBe(true);s.engine.state.turn++;s.engine.state.phase="action";s.engine.state.passMarks=[];const witness=serviceConflict(s);witness.targetFactionSeat=HUMAN;witness.strengthAdjustments=[{id:"omen-targeted-witness",sourceInstanceId:witness.cardInstanceId!,role:"support",sideSeat:NARN,amount:2}];s.engine.state.pending=null;s.engine["promptAction"](false);for(let n=0;n<8&&s.engine.state.phase==="action";n++){action(s,"pass",s.engine.state.pending!.chooserSeat);omenDrive(s,false,{"omen-zog-resolution":"reveal","omen-zog-return":"discard"});}expect((s.engine.state.conflicts.find(x=>x.id===witness.id)!.strengthAdjustments??[]).filter(x=>x.id.startsWith("zog-")).reduce((n,x)=>n+x.amount,0)).toBe(3);}
+  const actual=s.engine.state.conflicts.find(x=>x.id===c.id)!,opposition=()=>(actual.strengthAdjustments??[]).filter(x=>x.id.startsWith("zog-")).reduce((n,x)=>n+x.amount,0);expect(opposition()).toBe(zogApplies?3:0);expect(actual.status).toBe("resolved");expect(owned(s,c.cardInstanceId!).definitionId).toBe(peer.id);
+  if(!zogApplies){
+   expect(s.subject.faceDown).toBe(true);
+   s.engine.state.turn++;s.engine.state.phase="action";s.engine.state.passMarks=[];
+   s.engine.state.pending=null;s.engine["promptAction"](false);
+   // Preserve real printed Vorlon marks. Remove surviving legal Kosh targets
+   // through the ordinary targeted-event pipeline before the positive witness.
+   for(const target of context.targets){
+    if(!["support","innerCircle"].includes(owned(s,target.id).zone))continue;
+    const clear=omenEvent(s,HUMAN,"fixture.omen.discard","zog-clear-real-vorlon");
+    action(s,`play:${clear.id}`,HUMAN);omenDrive(s,false,{},[target.id]);
+    expect(owned(s,target.id).zone).toBe("discard");
+   }
+   const witness=serviceConflict(s);witness.targetFactionSeat=HUMAN;
+   witness.strengthAdjustments=[{id:"omen-targeted-witness",sourceInstanceId:witness.cardInstanceId!,role:"support",sideSeat:NARN,amount:2}];
+   s.engine.state.pending=null;s.engine["promptAction"](false);
+   for(let n=0;n<8&&s.engine.state.phase==="action";n++){
+    action(s,"pass",s.engine.state.pending!.chooserSeat);
+    omenDrive(s,false,{"omen-zog-resolution":"reveal","omen-zog-return":"discard"});
+   }
+   expect((s.engine.state.conflicts.find(x=>x.id===witness.id)!.strengthAdjustments??[]).filter(x=>x.id.startsWith("zog-")).reduce((n,x)=>n+x.amount,0)).toBe(3);
+  }
   expect(s.subject.zone).toBe("discard");return s;
  }
  if(d.id==="owner:1733"){
@@ -205,13 +233,17 @@ export function probeOmenPeer(d:CardDefinition,peer?:CardDefinition){if(!peer)re
   if(peer.id==="owner:1003"){c.type="military";const card=put(s,HUMAN,s.catalog.get("owner:79")!);c.cardInstanceId=card.id;c.behaviorId=s.catalog.get(card.definitionId)!.behaviorRefsByRuleset["published-original-v1"];fleet.normalDamage=2;fleet.normalDamageTaken={turn:s.engine.state.turn,amount:2};expected="discard";}
   else if(peer.id==="owner:1004"){c.type="military";const card=put(s,HUMAN,s.catalog.get("owner:79")!);c.cardInstanceId=card.id;c.behaviorId=s.catalog.get(card.definitionId)!.behaviorRefsByRuleset["published-original-v1"];(c.attacks??=[]).push({attackerSeat:NARN,targetSeat:HUMAN,targetType:"fleet",attackerId:owned(s,s.other.ambassadorInstanceId!).id,targetId:fleet.id} as any);}
   else if(peer.id==="owner:1221"){put(s,HUMAN,s.make("paired-inevitable-sacrifice"),"innerCircle");}
+  else if(peer.id==="owner:247"){expect(c.type).toBe("intrigue");expect(s.catalog.get(member.definitionId)!.printedAbilities.intrigue).toBe(8);
+   // A valid result after Strange Happenings: earlier Intrigue participants
+   // remain participants when the conflict changes to Military (owner:1409).
+   c.type="military";expected="discard";}
   else if(peer.id==="owner:27"){c.type="diplomacy";}
   else if(peer.id==="owner:1544"){
    // Actual earlier native reward receipt is the historical conflict precondition.
    c.initiatorSeat=NARN;c.targetFactionSeat=HUMAN;c.resolvedSupportBySeat={[HUMAN]:8,[NARN]:0};s.host.marks.shadow=3;const printed=[...s.catalog.values()].find(d=>d.behaviorRefsByRuleset["published-original-v1"]==="conflict.pull-from-behind")!,source=put(s,NARN,printed);c.cardInstanceId=source.id;c.behaviorId="conflict.pull-from-behind";c.type="diplomacy";c.targetFactionSeat=null;c.commitments=c.commitments.filter(e=>e.instanceId===member.id).map(e=>({...e,sourceAbility:"diplomacy",asAbility:"diplomacy"}));s.catalog.set(member.definitionId,{...s.catalog.get(member.definitionId)!,printedRace:"Narn",printedAbilities:{diplomacy:8}});s.engine["withConflictBenefit"](c,()=>s.engine["applyOps"](NARN,source,[{op:"powerBonus",amount:1}],[]));expected="discard";
   }else throw new Error("Review Inevitable Destiny paired aftermath prerequisites: "+peer.name);
   delete c.aftermathOutcome;const before=s.other.powerBonus;pick(s,`aftermath:${s.subjectId}`);omenDrive(s,false,{},[member.id,s.hostId,`seat:${HUMAN}`,`seat:${NARN}`]);expect(owned(s,sample.id).zone).toBe(expected);if(peer.id==="owner:1544")expect(s.engine.state.specialCardPlayHistory?.some(p=>p.definitionId===peer.id)).toBe(true);else expect(s.engine.state.aftermathPlays.some(p=>p.definitionId===peer.id&&p.conflictId===c.id)).toBe(true);expect(s.subject.zone).toBe("discard");expect(s.engine.state.omenInevitable??[]).toEqual([]);
-  if(peer.id==="owner:1003")expect(owned(s,fleet.id).zone).toBe("discard");if(peer.id==="owner:1544"){expect(s.other.powerBonus).toBe(before-1);expect(s.seat.powerBonus).toBeGreaterThanOrEqual(1);}if(peer.id==="owner:27")expect(owned(s,sample.id).attachedTo).toBe(member.id);return s;
+  if(peer.id==="owner:1003")expect(owned(s,fleet.id).zone).toBe("discard");if(peer.id==="owner:1544"){expect(s.other.powerBonus).toBe(before-1);expect(s.seat.powerBonus).toBeGreaterThanOrEqual(1);}if(peer.id==="owner:27")expect(owned(s,sample.id).attachedTo).toBe(member.id);if(peer.id==="owner:247")expect(owned(s,sample.id).attachedTo).toBeNull();if(peer.id==="owner:247")expect(currentAbility(s.engine.state,owned(s,member.id),s.catalog.get(member.definitionId)!,"leadership",s.catalog)).toBe(1);return s;
  }
  return runOmen(omenSetup(d.id),false,peer);
 }

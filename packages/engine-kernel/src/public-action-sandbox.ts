@@ -23,6 +23,9 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
   const publicOrUnused = new Set(["matchId", "manifest", "version", "status", "turn", "phase", "substep", "initiative", "activeSeat", "cursor", "nextSerial", "triggerSerial", "sequence", "readyRounds", "instances", "conflicts", "factions", "pending", "events", "receipts", "randomState", "randomLog", "deckOrder", "acknowledged", "submittedDeckLists", "decksSubmitted", "openingsSelected", "configFrozen", "preferences", "usedUnique", "everEnteredNames", "changeLog", "lastChanceSequence", "actionOrdinal", "actionChances", "discardOrder", "discardUnknown", "currentArgs", "observedMarkedPlays", "sourceActions", "ongoingSponsorships", ...WORLD_FIELDS]);
   for (const key of Object.keys(state)) {
     if (publicOrUnused.has(key)) continue;
+    // These exact provenance sections are checked against certified public
+    // sources below. They are never included in the reconstruction payload.
+    if (["nativeCharacterActions", "nativeCharacterRotations", "paymentReceipts"].includes(key)) continue;
     // Completed response cursors are overwritten when the next response window opens.
     if (["responseIndex","responseQueue"].includes(key) && state.responseIndex >= state.responseQueue.length) continue;
     if (JSON.stringify(state[key as keyof typeof state]) !== JSON.stringify(baseline[key as keyof typeof baseline])) return reject(`Unreconstructed match field: ${key}.`);
@@ -69,6 +72,47 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
       leadingFleetId:action.leadingFleetId,leadingFleetGeneration:action.leadingFleetGeneration,assistance:action.assistance?{ambassadorId:action.assistance.ambassadorId,generation:action.assistance.generation,seatId:action.assistance.seatId,mode:action.assistance.mode}:undefined,boost:cloneBoost(action.boost)});
   }
   if (!validActionGraph(cards,actions,catalog)) return reject("Unsupported public state or dependency.");
+  // Ordinary source-action/rotation provenance is immaterial to this plain-card
+  // sandbox: its history consumers require card behavior that admission rejects.
+  // Certify exact public source entries and structure before omitting it. In
+  // particular, foreign grants and unknown history fields remain unsupported.
+  const historySource = (id: string, generation: number) => cards.find(card =>
+    card.ref === id && card.generation === generation && card.zone !== "hand");
+  const actionHistoryFields = new Set(["actor", "id", "generation", "kind", "conflictId", "paymentKey", "turn", "actionId", "rotationSequence"]);
+  const actionHistory = state.nativeCharacterActions === undefined ? [] : state.nativeCharacterActions;
+  if (!Array.isArray(actionHistory) || actionHistory.some(entry => {
+    if (!entry || typeof entry !== "object" || Object.keys(entry).some(key => !actionHistoryFields.has(key))) return true;
+    const source = historySource(entry.id, entry.generation);
+    const action = actions.find(action => action.id === entry.actionId);
+    return !source || source.controller !== entry.actor || !action ||
+      action.sourceId !== entry.id || action.generation !== entry.generation ||
+      action.turn !== entry.turn || action.rotationSequence !== entry.rotationSequence ||
+      !["sponsor", "promote", "build", "effect", "lead", "participate", "attack", "heal"].includes(entry.kind) ||
+      (entry.paymentKey !== undefined && typeof entry.paymentKey !== "string") ||
+      (entry.conflictId !== undefined && !state.conflicts.some(conflict => conflict.id === entry.conflictId));
+  })) return reject("Unsupported native character action history.");
+  const rotationHistory = state.nativeCharacterRotations === undefined ? [] : state.nativeCharacterRotations;
+  if (!Array.isArray(rotationHistory) || rotationHistory.some(entry => {
+    if (!entry || typeof entry !== "object" || Object.keys(entry).some(key => !["id", "generation", "turn", "sequence"].includes(key))) return true;
+    const source = historySource(entry.id, entry.generation);
+    return !source || !Number.isInteger(entry.turn) || entry.turn < state.turn - 1 || entry.turn > state.turn ||
+      !Number.isInteger(entry.sequence) || entry.sequence < 1 || entry.sequence > (source.rotationSequence ?? 0);
+  })) return reject("Unsupported native character rotation history.");
+  const paymentFields = new Set(["id", "actor", "payer", "amount", "ordinary", "temporary", "restricted", "turn", "sequence", "characterId", "characterGeneration", "actionKey", "refunded"]);
+  const payments = state.paymentReceipts === undefined ? [] : state.paymentReceipts;
+  if (!Array.isArray(payments) || payments.some(payment => {
+    if (!payment || typeof payment !== "object" || Object.keys(payment).some(key => !paymentFields.has(key))) return true;
+    const character = payment.characterId === undefined ? undefined : historySource(payment.characterId, payment.characterGeneration!);
+    return typeof payment.id !== "string" || !payment.id || payment.actor !== payment.payer ||
+      !state.factions.some(faction => faction.seatId === payment.actor) || payment.refunded !== false ||
+      ![payment.amount, payment.ordinary, payment.temporary].every(amount => Number.isFinite(amount) && amount >= 0) ||
+      payment.amount !== payment.ordinary + payment.temporary || !Array.isArray(payment.restricted) || payment.restricted.length !== 0 ||
+      !Number.isInteger(payment.turn) || payment.turn < 1 || payment.turn > state.turn ||
+      !Number.isInteger(payment.sequence) || payment.sequence < 0 || payment.sequence > state.sequence ||
+      (payment.characterId !== undefined && (!character || character.controller !== payment.actor)) ||
+      (payment.characterGeneration !== undefined && payment.characterId === undefined) ||
+      (payment.actionKey !== undefined && (typeof payment.actionKey !== "string" || !character));
+  })) return reject("Unsupported ordinary payment history.");
   const conflicts: NonNullable<PublicHealingExport["conflicts"]> = [];
   const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "initiatedPhase", "reactionPresidentSeat", "politicsInitiated", "agendaRoundSeparateReveal", "agendaRoundInitiationDone", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
   for (const c of state.conflicts) {

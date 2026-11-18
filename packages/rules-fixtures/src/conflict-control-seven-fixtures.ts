@@ -1,3 +1,4 @@
+import {prepareCurrentConflictPeer} from "./final-conflict-peer-context";
 import {expect} from "vitest";
 import {currentAbility} from "@b5/engine-kernel";
 import type {AbilityName,CardDefinition} from "@b5/rules-api";
@@ -233,12 +234,16 @@ export function nativePsychedelic(s: ServiceSetup, restart = false, peer?: CardD
       targetId = location.id;
       nativeAbility = "psi";
     } else if(peer.id === "owner:290") nativeAbility = "intrigue";
+    else if(["owner:1265","owner:1537","owner:317"].includes(peer.id)){
+      const context=prepareCurrentConflictPeer(s,peer,HUMAN,NARN);targetId=context.targetId;
+      nativeAbility=peer.id==="owner:1265"?"diplomacy":"intrigue";
+    }
     else throw Error("Review the native Psychedelic conflict peer recipe: " + peer.id);
     const actual = put(s,HUMAN,peer,"hand");
     conflict = declare(s,actual.id,restart,targetId);
     expect(conflict.behaviorId).toBe(peer.behaviorRefsByRuleset["published-original-v1"]);
     expect(conflict.cardInstanceId).toBe(actual.id);
-    expect(conflict.type).toBe(peer.id === "owner:153" ? "military" : nativeAbility);
+    expect(conflict.type).toBe(peer.id === "owner:153" ? "military" : peer.id==="owner:1265"?"diplomacy":nativeAbility);
   } else {
     conflict = s.engine["addConflict"]({origin:"war",initiatorSeat:HUMAN,type:ability,cardInstanceId:null,
       behaviorId:"fixture.conflict.diplomacy",faceDown:false,status:"initiated",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,

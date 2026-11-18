@@ -1,0 +1,231 @@
+{
+  "date": "2026-11-18",
+  "scope": "All physical Fleet Enhancement printings; eligibility is descriptor/type based, not an owner ID allowlist.",
+  "rows": [
+    {
+      "id": "owner:43",
+      "name": "Agamemnon",
+      "printedCost": 8,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. Two leaders may lead the target fleet at the same time.",
+      "behavior": "enhancement.agamemnon",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:53",
+      "name": "Alexander",
+      "printedCost": 7,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control at the end of the Ready round. If a fleet attacks the target, and the target fleet's leader has a higher Leadership than the attacker's leader, the target applies its damage before the attacker.",
+      "behavior": "enhancement.alexander",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:129",
+      "name": "Bester's Black Omega",
+      "printedCost": 7,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. You may only control one flagship at a time. May only target a Psi Corps fleet. You may move this enhancement to any other valid Psi Corps fleet you control at the end of the Ready Round. Any teep may lead the target fleet, even if his Leadership is zero. That teep gains a bonus to his Leadership equal to half his Psi.",
+      "behavior": "enhancement.besters-black-omega",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:134",
+      "name": "Bio-Adaptive Shielding",
+      "printedCost": 12,
+      "undefinedInfluenceCost": false,
+      "printedText": "Target a fleet you control. You may target Excalibur or Victory for -12 cost. Cannot become a faction enhancement. The target gains +2 damage resistance for every 5 points of its printed Military.  Remove 2 points of damage from the target at the start of each ready round. As an action, discard this enhancement to remove all damage from the target.",
+      "behavior": "enhancement.bio-adaptive-shielding",
+      "disposition": "reject: explicit cannot become a faction enhancement"
+    },
+    {
+      "id": "owner:140",
+      "name": "Black Omega Squadron",
+      "printedCost": 5,
+      "undefinedInfluenceCost": false,
+      "printedText": "While this enhancement is ready, the target gains +1 Military.  Rotate this enhancement to give the target 2 points of Damage Resistance. (This action may not be sustained.)",
+      "behavior": "enhancement.black-omega-squadron",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:211",
+      "name": "Censure",
+      "printedCost": 1,
+      "undefinedInfluenceCost": false,
+      "printedText": "Rotate your ambassador and select a target fleet. Call a Babylon 5 vote.  If the vote passes, Babylon 5 gains +1 influence and the target fleet loses Military equal to half Babylon 5's influence, rounded up, to a minimum ability of 1.",
+      "behavior": "enhancement.censure",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:444",
+      "name": "Emfeeli",
+      "printedCost": 8,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet repairs at no influence cost.",
+      "behavior": "enhancement.emfeeli",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:453",
+      "name": "Energy Mines",
+      "printedCost": 6,
+      "undefinedInfluenceCost": false,
+      "printedText": "All fleets attacking or being attacked by the target fleet suffer 1 point of damage before the attack is resolved.",
+      "behavior": "enhancement.energy-mines",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:498",
+      "name": "Fast Transport",
+      "printedCost": 7,
+      "undefinedInfluenceCost": false,
+      "printedText": "If the target fleet has no leader, rotate this enhancement and target any rotated character who is not leading a fleet.  That character may now, as an action, lead this fleet in addition to his previous action.  He may do so without rotating.",
+      "behavior": "enhancement.fast-transport",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:519",
+      "name": "First Squadron",
+      "printedCost": 4,
+      "undefinedInfluenceCost": false,
+      "printedText": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 1 damage to a fleet participating in the same conflict as the fleet this card enhances.",
+      "behavior": "enhancement.first-squadron",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:804",
+      "name": "Life Pods",
+      "printedCost": 2,
+      "undefinedInfluenceCost": false,
+      "printedText": "Any character leading the target fleet is not neutralized if the fleet is neutralized.",
+      "behavior": "enhancement.life-pods",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:853",
+      "name": "Main Gun",
+      "printedCost": 1,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. Target Excalibur or an ISA fleet. When the target rotates to attack, you may rotate this card and reveal the top 5 cards in your deck to all players. If any of the cards is a Fleet or Fleet Enhancement, neutralize a fleet of your choice, with a Military lower than the target's printed Military, controlled by the same player who controls the fleet you are attacking. Return the revealed cards on top of your deck in the same order.",
+      "behavior": "enhancement.main-gun",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:875",
+      "name": "Mass Drivers",
+      "printedCost": 5,
+      "undefinedInfluenceCost": false,
+      "printedText": "The target fleet gains a +10 Military while supporting a conflict targeting a location or while attacking a location.  Each time this bonus is applied, all other players' tensions toward the controller of the fleet increase by 1, and Babylon 5 loses 1 influence.",
+      "behavior": "enhancement.mass-drivers",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:932",
+      "name": "Mobilize Reserves",
+      "printedCost": 5,
+      "undefinedInfluenceCost": false,
+      "printedText": "Target any non-Homeworld fleet which can only participate in conflicts targeting you.  That restriction is lifted; the fleet can now participate in any conflict.",
+      "behavior": "enhancement.mobilize-reserves",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:933",
+      "name": "Modern Refit",
+      "printedCost": 6,
+      "undefinedInfluenceCost": false,
+      "printedText": "Reduce any damage target suffers in attacks by 1.",
+      "behavior": "enhancement.refit-1",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:1132",
+      "name": "Pride of the Kha'Ri",
+      "printedCost": 5,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited.  You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round. The target fleet gains +2 Military.",
+      "behavior": "enhancement.pride-of-the-khari",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:1212",
+      "name": "Recalled",
+      "printedCost": 0,
+      "undefinedInfluenceCost": true,
+      "printedText": "Apply Influence equal to the target fleet's Military.  Place a number of tokens on the target fleet equal to the controller's unrest. Place the fleet to the side, outside any faction. Remove one token from the fleet each Ready round.  Discard this card and return the fleet to the owner's control when there are no more tokens on it.",
+      "behavior": "enhancement.recalled",
+      "disposition": "reject: undefined normal influence cost"
+    },
+    {
+      "id": "owner:1232",
+      "name": "Repeating Lasers",
+      "printedCost": 12,
+      "undefinedInfluenceCost": false,
+      "printedText": "Target a fleet you control. You may target Excalibur or Victory at -12 cost. Cannot become a faction enhancement. If the target rotated to attack this turn, you may rotate this enhancement as an action to ready the fleet; it is no longer a conflict participant.",
+      "behavior": "enhancement.repeating-lasers",
+      "disposition": "reject: explicit cannot become a faction enhancement"
+    },
+    {
+      "id": "owner:1290",
+      "name": "Second Squadron",
+      "printedCost": 4,
+      "undefinedInfluenceCost": false,
+      "printedText": "While this enhancement is ready, the target gains +1 Military.  Rotate this squadron to apply 3 damage to a location targeted by the conflict in which the fleet this card enhances is participating.",
+      "behavior": "enhancement.second-squadron",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:1338",
+      "name": "Shadow Tech Upgrade",
+      "printedCost": 0,
+      "undefinedInfluenceCost": true,
+      "printedText": "Target a fleet you control.  The Shadows must have more influence than the fleet has Military.  Purge a Shadow Mark.  Apply influence equal to twice the fleet's influence cost.  The fleet gains Military equal to its printed Military and one point of damage resistance.",
+      "behavior": "enhancement.shadow-tech-upgrade",
+      "disposition": "reject: undefined normal influence cost"
+    },
+    {
+      "id": "owner:1400",
+      "name": "Stealth Technology",
+      "printedCost": 9,
+      "undefinedInfluenceCost": false,
+      "printedText": "Target fleet suffers only half damage (rounded up) during all attacks as long as your faction has no Doom Marks.",
+      "behavior": "enhancement.stealth-half-no-doom",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:1494",
+      "name": "The Katai",
+      "printedCost": 8,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited. You may only control one Flagship at a time. You may move this enhancement to any other valid fleet you control during the Ready round.  You may apply 5 influence as an action to ready the target fleet.  The effect of its action is not canceled.  If it participated in a conflict, it cannot participate in the same conflict again.",
+      "behavior": "enhancement.the-katai",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:1528",
+      "name": "Third Squadron",
+      "printedCost": 4,
+      "undefinedInfluenceCost": false,
+      "printedText": "The target fleet gains +1 Military.  As an action, the controller of the fleet may return this card to its owner's hand.",
+      "behavior": "enhancement.third-squadron",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    },
+    {
+      "id": "owner:1614",
+      "name": "Valarius",
+      "printedCost": 8,
+      "undefinedInfluenceCost": false,
+      "printedText": "Limited.  You may only control one Flagship at a time.  You may move this enhancement to any other valid fleet you control during the Ready round.  You may sponsor fleet enhancements at double the normal influence cost, to make the enhancement a faction enhancement which affects all Centauri fleets.",
+      "behavior": "enhancement.valarius",
+      "disposition": "reject: cannot control another Flagship while Valarius grants sponsorship"
+    },
+    {
+      "id": "owner:1620",
+      "name": "Veteran Fleet",
+      "printedCost": 4,
+      "undefinedInfluenceCost": false,
+      "printedText": "Target fleet gains +1 Military.",
+      "behavior": "enhancement.fleet-mil-1",
+      "disposition": "supported: native defined-cost faction sponsorship and host-effect recipient routing"
+    }
+  ]
+}

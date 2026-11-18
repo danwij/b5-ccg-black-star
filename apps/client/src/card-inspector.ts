@@ -1,3 +1,4 @@
+import {cardCopyrightNotice} from "./card-copyright";
 import { CanvasTextMetrics, Container, Graphics, Rectangle, Text, TextStyle, type FederatedPointerEvent } from "pixi.js";
 import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
 import { formatCardPlainText } from "./card-text-fit";
@@ -92,7 +93,7 @@ export async function buildCardInspector(
     boldText: card.boldText,
     rulesText: card.readableText ?? card.rulesText,
     flavorText: card.flavorText,
-  }),card.textBlanked?"Text blanked: struck rules text is currently inactive.":"", lessonBody, protectionBody].filter(Boolean).join("\n\n");
+  }),cardCopyrightNotice(card),card.textBlanked?"Text blanked: struck rules text is currently inactive.":"", lessonBody, protectionBody].filter(Boolean).join("\n\n");
 
   const root = new Container();
   root.eventMode = "static";

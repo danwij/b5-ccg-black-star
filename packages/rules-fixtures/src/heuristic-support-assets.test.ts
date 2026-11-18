@@ -30,6 +30,28 @@ describe("native support-asset scoring",()=>{
 
  it("does not invent an attack after rotating its only attacker to sponsor Security Detail",async()=>{const s=setup("Security Detail");for(const c of Object.values(s.e.state.instances))if(c.controllerSeat===HUMAN&&["support","innerCircle"].includes(c.zone)){c.rotated=true;if(c.zone==="innerCircle")c.zone="support";}s.target.zone="innerCircle";s.target.rotated=false;factionOf(s.e,HUMAN).ambassadorInstanceId=s.target.id;s.target.printedDelta.diplomacy=-14;s.target.printedDelta.psi=-8;s.target.printedDelta.intrigue=4;const enemy=injectCard(s.e,NARN,s.e["deps"].catalog.get("fixture.narn.diplomat")!,"support");enemy.printedDelta.intrigue=7-currentAbility(s.e.state,enemy,s.e["def"](enemy),"intrigue",s.e["deps"].catalog);enemy.rotated=true;conflictFor(s.e,enemy.id,"intrigue");injectCard(s.e,NARN,named("PPG Rifle"),"support").attachedTo=enemy.id;menu(s.e);const i=input(s.e,[`sponsor:${s.source.id}`,"pass"]),q=i.decision.options.find(o=>o.id.startsWith("sponsor:"))!.weaponSuppression!;expect(q.length).toBeGreaterThan(0);expect(q.every(p=>p.ownNeutralizationsAvoided===0)).toBe(true);expect((await agent(s.e).decide(i)).command.args.optionIds).toEqual(["pass"]);});
 
- it("matches native sponsorship discounts without inventing a rotation surcharge",async()=>{const s=setup("Secret Police");contest(s,"intrigue");factionOf(s.e,HUMAN).sponsorDiscount=1;const fee=[...s.e["deps"].catalog.values()].find(d=>getBehavior(d.behaviorRefsByRuleset[s.e.state.manifest.rulesetId])?.aftermath?.hostRotateInfluenceCost)!;for(const sponsor of s.e["sponsorshipSponsors"](factionOf(s.e,HUMAN),s.source)){const attachment=injectCard(s.e,HUMAN,fee,"support");attachment.attachedTo=sponsor.id;}menu(s.e);const id=`sponsor:${s.source.id}`,i=input(s.e,[id,"pass"]);expect(i.decision.options.find(o=>o.id===id)!.supportAssets!.every(q=>q.influenceCost===5)).toBe(true);must(s.e.apply(HUMAN,(await agent(s.e).decide(i)).command));await follow(s.e);expect(factionOf(s.e,HUMAN).appliedInfluence).toBe(5);});
+ it("includes the native Personal Enemies rotation fee after sponsorship discounts",async()=>{
+  const s=setup("Secret Police");
+  contest(s,"intrigue");
+  factionOf(s.e,HUMAN).sponsorDiscount=1;
+  const id=`sponsor:${s.source.id}`;
+  menu(s.e);
+  expect(input(s.e).decision.options.find(option=>option.id===id)!.supportAssets!.every(quote=>quote.influenceCost===5)).toBe(true);
+  const fee=named("Personal Enemies");
+  for(const sponsor of s.e["sponsorshipSponsors"](factionOf(s.e,HUMAN),s.source)) {
+    const attachment=injectCard(s.e,HUMAN,fee,"support");
+    attachment.attachedTo=sponsor.id;
+    const quoted=s.e["sponsorInstanceCost"](factionOf(s.e,HUMAN),s.source,undefined,sponsor.id);
+    expect(quoted).toBe(6);
+    expect(s.e["sponsorPayable"](factionOf(s.e,HUMAN),s.e["def"](s.source),quoted as number)).toBe(5);
+    expect(s.e["hostRotateInfluenceCost"](sponsor)).toBe(1);
+  }
+  menu(s.e);
+  const i=input(s.e,[id,"pass"]);
+  expect(i.decision.options.find(option=>option.id===id)!.supportAssets!.every(quote=>quote.influenceCost===6)).toBe(true);
+  must(s.e.apply(HUMAN,(await agent(s.e).decide(i)).command));
+  await follow(s.e);
+  expect(factionOf(s.e,HUMAN).appliedInfluence).toBe(6);
+ });
 
 });
