@@ -85,6 +85,6 @@ describe("printed event costs survive shared behavior compilation",()=>{
     for(const card of events){const ref=card.behaviorRefsByRuleset["published-original-v1"]!;
       if(genericEventBehavior(ref.split("@cost=")[0]!))expect(getBehavior(ref)?.event?.influenceCost,card.name).toBe(card.printedCost);
     }
-    expect(events).toHaveLength(335); // Includes Final Statement, Confusion and Sneak Attack; per-printing prices remain checked.
+    expect(events).toHaveLength(339); // Includes the four new events; per-printing prices remain checked.
   });
 });

@@ -30,6 +30,7 @@ export interface ReadyActionSpec {
 }
 
 export type CouncilVoteAction =
+  | {kind:"warCrimes";conflictId:string}
   | {kind:"activateLastHope"}
   | {kind:"activateHeavyResistance"}
   | {kind:"continuityCompensation";conflictId:string}
@@ -55,14 +56,16 @@ export interface CouncilVoteSpec { pass:CouncilVoteAction[]; fail:CouncilVoteAct
 export type ParticipationPolicyKind = "mage-military"|"media-diplomacy"|"leadership-risk"|"racial-fleet-bonus"|"highest"|"full-ability"|"own-conflicts"|"above-it-all"|"abyss"|"sacrifice-play"|"fight-legends"|"vip";
 
 export type RecoveryEventKind = "heroic"|"not-dead"|"position"|"ideals"|"triple";
-export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon";
+export type TacticalEventKind = "breach"|"hostile"|"rampage"|"lashing"|"dragon"|"shot-dark";
+export type CombatSearchPolicy="first-one"|"shot-dark"|"main-gun"|"trauma"|"valen";
 export type OngoingCardPolicy = "galen"|"galen-ship"|"exodus"|"mothership"|"lobbyists"|"lochley"|"ceo"|"kosh"|"regent"|"jump-gate"|"gear"|"irrelevant"|"worth"|"portrait"|"master-all"|"bureaucratic"|"taunts"|"manifest"|"monopoly";
 
 export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"getaway"|"gathering"|"priorities"|"recalled"|"prohibited"|"round-table"|"toast"|"lorien"|"why-here"|"first-one"|"kulan"|"grey-council"|"ivanova"|"power-supreme"|"terror"|"hope"|"steal-b4";
 
-export type ContinuityCardPolicy = "pacification"|"subtle"|"taking-sides"|"path-conquest"|"colony"|"colony-conflict"|"nexus-win"|"contest-president"|"master-plan"|"misdirection"|"nuclear-bluff"|"surprising"|"mindwalkers"|"morden"|"magic-rock"|"meddle-unknown"|"no-return"|"implants"|"signs"|"strike-back"|"nexus"|"temporary-aid"|"thomas"|"under-protection"|"unity"|"unsung"|"pak"|"mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage"|"begins"|"outfoxed"|"zog"|"tunnel"|"inevitable";
+export type ContinuityCardPolicy = "people-first"|"people-first-conflict"|"feast"|"onslaught"|"onslaught-conflict"|"search-home"|"war-crimes"|"pacification"|"subtle"|"taking-sides"|"path-conquest"|"colony"|"colony-conflict"|"nexus-win"|"contest-president"|"master-plan"|"misdirection"|"nuclear-bluff"|"surprising"|"mindwalkers"|"morden"|"magic-rock"|"meddle-unknown"|"no-return"|"implants"|"signs"|"strike-back"|"nexus"|"temporary-aid"|"thomas"|"under-protection"|"unity"|"unsung"|"pak"|"mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage"|"begins"|"outfoxed"|"zog"|"tunnel"|"inevitable";
 
 export type EffectOp =
+  | {op:"timeJumpWin"}
   | {op:"roundEvent";kind:"confusion";amount?:number}
   | {op:"continuityCard";kind:ContinuityCardPolicy}
   | {op:"responseCard";kind:ResponseCardPolicy}
@@ -77,6 +80,7 @@ export type EffectOp =
   | {op:"cosmicConflict";kind:"attack-babylon"|"fusion-win"|"fusion-loss"|"database"|"coup"|"arrogant"}
   | {op:"recoveryEvent";kind:RecoveryEventKind}
   | {op:"tacticalEvent";kind:TacticalEventKind}
+  | {op:"combatSearch";kind:CombatSearchPolicy}
   | {op:"entryEconomy";kind:"good"|"liberating"|"business"|"visitor"|"soul"}
   | {op:"transformerSearch"}
   | {op:"chrysalis"}
@@ -121,7 +125,7 @@ export type EffectOp =
   | {op:"shuffleDeck";who:"actor"|"target"}
   | {op:"reduceConflictCharacterContribution";amount:number}
   /** Entry-local acquired bold text; independent of the granting source after resolution. */
-  | {op:"grantTrait";trait:string}
+  | {op:"grantTrait";trait:string;allowFleet?:boolean}
   | {op:"massRioting"; loss:"influence"|"power"}
   | {op:"spreadUnrestFromShadowInfluence"}
   | {op:"conflictEntryPolicy";kind:"gravity"|"retaliation"|"intervention"}
@@ -327,6 +331,7 @@ export type EffectOp =
   | { op: "sponsorDiscount"; amount: number }
   | { op: "globalShadowPlayDiscount" }
   | { op: "replaceLimited" }
+  | {op:"entryPromotionEvent"}
   | { op: "costProbe" }
   | { op: "fractionProbe" }
   | { op: "removeAgenda" }
@@ -629,6 +634,9 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  entryPromotionEvent?:"heart"|"defector";
+
+  combatSearchPolicy?:CombatSearchPolicy;
   roundEvent?:"confusion"|"sneak";
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
@@ -716,7 +724,7 @@ export interface EventBehavior {
   requireDiscardCount?: number;
   targetPrintedCostPayment?: { multiplier: number; minimum?: number; vorlonRequirement?: boolean };
   promoteOwnLoyalConspiracy?: boolean;
-  chooseInfluence?: "confusion" | "retributive" | "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
+  chooseInfluence?: "first-one" | "confusion" | "retributive" | "fireball" | "restore-services" | "military-strength" | "next-turn-investment" | "draw-return" | "return-half" | "reveal-agendas" | "per-player-inspection" | "aid-shadow" | "aid-vorlon" | "over-brink" | "hire-raiders";
   effectTextCost?: "delegate"|"resigned"|"destiny"|"nightwatch-corps" | "ready-neutral-characters" | "intrigue-conflicts" | "fleet-recovery" | "player-count";
   variableInfluence?: VariableInfluenceSpec;
   requireTargetAmbassador?: boolean;
@@ -1127,6 +1135,8 @@ export type DamageProtectionSpec =
   | { kind: "reduce"; amount: number; targetRace: string; scope: "all-damage" | "attacked" };
 
 export interface CharacterBehavior {
+  entryPromotionPresident?:boolean;
+  entryPromotionDelenn?:boolean;
   roundCharacter?:"gambler"|"forsaken";
   startingInfluence?:number;
   continuityPolicy?:ContinuityCardPolicy;
@@ -1485,6 +1495,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  entryPromotionRumors?:boolean;
   continuityPolicy?:ContinuityCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
   recoveryService?:"rabble";
@@ -1553,6 +1564,7 @@ export interface GroupBehavior {
 /** Enhancement continuous / activated effects. */
 export interface HostBoostSpec { abilities: AbilityName[]; amount:number; influenceCost?:number; rotateSource?:boolean; hostActs?:boolean; oncePerTurn?:boolean; endDamage?:number; }
 export interface EnhancementBehavior {
+  combatSearchPolicy?:CombatSearchPolicy;
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
@@ -2045,6 +2057,8 @@ export interface CrusadeBehavior {
 }
 
 export interface ConflictBehavior {
+  timeJump?:boolean;
+  recurringKind?: "cloud"|"killer"|"thirdspace"|"plague";
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
@@ -2328,6 +2342,7 @@ export interface EnhancementOpenControlByPurge {
 
 export type CasualtyAftermathKind = "harvest"|"martyr"|"emotions"|"hatred"|"renowned";
 export interface AftermathBehavior {
+  combatSearchPolicy?:CombatSearchPolicy;
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
   blankHostWhileAttached?:boolean;
@@ -2659,6 +2674,7 @@ export type ContingencyTrigger = "conflictInitiated" | "resolutionBegins"
   | "hostConflictResolved"
   | "hostAboutToBeAttacked"
   | "hostAboutToAttack"
+  | "hostOpposesUsingPsi"
   | "characterSponsored"
   | /** After the host is the target of an ordinary conflict attack. */
     "hostAttacked"
@@ -2682,6 +2698,7 @@ export type ContingencyAttachTo =
   | "any";
 
 export interface ContingencyBehavior {
+  combatSearchPolicy?:CombatSearchPolicy;
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
   recoveryService?:"homunculus";
@@ -2740,6 +2757,7 @@ export interface ContingencyBehavior {
 
 export interface AgendaBehavior {
   agendaRoundPolicy?:"chosen"|"forging"|"mobilization"|"seeds"|"seizing";
+  cannotBeDiscarded?:boolean;
   continuityPolicy?:ContinuityCardPolicy;
   responsePolicy?:ResponseCardPolicy;
   ongoingPolicy?:OngoingCardPolicy;
@@ -2959,6 +2977,11 @@ function behavior(entry: Behavior): Behavior {
 }
 
 const BASE_BEHAVIORS: readonly Behavior[] = [
+  behavior({"id":"conflict.shadow-cloud","conflict":{"recurringKind":"cloud","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"shadow","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.vorlon-planet-killer","conflict":{"recurringKind":"killer","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":0,"requireFactionMarks":{"mark":"vorlon","amount":1},"targetLocation":{"otherController":false},"validateTargetEntries":true}}),
+  behavior({"id":"conflict.thirdspace","conflict":{"recurringKind":"thirdspace","chooseAlternateParticipation":true,"allowAlternateParticipation":["intrigue","military"],"allowAlternateOpposition":["intrigue","military"],"conflictType":"untyped","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":10}}),
+  behavior({"id":"conflict.nanotech-plague","conflict":{"recurringKind":"plague","conflictType":"military","resolveFirst":false,"rewardMargin":null,"multiSide":false,"war":false,"automaticOpposition":0,"onWin":[],"initiationCost":11,"requireFactionMarks":{"mark":"shadow","amount":5},"targetFaction":{"otherFaction":true},"validateTargetEntries":true}}),
+  behavior({id:"conflict.time-jump",conflict:{conflictType:"intrigue",timeJump:true,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"timeJumpWin"}]}}),
   behavior({id:"event.coordinated-fire",event:{target:"none",selection:"coordinated-fire",influenceCost:0,ops:[]}}),
   behavior({id:"conflict.elections",conflict:{multilateralOutcome:"elections",participationRequireInitiatorRace:true,conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
   behavior({id:"conflict.internecine-struggle",conflict:{targetlessMilitary:true,multilateralOutcome:"internecine",participationRequireInitiatorRace:true,conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:true,war:false,automaticOpposition:0,chooseSupportedSide:true}}),
@@ -3082,6 +3105,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"contingency.shady-dealings",contingency:{continuityPolicy:"shady",trigger:"hostConflictResolved",attachTo:"conflict",requiresConflictCard:true,ops:[{op:"continuityCard",kind:"shady"}]}}),
   behavior({"id":"aftermath.it-stops-here","aftermath":{"continuityPolicy":"stops","needsWon":true,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":false,"useSelectedFilter":false,"ops":[{"op":"continuityCard","kind":"stops"}],"target":"any-ambassador","remainsInPlay":true}}),
   behavior({"id":"aftermath.mass-carnage","aftermath":{"continuityPolicy":"carnage","needsWon":null,"needsParticipant":false,"needsSupported":false,"conflictTypes":[],"immediate":true,"useSelectedFilter":false,"ops":[{"op":"continuityCard","kind":"carnage"}]}}),
+  behavior({id:"event.first-one-involvement",event:{combatSearchPolicy:"first-one",influenceCost:0,target:"none",chooseInfluence:"first-one",recordEffects:true,ops:[{op:"combatSearch",kind:"first-one"}]}}),
+  behavior({id:"event.a-shot-in-the-dark",event:{combatSearchPolicy:"shot-dark",influenceCost:0,target:"none",tacticalEvent:"shot-dark",recordEffects:true,ops:[{op:"tacticalEvent",kind:"shot-dark"}]}}),
+  behavior({id:"enhancement.main-gun",enhancement:{combatSearchPolicy:"main-gun",attachTo:"fleet",uniquePerHost:true}}),
+  behavior({id:"contingency.psychic-trauma",contingency:{combatSearchPolicy:"trauma",attachTo:"character",requireHostTeep:true,requiresConflictCard:false,trigger:"hostOpposesUsingPsi",ops:[]}}),
+  behavior({id:"aftermath.valen",aftermath:{combatSearchPolicy:"valen",needsWon:true,needsParticipant:true,needsSupported:false,conflictTypes:[],immediate:false,useSelectedFilter:false,target:"none",requireBabylon4Conflict:true,validateTargetEntries:true,ops:[{op:"combatSearch",kind:"valen"}]}}),
   behavior({id:"fixture.services.pause-aftermath",aftermath:{needsWon:null,needsParticipant:false,needsSupported:false,conflictTypes:[],immediate:true,useSelectedFilter:false,target:"none",ops:[]}}),
   behavior({id:"fixture.services.shadow-discard",event:{target:"fleet",influenceCost:0,requireFactionMarks:{mark:"shadow",amount:1},recordEffects:true,ops:[{op:"discardTarget"}]}}),
   behavior({id:"fixture.services.finite-event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"scheduleTemporaryInfluence",amount:5}]}}),
@@ -3149,6 +3177,14 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   behavior({id:"fixture.agenda-round.foreign-unrest",event:{target:"faction",influenceCost:0,recordEffects:true,ops:[{op:"adjustUnrest",amount:1}]}}),
   behavior({id:"fixture.agenda-round.doom-unrest",event:{target:"none",influenceCost:0,recordEffects:true,ops:[{op:"addMark",mark:"doom",amount:1,toActorAmbassador:true},{op:"adjustUnrest",who:"actor",amount:1}]}}),
   behavior({id:"fixture.agenda-round.event",event:{target:"none",influenceCost:0,recordEffects:true,ops:[]}}),
+  behavior({id:"agenda.our-own-people-first",agenda:{continuityPolicy:"people-first",hidden:false,major:false,blocksStandardVictory:false,sponsorWithoutRotation:true}}),
+  behavior({id:"conflict.people-first-diplomacy",conflict:{continuityPolicy:"people-first-conflict",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetAssetTypes:["character","fleet"],validateTargetEntries:true,onWin:[]}}),
+  behavior({id:"conflict.people-first-intrigue",conflict:{continuityPolicy:"people-first-conflict",conflictType:"intrigue",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,targetAssetTypes:["character","fleet"],validateTargetEntries:true,onWin:[]}}),
+  behavior({id:"agenda.feast-of-strife",agenda:{continuityPolicy:"feast",hidden:false,major:false,blocksStandardVictory:false,sponsorMarksRequired:{mark:"shadow",amount:1},activated:{rotate:true,influenceCost:10,target:"none",validateTargets:true,ops:[{op:"continuityCard",kind:"feast"}]}}}),
+  behavior({id:"agenda.onslaught",agenda:{continuityPolicy:"onslaught",hidden:false,major:false,blocksStandardVictory:false}}),
+  behavior({id:"conflict.onslaught",conflict:{continuityPolicy:"onslaught-conflict",conflictType:"military",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[]}}),
+  behavior({id:"agenda.search-for-a-home",agenda:{continuityPolicy:"search-home",hidden:false,major:false,blocksStandardVictory:true,cannotBeBlanked:true,cannotBeDiscarded:true,activated:{rotate:true,target:"location",validateTargets:true,ops:[{op:"continuityCard",kind:"search-home"}]}}}),
+  behavior({id:"conflict.war-crimes-trial",conflict:{continuityPolicy:"war-crimes",conflictType:"diplomacy",resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,onWin:[{op:"gainInfluence",amount:1}]}}),
   behavior({id:"agenda.chosen-of-god",agenda:{hidden:false,major:false,blocksStandardVictory:false,agendaRoundPolicy:"chosen"}}),
   behavior({id:"agenda.forging-alliances",agenda:{hidden:false,major:false,blocksStandardVictory:false,agendaRoundPolicy:"forging"}}),
   behavior({id:"agenda.full-mobilization",agenda:{hidden:false,major:true,blocksStandardVictory:true,agendaRoundPolicy:"mobilization",characterEntryWithoutRotation:true}}),
@@ -4776,6 +4812,11 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
     id: "fleet.carrier-group",
     fleet: { carrierGroup: true },
   }),
+  behavior({id:"group.rumor-mongers",group:{entryPromotionRumors:true}}),
+  behavior({id:"event.change-of-heart",event:{entryPromotionEvent:"heart",influenceCost:0,target:"none",recordEffects:true,ops:[{op:"entryPromotionEvent"}]}}),
+  behavior({id:"event.defector-revealed",event:{entryPromotionEvent:"defector",influenceCost:0,target:"none",recordEffects:true,irreversibleEffectReason:"The Disaffected character was removed by replacement (R2:p29:e2-e4).",ops:[{op:"entryPromotionEvent"}]}}),
+  behavior({id:"character.president-sheridan",character:{entryPromotionPresident:true,mustReplaceNamed:["John Sheridan","Sheridan Reborn"],canReplaceNamed:["John Sheridan","Sheridan Reborn"],replacementTerms:{cost:0},transferAllReplacementAttachments:true,transferReplacementMarks:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[]}}}),
+  behavior({id:"character.delenn-installments",character:{entryPromotionDelenn:true}}),
   behavior({
     id: "character.john-sheridan",
     character: { canReplaceNamed: ["Jeffrey Sinclair"], replaceForeignNamed:true, firstNewMarkExtra: 1, initiateHandConflictExtra: true, activated: { rotate: true, target: "none", validateTargets:true, ops: [] } },

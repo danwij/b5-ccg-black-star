@@ -888,7 +888,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a character you control and purge a Conspiracy Mark from that character, then rotate him to attack (as normal) in a conflict. He inflicts triple damage in that attack. You may purge at least 2 more Conspiracy Marks (from anywhere in your faction) to cause the target to inflict five times normal damage in that attack. Your attack cannot inflict more Severe Damage than the number of Conspiracy Marks you purged."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.a-shot-in-the-dark"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "a_shot_in_the_dark.webp"
@@ -905,9 +907,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, marks, activated-rotate] wave=blocked",
+    "coverageNote": "Owner printing 17 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -11732,7 +11734,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Sponsor a limited character of your race who is a supporting character in another faction. You must apply one and a half times the normal cost, with no cost reductions, to do so. Return all other copies of the character in play to their owners' hands."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.change-of-heart"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "change_of_heart.webp"
@@ -11749,9 +11753,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 224 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17454,7 +17458,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Replace a Disaffected character you control with another character loyal to that race.  The new character must not be restricted against joining your Inner Circle.  Apply Influence equal to the difference between the Disaffected character and the replacing character"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.defector-revealed"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "defector_revealed.webp"
@@ -17471,9 +17477,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 335 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -17865,7 +17871,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate an Inner Circle character and determine the influence cost to promote an eligible supporting character you control. Apply half of that influence immediately. On the following turn, apply the remaining half as an action to promote the character, if he is still eligible."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.delenn-installments"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "delenn_(promote).webp"
@@ -17882,9 +17890,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, activated-rotate] wave=replace-attach",
+    "coverageNote": "Owner printing 343 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": true,
     "raceRestricted": true,
     "damageResistance": false,
@@ -26262,7 +26270,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Requires 1 Shadow Mark to sponsor.  Rotate this agenda and apply 10 influence to cause any race with a tension of 5 toward another race to declare war against that race.  Each turn another player has 10 or more of his printed Military neutralized due to attacks, put 1 chaos token on this card.  Count the chaos tokens on this card as power.  Every player at war may initiated an additional war conflict each turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.feast-of-strife"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "feast_of_strife.webp"
@@ -26279,9 +26289,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, sponsorship-replace, vote-isa-war-civil, activated-rotate, agenda] wave=politics",
+    "coverageNote": "Owner printing 503 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -26970,7 +26980,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You must have no Shadow or Vorlon Marks, and the Shadow War must be in effect. Apply any amount of influence; for each point of influence do one of the following: Apply 3 opposition to a conflict that requires Shadow or Vorlon Marks to initiate. Apply 7 opposition to Shadow Cloud or Vorlon Planet Killer. Apply 1 damage to a Shadow or Vorlon fleet."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.first-one-involvement"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "first_one_involvement.webp"
@@ -26987,9 +26999,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, damage-attack, marks, vote-isa-war-civil] wave=politics",
+    "coverageNote": "Owner printing 517 enabled via Phase-4 wave simple-events; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -44658,7 +44670,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Target Excalibur or an ISA fleet. When the target rotates to attack, you may rotate this card and reveal the top 5 cards in your deck to all players. If any of the cards is a Fleet or Fleet Enhancement, neutralize a fleet of your choice, with a Military lower than the target's printed Military, controlled by the same player who controls the fleet you are attacking. Return the revealed cards on top of your deck in the same order."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "enhancement.main-gun"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "main_gun.webp"
@@ -44675,9 +44689,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, vote-isa-war-civil, activated-rotate, enhancement-attach] wave=politics",
+    "coverageNote": "Owner printing 853 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -50567,7 +50581,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Irrevocable. Requires 5 Shadow Marks. Apply 11 influence and target another player. Aftermaths cannot be played at resolution of this conflict. If successful: gain +2 influence, the target must neutralize one of his characters and one of his fleets (if possible), this conflict returns to your hand, and you may target the same player with it next turn, for free, with no requirements, as an additional conflict. If you win this conflict 5 times against the same player, he is eliminated from the game. If unsuccessful, remove this card from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.nanotech-plague"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "nanotech_plague.webp"
@@ -50584,9 +50600,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 966 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54313,7 +54329,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Whenever you win a Military Conflict that targeted another player, rotate to search your deck for a fleet loyal to your race and put it in your hand. If you have at least 50 printed Military in ready fleets, you may rotate this agenda to initiate a Military Conflict. Other players' fleets which may only participate in conflicts targeting their controller may participate in this conflict. If you win this conflict by 20 or more, you win a Standard Victory this turn. If you lose this conflict, remove this agenda from the game."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.onslaught"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "onslaught.webp"
@@ -54330,9 +54348,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 1037 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -54990,7 +55008,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may sponsor this agenda without rotating an Inner Circle character. Your ambassador permanently gains the text \"Nightwatch.\" (boldface) Each turn you may initiate an additional Diplomacy Conflict or Intrigue Conflict targeting a character or fleet loyal to your race. If successful, the target permanently gains the text \"Nightwatch.\" (boldface)  You may apply 1 additional influence each turn for every Nightwatch character in your Inner Circle."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.our-own-people-first"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "our_own_people_first.webp"
@@ -55007,9 +55027,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, sponsorship-replace, agenda] wave=replace-attach",
+    "coverageNote": "Owner printing 1050 enabled via Phase-4 wave replace-attach; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -59101,7 +59121,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Must either: replace Sheridan Reborn; or replace John Sheridan if he has 9 or more Destiny Marks.  Transfer all attached cards and marks.  President Sheridan may use all game text of the character he replaces as if he was that character.  President Sheridan may sponsor any Centauri, Minbari, Narn or Non-Aligned card at normal cost, unless his race is at war with that race.  May not be attacked by any character with Vorlon or Shadow marks."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "character.president-sheridan"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "president_sheridan.webp"
@@ -59118,9 +59140,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[marks, sponsorship-replace] wave=replace-attach",
+    "coverageNote": "Owner printing 1129 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": true,
     "damageResistance": false,
@@ -60848,7 +60870,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Target a teep. Reveal when the teep opposes a conflict using his Psi.  Inflict an amount of damage equal to twice the number of teeps in your faction. You may distribute this damage however you wish, but only to characters who are supporting the conflict or who attacked a character that opposed the conflict."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "contingency.psychic-trauma"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psychic_trauma.webp"
@@ -60865,9 +60889,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[damage-attack, contingency] wave=blocked",
+    "coverageNote": "Owner printing 1162 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -66193,7 +66217,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Rotate this group and apply 1 influence to play a limited character card from your hand to this group as an enhancement.  Each such character card enhancing this group causes any copy of that character in play to lose 1 from each of his abilities."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.rumor-mongers"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "rumor_mongers.webp"
@@ -66210,9 +66236,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, activated-rotate, enhancement-attach] wave=replace-attach",
+    "coverageNote": "Owner printing 1264 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -67170,7 +67196,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Cannot be blanked or discarded.  If you control no locations you conquered using Search for a Home, rotate this agenda, target a Homeworld in play, and discard Chaos Tokens equal to the Homeworld's printed Military.  You conquer the location, and while you control it, even if this agenda leaves play, each turn you may apply (X - 10) additional influence, where X is the location's printed Military at the time you conquered it.   If you control a Homeworld loyal to another race, and no other players control any locations, you score a Major Victory this turn."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "agenda.search-for-a-home"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "search_for_a_home.webp"
@@ -67187,9 +67215,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, search-shuffle, activated-rotate, agenda] wave=blocked",
+    "coverageNote": "Owner printing 1283 enabled via Phase-4 wave activated; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -69526,7 +69554,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited.  Irrevocable.  Requires 1 Shadow Mark to initiate, and the Shadow War must be in effect.  Each turn, the Shadow Cloud targets the location with the lowest Military in the faction with the most Vorlon Marks, or (if none), in any faction with no Shadow Marks.  This conflict has automatic support equal to 75 plus Shadow influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Shadows lose one quarter of their influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.shadow-cloud"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "shadow_cloud.webp"
@@ -69543,9 +69573,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1328 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80074,7 +80104,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Irrevocable. Apply 10 influence when you first initiate Thirdspace. This conflict has 10 automatic support for each player in the game. If successful, this conflict re-initiates independently each turn until it loses. Each turn this conflict is successful, each player loses 1 influence and this card gains a token for each player still in the game. If, at any time, a faction has less influence than the number of tokens on Thirdspace, it is eliminated."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.thirdspace"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "thirdspace.webp"
@@ -80091,9 +80123,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1530 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -80438,7 +80470,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Babylon 4 Conflict. Target a conflict in any player's discard pile that you could initiate next turn if it was in your hand. If successful, Time Jump becomes a Won Aftermath targeting your faction, and you may play the target conflict card during one of the next two turns (as if you had played it from your hand)."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.time-jump"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "time_jump.webp"
@@ -80455,9 +80489,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[aftermath-targeting, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1537 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -84521,7 +84555,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Play on the Babylon 4 Conflict if your non-ambassador Ranger One supported it. Reduce Shadow Influence by one third, remove Ranger One from the game, discard all Shadow Fleets, and reduce Human-Minbari tensions by 1. Search your deck, take one Vorlon Character into your hand, and play it for free. (Discard this Aftermath after play.)"
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "aftermath.valen"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "valen.webp"
@@ -84538,9 +84574,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[search-shuffle, aftermath-targeting] wave=blocked",
+    "coverageNote": "Owner printing 1615 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -85698,7 +85734,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Limited. Irrevocable. Requires 1 Vorlon Mark to initiate, and the Shadow War must be in effect.  Each turn, the Vorlon Planet Killer targets the location with the lowest Military in the faction with the most Shadow Marks, or (if none), in any faction with no Vorlon Marks.  This conflict has automatic support equal to 75 plus Vorlon influence.  If successful, remove the target location from the game, and this conflict is automatically reinitiated next turn (as an additional conflict).  If unsuccessful, the Vorlons lose one quarter of their influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.vorlon-planet-killer"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "vorlon_planet_killer.webp"
@@ -85715,9 +85753,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, marks, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1636 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -86480,7 +86518,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Unique. Must be initiated by a Non-Aligned player. As your next action this turn, call a Babylon 5 vote. Each player who votes \"no\" must apply all his available influence for no effect. If the vote passes, double this conflict's support at resolution. If this conflict is successful, gain +1 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "conflict.war-crimes-trial"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "war_crimes_trial.webp"
@@ -86497,9 +86537,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[influence-economy, vote-isa-war-civil, conflict-declare] wave=conflict-aftermath",
+    "coverageNote": "Owner printing 1652 enabled via Phase-4 wave conflict-aftermath; triage heuristic + existing primitives.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

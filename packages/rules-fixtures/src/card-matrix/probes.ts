@@ -1,4 +1,10 @@
+import {entryPromotionIds,propertyEntryPromotion} from "../entry-promotion-five-fixtures";
+import {probeEntryPromotion} from "../entry-promotion-five-peers";
+import {recurringIds,probeRecurring,propertyRecurring} from "../recurring-five-fixtures";
+import {agendaVictoryIds,probeAgendaVictory,propertyAgendaVictory} from "../agenda-victory-five-fixtures";
 import {agendaRoundIds,probeAgendaRounds,propertyAgendaRounds} from "../agenda-rounds-five-fixtures";
+import {combatSearchIds,propertyCombatSearch} from "../combat-search-five-fixtures";
+import {probeCombatSearch} from "../combat-search-five-peers";
 import {omenRefs,propertyOmen} from "../omen-five-fixtures";
 import {probeOmenPeer} from "../omen-peer-fixtures";
 import {politicsIds,probePolitics,propertyPolitics} from "../politics-rounds-fixtures";
@@ -474,7 +480,11 @@ export function probeSpot(plan: CardTestPlan): void {
  */
 export function probeCore(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(recurringIds.includes(plan.card.id)){probeRecurring(plan.card);return;}
+  if(agendaVictoryIds.includes(plan.card.id)){probeAgendaVictory(plan.card);return;}
+  if(entryPromotionIds.includes(plan.card.id)){probeEntryPromotion(plan.card);return;}
   if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card);return;}
+  if(combatSearchIds.includes(plan.card.id)){probeCombatSearch(plan.card);return;}
   if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card);return;}
   if(politicsIds.includes(plan.card.id)){probePolitics(plan.card);return;}
   if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card);return;}
@@ -699,7 +709,11 @@ export function probeCore(plan: CardTestPlan): void {
  */
 export function probeMechanism(plan: CardTestPlan): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card);return;}
+  if(recurringIds.includes(plan.card.id)){probeRecurring(plan.card);return;}
+  if(agendaVictoryIds.includes(plan.card.id)){probeAgendaVictory(plan.card);return;}
+  if(entryPromotionIds.includes(plan.card.id)){probeEntryPromotion(plan.card);return;}
   if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card);return;}
+  if(combatSearchIds.includes(plan.card.id)){probeCombatSearch(plan.card);return;}
   if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card);return;}
   if(politicsIds.includes(plan.card.id)){probePolitics(plan.card);return;}
   if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card);return;}
@@ -2906,7 +2920,11 @@ export function probeMechanism(plan: CardTestPlan): void {
  */
 export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefinition, interactType: CardType): void {
   if(plan.card.id==="owner:947"){probeMordenPeer(plan.card,counterpart);return;}
+  if(recurringIds.includes(plan.card.id)){probeRecurring(plan.card,counterpart);return;}
+  if(agendaVictoryIds.includes(plan.card.id)){probeAgendaVictory(plan.card,counterpart);return;}
+  if(entryPromotionIds.includes(plan.card.id)){probeEntryPromotion(plan.card,counterpart);return;}
   if(agendaRoundIds.includes(plan.card.id)){probeAgendaRounds(plan.card,counterpart);return;}
+  if(combatSearchIds.includes(plan.card.id)){probeCombatSearch(plan.card,counterpart);return;}
   if(Object.keys(omenRefs).includes(plan.card.id)){probeOmenPeer(plan.card,counterpart);return;}
   if(politicsIds.includes(plan.card.id)){probePolitics(plan.card,counterpart);return;}
   if(roundEventIds.includes(plan.card.id)){probeRoundEvent(plan.card,counterpart);return;}
@@ -3414,7 +3432,11 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
  * Layer: property — short sequence keeps invariants after the card is in the match.
  */
 export function probeProperty(plan: CardTestPlan): void {
+  if(recurringIds.includes(plan.card.id)){propertyRecurring(plan.card);return;}
+  if(agendaVictoryIds.includes(plan.card.id)){propertyAgendaVictory(plan.card);return;}
+  if(entryPromotionIds.includes(plan.card.id)){propertyEntryPromotion(plan.card);return;}
   if(agendaRoundIds.includes(plan.card.id)){propertyAgendaRounds(plan.card);return;}
+  if(combatSearchIds.includes(plan.card.id)){propertyCombatSearch(plan.card);return;}
   if(Object.keys(omenRefs).includes(plan.card.id)){propertyOmen(plan.card);return;}
   if(politicsIds.includes(plan.card.id)){propertyPolitics(plan.card);return;}
   if(roundEventIds.includes(plan.card.id)){propertyRoundEvent(plan.card);return;}

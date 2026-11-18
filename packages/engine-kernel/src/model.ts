@@ -117,6 +117,12 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  entryPromotionApplications?:{generation:number;amount:number};
+  entryPromotionRumor?:{generation:number;groupGeneration:number;version:string};
+  entryPromotionChoice?:{generation:number;targetId:string;targetGeneration:number;incomingId:string;incomingGeneration:number;sponsorId?:string;sponsorGeneration?:number};
+  plagueReturn?:{turn:number;target:string;generation:number;usedConflictId?:string};
+  entryPromotionPresident?:{generation:number;profile:"john"|"reborn"};
+  combatSearchPlan?:{generation:number;amount?:number;allocations?:Array<{id:string;generation:number;kind:"fleet"|"conflict3"|"conflict7";amount:number}>;shot?:{purged:number;paid?:boolean;costs:Array<{id:string;generation:number;amount:number}>}};
   demonstrativeVictims?:string[];
   shadowwatchSupport?:Array<{id:string;generation:number;actionId:string;turn:number}>;
   masterRacePermission?:Array<{conflictId:string;generation:number;turn:number;sourceId:string;sourceGeneration:number}>;
@@ -207,6 +213,8 @@ export interface CardInstance {
   politicsSideRace?:string;
   politicsRefuge?:Array<{id:string}>;
   colonyTextPermission?:{generation:number;controller:string};
+  agendaVictoryHome?:Array<{actor:string;generation:number;printedMilitary:number}>;
+  agendaVictoryHomeCaptureRevision?:number;
   locationControlRevision?:number;
   asylumExile?:boolean;
   reactionNuclearBlanks?:Array<{id:string;generation:number;rotation:number}>;
@@ -382,6 +390,7 @@ export interface CardInstance {
 }
 
 export interface FactionState {
+  plagueWins?:Record<string,number>;
   roundGambler?:{id:string;generation:number;cardsDrawn:number;marksSeen:boolean};
   reactionBudgetQuote?:{cardId:string;amount:number;active:boolean};
   reactionShadowUses?:Array<{id:string;sourceId:string;generation:number;turn:number;amount:number}>;
@@ -415,7 +424,7 @@ export interface FactionState {
   buildInfluenceBans?:Array<{turn:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   /** Currently reconciled diplomatic-state rating modifier, never an influence gain. */
   diplomaticRatingBonus?:number;
-  scheduledInfluence?: Array<{ neutralizationsAtEndTurn?:number; endTurn?:number; extensionChecked?:boolean; id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
+  scheduledInfluence?: Array<{ homeConquest?:{locationId:string;generation:number}; neutralizationsAtEndTurn?:number; endTurn?:number; extensionChecked?:boolean; id: string; turn: number; amount: number; remaining?: number; allowanceSpent?:number; activated?: boolean; countsForInitiative?: boolean; purpose?:"character-sponsor"; markAtActivation?:MarkName; ratingAtEndTurn?:number; ratingFromSeat?:string; ratingDivisor?:number; sourceId?: string; sourceGeneration?: number; suspended?: boolean }>;
   unrest: number;
   eliminated: boolean;
   forfeitCause: string | null;
@@ -464,12 +473,20 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  recurringKind?:"cloud"|"killer"|"thirdspace"|"plague";
+  recurringIndependent?:boolean;
+  recurringRewardDone?:boolean;
+
   /** Actual separate Conflict-Round reveal, not the temporary face-down frame of face-up Action-Round initiation. */
   agendaRoundSeparateReveal?:boolean;
   agendaRoundInitiationDone?:boolean;
   politicsDouble?:Array<{id:string;generation:number}>;
   politicsSubtleChosen?:boolean;
   politicsInitiated?:boolean;
+  agendaVictoryWarVote?:{turn:number;called:boolean;passed:boolean};
+  agendaVictorySource?:{id:string;generation:number;kind:"people-first"|"feast"|"onslaught"};
+  agendaVictoryWin?:{turn:number;actor:string;kind:"standard"};
+  agendaVictoryRewardDone?:boolean;
   initiatedPhase?:MatchState["phase"];
   searchMagicSupport?:number;
   reactionNexusSettled?:boolean;
@@ -659,7 +676,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -742,6 +759,8 @@ export interface OperationRecord {
   neutralizationSequence?:number;
   rowReceipt?:{before:CardInstance["zone"];after:CardInstance["zone"];revision:number;controller:string};
   generatedConflicts?:Array<{id:string;cardId?:string;generation?:number}>;
+  timeJumpTransfer?:{actor:string;operationId:string};
+  agendaVictoryTransfer?:{actor:string;operationId:string};
   politicsUnrestTransfer?:{priorSeat:string;priorDelta:number;operationId:string};
   pacificationTransfer?:{actionId:string;before:NonNullable<CardInstance["sustainedAbility"]>;afterId:string;operationId:string};
   politicsRefuge?:{id:string;captureRevision?:number;priorController?:string;priorSuppressed?:boolean;priorCapturedFromSeat?:string|null;priorCaptureMethod?:"war"|"effect"|null;priorPermission?:{generation:number;controller:string};attachments?:Array<{id:string;before:CardInstance;afterGeneration:number}>};
@@ -813,7 +832,7 @@ export interface OperationRecord {
   until?: ContinuousMod["until"];
   createsPsi?: boolean;
   sponsorActionReceipt?: {
-    mode: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight" | "arms-race";
+    mode: "affirm-alliance" | "seductive" | "crawling-chaos" | "hindsight" | "arms-race" | "change-heart";
     characterId?: string;
     characterGeneration?: number;
     fromZone?: "hand" | "support";
@@ -994,8 +1013,11 @@ export interface DiscardResponseBatch {
  prevention?:{offer:DiscardResponseOffer;remaining:string[]};
 }
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
-export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
+export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon"|"shot-dark";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  timeJumpGrants?:Array<{id:string;actor:string;sourceId:string;sourceGeneration:number;targetId:string;targetGeneration:number;startTurn:number;endTurn:number;used?:boolean;revoked?:boolean}>;
+  recurringConflicts?:Array<{id:string;kind:"cloud"|"killer"|"thirdspace";dueTurn:number;sourceId?:string;generation?:number;actor:string;behaviorId:string;type:string;priorConflictId:string;done?:boolean}>;
+  entryPromotionInstallments?:Array<{id:string;actor:string;targetId:string;generation:number;due:number;remaining:number;cardActionId:string}>;
   roundFinalUsed?:{turn:number;actors:string[]};
   roundFinalAction?:{actor:string;turn:number};
   roundForcedEnd?:{actor:string;turn:number};
@@ -1033,6 +1055,8 @@ export interface MatchState {
   trapAttacks?:Array<{actor:string;initiator:string;turn:number;targets:Array<{id:string;generation:number}>;attackers:Array<{id:string;generation:number}>}>;
   consumedChoices?:Array<{actor:string;sourceId:string;targetSeat:string;stage:"character"|"purge"}>;
   kemmerAdmissions?:Array<{sourceId:string;targetId:string;generation:number;conflictId:string;turn:number;actionId:string}>;
+  agendaVictoryFeastWars?:Array<{actor:string;turn:number}>;
+  agendaVictoryLosses?:Array<{id:string;generation:number;seat:string;turn:number;military:number}>;
   conditionRules?:Array<{playId?:string;id:string;kind:"sanctity"|"nightwatch-purge";sourceId:string;actor:string;target:string;turn:number}>;
   conditionPayments?:Array<{sourceId:string;actor:string;targetId:string;generation:number;cost:number}>;
   abilityAdmissions?:Array<{ruleId?:string;sourceId:string;sourceGeneration:number;targetId:string;generation:number;conflictId?:string;turn:number;kind:"sanctity"|"trace";actionId:string}>;
@@ -1044,7 +1068,7 @@ export interface MatchState {
   edgarsConsequences?:Array<{seat:string;sourceId:string;turn:number;done?:boolean}>;
   immediateActionBurst?:{actor:string;remaining:number;fresh?:boolean;blocked:Array<{id:string;generation:number}>};
   recoveryRecycle?:{actor:string;sourceId:string;generation:number;playId?:string};
-  tacticalAttack?:{actor:string;sourceId:string;playId?:string;plan:TacticalAttackPlan;started:boolean;rotatedBefore?:boolean;rotationSequence?:number};
+  tacticalAttack?:{shot?:{multiplier:number;purged:number;generation:number};actor:string;sourceId:string;playId?:string;plan:TacticalAttackPlan;started:boolean;rotatedBefore?:boolean;rotationSequence?:number};
   holoPaymentQueue?:Array<{actor:string;targetId:string;generation:number;actionId?:string;conflictId:string;modifierId:string}>;
   uniqueAgendaEffects?:Array<{id:string;key:string;canceled?:boolean}>;
   uniqueAgendaKeys?:string[];
@@ -1260,7 +1284,8 @@ export interface MatchState {
   crusadeOrder: Record<string, string[]>;
   /** Enhancement instance id hosting the pile, if any. */
   crusadeHostId: Record<string, string | null>;
-  freeCharacterEntries?: Array<{afterConflictId?:string;cardId:string;pending:PendingChoice|null;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number;acolyteUses:MatchState["acolyteUses"]}>;
+  combatSearchValen?:{actor:string;sourceId:string;conflictId:string;cardId:string;generation:number;stage:"waiting"|"playing"};
+  freeCharacterEntries?: Array<{combatSearchValen?:boolean;afterConflictId?:string;cardId:string;pending:PendingChoice|null;activeSeat:string|null;responseQueue:string[];responseIndex:number;revealedThisTrigger:string[];triggerSerial:number;acolyteUses:MatchState["acolyteUses"]}>;
   resumeStack: Array<{ type: "after-action" | "after-mercenary" | "after-free-entry"; actor: string; substantive: boolean }>;
   nextSerial: number;
   sequence: number;
@@ -1317,10 +1342,12 @@ export interface MatchState {
     proposals: DamageProposal[]; index: number;
     rotations: Array<{id: string; generation: number; seatId: string; cost: number}>;
   };
-  attackHistory?:Array<{sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;targetMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
+  attackHistory?:Array<{targetWasOpposing?:boolean;sourceAbility?:AbilityName;asAbility?:AbilityName;neutralizedTargets?:Array<{id:string;generation:number;seatId:string;type:string}>;conflictId?:string;attackerSeat?:string;attackerRace?:string|null;targetType?:string;targetBaseMilitary?:number;targetMilitary?:number;neutralized?:boolean;id:string;turn:number;sequence:number;attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;targetSeat:string;targetAmbassador:boolean;damage:number;completed:boolean}>;
   pairConflictRules?:Array<{id:string;kind:"cease-fire"|"war-cost";warOnly?:boolean;pair:[string,string];startTurn:number;untilTurn?:number;warIds?:string[]}>;
   stateNegations?:Array<{relationId:string;turn:number;sourceId:string}>;
   attackContext: {
+    combatSearchMainGunDone?:string[];
+    combatSearchShot?:{sourceId:string;generation:number;multiplier:number;severeRemaining:number};
     responseCanceled?:boolean;
     mageReactionOffers?:string[];
     takeOverResistance?:number;

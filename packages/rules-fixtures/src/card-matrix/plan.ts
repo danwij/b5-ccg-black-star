@@ -368,6 +368,16 @@ function typesFromOps(ops: readonly EffectOp[] | undefined, into: Set<CardType>)
  * Type-interaction tests expand against every enabled owner card of each type.
  */
 export function interactionTypesFor(card: CardDefinition, behavior: Behavior | undefined): CardType[] {
+  if(card.id==="owner:1050")return ["character","fleet"];
+  if(card.id==="owner:503")return ["character","fleet","location"];
+  if(card.id==="owner:1037")return ["fleet","conflict"];
+  if(card.id==="owner:1652")return ["character"];
+  if(card.id==="owner:1283")return ["location"];
+  if(card.id==="owner:17")return ["character","conflict"];
+  if(card.id==="owner:517")return ["fleet","conflict"];
+  if(card.id==="owner:853")return ["character","fleet","group","location","enhancement","agenda","event","conflict","aftermath","contingency"];
+  if(card.id==="owner:1162")return ["character","conflict"];
+  if(card.id==="owner:1615")return ["character","fleet","conflict"];
   if(card.id==="owner:75")return ["character"];
   if(card.id==="owner:1053")return ["character", "event", "agenda", "contingency"];
   if(card.id==="owner:1733")return ["character", "event", "conflict"];
@@ -434,6 +444,8 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   if(card.id==="owner:1198")return ["character", "conflict"];
   if(card.id==="owner:596")return ["fleet"];
   if(card.id==="owner:1031")return ["aftermath"];
+  if(["owner:224","owner:335","owner:343","owner:1264"].includes(card.id))return ["character"];
+  if(card.id==="owner:1129")return ["character","fleet","location","group","enhancement","agenda"];
   if(card.id==="owner:1065")return ["character"];
   if(card.id==="owner:346")return ["enhancement", "aftermath", "contingency"];
   if(card.id==="owner:316")return ["character"];
@@ -1263,6 +1275,7 @@ export function interactionTypesFor(card: CardDefinition, behavior: Behavior | u
   }
   if (behavior.enhancement?.sponsorshipDiscount?.perRotatedInnerCircle || behavior.enhancement?.sponsorshipDiscount?.mediaTraitAmount) for (const type of ["character","fleet","location","enhancement","agenda","group"] as const) addType(into,type);
   if (behavior.conflict) {
+    if(behavior.conflict.timeJump)addType(into,"conflict");
     addType(into, "character");
     addType(into, "fleet");
     if (behavior.conflict.targetLocation || behavior.enhancement?.factionMilitaryAura?.recipients === "location") addType(into, "location");
@@ -1350,7 +1363,13 @@ function mechanismKeysFor(behavior: Behavior | undefined, vanilla: boolean): str
   const keys = new Set<string>([`behavior:${behavior.id}`]);
   if(behavior.event?.roundEvent)keys.add(`round-event:${behavior.event.roundEvent}`);
   if(behavior.character?.roundCharacter)keys.add(`round-character:${behavior.character.roundCharacter}`);
+  if(behavior.event?.entryPromotionEvent)keys.add(`entry-promotion:${behavior.event.entryPromotionEvent}`);
+  if(behavior.character?.entryPromotionPresident)keys.add("entry-promotion:president");
+  if(behavior.character?.entryPromotionDelenn)keys.add("entry-promotion:delenn");
+  if(behavior.group?.entryPromotionRumors)keys.add("entry-promotion:rumor");
   if(behavior.agenda?.agendaRoundPolicy)keys.add(`agenda-round:${behavior.agenda.agendaRoundPolicy}`);
+  if(behavior.conflict?.recurringKind)keys.add(`recurring:${behavior.conflict.recurringKind}`);
+  if(behavior.conflict?.timeJump)keys.add("flag:timeJump");
   if(behavior.crusade)keys.add("flag:crusadeSetup");
   if(behavior.conflict?.inspectionVerdict || behavior.conflict?.exposedDeadline)keys.add("flag:inspectionVerdict");
   if(behavior.fleet?.unitedFleet)keys.add("flag:unitedFleet");

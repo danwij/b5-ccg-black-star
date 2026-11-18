@@ -24,60 +24,6 @@
     "EffectOp": {
       "union": [
         {
-          "ref": "Record345"
-        },
-        {
-          "ref": "Record346"
-        },
-        {
-          "ref": "Record347"
-        },
-        {
-          "ref": "Record348"
-        },
-        {
-          "ref": "Record349"
-        },
-        {
-          "ref": "Record350"
-        },
-        {
-          "ref": "Record351"
-        },
-        {
-          "ref": "Record352"
-        },
-        {
-          "ref": "Record353"
-        },
-        {
-          "ref": "Record354"
-        },
-        {
-          "ref": "Record355"
-        },
-        {
-          "ref": "Record356"
-        },
-        {
-          "ref": "Record357"
-        },
-        {
-          "ref": "Record358"
-        },
-        {
-          "ref": "Record359"
-        },
-        {
-          "ref": "Record360"
-        },
-        {
-          "ref": "Record361"
-        },
-        {
-          "ref": "Record362"
-        },
-        {
           "ref": "Record363"
         },
         {
@@ -85,6 +31,9 @@
         },
         {
           "ref": "Record365"
+        },
+        {
+          "ref": "Record366"
         },
         {
           "ref": "Record367"
@@ -144,9 +93,6 @@
           "ref": "Record385"
         },
         {
-          "ref": "Record386"
-        },
-        {
           "ref": "Record387"
         },
         {
@@ -169,6 +115,9 @@
         },
         {
           "ref": "Record394"
+        },
+        {
+          "ref": "Record395"
         },
         {
           "ref": "Record396"
@@ -228,9 +177,6 @@
           "ref": "Record414"
         },
         {
-          "ref": "Record415"
-        },
-        {
           "ref": "Record416"
         },
         {
@@ -282,6 +228,9 @@
           "ref": "Record432"
         },
         {
+          "ref": "Record433"
+        },
+        {
           "ref": "Record434"
         },
         {
@@ -321,7 +270,13 @@
           "ref": "Record446"
         },
         {
+          "ref": "Record447"
+        },
+        {
           "ref": "Record448"
+        },
+        {
+          "ref": "Record449"
         },
         {
           "ref": "Record450"
@@ -331,9 +286,6 @@
         },
         {
           "ref": "Record452"
-        },
-        {
-          "ref": "Record453"
         },
         {
           "ref": "Record454"
@@ -375,13 +327,7 @@
           "ref": "Record466"
         },
         {
-          "ref": "Record467"
-        },
-        {
           "ref": "Record468"
-        },
-        {
-          "ref": "Record469"
         },
         {
           "ref": "Record470"
@@ -435,6 +381,12 @@
           "ref": "Record486"
         },
         {
+          "ref": "Record487"
+        },
+        {
+          "ref": "Record488"
+        },
+        {
           "ref": "Record489"
         },
         {
@@ -480,10 +432,13 @@
           "ref": "Record503"
         },
         {
-          "ref": "Record507"
+          "ref": "Record504"
         },
         {
-          "ref": "Record508"
+          "ref": "Record505"
+        },
+        {
+          "ref": "Record506"
         },
         {
           "ref": "Record509"
@@ -529,15 +484,6 @@
         },
         {
           "ref": "Record523"
-        },
-        {
-          "ref": "Record524"
-        },
-        {
-          "ref": "Record525"
-        },
-        {
-          "ref": "Record526"
         },
         {
           "ref": "Record527"
@@ -1027,6 +973,69 @@
         },
         {
           "ref": "Record689"
+        },
+        {
+          "ref": "Record690"
+        },
+        {
+          "ref": "Record691"
+        },
+        {
+          "ref": "Record692"
+        },
+        {
+          "ref": "Record693"
+        },
+        {
+          "ref": "Record694"
+        },
+        {
+          "ref": "Record695"
+        },
+        {
+          "ref": "Record696"
+        },
+        {
+          "ref": "Record697"
+        },
+        {
+          "ref": "Record698"
+        },
+        {
+          "ref": "Record699"
+        },
+        {
+          "ref": "Record700"
+        },
+        {
+          "ref": "Record701"
+        },
+        {
+          "ref": "Record702"
+        },
+        {
+          "ref": "Record703"
+        },
+        {
+          "ref": "Record704"
+        },
+        {
+          "ref": "Record705"
+        },
+        {
+          "ref": "Record706"
+        },
+        {
+          "ref": "Record707"
+        },
+        {
+          "ref": "Record708"
+        },
+        {
+          "ref": "Record709"
+        },
+        {
+          "ref": "Record710"
         }
       ]
     }
@@ -1034,18 +1043,33 @@
   "schemas": {
     "MatchState": {
       "fields": {
+        "timeJumpGrants": {
+          "array": {
+            "ref": "Record1"
+          }
+        },
+        "recurringConflicts": {
+          "array": {
+            "ref": "Record2"
+          }
+        },
+        "entryPromotionInstallments": {
+          "array": {
+            "ref": "Record3"
+          }
+        },
         "roundFinalUsed": {
-          "ref": "Record1"
+          "ref": "Record4"
         },
         "roundFinalAction": {
-          "ref": "Record2"
+          "ref": "Record5"
         },
         "roundForcedEnd": {
-          "ref": "Record3"
+          "ref": "Record6"
         },
         "racePsiConflictWards": {
           "array": {
-            "ref": "Record4"
+            "ref": "Record7"
           }
         },
         "searchSignsUses": {
@@ -1053,37 +1077,37 @@
         },
         "searchMeddleTargets": {
           "array": {
-            "ref": "Record5"
+            "ref": "Record8"
           }
         },
         "reactionPresidentConflictSeat": {
-          "ref": "Record6"
+          "ref": "Record9"
         },
         "reactionPredictions": {
           "array": {
-            "ref": "Record7"
+            "ref": "Record10"
           }
         },
         "reactionDues": {
           "array": {
-            "ref": "Record9"
+            "ref": "Record12"
           }
         },
         "mobilizationResolutionTurn": "scalar",
         "babylonDestroyedCount": "scalar",
         "continuityNotOne": {
-          "ref": "Record10"
+          "ref": "Record13"
         },
         "continuityStopsPlayed": {
           "array": "scalar"
         },
         "continuityAgendaBans": {
           "array": {
-            "ref": "Record11"
+            "ref": "Record14"
           }
         },
         "responseParticipation": {
-          "ref": "Record12"
+          "ref": "Record15"
         },
         "ongoingGalenOffers": {
           "array": "scalar"
@@ -1093,7 +1117,7 @@
         },
         "ongoingMarkOffers": {
           "array": {
-            "ref": "Record13"
+            "ref": "Record16"
           }
         },
         "ongoingConsents": {
@@ -1101,68 +1125,78 @@
         },
         "ongoingAdmissions": {
           "array": {
-            "ref": "Record14"
+            "ref": "Record17"
           }
         },
         "ongoingKosh": {
           "array": {
-            "ref": "Record15"
+            "ref": "Record18"
           }
         },
         "ongoingDuties": {
           "array": {
-            "ref": "Record16"
+            "ref": "Record19"
           }
         },
         "ongoingSponsorBans": {
           "array": {
-            "ref": "Record17"
+            "ref": "Record20"
           }
         },
         "ongoingMajorVictories": {
           "array": {
-            "ref": "Record18"
+            "ref": "Record21"
           }
         },
         "ongoingVictoryCheckpoint": {
           "array": {
-            "ref": "Record19"
+            "ref": "Record22"
           }
         },
         "forceBackDormant": "scalar",
         "trapAttacks": {
           "array": {
-            "ref": "Record20"
+            "ref": "Record23"
           }
         },
         "consumedChoices": {
           "array": {
-            "ref": "Record23"
+            "ref": "Record26"
           }
         },
         "kemmerAdmissions": {
           "array": {
-            "ref": "Record24"
+            "ref": "Record27"
+          }
+        },
+        "agendaVictoryFeastWars": {
+          "array": {
+            "ref": "Record28"
+          }
+        },
+        "agendaVictoryLosses": {
+          "array": {
+            "ref": "Record29"
           }
         },
         "conditionRules": {
           "array": {
-            "ref": "Record25"
+            "ref": "Record30"
           }
         },
         "conditionPayments": {
           "array": {
-            "ref": "Record26"
+            "ref": "Record31"
           }
         },
         "abilityAdmissions": {
           "array": {
-            "ref": "Record27"
+            "ref": "Record32"
           }
         },
         "organelleHealing": {
           "array": {
-            "ref": "Record28"
+            "ref": "Record33"
           }
         },
         "plaguedSpecies": {
@@ -1170,173 +1204,173 @@
         },
         "leagueSupportSeat": "scalar",
         "startingTensions": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "sinclairAssumedReplaced": "scalar",
         "promotionExpiries": {
           "array": {
-            "ref": "Record30"
+            "ref": "Record35"
           }
         },
         "markAbilityEffects": {
           "array": {
-            "ref": "Record31"
+            "ref": "Record36"
           }
         },
         "neutralizationHistory": {
           "array": {
-            "ref": "Record32"
+            "ref": "Record37"
           }
         },
         "visitorDiscounts": {
           "array": {
-            "ref": "Record33"
+            "ref": "Record38"
           }
         },
         "tutorial": "boundary",
         "airRestorationOffers": {
           "array": {
-            "ref": "Record35"
+            "ref": "Record40"
           }
         },
         "presidentialCoupPlayed": "scalar",
         "nextActionEventProtections": {
           "array": {
-            "ref": "Record36"
+            "ref": "Record41"
           }
         },
         "conflictIncomeRedirects": {
           "array": {
-            "ref": "Record37"
+            "ref": "Record42"
           }
         },
         "pawnPermissions": {
           "array": {
-            "ref": "Record38"
+            "ref": "Record43"
           }
         },
         "deckDeclarationUses": {
           "array": {
-            "ref": "Record39"
+            "ref": "Record44"
           }
         },
         "gestalts": {
           "array": {
-            "ref": "Record40"
+            "ref": "Record45"
           }
         },
         "globalShadowDiscounts": {
           "array": {
-            "ref": "Record41"
+            "ref": "Record46"
           }
         },
         "sheridanSucceededSinclair": "scalar",
         "aftermathNegationBans": {
           "array": {
-            "ref": "Record42"
+            "ref": "Record47"
           }
         },
         "verdictRevealPending": "scalar",
         "conflictGameUses": {
           "array": {
-            "ref": "Record43"
+            "ref": "Record48"
           }
         },
         "buildingInfluence": {
-          "ref": "Record44"
+          "ref": "Record49"
         },
         "resolutionDiscards": {
           "array": {
-            "ref": "Record45"
+            "ref": "Record50"
           }
         },
         "contingencyActionUses": {
           "array": {
-            "ref": "Record46"
+            "ref": "Record51"
           }
         },
         "deferredPoliticalRules": {
           "array": {
-            "ref": "Record47"
+            "ref": "Record52"
           }
         },
         "councilVoteControls": {
           "array": {
-            "ref": "Record48"
+            "ref": "Record53"
           }
         },
         "endTurnEventReturns": {
           "array": {
-            "ref": "Record49"
+            "ref": "Record54"
           }
         },
         "retainedAftermathHistory": {
           "array": {
-            "ref": "Record50"
+            "ref": "Record55"
           }
         },
         "resolutionSearchTurn": "scalar",
         "readyResourcesOpen": "scalar",
         "zathrasEntryTransfers": {
           "array": {
-            "ref": "Record51"
+            "ref": "Record56"
           }
         },
         "zathrasEffects": {
           "array": {
-            "ref": "Record52"
+            "ref": "Record57"
           }
         },
         "specialCardPlayHistory": {
           "array": {
-            "ref": "Record53"
+            "ref": "Record58"
           }
         },
         "sponsoredCardHistory": {
           "array": {
-            "ref": "Record54"
+            "ref": "Record59"
           }
         },
         "councilAbstentions": {
           "array": {
-            "ref": "Record55"
+            "ref": "Record60"
           }
         },
         "groupReadyQueue": {
-          "ref": "Record56"
+          "ref": "Record61"
         },
         "drawServiceUses": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "drawRotationOffers": {
           "array": {
-            "ref": "Record58"
+            "ref": "Record63"
           }
         },
         "declarationSourceUses": {
           "array": {
-            "ref": "Record59"
+            "ref": "Record64"
           }
         },
         "repeatConflictSeat": "scalar",
         "conflictOrderEffects": {
           "array": {
-            "ref": "Record60"
+            "ref": "Record65"
           }
         },
         "zathrasReplacementReturns": {
           "array": {
-            "ref": "Record61"
+            "ref": "Record66"
           }
         },
         "entryMarkPurges": {
           "array": {
-            "ref": "Record62"
+            "ref": "Record67"
           }
         },
         "traitBenefits": {
           "array": {
-            "ref": "Record63"
+            "ref": "Record68"
           }
         },
         "actionFirstSeat": "scalar",
@@ -1344,43 +1378,43 @@
         "actionOpportunitySeat": "scalar",
         "tensionDiscards": {
           "array": {
-            "ref": "Record65"
+            "ref": "Record70"
           }
         },
         "grantedAbilityActions": {
           "array": {
-            "ref": "Record66"
+            "ref": "Record71"
           }
         },
         "influenceOnlyAgendaBindings": {
           "array": {
-            "ref": "Record70"
+            "ref": "Record75"
           }
         },
         "resolvingConflictId": "scalar",
         "voteRound": {
-          "ref": "Record71"
+          "ref": "Record76"
         },
         "agendaWinMarkTriggers": {
           "array": "scalar"
         },
         "borrowedDiscardCharacters": {
           "array": {
-            "ref": "Record80"
+            "ref": "Record85"
           }
         },
         "discardEventPlay": {
-          "ref": "Record81"
+          "ref": "Record86"
         },
         "discardOrder": {
-          "ref": "Record82"
+          "ref": "Record87"
         },
         "discardUnknown": {
-          "ref": "Record82"
+          "ref": "Record87"
         },
         "participationPolicies": {
           "array": {
-            "ref": "Record83"
+            "ref": "Record88"
           }
         },
         "participationEffects": {
@@ -1390,22 +1424,22 @@
         },
         "hostBoostUses": {
           "array": {
-            "ref": "Record84"
+            "ref": "Record89"
           }
         },
         "delayedCharacterDamage": {
           "array": {
-            "ref": "Record85"
+            "ref": "Record90"
           }
         },
         "mercenaryServiceUses": {
           "array": {
-            "ref": "Record86"
+            "ref": "Record91"
           }
         },
         "groupServiceTargets": {
           "array": {
-            "ref": "Record87"
+            "ref": "Record92"
           }
         },
         "shadowWarBans": {
@@ -1413,17 +1447,17 @@
         },
         "favorObligations": {
           "array": {
-            "ref": "Record88"
+            "ref": "Record93"
           }
         },
         "rabbleBonuses": {
           "array": {
-            "ref": "Record89"
+            "ref": "Record94"
           }
         },
         "homunculusGains": {
           "array": {
-            "ref": "Record90"
+            "ref": "Record95"
           }
         },
         "sourceActions": {
@@ -1438,17 +1472,17 @@
         },
         "actionControls": {
           "array": {
-            "ref": "Record98"
+            "ref": "Record103"
           }
         },
         "participationHistory": {
           "array": {
-            "ref": "Record99"
+            "ref": "Record104"
           }
         },
         "actionBans": {
           "array": {
-            "ref": "Record100"
+            "ref": "Record105"
           }
         },
         "conflictPolicies": {
@@ -1458,7 +1492,7 @@
         },
         "readyHealingQueue": {
           "array": {
-            "ref": "Record233"
+            "ref": "Record246"
           }
         },
         "turnRules": {
@@ -1468,18 +1502,18 @@
         },
         "conflictVictories": {
           "array": {
-            "ref": "Record235"
+            "ref": "Record248"
           }
         },
         "exposedDeadlines": {
           "array": {
-            "ref": "Record236"
+            "ref": "Record249"
           }
         },
         "warObservedTurn": "scalar",
         "sponsorshipIdentityBans": {
           "array": {
-            "ref": "Record237"
+            "ref": "Record250"
           }
         },
         "matchId": "scalar",
@@ -1492,30 +1526,30 @@
           "array": "scalar"
         },
         "tensions": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "civilWarRaces": {
           "array": "scalar"
         },
         "relations": {
           "array": {
-            "ref": "Record238"
+            "ref": "Record251"
           }
         },
         "babylon5Influence": "scalar",
         "conflictEntryPolicies": {
           "array": {
-            "ref": "Record240"
+            "ref": "Record253"
           }
         },
         "entryRetaliations": {
           "array": {
-            "ref": "Record241"
+            "ref": "Record254"
           }
         },
         "temporaryElderInfluence": {
           "array": {
-            "ref": "Record242"
+            "ref": "Record255"
           }
         },
         "shadowInfluence": "scalar",
@@ -1525,12 +1559,12 @@
         "babylonReachedTwentyBeforeShadowWar": "scalar",
         "babylonTransferUsage": {
           "array": {
-            "ref": "Record243"
+            "ref": "Record256"
           }
         },
         "shadowVorlonInfluenceLocked": "scalar",
         "controlBidUsedTurn": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "skipActionRoundUntilTurn": "scalar",
         "forbidSustainUntilTurn": "scalar",
@@ -1540,21 +1574,21 @@
         "onlyInitiatorMayDeclareSeat": "scalar",
         "onlyInitiatorMayDeclareUntilTurn": "scalar",
         "isa": {
-          "ref": "Record244"
+          "ref": "Record257"
         },
         "promotionReactions": {
           "array": {
-            "ref": "Record245"
+            "ref": "Record258"
           }
         },
         "characterReactions": {
           "array": {
-            "ref": "Record246"
+            "ref": "Record259"
           }
         },
         "delayedPowerBonuses": {
           "array": {
-            "ref": "Record247"
+            "ref": "Record260"
           }
         },
         "operations": {
@@ -1579,18 +1613,18 @@
           "array": "scalar"
         },
         "crusadeHostId": {
-          "ref": "Record285"
+          "ref": "Record300"
         },
         "resumeStack": {
           "array": {
-            "ref": "Record286"
+            "ref": "Record301"
           }
         },
         "sequence": "scalar",
         "readyRounds": "scalar",
         "readyPayments": {
           "array": {
-            "ref": "Record287"
+            "ref": "Record302"
           }
         },
         "activeSeat": "scalar",
@@ -1611,74 +1645,74 @@
         },
         "drawObligations": {
           "array": {
-            "ref": "Record288"
+            "ref": "Record303"
           }
         },
         "characterPenalties": {
           "array": {
-            "ref": "Record289"
+            "ref": "Record304"
           }
         },
         "freeDrawForfeits": {
-          "ref": "Record290"
+          "ref": "Record305"
         },
         "winners": {
           "array": {
-            "ref": "Record291"
+            "ref": "Record306"
           }
         },
         "revealedThisTrigger": {
           "array": "scalar"
         },
         "lastChanceSequence": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "actionOrdinal": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "actionChances": {
-          "ref": "Record292"
+          "ref": "Record307"
         },
         "mercenaryTie": "scalar",
         "pendingDiscardRetrieval": {
-          "ref": "Record294"
+          "ref": "Record309"
         },
         "aftermathRecoveryQueue": {
-          "ref": "Record298"
+          "ref": "Record313"
         },
         "namedCharacterControllers": {
-          "ref": "Record82"
+          "ref": "Record87"
         },
         "corpsSponsorIncome": {
           "array": {
-            "ref": "Record300"
+            "ref": "Record315"
           }
         },
         "fleetCopyAllowances": {
           "array": {
-            "ref": "Record301"
+            "ref": "Record316"
           }
         },
         "attackDamageBatch": {
-          "ref": "Record302"
+          "ref": "Record317"
         },
         "attackHistory": {
           "array": {
-            "ref": "Record305"
+            "ref": "Record320"
           }
         },
         "pairConflictRules": {
           "array": {
-            "ref": "Record307"
+            "ref": "Record322"
           }
         },
         "stateNegations": {
           "array": {
-            "ref": "Record308"
+            "ref": "Record323"
           }
         },
         "attackContext": {
-          "ref": "Record309"
+          "ref": "Record324"
         },
         "changeLog": {
           "array": {
@@ -1687,11 +1721,11 @@
         },
         "councilConflictPenalties": {
           "array": {
-            "ref": "Record310"
+            "ref": "Record326"
           }
         },
         "councilVoteEffect": {
-          "ref": "Record311"
+          "ref": "Record327"
         }
       },
       "omitted": [
@@ -1757,6 +1791,7 @@
         "deckOrder",
         "deckObservations",
         "crusadeOrder",
+        "combatSearchValen",
         "freeCharacterEntries",
         "nextSerial",
         "conquestResponses",
@@ -1788,25 +1823,64 @@
     },
     "Record1": {
       "fields": {
+        "id": "scalar",
+        "actor": "scalar",
+        "sourceId": "scalar",
+        "sourceGeneration": "scalar",
+        "targetId": "scalar",
+        "targetGeneration": "scalar",
+        "startTurn": "scalar",
+        "endTurn": "scalar",
+        "used": "scalar",
+        "revoked": "scalar"
+      }
+    },
+    "Record2": {
+      "fields": {
+        "id": "scalar",
+        "kind": "scalar",
+        "dueTurn": "scalar",
+        "sourceId": "scalar",
+        "generation": "scalar",
+        "actor": "scalar",
+        "behaviorId": "scalar",
+        "type": "scalar",
+        "priorConflictId": "scalar",
+        "done": "scalar"
+      }
+    },
+    "Record3": {
+      "fields": {
+        "id": "scalar",
+        "actor": "scalar",
+        "targetId": "scalar",
+        "generation": "scalar",
+        "due": "scalar",
+        "remaining": "scalar",
+        "cardActionId": "scalar"
+      }
+    },
+    "Record4": {
+      "fields": {
         "turn": "scalar",
         "actors": {
           "array": "scalar"
         }
       }
     },
-    "Record2": {
+    "Record5": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar"
       }
     },
-    "Record3": {
+    "Record6": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar"
       }
     },
-    "Record4": {
+    "Record7": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
@@ -1814,19 +1888,19 @@
         "turn": "scalar"
       }
     },
-    "Record5": {
+    "Record8": {
       "fields": {
         "target": "scalar",
         "turn": "scalar"
       }
     },
-    "Record6": {
+    "Record9": {
       "fields": {
         "turn": "scalar",
         "actor": "scalar"
       }
     },
-    "Record7": {
+    "Record10": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -1834,19 +1908,19 @@
         "turn": "scalar",
         "answers": {
           "array": {
-            "ref": "Record8"
+            "ref": "Record11"
           }
         },
         "settled": "scalar"
       }
     },
-    "Record8": {
+    "Record11": {
       "fields": {
         "id": "scalar",
         "success": "scalar"
       }
     },
-    "Record9": {
+    "Record12": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar",
@@ -1854,7 +1928,7 @@
         "settled": "scalar"
       }
     },
-    "Record10": {
+    "Record13": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -1864,13 +1938,13 @@
         "passes": "scalar"
       }
     },
-    "Record11": {
+    "Record14": {
       "fields": {
         "actor": "scalar",
         "identityKey": "scalar"
       }
     },
-    "Record12": {
+    "Record15": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -1879,7 +1953,7 @@
         "role": "scalar"
       }
     },
-    "Record13": {
+    "Record16": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -1888,7 +1962,7 @@
         "actor": "scalar"
       }
     },
-    "Record14": {
+    "Record17": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -1899,14 +1973,14 @@
         "actionId": "scalar"
       }
     },
-    "Record15": {
+    "Record18": {
       "fields": {
         "actor": "scalar",
         "amount": "scalar",
         "turn": "scalar"
       }
     },
-    "Record16": {
+    "Record19": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -1923,7 +1997,7 @@
         "playId": "scalar"
       }
     },
-    "Record17": {
+    "Record20": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
@@ -1931,49 +2005,49 @@
         "turn": "scalar"
       }
     },
-    "Record18": {
+    "Record21": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
         "turn": "scalar"
       }
     },
-    "Record19": {
+    "Record22": {
       "fields": {
         "seatId": "scalar",
         "method": "scalar"
       }
     },
-    "Record20": {
+    "Record23": {
       "fields": {
         "actor": "scalar",
         "initiator": "scalar",
         "turn": "scalar",
         "targets": {
           "array": {
-            "ref": "Record21"
+            "ref": "Record24"
           }
         },
         "attackers": {
           "array": {
-            "ref": "Record22"
+            "ref": "Record25"
           }
         }
       }
     },
-    "Record21": {
+    "Record24": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record22": {
+    "Record25": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record23": {
+    "Record26": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -1981,7 +2055,7 @@
         "stage": "scalar"
       }
     },
-    "Record24": {
+    "Record27": {
       "fields": {
         "sourceId": "scalar",
         "targetId": "scalar",
@@ -1991,7 +2065,22 @@
         "actionId": "scalar"
       }
     },
-    "Record25": {
+    "Record28": {
+      "fields": {
+        "actor": "scalar",
+        "turn": "scalar"
+      }
+    },
+    "Record29": {
+      "fields": {
+        "id": "scalar",
+        "generation": "scalar",
+        "seat": "scalar",
+        "turn": "scalar",
+        "military": "scalar"
+      }
+    },
+    "Record30": {
       "fields": {
         "playId": "scalar",
         "id": "scalar",
@@ -2002,7 +2091,7 @@
         "turn": "scalar"
       }
     },
-    "Record26": {
+    "Record31": {
       "fields": {
         "sourceId": "scalar",
         "actor": "scalar",
@@ -2011,7 +2100,7 @@
         "cost": "scalar"
       }
     },
-    "Record27": {
+    "Record32": {
       "fields": {
         "ruleId": "scalar",
         "sourceId": "scalar",
@@ -2024,7 +2113,7 @@
         "actionId": "scalar"
       }
     },
-    "Record28": {
+    "Record33": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -2032,10 +2121,10 @@
         "mode": "scalar"
       }
     },
-    "Record29": {
+    "Record34": {
       "map": "scalar"
     },
-    "Record30": {
+    "Record35": {
       "fields": {
         "id": "scalar",
         "targetId": "scalar",
@@ -2044,7 +2133,7 @@
         "canceled": "scalar"
       }
     },
-    "Record31": {
+    "Record36": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -2055,7 +2144,7 @@
         "canceled": "scalar"
       }
     },
-    "Record32": {
+    "Record37": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -2063,14 +2152,14 @@
         "turn": "scalar"
       }
     },
-    "Record33": {
+    "Record38": {
       "fields": {
         "identityKey": "scalar",
         "turn": "scalar",
         "amount": "scalar"
       }
     },
-    "Record34": {
+    "Record39": {
       "fields": {
         "revision": "scalar",
         "stage": "scalar",
@@ -2084,7 +2173,7 @@
         "influenceBeforeConflict": "scalar"
       }
     },
-    "Record35": {
+    "Record40": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -2092,14 +2181,14 @@
         "turn": "scalar"
       }
     },
-    "Record36": {
+    "Record41": {
       "fields": {
         "protectedSeat": "scalar",
         "actorSeat": "scalar",
         "eventName": "scalar"
       }
     },
-    "Record37": {
+    "Record42": {
       "fields": {
         "id": "scalar",
         "conflictId": "scalar",
@@ -2108,7 +2197,7 @@
         "canceled": "scalar"
       }
     },
-    "Record38": {
+    "Record43": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
@@ -2117,14 +2206,14 @@
         "canceled": "scalar"
       }
     },
-    "Record39": {
+    "Record44": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar",
         "failed": "scalar"
       }
     },
-    "Record40": {
+    "Record45": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
@@ -2134,7 +2223,7 @@
         "canceled": "scalar"
       }
     },
-    "Record41": {
+    "Record46": {
       "fields": {
         "amount": "scalar",
         "turn": "scalar",
@@ -2143,20 +2232,20 @@
         "cardActionId": "scalar"
       }
     },
-    "Record42": {
+    "Record47": {
       "fields": {
         "name": "scalar",
         "seat": "scalar",
         "turn": "scalar"
       }
     },
-    "Record43": {
+    "Record48": {
       "fields": {
         "seatId": "scalar",
         "behaviorId": "scalar"
       }
     },
-    "Record44": {
+    "Record49": {
       "fields": {
         "actor": "scalar",
         "ratingBefore": "scalar",
@@ -2164,7 +2253,7 @@
         "generation": "scalar"
       }
     },
-    "Record45": {
+    "Record50": {
       "fields": {
         "id": "scalar",
         "targetId": "scalar",
@@ -2175,14 +2264,14 @@
         "done": "scalar"
       }
     },
-    "Record46": {
+    "Record51": {
       "fields": {
         "seatId": "scalar",
         "turn": "scalar",
         "kind": "scalar"
       }
     },
-    "Record47": {
+    "Record52": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -2193,7 +2282,7 @@
         "eventPlayId": "scalar"
       }
     },
-    "Record48": {
+    "Record53": {
       "fields": {
         "id": "scalar",
         "actor": "scalar",
@@ -2201,7 +2290,7 @@
         "roundId": "scalar"
       }
     },
-    "Record49": {
+    "Record54": {
       "fields": {
         "handOnly": "scalar",
         "id": "scalar",
@@ -2217,7 +2306,7 @@
         "returnSecretKey"
       ]
     },
-    "Record50": {
+    "Record55": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar",
@@ -2225,14 +2314,14 @@
         "name": "scalar"
       }
     },
-    "Record51": {
+    "Record56": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record52": {
+    "Record57": {
       "fields": {
         "kind": "scalar",
         "sourceId": "scalar",
@@ -2245,7 +2334,7 @@
         "observedPlays": "scalar"
       }
     },
-    "Record53": {
+    "Record58": {
       "fields": {
         "definitionId": "scalar",
         "instanceId": "scalar",
@@ -2254,14 +2343,14 @@
         "turn": "scalar"
       }
     },
-    "Record54": {
+    "Record59": {
       "fields": {
         "definitionId": "scalar",
         "playerSeat": "scalar",
         "turn": "scalar"
       }
     },
-    "Record55": {
+    "Record60": {
       "fields": {
         "id": "scalar",
         "ambassadorId": "scalar",
@@ -2270,7 +2359,7 @@
         "sourceVoteId": "scalar"
       }
     },
-    "Record56": {
+    "Record61": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -2278,18 +2367,18 @@
         "turn": "scalar",
         "entries": {
           "array": {
-            "ref": "Record57"
+            "ref": "Record62"
           }
         }
       }
     },
-    "Record57": {
+    "Record62": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record58": {
+    "Record63": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -2301,14 +2390,14 @@
         "turn": "scalar"
       }
     },
-    "Record59": {
+    "Record64": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar",
         "key": "scalar"
       }
     },
-    "Record60": {
+    "Record65": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -2317,7 +2406,7 @@
         }
       }
     },
-    "Record61": {
+    "Record66": {
       "fields": {
         "actor": "scalar",
         "targetId": "scalar",
@@ -2326,7 +2415,7 @@
         "familyDiscard": "scalar"
       }
     },
-    "Record62": {
+    "Record67": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -2334,7 +2423,7 @@
         "mark": "scalar"
       }
     },
-    "Record63": {
+    "Record68": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -2344,7 +2433,7 @@
         "seatId": "scalar"
       }
     },
-    "Record64": {
+    "Record69": {
       "fields": {
         "seatId": "scalar",
         "count": "scalar",
@@ -2352,77 +2441,77 @@
         "generation": "scalar"
       }
     },
-    "Record65": {
+    "Record70": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar"
       }
     },
-    "Record66": {
+    "Record71": {
       "fields": {
         "questionSourceId": "scalar",
         "id": "scalar",
         "seatId": "scalar",
         "turn": "scalar",
         "spec": {
-          "ref": "Record67"
+          "ref": "Record72"
         },
         "target": {
-          "ref": "Record69"
+          "ref": "Record74"
         }
       }
     },
-    "Record67": {
+    "Record72": {
       "fields": {
         "effect": "scalar",
         "influenceCost": "scalar",
         "sourceControllerActs": "scalar",
         "teepPayer": "scalar",
         "compare": {
-          "ref": "Record68"
+          "ref": "Record73"
         }
       }
     },
-    "Record68": {
+    "Record73": {
       "fields": {
         "source": "scalar",
         "target": "scalar",
         "targetPositive": "scalar"
       }
     },
-    "Record69": {
+    "Record74": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record70": {
+    "Record75": {
       "fields": {
         "seatId": "scalar",
         "agendaId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record71": {
+    "Record76": {
       "fields": {
         "proxyVote": {
-          "ref": "Record72"
+          "ref": "Record77"
         },
         "leaguePowerAwarded": "scalar",
         "leagueBallotSeats": {
-          "ref": "Record73"
+          "ref": "Record78"
         },
         "id": "scalar",
         "kind": "scalar",
         "phase": "scalar",
         "voteControllers": {
-          "ref": "Record73"
+          "ref": "Record78"
         },
         "passed": "scalar",
         "passivesApplied": "scalar",
         "yesAmbassadors": {
           "array": {
-            "ref": "Record74"
+            "ref": "Record79"
           }
         },
         "noRaces": {
@@ -2431,7 +2520,7 @@
         "noPassivesApplied": "scalar",
         "noAmbassadors": {
           "array": {
-            "ref": "Record75"
+            "ref": "Record80"
           }
         },
         "abstentionIds": {
@@ -2439,65 +2528,65 @@
         },
         "raceAbstentions": {
           "array": {
-            "ref": "Record76"
+            "ref": "Record81"
           }
         },
         "sponsored": {
-          "ref": "Record77"
+          "ref": "Record82"
         },
         "ballot": {
-          "ref": "Record78"
+          "ref": "Record83"
         },
         "after": {
-          "ref": "Record79"
+          "ref": "Record84"
         }
       }
     },
-    "Record72": {
+    "Record77": {
       "fields": {
         "vote": "scalar",
         "actor": "scalar"
       }
     },
-    "Record73": {
+    "Record78": {
       "map": "scalar"
     },
-    "Record74": {
+    "Record79": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "seatId": "scalar"
       }
     },
-    "Record75": {
+    "Record80": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "seatId": "scalar"
       }
     },
-    "Record76": {
+    "Record81": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "race": "scalar"
       }
     },
-    "Record77": {
+    "Record82": {
       "fields": {
         "actor": "scalar",
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record78": {
+    "Record83": {
       "fields": {
         "order": {
           "array": "scalar"
         },
         "index": "scalar",
         "votes": {
-          "ref": "Record73"
+          "ref": "Record78"
         },
         "isa": "scalar",
         "league": "scalar",
@@ -2505,13 +2594,13 @@
         "ordered": "scalar"
       }
     },
-    "Record79": {
+    "Record84": {
       "fields": {
         "aftermathPlayId": "scalar",
         "afterConflictId": "scalar"
       }
     },
-    "Record80": {
+    "Record85": {
       "fields": {
         "instanceId": "scalar",
         "generation": "scalar",
@@ -2519,7 +2608,7 @@
         "ownerSeat": "scalar"
       }
     },
-    "Record81": {
+    "Record86": {
       "fields": {
         "actor": "scalar",
         "eventId": "scalar",
@@ -2530,12 +2619,12 @@
         "committed": "scalar"
       }
     },
-    "Record82": {
+    "Record87": {
       "map": {
         "array": "scalar"
       }
     },
-    "Record83": {
+    "Record88": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -2570,14 +2659,14 @@
         "active": "scalar"
       }
     },
-    "Record84": {
+    "Record89": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "turn": "scalar"
       }
     },
-    "Record85": {
+    "Record90": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -2586,14 +2675,14 @@
         "sourceId": "scalar"
       }
     },
-    "Record86": {
+    "Record91": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "turn": "scalar"
       }
     },
-    "Record87": {
+    "Record92": {
       "fields": {
         "sourceId": "scalar",
         "sourceGeneration": "scalar",
@@ -2602,7 +2691,7 @@
         "turn": "scalar"
       }
     },
-    "Record88": {
+    "Record93": {
       "fields": {
         "actor": "scalar",
         "recipient": "scalar",
@@ -2612,7 +2701,7 @@
         "conflictId": "scalar"
       }
     },
-    "Record89": {
+    "Record94": {
       "fields": {
         "consumed": "scalar",
         "sourceId": "scalar",
@@ -2624,7 +2713,7 @@
         "turn": "scalar"
       }
     },
-    "Record90": {
+    "Record95": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -2640,7 +2729,7 @@
     "CardActionRecord": {
       "fields": {
         "martialLaw": {
-          "ref": "Record91"
+          "ref": "Record96"
         },
         "leadAbility": "scalar",
         "leadForResistance": "scalar",
@@ -2655,27 +2744,27 @@
         "rotationSequence": "scalar",
         "key": "scalar",
         "assistance": {
-          "ref": "Record92"
+          "ref": "Record97"
         },
         "canceled": "scalar",
         "preserved": "scalar",
         "dispositionRevision": "scalar",
         "boost": {
-          "ref": "Record93"
+          "ref": "Record98"
         },
         "leadingFleetId": "scalar",
         "leadingFleetGeneration": "scalar",
         "stopped": "scalar"
       }
     },
-    "Record91": {
+    "Record96": {
       "fields": {
         "sourceId": "scalar",
         "sourceGeneration": "scalar",
         "actor": "scalar"
       }
     },
-    "Record92": {
+    "Record97": {
       "fields": {
         "ambassadorId": "scalar",
         "generation": "scalar",
@@ -2683,24 +2772,24 @@
         "mode": "scalar"
       }
     },
-    "Record93": {
+    "Record98": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "spec": {
-          "ref": "Record94"
+          "ref": "Record99"
         },
         "targets": {
           "array": {
-            "ref": "Record97"
+            "ref": "Record102"
           }
         }
       }
     },
-    "Record94": {
+    "Record99": {
       "fields": {
         "pacification": {
-          "ref": "Record95"
+          "ref": "Record100"
         },
         "blankText": "scalar",
         "mindwalkers": "scalar",
@@ -2716,7 +2805,7 @@
         "assistantPrintedBonus": "scalar",
         "assistantPrintedExtra": "scalar",
         "abilityAmounts": {
-          "ref": "Record96"
+          "ref": "Record101"
         },
         "actorAmbassador": "scalar",
         "kind": "scalar",
@@ -2733,14 +2822,14 @@
         "neutralizeSourceWithTarget": "scalar"
       }
     },
-    "Record95": {
+    "Record100": {
       "fields": {
         "race": "scalar",
         "conflictId": "scalar",
         "limit": "scalar"
       }
     },
-    "Record96": {
+    "Record101": {
       "fields": {
         "diplomacy": "scalar",
         "intrigue": "scalar",
@@ -2749,7 +2838,7 @@
         "leadership": "scalar"
       }
     },
-    "Record97": {
+    "Record102": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
@@ -2768,7 +2857,7 @@
         "seatId": "scalar"
       }
     },
-    "Record98": {
+    "Record103": {
       "fields": {
         "actionId": "scalar",
         "targetId": "scalar",
@@ -2779,7 +2868,7 @@
         "appliedSeat": "scalar"
       }
     },
-    "Record99": {
+    "Record104": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -2788,7 +2877,7 @@
         "supported": "scalar"
       }
     },
-    "Record100": {
+    "Record105": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -2816,96 +2905,108 @@
     },
     "CardInstance": {
       "fields": {
+        "entryPromotionApplications": {
+          "ref": "Record106"
+        },
+        "entryPromotionRumor": {
+          "ref": "Record107"
+        },
+        "plagueReturn": {
+          "ref": "Record108"
+        },
+        "entryPromotionPresident": {
+          "ref": "Record109"
+        },
         "demonstrativeVictims": {
           "array": "scalar"
         },
         "shadowwatchSupport": {
           "array": {
-            "ref": "Record101"
+            "ref": "Record110"
           }
         },
         "masterRacePermission": {
           "array": {
-            "ref": "Record102"
-          }
-        },
-        "oqmPayment": {
-          "ref": "Record103"
-        },
-        "cyborgReconstruction": {
-          "ref": "Record96"
-        },
-        "cyborgDamage": "scalar",
-        "fastTransport": {
-          "ref": "Record104"
-        },
-        "continuityInjuryCovered": "scalar",
-        "continuityObserverTarget": {
-          "ref": "Record105"
-        },
-        "continuityWithinPayment": {
-          "ref": "Record106"
-        },
-        "continuityInertia": {
-          "ref": "Record107"
-        },
-        "continuityReturn": {
-          "ref": "Record109"
-        },
-        "continuityStops": {
-          "ref": "Record110"
-        },
-        "continuityHeavyExempt": {
-          "array": {
             "ref": "Record111"
           }
         },
-        "responseKulanLease": {
+        "oqmPayment": {
           "ref": "Record112"
         },
-        "responseRecalled": {
+        "cyborgReconstruction": {
+          "ref": "Record101"
+        },
+        "cyborgDamage": "scalar",
+        "fastTransport": {
           "ref": "Record113"
+        },
+        "continuityInjuryCovered": "scalar",
+        "continuityObserverTarget": {
+          "ref": "Record114"
+        },
+        "continuityWithinPayment": {
+          "ref": "Record115"
+        },
+        "continuityInertia": {
+          "ref": "Record116"
+        },
+        "continuityReturn": {
+          "ref": "Record118"
+        },
+        "continuityStops": {
+          "ref": "Record119"
+        },
+        "continuityHeavyExempt": {
+          "array": {
+            "ref": "Record120"
+          }
+        },
+        "responseKulanLease": {
+          "ref": "Record121"
+        },
+        "responseRecalled": {
+          "ref": "Record122"
         },
         "universalAbility": "scalar",
         "seasonsExclusions": {
           "array": {
-            "ref": "Record114"
+            "ref": "Record123"
           }
         },
         "majorAgendaGeneration": "scalar",
         "eventReadyLocks": {
           "array": {
-            "ref": "Record115"
+            "ref": "Record124"
           }
         },
         "aftermathBans": {
           "array": {
-            "ref": "Record116"
+            "ref": "Record125"
           }
         },
         "bluffRevealBan": {
-          "ref": "Record117"
+          "ref": "Record126"
         },
         "assemblyChoice": {
-          "ref": "Record118"
+          "ref": "Record127"
         },
         "goodPressSelection": {
-          "ref": "Record119"
+          "ref": "Record128"
         },
         "retrievedSponsorHalf": {
-          "ref": "Record120"
+          "ref": "Record129"
         },
         "alwynAbility": "scalar",
         "groupSuppressions": {
           "array": {
-            "ref": "Record121"
+            "ref": "Record130"
           }
         },
         "providedHostMarksState": {
-          "ref": "Record122"
+          "ref": "Record131"
         },
         "providedAmbassadorMarks": {
-          "ref": "Record124"
+          "ref": "Record133"
         },
         "sortieConflictId": "scalar",
         "contingencyHostGeneration": "scalar",
@@ -2915,102 +3016,108 @@
         "drawPenaltyTurn": "scalar",
         "actionStartPaymentTurn": "scalar",
         "abilityZeroUntilTurn": {
-          "ref": "Record96"
+          "ref": "Record101"
         },
         "actionDutyPaid": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "actionDutyOffered": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "agendaQualificationReadyRound": "scalar",
         "drawUpkeepTurn": "scalar",
         "turnSponsorDiscount": {
-          "ref": "Record125"
+          "ref": "Record134"
         },
         "replacementTreatmentPending": "scalar",
         "rowRevision": "scalar",
         "discardedFromPlay": "scalar",
         "peaceTensionChoice": {
-          "ref": "Record126"
+          "ref": "Record135"
         },
         "tableDrawLossTurn": "scalar",
         "medicalTreatment": {
-          "ref": "Record127"
+          "ref": "Record136"
         },
         "medicalSelection": {
-          "ref": "Record128"
+          "ref": "Record137"
         },
         "casualtySelection": {
-          "ref": "Record132"
+          "ref": "Record141"
         },
         "neutralizationBlanking": {
           "array": {
-            "ref": "Record134"
+            "ref": "Record143"
           }
         },
         "lastDamageTurn": "scalar",
         "normalDamageTaken": {
-          "ref": "Record135"
+          "ref": "Record144"
         },
         "eventTreatmentTargets": {
           "array": {
-            "ref": "Record136"
+            "ref": "Record145"
           }
         },
         "conflictContingencyId": "scalar",
         "zathrasRemovedByEffect": "scalar",
         "globalDrawUses": {
           "array": {
-            "ref": "Record137"
+            "ref": "Record146"
           }
         },
         "sponsorshipLocationUse": {
-          "ref": "Record138"
+          "ref": "Record147"
         },
         "sourceChaosDiscount": {
-          "ref": "Record139"
+          "ref": "Record148"
         },
         "sponsoredIrrevocable": {
-          "ref": "Record141"
+          "ref": "Record150"
         },
         "chosenAttackTargetLabel": "scalar",
         "searchMagicSupport": {
-          "ref": "Record142"
+          "ref": "Record151"
         },
         "politicsSideRace": "scalar",
         "politicsRefuge": {
           "array": {
-            "ref": "Record143"
+            "ref": "Record152"
           }
         },
         "colonyTextPermission": {
-          "ref": "Record144"
+          "ref": "Record153"
         },
+        "agendaVictoryHome": {
+          "array": {
+            "ref": "Record154"
+          }
+        },
+        "agendaVictoryHomeCaptureRevision": "scalar",
         "locationControlRevision": "scalar",
         "asylumExile": "scalar",
         "reactionNuclearBlanks": {
           "array": {
-            "ref": "Record145"
+            "ref": "Record155"
           }
         },
         "reactionOpposeOnly": {
           "array": {
-            "ref": "Record146"
+            "ref": "Record156"
           }
         },
         "reactionEntryApplications": {
-          "ref": "Record147"
+          "ref": "Record157"
         },
         "aidEntryPaid": {
-          "ref": "Record149"
+          "ref": "Record159"
         },
         "unsungHostDiversions": {
-          "ref": "Record150"
+          "ref": "Record160"
         },
         "contextualMarkGrants": {
           "array": {
-            "ref": "Record151"
+            "ref": "Record161"
           }
         },
         "activeIsaAftermathPolicy": "scalar",
@@ -3023,23 +3130,23 @@
         "readyHealingRound": "scalar",
         "resolutionDamageTurn": "scalar",
         "agendaRoundData": {
-          "ref": "Record155"
+          "ref": "Record165"
         },
         "effectCounters": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "isaEnhancementRelay": {
-          "ref": "Record157"
+          "ref": "Record167"
         },
         "uncontrolledGlobal": "scalar",
         "activationTargetUses": {
           "array": {
-            "ref": "Record158"
+            "ref": "Record168"
           }
         },
         "chosenSponsorshipRace": "scalar",
         "hostAbilitySnapshot": {
-          "ref": "Record159"
+          "ref": "Record169"
         },
         "constructionTokens": "scalar",
         "fleetMode": "scalar",
@@ -3051,12 +3158,12 @@
         },
         "participationGuards": {
           "array": {
-            "ref": "Record160"
+            "ref": "Record170"
           }
         },
         "omenDirectProviders": {
           "array": {
-            "ref": "Record161"
+            "ref": "Record171"
           }
         },
         "loyaltyRace": "scalar",
@@ -3064,67 +3171,67 @@
         "aftermathInfluenceAmount": "scalar",
         "abilityConversions": {
           "array": {
-            "ref": "Record162"
+            "ref": "Record172"
           }
         },
         "rotationSequence": "scalar",
         "neutralizedAtSequence": "scalar",
         "temporaryMarkGrants": {
           "array": {
-            "ref": "Record163"
+            "ref": "Record173"
           }
         },
         "hostAbilitySelection": {
-          "ref": "Record164"
+          "ref": "Record174"
         },
         "aftermathControl": {
-          "ref": "Record165"
+          "ref": "Record175"
         },
         "aftermathDevelopment": {
-          "ref": "Record166"
+          "ref": "Record176"
         },
         "purgedAttachedMarks": {
-          "ref": "Record123"
+          "ref": "Record132"
         },
         "namedEvent": "scalar",
         "teamPlayerDiscount": {
-          "ref": "Record167"
+          "ref": "Record177"
         },
         "designatedPlayer": {
-          "ref": "Record168"
+          "ref": "Record178"
         },
         "shadowPlay": {
-          "ref": "Record169"
+          "ref": "Record179"
         },
         "vorlonPlay": {
-          "ref": "Record170"
+          "ref": "Record180"
         },
         "protectedCharacter": {
-          "ref": "Record171"
+          "ref": "Record181"
         },
         "ongoingPromotion": {
-          "ref": "Record172"
+          "ref": "Record182"
         },
         "aftermathOrigin": {
-          "ref": "Record173"
+          "ref": "Record183"
         },
         "textSuppressions": {
           "array": {
-            "ref": "Record216"
+            "ref": "Record229"
           }
         },
         "sustainedAbility": {
-          "ref": "Record93"
+          "ref": "Record98"
         },
         "combatRestrictions": {
           "array": {
-            "ref": "Record217"
+            "ref": "Record230"
           }
         },
         "enhancedFactionSeat": "scalar",
         "designatedRace": "scalar",
         "purgedPrintedMarks": {
-          "ref": "Record123"
+          "ref": "Record132"
         },
         "ignoreNormalDamageUntilEot": "scalar",
         "id": "scalar",
@@ -3139,36 +3246,36 @@
         "locationCharacterHealingGeneration": "scalar",
         "locationHealingGrants": {
           "array": {
-            "ref": "Record218"
+            "ref": "Record231"
           }
         },
         "normalDamage": "scalar",
         "lastNormalDamageTurn": "scalar",
         "severeDamage": "scalar",
         "marks": {
-          "ref": "Record123"
+          "ref": "Record132"
         },
         "entryGeneration": "scalar",
         "grantedSpecialAttack": {
-          "ref": "Record219"
+          "ref": "Record232"
         },
         "specialRetaliations": {
           "array": {
-            "ref": "Record221"
+            "ref": "Record234"
           }
         },
         "rotationPurpose": {
-          "ref": "Record222"
+          "ref": "Record235"
         },
         "sponsorActionMode": "scalar",
         "sponsorActionEventInfluencePaid": "scalar",
         "alternatePrice": {
           "union": [
             {
-              "ref": "Record223"
+              "ref": "Record236"
             },
             {
-              "ref": "Record224"
+              "ref": "Record237"
             }
           ]
         },
@@ -3178,7 +3285,7 @@
         "freeReplaceWithName": "scalar",
         "acquiredTraits": {
           "array": {
-            "ref": "Record225"
+            "ref": "Record238"
           }
         },
         "suppressedBoldTraits": {
@@ -3186,7 +3293,7 @@
         },
         "readySkips": {
           "array": {
-            "ref": "Record226"
+            "ref": "Record239"
           }
         },
         "leaderOf": "scalar",
@@ -3197,13 +3304,13 @@
           }
         },
         "printedDelta": {
-          "ref": "Record96"
+          "ref": "Record101"
         },
         "beginningTurnPsi": {
-          "ref": "Record227"
+          "ref": "Record240"
         },
         "recoveryData": {
-          "ref": "Record228"
+          "ref": "Record241"
         },
         "zeroed": "scalar",
         "resolutionDouble": "scalar",
@@ -3218,7 +3325,7 @@
         "dustNeutralizeAtEot": "scalar",
         "dustStartedZeroPsi": "scalar",
         "consultantDeployment": {
-          "ref": "Record230"
+          "ref": "Record243"
         },
         "storedOnInstanceId": "scalar",
         "lastEntryMethod": "scalar",
@@ -3226,7 +3333,7 @@
         "halfDamageWhenAttackedUntilEot": "scalar",
         "halfDamageAbilityFilterUntilEot": "scalar",
         "racialEventChoice": {
-          "ref": "Record231"
+          "ref": "Record244"
         },
         "attackDamageResistUntilEot": "scalar",
         "attackOutgoingBonusUntilEot": "scalar",
@@ -3236,6 +3343,8 @@
         "discardAtNextAftermathOpen": "scalar"
       },
       "omitted": [
+        "entryPromotionChoice",
+        "combatSearchPlan",
         "responseSelection",
         "upgradeMarkPayment",
         "recoveryEventChoice",
@@ -3269,7 +3378,34 @@
         "storedInstanceIds"
       ]
     },
-    "Record101": {
+    "Record106": {
+      "fields": {
+        "generation": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record107": {
+      "fields": {
+        "generation": "scalar",
+        "groupGeneration": "scalar",
+        "version": "scalar"
+      }
+    },
+    "Record108": {
+      "fields": {
+        "turn": "scalar",
+        "target": "scalar",
+        "generation": "scalar",
+        "usedConflictId": "scalar"
+      }
+    },
+    "Record109": {
+      "fields": {
+        "generation": "scalar",
+        "profile": "scalar"
+      }
+    },
+    "Record110": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -3277,7 +3413,7 @@
         "turn": "scalar"
       }
     },
-    "Record102": {
+    "Record111": {
       "fields": {
         "conflictId": "scalar",
         "generation": "scalar",
@@ -3286,7 +3422,7 @@
         "sourceGeneration": "scalar"
       }
     },
-    "Record103": {
+    "Record112": {
       "fields": {
         "generation": "scalar",
         "sourceId": "scalar",
@@ -3296,7 +3432,7 @@
         "turn": "scalar"
       }
     },
-    "Record104": {
+    "Record113": {
       "fields": {
         "fleetId": "scalar",
         "fleetGeneration": "scalar",
@@ -3307,14 +3443,14 @@
         "used": "scalar"
       }
     },
-    "Record105": {
+    "Record114": {
       "fields": {
         "seat": "scalar",
         "generation": "scalar",
         "agreed": "scalar"
       }
     },
-    "Record106": {
+    "Record115": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
@@ -3323,32 +3459,32 @@
         "hostGeneration": "scalar"
       }
     },
-    "Record107": {
+    "Record116": {
       "fields": {
         "generation": "scalar",
         "limit": "scalar",
         "readyTurn": "scalar",
         "sources": {
           "array": {
-            "ref": "Record108"
+            "ref": "Record117"
           }
         }
       }
     },
-    "Record108": {
+    "Record117": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record109": {
+    "Record118": {
       "fields": {
         "generation": "scalar",
         "turn": "scalar",
         "kind": "scalar"
       }
     },
-    "Record110": {
+    "Record119": {
       "fields": {
         "hostId": "scalar",
         "hostGeneration": "scalar",
@@ -3356,21 +3492,21 @@
         "convertedHere": "scalar"
       }
     },
-    "Record111": {
+    "Record120": {
       "fields": {
         "seat": "scalar",
         "generation": "scalar",
         "operationId": "scalar"
       }
     },
-    "Record112": {
+    "Record121": {
       "fields": {
         "leaderId": "scalar",
         "leaderGeneration": "scalar",
         "generation": "scalar"
       }
     },
-    "Record113": {
+    "Record122": {
       "fields": {
         "sourceId": "scalar",
         "sourceGeneration": "scalar",
@@ -3379,33 +3515,33 @@
         "lastReadyTurn": "scalar"
       }
     },
-    "Record114": {
+    "Record123": {
       "fields": {
         "generation": "scalar",
         "conflictId": "scalar"
       }
     },
-    "Record115": {
+    "Record124": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "untilTurn": "scalar"
       }
     },
-    "Record116": {
+    "Record125": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "turn": "scalar"
       }
     },
-    "Record117": {
+    "Record126": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar"
       }
     },
-    "Record118": {
+    "Record127": {
       "fields": {
         "kind": "scalar",
         "targetId": "scalar",
@@ -3413,21 +3549,21 @@
         "elder": "scalar"
       }
     },
-    "Record119": {
+    "Record128": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
         "use": "scalar"
       }
     },
-    "Record120": {
+    "Record129": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
         "actor": "scalar"
       }
     },
-    "Record121": {
+    "Record130": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -3436,18 +3572,18 @@
         "readyCost": "scalar"
       }
     },
-    "Record122": {
+    "Record131": {
       "fields": {
         "sourceGeneration": "scalar",
         "hostId": "scalar",
         "hostGeneration": "scalar",
         "active": "scalar",
         "marks": {
-          "ref": "Record123"
+          "ref": "Record132"
         }
       }
     },
-    "Record123": {
+    "Record132": {
       "fields": {
         "conspiracy": "scalar",
         "destiny": "scalar",
@@ -3457,81 +3593,81 @@
         "vorlon": "scalar"
       }
     },
-    "Record124": {
+    "Record133": {
       "map": {
-        "ref": "Record122"
+        "ref": "Record131"
       }
     },
-    "Record125": {
+    "Record134": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
         "amount": "scalar"
       }
     },
-    "Record126": {
+    "Record135": {
       "fields": {
         "generation": "scalar",
         "from": "scalar",
         "to": "scalar"
       }
     },
-    "Record127": {
+    "Record136": {
       "fields": {
         "generation": "scalar",
         "operationId": "scalar"
       }
     },
-    "Record128": {
+    "Record137": {
       "fields": {
         "generation": "scalar",
         "target": {
-          "ref": "Record129"
+          "ref": "Record138"
         },
         "donor": {
-          "ref": "Record130"
+          "ref": "Record139"
         },
         "mode": "scalar",
         "tokens": {
           "array": {
-            "ref": "Record131"
+            "ref": "Record140"
           }
         }
       }
     },
-    "Record129": {
+    "Record138": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record130": {
+    "Record139": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record131": {
+    "Record140": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "count": "scalar"
       }
     },
-    "Record132": {
+    "Record141": {
       "fields": {
         "sourceGeneration": "scalar",
         "targetId": "scalar",
         "targetGeneration": "scalar",
         "entries": {
           "array": {
-            "ref": "Record133"
+            "ref": "Record142"
           }
         },
         "declined": "scalar"
       }
     },
-    "Record133": {
+    "Record142": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
@@ -3540,32 +3676,32 @@
         "key"
       ]
     },
-    "Record134": {
+    "Record143": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "sequence": "scalar"
       }
     },
-    "Record135": {
+    "Record144": {
       "fields": {
         "turn": "scalar",
         "amount": "scalar"
       }
     },
-    "Record136": {
+    "Record145": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record137": {
+    "Record146": {
       "fields": {
         "turn": "scalar",
         "seatId": "scalar"
       }
     },
-    "Record138": {
+    "Record147": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -3573,72 +3709,79 @@
         "sponsorGeneration": "scalar"
       }
     },
-    "Record139": {
+    "Record148": {
       "fields": {
         "amount": "scalar",
         "turn": "scalar",
         "grants": {
           "array": {
-            "ref": "Record140"
+            "ref": "Record149"
           }
         }
       }
     },
-    "Record140": {
+    "Record149": {
       "fields": {
         "amount": "scalar",
         "actionId": "scalar"
       }
     },
-    "Record141": {
+    "Record150": {
       "fields": {
         "sourceId": "scalar",
         "sourceGeneration": "scalar"
       }
     },
-    "Record142": {
+    "Record151": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar"
       }
     },
-    "Record143": {
+    "Record152": {
       "fields": {
         "id": "scalar"
       }
     },
-    "Record144": {
+    "Record153": {
       "fields": {
         "generation": "scalar",
         "controller": "scalar"
       }
     },
-    "Record145": {
+    "Record154": {
+      "fields": {
+        "actor": "scalar",
+        "generation": "scalar",
+        "printedMilitary": "scalar"
+      }
+    },
+    "Record155": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "rotation": "scalar"
       }
     },
-    "Record146": {
+    "Record156": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
         "conflictId": "scalar"
       }
     },
-    "Record147": {
+    "Record157": {
       "fields": {
         "generation": "scalar",
         "turn": "scalar",
         "rows": {
           "array": {
-            "ref": "Record148"
+            "ref": "Record158"
           }
         }
       }
     },
-    "Record148": {
+    "Record158": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -3647,24 +3790,24 @@
         "amount": "scalar"
       }
     },
-    "Record149": {
+    "Record159": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
         "amount": "scalar"
       }
     },
-    "Record150": {
+    "Record160": {
       "fields": {
         "generation": "scalar",
         "hostId": "scalar",
         "hostGeneration": "scalar",
         "marks": {
-          "ref": "Record123"
+          "ref": "Record132"
         }
       }
     },
-    "Record151": {
+    "Record161": {
       "fields": {
         "id": "scalar",
         "originId": "scalar",
@@ -3675,7 +3818,7 @@
         "amount": "scalar",
         "purged": "scalar",
         "source": {
-          "ref": "Record152"
+          "ref": "Record162"
         },
         "sharedController": "scalar",
         "thomas": "scalar",
@@ -3685,22 +3828,22 @@
         "attacking": {
           "union": [
             {
-              "ref": "Record153"
+              "ref": "Record163"
             },
             {
-              "ref": "Record154"
+              "ref": "Record164"
             }
           ]
         }
       }
     },
-    "Record152": {
+    "Record162": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record153": {
+    "Record163": {
       "fields": {
         "kind": "scalar",
         "seatId": "scalar",
@@ -3708,17 +3851,17 @@
         "fleetOnly": "scalar"
       }
     },
-    "Record154": {
+    "Record164": {
       "fields": {
         "kind": "scalar",
         "entry": {
-          "ref": "Record152"
+          "ref": "Record162"
         },
         "characterOnly": "scalar",
         "fleetOnly": "scalar"
       }
     },
-    "Record155": {
+    "Record165": {
       "fields": {
         "generation": "scalar",
         "species": "scalar",
@@ -3731,12 +3874,12 @@
         },
         "seizingClaims": {
           "array": {
-            "ref": "Record156"
+            "ref": "Record166"
           }
         }
       }
     },
-    "Record156": {
+    "Record166": {
       "fields": {
         "victim": "scalar",
         "generation": "scalar",
@@ -3745,26 +3888,26 @@
         "turn": "scalar"
       }
     },
-    "Record157": {
+    "Record167": {
       "fields": {
         "hostId": "scalar",
         "hostGeneration": "scalar"
       }
     },
-    "Record158": {
+    "Record168": {
       "fields": {
         "turn": "scalar",
         "seatId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record159": {
+    "Record169": {
       "fields": {
         "hostGeneration": "scalar",
         "amount": "scalar"
       }
     },
-    "Record160": {
+    "Record170": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -3772,7 +3915,7 @@
         "conflictId": "scalar"
       }
     },
-    "Record161": {
+    "Record171": {
       "fields": {
         "seat": "scalar",
         "generation": "scalar",
@@ -3780,7 +3923,7 @@
         "canceled": "scalar"
       }
     },
-    "Record162": {
+    "Record172": {
       "fields": {
         "whenTrait": "scalar",
         "cardActionId": "scalar",
@@ -3789,7 +3932,7 @@
         "untilTurn": "scalar"
       }
     },
-    "Record163": {
+    "Record173": {
       "fields": {
         "id": "scalar",
         "mark": "scalar",
@@ -3797,13 +3940,13 @@
         "turn": "scalar"
       }
     },
-    "Record164": {
+    "Record174": {
       "fields": {
         "ability": "scalar",
         "hostGeneration": "scalar"
       }
     },
-    "Record165": {
+    "Record175": {
       "fields": {
         "hostGeneration": "scalar",
         "conflictType": "scalar",
@@ -3813,7 +3956,7 @@
         "readyUntil": "scalar"
       }
     },
-    "Record166": {
+    "Record176": {
       "fields": {
         "hostGeneration": "scalar",
         "ability": "scalar",
@@ -3821,7 +3964,7 @@
         "thresholdReduction": "scalar"
       }
     },
-    "Record167": {
+    "Record177": {
       "fields": {
         "generation": "scalar",
         "hostId": "scalar",
@@ -3830,13 +3973,13 @@
         "amount": "scalar"
       }
     },
-    "Record168": {
+    "Record178": {
       "fields": {
         "generation": "scalar",
         "seatId": "scalar"
       }
     },
-    "Record169": {
+    "Record179": {
       "fields": {
         "generation": "scalar",
         "turn": "scalar",
@@ -3845,7 +3988,7 @@
         "grantGeneration": "scalar"
       }
     },
-    "Record170": {
+    "Record180": {
       "fields": {
         "generation": "scalar",
         "turn": "scalar",
@@ -3854,14 +3997,14 @@
         "grantGeneration": "scalar"
       }
     },
-    "Record171": {
+    "Record181": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "hostGeneration": "scalar"
       }
     },
-    "Record172": {
+    "Record182": {
       "fields": {
         "sourceGeneration": "scalar",
         "hostId": "scalar",
@@ -3870,7 +4013,7 @@
         "active": "scalar"
       }
     },
-    "Record173": {
+    "Record183": {
       "fields": {
         "generation": "scalar",
         "actor": "scalar",
@@ -3881,25 +4024,38 @@
     },
     "ConflictState": {
       "fields": {
+        "recurringKind": "scalar",
+        "recurringIndependent": "scalar",
+        "recurringRewardDone": "scalar",
         "agendaRoundSeparateReveal": "scalar",
         "agendaRoundInitiationDone": "scalar",
         "politicsDouble": {
           "array": {
-            "ref": "Record174"
+            "ref": "Record184"
           }
         },
         "politicsSubtleChosen": "scalar",
         "politicsInitiated": "scalar",
+        "agendaVictoryWarVote": {
+          "ref": "Record185"
+        },
+        "agendaVictorySource": {
+          "ref": "Record186"
+        },
+        "agendaVictoryWin": {
+          "ref": "Record187"
+        },
+        "agendaVictoryRewardDone": "scalar",
         "initiatedPhase": "scalar",
         "searchMagicSupport": "scalar",
         "reactionNexusSettled": "scalar",
         "reactionPresidentSeat": "scalar",
         "continuityCompensationTarget": {
-          "ref": "Record175"
+          "ref": "Record188"
         },
         "responseTerror": {
           "array": {
-            "ref": "Record176"
+            "ref": "Record189"
           }
         },
         "responseConfrontation": "scalar",
@@ -3917,7 +4073,7 @@
         "initiationTextCostPaid": "scalar",
         "cosmicAmbassadors": {
           "array": {
-            "ref": "Record177"
+            "ref": "Record190"
           }
         },
         "multilateralTargets": {
@@ -3926,20 +4082,20 @@
         "firstMilitarySupportSeat": "scalar",
         "multilateralNeutralizations": {
           "array": {
-            "ref": "Record178"
+            "ref": "Record191"
           }
         },
         "seasonsSources": {
           "array": {
-            "ref": "Record179"
+            "ref": "Record192"
           }
         },
         "hostMilitaryOpposition": {
-          "ref": "Record180"
+          "ref": "Record193"
         },
         "modifiers": {
           "array": {
-            "ref": "Record181"
+            "ref": "Record194"
           }
         },
         "conferenceDone": "scalar",
@@ -3955,7 +4111,7 @@
           "array": "scalar"
         },
         "perpetualSource": {
-          "ref": "Record183"
+          "ref": "Record196"
         },
         "targetedRewardDone": "scalar",
         "targetedInitiationDone": "scalar",
@@ -3964,7 +4120,7 @@
         "completeSupportFinished": "scalar",
         "generatedSource": "boundary",
         "aftermathOutcome": {
-          "ref": "Record187"
+          "ref": "Record200"
         },
         "irreversibleEffectReason": "scalar",
         "requestedRewardDone": "scalar",
@@ -3976,21 +4132,21 @@
           "array": "scalar"
         },
         "participationChaosRotations": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "incomeVeto": "scalar",
         "incomeVetoDeclined": {
           "array": "scalar"
         },
         "psiInitialSupport": {
-          "ref": "Record188"
+          "ref": "Record201"
         },
         "historicalParticipantSeats": {
           "array": "scalar"
         },
         "fleetRoleEntries": {
           "array": {
-            "ref": "Record189"
+            "ref": "Record202"
           }
         },
         "verdictDone": "scalar",
@@ -3999,11 +4155,11 @@
         "preScoreContingenciesDone": "scalar",
         "markedParticipantsAtResolution": {
           "array": {
-            "ref": "Record190"
+            "ref": "Record203"
           }
         },
         "resolvedSupportBySeat": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "supportRewardOffers": {
           "array": "scalar"
@@ -4019,12 +4175,12 @@
         "warTargetsRace": "scalar",
         "participantTensionOffered": "scalar",
         "resolvedOppositionBySeat": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "timingEnhancementOffersCaptured": "scalar",
         "fleetResolutionBonuses": {
           "array": {
-            "ref": "Record191"
+            "ref": "Record204"
           }
         },
         "suppliedStrength": {
@@ -4035,7 +4191,7 @@
         "outcomeObligationsTurn": "scalar",
         "conquestThreatKey": "scalar",
         "recaptureSource": {
-          "ref": "Record192"
+          "ref": "Record205"
         },
         "warDefenderSeat": "scalar",
         "vitalInterestsApplied": "scalar",
@@ -4044,7 +4200,7 @@
         "initiatedTurn": "scalar",
         "initiatedType": "scalar",
         "printedSource": {
-          "ref": "Record193"
+          "ref": "Record206"
         },
         "initiationInfluenceCost": "scalar",
         "generatedByEvent": "scalar",
@@ -4053,19 +4209,19 @@
           "array": {
             "union": [
               {
-                "ref": "Record194"
+                "ref": "Record207"
               },
               {
-                "ref": "Record195"
+                "ref": "Record208"
               },
               {
-                "ref": "Record196"
+                "ref": "Record209"
               },
               {
-                "ref": "Record197"
+                "ref": "Record210"
               },
               {
-                "ref": "Record198"
+                "ref": "Record211"
               }
             ]
           }
@@ -4073,17 +4229,17 @@
         "resolveLast": "scalar",
         "attackPreludeGrants": {
           "array": {
-            "ref": "Record199"
+            "ref": "Record212"
           }
         },
         "attackedReductions": {
           "array": {
-            "ref": "Record200"
+            "ref": "Record213"
           }
         },
         "characterContributionReductions": {
           "array": {
-            "ref": "Record201"
+            "ref": "Record214"
           }
         },
         "resolutionOppositionOffers": {
@@ -4097,41 +4253,41 @@
         "inspectionRewardDone": "scalar",
         "inspectionSourceId": "scalar",
         "firstRotatedSupporter": {
-          "ref": "Record202"
+          "ref": "Record215"
         },
         "attacks": {
           "array": {
-            "ref": "Record203"
+            "ref": "Record216"
           }
         },
         "attackNeutralizations": {
           "array": {
-            "ref": "Record204"
+            "ref": "Record217"
           }
         },
         "participationMarkGrants": {
           "array": {
-            "ref": "Record205"
+            "ref": "Record218"
           }
         },
         "deckInspectionReward": {
-          "ref": "Record206"
+          "ref": "Record219"
         },
         "elderTarget": "scalar",
         "elderRewardApplied": "scalar",
         "isaDeclarationChecked": "scalar",
         "isaOverridePayment": {
-          "ref": "Record207"
+          "ref": "Record220"
         },
         "declarationBlankedAtReveal": "scalar",
         "declarationSourceGeneration": "scalar",
         "discardSourceOnWin": {
-          "ref": "Record208"
+          "ref": "Record221"
         },
         "targetCardGeneration": "scalar",
         "strengthAdjustments": {
           "array": {
-            "ref": "Record209"
+            "ref": "Record222"
           }
         },
         "unrestOutcomeApplied": "scalar",
@@ -4141,27 +4297,27 @@
         "supportingParticipantCount": "scalar",
         "fleetSupportEntries": {
           "array": {
-            "ref": "Record210"
+            "ref": "Record223"
           }
         },
         "neutralizedCharacterEntries": {
           "array": {
-            "ref": "Record211"
+            "ref": "Record224"
           }
         },
         "casualtyNeutralizations": {
           "array": {
-            "ref": "Record212"
+            "ref": "Record225"
           }
         },
         "recoveryNeutralizations": {
           "array": {
-            "ref": "Record213"
+            "ref": "Record226"
           }
         },
         "recoveryParticipants": {
           "array": {
-            "ref": "Record214"
+            "ref": "Record227"
           }
         },
         "id": "scalar",
@@ -4206,14 +4362,14 @@
         "support": "scalar",
         "opposition": "scalar",
         "sides": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "declarationOrder": "scalar",
         "immediateAftermaths": {
           "array": "scalar"
         },
         "selectedFilter": {
-          "ref": "Record215"
+          "ref": "Record228"
         },
         "locationsCapturedIds": {
           "array": "scalar"
@@ -4228,13 +4384,34 @@
         "councilSpeciesEntries"
       ]
     },
-    "Record174": {
+    "Record184": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record175": {
+    "Record185": {
+      "fields": {
+        "turn": "scalar",
+        "called": "scalar",
+        "passed": "scalar"
+      }
+    },
+    "Record186": {
+      "fields": {
+        "id": "scalar",
+        "generation": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record187": {
+      "fields": {
+        "turn": "scalar",
+        "actor": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record188": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4242,7 +4419,7 @@
         "identityKey": "scalar"
       }
     },
-    "Record176": {
+    "Record189": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -4250,31 +4427,31 @@
         "actionId": "scalar"
       }
     },
-    "Record177": {
+    "Record190": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record178": {
+    "Record191": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record179": {
+    "Record192": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record180": {
+    "Record193": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record181": {
+    "Record194": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -4286,7 +4463,7 @@
         "canceled": "scalar",
         "used": "scalar",
         "recipient": {
-          "ref": "Record182"
+          "ref": "Record195"
         },
         "rewardOffered": "scalar",
         "drawBan": "scalar",
@@ -4295,57 +4472,57 @@
         }
       }
     },
-    "Record182": {
+    "Record195": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "actionId": "scalar"
       }
     },
-    "Record183": {
+    "Record196": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record184": {
+    "Record197": {
       "fields": {
         "definitionId": "scalar",
         "public": "scalar",
         "entry": {
-          "ref": "Record185"
+          "ref": "Record198"
         },
         "enhancedLocation": {
-          "ref": "Record186"
+          "ref": "Record199"
         }
       }
     },
-    "Record185": {
+    "Record198": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record186": {
+    "Record199": {
       "fields": {
         "definitionId": "scalar",
         "public": "scalar"
       }
     },
-    "Record187": {
+    "Record200": {
       "fields": {
         "id": "scalar",
         "margin": "scalar"
       }
     },
-    "Record188": {
+    "Record201": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "actionId": "scalar"
       }
     },
-    "Record189": {
+    "Record202": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4353,7 +4530,7 @@
         "cardActionId": "scalar"
       }
     },
-    "Record190": {
+    "Record203": {
       "fields": {
         "seatId": "scalar",
         "role": "scalar",
@@ -4361,7 +4538,7 @@
         "doom": "scalar"
       }
     },
-    "Record191": {
+    "Record204": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4392,7 +4569,7 @@
         "halfContribution": "scalar"
       }
     },
-    "Record192": {
+    "Record205": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4401,7 +4578,7 @@
         "rewardApplied": "scalar"
       }
     },
-    "Record193": {
+    "Record206": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4412,7 +4589,7 @@
         }
       }
     },
-    "Record194": {
+    "Record207": {
       "fields": {
         "kind": "scalar",
         "targetId": "scalar",
@@ -4421,21 +4598,21 @@
         "amount": "scalar"
       }
     },
-    "Record195": {
+    "Record208": {
       "fields": {
         "kind": "scalar",
         "seatId": "scalar",
         "amount": "scalar"
       }
     },
-    "Record196": {
+    "Record209": {
       "fields": {
         "kind": "scalar",
         "key": "scalar",
         "amount": "scalar"
       }
     },
-    "Record197": {
+    "Record210": {
       "fields": {
         "kind": "scalar",
         "relationId": "scalar",
@@ -4448,13 +4625,13 @@
         }
       }
     },
-    "Record198": {
+    "Record211": {
       "fields": {
         "kind": "scalar",
         "race": "scalar"
       }
     },
-    "Record199": {
+    "Record212": {
       "fields": {
         "amount": "scalar",
         "seatId": "scalar",
@@ -4462,7 +4639,7 @@
         "cardActionId": "scalar"
       }
     },
-    "Record200": {
+    "Record213": {
       "fields": {
         "amount": "scalar",
         "seatId": "scalar",
@@ -4470,7 +4647,7 @@
         "cardActionId": "scalar"
       }
     },
-    "Record201": {
+    "Record214": {
       "fields": {
         "id": "scalar",
         "amount": "scalar",
@@ -4478,21 +4655,21 @@
         "cardActionId": "scalar"
       }
     },
-    "Record202": {
+    "Record215": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "basePsi": "scalar"
       }
     },
-    "Record203": {
+    "Record216": {
       "fields": {
         "attackerSeat": "scalar",
         "targetSeat": "scalar",
         "targetType": "scalar"
       }
     },
-    "Record204": {
+    "Record217": {
       "fields": {
         "victimId": "scalar",
         "victimGeneration": "scalar",
@@ -4502,14 +4679,14 @@
         "attackerSeat": "scalar"
       }
     },
-    "Record205": {
+    "Record218": {
       "fields": {
         "id": "scalar",
         "mark": "scalar",
         "amount": "scalar"
       }
     },
-    "Record206": {
+    "Record219": {
       "fields": {
         "sourceId": "scalar",
         "deckSeat": "scalar",
@@ -4517,20 +4694,20 @@
         "applied": "scalar"
       }
     },
-    "Record207": {
+    "Record220": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
         "amount": "scalar"
       }
     },
-    "Record208": {
+    "Record221": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record209": {
+    "Record222": {
       "fields": {
         "contests": "scalar",
         "actorSeat": "scalar",
@@ -4545,13 +4722,13 @@
         "sideSeat": "scalar"
       }
     },
-    "Record210": {
+    "Record223": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record211": {
+    "Record224": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4559,18 +4736,18 @@
         "multiple": "scalar"
       }
     },
-    "Record212": {
+    "Record225": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "zone": "scalar",
         "printed": {
-          "ref": "Record96"
+          "ref": "Record101"
         },
         "ability": "scalar"
       }
     },
-    "Record213": {
+    "Record226": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4578,7 +4755,7 @@
         "type": "scalar"
       }
     },
-    "Record214": {
+    "Record227": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -4586,13 +4763,13 @@
         "actionId": "scalar"
       }
     },
-    "Record215": {
+    "Record228": {
       "fields": {
         "type": "scalar",
         "won": "scalar"
       }
     },
-    "Record216": {
+    "Record229": {
       "fields": {
         "cardActionId": "scalar",
         "id": "scalar",
@@ -4601,7 +4778,7 @@
         "generation": "scalar"
       }
     },
-    "Record217": {
+    "Record230": {
       "fields": {
         "protectedSeat": "scalar",
         "id": "scalar",
@@ -4611,22 +4788,22 @@
         "cardActionId": "scalar"
       }
     },
-    "Record218": {
+    "Record231": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record219": {
+    "Record232": {
       "fields": {
         "generation": "scalar",
         "untilTurn": "scalar",
         "spec": {
-          "ref": "Record220"
+          "ref": "Record233"
         }
       }
     },
-    "Record220": {
+    "Record233": {
       "fields": {
         "ability": "scalar",
         "cost": "scalar",
@@ -4641,7 +4818,7 @@
         "targetFleets": "scalar"
       }
     },
-    "Record221": {
+    "Record234": {
       "fields": {
         "eventId": "scalar",
         "generation": "scalar",
@@ -4649,13 +4826,13 @@
         "seat": "scalar"
       }
     },
-    "Record222": {
+    "Record235": {
       "fields": {
         "turn": "scalar",
         "action": "scalar"
       }
     },
-    "Record223": {
+    "Record236": {
       "fields": {
         "kind": "scalar",
         "generation": "scalar",
@@ -4663,13 +4840,13 @@
         "sourceGeneration": "scalar"
       }
     },
-    "Record224": {
+    "Record237": {
       "fields": {
         "kind": "scalar",
         "generation": "scalar"
       }
     },
-    "Record225": {
+    "Record238": {
       "fields": {
         "id": "scalar",
         "trait": "scalar",
@@ -4678,7 +4855,7 @@
         "sourceGeneration": "scalar"
       }
     },
-    "Record226": {
+    "Record239": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -4703,14 +4880,14 @@
         "perMarkAmount": "scalar"
       }
     },
-    "Record227": {
+    "Record240": {
       "fields": {
         "turn": "scalar",
         "generation": "scalar",
         "value": "scalar"
       }
     },
-    "Record228": {
+    "Record241": {
       "fields": {
         "amount": "scalar",
         "afterOperationIndex": "scalar",
@@ -4720,7 +4897,7 @@
         "spent": "scalar",
         "entries": {
           "array": {
-            "ref": "Record229"
+            "ref": "Record242"
           }
         },
         "goal": "scalar",
@@ -4729,20 +4906,20 @@
         "conflictId": "scalar"
       }
     },
-    "Record229": {
+    "Record242": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "amount": "scalar"
       }
     },
-    "Record230": {
+    "Record243": {
       "fields": {
         "groupId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record231": {
+    "Record244": {
       "fields": {
         "turn": "scalar",
         "sourceGeneration": "scalar",
@@ -4751,18 +4928,18 @@
         "unrest": "scalar",
         "fleets": {
           "array": {
-            "ref": "Record232"
+            "ref": "Record245"
           }
         }
       }
     },
-    "Record232": {
+    "Record245": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record233": {
+    "Record246": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -4783,7 +4960,7 @@
         "targetGeneration": "scalar",
         "sponsoredAbilityReductions": {
           "array": {
-            "ref": "Record234"
+            "ref": "Record247"
           }
         },
         "actorSeat": "scalar",
@@ -4801,23 +4978,23 @@
         }
       }
     },
-    "Record234": {
+    "Record247": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "amounts": {
-          "ref": "Record96"
+          "ref": "Record101"
         }
       }
     },
-    "Record235": {
+    "Record248": {
       "fields": {
         "conflictId": "scalar",
         "seatId": "scalar",
         "turn": "scalar"
       }
     },
-    "Record236": {
+    "Record249": {
       "fields": {
         "sourceId": "scalar",
         "seatId": "scalar",
@@ -4826,7 +5003,7 @@
         "done": "scalar"
       }
     },
-    "Record237": {
+    "Record250": {
       "fields": {
         "seatId": "scalar",
         "identityKey": "scalar",
@@ -4834,7 +5011,7 @@
         "sourceId": "scalar"
       }
     },
-    "Record238": {
+    "Record251": {
       "fields": {
         "questionSourceId": "scalar",
         "id": "scalar",
@@ -4847,12 +5024,12 @@
           "array": "scalar"
         },
         "treaty": {
-          "ref": "Record239"
+          "ref": "Record252"
         },
         "ratingBonus": "scalar"
       }
     },
-    "Record239": {
+    "Record252": {
       "fields": {
         "id": "scalar",
         "races": {
@@ -4864,7 +5041,7 @@
         "sourceId": "scalar"
       }
     },
-    "Record240": {
+    "Record253": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -4884,7 +5061,7 @@
         "canceled": "scalar"
       }
     },
-    "Record241": {
+    "Record254": {
       "fields": {
         "policyId": "scalar",
         "key": "scalar",
@@ -4892,7 +5069,7 @@
         "actor": "scalar"
       }
     },
-    "Record242": {
+    "Record255": {
       "fields": {
         "elder": "scalar",
         "amount": "scalar",
@@ -4900,14 +5077,14 @@
         "operationId": "scalar"
       }
     },
-    "Record243": {
+    "Record256": {
       "fields": {
         "seatId": "scalar",
         "turn": "scalar",
         "identityKey": "scalar"
       }
     },
-    "Record244": {
+    "Record257": {
       "fields": {
         "exists": "scalar",
         "founderSeat": "scalar",
@@ -4916,7 +5093,7 @@
         }
       }
     },
-    "Record245": {
+    "Record258": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -4925,7 +5102,7 @@
         "triggerGeneration": "scalar"
       }
     },
-    "Record246": {
+    "Record259": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -4936,7 +5113,7 @@
         "optional": "scalar"
       }
     },
-    "Record247": {
+    "Record260": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar",
@@ -4951,59 +5128,65 @@
         "entryOrigin": "scalar",
         "restrictedApplied": {
           "array": {
-            "ref": "Record248"
+            "ref": "Record261"
           }
         },
         "aftermathOutcomeBefore": {
-          "ref": "Record187"
+          "ref": "Record200"
         },
         "entryPolicyId": "scalar",
         "temporaryElder": "scalar",
         "casualtyDiscard": {
-          "ref": "Record249"
+          "ref": "Record262"
         },
         "controlReceipt": {
-          "ref": "Record250"
+          "ref": "Record263"
         },
         "neutralizationBefore": "scalar",
         "neutralizationAfter": "scalar",
         "neutralizationSequence": "scalar",
         "rowReceipt": {
-          "ref": "Record251"
+          "ref": "Record264"
         },
         "generatedConflicts": {
           "array": {
-            "ref": "Record252"
+            "ref": "Record265"
           }
         },
+        "timeJumpTransfer": {
+          "ref": "Record266"
+        },
+        "agendaVictoryTransfer": {
+          "ref": "Record267"
+        },
         "politicsUnrestTransfer": {
-          "ref": "Record253"
+          "ref": "Record268"
         },
         "pacificationTransfer": {
-          "ref": "Record254"
+          "ref": "Record269"
         },
         "politicsRefuge": {
-          "ref": "Record255"
+          "ref": "Record270"
         },
         "reactionAttachment": {
-          "ref": "Record258"
+          "ref": "Record273"
         },
         "reactionPurse": {
           "array": {
-            "ref": "Record261"
+            "ref": "Record276"
           }
         },
         "reactionFactionReadySkip": {
-          "ref": "Record262"
+          "ref": "Record277"
         },
         "reactionRetarget": {
-          "ref": "Record263"
+          "ref": "Record278"
         },
         "conflictCardTarget": {
-          "ref": "Record264"
+          "ref": "Record279"
         },
         "conflictControlReceipt": {
-          "ref": "Record265"
+          "ref": "Record280"
         },
         "removedPrinted": "scalar",
         "causalRuleId": "scalar",
@@ -5011,7 +5194,7 @@
         "contestSuppressionId": "scalar",
         "withdrawnCommitments": {
           "array": {
-            "ref": "Record266"
+            "ref": "Record281"
           }
         },
         "readyReceipt": {
@@ -5020,14 +5203,14 @@
         "afterModifiers": "scalar",
         "zoneBefore": "scalar",
         "discardedEnhancement": {
-          "ref": "Record271"
+          "ref": "Record286"
         },
         "attachmentMove": {
-          "ref": "Record272"
+          "ref": "Record287"
         },
         "discardedChildren": {
           "array": {
-            "ref": "Record273"
+            "ref": "Record288"
           }
         },
         "priorController": "scalar",
@@ -5035,7 +5218,7 @@
         "restoredHostGeneration": "scalar",
         "cardReturn": "boundary",
         "removedRelation": {
-          "ref": "Record238"
+          "ref": "Record251"
         },
         "ruleEffectId": "scalar",
         "repairRemoval": "scalar",
@@ -5043,10 +5226,10 @@
         "severeDamage": "scalar",
         "effectSequence": "scalar",
         "discardedConflict": {
-          "ref": "Record275"
+          "ref": "Record290"
         },
         "clearedLeadership": {
-          "ref": "Record276"
+          "ref": "Record291"
         },
         "targetConflictId": "scalar",
         "oppositionBaseline": "scalar",
@@ -5057,7 +5240,7 @@
         },
         "homeworldCandidates": {
           "array": {
-            "ref": "Record278"
+            "ref": "Record293"
           }
         },
         "homeworldBonus": "scalar",
@@ -5082,20 +5265,20 @@
         "until": "scalar",
         "createsPsi": "scalar",
         "sponsorActionReceipt": {
-          "ref": "Record279"
+          "ref": "Record294"
         }
       },
       "omitted": [
         "retrievalHandKey"
       ]
     },
-    "Record248": {
+    "Record261": {
       "fields": {
         "id": "scalar",
         "amount": "scalar"
       }
     },
-    "Record249": {
+    "Record262": {
       "fields": {
         "zone": "scalar",
         "controller": "scalar",
@@ -5103,7 +5286,7 @@
         "faceDown": "scalar"
       }
     },
-    "Record250": {
+    "Record263": {
       "fields": {
         "before": "scalar",
         "after": "scalar",
@@ -5111,7 +5294,7 @@
         "rowRevision": "scalar"
       }
     },
-    "Record251": {
+    "Record264": {
       "fields": {
         "before": "scalar",
         "after": "scalar",
@@ -5119,31 +5302,43 @@
         "controller": "scalar"
       }
     },
-    "Record252": {
+    "Record265": {
       "fields": {
         "id": "scalar",
         "cardId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record253": {
+    "Record266": {
+      "fields": {
+        "actor": "scalar",
+        "operationId": "scalar"
+      }
+    },
+    "Record267": {
+      "fields": {
+        "actor": "scalar",
+        "operationId": "scalar"
+      }
+    },
+    "Record268": {
       "fields": {
         "priorSeat": "scalar",
         "priorDelta": "scalar",
         "operationId": "scalar"
       }
     },
-    "Record254": {
+    "Record269": {
       "fields": {
         "actionId": "scalar",
         "before": {
-          "ref": "Record93"
+          "ref": "Record98"
         },
         "afterId": "scalar",
         "operationId": "scalar"
       }
     },
-    "Record255": {
+    "Record270": {
       "fields": {
         "id": "scalar",
         "captureRevision": "scalar",
@@ -5152,22 +5347,22 @@
         "priorCapturedFromSeat": "scalar",
         "priorCaptureMethod": "scalar",
         "priorPermission": {
-          "ref": "Record256"
+          "ref": "Record271"
         },
         "attachments": {
           "array": {
-            "ref": "Record257"
+            "ref": "Record272"
           }
         }
       }
     },
-    "Record256": {
+    "Record271": {
       "fields": {
         "generation": "scalar",
         "controller": "scalar"
       }
     },
-    "Record257": {
+    "Record272": {
       "fields": {
         "id": "scalar",
         "before": {
@@ -5176,19 +5371,19 @@
         "afterGeneration": "scalar"
       }
     },
-    "Record258": {
+    "Record273": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "before": {
-          "ref": "Record259"
+          "ref": "Record274"
         },
         "after": {
-          "ref": "Record260"
+          "ref": "Record275"
         }
       }
     },
-    "Record259": {
+    "Record274": {
       "fields": {
         "zone": "scalar",
         "controller": "scalar",
@@ -5196,13 +5391,13 @@
         "hostGeneration": "scalar"
       }
     },
-    "Record260": {
+    "Record275": {
       "fields": {
         "controller": "scalar",
         "host": "scalar"
       }
     },
-    "Record261": {
+    "Record276": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -5211,13 +5406,13 @@
         "amount": "scalar"
       }
     },
-    "Record262": {
+    "Record277": {
       "fields": {
         "actor": "scalar",
         "turn": "scalar"
       }
     },
-    "Record263": {
+    "Record278": {
       "fields": {
         "id": "scalar",
         "revision": "scalar",
@@ -5228,7 +5423,7 @@
         "afterGeneration": "scalar"
       }
     },
-    "Record264": {
+    "Record279": {
       "fields": {
         "id": "scalar",
         "revision": "scalar",
@@ -5239,7 +5434,7 @@
         "turn": "scalar"
       }
     },
-    "Record265": {
+    "Record280": {
       "fields": {
         "id": "scalar",
         "revision": "scalar",
@@ -5255,26 +5450,26 @@
           "array": {
             "union": [
               {
-                "ref": "Record194"
+                "ref": "Record207"
               },
               {
-                "ref": "Record195"
+                "ref": "Record208"
               },
               {
-                "ref": "Record196"
+                "ref": "Record209"
               },
               {
-                "ref": "Record197"
+                "ref": "Record210"
               },
               {
-                "ref": "Record198"
+                "ref": "Record211"
               }
             ]
           }
         }
       }
     },
-    "Record266": {
+    "Record281": {
       "fields": {
         "conflictId": "scalar",
         "entry": {
@@ -5295,17 +5490,17 @@
         "banId": "scalar",
         "canceledCommitments": {
           "array": {
-            "ref": "Record267"
+            "ref": "Record282"
           }
         },
         "dispositions": {
           "array": {
-            "ref": "Record268"
+            "ref": "Record283"
           }
         }
       }
     },
-    "Record267": {
+    "Record282": {
       "fields": {
         "conflictId": "scalar",
         "entry": {
@@ -5313,36 +5508,36 @@
         }
       }
     },
-    "Record268": {
+    "Record283": {
       "fields": {
         "actionId": "scalar",
         "revision": "scalar",
         "before": {
-          "ref": "Record269"
+          "ref": "Record284"
         },
         "after": {
-          "ref": "Record270"
+          "ref": "Record285"
         },
         "sourceId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record269": {
+    "Record284": {
       "fields": {
         "canceled": "scalar",
         "preserved": "scalar"
       }
     },
-    "Record270": {
+    "Record285": {
       "fields": {
         "canceled": "scalar",
         "preserved": "scalar"
       }
     },
-    "Record271": {
+    "Record286": {
       "fields": {
         "sustainedAbility": {
-          "ref": "Record93"
+          "ref": "Record98"
         },
         "zone": "scalar",
         "faceDown": "scalar",
@@ -5352,33 +5547,33 @@
           "array": "scalar"
         },
         "ongoingPromotion": {
-          "ref": "Record172"
+          "ref": "Record182"
         },
         "aftermathOrigin": {
-          "ref": "Record173"
+          "ref": "Record183"
         },
         "teamPlayerDiscount": {
-          "ref": "Record167"
+          "ref": "Record177"
         },
         "designatedPlayer": {
-          "ref": "Record168"
+          "ref": "Record178"
         },
         "designatedRace": "scalar",
         "uncontrolledGlobal": "scalar",
         "isaEnhancementRelay": {
-          "ref": "Record157"
+          "ref": "Record167"
         },
         "protectedCharacter": {
-          "ref": "Record171"
+          "ref": "Record181"
         },
         "namedEvent": "scalar",
         "sponsorshipInvestment": "scalar",
         "attachedTo": "scalar",
         "hostAbilitySelection": {
-          "ref": "Record164"
+          "ref": "Record174"
         },
         "hostAbilitySnapshot": {
-          "ref": "Record159"
+          "ref": "Record169"
         },
         "chosenSponsorshipRace": "scalar",
         "linkedInstanceId": "scalar",
@@ -5388,18 +5583,18 @@
           }
         },
         "printedDelta": {
-          "ref": "Record96"
+          "ref": "Record101"
         },
         "enhancedFactionSeat": "scalar",
         "combatRestrictions": {
           "array": {
-            "ref": "Record217"
+            "ref": "Record230"
           }
         },
         "neutralizedAtGeneration": "scalar",
         "readySkips": {
           "array": {
-            "ref": "Record226"
+            "ref": "Record239"
           }
         },
         "entryGeneration": "scalar",
@@ -5411,16 +5606,16 @@
         "readyCounterRound": "scalar",
         "readyHealingRound": "scalar",
         "effectCounters": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "resolutionDamageTurn": "scalar",
         "agendaQualificationReadyRound": "scalar",
         "actionStartPaymentTurn": "scalar",
         "actionDutyPaid": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "actionDutyOffered": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "discardOnDrawTurn": "scalar",
         "drawPenaltyTurn": "scalar",
@@ -5431,7 +5626,7 @@
         "controllerSeat": "scalar"
       }
     },
-    "Record272": {
+    "Record287": {
       "fields": {
         "from": "scalar",
         "fromGeneration": "scalar",
@@ -5439,14 +5634,14 @@
         "toGeneration": "scalar"
       }
     },
-    "Record273": {
+    "Record288": {
       "fields": {
         "id": "scalar",
         "zone": "scalar",
         "generation": "scalar"
       }
     },
-    "Record274": {
+    "Record289": {
       "fields": {
         "before": {
           "ref": "CardInstance"
@@ -5474,7 +5669,7 @@
         "recipientSeat": "scalar"
       }
     },
-    "Record275": {
+    "Record290": {
       "fields": {
         "id": "scalar",
         "status": "scalar",
@@ -5482,19 +5677,19 @@
         "faceDown": "scalar"
       }
     },
-    "Record276": {
+    "Record291": {
       "fields": {
         "fleetId": "scalar",
         "fleetGeneration": "scalar",
         "sustained": "scalar",
         "commitments": {
           "array": {
-            "ref": "Record277"
+            "ref": "Record292"
           }
         }
       }
     },
-    "Record277": {
+    "Record292": {
       "fields": {
         "conflictId": "scalar",
         "commitment": {
@@ -5502,13 +5697,13 @@
         }
       }
     },
-    "Record278": {
+    "Record293": {
       "fields": {
         "instanceId": "scalar",
         "generation": "scalar"
       }
     },
-    "Record279": {
+    "Record294": {
       "fields": {
         "mode": "scalar",
         "characterId": "scalar",
@@ -5519,22 +5714,22 @@
         "temporaryApplied": "scalar",
         "readied": {
           "array": {
-            "ref": "Record280"
+            "ref": "Record295"
           }
         },
         "rotations": {
           "array": {
-            "ref": "Record281"
+            "ref": "Record296"
           }
         },
         "discards": {
           "array": {
-            "ref": "Record282"
+            "ref": "Record297"
           }
         },
         "chaos": {
           "array": {
-            "ref": "Record283"
+            "ref": "Record298"
           }
         },
         "grantId": "scalar"
@@ -5543,21 +5738,21 @@
         "drawn"
       ]
     },
-    "Record280": {
+    "Record295": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "sequence": "scalar"
       }
     },
-    "Record281": {
+    "Record296": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
         "sequence": "scalar"
       }
     },
-    "Record282": {
+    "Record297": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
@@ -5566,7 +5761,7 @@
         "key"
       ]
     },
-    "Record283": {
+    "Record298": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -5582,7 +5777,7 @@
         "handReductionSeat": "scalar",
         "irrevocableWhileTargetDrakhSeat": "scalar",
         "origin": {
-          "ref": "Record284"
+          "ref": "Record299"
         },
         "sourceEntryGeneration": "scalar",
         "sourceInstanceId": "scalar",
@@ -5605,7 +5800,7 @@
         "recycledHandKey"
       ]
     },
-    "Record284": {
+    "Record299": {
       "fields": {
         "zone": "scalar",
         "ownerSeat": "scalar",
@@ -5632,17 +5827,17 @@
         "opsJson"
       ]
     },
-    "Record285": {
+    "Record300": {
       "map": "scalar"
     },
-    "Record286": {
+    "Record301": {
       "fields": {
         "type": "scalar",
         "actor": "scalar",
         "substantive": "scalar"
       }
     },
-    "Record287": {
+    "Record302": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -5655,7 +5850,7 @@
         "operationId": "scalar"
       }
     },
-    "Record288": {
+    "Record303": {
       "fields": {
         "id": "scalar",
         "turn": "scalar",
@@ -5666,7 +5861,7 @@
         "operationId": "scalar"
       }
     },
-    "Record289": {
+    "Record304": {
       "fields": {
         "turn": "scalar",
         "seatId": "scalar",
@@ -5676,7 +5871,7 @@
         "conflictId": "scalar"
       }
     },
-    "Record290": {
+    "Record305": {
       "fields": {
         "turn": "scalar",
         "seats": {
@@ -5684,36 +5879,36 @@
         }
       }
     },
-    "Record291": {
+    "Record306": {
       "fields": {
         "seatId": "scalar",
         "method": "scalar"
       }
     },
-    "Record292": {
+    "Record307": {
       "map": {
-        "ref": "Record293"
+        "ref": "Record308"
       }
     },
-    "Record293": {
+    "Record308": {
       "fields": {
         "turn": "scalar",
         "count": "scalar"
       }
     },
-    "Record294": {
+    "Record309": {
       "fields": {
         "reactionAction": "scalar",
         "eventOperationId": "scalar",
         "afterDuel": {
-          "ref": "Record295"
+          "ref": "Record310"
         },
         "soulReturn": {
-          "ref": "Record296"
+          "ref": "Record311"
         },
         "assemblyReturn": "scalar",
         "afterTargetedConflict": {
-          "ref": "Record297"
+          "ref": "Record312"
         },
         "cardId": "scalar",
         "seatId": "scalar",
@@ -5721,43 +5916,43 @@
         "ownerSeat": "scalar"
       }
     },
-    "Record295": {
+    "Record310": {
       "fields": {
         "conflictId": "scalar",
         "operationId": "scalar"
       }
     },
-    "Record296": {
+    "Record311": {
       "fields": {
         "sourceId": "scalar",
         "playId": "scalar"
       }
     },
-    "Record297": {
+    "Record312": {
       "fields": {
         "conflictId": "scalar",
         "sourceId": "scalar"
       }
     },
-    "Record298": {
+    "Record313": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
         "playId": "scalar",
         "entries": {
           "array": {
-            "ref": "Record299"
+            "ref": "Record314"
           }
         }
       }
     },
-    "Record299": {
+    "Record314": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record300": {
+    "Record315": {
       "fields": {
         "sourceId": "scalar",
         "generation": "scalar",
@@ -5766,7 +5961,7 @@
         "cardGeneration": "scalar"
       }
     },
-    "Record301": {
+    "Record316": {
       "fields": {
         "actor": "scalar",
         "sourceId": "scalar",
@@ -5774,7 +5969,7 @@
         "identityKey": "scalar"
       }
     },
-    "Record302": {
+    "Record317": {
       "fields": {
         "actor": "scalar",
         "option": "scalar",
@@ -5790,7 +5985,7 @@
         "index": "scalar",
         "rotations": {
           "array": {
-            "ref": "Record304"
+            "ref": "Record319"
           }
         }
       }
@@ -5806,7 +6001,7 @@
         "sourceGeneration": "scalar",
         "sourceRefs": {
           "array": {
-            "ref": "Record303"
+            "ref": "Record318"
           }
         },
         "originalTargetId": "scalar",
@@ -5833,13 +6028,13 @@
         }
       }
     },
-    "Record303": {
+    "Record318": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record304": {
+    "Record319": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -5847,13 +6042,14 @@
         "cost": "scalar"
       }
     },
-    "Record305": {
+    "Record320": {
       "fields": {
+        "targetWasOpposing": "scalar",
         "sourceAbility": "scalar",
         "asAbility": "scalar",
         "neutralizedTargets": {
           "array": {
-            "ref": "Record306"
+            "ref": "Record321"
           }
         },
         "conflictId": "scalar",
@@ -5876,7 +6072,7 @@
         "completed": "scalar"
       }
     },
-    "Record306": {
+    "Record321": {
       "fields": {
         "id": "scalar",
         "generation": "scalar",
@@ -5884,7 +6080,7 @@
         "type": "scalar"
       }
     },
-    "Record307": {
+    "Record322": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -5904,15 +6100,21 @@
         }
       }
     },
-    "Record308": {
+    "Record323": {
       "fields": {
         "relationId": "scalar",
         "turn": "scalar",
         "sourceId": "scalar"
       }
     },
-    "Record309": {
+    "Record324": {
       "fields": {
+        "combatSearchMainGunDone": {
+          "array": "scalar"
+        },
+        "combatSearchShot": {
+          "ref": "Record325"
+        },
         "responseCanceled": "scalar",
         "mageReactionOffers": {
           "array": "scalar"
@@ -5967,10 +6169,18 @@
         "deferredAttackerMark": "scalar"
       }
     },
+    "Record325": {
+      "fields": {
+        "sourceId": "scalar",
+        "generation": "scalar",
+        "multiplier": "scalar",
+        "severeRemaining": "scalar"
+      }
+    },
     "DirectedChangeRecord": {
       "fields": {
         "actionOrdinals": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "before": "scalar",
         "turn": "scalar",
@@ -5983,7 +6193,7 @@
         "reversed": "scalar"
       }
     },
-    "Record310": {
+    "Record326": {
       "fields": {
         "id": "scalar",
         "conflictId": "scalar",
@@ -5993,7 +6203,7 @@
         "settled": "scalar"
       }
     },
-    "Record311": {
+    "Record327": {
       "fields": {
         "sourceSnapshot": {
           "ref": "CardInstance"
@@ -6007,7 +6217,7 @@
         "targetGeneration": "scalar",
         "targetSeat": "scalar",
         "spec": {
-          "ref": "Record312"
+          "ref": "Record328"
         },
         "eventPlayId": "scalar",
         "sequence": "scalar",
@@ -6019,63 +6229,15 @@
           "array": "scalar"
         },
         "ballotSeats": {
-          "ref": "Record73"
+          "ref": "Record78"
         }
       }
     },
-    "Record312": {
+    "Record328": {
       "fields": {
         "pass": {
           "array": {
             "union": [
-              {
-                "ref": "Record313"
-              },
-              {
-                "ref": "Record314"
-              },
-              {
-                "ref": "Record315"
-              },
-              {
-                "ref": "Record316"
-              },
-              {
-                "ref": "Record317"
-              },
-              {
-                "ref": "Record318"
-              },
-              {
-                "ref": "Record319"
-              },
-              {
-                "ref": "Record320"
-              },
-              {
-                "ref": "Record321"
-              },
-              {
-                "ref": "Record322"
-              },
-              {
-                "ref": "Record323"
-              },
-              {
-                "ref": "Record324"
-              },
-              {
-                "ref": "Record325"
-              },
-              {
-                "ref": "Record326"
-              },
-              {
-                "ref": "Record327"
-              },
-              {
-                "ref": "Record328"
-              },
               {
                 "ref": "Record329"
               },
@@ -6087,6 +6249,57 @@
               },
               {
                 "ref": "Record332"
+              },
+              {
+                "ref": "Record333"
+              },
+              {
+                "ref": "Record334"
+              },
+              {
+                "ref": "Record335"
+              },
+              {
+                "ref": "Record336"
+              },
+              {
+                "ref": "Record337"
+              },
+              {
+                "ref": "Record338"
+              },
+              {
+                "ref": "Record339"
+              },
+              {
+                "ref": "Record340"
+              },
+              {
+                "ref": "Record341"
+              },
+              {
+                "ref": "Record342"
+              },
+              {
+                "ref": "Record343"
+              },
+              {
+                "ref": "Record344"
+              },
+              {
+                "ref": "Record345"
+              },
+              {
+                "ref": "Record346"
+              },
+              {
+                "ref": "Record347"
+              },
+              {
+                "ref": "Record348"
+              },
+              {
+                "ref": "Record349"
               }
             ]
           }
@@ -6095,54 +6308,6 @@
           "array": {
             "union": [
               {
-                "ref": "Record313"
-              },
-              {
-                "ref": "Record314"
-              },
-              {
-                "ref": "Record315"
-              },
-              {
-                "ref": "Record316"
-              },
-              {
-                "ref": "Record317"
-              },
-              {
-                "ref": "Record318"
-              },
-              {
-                "ref": "Record319"
-              },
-              {
-                "ref": "Record320"
-              },
-              {
-                "ref": "Record321"
-              },
-              {
-                "ref": "Record322"
-              },
-              {
-                "ref": "Record323"
-              },
-              {
-                "ref": "Record324"
-              },
-              {
-                "ref": "Record325"
-              },
-              {
-                "ref": "Record326"
-              },
-              {
-                "ref": "Record327"
-              },
-              {
-                "ref": "Record328"
-              },
-              {
                 "ref": "Record329"
               },
               {
@@ -6153,6 +6318,57 @@
               },
               {
                 "ref": "Record332"
+              },
+              {
+                "ref": "Record333"
+              },
+              {
+                "ref": "Record334"
+              },
+              {
+                "ref": "Record335"
+              },
+              {
+                "ref": "Record336"
+              },
+              {
+                "ref": "Record337"
+              },
+              {
+                "ref": "Record338"
+              },
+              {
+                "ref": "Record339"
+              },
+              {
+                "ref": "Record340"
+              },
+              {
+                "ref": "Record341"
+              },
+              {
+                "ref": "Record342"
+              },
+              {
+                "ref": "Record343"
+              },
+              {
+                "ref": "Record344"
+              },
+              {
+                "ref": "Record345"
+              },
+              {
+                "ref": "Record346"
+              },
+              {
+                "ref": "Record347"
+              },
+              {
+                "ref": "Record348"
+              },
+              {
+                "ref": "Record349"
               }
             ]
           }
@@ -6161,54 +6377,6 @@
           "array": {
             "union": [
               {
-                "ref": "Record313"
-              },
-              {
-                "ref": "Record314"
-              },
-              {
-                "ref": "Record315"
-              },
-              {
-                "ref": "Record316"
-              },
-              {
-                "ref": "Record317"
-              },
-              {
-                "ref": "Record318"
-              },
-              {
-                "ref": "Record319"
-              },
-              {
-                "ref": "Record320"
-              },
-              {
-                "ref": "Record321"
-              },
-              {
-                "ref": "Record322"
-              },
-              {
-                "ref": "Record323"
-              },
-              {
-                "ref": "Record324"
-              },
-              {
-                "ref": "Record325"
-              },
-              {
-                "ref": "Record326"
-              },
-              {
-                "ref": "Record327"
-              },
-              {
-                "ref": "Record328"
-              },
-              {
                 "ref": "Record329"
               },
               {
@@ -6219,34 +6387,91 @@
               },
               {
                 "ref": "Record332"
+              },
+              {
+                "ref": "Record333"
+              },
+              {
+                "ref": "Record334"
+              },
+              {
+                "ref": "Record335"
+              },
+              {
+                "ref": "Record336"
+              },
+              {
+                "ref": "Record337"
+              },
+              {
+                "ref": "Record338"
+              },
+              {
+                "ref": "Record339"
+              },
+              {
+                "ref": "Record340"
+              },
+              {
+                "ref": "Record341"
+              },
+              {
+                "ref": "Record342"
+              },
+              {
+                "ref": "Record343"
+              },
+              {
+                "ref": "Record344"
+              },
+              {
+                "ref": "Record345"
+              },
+              {
+                "ref": "Record346"
+              },
+              {
+                "ref": "Record347"
+              },
+              {
+                "ref": "Record348"
+              },
+              {
+                "ref": "Record349"
               }
             ]
           }
         }
       }
     },
-    "Record313": {
-      "fields": {
-        "kind": "scalar"
-      }
-    },
-    "Record314": {
-      "fields": {
-        "kind": "scalar"
-      }
-    },
-    "Record315": {
+    "Record329": {
       "fields": {
         "kind": "scalar",
         "conflictId": "scalar"
       }
     },
-    "Record316": {
+    "Record330": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record317": {
+    "Record331": {
+      "fields": {
+        "kind": "scalar"
+      }
+    },
+    "Record332": {
+      "fields": {
+        "kind": "scalar",
+        "conflictId": "scalar"
+      }
+    },
+    "Record333": {
+      "fields": {
+        "kind": "scalar"
+      }
+    },
+    "Record334": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar",
@@ -6254,45 +6479,45 @@
         "stationLossOnSuccess": "scalar"
       }
     },
-    "Record318": {
+    "Record335": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record319": {
+    "Record336": {
       "fields": {
         "kind": "scalar",
         "perYes": "scalar"
       }
     },
-    "Record320": {
+    "Record337": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record321": {
+    "Record338": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record322": {
+    "Record339": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record323": {
+    "Record340": {
       "fields": {
         "kind": "scalar"
       }
     },
-    "Record324": {
+    "Record341": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar",
         "perYes": "scalar"
       }
     },
-    "Record325": {
+    "Record342": {
       "fields": {
         "kind": "scalar",
         "who": "scalar",
@@ -6300,47 +6525,47 @@
         "timing": "scalar"
       }
     },
-    "Record326": {
+    "Record343": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar",
         "perVote": "scalar"
       }
     },
-    "Record327": {
+    "Record344": {
       "fields": {
         "kind": "scalar",
         "role": "scalar",
         "amount": "scalar"
       }
     },
-    "Record328": {
+    "Record345": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar",
         "minimum": "scalar"
       }
     },
-    "Record329": {
+    "Record346": {
       "fields": {
         "kind": "scalar",
         "mark": "scalar",
         "amount": "scalar"
       }
     },
-    "Record330": {
+    "Record347": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar"
       }
     },
-    "Record331": {
+    "Record348": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar"
       }
     },
-    "Record332": {
+    "Record349": {
       "fields": {
         "kind": "scalar",
         "amount": "scalar"
@@ -6348,9 +6573,12 @@
     },
     "FactionState": {
       "fields": {
+        "plagueWins": {
+          "ref": "Record34"
+        },
         "reactionShadowUses": {
           "array": {
-            "ref": "Record333"
+            "ref": "Record350"
           }
         },
         "reactionNexusRating": "scalar",
@@ -6358,28 +6586,28 @@
           "array": "scalar"
         },
         "martialLawState": {
-          "ref": "Record334"
+          "ref": "Record351"
         },
         "continuityApplication": {
-          "ref": "Record335"
+          "ref": "Record352"
         },
         "gatheringDiscountUntilTurn": "scalar",
         "openDeclarationsDeclinedTurn": "scalar",
         "recaptureDeclinedTurn": "scalar",
         "printedConflictDeclinedTurn": "scalar",
         "firstFreeDrawDeclaration": {
-          "ref": "Record336"
+          "ref": "Record353"
         },
         "psiInspectionDeclinedTurn": "scalar",
         "bankedSponsorshipDiscount": "scalar",
         "typedSponsorshipDiscounts": {
           "array": {
-            "ref": "Record337"
+            "ref": "Record354"
           }
         },
         "sponsorActionGrants": {
           "array": {
-            "ref": "Record338"
+            "ref": "Record355"
           }
         },
         "directRatingBonusApplied": "scalar",
@@ -6392,25 +6620,25 @@
         },
         "originalRace": "scalar",
         "beginningTurnRating": {
-          "ref": "Record339"
+          "ref": "Record356"
         },
         "influenceRating": "scalar",
         "appliedInfluence": "scalar",
         "restrictedRestorations": {
           "array": {
-            "ref": "Record340"
+            "ref": "Record357"
           }
         },
         "temporaryInfluence": "scalar",
         "buildInfluenceBans": {
           "array": {
-            "ref": "Record341"
+            "ref": "Record358"
           }
         },
         "diplomaticRatingBonus": "scalar",
         "scheduledInfluence": {
           "array": {
-            "ref": "Record342"
+            "ref": "Record359"
           }
         },
         "unrest": "scalar",
@@ -6420,14 +6648,14 @@
         "powerBonus": "scalar",
         "permanentAgendaPower": {
           "array": {
-            "ref": "Record343"
+            "ref": "Record361"
           }
         },
         "thresholdReduction": "scalar",
         "sponsorDiscount": "scalar",
         "assistantDiscounts": {
           "array": {
-            "ref": "Record344"
+            "ref": "Record362"
           }
         },
         "ambassadorInstanceId": "scalar",
@@ -6438,7 +6666,7 @@
           "array": "scalar"
         },
         "mercenaryBids": {
-          "ref": "Record29"
+          "ref": "Record34"
         },
         "drakh": "scalar",
         "psiCorps": "scalar",
@@ -6453,7 +6681,7 @@
         "reactionBudgetQuote"
       ]
     },
-    "Record333": {
+    "Record350": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -6462,20 +6690,20 @@
         "amount": "scalar"
       }
     },
-    "Record334": {
+    "Record351": {
       "fields": {
         "desired": "scalar",
         "applied": "scalar"
       }
     },
-    "Record335": {
+    "Record352": {
       "fields": {
         "turn": "scalar",
         "applied": "scalar",
         "limit": "scalar"
       }
     },
-    "Record336": {
+    "Record353": {
       "fields": {
         "turn": "scalar",
         "type": "scalar",
@@ -6483,7 +6711,7 @@
         "generation": "scalar"
       }
     },
-    "Record337": {
+    "Record354": {
       "fields": {
         "amount": "scalar",
         "trait": "scalar",
@@ -6492,7 +6720,7 @@
         "turn": "scalar"
       }
     },
-    "Record338": {
+    "Record355": {
       "fields": {
         "id": "scalar",
         "kind": "scalar",
@@ -6501,13 +6729,13 @@
         "consumed": "scalar"
       }
     },
-    "Record339": {
+    "Record356": {
       "fields": {
         "turn": "scalar",
         "rating": "scalar"
       }
     },
-    "Record340": {
+    "Record357": {
       "fields": {
         "id": "scalar",
         "sourceId": "scalar",
@@ -6516,7 +6744,7 @@
         "turn": "scalar"
       }
     },
-    "Record341": {
+    "Record358": {
       "fields": {
         "turn": "scalar",
         "sourceId": "scalar",
@@ -6524,8 +6752,11 @@
         "conflictId": "scalar"
       }
     },
-    "Record342": {
+    "Record359": {
       "fields": {
+        "homeConquest": {
+          "ref": "Record360"
+        },
         "neutralizationsAtEndTurn": "scalar",
         "endTurn": "scalar",
         "extensionChecked": "scalar",
@@ -6546,13 +6777,19 @@
         "suspended": "scalar"
       }
     },
-    "Record343": {
+    "Record360": {
+      "fields": {
+        "locationId": "scalar",
+        "generation": "scalar"
+      }
+    },
+    "Record361": {
       "fields": {
         "definitionId": "scalar",
         "amount": "scalar"
       }
     },
-    "Record344": {
+    "Record362": {
       "fields": {
         "consumed": "scalar",
         "anySponsor": "scalar",
@@ -6564,111 +6801,6 @@
         "actionId": "scalar"
       }
     },
-    "Record345": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record346": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record347": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record348": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record349": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record350": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record351": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record352": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record353": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record354": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record355": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record356": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record357": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record358": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record359": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record360": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record361": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record362": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
     "Record363": {
       "fields": {
         "op": "scalar"
@@ -6677,45 +6809,44 @@
     "Record364": {
       "fields": {
         "op": "scalar",
-        "kind": "scalar"
+        "kind": "scalar",
+        "amount": "scalar"
       }
     },
     "Record365": {
       "fields": {
         "op": "scalar",
-        "kind": "scalar",
-        "conflictId": "scalar",
-        "payments": {
-          "array": {
-            "ref": "Record366"
-          }
-        }
+        "kind": "scalar"
       }
     },
     "Record366": {
       "fields": {
-        "id": "scalar",
-        "generation": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record367": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record368": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record369": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record370": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record371": {
@@ -6726,18 +6857,19 @@
     },
     "Record372": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record373": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record374": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar"
+        "op": "scalar"
       }
     },
     "Record375": {
@@ -6761,15 +6893,13 @@
     "Record378": {
       "fields": {
         "op": "scalar",
-        "kind": "scalar",
-        "conflictId": "scalar",
-        "payerId": "scalar",
-        "amount": "scalar"
+        "kind": "scalar"
       }
     },
     "Record379": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record380": {
@@ -6784,51 +6914,51 @@
     },
     "Record382": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar"
+        "op": "scalar"
       }
     },
     "Record383": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "conflictId": "scalar"
+        "op": "scalar"
       }
     },
     "Record384": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record385": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record386": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record387": {
       "fields": {
         "op": "scalar",
         "kind": "scalar"
       }
     },
-    "Record388": {
+    "Record385": {
       "fields": {
         "op": "scalar",
         "kind": "scalar",
-        "requireInitiated": "scalar",
-        "oneConflict": "scalar"
+        "conflictId": "scalar",
+        "payments": {
+          "array": {
+            "ref": "Record386"
+          }
+        }
+      }
+    },
+    "Record386": {
+      "fields": {
+        "id": "scalar",
+        "generation": "scalar"
+      }
+    },
+    "Record387": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record388": {
+      "fields": {
+        "op": "scalar"
       }
     },
     "Record389": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record390": {
@@ -6838,86 +6968,79 @@
     },
     "Record391": {
       "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record392": {
-      "fields": {
         "op": "scalar",
         "kind": "scalar"
       }
     },
+    "Record392": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
     "Record393": {
       "fields": {
-        "op": "scalar",
-        "trait": "scalar",
-        "count": "scalar"
+        "op": "scalar"
       }
     },
     "Record394": {
       "fields": {
         "op": "scalar",
-        "from": "scalar",
-        "entries": {
-          "array": {
-            "ref": "Record395"
-          }
-        }
+        "kind": "scalar"
       }
     },
     "Record395": {
       "fields": {
-        "id": "scalar",
-        "generation": "scalar"
+        "op": "scalar",
+        "kind": "scalar"
       }
     },
     "Record396": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "kind": "scalar"
       }
     },
     "Record397": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "towardRace": "scalar"
+        "kind": "scalar"
       }
     },
     "Record398": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar",
+        "conflictId": "scalar",
+        "payerId": "scalar",
+        "amount": "scalar"
       }
     },
     "Record399": {
       "fields": {
-        "op": "scalar",
-        "base": "scalar",
-        "perFreeTrade": "scalar"
+        "op": "scalar"
       }
     },
     "Record400": {
       "fields": {
-        "op": "scalar",
-        "who": "scalar"
+        "op": "scalar"
       }
     },
     "Record401": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record402": {
       "fields": {
         "op": "scalar",
-        "trait": "scalar"
+        "kind": "scalar"
       }
     },
     "Record403": {
       "fields": {
         "op": "scalar",
-        "loss": "scalar"
+        "kind": "scalar",
+        "conflictId": "scalar"
       }
     },
     "Record404": {
@@ -6927,8 +7050,7 @@
     },
     "Record405": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar"
+        "op": "scalar"
       }
     },
     "Record406": {
@@ -6944,114 +7066,118 @@
     },
     "Record408": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar",
+        "requireInitiated": "scalar",
+        "oneConflict": "scalar"
       }
     },
     "Record409": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar"
+        "kind": "scalar",
+        "amount": "scalar"
       }
     },
     "Record410": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar"
+        "op": "scalar"
       }
     },
     "Record411": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record412": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record413": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record414": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record415": {
-      "fields": {
-        "op": "scalar",
-        "entry": "scalar"
-      }
-    },
-    "Record416": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record417": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record418": {
-      "fields": {
-        "op": "scalar",
-        "cardType": "scalar",
-        "who": "scalar",
-        "zones": {
-          "array": "scalar"
-        },
-        "shuffleDeck": "scalar"
-      }
-    },
-    "Record419": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record420": {
-      "fields": {
-        "op": "scalar",
-        "race": "scalar",
-        "excludeTrait": "scalar",
-        "abilities": {
-          "array": "scalar"
-        },
-        "amount": "scalar"
-      }
-    },
-    "Record421": {
       "fields": {
         "op": "scalar",
         "kind": "scalar"
       }
     },
-    "Record422": {
+    "Record413": {
+      "fields": {
+        "op": "scalar",
+        "trait": "scalar",
+        "count": "scalar"
+      }
+    },
+    "Record414": {
+      "fields": {
+        "op": "scalar",
+        "from": "scalar",
+        "entries": {
+          "array": {
+            "ref": "Record415"
+          }
+        }
+      }
+    },
+    "Record415": {
+      "fields": {
+        "id": "scalar",
+        "generation": "scalar"
+      }
+    },
+    "Record416": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record417": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "towardRace": "scalar"
+      }
+    },
+    "Record418": {
       "fields": {
         "op": "scalar"
+      }
+    },
+    "Record419": {
+      "fields": {
+        "op": "scalar",
+        "base": "scalar",
+        "perFreeTrade": "scalar"
+      }
+    },
+    "Record420": {
+      "fields": {
+        "op": "scalar",
+        "who": "scalar"
+      }
+    },
+    "Record421": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record422": {
+      "fields": {
+        "op": "scalar",
+        "trait": "scalar",
+        "allowFleet": "scalar"
       }
     },
     "Record423": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "loss": "scalar"
       }
     },
     "Record424": {
       "fields": {
-        "op": "scalar",
-        "race": "scalar",
-        "per": "scalar"
+        "op": "scalar"
       }
     },
     "Record425": {
       "fields": {
         "op": "scalar",
-        "mark": "scalar"
+        "kind": "scalar"
       }
     },
     "Record426": {
@@ -7062,11 +7188,7 @@
     "Record427": {
       "fields": {
         "op": "scalar",
-        "anyController": "scalar",
-        "fleet": "scalar",
-        "clearContest": "scalar",
-        "rotate": "scalar",
-        "conflictId": "scalar"
+        "kind": "scalar"
       }
     },
     "Record428": {
@@ -7076,97 +7198,91 @@
     },
     "Record429": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "who": "scalar"
       }
     },
     "Record430": {
       "fields": {
         "op": "scalar",
-        "ability": "scalar"
+        "amount": "scalar",
+        "who": "scalar"
       }
     },
     "Record431": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record432": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "selectors": {
-          "array": {
-            "ref": "Record433"
-          }
-        }
-      }
-    },
-    "Record433": {
-      "fields": {
-        "trait": "scalar",
-        "race": "scalar"
-      }
-    },
-    "Record434": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
+    "Record432": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record433": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record434": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
     "Record435": {
       "fields": {
         "op": "scalar",
-        "kind": "scalar"
+        "entry": "scalar"
       }
     },
     "Record436": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar"
+        "op": "scalar"
       }
     },
     "Record437": {
       "fields": {
-        "op": "scalar",
-        "kind": "scalar"
+        "op": "scalar"
       }
     },
     "Record438": {
       "fields": {
         "op": "scalar",
-        "kind": "scalar"
+        "cardType": "scalar",
+        "who": "scalar",
+        "zones": {
+          "array": "scalar"
+        },
+        "shuffleDeck": "scalar"
       }
     },
     "Record439": {
       "fields": {
-        "op": "scalar",
-        "spec": {
-          "ref": "Record220"
-        }
+        "op": "scalar"
       }
     },
     "Record440": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "timing": "scalar",
-        "perFreeTrade": "scalar"
+        "race": "scalar",
+        "excludeTrait": "scalar",
+        "abilities": {
+          "array": "scalar"
+        },
+        "amount": "scalar"
       }
     },
     "Record441": {
       "fields": {
         "op": "scalar",
-        "eligibility": "scalar",
-        "amount": "scalar",
-        "perRecipient": "scalar"
+        "kind": "scalar"
       }
     },
     "Record442": {
       "fields": {
-        "op": "scalar",
-        "spec": {
-          "ref": "Record312"
-        }
+        "op": "scalar"
       }
     },
     "Record443": {
@@ -7177,24 +7293,157 @@
     "Record444": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "race": "scalar",
+        "per": "scalar"
       }
     },
     "Record445": {
       "fields": {
         "op": "scalar",
-        "pool": "scalar"
+        "mark": "scalar"
       }
     },
     "Record446": {
       "fields": {
-        "op": "scalar",
-        "spec": {
-          "ref": "Record447"
-        }
+        "op": "scalar"
       }
     },
     "Record447": {
+      "fields": {
+        "op": "scalar",
+        "anyController": "scalar",
+        "fleet": "scalar",
+        "clearContest": "scalar",
+        "rotate": "scalar",
+        "conflictId": "scalar"
+      }
+    },
+    "Record448": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record449": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record450": {
+      "fields": {
+        "op": "scalar",
+        "ability": "scalar"
+      }
+    },
+    "Record451": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record452": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "selectors": {
+          "array": {
+            "ref": "Record453"
+          }
+        }
+      }
+    },
+    "Record453": {
+      "fields": {
+        "trait": "scalar",
+        "race": "scalar"
+      }
+    },
+    "Record454": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record455": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record456": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record457": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record458": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record459": {
+      "fields": {
+        "op": "scalar",
+        "spec": {
+          "ref": "Record233"
+        }
+      }
+    },
+    "Record460": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "timing": "scalar",
+        "perFreeTrade": "scalar"
+      }
+    },
+    "Record461": {
+      "fields": {
+        "op": "scalar",
+        "eligibility": "scalar",
+        "amount": "scalar",
+        "perRecipient": "scalar"
+      }
+    },
+    "Record462": {
+      "fields": {
+        "op": "scalar",
+        "spec": {
+          "ref": "Record328"
+        }
+      }
+    },
+    "Record463": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record464": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record465": {
+      "fields": {
+        "op": "scalar",
+        "pool": "scalar"
+      }
+    },
+    "Record466": {
+      "fields": {
+        "op": "scalar",
+        "spec": {
+          "ref": "Record467"
+        }
+      }
+    },
+    "Record467": {
       "fields": {
         "preserve": "scalar",
         "withdraw": "scalar",
@@ -7208,22 +7457,22 @@
         "cost": "scalar"
       }
     },
-    "Record448": {
+    "Record468": {
       "fields": {
         "op": "scalar",
         "conversion": {
-          "ref": "Record449"
+          "ref": "Record469"
         }
       }
     },
-    "Record449": {
+    "Record469": {
       "fields": {
         "source": "scalar",
         "as": "scalar",
         "whenTrait": "scalar"
       }
     },
-    "Record450": {
+    "Record470": {
       "fields": {
         "op": "scalar",
         "amount": "scalar",
@@ -7232,29 +7481,29 @@
         "cardType": "scalar"
       }
     },
-    "Record451": {
+    "Record471": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
-    "Record452": {
+    "Record472": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record453": {
+    "Record473": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
-    "Record454": {
+    "Record474": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record455": {
+    "Record475": {
       "fields": {
         "op": "scalar",
         "mark": "scalar",
@@ -7262,25 +7511,25 @@
         "per": "scalar"
       }
     },
-    "Record456": {
+    "Record476": {
       "fields": {
         "op": "scalar",
         "actorMark": "scalar",
         "targetMark": "scalar"
       }
     },
-    "Record457": {
+    "Record477": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
-    "Record458": {
+    "Record478": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record459": {
+    "Record479": {
       "fields": {
         "op": "scalar",
         "abilities": {
@@ -7289,14 +7538,14 @@
         "family": "scalar"
       }
     },
-    "Record460": {
+    "Record480": {
       "fields": {
         "op": "scalar",
         "ability": "scalar",
         "value": "scalar"
       }
     },
-    "Record461": {
+    "Record481": {
       "fields": {
         "op": "scalar",
         "amount": "scalar",
@@ -7304,127 +7553,73 @@
         "sideSeat": "scalar"
       }
     },
-    "Record462": {
+    "Record482": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record463": {
+    "Record483": {
       "fields": {
         "op": "scalar",
         "kind": "scalar",
         "amount": "scalar"
       }
     },
-    "Record464": {
+    "Record484": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record465": {
+    "Record485": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
-    "Record466": {
+    "Record486": {
       "fields": {
         "op": "scalar",
         "per": "scalar",
         "amount": "scalar"
       }
     },
-    "Record467": {
+    "Record487": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record468": {
+    "Record488": {
       "fields": {
         "op": "scalar",
         "amount": "scalar",
         "countsForInitiative": "scalar"
       }
     },
-    "Record469": {
+    "Record489": {
       "fields": {
         "op": "scalar",
         "per": "scalar",
         "readyPayment": "scalar"
       }
     },
-    "Record470": {
+    "Record490": {
       "fields": {
         "op": "scalar"
       }
     },
-    "Record471": {
+    "Record491": {
       "fields": {
         "op": "scalar",
         "banNextTurn": "scalar"
       }
     },
-    "Record472": {
+    "Record492": {
       "fields": {
         "op": "scalar",
         "minimum": "scalar",
         "ops": {
           "array": {
             "union": [
-              {
-                "ref": "Record345"
-              },
-              {
-                "ref": "Record346"
-              },
-              {
-                "ref": "Record347"
-              },
-              {
-                "ref": "Record348"
-              },
-              {
-                "ref": "Record349"
-              },
-              {
-                "ref": "Record350"
-              },
-              {
-                "ref": "Record351"
-              },
-              {
-                "ref": "Record352"
-              },
-              {
-                "ref": "Record353"
-              },
-              {
-                "ref": "Record354"
-              },
-              {
-                "ref": "Record355"
-              },
-              {
-                "ref": "Record356"
-              },
-              {
-                "ref": "Record357"
-              },
-              {
-                "ref": "Record358"
-              },
-              {
-                "ref": "Record359"
-              },
-              {
-                "ref": "Record360"
-              },
-              {
-                "ref": "Record361"
-              },
-              {
-                "ref": "Record362"
-              },
               {
                 "ref": "Record363"
               },
@@ -7433,6 +7628,9 @@
               },
               {
                 "ref": "Record365"
+              },
+              {
+                "ref": "Record366"
               },
               {
                 "ref": "Record367"
@@ -7492,9 +7690,6 @@
                 "ref": "Record385"
               },
               {
-                "ref": "Record386"
-              },
-              {
                 "ref": "Record387"
               },
               {
@@ -7517,6 +7712,9 @@
               },
               {
                 "ref": "Record394"
+              },
+              {
+                "ref": "Record395"
               },
               {
                 "ref": "Record396"
@@ -7576,9 +7774,6 @@
                 "ref": "Record414"
               },
               {
-                "ref": "Record415"
-              },
-              {
                 "ref": "Record416"
               },
               {
@@ -7630,6 +7825,9 @@
                 "ref": "Record432"
               },
               {
+                "ref": "Record433"
+              },
+              {
                 "ref": "Record434"
               },
               {
@@ -7669,7 +7867,13 @@
                 "ref": "Record446"
               },
               {
+                "ref": "Record447"
+              },
+              {
                 "ref": "Record448"
+              },
+              {
+                "ref": "Record449"
               },
               {
                 "ref": "Record450"
@@ -7679,9 +7883,6 @@
               },
               {
                 "ref": "Record452"
-              },
-              {
-                "ref": "Record453"
               },
               {
                 "ref": "Record454"
@@ -7723,13 +7924,7 @@
                 "ref": "Record466"
               },
               {
-                "ref": "Record467"
-              },
-              {
                 "ref": "Record468"
-              },
-              {
-                "ref": "Record469"
               },
               {
                 "ref": "Record470"
@@ -7783,6 +7978,12 @@
                 "ref": "Record486"
               },
               {
+                "ref": "Record487"
+              },
+              {
+                "ref": "Record488"
+              },
+              {
                 "ref": "Record489"
               },
               {
@@ -7828,10 +8029,13 @@
                 "ref": "Record503"
               },
               {
-                "ref": "Record507"
+                "ref": "Record504"
               },
               {
-                "ref": "Record508"
+                "ref": "Record505"
+              },
+              {
+                "ref": "Record506"
               },
               {
                 "ref": "Record509"
@@ -7877,15 +8081,6 @@
               },
               {
                 "ref": "Record523"
-              },
-              {
-                "ref": "Record524"
-              },
-              {
-                "ref": "Record525"
-              },
-              {
-                "ref": "Record526"
               },
               {
                 "ref": "Record527"
@@ -8375,159 +8570,73 @@
               },
               {
                 "ref": "Record689"
+              },
+              {
+                "ref": "Record690"
+              },
+              {
+                "ref": "Record691"
+              },
+              {
+                "ref": "Record692"
+              },
+              {
+                "ref": "Record693"
+              },
+              {
+                "ref": "Record694"
+              },
+              {
+                "ref": "Record695"
+              },
+              {
+                "ref": "Record696"
+              },
+              {
+                "ref": "Record697"
+              },
+              {
+                "ref": "Record698"
+              },
+              {
+                "ref": "Record699"
+              },
+              {
+                "ref": "Record700"
+              },
+              {
+                "ref": "Record701"
+              },
+              {
+                "ref": "Record702"
+              },
+              {
+                "ref": "Record703"
+              },
+              {
+                "ref": "Record704"
+              },
+              {
+                "ref": "Record705"
+              },
+              {
+                "ref": "Record706"
+              },
+              {
+                "ref": "Record707"
+              },
+              {
+                "ref": "Record708"
+              },
+              {
+                "ref": "Record709"
+              },
+              {
+                "ref": "Record710"
               }
             ]
           }
         }
-      }
-    },
-    "Record473": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record474": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record475": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "throughNextTurn": "scalar"
-      }
-    },
-    "Record476": {
-      "fields": {
-        "op": "scalar",
-        "from": "scalar",
-        "to": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record477": {
-      "fields": {
-        "op": "scalar",
-        "boostRace": "scalar",
-        "damageRace": "scalar",
-        "additionalDamageRace": "scalar",
-        "humanRotate": "scalar",
-        "nonzeroOnly": "scalar"
-      }
-    },
-    "Record478": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record479": {
-      "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "base": "scalar"
-      }
-    },
-    "Record480": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "nextTurn": "scalar",
-        "race": "scalar",
-        "fromRace": "scalar"
-      }
-    },
-    "Record481": {
-      "fields": {
-        "op": "scalar",
-        "zone": "scalar",
-        "amount": "scalar",
-        "optionalOtherPlayer": "scalar",
-        "deckEnd": "scalar",
-        "deckOwner": "scalar"
-      }
-    },
-    "Record482": {
-      "fields": {
-        "op": "scalar",
-        "draw": "scalar",
-        "discard": "scalar"
-      }
-    },
-    "Record483": {
-      "fields": {
-        "op": "scalar",
-        "draw": "scalar",
-        "bottom": "scalar"
-      }
-    },
-    "Record484": {
-      "fields": {
-        "op": "scalar",
-        "cardType": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record485": {
-      "fields": {
-        "op": "scalar",
-        "leadershipMultiplier": "scalar"
-      }
-    },
-    "Record486": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar",
-        "conflictId": "scalar",
-        "payerId": "scalar",
-        "victims": {
-          "array": {
-            "ref": "Record487"
-          }
-        },
-        "marks": {
-          "array": {
-            "ref": "Record488"
-          }
-        }
-      }
-    },
-    "Record487": {
-      "fields": {
-        "id": "scalar",
-        "generation": "scalar"
-      }
-    },
-    "Record488": {
-      "fields": {
-        "id": "scalar",
-        "generation": "scalar",
-        "count": "scalar"
-      }
-    },
-    "Record489": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record490": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record491": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record492": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "kind": "scalar",
-        "repair": "scalar",
-        "withoutHealing": "scalar"
       }
     },
     "Record493": {
@@ -8542,101 +8651,116 @@
     },
     "Record495": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "kind": "scalar",
+        "throughNextTurn": "scalar"
       }
     },
     "Record496": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "from": "scalar",
+        "to": "scalar",
+        "amount": "scalar"
       }
     },
     "Record497": {
       "fields": {
         "op": "scalar",
-        "record": "scalar"
+        "boostRace": "scalar",
+        "damageRace": "scalar",
+        "additionalDamageRace": "scalar",
+        "humanRotate": "scalar",
+        "nonzeroOnly": "scalar"
       }
     },
     "Record498": {
       "fields": {
-        "op": "scalar",
-        "role": "scalar",
-        "ability": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record499": {
       "fields": {
         "op": "scalar",
         "mark": "scalar",
-        "amount": "scalar"
+        "base": "scalar"
       }
     },
     "Record500": {
       "fields": {
         "op": "scalar",
-        "spec": {
-          "ref": "Record67"
-        },
-        "fixedTarget": "scalar"
+        "kind": "scalar",
+        "nextTurn": "scalar",
+        "race": "scalar",
+        "fromRace": "scalar"
       }
     },
     "Record501": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "zone": "scalar",
+        "amount": "scalar",
+        "optionalOtherPlayer": "scalar",
+        "deckEnd": "scalar",
+        "deckOwner": "scalar"
       }
     },
     "Record502": {
       "fields": {
         "op": "scalar",
-        "mark": "scalar",
-        "amount": "scalar"
+        "draw": "scalar",
+        "discard": "scalar"
       }
     },
     "Record503": {
       "fields": {
         "op": "scalar",
-        "attacking": {
-          "union": [
-            {
-              "ref": "Record504"
-            },
-            {
-              "ref": "Record505"
-            }
-          ]
-        }
+        "draw": "scalar",
+        "bottom": "scalar"
       }
     },
     "Record504": {
       "fields": {
-        "kind": "scalar",
-        "seatId": "scalar",
-        "characterOnly": "scalar"
+        "op": "scalar",
+        "cardType": "scalar",
+        "amount": "scalar"
       }
     },
     "Record505": {
       "fields": {
-        "kind": "scalar",
-        "entry": {
-          "ref": "Record506"
-        },
-        "characterOnly": "scalar"
+        "op": "scalar",
+        "leadershipMultiplier": "scalar"
       }
     },
     "Record506": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar",
+        "conflictId": "scalar",
+        "payerId": "scalar",
+        "victims": {
+          "array": {
+            "ref": "Record507"
+          }
+        },
+        "marks": {
+          "array": {
+            "ref": "Record508"
+          }
+        }
+      }
+    },
+    "Record507": {
       "fields": {
         "id": "scalar",
         "generation": "scalar"
       }
     },
-    "Record507": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
     "Record508": {
       "fields": {
-        "op": "scalar"
+        "id": "scalar",
+        "generation": "scalar",
+        "count": "scalar"
       }
     },
     "Record509": {
@@ -8647,27 +8771,26 @@
     "Record510": {
       "fields": {
         "op": "scalar",
-        "basis": "scalar"
+        "kind": "scalar"
       }
     },
     "Record511": {
       "fields": {
-        "op": "scalar",
-        "basis": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record512": {
       "fields": {
         "op": "scalar",
-        "trait": "scalar",
-        "amount": "scalar"
+        "amount": "scalar",
+        "kind": "scalar",
+        "repair": "scalar",
+        "withoutHealing": "scalar"
       }
     },
     "Record513": {
       "fields": {
-        "op": "scalar",
-        "anyCard": "scalar"
+        "op": "scalar"
       }
     },
     "Record514": {
@@ -8688,80 +8811,90 @@
     "Record517": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "perTargetFactionMark": "scalar",
-        "until": "scalar"
+        "record": "scalar"
       }
     },
     "Record518": {
       "fields": {
         "op": "scalar",
+        "role": "scalar",
+        "ability": "scalar",
         "amount": "scalar"
       }
     },
     "Record519": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "mark": "scalar",
+        "amount": "scalar"
       }
     },
     "Record520": {
       "fields": {
         "op": "scalar",
-        "effect": "scalar"
+        "spec": {
+          "ref": "Record72"
+        },
+        "fixedTarget": "scalar"
       }
     },
     "Record521": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record522": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar"
+        "mark": "scalar",
+        "amount": "scalar"
       }
     },
     "Record523": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "attacking": {
+          "union": [
+            {
+              "ref": "Record524"
+            },
+            {
+              "ref": "Record525"
+            }
+          ]
+        }
       }
     },
     "Record524": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "kind": "scalar",
+        "seatId": "scalar",
+        "characterOnly": "scalar"
       }
     },
     "Record525": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "attack": "scalar"
+        "kind": "scalar",
+        "entry": {
+          "ref": "Record526"
+        },
+        "characterOnly": "scalar"
       }
     },
     "Record526": {
       "fields": {
-        "op": "scalar",
-        "attack": "scalar"
+        "id": "scalar",
+        "generation": "scalar"
       }
     },
     "Record527": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "amount": "scalar",
-        "ongoing": "scalar",
-        "toActorAmbassador": "scalar",
-        "suppressFirstNewBonus": "scalar"
+        "op": "scalar"
       }
     },
     "Record528": {
       "fields": {
-        "op": "scalar",
-        "requireNonMajor": "scalar"
+        "op": "scalar"
       }
     },
     "Record529": {
@@ -8771,40 +8904,165 @@
     },
     "Record530": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "basis": "scalar"
       }
     },
     "Record531": {
       "fields": {
         "op": "scalar",
-        "perMargin": "scalar"
+        "basis": "scalar",
+        "amount": "scalar"
       }
     },
     "Record532": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "trait": "scalar",
+        "amount": "scalar"
       }
     },
     "Record533": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "anyCard": "scalar"
       }
     },
     "Record534": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record535": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record536": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record537": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "perTargetFactionMark": "scalar",
+        "until": "scalar"
+      }
+    },
+    "Record538": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record539": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record540": {
+      "fields": {
+        "op": "scalar",
+        "effect": "scalar"
+      }
+    },
+    "Record541": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record542": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "who": "scalar"
+      }
+    },
+    "Record543": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record544": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record545": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "attack": "scalar"
+      }
+    },
+    "Record546": {
+      "fields": {
+        "op": "scalar",
+        "attack": "scalar"
+      }
+    },
+    "Record547": {
+      "fields": {
+        "op": "scalar",
+        "mark": "scalar",
+        "amount": "scalar",
+        "ongoing": "scalar",
+        "toActorAmbassador": "scalar",
+        "suppressFirstNewBonus": "scalar"
+      }
+    },
+    "Record548": {
+      "fields": {
+        "op": "scalar",
+        "requireNonMajor": "scalar"
+      }
+    },
+    "Record549": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record550": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record551": {
+      "fields": {
+        "op": "scalar",
+        "perMargin": "scalar"
+      }
+    },
+    "Record552": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record553": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record554": {
       "fields": {
         "op": "scalar",
         "mark": "scalar",
         "amount": "scalar"
       }
     },
-    "Record536": {
+    "Record555": {
+      "fields": {
+        "op": "scalar",
+        "mark": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record556": {
       "fields": {
         "op": "scalar",
         "afterModifiers": "scalar",
@@ -8818,132 +9076,13 @@
         "perMarkAmount": "scalar"
       }
     },
-    "Record537": {
+    "Record557": {
       "fields": {
         "op": "scalar",
         "ability": "scalar",
         "amount": "scalar",
         "floor": "scalar",
         "until": "scalar"
-      }
-    },
-    "Record538": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record539": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record540": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record541": {
-      "fields": {
-        "op": "scalar",
-        "who": "scalar"
-      }
-    },
-    "Record542": {
-      "fields": {
-        "op": "scalar",
-        "marks": {
-          "array": "scalar"
-        },
-        "divisor": "scalar",
-        "who": "scalar"
-      }
-    },
-    "Record543": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record544": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record545": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record546": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record547": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record548": {
-      "fields": {
-        "op": "scalar",
-        "mode": "scalar"
-      }
-    },
-    "Record549": {
-      "fields": {
-        "op": "scalar",
-        "conflictType": "scalar",
-        "resolveFirst": "scalar",
-        "rewardMargin": "scalar",
-        "initiationCost": "scalar",
-        "behaviorId": "scalar",
-        "multiSide": "scalar",
-        "automaticOpposition": "scalar"
-      }
-    },
-    "Record550": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record551": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record552": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record553": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar"
-      }
-    },
-    "Record554": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record555": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record556": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record557": {
-      "fields": {
-        "op": "scalar"
       }
     },
     "Record558": {
@@ -8953,29 +9092,28 @@
     },
     "Record559": {
       "fields": {
-        "op": "scalar",
-        "restriction": "scalar",
-        "recipients": "scalar"
+        "op": "scalar"
       }
     },
     "Record560": {
       "fields": {
-        "op": "scalar",
-        "count": "scalar"
+        "op": "scalar"
       }
     },
     "Record561": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "who": "scalar"
       }
     },
     "Record562": {
       "fields": {
         "op": "scalar",
-        "filter": "scalar",
-        "selection": "scalar",
-        "count": "scalar",
-        "reveal": "scalar"
+        "marks": {
+          "array": "scalar"
+        },
+        "divisor": "scalar",
+        "who": "scalar"
       }
     },
     "Record563": {
@@ -9005,12 +9143,20 @@
     },
     "Record568": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "mode": "scalar"
       }
     },
     "Record569": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "conflictType": "scalar",
+        "resolveFirst": "scalar",
+        "rewardMargin": "scalar",
+        "initiationCost": "scalar",
+        "behaviorId": "scalar",
+        "multiSide": "scalar",
+        "automaticOpposition": "scalar"
       }
     },
     "Record570": {
@@ -9032,12 +9178,13 @@
       "fields": {
         "op": "scalar",
         "amount": "scalar",
-        "until": "scalar"
+        "who": "scalar"
       }
     },
     "Record574": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar"
       }
     },
     "Record575": {
@@ -9064,12 +9211,15 @@
     },
     "Record579": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "restriction": "scalar",
+        "recipients": "scalar"
       }
     },
     "Record580": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "count": "scalar"
       }
     },
     "Record581": {
@@ -9080,7 +9230,10 @@
     "Record582": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "filter": "scalar",
+        "selection": "scalar",
+        "count": "scalar",
+        "reveal": "scalar"
       }
     },
     "Record583": {
@@ -9090,8 +9243,7 @@
     },
     "Record584": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record585": {
@@ -9137,20 +9289,19 @@
     "Record593": {
       "fields": {
         "op": "scalar",
-        "race": "scalar"
+        "amount": "scalar",
+        "until": "scalar"
       }
     },
     "Record594": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record595": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar"
+        "amount": "scalar"
       }
     },
     "Record596": {
@@ -9161,8 +9312,7 @@
     },
     "Record597": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record598": {
@@ -9172,8 +9322,7 @@
     },
     "Record599": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record600": {
@@ -9183,17 +9332,12 @@
     },
     "Record601": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "who": "scalar",
-        "race": "scalar",
-        "record": "scalar"
+        "op": "scalar"
       }
     },
     "Record602": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record603": {
@@ -9204,8 +9348,7 @@
     },
     "Record604": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar"
+        "op": "scalar"
       }
     },
     "Record605": {
@@ -9216,9 +9359,7 @@
     },
     "Record606": {
       "fields": {
-        "op": "scalar",
-        "divisor": "scalar",
-        "onlyIfNoParticipationRestrictions": "scalar"
+        "op": "scalar"
       }
     },
     "Record607": {
@@ -9238,87 +9379,78 @@
     },
     "Record610": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "amount": "scalar",
-        "who": "scalar",
-        "upTo": "scalar"
+        "op": "scalar"
       }
     },
     "Record611": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar"
+        "op": "scalar"
       }
     },
     "Record612": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar"
+        "op": "scalar"
       }
     },
     "Record613": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "who": "scalar"
+        "op": "scalar"
       }
     },
     "Record614": {
       "fields": {
         "op": "scalar",
-        "who": "scalar"
+        "race": "scalar"
       }
     },
     "Record615": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar"
       }
     },
     "Record616": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "who": "scalar"
       }
     },
     "Record617": {
       "fields": {
         "op": "scalar",
-        "trait": "scalar"
+        "amount": "scalar"
       }
     },
     "Record618": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar"
       }
     },
     "Record619": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "amountPer": "scalar",
-        "floor": "scalar"
+        "op": "scalar"
       }
     },
     "Record620": {
       "fields": {
         "op": "scalar",
-        "mark": "scalar"
+        "amount": "scalar"
       }
     },
     "Record621": {
       "fields": {
-        "op": "scalar",
-        "mark": "scalar",
-        "divisor": "scalar",
-        "marksWho": "scalar",
-        "who": "scalar"
+        "op": "scalar"
       }
     },
     "Record622": {
       "fields": {
         "op": "scalar",
         "amount": "scalar",
-        "mutual": "scalar"
+        "who": "scalar",
+        "race": "scalar",
+        "record": "scalar"
       }
     },
     "Record623": {
@@ -9336,19 +9468,20 @@
     "Record625": {
       "fields": {
         "op": "scalar",
-        "ability": "scalar"
+        "amount": "scalar"
       }
     },
     "Record626": {
       "fields": {
         "op": "scalar",
-        "ability": "scalar",
-        "half": "scalar"
+        "amount": "scalar"
       }
     },
     "Record627": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "divisor": "scalar",
+        "onlyIfNoParticipationRestrictions": "scalar"
       }
     },
     "Record628": {
@@ -9358,54 +9491,51 @@
     },
     "Record629": {
       "fields": {
-        "op": "scalar",
-        "until": "scalar"
+        "op": "scalar"
       }
     },
     "Record630": {
       "fields": {
-        "op": "scalar",
-        "until": "scalar",
-        "ability": "scalar"
+        "op": "scalar"
       }
     },
     "Record631": {
       "fields": {
         "op": "scalar",
+        "mark": "scalar",
         "amount": "scalar",
-        "until": "scalar"
+        "who": "scalar",
+        "upTo": "scalar"
       }
     },
     "Record632": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "until": "scalar"
+        "mark": "scalar"
       }
     },
     "Record633": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "until": "scalar"
+        "mark": "scalar"
       }
     },
     "Record634": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "mark": "scalar",
+        "who": "scalar"
       }
     },
     "Record635": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "who": "scalar"
       }
     },
     "Record636": {
       "fields": {
-        "op": "scalar",
-        "amount": "scalar",
-        "below": "scalar"
+        "op": "scalar"
       }
     },
     "Record637": {
@@ -9415,7 +9545,8 @@
     },
     "Record638": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "trait": "scalar"
       }
     },
     "Record639": {
@@ -9426,88 +9557,100 @@
     "Record640": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "mark": "scalar",
+        "amountPer": "scalar",
+        "floor": "scalar"
       }
     },
     "Record641": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar",
-        "until": "scalar",
-        "toActorAmbassador": "scalar"
+        "mark": "scalar"
       }
     },
     "Record642": {
       "fields": {
         "op": "scalar",
-        "amount": "scalar"
+        "mark": "scalar",
+        "divisor": "scalar",
+        "marksWho": "scalar",
+        "who": "scalar"
       }
     },
     "Record643": {
       "fields": {
         "op": "scalar",
-        "per": "scalar"
+        "amount": "scalar",
+        "mutual": "scalar"
       }
     },
     "Record644": {
       "fields": {
         "op": "scalar",
-        "maxMilitary": "scalar"
+        "amount": "scalar"
       }
     },
     "Record645": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record646": {
-      "fields": {
-        "op": "scalar",
-        "kind": "scalar"
-      }
-    },
-    "Record647": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record648": {
-      "fields": {
-        "op": "scalar",
-        "until": "scalar",
-        "asLocationCapture": "scalar"
-      }
-    },
-    "Record649": {
       "fields": {
         "op": "scalar",
         "amount": "scalar"
       }
     },
+    "Record646": {
+      "fields": {
+        "op": "scalar",
+        "ability": "scalar"
+      }
+    },
+    "Record647": {
+      "fields": {
+        "op": "scalar",
+        "ability": "scalar",
+        "half": "scalar"
+      }
+    },
+    "Record648": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record649": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
     "Record650": {
       "fields": {
         "op": "scalar",
-        "peerType": "scalar"
+        "until": "scalar"
       }
     },
     "Record651": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "until": "scalar",
+        "ability": "scalar"
       }
     },
     "Record652": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "until": "scalar"
       }
     },
     "Record653": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "until": "scalar"
       }
     },
     "Record654": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "until": "scalar"
       }
     },
     "Record655": {
@@ -9518,12 +9661,14 @@
     "Record656": {
       "fields": {
         "op": "scalar",
-        "race": "scalar"
+        "amount": "scalar"
       }
     },
     "Record657": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar",
+        "below": "scalar"
       }
     },
     "Record658": {
@@ -9544,6 +9689,124 @@
     "Record661": {
       "fields": {
         "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record662": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar",
+        "until": "scalar",
+        "toActorAmbassador": "scalar"
+      }
+    },
+    "Record663": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record664": {
+      "fields": {
+        "op": "scalar",
+        "per": "scalar"
+      }
+    },
+    "Record665": {
+      "fields": {
+        "op": "scalar",
+        "maxMilitary": "scalar"
+      }
+    },
+    "Record666": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record667": {
+      "fields": {
+        "op": "scalar",
+        "kind": "scalar"
+      }
+    },
+    "Record668": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record669": {
+      "fields": {
+        "op": "scalar",
+        "until": "scalar",
+        "asLocationCapture": "scalar"
+      }
+    },
+    "Record670": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record671": {
+      "fields": {
+        "op": "scalar",
+        "peerType": "scalar"
+      }
+    },
+    "Record672": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record673": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record674": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record675": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record676": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record677": {
+      "fields": {
+        "op": "scalar",
+        "race": "scalar"
+      }
+    },
+    "Record678": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record679": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record680": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record681": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record682": {
+      "fields": {
+        "op": "scalar",
         "purgeMarksExceptDrakh": "scalar",
         "chaosOnDrakh": "scalar",
         "includeNamed": {
@@ -9561,138 +9824,6 @@
         "banRemovedFromReentry": "scalar"
       }
     },
-    "Record662": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record663": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record664": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record665": {
-      "fields": {
-        "op": "scalar",
-        "names": {
-          "array": "scalar"
-        },
-        "loseInfluence": "scalar"
-      }
-    },
-    "Record666": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record667": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record668": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record669": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record670": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record671": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record672": {
-      "fields": {
-        "op": "scalar",
-        "cardType": "scalar",
-        "target": "scalar",
-        "subtypes": {
-          "array": "scalar"
-        },
-        "minimumMargin": "scalar",
-        "marginTokens": "scalar",
-        "uncontested": "scalar",
-        "supportPerUnrest": "scalar"
-      }
-    },
-    "Record673": {
-      "fields": {
-        "op": "scalar",
-        "recordUnneutralize": "scalar"
-      }
-    },
-    "Record674": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record675": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record676": {
-      "fields": {
-        "op": "scalar",
-        "margin": "scalar"
-      }
-    },
-    "Record677": {
-      "fields": {
-        "op": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record678": {
-      "fields": {
-        "op": "scalar",
-        "names": {
-          "array": "scalar"
-        },
-        "banFromReentry": "scalar"
-      }
-    },
-    "Record679": {
-      "fields": {
-        "op": "scalar",
-        "name": "scalar",
-        "grantFreeReplaceWith": "scalar"
-      }
-    },
-    "Record680": {
-      "fields": {
-        "op": "scalar",
-        "race": "scalar",
-        "amount": "scalar"
-      }
-    },
-    "Record681": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
-    "Record682": {
-      "fields": {
-        "op": "scalar"
-      }
-    },
     "Record683": {
       "fields": {
         "op": "scalar"
@@ -9700,7 +9831,8 @@
     },
     "Record684": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "amount": "scalar"
       }
     },
     "Record685": {
@@ -9710,7 +9842,11 @@
     },
     "Record686": {
       "fields": {
-        "op": "scalar"
+        "op": "scalar",
+        "names": {
+          "array": "scalar"
+        },
+        "loseInfluence": "scalar"
       }
     },
     "Record687": {
@@ -9727,10 +9863,140 @@
       "fields": {
         "op": "scalar"
       }
+    },
+    "Record690": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record691": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record692": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record693": {
+      "fields": {
+        "op": "scalar",
+        "cardType": "scalar",
+        "target": "scalar",
+        "subtypes": {
+          "array": "scalar"
+        },
+        "minimumMargin": "scalar",
+        "marginTokens": "scalar",
+        "uncontested": "scalar",
+        "supportPerUnrest": "scalar"
+      }
+    },
+    "Record694": {
+      "fields": {
+        "op": "scalar",
+        "recordUnneutralize": "scalar"
+      }
+    },
+    "Record695": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record696": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record697": {
+      "fields": {
+        "op": "scalar",
+        "margin": "scalar"
+      }
+    },
+    "Record698": {
+      "fields": {
+        "op": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record699": {
+      "fields": {
+        "op": "scalar",
+        "names": {
+          "array": "scalar"
+        },
+        "banFromReentry": "scalar"
+      }
+    },
+    "Record700": {
+      "fields": {
+        "op": "scalar",
+        "name": "scalar",
+        "grantFreeReplaceWith": "scalar"
+      }
+    },
+    "Record701": {
+      "fields": {
+        "op": "scalar",
+        "race": "scalar",
+        "amount": "scalar"
+      }
+    },
+    "Record702": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record703": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record704": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record705": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record706": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record707": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record708": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record709": {
+      "fields": {
+        "op": "scalar"
+      }
+    },
+    "Record710": {
+      "fields": {
+        "op": "scalar"
+      }
     }
   },
   "classification": {
     "MatchState": {
+      "timeJumpGrants": "public",
+      "recurringConflicts": "public",
+      "entryPromotionInstallments": "public",
       "roundFinalUsed": "public",
       "roundFinalAction": "public",
       "roundForcedEnd": "public",
@@ -9765,6 +10031,8 @@
       "trapAttacks": "public",
       "consumedChoices": "public",
       "kemmerAdmissions": "public",
+      "agendaVictoryFeastWars": "public",
+      "agendaVictoryLosses": "public",
       "conditionRules": "public",
       "conditionPayments": "public",
       "abilityAdmissions": "public",
@@ -9944,6 +10212,7 @@
       "deckObservations": "boundary",
       "crusadeOrder": "boundary",
       "crusadeHostId": "public",
+      "combatSearchValen": "boundary",
       "freeCharacterEntries": "boundary",
       "resumeStack": "public",
       "nextSerial": "boundary",
@@ -10005,6 +10274,12 @@
       "mediaPermissions": "private"
     },
     "CardInstance": {
+      "entryPromotionApplications": "public",
+      "entryPromotionRumor": "public",
+      "entryPromotionChoice": "boundary",
+      "plagueReturn": "public",
+      "entryPromotionPresident": "public",
+      "combatSearchPlan": "boundary",
       "demonstrativeVictims": "public",
       "shadowwatchSupport": "public",
       "masterRacePermission": "public",
@@ -10090,6 +10365,8 @@
       "politicsSideRace": "public",
       "politicsRefuge": "public",
       "colonyTextPermission": "public",
+      "agendaVictoryHome": "public",
+      "agendaVictoryHomeCaptureRevision": "public",
       "locationControlRevision": "public",
       "asylumExile": "public",
       "reactionNuclearBlanks": "public",
@@ -10219,6 +10496,7 @@
       "discardAtNextAftermathOpen": "public"
     },
     "FactionState": {
+      "plagueWins": "public",
       "roundGambler": "boundary",
       "reactionBudgetQuote": "boundary",
       "reactionShadowUses": "public",
@@ -10274,11 +10552,18 @@
       "lastSubstantiveSequence": "public"
     },
     "ConflictState": {
+      "recurringKind": "public",
+      "recurringIndependent": "public",
+      "recurringRewardDone": "public",
       "agendaRoundSeparateReveal": "public",
       "agendaRoundInitiationDone": "public",
       "politicsDouble": "public",
       "politicsSubtleChosen": "public",
       "politicsInitiated": "public",
+      "agendaVictoryWarVote": "public",
+      "agendaVictorySource": "public",
+      "agendaVictoryWin": "public",
+      "agendaVictoryRewardDone": "public",
       "initiatedPhase": "public",
       "searchMagicSupport": "public",
       "reactionNexusSettled": "public",
@@ -10446,6 +10731,8 @@
       "neutralizationSequence": "public",
       "rowReceipt": "public",
       "generatedConflicts": "public",
+      "timeJumpTransfer": "public",
+      "agendaVictoryTransfer": "public",
       "politicsUnrestTransfer": "public",
       "pacificationTransfer": "public",
       "politicsRefuge": "public",
