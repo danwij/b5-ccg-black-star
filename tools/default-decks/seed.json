@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -51,7 +51,7 @@
       "faction": "Human",
       "race": "Human",
       "title": "Earth Alliance — A Rising Power",
-      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Power Brokers lets a character answer an off-ability conflict using his current highest ability, at a cost of one influence rating; Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage, Diplomatic Corps and Earth. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet, and extra promotion discounts and event recovery support development. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
+      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Power Brokers lets a character answer an off-ability conflict using his current highest ability, at a cost of one influence rating; Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage, Diplomatic Corps and Earth. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet. Proxima III reduces Inner Circle promotion costs by two. One Carpe Diem remains for event recovery. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -68,7 +68,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one A Rising Power, Diplomatic Advantage, Diplomatic Corps and Earth. Three distinct fleets include a cheap Picket Fleet. Senator King adds Diplomacy; more Silver Tongue, Popular Support, Debt of Gratitude and Carpe Diem support diplomatic income, promotion and event recovery. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep the Sinclair opening and the A Rising Power finish. Proxima III replaces one Carpe Diem to make repeated Inner Circle promotions cheaper. Retain one Carpe Diem for event recovery.",
       "cards": [
         {
           "printingId": 16,
@@ -92,7 +92,7 @@
         },
         {
           "printingId": 203,
-          "count": 2,
+          "count": 1,
           "name": "Carpe Diem"
         },
         {
@@ -226,6 +226,11 @@
           "name": "Power Brokers"
         },
         {
+          "printingId": 1146,
+          "count": 1,
+          "name": "Proxima III"
+        },
+        {
           "printingId": 1211,
           "count": 1,
           "name": "Recalled to Service"
@@ -286,11 +291,11 @@
       "faction": "Minbari",
       "race": "Minbari",
       "title": "Minbari Federation — Heralds of Order",
-      "description": "Open with Delenn, Lennier, Servants of Order and Contact with Vorlons. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; the second Servants of Order enables the return to the finishing agenda. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. Homeworld Fleet, Planet Defense Fleet and two Picket Fleets provide cheaper defense. Katz adds another Grey Council diplomat and can protect an undamaged character from damage penalties. Seek standard victory through influence plus mark power. Vorlon influence itself is not this deck's power source; accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. No blocked Kosh, Vorlon Space or Order Above All is required. Use one Triluminary and one Diplomatic Advantage; Silver Tongue and Personal Protection support the diplomatic board; Goods and Services replaces Popular Support to fund actual promotions or fleet repairs. Now He's Ready replaces one Approval of the Grey to promote a participating supporting character outside the Grey Council restriction. One Approval remains for Grey Council members. Goods and Services can fund promotions and repairs; it does not buy Vorlon marks or recruit characters.",
+      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, Servants of Order and Contact with Vorlons. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Add fresh marks after transforming if you need two on Delenn Transformed for Vorlon Rescue. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; the second Servants of Order enables the return to the finishing agenda. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. Homeworld Fleet, Planet Defense Fleet and one Picket Fleet provide defense. Vorlon Rescue can recover a neutralized participant in your Inner Circle who carries at least two Vorlon Marks. Katz adds another Grey Council diplomat and can protect an undamaged character from damage penalties. Seek standard victory through influence plus mark power. Vorlon influence itself is not this deck's power source; accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. Use one Triluminary and one Diplomatic Advantage; Silver Tongue and Personal Protection support the diplomatic board; Goods and Services replaces Popular Support to fund actual promotions or fleet repairs. Now He's Ready replaces one Approval of the Grey to promote a participating supporting character outside the Grey Council restriction. One Approval remains for Grey Council members. Goods and Services can fund promotions and repairs; it does not buy Vorlon marks or recruit characters.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
-      "ambassador": 348,
+      "ambassador": 345,
       "opening": [
         792,
         1322,
@@ -303,7 +308,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. One Triluminary and Diplomatic Advantage suffice. Retain two Servants of Order deliberately: the opening copy is discarded when switching to Disciple of Light, so the second enables the planned return. Four defensive fleets become Homeworld, Planet Defense and two Multiple Picket Fleets. Katz replaces Warleader Shakiri as a Grey Council diplomat with damage protection; Personal Protection, Silver Tongue and Popular Support reinforce diplomacy. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Use Delenn (owner 345) to find the single Chrysalis package. Keep both Servants of Order for the optional Disciple of Light detour, one Level the Playing Field for flexible participation and three defensive fleets. Vorlon Rescue takes the fourth fleet slot.",
       "cards": [
         {
           "printingId": 38,
@@ -316,14 +321,24 @@
           "name": "Approval of the Grey"
         },
         {
+          "printingId": 234,
+          "count": 1,
+          "name": "Chrysalis"
+        },
+        {
           "printingId": 274,
           "count": 3,
           "name": "Contact with Vorlons"
         },
         {
-          "printingId": 348,
+          "printingId": 345,
           "count": 1,
           "name": "Delenn"
+        },
+        {
+          "printingId": 347,
+          "count": 1,
+          "name": "Delenn Transformed"
         },
         {
           "printingId": 360,
@@ -371,18 +386,13 @@
           "name": "Katz"
         },
         {
-          "printingId": 791,
-          "count": 1,
-          "name": "Lennan"
-        },
-        {
           "printingId": 792,
           "count": 1,
           "name": "Lennier"
         },
         {
           "printingId": 797,
-          "count": 2,
+          "count": 1,
           "name": "Level the Playing Field"
         },
         {
@@ -417,7 +427,7 @@
         },
         {
           "printingId": 1095,
-          "count": 2,
+          "count": 1,
           "name": "Picket Fleet"
         },
         {
@@ -481,6 +491,11 @@
           "name": "Triluminary"
         },
         {
+          "printingId": 1640,
+          "count": 1,
+          "name": "Vorlon Rescue"
+        },
+        {
           "printingId": 1646,
           "count": 2,
           "name": "Vorlons Ascendent"
@@ -506,7 +521,7 @@
       "faction": "Narn",
       "race": "Narn",
       "title": "Narn Regime — Total War",
-      "description": "Open with G'Kar, Na'Toth, Total War and Narn Homeworld. Lady Na'Toth replaces Na'Toth later, transferring her attached cards and marks. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Keep Total War as the single agenda plan and win by standard victory. Its enemy-fleet bonus makes premature aggression costly. Mary Ann Cramer gives repeatable tension control. Limited Strike adds pressure at tension three, while Gunboat Diplomacy rewards military superiority and punishes failed attempts. Level the Playing Field helps oppose Intrigue and other off-ability conflicts. First and Second Battle Fleet are singletons; three Heavy Fleets and three Strike Fleets provide the repeatable fleet core alongside Expeditionary, Vengeance and Homeworld Fleet. Homeworld Fleet is unrestricted once at war. Combat Experience develops different leaders; keep only one homeworld and the opening Total War. Goods and Services replaces one Emergency Repairs, reserving restored influence for promotions or fleet repairs up to current Babylon 5 influence. Keep the remaining Emergency Repairs for urgent fleet damage; Goods and Services itself does not heal or supply unrestricted spending.",
+      "description": "Open with G'Kar, Na'Toth, Total War and Narn Homeworld. Lady Na'Toth replaces Na'Toth later, transferring her attached cards and marks. Build influence and develop aides, captains and fleets before committing to war. Border Raid and Saber Rattling produce influence and useful tensions; Annex Neutral World and Show the Colors provide military gains without requiring war. Declare war after assembling an advantage, then use Total War to reward successful contested war conflicts. The homeworld increases qualifying gains and Concentrated Effort enables a second card conflict on the following turn. Ja'Doc and Not Meant to Be protect key plays; repairs preserve the fleet board. Open with Total War and keep it while contested war conflicts drive your income. Its enemy-fleet bonus makes premature aggression costly. Never Again is an optional finishing switch. It counts one power per ready fleet with unmodified Military above four, and replacing Total War ends its benefits. Win by standard victory. Mary Ann Cramer gives repeatable tension control. One Limited Strike adds pressure at tension three, while Gunboat Diplomacy rewards military superiority and punishes failed attempts. Level the Playing Field helps oppose Intrigue and other off-ability conflicts. First and Second Battle Fleet are singletons; three Heavy Fleets and three Strike Fleets provide the repeatable fleet core alongside Expeditionary, Vengeance and Homeworld Fleet. Homeworld Fleet is unrestricted once at war. Combat Experience develops different leaders; keep only one homeworld and the opening Total War. Goods and Services replaces one Emergency Repairs, reserving restored influence for promotions or fleet repairs up to current Babylon 5 influence. Keep the remaining Emergency Repairs for urgent fleet damage; Goods and Services itself does not heal or supply unrestricted spending.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -523,7 +538,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep Total War as the sole agenda. First and Second Battle Fleet become singletons; fill their slots with third copies of Multiple Heavy and Strike Fleets, plus Vengeance Fleet and Homeworld Fleet. Homeworld Fleet can participate beyond home defense while at war. Another Combat Experience develops a different leader and a third Gunboat Diplomacy supports military income. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Use Total War for contested war income. Never Again replaces one Limited Strike as a late fleet-based finish. Retain the other Limited Strike, the repeatable fleet core and the original opening.",
       "cards": [
         {
           "printingId": 79,
@@ -627,7 +642,7 @@
         },
         {
           "printingId": 807,
-          "count": 2,
+          "count": 1,
           "name": "Limited Strike"
         },
         {
@@ -664,6 +679,11 @@
           "printingId": 973,
           "count": 1,
           "name": "Narn Homeworld"
+        },
+        {
+          "printingId": 987,
+          "count": 1,
+          "name": "Never Again"
         },
         {
           "printingId": 1016,
@@ -716,7 +736,7 @@
       "faction": "Centauri",
       "race": "Centauri",
       "title": "Centauri Republic — Growth in Chaos",
-      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits. Shadow Strike depends on Shadow influence and the target's current Military. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
+      "description": "Open with Londo, Vir Cotto, Growth in Chaos and Contact with Shadows. Build influence and recruit two Centauri Agents, Shadow Contact and Wade; Courtier adds spending capacity, and Attache Cotto upgrades Vir. Concentrate early Shadow Marks on Londo. Contact adds marks without rotating him; What Do You Want? uses his action. Equip Concealed Weapon before replacing Londo with Lord Mollari: the weapon and Londo's trigger give two Strife Marks, which transfer alongside the Lord's printed third. Strife improves attack damage, not Intrigue support. Successful Manipulation, Exploit Opportunities and Covert Allies strengthen Londo. Win Prey on the Weak for income. Use Extermination for Shadow-scaled character removal, Seeds of Anarchy to reduce rivals' influence after two marks, and Precision Strike for hand disruption after three. Forced Impairment blanks engines; Attacking Pawns removes supporting characters at sufficient margins. At three faction Shadow Marks, the agenda discounts Morden from eight to five influence. His three printed marks give him six Intrigue and feed agenda power. His optional discount action also helps opponents that turn. The Long Night's three copies need different already-marked characters who supported your own won conflicts: Londo, Morden and a separately marked operative. Meditation draws cards; Chaos Reigns refreshes a depleted hand when your mark total justifies it, but may help other Shadow factions. One Centauri Prime increases qualifying conflict income. Colonial, Deep Space and Homeworld Fleet defend with Leadership from Ambitious Captain, Lord Mollari or the agenda; Homeworld Fleet participates only in conflicts targeting you, and there is no war plan. Intrigues Mature lets all players use Intrigue in a Diplomacy conflict; Level the Playing Field provides single-card flexibility. Retain Not Meant to Be for event reversal, Recalled to Service for discarded recruits. One Shadow Strike remains for neutralization based on Shadow influence. Falsified Orders instead rotates a fleet for no effect by rotating one of your ready characters whose current Intrigue exceeds that fleet's Military. It requires one faction Shadow Mark. Win through influence plus agenda power; mark removal, character damage, contested support-only conflicts and an accelerated Shadow War remain risks. Security Training replaces Hacker as Intrigue-specific guardian protection for Londo or a key operative; keep the guardian ready and non-neutralized. Underworld Connections supplies +2 Intrigue for one influence this turn, plus one more per Doom Mark on its target; Lord Mollari receives +3 from his printed Doom Mark. Use it to win Intrigue conflicts or reach stronger Attacking Pawns and Precision Strike margins. This preserves the weapon, Strife and Shadow-mark plan and its defensive fleets. Shadow Contact requires one Shadow Mark, receives the Growth in Chaos sponsorship discount, and supplies four Intrigue and a printed Shadow Mark. Wade adds five Intrigue; his sponsorship and promotion discount depends on racial tensions and the race with the highest total Psi in play. Learning Experience permanently develops an Intrigue participant with +1 Intrigue. These replace Centauri Aide, Utility Fleet and one Centauri Agent.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -733,7 +753,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card Intrigue / Shadow-mark list reviewed 2026-11-06 against supplied exact printings, current enabled behavior, original rulebook and indexed rulings. The opening remains Londo / Vir Cotto / Growth in Chaos / Contact with Shadows. All 12 conflict slots use Intrigue. Non-Multiple characters, Limited fleets and Centauri Prime are singletons; the guaranteed opening agenda and ambassador-only development aftermaths have one copy each. The Long Night has three different intended hosts, not repeated copies on Londo. Concealed Weapon uses Londo's weapon trigger before the Lord Mollari replacement. Three defensive fleets cost at most seven each. The 7 November 2026 revision replaces Centauri Aide with Shadow Contact, Utility Fleet with Learning Experience, and one of three Centauri Agents with Wade. Homeworld Fleet replaces Patrol Fleet as a stronger defensive body for one additional influence. No Psi Corps, war, Emperor, Ranger or Vorlon package is required. Construction, opening and focused native interactions are checked; comparative match performance is not established.",
+      "construction": "Keep the Londo, Vir Cotto, Growth in Chaos and Contact with Shadows opening. Retain the weapon and mark package for Lord Mollari and Morden, three defensive fleets and an all-Intrigue conflict mix. Split the two fleet disruption slots between Shadow Strike and Falsified Orders.",
       "cards": [
         {
           "printingId": 33,
@@ -809,6 +829,11 @@
           "printingId": 484,
           "count": 2,
           "name": "Extermination"
+        },
+        {
+          "printingId": 494,
+          "count": 1,
+          "name": "Falsified Orders"
         },
         {
           "printingId": 543,
@@ -907,7 +932,7 @@
         },
         {
           "printingId": 1336,
-          "count": 2,
+          "count": 1,
           "name": "Shadow Strike"
         },
         {
@@ -951,7 +976,7 @@
       "faction": "Non-Aligned",
       "race": "Non-Aligned",
       "title": "League of Non-Aligned Worlds — Fulcrum Coalition",
-      "description": "Begin with Kalika in play and Lethke as the additional species ambassador in hand; open with Fashar, Fulcrum of Power and Not Meant to Be. Recruit inexpensive merchants and develop an Inner Circle of different species. Fulcrum reduces recruitment costs and supplies temporary spending capacity, while Fashar and Non-Aligned Aides help the diplomatic conflicts. Win Affirmation of Power and Test Their Mettle, lower tensions with Affirmation of Peace, and negotiate Trade Pacts and Alliances. Diplomatic Advantage improves draws. Fulcrum can earn power from tie-breaking votes; Safety in Numbers provides a finishing alternative based on promoted species ambassadors and protects attacked participants. The fleet wing is defensive. Temporary spending capacity is not power, and an uncooperative table or military rush remains dangerous. The roster now contains nine species ambassadors including the starter. Promote them as resources permit; all nine in the Inner Circle yield four power from Safety in Numbers. Do not switch away from Fulcrum before its recruitment and spending benefits have developed the board. Trade Windfall supplements income after Free Trade is established. Miziri Tal, She'lah and Vlur/Nhar broaden the ambassador roster; the two Debt of Gratitude copies and Now He's Ready should develop different useful participant supporting characters. Keep one Fulcrum, Safety in Numbers, Diplomatic Advantage, Diplomatic Corps and Vree Saucers. Do not use Lemm's temporary power action as a permanent power engine; his net end-of-turn effect loses power. Use Fulcrum first, then Rule By the Masses for repeatable free species-ambassador promotions while its Babylon 5 gate permits, and finally Safety in Numbers. Rule By the Masses is Unique; remove it for species-based draws only after its promotion work is done. Once another species ambassador is in the Inner Circle, League Spokesbeing can designate him for free by rotating the current ambassador, retaining the former ambassador and transferring ambassador-bound attachments. Goods and Services and Now He's Ready ease promotion costs. Something in the Air rewards a cooperative low-tension recruitment partnership. United We Stand turns the actual diverse supporters of a won conflict into retained defensive opposition; it also makes a targeted conflict contested.",
+      "description": "Begin with Kalika in play and Lethke as the additional species ambassador in hand; open with Fashar, Fulcrum of Power and Not Meant to Be. Recruit inexpensive merchants and develop an Inner Circle of different species. Fulcrum reduces recruitment costs and supplies temporary spending capacity, while Fashar and Non-Aligned Aides help the diplomatic conflicts. Win Affirmation of Power and Test Their Mettle, lower tensions with Affirmation of Peace, and negotiate Trade Pacts and Alliances. Diplomatic Advantage improves draws. Fulcrum can earn power from tie-breaking votes; Safety in Numbers provides a finishing alternative based on promoted species ambassadors and protects attacked participants. The fleet wing is defensive. Temporary spending capacity is not power, and an uncooperative table or military rush remains dangerous. The roster now contains nine species ambassadors including the starter. Promote them as resources permit; all nine in the Inner Circle yield four power from Safety in Numbers. Do not switch away from Fulcrum before its recruitment and spending benefits have developed the board. One Trade Windfall supplements income after Free Trade is established. Guilds draws a card when sponsored, discounts Merchant, Vree and Brakiri cards, and supplies spending capacity for each Merchant you control. Miziri Tal, She'lah and Vlur/Nhar broaden the ambassador roster; the two Debt of Gratitude copies and Now He's Ready should develop different useful participant supporting characters. Keep one Fulcrum, Safety in Numbers, Diplomatic Advantage, Diplomatic Corps and Vree Saucers. Do not use Lemm's temporary power action as a permanent power engine; his net end-of-turn effect loses power. Use Fulcrum first, then Rule By the Masses for repeatable free species-ambassador promotions while its Babylon 5 gate permits, and finally Safety in Numbers. Rule By the Masses is Unique; remove it for species-based draws only after its promotion work is done. Once another species ambassador is in the Inner Circle, League Spokesbeing can designate him for free by rotating the current ambassador, retaining the former ambassador and transferring ambassador-bound attachments. Goods and Services and Now He's Ready ease promotion costs. Something in the Air rewards a cooperative low-tension recruitment partnership. United We Stand turns the actual diverse supporters of a won conflict into retained defensive opposition; it also makes a targeted conflict contested.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -967,7 +992,7 @@
         "rulings",
         "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one Fulcrum and one Safety in Numbers for the planned one-way development-to-finish switch. Add Miziri Tal, She'lah and Vlur/Nhar: nine species ambassadors now provide four Safety in Numbers power when all nine are Inner Circle. A third Debt of Gratitude supports distinct promotions; Carpe Diem and Personal Protection support recovery and diplomacy defense. Multiple Brakiri Cruisers, Drazi Sunhawks and merchants remain intentional. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep the Fulcrum of Power, Rule By the Masses and Safety in Numbers plan and the diverse ambassador roster. Guilds replaces one Trade Windfall to support the three Brakiri Merchants and the Brakiri and Vree cards. Keep one Trade Windfall for Free Trade.",
       "cards": [
         {
           "printingId": 38,
@@ -1028,6 +1053,11 @@
           "printingId": 594,
           "count": 1,
           "name": "Goods and Services"
+        },
+        {
+          "printingId": 611,
+          "count": 1,
+          "name": "Guilds"
         },
         {
           "printingId": 746,
@@ -1131,7 +1161,7 @@
         },
         {
           "printingId": 1556,
-          "count": 2,
+          "count": 1,
           "name": "Trade Windfall"
         },
         {
@@ -1176,7 +1206,7 @@
       "faction": "Psi Corps",
       "race": "Human",
       "title": "Psi Corps — Thought Police",
-      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen provides an affordable first telepath; sponsor Psi Corps cards to grow influence below ten, then recruit the stronger Psi Cops. Commit another character before Bester supports your own conflict. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath. Ego Boost gives Lindstrom real search targets and uses Conspiracy Marks for stronger temporary Psi. Psionic Sabotage and Say What They Want broaden opposition, but grant their permission to all players. Black Omega Squadron belongs here as a Corps enhancement; Fighters and Elite Black Omega are singletons. Use one Mother/Father/Thought Police transition. Be Seeing You may go on different participants or be discarded for its income veto; permanent Exercises copies need different recipients. Drop Your Barriers replaces one Ego Boost: sustain +4 Psi support/opposition on a current-Psi-seven teep when useful, pricing the extra two incoming Psi-attack damage. Two Ego Boost remain as Lindstrom search targets. Reprogramming Team replaces one Commercial Telepaths, leaving one for diplomatic flexibility and retaining Black Omega Squadron. Reprogramming Team is a late Corps option costing eight to sponsor and eight per transfer; move Be Seeing You or Exercises of the Mind only when the new valid host justifies that expense, and do not replay the aftermath's entry effect.",
+      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen provides an affordable first telepath; sponsor Psi Corps cards to grow influence below ten, then recruit the stronger Psi Cops. Commit another character before Bester supports your own conflict. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath. Ego Boost gives Lindstrom real search targets and uses Conspiracy Marks for stronger temporary Psi. Psionic Sabotage and Say What They Want broaden opposition, but grant their permission to all players. Black Omega Squadron belongs here as a Corps enhancement; Fighters and Elite Black Omega are singletons. Use one Mother/Father/Thought Police transition. Be Seeing You may go on different participants or be discarded for its income veto; permanent Exercises copies need different recipients. Drop Your Barriers replaces one Ego Boost: sustain +4 Psi support/opposition on a current-Psi-seven teep when useful, pricing the extra two incoming Psi-attack damage. Two Ego Boost remain as Lindstrom search targets. Keep one Commercial Telepaths for diplomatic flexibility and retain Black Omega Squadron. Syria Planum replaces Reprogramming Team. It can supply Military opposition to conflicts targeting your faction or a card in it, and a character may lead it using Psi or Leadership.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1194,7 +1224,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Use one Mother/Father/Thought Police chain; Father searches Thought Police. Keep Lindstrom and give him three Ego Boost targets in place of Gestalt and redundant package copies. Add Psionic Sabotage and Say What They Want for opposition, plus Black Omega Squadron where Corps sponsorship is appropriate. Be Seeing You, Exercises of the Mind, Commercial Telepaths and Secret Police retain multiple distinct recipients. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep the Mother, Father and Thought Police transition, two Ego Boost targets for Lindstrom and one Commercial Telepaths. Syria Planum replaces Reprogramming Team to give the Psi Corps a repeatable military defense.",
       "cards": [
         {
           "printingId": 34,
@@ -1362,11 +1392,6 @@
           "name": "Reprogrammer"
         },
         {
-          "printingId": 1235,
-          "count": 1,
-          "name": "Reprogramming Team"
-        },
-        {
           "printingId": 1267,
           "count": 1,
           "name": "Saboteurs"
@@ -1380,6 +1405,11 @@
           "printingId": 1294,
           "count": 2,
           "name": "Secret Police"
+        },
+        {
+          "printingId": 1440,
+          "count": 1,
+          "name": "Syria Planum"
         },
         {
           "printingId": 1464,
@@ -1418,7 +1448,7 @@
       "faction": "Drakh",
       "race": "Centauri",
       "title": "Drakh — The Secret Masters",
-      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Aggressive Action provides repeatable influence income using Intrigue or Diplomacy; return it to hand after a successful conflict and normally choose the influence gain. Commercial Telepaths lets the strong teeps help win the remaining Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds strengthens the teep board by rotating its contributing teep. Underworld Connections gives a character +2 Intrigue for one influence for the rest of the turn, plus one more per Doom Mark; use it to strengthen Pawn support without needing a Psi-seven target. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. The cheap Intrigue boost complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement. Covert Allies is a late investment at eight influence: La'shan's eight Diplomacy supplies a lasting +4 Intrigue bonus, recalculated each determine initiative step, for Pawn conflicts and Intrigue income.",
+      "description": "Begin as Centauri with Londo; open with Councilor La'shan, Build Infrastructure and Not Meant to Be. Build to seven influence and sponsor La'shan at printed cost to convert to Drakh; use his search to find The Secret Masters, then have a Drakh character sponsor it. You Are Expendable offers a second route while you have no Vorlon Marks. It replaces Londo with an eligible Drakh Ambassador still in your deck. La'shan opens in hand, so choose another eligible ambassador such as Rimush, whose entry search can also find The Secret Masters. Recruit the distinct Drakh ambassadors and protect La'shan. Concentrate on the agenda's repeatable Pawn conflicts, using the Drakh characters' Intrigue and Psi; Drakh Entire and Espers improve those abilities. Aggressive Action provides repeatable influence income using Intrigue or Diplomacy; return it to hand after a successful conflict and normally choose the influence gain. Commercial Telepaths lets the strong teeps help win the remaining Affirmation of Power. Prey on the Weak and Taking Credit provide further influence opportunities. Work of the Wicked is a single reusable support conflict, not the main victory plan. Reach fifteen power and the agenda's Pawn coverage across every rival faction to win. Drakh cannot score standard victory, so this remains the library's advanced control option; cheap opposing characters and ambassador removal are its main threats. Forced Impairment can blank opposing cards that obstruct the Pawn plan. Recalled to Service provides recovery for a discarded Drakh character; it does not by itself return that character to play. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. A Meeting of Minds strengthens the teep board by rotating its contributing teep. Underworld Connections gives a character +2 Intrigue for one influence for the rest of the turn, plus one more per Doom Mark; use it to strengthen Pawn support without needing a Psi-seven target. Counterintelligence, Hacker and Security Training protect Intrigue participation and the key Drakh characters. Security Training redirects Intrigue attack damage through a ready, non-neutralized guardian. Level the Playing Field supplies one-card ability flexibility. The cheap Intrigue boost complements the Intrigue/Psi Pawn plan without relying on a Psi Corps enhancement. Covert Allies is a late investment at eight influence: La'shan's eight Diplomacy supplies a lasting +4 Intrigue bonus, recalculated each determine initiative step, for Pawn conflicts and Intrigue income.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -1434,7 +1464,7 @@
         "rulings",
         "owner-deck-ideas"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one searchable Secret Masters, Drakh Entire, Espers and Exploit Opportunities. Retain one Personal Protection for diplomatic income conflicts, adding Counterintelligence and Hacker for Intrigue protection. A Meeting of Minds, Underworld Connections and Level the Playing Field support Pawn strength and flexible defense. The 2026-11-07 revision replaces Drop Your Barriers with Underworld Connections for an immediate low-cost Intrigue boost. Multiple Drakh Raiders and Psi-conversion groups remain useful. The Drakh major-victory condition is unchanged. This is a source/strategy review, not a measured match-performance claim. Two Aggressive Action replace two Affirmation of Power for repeatable Intrigue/Diplomacy income; retain one Affirmation for its higher-margin payoff. One Covert Allies replaces Block Progress for lasting Intrigue development.",
+      "construction": "Keep the guaranteed La’shan conversion opening and The Secret Masters as the main victory plan. You Are Expendable replaces one Emergency Repairs as an alternate conversion route through an eligible Drakh ambassador still in the deck. Keep one Emergency Repairs.",
       "cards": [
         {
           "printingId": 13,
@@ -1498,7 +1528,7 @@
         },
         {
           "printingId": 443,
-          "count": 2,
+          "count": 1,
           "name": "Emergency Repairs"
         },
         {
@@ -1635,6 +1665,11 @@
           "printingId": 1702,
           "count": 1,
           "name": "Work of the Wicked"
+        },
+        {
+          "printingId": 1712,
+          "count": 1,
+          "name": "You Are Expendable"
         }
       ],
       "conversion": "Sponsor Councilor La'shan during play; do not begin the game with a Drakh ambassador or Drakh designation.",
@@ -1649,7 +1684,7 @@
       "faction": "Human Home Faction",
       "race": "Human",
       "title": "Earth Home Faction — Clark's Intelligence State",
-      "description": "Open with William Morgan Clark, Sarah, The Conspiracy Deepens and Not Meant to Be. Starting unrest discounts Sarah; develop Human Agents and Senators while managing recruitment costs. The home agenda improves Senators' Intrigue and preserves political access. Special Intelligence strengthens qualifying Human characters, while Successful Manipulation, Exploit Opportunities and Covert Allies build key operatives. Win Prey on the Weak and large-margin Disruption for income; Earth increases qualifying conflict gains. Use Attacking Pawns to pressure supporting characters and Forced Impairment to blank opposing engines. Sponsor Rebels pressures locations. Intrigues Mature and Level the Playing Field let the Intrigue board answer diplomatic threats. Counterintelligence protects participants in Intrigue conflicts; News of Galactic Import buys a recovery turn but also delays your own conflict cards. Keep the three fleets for defense and recover a discarded operative with Recalled to Service. Win through influence while denying the opponent's plan. No trade-income package, A Rising Power finish, Nightwatch-conversion engine or ambassador replacement is required. Early military attacks and failing to win income conflicts are the main weaknesses. Develop Zack Allan through Mister Allan and then Chief Allan when useful; Mister Welles and Nightwatch Agent benefit the Human court. Stephen Franklin heals key characters. Sponsor Matthew Gideon for free only after controlling a Human fleet and while controlling no Corps fleets; otherwise his normal cost applies. Utility Fleet replaces a spare Homeworld Fleet. Presidential Coup now supplies the presidency route: Clark needs four Inner Circle characters and three faction Shadow Marks. Two Contact with Shadows can supply the two extra marks without Senator Young; with Young in play, only one is needed. Develop the Inner Circle before paying for the Coup, then use Clark's +5 Diplomacy and the President benefit on The Conspiracy Deepens. Contact with Shadows raises global Shadow influence, and the Coup adds one Human unrest. Security Training replaces Hacker to protect Clark or an important operative against Intrigue attacks; its guardian must remain ready and non-neutralized. Keep one Counterintelligence alongside it. The Coup package replaces Mister Welles, Carpe Diem and one Counterintelligence, while the opening remains unchanged.",
+      "description": "Open with William Morgan Clark, Sarah, The Conspiracy Deepens and Not Meant to Be. Starting unrest discounts Sarah; develop Human Agents and Senators while managing recruitment costs. The home agenda improves Senators' Intrigue and preserves political access. Special Intelligence strengthens qualifying Human characters, while Successful Manipulation, Exploit Opportunities and Covert Allies build key operatives. Win Prey on the Weak and large-margin Disruption for income; Earth increases qualifying conflict gains. Use Attacking Pawns to pressure supporting characters and Forced Impairment to blank opposing engines. Sponsor Rebels pressures locations. Intrigues Mature and Level the Playing Field let the Intrigue board answer diplomatic threats. Counterintelligence protects participants in Intrigue conflicts; News of Galactic Import buys a recovery turn but also delays your own conflict cards. Keep the three fleets for defense and recover a discarded operative with Recalled to Service. Win through influence while denying the opponent's plan. No trade-income package, A Rising Power finish, Nightwatch-conversion engine or ambassador replacement is required. Early military attacks and failing to win income conflicts are the main weaknesses. Replace Zack Allan directly with Chief Allan, who promotes himself on entry. Personal Growth can find Chief Allan after a conflict your faction initiated and won with Zack participating. Proxima III reduces promotion costs for the rest of the Inner Circle. Nightwatch Agent benefits the Human court. Stephen Franklin heals key characters. Sponsor Matthew Gideon for free only after controlling a Human fleet and while controlling no Corps fleets; otherwise his normal cost applies. Utility Fleet replaces a spare Homeworld Fleet. Presidential Coup now supplies the presidency route: Clark needs four Inner Circle characters and three faction Shadow Marks. Two Contact with Shadows can supply the two extra marks without Senator Young; with Young in play, only one is needed. Develop the Inner Circle before paying for the Coup, then use Clark's +5 Diplomacy and the President benefit on The Conspiracy Deepens. Contact with Shadows raises global Shadow influence, and the Coup adds one Human unrest. Security Training replaces Hacker to protect Clark or an important operative against Intrigue attacks; its guardian must remain ready and non-neutralized. Keep one Counterintelligence alongside it. The Coup package replaces Mister Welles, Carpe Diem and one Counterintelligence, while the opening remains unchanged.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1668,7 +1703,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep one opening agenda, Earth and each permanent ambassador aftermath. Replace the spare Homeworld Fleet with Utility Fleet. Add Nightwatch Agent, Mister Welles, and the legal Zack Allan -> Mister Allan -> Chief Allan upgrade path; Stephen Franklin adds healing and Intrigue. Matthew Gideon replaces Lantz, with his free sponsorship conditional on a Human fleet and no Corps fleets. Hacker, Counterintelligence and Carpe Diem support control. Do not add blocked Presidential Coup yet. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Build an Intrigue board around Clark and his Human recruits. Proxima III and the Zack Allan to Chief Allan replacement help reach four Inner Circle characters for Presidential Coup. Personal Growth replaces the intervening Mister Allan printing.",
       "cards": [
         {
           "printingId": 110,
@@ -1751,11 +1786,6 @@
           "name": "Level the Playing Field"
         },
         {
-          "printingId": 869,
-          "count": 1,
-          "name": "Mars Colony"
-        },
-        {
           "printingId": 882,
           "count": 1,
           "name": "Matthew Gideon"
@@ -1769,11 +1799,6 @@
           "printingId": 900,
           "count": 1,
           "name": "Michael Garibaldi"
-        },
-        {
-          "printingId": 928,
-          "count": 1,
-          "name": "Mister Allan"
         },
         {
           "printingId": 993,
@@ -1791,6 +1816,11 @@
           "name": "Not Meant to Be"
         },
         {
+          "printingId": 1085,
+          "count": 1,
+          "name": "Personal Growth"
+        },
+        {
           "printingId": 1130,
           "count": 1,
           "name": "Presidential Coup"
@@ -1799,6 +1829,11 @@
           "printingId": 1131,
           "count": 3,
           "name": "Prey on the Weak"
+        },
+        {
+          "printingId": 1146,
+          "count": 1,
+          "name": "Proxima III"
         },
         {
           "printingId": 1211,
@@ -1882,7 +1917,7 @@
       "faction": "Minbari Home Faction",
       "race": "Minbari",
       "title": "Minbari Home Faction — Warrior Council",
-      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are optional sequential upgrades for fleet discounts, not prerequisites for winning. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements. Gunboat Diplomacy is the main new pressure conflict; commit only when the military margin is credible because failure reverses the influence effects. Limited Strike offers an additional tension-building attack at tension three. Level the Playing Field broadens defensive participation. War Footing permits two, not three, Limited fleets of each identity. Keep two each of the battle fleets and Expeditionary Fleet, but only one Warleader's Fleet. Commit or rotate that fleet before the other racial fleets. Two Support Fleets add Military to other fleets; they cannot support or attack themselves. Combat Experience develops a participant leader and Recalled to Service recovers a discarded character. Alyt replaces one Support Fleet. Attach it to a Warrior Caste character to supply an additional half-Leadership aid action to a Minbari fleet already led by a Minbari; neutralizing that fleet also neutralizes the aiding character. One Support Fleet remains. Goods and Services replaces one Emergency Repairs to fund promotions or fleet repair, with one Emergency Repairs kept for urgent healing.",
+      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are sequential upgrades for fleet discounts. Personal Growth can find the next eligible replacement after a conflict your faction initiated and won with Neroon participating. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements. Gunboat Diplomacy is the main new pressure conflict; commit only when the military margin is credible because failure reverses the influence effects. Limited Strike offers an additional tension-building attack at tension three. One Level the Playing Field broadens defensive participation. Wind Swords reduces sponsorship costs for Minbari fleets and Minbari leaders by two and raises Minbari unrest when sponsored. War Footing permits two, not three, Limited fleets of each identity. Keep two each of the battle fleets and Expeditionary Fleet, but only one Warleader's Fleet. Commit or rotate that fleet before the other racial fleets. Keep it as a host for Shai Alyt Neroon’s stronger sponsorship discount while he leads it. Support Fleet adds Military to other fleets and cannot support or attack itself. Combat Experience develops a participant leader and Recalled to Service recovers a discarded character. Alyt replaces one Support Fleet. Attach it to a Warrior Caste character to supply an additional half-Leadership aid action to a Minbari fleet already led by a Minbari; neutralizing that fleet also neutralizes the aiding character. One Support Fleet remains. Goods and Services replaces one Emergency Repairs to fund promotions or fleet repair, with one Emergency Repairs kept for urgent healing.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1901,7 +1936,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep two each of the battle fleets and Expeditionary Fleet under War Footing, with one Warleader's Fleet. Keep two War Footings for access to the essential non-opening fleet-copy engine; only one may be active. Add two Multiple Support Fleets, a third Decisive Tactics, Combat Experience and Recalled to Service. Rotate/commit Warleader's Fleet before other racial fleets; Support Fleets boost other fleets and cannot support or attack themselves. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep War Footing and the Alyt Neroon to Shai Alyt Neroon upgrade path, including Warleader’s Fleet for the larger discount. Wind Swords replaces Warrior Caste for recruitment economy. Personal Growth replaces one Level the Playing Field to help find the next upgrade.",
       "cards": [
         {
           "printingId": 67,
@@ -1980,7 +2015,7 @@
         },
         {
           "printingId": 797,
-          "count": 2,
+          "count": 1,
           "name": "Level the Playing Field"
         },
         {
@@ -2017,6 +2052,11 @@
           "printingId": 1016,
           "count": 3,
           "name": "Not Meant to Be"
+        },
+        {
+          "printingId": 1085,
+          "count": 1,
+          "name": "Personal Growth"
         },
         {
           "printingId": 1211,
@@ -2074,14 +2114,14 @@
           "name": "Warleader's Fleet"
         },
         {
-          "printingId": 1664,
-          "count": 1,
-          "name": "Warrior Caste"
-        },
-        {
           "printingId": 1665,
           "count": 1,
           "name": "Warriors Council"
+        },
+        {
+          "printingId": 1695,
+          "count": 1,
+          "name": "Wind Swords"
         }
       ],
       "requiredPackages": [
@@ -2095,7 +2135,7 @@
       "faction": "Centauri Home Faction",
       "race": "Centauri",
       "title": "Centauri Home Faction — Refa's Court",
-      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Recruit agents, aides, Lords and Ladies. Courtly Intrigue supplies political access and improves the nobles' Intrigue. Use Prey on the Weak for influence, Attacking Pawns against supporting characters, and Disruption to stop sustained cards while earning influence at a sufficient margin; the remaining Sponsor Rebels targets an important location. Successful Manipulation and Exploit Opportunities improve Refa. The court's Diplomacy also supports Affirmation of Power and Test Their Mettle, backed by Diplomatic Advantage. Switch to Knowledge is Power after developing the court: its paid Intrigue conflict pressures an opposing Inner Circle or transfers influence when won by at least five. Team Player can reduce the seven-influence declaration price, but reduces every ambassador ability by unrest and rotates the ambassador for the discount. Attach it to Knowledge is Power, and use the discount only when the rest of the court can still win by five. Prime Minister Refa is an optional later upgrade; Colonial, Homeworld and Utility Fleet defend while Security Fleet can use Military in Intrigue conflicts. Sponsor Security Fleet while Courtly Intrigue supplies the two-faction entry permission, before switching to Knowledge is Power. This deck needs no Shadow marks or military offensive. Character damage and early fleet aggression are its main vulnerabilities. Use Forced Impairment to blank an opposing engine. Power Brokers supplies highest-ability participation for a character at the cost of one influence rating; Recalled to Service recovers a discarded court character. Covert Allies improves the court's Intrigue. Imperial Telepaths filters the hand at a net card cost; use it to find the court engine rather than treating it as card advantage. This is a court-development and repeatable agenda-conflict deck, distinct from Londo's mark accumulation and Clark's wider disruption package. Lady Daggair and Lady Mariel grow the noble roster, while Courtier adds spending capacity and Security Training and Counterintelligence protect Intrigue. Intrigues Mature supplies diplomatic flexibility to all players. Each permanent ambassador aftermath and each agenda has one copy. Power Brokers and Team Player replace the two Level the Playing Field slots, serving distinct participation and declaration-cost roles. Neither is free: compare the lost influence rating or ambassador readiness against the conflict result. Security Training replaces Hacker and requires a ready, non-neutralized guardian.",
+      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Recruit agents, aides, Lords and Ladies. Courtly Intrigue supplies political access and improves the nobles' Intrigue. Use Prey on the Weak for influence, Attacking Pawns against supporting characters, and Disruption to stop sustained cards while earning influence at a sufficient margin; the remaining Sponsor Rebels targets an important location. Successful Manipulation and Exploit Opportunities improve Refa. The court's Diplomacy also supports Affirmation of Power and Test Their Mettle, backed by Diplomatic Advantage. Switch to Knowledge is Power after developing the court: its paid Intrigue conflict pressures an opposing Inner Circle or transfers influence when won by at least five. Team Player can reduce the seven-influence declaration price, but reduces every ambassador ability by unrest and rotates the ambassador for the discount. Attach it to Knowledge is Power, and use the discount only when the rest of the court can still win by five. Prime Minister Refa is an optional later upgrade; Colonial, Homeworld and Utility Fleet defend while Security Fleet can use Military in Intrigue conflicts. Sponsor Security Fleet while Courtly Intrigue supplies the two-faction entry permission, before switching to Knowledge is Power. This deck needs no Shadow marks or military offensive. Character damage and early fleet aggression are its main vulnerabilities. Use Forced Impairment to blank an opposing engine. Power Brokers supplies highest-ability participation for a character at the cost of one influence rating; Recalled to Service recovers a discarded court character. Covert Allies improves the court's Intrigue. Thieves' Guild gives the ambassador +2 Intrigue and a Doom Mark. It can also make an opponent who passed apply up to three influence and restore up to three of your spent influence. This is a court-development and repeatable agenda-conflict deck, distinct from Londo's mark accumulation and Clark's wider disruption package. Lady Daggair and Lady Mariel grow the noble roster, while Courtier adds spending capacity and Security Training and Counterintelligence protect Intrigue. Intrigues Mature supplies diplomatic flexibility to all players. Each permanent ambassador aftermath and each agenda has one copy. Power Brokers and Team Player replace the two Level the Playing Field slots, serving distinct participation and declaration-cost roles. Neither is free: compare the lost influence rating or ambassador readiness against the conflict result. Security Training replaces Hacker and requires a ready, non-neutralized guardian.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2114,7 +2154,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. Keep Courtly Intrigue -> Knowledge is Power as a one-way switch, one each, with single ambassador aftermaths. Replace the battle wing with Colonial, Homeworld, Utility and Security Fleet. Sponsor Security Fleet while Courtly Intrigue supplies the two-faction permission; it can then supply Military to Intrigue conflicts. Lady Daggair and Lady Mariel grow the court alongside Courtier, Hacker, Counterintelligence, Intrigues Mature and a third Meditation. Existing Prime Minister Refa and The Eye remain supported by the noble roster and Lord Kiro. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep Courtly Intrigue for noble development and Security Fleet entry, then consider Knowledge is Power to pressure the opposing Inner Circle. Retain Prime Minister Refa and add Thieves’ Guild in place of Imperial Telepaths.",
       "cards": [
         {
           "printingId": 33,
@@ -2210,11 +2250,6 @@
           "printingId": 649,
           "count": 1,
           "name": "Homeworld Fleet"
-        },
-        {
-          "printingId": 680,
-          "count": 1,
-          "name": "Imperial Telepaths"
         },
         {
           "printingId": 711,
@@ -2335,6 +2370,11 @@
           "printingId": 1483,
           "count": 1,
           "name": "The Eye"
+        },
+        {
+          "printingId": 1524,
+          "count": 1,
+          "name": "Thieves' Guild"
         },
         {
           "printingId": 1609,

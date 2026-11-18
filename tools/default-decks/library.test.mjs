@@ -193,7 +193,7 @@ test('invalid seed is rejected before writing and a failed import preserves exis
   }
 });
 
-test("only four-card G'Kar requires four distinct opening types", () => {
+test("four-card G'Kar requires four distinct opening types", () => {
  const db = new DatabaseSync(resolve(projectRoot,"data.sqlite"),{readOnly:true});
  try {
   const cards=new Map(db.prepare(`SELECT c.*, t.CardTypeText typeName, r.RaceName raceName FROM CardInformation c JOIN CardType t ON t.KeyID=c.Type JOIN Races r ON r.KeyID=c.Race`).all().map(c=>[c.KeyID,c]));
@@ -205,4 +205,39 @@ test("only four-card G'Kar requires four distinct opening types", () => {
   deck.opening.push(fourth.printingId);validateSeed(seed,cards);
   deck.opening[3]=deck.opening[0];assert.throws(()=>validateSeed(seed,cards),/four opening cards/);
  } finally {db.close();}
+});
+
+test('only the extra-card Captain Sheridan printing imports a fourth opening card', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'b5-sheridan-opening-'));
+  const path = join(directory, 'decks.sqlite');
+  const seed = readSeed();
+  const deck = seed.decks.find(deck => deck.id === 'human-diplomacy');
+  const ambassador = deck.cards.find(card => card.printingId === deck.ambassador);
+  const fourth = 39; // Affirmation of Power, a Conflict.
+  try {
+    Object.assign(ambassador, { printingId: 198, name: 'Captain Sheridan' });
+    deck.ambassador = 198;
+    assert.throws(() => buildLibrary(path, seed), /expected four opening cards/);
+
+    deck.opening.push(fourth);
+    buildLibrary(path, seed);
+    const saved = loadDefaultDeck(deck.id, path);
+    assert.equal(saved.card_count, 60);
+    assert.deepEqual(saved.opening.map(card => [card.definitionId, card.role]), [
+      ['owner:198', 'ambassador'],
+      ['owner:1437', 'hand'],
+      ['owner:16', 'hand'],
+      ['owner:1016', 'hand'],
+      ['owner:39', 'hand'],
+    ]);
+
+    deck.opening[3] = 894; // Meditation duplicates the opening Event type.
+    assert.throws(() => buildLibrary(path, seed), /opening types must differ/);
+    deck.opening[3] = fourth;
+    ambassador.printingId = deck.ambassador = 199;
+    assert.throws(() => buildLibrary(path, seed), /expected three opening cards/);
+  } finally {
+    rmSync(path, { force: true });
+    rmdirSync(directory);
+  }
 });

@@ -10,7 +10,7 @@ constructed rules (whose minimum remains 45).
 Each `deck.description` stores the intended opening, development, combinations,
 victory plan and weaknesses. `deck_card` stores quantities and exact printing IDs;
 `card_reference.definition_id` uses the game's `owner:<KeyID>` identifiers.
-`deck_opening` distinguishes ambassador, three normal hand cards and the additional
+`deck_opening` distinguishes ambassador, opening hand cards and the additional
 Non-Aligned ambassador. `deck_package` and `deck_designation` preserve setup needs;
 the Drakh module permits conversion without starting with the Drakh designation.
 `research_source` and `deck_source` retain links and their role in construction.
@@ -216,6 +216,13 @@ and [priority-integration.json](priority-integration.json) record all 32 substit
 package trade-offs and validation. The live priority audit reports actual deck
 inclusion separately from implemented cards still awaiting review.
 
+Seed version 12 (2026-11-18) changes 15 slots across ten decks. Delenn gains a
+Chrysalis opening plan and Vorlon Rescue. The other decks gain recruitment or
+promotion economy, replacement search, defensive tools or a second route into
+their main strategy. All decks remain at 60 cards. Delenn uses the printing that
+can search for her transformation package, and all opening hand choices are
+retained. Sinclair remains the Human starter after the Sheridan comparison.
+
 To load a deck for future server integration:
 
 ```js
@@ -285,4 +292,4 @@ Diplomacy, rounded up, into Intrigue, recalculated each determine initiative
 step. La'shan supplies a +4 bonus from his printed eight Diplomacy. The list
 remains 60 cards with the same opening.
 
-The reviewed four-card G'Kar printing (owner 565) uses four normal opening hand cards, each with a distinct primary type. The ambassador remains separate. Other ambassadors keep three normal hand cards; the library validates this exception by exact printing identity, and opening recipes retain their variable-length array.
+G'Kar (owner 565) and Captain Sheridan (owner 198) require four opening hand cards with distinct primary types. The ambassador is separate. The importer checks these exceptions by exact printing, so the other Captain Sheridan (owner 199) still requires three opening hand cards.
