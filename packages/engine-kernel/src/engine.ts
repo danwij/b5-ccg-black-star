@@ -13172,8 +13172,14 @@ export class Engine {
   private reactionReadyPayments():void{for(const due of this.state.reactionDues??[]){if(due.turn!==this.state.turn||due.settled||this.reactionReadySkip(due.actor))continue;due.settled=true;const seat=faction(this.state,due.actor),amount=Math.min(due.amount,this.paymentSpendable(seat));const error=this.payInfluence(seat,amount);if(error)throw new Error(error);}}
   private reactionReconcile(): void {
     this.reactionThomasGrants();
+    const nexusBySeat = new Map<string, number>();
+    for (const card of this.continuitySources("nexus")) {
+      if (card.zone !== "agenda") continue;
+      const seat = card.controllerSeat;
+      nexusBySeat.set(seat, (nexusBySeat.get(seat) ?? 0) + 1);
+    }
     for (const seat of this.state.factions) {
-      const activeNexus = this.continuitySources("nexus").filter(card => card.zone === "agenda" && card.controllerSeat === seat.seatId).length;
+      const activeNexus = nexusBySeat.get(seat.seatId) ?? 0;
       const desired = activeNexus ? activeNexus * Math.floor(this.factionMarkTotal(seat, "destiny") / 3) : 0;
       const before = seat.reactionNexusRating ?? 0;
       if (desired !== before) {
