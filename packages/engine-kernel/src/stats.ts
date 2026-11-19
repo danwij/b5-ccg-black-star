@@ -1659,6 +1659,11 @@ export function attachedCards(state: MatchState, hostId: string): CardInstance[]
   return blankingAttachments(state, hostId);
 }
 
+export function someAttachedCard(state: MatchState, hostId: string, test: (source: CardInstance) => boolean): boolean {
+  const sources = projectionBlanking.has(state) ? blankingAttachments(state, hostId) : Object.values(state.instances);
+  return sources.some(source => source.attachedTo === hostId && test(source));
+}
+
 // Preserve own-property order without an intermediate whole-board array.
 function scanAttachments(state: MatchState, hostId: string | null | undefined): CardInstance[] {
   const attached: CardInstance[] = [];

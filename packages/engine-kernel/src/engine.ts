@@ -23,7 +23,7 @@ import { damageReadout } from "./damage-readout";
 import type { DamageProtectionReadout, DamageProtectionSource } from "@b5/rules-api";
 type ResistanceTrace = (source: CardInstance | undefined, amount: number, condition?: string, kind?: DamageProtectionSource["kind"]) => void;
 import {sheridanMarkCount} from "./mark-reinterpretation";
-import { scopedCardBehavior, scopedAttackQuery, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, hostEffectSources, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
+import { scopedCardBehavior, scopedAttackQuery, attackResistanceSources, participationCapSources, sustainedResistanceSources, instancesOf, scopedSponsorshipCost, attachedCards, someAttachedCard, hostEffectSources, leadersForFleet, withProjectionStatCache, withoutProjectionStatCache, printedAftermathBehavior } from "./stats";
 import {factionTension} from "./stats";
 import {diplomaticRatingBonusFor} from "./stats";
 import {effectivePrintedAbility} from "./stats";
@@ -33131,6 +33131,11 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     return scopedCardBehavior(this.state, this.deps.catalog, card, () => this.calculateCardBehavior(card));
   }
 
+  private hasActivePreeminence(agenda: CardInstance): boolean {
+    return someAttachedCard(this.state, agenda.id, source => this.inPlay(source) && !source.neutralized
+      && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement?.attachmentPolicy === "preeminence");
+  }
+
   private calculateCardBehavior(card: CardInstance): Behavior | undefined {
     if (hiveDormantAttachment(this.state, card)) return undefined;
     if(card.convertedCardType==="enhancement" && this.inPlay(card) && card.leadersWorldHive?.generation===card.entryGeneration) {
@@ -33154,7 +33159,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     const mode=theo?.event?.modes?.find(mode=>mode.id===card.eventMode);
     let original=mode?{...theo!,event:mode.event}:theo;
     if(original?.character?.entryPromotionPresident&&card.entryPromotionPresident&&card.entryPromotionPresident.generation===card.entryGeneration)original={...original,character:{...original.character,initiateHandConflictExtra:true,...(card.entryPromotionPresident.profile==="john"?{firstNewMarkExtra:1}:{destinyToDiplomacyLeadership:true})}};
-    if(original?.agenda&&card.zone==="agenda"&&(card.majorAgendaGeneration===card.entryGeneration||this.liveHostEnhancements(card).some(s=>this.behavior(s)?.enhancement?.attachmentPolicy==="preeminence")))original={...original,agenda:{...original.agenda,major:true,blocksStandardVictory:true}};
+    if(original?.agenda&&card.zone==="agenda"&&(card.majorAgendaGeneration===card.entryGeneration||this.hasActivePreeminence(card)))original={...original,agenda:{...original.agenda,major:true,blocksStandardVictory:true}};
     if(original?.event?.chrysalis && this.chrysalisWaiver(card.ownerSeat))original={...original,event:{...original.event,requireFactionMarks:{mark:"vorlon",amount:0}}};
     // Find the latest matching reveal without copying the entire conflict history.
     let revealed: ConflictState | undefined;
