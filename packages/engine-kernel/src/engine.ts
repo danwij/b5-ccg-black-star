@@ -13020,6 +13020,22 @@ export class Engine {
   }
   private mobilizationReady():void{for(const source of this.continuitySources("cyborg")){if(this.reactionCardReadySkip(source))continue;if(source.effectCounters?.cyborgReady===this.state.turn)continue;(source.effectCounters??={}).cyborgReady=this.state.turn;const host=this.state.instances[source.attachedTo??""];if(host&&this.inPlay(host)){host.cyborgDamage=(host.cyborgDamage??0)+1;host.normalDamage++;this.checkNeutralization(host);}}}
   private continuityReady(){this.mobilizationReady();for(const c of Object.values(this.state.instances)){const age=c.continuityInertia;if(!this.reactionCardReadySkip(c)&&age&&age.generation===c.entryGeneration&&c.zone==="agenda"&&age.readyTurn!==this.state.turn){age.limit++;age.readyTurn=this.state.turn;}}}
+  private reconcileCultureUnrestFloors(): void {
+    const cultureByRace = new Map<string, number>();
+    for (const source of continuityCards(this.state, this.deps.catalog, "culture")) {
+      const race = this.state.factions.find(seat => seat.seatId === source.enhancedFactionSeat)?.race;
+      if (race === undefined) continue;
+      cultureByRace.set(race, (cultureByRace.get(race) ?? 0) + 1);
+    }
+    for (const seat of this.state.factions) {
+      const count = cultureByRace.get(seat.race);
+      if (count) {
+        const floor = Math.min(5, 1 + count);
+        if (seat.unrest < floor) seat.unrest = floor;
+      }
+    }
+  }
+
   private reconcileContinuityCards(){
     this.reconcileMartialLaw();this.reactionReconcile();this.politicsReconcile();
     for(const source of this.continuitySources("isa-president"))if(source.attachedTo&&!this.activeIsaMembers().includes(this.state.instances[source.attachedTo??""]?.controllerSeat??""))this.removeInstance(source,"discard");
@@ -13032,7 +13048,7 @@ export class Engine {
       if(this.continuityKind(card)==="injury"&&card.attachedTo&&this.inPlay(card)&&!this.state.instances[card.attachedTo]?.neutralized)this.removeInstance(card,"discard");
       if(this.continuityKind(card)==="heavy"&&this.inPlay(card)){const was=card.effectCounters?.heavyWar;if(was===0&&this.state.shadowWar&&!this.hostTextBlanked(card)){this.continuityDiscardHeavy=true;try{this.removeInstance(card,"discard");}finally{this.continuityDiscardHeavy=false;}}(card.effectCounters??={}).heavyWar=this.state.shadowWar?1:0;}
     }
-    for(const seat of this.state.factions){const count=continuityCultureCount(this.state,seat,this.deps.catalog);if(count){const floor=Math.min(5,1+count);if(seat.unrest<floor)seat.unrest=floor;}}
+    this.reconcileCultureUnrestFloors();
     for(const source of this.continuitySources("government",true))for(const c of this.state.conflicts){const key=`government:${c.id}`;if(c.status!=="initiated"||source.effectCounters?.[key])continue;(source.effectCounters??={})[key]=1;const actor=this.factionEnhancementTargets(source)[0]??source.controllerSeat;if(!c.war||!this.conflictTargetsController(c,actor)||this.hostTextBlanked(source)||faction(this.state,actor).unrest>2||controlled(this.state,actor).some(c=>this.inPlay(c)&&this.def(c).primaryType==="fleet"))continue;const candidates=this.continuitySearchCandidates(actor,source,"government"),card=this.deck(actor).find(c=>candidates.includes(c));if(card){this.enterPlay(card,"support",actor,"putIntoPlay",actor);card.continuityReturn={generation:card.entryGeneration,turn:this.state.turn,kind:"government"};}this.shuffleOwnedDeck(actor,"government-aid");}
     for(const source of this.continuitySources("legacy",true)){const count=this.state.aftermathPlays.filter(p=>p.playerSeat===source.controllerSeat).length,old=source.effectCounters?.legacyObserved??count;(source.effectCounters??={}).legacyObserved=count;if(this.hostTextBlanked(source))continue;for(let n=old;n<count;n++)if(faction(this.state,source.controllerSeat).appliedInfluence>0){const result=this.continuityRuleDecision(source.controllerSeat,source,"legacy-restore",[n,this.state.turn],[{id:"decline",label:"Do not restore influence"},{id:"restore",label:"Restore 1 applied influence"}]);if(result==="restore")this.applyOps(source.controllerSeat,source,[{op:"restoreAppliedInfluence",amount:1}],[]);}}
 

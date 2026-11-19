@@ -22,6 +22,36 @@ it("includes a blanked Government Aid source only when the caller requests it", 
   expect(sources()).toEqual([s.subjectId]);
 });
 
+it("applies active Death of Culture floors by race and reads retargeting on the next pass", () => {
+  const s = serviceSetup("owner:316");
+  const { engine, seat, other, subject } = s;
+  engine["moveZone"](subject, "support");
+  subject.faceDown = false;
+  subject.enhancedFactionSeat = other.seatId;
+  const second = put(s, HUMAN, s.definition, "support");
+  second.faceDown = false;
+  second.enhancedFactionSeat = other.seatId;
+  const unrelated = put(s, HUMAN, s.definition, "support");
+  unrelated.faceDown = false;
+  unrelated.enhancedFactionSeat = seat.seatId;
+  unrelated.suppressed = true;
+
+  seat.unrest = other.unrest = 0;
+  engine["reconcileCultureUnrestFloors"]();
+  expect([seat.unrest, other.unrest]).toEqual([0, 3]);
+
+  seat.race = other.race;
+  other.unrest = 5;
+  engine["reconcileCultureUnrestFloors"]();
+  expect([seat.unrest, other.unrest]).toEqual([3, 5]);
+
+  subject.enhancedFactionSeat = undefined;
+  second.suppressed = true;
+  seat.unrest = other.unrest = 0;
+  engine["reconcileCultureUnrestFloors"]();
+  expect([seat.unrest, other.unrest]).toEqual([0, 0]);
+});
+
 describe("choices and lasting effects / independent source boundaries",()=>{
  it("Balance counts applications before play and never refunds its limit on restoration",()=>{const s=serviceSetup("owner:119");s.other.influenceRating=10;action(s,"pass");expect(applyInfluence(s.seat,4)).toBeNull();action(s,`play:${s.subjectId}`);settle(s);expect(spendable(s.seat)).toBe(6);s.engine["applyOps"](HUMAN,s.subject,[{op:"restoreAppliedInfluence",amount:4}],[]);expect(spendable(s.seat)).toBe(6);expect(applyInfluence(s.seat,7)).toMatch(/Balance/);});
  it("Balance caps restricted development restoration as well as temporary influence",()=>{const s=runContinuity(serviceSetup("owner:119"));s.seat.temporaryInfluence=50;s.seat.restrictedRestorations=[{remaining:10}] as never;const before=s.seat.appliedInfluence;expect(applyDevelopmentInfluence(s.seat,1)).toMatch(/Balance/);expect(s.seat.appliedInfluence).toBe(before);});
