@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Engine } from "@b5/engine-kernel";
 import type { CardInstance, ConflictState, FactionState } from "../../engine-kernel/src/model";
 import type { AbilityName } from "@b5/rules-api";
-import { activeRangers, babylon5Fleet, controlled, faction, hasCharacterTrait, spendable } from "../../engine-kernel/src/stats";
+import { activeRangers, attachedCards, babylon5Fleet, controlled, faction, hasCharacterTrait, spendable, withProjectionStatCache } from "../../engine-kernel/src/stats";
 import { participationSetup, enterParticipation } from "./participation-upgrade-fixtures";
 import { injectCard } from "./card-matrix/inject";
 import { OWNER_POOL } from "@b5/card-catalog";
@@ -81,6 +81,58 @@ function referenceattachedParticipationAbilities(engine: Engine, card: CardInsta
     });
   }
 describe("attachment query scope boundaries", () => {
+  it("preserves ordered physical attachments across mutations and a rejected command", () => {
+    const { engine, host, target, seat } = participationSetup("owner:932");
+    const definition = engine["deps"].catalog.get(host.definitionId)!;
+    const first = injectCard(engine, seat.seatId, definition);
+    const second = injectCard(engine, seat.seatId, definition);
+    const omitted = injectCard(engine, seat.seatId, definition);
+    Reflect.deleteProperty(omitted, "attachedTo");
+    const lookup = (key: string | null | undefined) => withProjectionStatCache(engine.state, engine["deps"].catalog, () => {
+      const expected = Object.values(engine.state.instances).filter(card => card.attachedTo === key).map(card => card.id);
+      // Runtime callers of the shared structural lookup can have an absent host.
+      const indexed = () => attachedCards(engine.state, key as string).map(card => card.id);
+      expect(indexed()).toEqual(expected);
+      expect(indexed()).toEqual(expected);
+      return expected;
+    });
+    second.attachedTo = host.id;
+    first.attachedTo = host.id;
+    expect(lookup(host.id)).toEqual([first.id, second.id]);
+    first.attachedTo = target.id;
+    second.attachedTo = null;
+    expect(lookup(host.id)).toEqual([]);
+    expect(lookup(target.id)).toContain(first.id);
+    expect(lookup(null)).toContain(second.id);
+    expect(lookup(undefined)).toContain(omitted.id);
+    expect(lookup(undefined)).not.toContain(second.id);
+    const prior = engine.state;
+    expect(engine.apply(seat.seatId, { matchId: prior.matchId, commandId: "attachment-stale", expectedVersion: prior.version - 1,
+      kind: "submitChoice", args: {} })).toMatchObject({ ok: false, error: { code: "stale-version" } });
+    expect(engine.state).not.toBe(prior);
+    expect(lookup(target.id)).toContain(first.id);
+    delete engine.state.instances[first.id];
+    expect(lookup(target.id)).not.toContain(first.id);
+  });
+
+  it("matches controller-specific and all-controller agenda queries after blanking and control changes", () => {
+    const { engine, seat, target } = participationSetup("owner:932");
+    const definition = OWNER_POOL.find(card => getBehavior(card.behaviorRefsByRuleset[engine.state.manifest.rulesetId])?.agenda?.agendaRoundPolicy === "chosen")!;
+    const own = injectCard(engine, seat.seatId, definition, "agenda");
+    const rival = injectCard(engine, target.controllerSeat, definition, "agenda");
+    const query = (actor?: string) => engine["agendaRoundSources"]("chosen", actor).map(card => card.id);
+    expect(query()).toEqual([own.id, rival.id]);
+    expect(query(seat.seatId)).toEqual([own.id]);
+    expect(query(rival.controllerSeat)).toEqual([rival.id]);
+    rival.suppressed = true;
+    expect(query()).toEqual([own.id]);
+    expect(query(rival.controllerSeat)).toEqual([]);
+    rival.suppressed = false;
+    rival.controllerSeat = seat.seatId;
+    expect(query(seat.seatId)).toEqual([own.id, rival.id]);
+    own.zone = "discard";
+    expect(query()).toEqual([rival.id]);
+  });
   it.each(["paidDrawCost", "freeSponsorPromoteTrait", "requiresConflictWinToCheckVictory", "blocksStandardVictoryAtUnrest", "requireIsaControllerOrTransferDiscard", "learnedParticipation", "hostParticipation"])("preserves scan results after %s source changes", effect => {
     const s = participationSetup("owner:932"); enterParticipation(s);
     const definition = OWNER_POOL.find(def => {

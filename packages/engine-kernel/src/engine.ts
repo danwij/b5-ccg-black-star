@@ -7946,7 +7946,21 @@ export class Engine {
     return this.agendaRoundControlAllowed(actor,candidate);
   }
 
-  private reconcileRootControl():void{for(const card of Object.values(this.state.instances))if(this.inPlay(card)&&!card.faceDown&&!this.roundControlAllowed(card.controllerSeat,card)&&!this.state.factions.some(f=>f.ambassadorInstanceId===card.id))this.removeInstance(card,"discard");}
+  private reconcileRootControl(): void {
+    const cards = Object.values(this.state.instances);
+    let next = 0;
+    while (next < cards.length) {
+      const discard = withProjectionStatCache(this.state, this.deps.catalog, () => {
+        while (next < cards.length) {
+          const card = cards[next++];
+          if (this.inPlay(card) && !card.faceDown && !this.roundControlAllowed(card.controllerSeat, card)
+              && !this.state.factions.some(faction => faction.ambassadorInstanceId === card.id)) return card;
+        }
+      });
+      // Removing a card may change which later cards can remain in play.
+      if (discard) withoutProjectionStatCache(this.state, () => this.removeInstance(discard, "discard"));
+    }
+  }
   private roundDraw(actor:string,card:CardInstance):void{
     const opening=faction(this.state,actor).roundGambler;if(!opening)return;
     opening.cardsDrawn++;const source=this.state.instances[opening.id];
@@ -11219,7 +11233,11 @@ export class Engine {
     return granted+(effect[field] ?? 0);
   }
 
-  private agendaRoundSources(kind:NonNullable<NonNullable<Behavior["agenda"]>["agendaRoundPolicy"]>,actor?:string):CardInstance[]{return Object.values(this.state.instances).filter(c=>c.zone==="agenda"&&!c.faceDown&&!c.neutralized&&!this.hostTextBlanked(c)&&(!actor||c.controllerSeat===actor)&&this.behavior(c)?.agenda?.agendaRoundPolicy===kind);}
+  private agendaRoundSources(kind: NonNullable<NonNullable<Behavior["agenda"]>["agendaRoundPolicy"]>, actor?: string): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(card => card.zone === "agenda" && !card.faceDown && !card.neutralized && (!actor || card.controllerSeat === actor)
+        && !this.hostTextBlanked(card) && this.behavior(card)?.agenda?.agendaRoundPolicy === kind));
+  }
   private agendaRoundControlAllowed(actor:string,card:CardInstance):boolean{return !this.agendaRoundSources("chosen",actor).length||!["Centauri","Human","Minbari","Narn"].some(r=>this.loyalTo(card,r));}
   private agendaRoundEnter(card:CardInstance):void{
     const kind=this.behavior(card)?.agenda?.agendaRoundPolicy;if(!kind||card.faceDown)return;
@@ -13148,7 +13166,23 @@ export class Engine {
   private reactionPredictionPrompt(actor:string,source:CardInstance,conflicts:string[],answers:Array<{id:string;success:boolean}>):void{if(answers.length===conflicts.length){(this.state.reactionPredictions??=[]).push({actor,sourceId:source.id,sourceGeneration:source.entryGeneration,turn:this.state.turn,answers});this.state.pending=null;this.noteChance(actor,true);this.afterAction(actor,true);return;}const c=this.state.conflicts.find(c=>c.id===conflicts[answers.length]);this.continuityPrompt(actor,source,"react-prediction",[{id:"success",label:"Predict success"},{id:"failure",label:"Predict failure"}],{conflicts,answers,conflictId:c?.id});this.state.pending!.prompt=`Predict ${c?.cardInstanceId?this.def(this.state.instances[c.cardInstanceId]).name:c?.type??"conflict"}`;}
   private reactionResolutionEnd():boolean{if(this.reactionThomasEnd())return true;for(const p of this.state.reactionPredictions??[]){if(p.settled||p.turn!==this.state.turn)continue;p.settled=true;let correct=0,wrong=0;for(const a of p.answers){const c=this.state.conflicts.find(c=>c.id===a.id);if(c?.status!=="resolved"||c.won===null)continue;if(c.won===a.success)correct++;else wrong++;}if(correct)(faction(this.state,p.actor).scheduledInfluence??=[]).push({id:`prediction-${this.state.nextSerial++}`,turn:this.state.turn+1,amount:3*correct});if(wrong)(this.state.reactionDues??=[]).push({actor:p.actor,turn:this.state.turn+1,amount:3*wrong});}return false;}
   private reactionReadyPayments():void{for(const due of this.state.reactionDues??[]){if(due.turn!==this.state.turn||due.settled||this.reactionReadySkip(due.actor))continue;due.settled=true;const seat=faction(this.state,due.actor),amount=Math.min(due.amount,this.paymentSpendable(seat));const error=this.payInfluence(seat,amount);if(error)throw new Error(error);}}
-  private reactionReconcile():void{this.reactionThomasGrants();for(const seat of this.state.factions){const desired=this.continuitySources("nexus").filter(c=>c.zone==="agenda"&&c.controllerSeat===seat.seatId).length*Math.floor(this.factionMarkTotal(seat,"destiny")/3),before=seat.reactionNexusRating??0;if(desired!==before){seat.influenceRating=Math.max(seat.eliminated?0:3,seat.influenceRating+desired-before);seat.reactionNexusRating=desired;}}for(const source of this.continuitySources("master-plan")){if(source.enhancedFactionSeat){const ambassador=this.ambassadorCard(faction(this.state,source.controllerSeat));if(!ambassador||!this.markTotal(ambassador,"conspiracy"))this.removeInstance(source,"discard");}}}
+  private reactionReconcile(): void {
+    this.reactionThomasGrants();
+    for (const seat of this.state.factions) {
+      const activeNexus = this.continuitySources("nexus").filter(card => card.zone === "agenda" && card.controllerSeat === seat.seatId).length;
+      const desired = activeNexus ? activeNexus * Math.floor(this.factionMarkTotal(seat, "destiny") / 3) : 0;
+      const before = seat.reactionNexusRating ?? 0;
+      if (desired !== before) {
+        seat.influenceRating = Math.max(seat.eliminated ? 0 : 3, seat.influenceRating + desired - before);
+        seat.reactionNexusRating = desired;
+      }
+    }
+    for (const source of this.continuitySources("master-plan")) {
+      if (!source.enhancedFactionSeat) continue;
+      const ambassador = this.ambassadorCard(faction(this.state, source.controllerSeat));
+      if (!ambassador || !this.markTotal(ambassador, "conspiracy")) this.removeInstance(source, "discard");
+    }
+  }
 
   private searchReactionRockSources(actor:string):CardInstance[]{return this.continuitySources("magic-rock").filter(source=>source.controllerSeat===actor&&!!source.attachedTo&&!!this.state.instances[source.attachedTo]&&this.inPlay(this.state.instances[source.attachedTo])&&this.def(this.state.instances[source.attachedTo]).primaryType==="character");}
   private searchReactionRockOpportunity(actor:string):boolean{return this.state.phase==="conflict"&&!faction(this.state,actor).conflictDeclared&&!this.activeTurnRules("no-conflicts").length&&!(this.state.onlyInitiatorMayDeclareUntilTurn!==null&&this.state.turn<=this.state.onlyInitiatorMayDeclareUntilTurn&&this.state.onlyInitiatorMayDeclareSeat!==actor);}
@@ -32942,7 +32976,10 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     const before=structuredClone(action.boost),boost=structuredClone(before);boost.id=`pacification-stolen-${this.state.nextSerial++}`;boost.spec.pacification!.race=this.politicalRace(faction(this.state,grantToSeat));action.boost=boost;if(host.sustainedAbility?.id===before.id)host.sustainedAbility=boost;
     this.recordBenefit({kind:"readyLock",seatId:grantToSeat,amount:entry.amount,targetInstanceId:host.id,targetEntryGeneration:host.entryGeneration,ruleEffectId:boost.id,conflictId:entry.conflictId,pacificationTransfer:{actionId:action.id,before,afterId:boost.id,operationId:entry.id}});entry.reversed=true;return true;
   }
-  private politicsSources(kind:string){return Object.values(this.state.instances).filter(c=>this.inPlay(c)&&!c.faceDown&&!this.hostTextBlanked(c)&&this.continuityKind(c)===kind);}
+  private politicsSources(kind: string): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(card => this.inPlay(card) && !card.faceDown && !this.hostTextBlanked(card) && this.continuityKind(card) === kind));
+  }
   private politicsMaximumUnrest(seat:FactionState):number{
     const race=this.politicalRace(seat);let reduction=0;
     if(this.politicsSources("path-conquest").some(c=>this.politicalRace(faction(this.state,c.controllerSeat))===race))reduction+=new Set(this.state.relations.filter(r=>r.kind==="war"&&r.parties.some(id=>this.politicalRace(faction(this.state,id))===race)).flatMap(r=>r.parties.filter(id=>activeFactions(this.state).some(f=>f.seatId===id)).map(id=>this.politicalRace(faction(this.state,id))).filter(other=>other!==race))).size;
