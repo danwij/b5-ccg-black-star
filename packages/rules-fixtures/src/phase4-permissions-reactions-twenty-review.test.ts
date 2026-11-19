@@ -25,6 +25,18 @@ it("The Tech recovers to the bottom of a real Crusade pile after a serialized ch
 it("Vorlon Proxy rejects tied sponsorship without spending influence",()=>{const s=mageEnhancementSetup("owner:1638");s.host.marks={};expect(actionModifier(s,`sponsor:${s.subject.id}`).ok).toBe(false);expect(s.subject.zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(0);});
 it("An existing Vorlon Proxy survives a mark tie and is discarded when another faction leads",()=>{const s=mageEnhancementSetup("owner:1638");sponsorMageEnhancement(s);const ambassador=s.engine.state.instances[s.other.ambassadorInstanceId!];ambassador.marks.vorlon=4;s.engine["pump"]();expect(s.subject.zone).toBe("support");ambassador.marks.vorlon=5;s.engine["pump"]();expect(s.subject.zone).toBe("discard");});
 
+it("blanked Vorlon Proxy stays in play until its upkeep text returns", () => {
+  const s = mageEnhancementSetup("owner:1638");
+  sponsorMageEnhancement(s);
+  s.engine.state.instances[s.other.ambassadorInstanceId!].marks.vorlon = 5;
+  s.subject.suppressed = true;
+  s.engine["pump"]();
+  expect(s.subject.zone).toBe("support");
+  s.subject.suppressed = false;
+  s.engine["pump"]();
+  expect(s.subject.zone).toBe("discard");
+});
+
 it("Defensive Tactics cannot turn Second United Fleet's Diplomacy permission into Leadership resistance (R2:p29:e11)",()=>{const s=combatPermissionSetup("owner:339"),d=[...s.catalog.values()].find(c=>c.name==="Second United Fleet"&&c.id.startsWith("owner:"))!,fleet=injectCard(s.engine,HUMAN,d,"support");s.engine["enterPlay"](s.subject,"support",HUMAN);s.subject.attachedTo=s.hostId;s.host.printedDelta.leadership=-1;const before=s.engine["resist"](fleet,20,"military"),military=currentAbility(s.engine.state,fleet,d,"military",s.catalog);must(actionModifier(s,`lead:${s.hostId}:${fleet.id}`));expect(s.engine.state.pending?.resume.flow).not.toBe("defensive-leadership");settleCombatPermission(s);expect(s.engine["resist"](fleet,20,"military")).toBe(before);expect(currentAbility(s.engine.state,fleet,d,"military",s.catalog)).toBe(military+1);});
 it("Take Over's attack reaction pays another mage's rotation and prevents five incoming damage",()=>{const s=mageEnhancementSetup("owner:1678");s.engine["enterPlay"](s.subject,"support",HUMAN);const c=generatedCombatConflict(s),target=s.engine.state.instances[s.testMageId],defender=s.engine.state.instances[s.mageId];must(actionModifier(s,`support:${target.id}:${c.id}`));settleCombatPermission(s);must(actionModifier(s,`attack:${s.enemyId}:${target.id}:${c.id}`,NARN));expect(s.engine.state.pending?.resume.flow).toBe("mage-attack-reaction");restartModifier(s);must(chooseModifier(s,defender.id));settleCombatPermission(s);expect(s.subject.rotated).toBe(true);expect(s.engine.state.instances[defender.id].rotated).toBe(true);expect(s.engine.state.instances[target.id].normalDamage).toBe(0);expect(s.seat.appliedInfluence).toBe(0);});
 it("Take Over also prevents non-mage Inner Circle entry through ambassador replacement",()=>{const s=mageEnhancementSetup("owner:1678"),jeffrey=[...s.catalog.values()].find(d=>d.name==="Jeffrey Sinclair"&&d.id.startsWith("owner:"))!,prior=injectCard(s.engine,HUMAN,jeffrey,"innerCircle");s.seat.ambassadorInstanceId=prior.id;s.engine["enterPlay"](s.subject,"support",HUMAN);const john=injectCard(s.engine,HUMAN,s.catalog.get("owner:735")!,"hand");expect(actionModifier(s,`replace:${prior.id}:${john.id}`).ok).toBe(false);expect(s.engine.state.instances[john.id].zone).toBe("hand");expect(s.seat.ambassadorInstanceId).toBe(prior.id);expect(s.seat.appliedInfluence).toBe(0);});

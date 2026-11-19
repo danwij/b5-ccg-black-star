@@ -23912,6 +23912,22 @@ export class Engine {
     });
   }
 
+  private reconcileEnhancementUpkeep(): void {
+    for (const source of Object.values(this.state.instances)) {
+      if (!this.inPlay(source)) continue;
+      const effect = this.behavior(source)?.enhancement;
+      const requiresTechnoMage = effect?.magePolicy === "tech";
+      if ((!requiresTechnoMage && !effect?.vorlonProxy) || this.hostTextBlanked(source)) continue;
+      if (requiresTechnoMage && !controlled(this.state, source.controllerSeat).some(card => this.inPlay(card) && this.isTechnoMage(card))) {
+        this.removeInstance(source, "discard");
+      }
+      if (effect?.vorlonProxy && activeFactions(this.state).some(seat => seat.seatId !== source.controllerSeat
+        && this.factionMarkTotal(seat, "vorlon") > this.factionMarkTotal(faction(this.state, source.controllerSeat), "vorlon"))) {
+        this.removeInstance(source, "discard");
+      }
+    }
+  }
+
   private pump(): void {
     this.observeWorldConflicts();
     this.reconcileContinuityCards();
@@ -23975,7 +23991,7 @@ export class Engine {
       }
       for(const source of Object.values(this.state.instances)){if(!this.inPlay(source))continue;const mark=this.behavior(source)?.aftermath?.discardWithoutHostMark,host=source.attachedTo?this.state.instances[source.attachedTo]:undefined;if(mark && host && this.inPlay(source) && !this.hostTextBlanked(source) && this.markTotal(host,mark)===0)this.removeInstance(source,"discard");}
       this.withDiscardBatch(()=>{for(const source of Object.values(this.state.instances)){if(!this.inPlay(source))continue;const effect=this.behavior(source)?.character?.discardWhileNamedInPlay;const name=effect && this.inPlay(source) && !this.hostTextBlanked(source)?effect:undefined;if(name && Object.values(this.state.instances).some(other=>other.id!==source.id && this.inPlay(other) && this.def(other).name===name))this.removeInstance(source,"discard");}});
-      for(const source of Object.values(this.state.instances)){if(!this.inPlay(source)||this.hostTextBlanked(source))continue;const effect=this.behavior(source)?.enhancement;if(effect?.magePolicy==="tech"&&!controlled(this.state,source.controllerSeat).some(c=>this.inPlay(c)&&this.isTechnoMage(c)))this.removeInstance(source,"discard");if(effect?.vorlonProxy&&activeFactions(this.state).some(f=>f.seatId!==source.controllerSeat&&this.factionMarkTotal(f,"vorlon")>this.factionMarkTotal(faction(this.state,source.controllerSeat),"vorlon")))this.removeInstance(source,"discard");}
+      this.reconcileEnhancementUpkeep();
       this.reconcileConditionalEnhancements();
       this.reconcileSourceAllowances();this.agendaVictoryHomeAllowances();
       const controlTargets = new Set((this.state.actionControls ?? []).filter(effect=>effect.turn===this.state.turn).map(effect=>effect.targetId));
