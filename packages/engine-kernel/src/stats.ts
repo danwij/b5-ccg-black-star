@@ -897,16 +897,23 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
   const blocksIncrease = effectAttachments(state, card.id,catalog).some(source => hostEffectApplies(state,source,card,catalog) && !source.neutralized && (source.zone === "support" || source.zone === "innerCircle") && !cardTextBlanked(state, source, catalog) && getBehavior(effectiveCatalogDefinition(catalog, source, state)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.aftermath?.hostCannotIncreaseAbilitiesExceptHealing);
 
   let total = baseAbility(card, definition, ability, state,catalog);
-  if (!blocksIncrease && (card.convertedCardType ?? definition.primaryType) === "character") {
-    for (const source of Object.values(state.instances)) {
+  const characterSources = (card.convertedCardType ?? definition.primaryType) === "character" ? characterAbilitySources(state) : undefined;
+  if (!blocksIncrease && characterSources) {
+    for (const source of characterSources.hive) {
       const hive = source.leadersWorldHive;
-      if (hiveCharacterEnhancement(source) && hive?.hostGeneration === card.entryGeneration &&
+      if (hive?.hostGeneration === card.entryGeneration &&
           hostEffectApplies(state,source,card,catalog) && !cardTextBlanked(state, source, catalog))
         total += hive.abilities[ability] ?? 0;
     }
   }
 
-  if((card.convertedCardType??definition.primaryType)==="character")for(const source of Object.values(state.instances)){const rumor=source.entryPromotionRumor,group=state.instances[source.attachedTo??""];if(rumor?.generation===source.entryGeneration&&source.convertedCardType==="enhancement"&&["support","innerCircle"].includes(source.zone)&&rumor.version===definition.name&&group?.entryGeneration===rumor.groupGeneration&&["support","innerCircle"].includes(group.zone)&&!cardTextBlanked(state,group,catalog)&&getBehavior(effectiveCatalogDefinition(catalog, group, state)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.entryPromotionRumors)total--; }
+  for (const source of characterSources?.rumors.get(definition.name) ?? []) {
+    const rumor = source.entryPromotionRumor!;
+    const group = state.instances[source.attachedTo ?? ""];
+    if (group?.entryGeneration === rumor.groupGeneration && ["support", "innerCircle"].includes(group.zone)
+        && !cardTextBlanked(state, group, catalog)
+        && getBehavior(effectiveCatalogDefinition(catalog, group, state)?.behaviorRefsByRuleset[state.manifest.rulesetId])?.group?.entryPromotionRumors) total--;
+  }
   if(ability==="psi"&&!blocksIncrease&&definition.primaryType==="character"&&["support","innerCircle"].includes(card.zone)&&cardLoyalTo(card,definition,"Neutral",state,catalog)&&!checkingTargets?.has("@colony")&&activeAgendaPolicies(state,card.controllerSeat,catalog).some(a=>a.continuityPolicy==="colony")){
     const guard=new Set(checkingTargets);guard.add("@colony");
     if(uncachedPreDamageAbility(state,{...card,neutralized:false,normalDamage:0},definition,"psi",catalog,guard)>0)total+=controlled(state,card.controllerSeat).filter(other=>{const d=effectiveCatalogDefinition(catalog, other, state);return !!d&&["support","innerCircle"].includes(other.zone)&&d.primaryType==="character"&&cardLoyalTo(other,d,"Neutral",state,catalog)&&uncachedPreDamageAbility(state,{...other,neutralized:false,normalDamage:0},d,"psi",catalog,guard)>0;}).length;
@@ -1368,7 +1375,29 @@ interface AttackQueryValues {
   factionWards: ReadonlyMap<string,ReadonlySet<string|null>>;
   warFleetEntries: ReadonlyMap<string,ReadonlySet<number|undefined>>;
 }
-const projectionBlanking = new WeakMap<MatchState, { attackQueries?: Partial<AttackQueryValues>; catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; owned?: Map<string, CardInstance[]>; resistanceSources?: Map<string, CardInstance[]>; cardBehaviors?: Map<CardInstance, Behavior | undefined>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
+interface CharacterAbilitySources {
+  hive: CardInstance[];
+  rumors: Map<string, CardInstance[]>;
+}
+
+/** Index structural candidates once per read scope. Host and text checks stay live. */
+function characterAbilitySources(state: MatchState): CharacterAbilitySources {
+  const scope = projectionBlanking.get(state);
+  if (scope?.characterAbilitySources) return scope.characterAbilitySources;
+  const sources: CharacterAbilitySources = { hive: [], rumors: new Map() };
+  for (const card of Object.values(state.instances)) {
+    if (hiveCharacterEnhancement(card)) sources.hive.push(card);
+    if (!rumorEnhancement(card)) continue;
+    const name = card.entryPromotionRumor!.version;
+    const matching = sources.rumors.get(name);
+    if (matching) matching.push(card);
+    else sources.rumors.set(name, [card]);
+  }
+  if (scope) scope.characterAbilitySources = sources;
+  return sources;
+}
+
+const projectionBlanking = new WeakMap<MatchState, { attackQueries?: Partial<AttackQueryValues>; catalog: Map<string, CardDefinition>; values: Map<CardInstance, boolean>; owned?: Map<string, CardInstance[]>; resistanceSources?: Map<string, CardInstance[]>; cardBehaviors?: Map<CardInstance, Behavior | undefined>; preDamageAbilities?: Map<CardInstance, Map<CardDefinition, Map<AbilityName, number>>>; printedAftermaths?: Map<Behavior, Map<string, Behavior>>; controlled?: Map<string, CardInstance[]>; rangers?: boolean; attachments?: Map<string | null | undefined, CardInstance[]>; leaders?: Map<string, CardInstance[]>; participation?: Map<string, MatchState["conflicts"]>; activeSources?: CardInstance[]; participantCaps?: CardInstance[]; sustainedResistance?: CardInstance[]; abilitySources?: Map<string, CardInstance[]>; characterAbilitySources?: CharacterAbilitySources; agendas?: Map<string, ReturnType<typeof uncachedAgendaPolicies>>; enhancements?: ReturnType<typeof uncachedTableEnhancements>; sponsorshipCosts?: Map<CardDefinition, Map<FactionState, Map<string, number | "illegal">>> }>();
 
 export function withProjectionStatCache<T>(state: MatchState, catalog: Map<string, CardDefinition>, read: () => T): T {
   const previous = projectionBlanking.get(state);

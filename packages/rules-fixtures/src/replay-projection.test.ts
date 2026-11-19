@@ -1,7 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 import { HUMAN, startAction } from "./helpers";
+import { leadersWorldHive, leadersWorldsSetup } from "./leaders-worlds-fixtures";
 
 describe("archival replay projection", () => {
+  it("refreshes the Hive ability bonus between frames after a donor leaves and after restore", () => {
+    const { engine } = leadersWorldHive(leadersWorldsSetup("owner:1491"));
+    const donor = Object.values(engine.state.instances).find(card => card.leadersWorldHive)!;
+    const host = engine.state.instances[donor.attachedTo!];
+    const bonus = donor.leadersWorldHive!.abilities.diplomacy!;
+    const snapshot = engine.snapshot();
+    const frame = engine.projectReplay();
+    const diplomacy = frame.cards.find(card => card.viewRef === host.id)!.abilities!.diplomacy!;
+    expect(bonus).toBeGreaterThan(0);
+    engine["moveZone"](donor, "discard");
+    expect(engine.projectReplay().cards.find(card => card.viewRef === host.id)?.abilities?.diplomacy).toBe(diplomacy - bonus);
+    engine.restore(snapshot);
+    expect(engine.projectReplay()).toEqual(frame);
+  });
+
   it("preserves the complete archived view while omitting executable decisions", () => {
     const engine = startAction();
     const before = JSON.stringify(engine.snapshot());

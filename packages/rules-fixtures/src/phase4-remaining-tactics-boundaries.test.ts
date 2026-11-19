@@ -1,6 +1,30 @@
 import {it,expect} from "vitest";
-import {put,pick,HUMAN} from "./ongoing-twenty-fixtures";
+import {put,pick,HUMAN,NARN} from "./ongoing-twenty-fixtures";
 import {remainingTacticsSetup,runRemainingHidden,runRemainingCaptain} from "./remaining-tactics-fixtures";
+
+it("refreshes Hidden Agent eligibility when its text, watch target, or ambassador changes", () => {
+  const { engine, seat, other, subject } = remainingTacticsSetup("owner:633");
+  subject.zone = "support";
+  subject.faceDown = false;
+  subject.attachedTo = seat.ambassadorInstanceId;
+  subject.hiddenAgentTarget = NARN;
+  const sources = (actor: string) => engine["hiddenAgentSources"](actor).map(card => card.id);
+  expect(sources(HUMAN)).toEqual([subject.id]);
+  expect(sources(NARN)).toEqual([]);
+  subject.suppressed = true;
+  expect(sources(HUMAN)).toEqual([]);
+  subject.suppressed = false;
+  other.eliminated = true;
+  expect(sources(HUMAN)).toEqual([]);
+  other.eliminated = false;
+  expect(sources(HUMAN)).toEqual([subject.id]);
+  subject.controllerSeat = NARN;
+  subject.hiddenAgentTarget = HUMAN;
+  expect(sources(NARN)).toEqual([]);
+  subject.attachedTo = other.ambassadorInstanceId;
+  expect(sources(NARN)).toEqual([subject.id]);
+});
+
 for(const restart of [false,true]){
   it(`Ordinary Conflict Round can reenter without creating an Agent schedule (${restart})`,()=>{
     const s=remainingTacticsSetup("owner:633");

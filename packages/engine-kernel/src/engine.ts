@@ -20394,8 +20394,12 @@ export class Engine {
       return total + (agenda?.unpurgeableAmbassadorMarks ? agenda.ambassadorMarks?.[mark] ?? 0 : 0);
     }, 0);
   }
-  private hiddenAgentSources(actor:string):CardInstance[] {
-    return Object.values(this.state.instances).filter(c=>this.inPlay(c)&&!c.faceDown&&!this.hostTextBlanked(c)&&this.behavior(c)?.aftermath?.hiddenAgent&&c.controllerSeat===actor&&this.state.instances[c.attachedTo??""]?.id===faction(this.state,actor).ambassadorInstanceId&&!!c.hiddenAgentTarget&&activeFactions(this.state).some(f=>f.seatId===c.hiddenAgentTarget));
+  private hiddenAgentSources(actor: string): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(card => card.controllerSeat === actor && card.hiddenAgentTarget && this.inPlay(card) && !card.faceDown
+        && this.state.instances[card.attachedTo ?? ""]?.id === faction(this.state, actor).ambassadorInstanceId
+        && activeFactions(this.state).some(seat => seat.seatId === card.hiddenAgentTarget)
+        && this.behavior(card)?.aftermath?.hiddenAgent && !this.hostTextBlanked(card)));
   }
   private hiddenAgentState(){
     if(this.state.hiddenAgentSchedule?.turn!==this.state.turn)this.state.hiddenAgentSchedule={turn:this.state.turn,settled:[],checked:[],stack:[]};
@@ -20406,9 +20410,10 @@ export class Engine {
     return this.hiddenAgentSources(actor).some(source=>!state.checked.includes(`${source.id}:${source.entryGeneration}`)&&this.hiddenAgentCycle(source.hiddenAgentTarget!,[...path,actor]));
   }
   private hiddenAgentDeclarationAllowed(actor:string):boolean {
-    if(!this.hiddenAgentSources(actor).length)return true;
+    const sources = this.hiddenAgentSources(actor);
+    if (!sources.length) return true;
     const state=this.hiddenAgentState();
-    return this.hiddenAgentSources(actor).every(source=>state.checked.includes(`${source.id}:${source.entryGeneration}`));
+    return sources.every(source => state.checked.includes(`${source.id}:${source.entryGeneration}`));
   }
   private hiddenAgentBeforeDeclaration(previous?:string):boolean {
     if(!activeFactions(this.state).some(f=>this.hiddenAgentSources(f.seatId).length)){delete this.state.hiddenAgentSchedule;return false;}
@@ -33012,7 +33017,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
   private politicsSources(kind: string): CardInstance[] {
     return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
-      .filter(card => this.inPlay(card) && !card.faceDown && !this.hostTextBlanked(card) && this.continuityKind(card) === kind));
+      .filter(card => this.inPlay(card) && !card.faceDown && this.continuityKind(card) === kind && !this.hostTextBlanked(card)));
   }
   private politicsMaximumUnrest(seat:FactionState):number{
     const race=this.politicalRace(seat);let reduction=0;
