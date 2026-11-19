@@ -13410,7 +13410,11 @@ export class Engine {
     throw new Error("Unimplemented response-card continuation: "+r.kind);
   }
   private ongoingKind(card:CardInstance|undefined){if(!card)return;const b=this.behavior(card)??getBehavior(this.def(card).behaviorRefsByRuleset[this.state.manifest.rulesetId]);return b?.character?.ongoingPolicy??b?.fleet?.ongoingPolicy??b?.group?.ongoingPolicy??b?.enhancement?.ongoingPolicy??b?.aftermath?.ongoingPolicy??b?.event?.ongoingPolicy??b?.agenda?.ongoingPolicy??b?.conflict?.ongoingPolicy;}
-  private ongoingSources(kind:NonNullable<Behavior["character"]>["ongoingPolicy"]):CardInstance[]{return Object.values(this.state.instances).filter(s=>this.inPlay(s)&&!s.faceDown&&this.ongoingKind(s)===kind&&!this.hostTextBlanked(s));}
+  private ongoingSources(kind: NonNullable<Behavior["character"]>["ongoingPolicy"]): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(source => this.inPlay(source) && !source.faceDown && this.ongoingKind(source) === kind
+        && !this.hostTextBlanked(source)));
+  }
   private ongoingReady(actor:string,source:CardInstance,key:string):boolean{return this.characterActionAuthority(actor,source)&&this.inPlay(source)&&!this.characterActionRotated(source)&&((!source.neutralized&&source.neutralizedAtTurn!==this.state.turn)||this.leadersWorldTheoAllowed(source))&&!this.hostTextBlanked(source)&&!this.actionBanned(source,key)&&this.canRotateCard(source,actor);}
   private ongoingChaosCost(source:CardInstance,target:CardInstance):number{return Math.max(0,this.def(target).printedCost!-currentAbility(this.state,source,this.def(source),"military",this.deps.catalog));}
   private ongoingActivationLegal(actor:string,source:CardInstance,kind:string,target?:CardInstance):boolean{

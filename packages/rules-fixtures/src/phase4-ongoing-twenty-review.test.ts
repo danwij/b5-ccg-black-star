@@ -5,6 +5,22 @@ import {serviceConflict,serviceResolve} from "./finite-services-five-fixtures";
 function body(id:string){const s=serviceSetup(id);s.engine["moveZone"](s.subject,s.definition.primaryType==="agenda"?"agenda":"support");s.subject.faceDown=false;return s;}
 function rejected(s:ReturnType<typeof serviceSetup>,id:string,actor=HUMAN){const paid=s.engine.state.factions.map(f=>f.appliedInfluence),zone=s.subject.zone;expect(chooseAction(s.engine,actor,id).ok).toBe(false);expect(s.engine.state.factions.map(f=>f.appliedInfluence)).toEqual(paid);expect(s.subject.zone).toBe(zone);}
 function reverse(s:ReturnType<typeof serviceSetup>,playId:string){const c=put(s,NARN,s.catalog.get("published.not-meant-to-be")!,"hand");action(s,`play:${c.id}`,NARN);settle(s,true,playId);}
+it("returns ongoing agendas in board order and refreshes eligibility after each change", () => {
+  const s = body("owner:862");
+  const second = put(s, NARN, s.definition, "agenda");
+  second.faceDown = false;
+  const ids = () => s.engine["ongoingSources"]("manifest").map(source => source.id);
+  expect(ids()).toEqual([s.subjectId, second.id]);
+  s.subject.suppressed = true;
+  expect(ids()).toEqual([second.id]);
+  s.subject.suppressed = false;
+  second.faceDown = true;
+  expect(ids()).toEqual([s.subjectId]);
+  second.faceDown = false;
+  s.engine["moveZone"](s.subject, "discard");
+  expect(ids()).toEqual([second.id]);
+});
+
 // R1 actions and printed requirements: no source may activate from a private hand.
 describe("ongoing twenty / command rejection has no payment or zone effects",()=>{
  for(const id of ["owner:571","owner:572","owner:407","owner:438","owner:850","owner:763","owner:1506","owner:580","owner:1145"]){it(id+" cannot activate before entry",()=>{const s=serviceSetup(id);rejected(s,`activate:${s.subjectId}`);});}
