@@ -1,3 +1,5 @@
+export * from "./monitored-deal";
+
 export const ENGINE_API_VERSION = "1.0.0";
 export const STATE_SCHEMA_VERSION = 1;
 
@@ -491,6 +493,8 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  /** Chooser-only card-authorized proposal prompt, distinct from chat. */
+  monitoredOpening?: boolean;
   handFilteringBottom?:{sourceRef:string;remaining:number;cards:FilteringCard[];protectedRefs:string[]};
   replacementFollowup?:ChoiceOption["replacement"];
   replacement?:ChoiceOption["replacement"];
@@ -640,6 +644,8 @@ export interface PublicCard {
 }
 
 export interface SeatObservation {
+  /** Public accepted terms; contexts/drafts and authoring facts are recipient-scoped. */
+  monitoredDeals?: import("./monitored-deal").MonitoredDealProjection;
   recipient: string;
   /** Owner's submitted composition only; never current deck order or other seats' lists. */
   ownDeckList?: DeckList;
@@ -815,6 +821,7 @@ export interface PublicSustainedBoost {
 }
 
 export interface PublicHealingExport {
+  monitored?: import("./monitored-deal").MonitoredPublicSnapshot;
   schema: "b5.public-actions.v6";
   binding: { recipient: string; version: number; decisionId: string; manifestHash: string };
   manifest: SeatObservation["manifest"];
@@ -851,7 +858,7 @@ export interface PublicHealingExport {
       until: "endOfTurn" | "permanent" | "whileSourceInPlay" | "whileSourceRotated";
       createsPsi: boolean; afterModifiers?: boolean; requiresExistingPsi?: boolean }> }>;
   conflicts?: Array<{ id: string; type: AbilityName; initiator: string; behaviorId: string; requiredMargin: number | null; source?: { ref: string; generation: number }; declaredTurn?: number; initiatedTurn?: number; initiatedType?: string; initiatedPhase?:PhaseName; reactionPresidentSeat?:string; politicsInitiated?:boolean; agendaRoundSeparateReveal?:boolean; agendaRoundInitiationDone?:boolean; isaDeclarationChecked?: boolean; warDefenderSeat?: string; targetFactionSeat: string | null; initiatingCardTraits?: string[];
-    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; usedOwnPsi?:boolean; cardActionId?: string; leadingFleetId?: string }> }>;
+    commitments: Array<{ ref: string; seat: string; role: "support" | "oppose" | "leader"; ability: AbilityName; sourceAbility:AbilityName; sideSeat:string; halfContribution?:boolean; usedOwnPsi?:boolean; cardActionId?: string; leadingFleetId?: string; entryGeneration?: number }> }>;
   options: string[];
   unknown: { hands: Record<string, number>; decks: Record<string, number> };
 }
@@ -859,6 +866,7 @@ export interface PublicHealingExport {
 export type PublicRuleValue = null | boolean | number | string | PublicRuleValue[] | { [key:string]:PublicRuleValue };
 /** Seat-authorized rule data, not a MatchState snapshot or a command checkpoint. */
 export interface PublicStateReconstruction {
+  monitored?: import("./monitored-deal").MonitoredPublicSnapshot;
   schema:"b5.public-state.v1";
   binding:{recipient:string;version:number;manifestHash:string;decisionId:string|null};
   manifest:SeatObservation["manifest"];

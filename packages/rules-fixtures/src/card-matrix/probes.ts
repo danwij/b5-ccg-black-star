@@ -6,6 +6,8 @@ import {entryPromotionIds,propertyEntryPromotion} from "../entry-promotion-five-
 import {probeEntryPromotion} from "../entry-promotion-five-peers";
 import {finalProtectionExchangeRefs,probeFinalProtectionExchange,protectionProperty} from "../final-protection-exchange-fixtures";
 import {remainingTacticsRefs,probeRemainingTactics,propertyRemainingTactics} from "../remaining-tactics-fixtures";
+import {monitoredDealIds,probeMonitoredNative,probeMonitoredIllegal,propertyMonitoredNative} from "../monitored-deal-matrix-fixtures";
+import {probeMonitoredDealPeer} from "../monitored-deal-peer-fixtures";
 import {finalPaymentsCopyIds,probeFinalPaymentsCopy,probeFinalPaymentsIllegal,propertyFinalPaymentsCopy} from "../final-payments-copy-peers";
 import {probeApocalypse,propertyApocalypse} from "../tactics-apocalypse-fixtures";
 import {probeFeint,propertyFeint} from "../tactics-feint-fixtures";
@@ -499,6 +501,7 @@ export function probeCore(plan: CardTestPlan): void {
   if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card);return;}
   if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card);return;}
   if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card);return;}
+  if(monitoredDealIds.includes(plan.card.id)){probeMonitoredNative(plan.card);return;}
   if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
@@ -744,6 +747,7 @@ export function probeMechanism(plan: CardTestPlan): void {
   if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card);return;}
   if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card);return;}
   if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card);return;}
+  if(monitoredDealIds.includes(plan.card.id)){probeMonitoredNative(plan.card);probeMonitoredIllegal(plan.card);return;}
   if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card);probeFinalPaymentsIllegal(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card);return;}
@@ -2971,6 +2975,7 @@ export function probeTypeInteraction(plan: CardTestPlan, counterpart: CardDefini
   if(finalForeignActionIds.includes(plan.card.id)){probeFinalForeignAction(plan.card,counterpart);return;}
   if(finalTemporalIds.includes(plan.card.id)){probeFinalTemporal(plan.card,counterpart);return;}
   if(finalProtectionExchangeRefs[plan.card.id]){probeFinalProtectionExchange(plan.card,counterpart);return;}
+  if(monitoredDealIds.includes(plan.card.id)){probeMonitoredDealPeer(plan.card,counterpart);return;}
   if(finalPaymentsCopyIds.includes(plan.card.id)){probeFinalPaymentsCopy(plan.card,counterpart);return;}
   if(remainingTacticsRefs[plan.card.id]){probeRemainingTactics(plan.card,counterpart);return;}
   if(plan.card.id==="owner:82"){probeApocalypse(plan.card,counterpart);return;}
@@ -3499,6 +3504,7 @@ export function probeProperty(plan: CardTestPlan): void {
   if(finalForeignActionIds.includes(plan.card.id)){propertyFinalForeignAction(plan.card);return;}
   if(finalTemporalIds.includes(plan.card.id)){propertyFinalTemporal(plan.card);return;}
   if(finalProtectionExchangeRefs[plan.card.id]){protectionProperty(plan.card);return;}
+  if(monitoredDealIds.includes(plan.card.id)){propertyMonitoredNative(plan.card);return;}
   if(finalPaymentsCopyIds.includes(plan.card.id)){propertyFinalPaymentsCopy(plan.card);return;}
   if(remainingTacticsRefs[plan.card.id]){propertyRemainingTactics(plan.card);return;}
   if(plan.card.id==="owner:82"){propertyApocalypse(plan.card);return;}

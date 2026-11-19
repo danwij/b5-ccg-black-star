@@ -1,3 +1,4 @@
+import {MonitoredDealUI} from "./monitored-deal-ui";
 import { availableFactionDecks } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
@@ -60,6 +61,7 @@ if (!canvasEl || !previewCanvasEl || !a11yEl) throw new Error("Missing canvas.")
 const canvas = canvasEl;
 const previewCanvas = previewCanvasEl;
 const a11y = a11yEl;
+const monitoredUI=new MonitoredDealUI(a11y,intent=>session?.submitMonitoredDeal(intent)??false);
 
 const app = new Application();
 await app.init({ canvas, background: "#102018", antialias: true, autoDensity: true, resolution: window.devicePixelRatio || 1 });
@@ -415,6 +417,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  monitoredUI.update(undefined);
   resultOverlay.show(null);
   disposeLiveTable();
   graphicsFallback = false; opponentSeat = undefined;
@@ -612,6 +615,12 @@ async function openPreview(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
+  monitoredUI.update(mode==="table"?session?.observation??undefined:undefined,session?{
+    enabled:session.socialEnabled(),call:session.voiceCall,muted:session.isMicMuted(),audience:session.voiceAudience(),
+    invite:seat=>session?.invitePrivateVoice(seat),answer:accept=>session?.answerPrivateVoice(accept),
+    leave:()=>session?.leavePrivateVoice(),toggle:()=>{session?.toggleMicMute();void refresh();},
+    humans:session.lobby?.seats.filter(seat=>seat.controller==="human").map(seat=>({seatId:seat.seatId,displayName:seat.displayName}))??[],
+  }:undefined,session?.lobby?.matchId??undefined);
   if(String(mode)!=="table")multiplayerHud.hide();
   tutorialPanel.rememberFocus();
   if (mode === "preview" && preview) return;
@@ -936,6 +945,7 @@ function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly
 function bindSessionListeners(): MatchSession {
   return new MatchSession({
     onChoiceSubmitted: paintChoiceSubmission,
+    onVoiceCall:()=>queueSocialPaint(),
     onReconnectUnavailable: () => {
       statusMessage = "Your previous match has finished. Start a new match.";
       disposeSession();
@@ -948,7 +958,7 @@ function bindSessionListeners(): MatchSession {
     },
     onError: (message) => {
       if (mode === "practice") practiceSetup.busy = false;
-      statusMessage = message;
+      statusMessage = message;monitoredUI.setError(message);
       void refresh();
     },
     onLobby: () => {
@@ -1282,6 +1292,7 @@ canvas.addEventListener(
 );
 
 window.addEventListener("keydown", (event) => {
+  if(monitoredUI.modalOpen)return;
   if (mode === "practice" && inspectFace && !event.isComposing &&
     !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLElement && event.target.isContentEditable) &&
     (event.key === "ArrowLeft" || event.key === "ArrowRight")) {

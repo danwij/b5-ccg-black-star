@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { ownerPoolBlocked, ownerPoolEnabled } from "./owner-pool-catalog";
+import { describe, expect, it, vi } from "vitest";
+import * as cards from "./cards";
+import { ownerPoolEnabled } from "./owner-pool-catalog";
 import { summarizeMechanic } from "./mechanic-summary";
 
 describe("mechanic summary", () => {
@@ -31,14 +32,21 @@ describe("mechanic summary", () => {
   });
 
   it("keeps a blocked card inspectable and unplaceable", () => {
-    const blocked = ownerPoolBlocked()[0];
-    expect(blocked).toBeTruthy();
-    const summary = summarizeMechanic(blocked.id);
-    expect(summary.found).toBe(true);
-    expect(summary.coverage).toBe("blocked");
-    expect(summary.placeable).toBe(false);
-    expect(summary.coverageNote.length).toBeGreaterThan(0);
-    expect(summary.placeableReason).toBe(summary.coverageNote);
+    const reviewed=cards.getCard("owner:1148")!;
+    const blocked={...structuredClone(reviewed),id:"fixture.unreviewed-summary-group",
+      coverageByRuleset:{...reviewed.coverageByRuleset,"published-original-v1":"blocked" as const},coverageNote:"Blocked: explicitly unreviewed test definition."};
+    const original=cards.getCard;
+    const lookup=vi.spyOn(cards,"getCard").mockImplementation(id=>id===blocked.id?blocked:original(id));
+    try {
+      const summary=summarizeMechanic(blocked.id);
+      expect(summary.found).toBe(true);
+      expect(summary.coverage).toBe("blocked");
+      expect(summary.placeable).toBe(false);
+      expect(summary.coverageNote.length).toBeGreaterThan(0);
+      expect(summary.placeableReason).toBe(summary.coverageNote);
+      lookup.mockImplementation(id=>id===blocked.id?{...blocked,coverageByRuleset:{...blocked.coverageByRuleset,"published-original-v1":"enabled"}}:original(id));
+      expect(summarizeMechanic(blocked.id).placeable).toBe(true);
+    } finally {lookup.mockRestore();}
   });
 
   it("treats an enabled body with no behavior id as placeable", () => {

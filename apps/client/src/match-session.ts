@@ -8,7 +8,7 @@ import type {
   VoiceSignalPayload,
   TutorialView,
 } from "@b5/protocol";
-import type { SeatObservation } from "@b5/rules-api";
+import type { MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
 import { ChoiceSelection } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
@@ -26,6 +26,7 @@ export type MatchSessionListener = {
   onChatMessage?: (message: ChatMessageView) => void;
   onChatHistory?: (messages: ChatMessageView[]) => void;
   onChatError?: (message: string) => void;
+  onVoiceCall?: (call: Extract<ServerMessage,{type:"voiceCall"}> | null) => void;
   onVoiceSpeaking?: (seatId: string, speaking: boolean) => void;
   onVoiceMute?: (seatId: string, muted: boolean) => void;
   onVoiceStatus?: (status: "idle" | "connecting" | "connected" | "denied" | "error", detail?: string) => void;
@@ -52,6 +53,10 @@ export class MatchSession {
   });
   private readonly choiceSelection = new ChoiceSelection();
   private pendingChoiceCommandId: string | undefined;
+  private readonly pendingMonitoredCommands=new Set<string>();
+  private voiceScope:string|undefined;
+  private voiceSuspendedForCall=false;
+  voiceCall:Extract<ServerMessage,{type:"voiceCall"}>|null=null;
   token = "";
   lobby: LobbyView | null = null;
   observation: SeatObservation | null = null;
@@ -224,10 +229,32 @@ export class MatchSession {
     });
   }
 
+  submitMonitoredDeal(intent:MonitoredDealIntent):boolean {
+    if(this.playback.active||!this.socket||this.socket.readyState!==1||this.pendingMonitoredCommands.size||!this.observation||!this.lobby?.matchId||this.observation.status!=="playing")return false;
+    const commandId=crypto.randomUUID();this.pendingMonitoredCommands.add(commandId);
+    this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId,expectedVersion:this.observation.version,kind:"monitoredDeal",args:{...structuredClone(intent)}}});return true;
+  }
+
+  invitePrivateVoice(toSeatId:string):void {
+    if(!this.socialEnabled()||!this.lobby?.matchId||this.voiceCall&&this.voiceCall.status!=="ended")return;
+    this.voiceSuspendedForCall=true;this.teardownVoice(false);
+    this.send({type:"voiceCall",matchId:this.lobby.matchId,op:"invite",toSeatId});
+    this.listeners.onVoiceCall?.(null);
+  }
+  answerPrivateVoice(accept:boolean):void {
+    const call=this.voiceCall;if(!call||call.status!=="invited"||!this.lobby?.matchId)return;
+    if(accept){this.voiceSuspendedForCall=true;this.teardownVoice(false);}
+    this.send({type:"voiceCall",matchId:this.lobby.matchId,op:accept?"accept":"decline",callId:call.callId});
+  }
+  leavePrivateVoice():void {
+    if(!this.voiceCall||!this.lobby?.matchId)return;
+    this.teardownVoice(false);this.send({type:"voiceCall",matchId:this.lobby.matchId,op:"leave",callId:this.voiceCall.callId});
+  }
+
   toggleMicMute(): boolean {
     if (!this.voice) return true;
     const muted = this.voice.toggleMute();
-    if (this.lobby?.matchId) this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted });
+    if (this.lobby?.matchId) this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted,...(this.voiceScope?{callId:this.voiceScope}:{}) });
     const you = this.lobby?.you;
     if (you) {
       this.mutedSeats.set(you, muted);
@@ -236,12 +263,14 @@ export class MatchSession {
     return muted;
   }
 
+  voiceAudience():"table"|"awaiting-private"|"private" {return this.voiceScope?"private":this.voiceSuspendedForCall?"awaiting-private":"table";}
+
   isMicMuted(): boolean {
     return this.voice?.isMuted ?? true;
   }
 
   async ensureVoice(): Promise<void> {
-    if (!this.socialEnabled() || this.voiceStarted || !this.lobby?.matchId) return;
+    if (!this.socialEnabled() || this.voiceStarted || this.voiceSuspendedForCall || !this.lobby?.matchId) return;
     this.voiceStarted = true;
     this.send({ type: "voiceReady", matchId: this.lobby.matchId });
   }
@@ -299,7 +328,7 @@ export class MatchSession {
   }
 
   dispose(): void {
-    this.disposed = true;
+    this.disposed = true;this.pendingMonitoredCommands.clear();
     this.playback.reset();
     this.listeners.onMoveCue?.(null);
     this.teardownVoice();
@@ -321,10 +350,11 @@ export class MatchSession {
     this.listeners.onReconnectUnavailable?.();
   }
 
-  private teardownVoice(): void {
+  private teardownVoice(clearCall=true): void {
     this.voice?.dispose();
     this.voice = null;
-    this.voiceStarted = false;
+    this.voiceStarted = false;this.voiceScope=undefined;
+    if(clearCall){this.voiceCall=null;this.voiceSuspendedForCall=false;}
     this.speakingSeats.clear();
     document.querySelectorAll("audio[data-voice-peer]").forEach((node) => node.remove());
   }
@@ -385,6 +415,26 @@ export class MatchSession {
 
   private onMessage(message: ServerMessage): void {
     if (this.disposed || this.reconnectRejected) return;
+    if(message.type==="commandResult"&&this.pendingMonitoredCommands.delete(message.commandId)){
+      if(!message.ok)this.listeners.onError?.(message.error??"The monitored proposal changed. Review the current revision.");
+      if(this.observation)this.listeners.onObservation?.(this.observation);return;
+    }
+    if(message.type==="voiceCall"){
+      if(message.matchId!==this.lobby?.matchId)return;
+      if(message.status==="ended"&&this.voiceCall&&this.voiceCall.status!=="ended"&&message.callId!==this.voiceCall.callId)return;
+      if(message.status==="ended"&&this.voiceSuspendedForCall&&this.voiceCall?.status==="ended")return;
+      if(message.status==="invited"&&this.voiceCall?.status==="active"&&message.callId!==this.voiceCall.callId)return;
+      if(message.status==="invited"&&message.fromSeatId===this.lobby.you){this.voiceSuspendedForCall=true;this.teardownVoice(false);}
+      const alreadyActive=message.status==="active"&&this.voiceCall?.callId===message.callId&&this.voiceScope===message.callId;
+      this.voiceCall=message;
+      if(message.status==="active"&&!alreadyActive){
+        this.voiceSuspendedForCall=true;this.teardownVoice(false);this.voiceScope=message.callId;
+        this.send({type:"voiceReady",matchId:message.matchId,callId:message.callId});
+      }else if(message.status==="ended"){
+        this.teardownVoice(false);this.voiceSuspendedForCall=false;void this.ensureVoice();
+      }
+      this.listeners.onVoiceCall?.(message);return;
+    }
     if (message.type === "commandResult" && message.commandId === this.pendingChoiceCommandId) {
       this.pendingChoiceCommandId = undefined;
       if (!message.ok) {
@@ -395,6 +445,8 @@ export class MatchSession {
       return;
     }
     if (message.type === "error") {
+      if(!message.code.startsWith("voice-"))this.pendingMonitoredCommands.clear();
+      if(message.code==="voice-call-invite"&&(!this.voiceCall||this.voiceCall.status==="ended")){this.teardownVoice();void this.ensureVoice();this.listeners.onVoiceCall?.(null);}
       this.tutorialBusy = false;
       this.choiceSelection.retry();
       this.listeners.onError?.(message.message);
@@ -415,12 +467,14 @@ export class MatchSession {
       return;
     }
     if (message.type === "voiceSpeaking") {
+      if(message.callId!==this.voiceScope)return;
       if (message.speaking) this.speakingSeats.add(message.seatId);
       else this.speakingSeats.delete(message.seatId);
       this.listeners.onVoiceSpeaking?.(message.seatId, message.speaking);
       return;
     }
     if (message.type === "voiceMute") {
+      if(message.callId!==this.voiceScope)return;
       this.mutedSeats.set(message.seatId, message.muted);
       this.listeners.onVoiceMute?.(message.seatId, message.muted);
       return;
@@ -430,7 +484,7 @@ export class MatchSession {
       return;
     }
     if (message.type === "voiceSignal") {
-      void this.voice?.handleSignal(message.fromSeatId, message.signal);
+      if(message.callId===this.voiceScope)void this.voice?.handleSignal(message.fromSeatId, message.signal);
       return;
     }
     if (message.type === "lobby") {
@@ -490,14 +544,15 @@ export class MatchSession {
   }
 
   private async onVoicePeer(message: Extract<ServerMessage, { type: "voicePeer" }>): Promise<void> {
-    if (!this.socialEnabled()) return;
+    if (!this.socialEnabled()||message.callId!==this.voiceScope||this.voiceSuspendedForCall&&!message.callId) return;
+    const scope=message.callId;
     for (const peer of message.peers) this.mutedSeats.set(peer.seatId, peer.muted);
     if (!this.voice) {
       this.voice = new VoiceSession({
         onSignal: (toSeatId, signal) => this.forwardSignal(toSeatId, signal),
         onSpeaking: (speaking) => {
           if (!this.lobby?.matchId || !this.lobby.you) return;
-          this.send({ type: "voiceSpeaking", matchId: this.lobby.matchId, speaking });
+          this.send({ type: "voiceSpeaking", matchId: this.lobby.matchId, speaking,...(scope?{callId:scope}:{}) });
         },
         onStatus: (status, detail) => {
           this.voiceStatus = status;
@@ -511,12 +566,12 @@ export class MatchSession {
       message.iceServers,
     );
     if (this.lobby?.matchId) {
-      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: this.voice.isMuted });
+      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: this.voice.isMuted,...(scope?{callId:scope}:{}) });
     }
   }
 
   private forwardSignal(toSeatId: string, signal: VoiceSignalPayload): void {
     if (!this.lobby?.matchId) return;
-    this.send({ type: "voiceSignal", matchId: this.lobby.matchId, toSeatId, signal });
+    this.send({ type: "voiceSignal", matchId: this.lobby.matchId, toSeatId, signal,...(this.voiceScope?{callId:this.voiceScope}:{}) });
   }
 }

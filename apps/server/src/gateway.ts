@@ -1,4 +1,5 @@
 import { MAX_MULTIPLAYER_PLAYERS } from "@b5/protocol";
+import {PrivateVoiceCalls,type PrivateVoiceCall} from "./private-voice";
 import {assertFactionSeat,deckFactionClaim,seatFactionClaim} from "./faction-seating";
 import { randomInt, randomUUID } from "node:crypto";
 import {
@@ -9,7 +10,7 @@ import {
   starterDeck,
 } from "@b5/card-catalog";
 import { summarizeMechanic } from "@b5/card-catalog/mechanic";
-import { Engine, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, LegalPassAgent, type LabPlacement } from "@b5/engine-kernel";
+import { Engine, DEFAULT_PLAYER_ID, BASELINE_PLAYER_ID, LegalPassAgent, monitoredNegotiationReply, type LabPlacement } from "@b5/engine-kernel";
 import type { DecisionAgent } from "@b5/rules-api";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { recordComputerDiagnostics } from "./computer-diagnostics";
@@ -69,6 +70,7 @@ function shortCode(): string {
 }
 
 export class GameGateway {
+  private readonly privateVoiceRooms=new WeakMap<LobbyRecord,PrivateVoiceCalls>();
   private readonly computerRuns = new WeakMap<LobbyRecord, Promise<void>>();
   private readonly computerAgents = new WeakMap<SeatRecord, DecisionAgent>();
   private sessions = new Map<string, { token: string; displayName: string }>();
@@ -398,6 +400,7 @@ export class GameGateway {
       lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
       await this.persist(lobby);
     } else if (
+      message.type === "voiceCall" ||
       message.type === "sendChat" ||
       message.type === "voiceReady" ||
       message.type === "voiceSignal" ||
@@ -426,6 +429,7 @@ export class GameGateway {
     token: string,
     message: Extract<
       ClientMessage,
+      | { type: "voiceCall" }
       | { type: "sendChat" }
       | { type: "voiceReady" }
       | { type: "voiceSignal" }
@@ -447,7 +451,7 @@ export class GameGateway {
         projections: [],
       };
     }
-    if (!this.humanChatEligible(lobby)) {
+    if (!this.humanChatEligible(lobby) && !(message.type === "voiceCall" && ["leave","decline"].includes(message.op))) {
       return {
         direct: [{ type: "chatError", code: "lobby", message: "Chat and voice need at least two human seats.", clientMsgId: message.type === "sendChat" ? message.clientMsgId : undefined }],
         projections: [],
@@ -484,79 +488,66 @@ export class GameGateway {
       };
     }
 
-    if (message.type === "voiceReady") {
-      const peers = lobby.seats
-        .filter((entry) => entry.controller === "human")
-        .map((entry) => ({ seatId: entry.seatId, muted: lobby.voiceMuted.get(entry.seatId) ?? false }));
-      const peerMsg: ServerMessage = {
-        type: "voicePeer",
-        matchId: lobby.matchId,
-        peers,
-        iceServers: this.iceServers,
-        you: seat.seatId,
-      };
-      return {
-        direct: [peerMsg],
-        projections: lobby.seats
-          .filter((entry) => entry.controller === "human" && entry.token !== token)
-          .map((entry) => ({
-            token: entry.token,
-            message: {
-              type: "voicePeer",
-              matchId: lobby.matchId!,
-              peers,
-              iceServers: this.iceServers,
-              you: entry.seatId,
-            },
-          })),
-      };
+    const room=this.privateVoiceRoom(lobby);
+    if(message.type==="voiceCall"){
+      try{
+        const prior=room.forSeat(seat.seatId);
+        const call=room.update(seat.seatId,message.op,lobby.seats.filter(s=>s.controller==="human").map(s=>s.seatId),message.toSeatId,message.callId);
+        // Repeating Leave for an older ended call must not interrupt a new
+        // invitation/call, alter its mute state, or publish a stale End notice.
+        if(call.status==="ended"&&prior?.callId!==call.callId)return {direct:[],projections:[]};
+        if(prior?.callId!==call.callId||prior.status!==call.status){
+          lobby.voiceMuted.set(call.fromSeatId,true);
+          if(call.status!=="invited")lobby.voiceMuted.set(call.toSeatId,true);
+        }
+        return {direct:[],projections:[...this.privateCallNotices(lobby,call),...this.voicePeerProjections(lobby),...(call.status==="active"?this.voicePeerProjections(lobby,call.callId,call.fromSeatId):[])]};
+      }catch(error){return {direct:[{type:"error",code:`voice-call-${message.op}`,message:error instanceof Error?error.message:"Private voice is unavailable."}],projections:[]};}
     }
-
-    if (message.type === "voiceSignal") {
-      const target = lobby.seats.find((entry) => entry.seatId === message.toSeatId && entry.controller === "human");
-      if (!target || target.seatId === seat.seatId) {
-        return { direct: [{ type: "error", code: "voice", message: "Invalid voice peer." }], projections: [] };
-      }
-      return {
-        direct: [],
-        projections: [
-          {
-            token: target.token,
-            message: { type: "voiceSignal", matchId: lobby.matchId, fromSeatId: seat.seatId, signal: message.signal },
-          },
-        ],
-      };
+    const scope=message.callId;
+    // A new tab may reconnect while another socket for this seat keeps a call
+    // alive. Restore only its own consented scope, never silently join table.
+    const restoredCall=message.type==="voiceReady"&&!scope?room.forSeat(seat.seatId):undefined;
+    const restoredNotice:ServerMessage[]=restoredCall?[{type:"voiceCall",matchId:lobby.matchId,...restoredCall}]:[];
+    if(restoredCall&&!room.inTable(seat.seatId))return {direct:restoredNotice,projections:[]};
+    let recipients:SeatRecord[];
+    try{
+      const ids=scope?room.peers(seat.seatId,scope):lobby.seats.filter(entry=>entry.controller==="human"&&room.inTable(entry.seatId)).map(entry=>entry.seatId);
+      if(!ids.includes(seat.seatId))throw new Error("Finish the private call before joining table voice.");
+      recipients=lobby.seats.filter(entry=>entry.controller==="human"&&ids.includes(entry.seatId));
+    }catch(error){return {direct:[{type:"error",code:"voice-call",message:error instanceof Error?error.message:"Private voice is unavailable."}],projections:[]};}
+    if(message.type==="voiceReady"){
+      const updates=this.voicePeerProjections(lobby,scope,seat.seatId);
+      return {direct:[...restoredNotice,...updates.filter(entry=>entry.token===token).map(entry=>entry.message)],projections:updates.filter(entry=>entry.token!==token)};
     }
-
-    if (message.type === "voiceSpeaking") {
-      const payload: ServerMessage = {
-        type: "voiceSpeaking",
-        matchId: lobby.matchId,
-        seatId: seat.seatId,
-        speaking: Boolean(message.speaking),
-      };
-      return {
-        direct: [],
-        projections: lobby.seats
-          .filter((entry) => entry.controller === "human")
-          .map((entry) => ({ token: entry.token, message: payload })),
-      };
+    if(message.type==="voiceSignal"){
+      const target=recipients.find(entry=>entry.seatId===message.toSeatId&&entry.seatId!==seat.seatId);
+      if(!target)return {direct:[{type:"error",code:scope?"voice-call":"voice",message:"Invalid voice peer."}],projections:[]};
+      return {direct:[],projections:[{token:target.token,message:{type:"voiceSignal",matchId:lobby.matchId,fromSeatId:seat.seatId,signal:message.signal,...(scope?{callId:scope}:{})}}]};
     }
+    if(message.type==="voiceSpeaking")return {direct:[],projections:recipients.map(entry=>({token:entry.token,message:{type:"voiceSpeaking",matchId:lobby.matchId!,seatId:seat.seatId,speaking:Boolean(message.speaking),...(scope?{callId:scope}:{})}}))};
+    lobby.voiceMuted.set(seat.seatId,Boolean(message.muted));
+    return {direct:[],projections:recipients.map(entry=>({token:entry.token,message:{type:"voiceMute",matchId:lobby.matchId!,seatId:seat.seatId,muted:Boolean(message.muted),...(scope?{callId:scope}:{})}}))};
+  }
 
-    // voiceMute
-    lobby.voiceMuted.set(seat.seatId, Boolean(message.muted));
-    const mutePayload: ServerMessage = {
-      type: "voiceMute",
-      matchId: lobby.matchId,
-      seatId: seat.seatId,
-      muted: Boolean(message.muted),
-    };
-    return {
-      direct: [],
-      projections: lobby.seats
-        .filter((entry) => entry.controller === "human")
-        .map((entry) => ({ token: entry.token, message: mutePayload })),
-    };
+  private privateVoiceRoom(lobby:LobbyRecord):PrivateVoiceCalls{
+    let room=this.privateVoiceRooms.get(lobby);if(!room){room=new PrivateVoiceCalls(()=>randomUUID());this.privateVoiceRooms.set(lobby,room);}return room;
+  }
+  private privateCallNotices(lobby:LobbyRecord,call:PrivateVoiceCall):GatewayResult["projections"]{
+    return lobby.seats.filter(seat=>seat.controller==="human"&&[call.fromSeatId,call.toSeatId].includes(seat.seatId)).map(seat=>({token:seat.token,message:{type:"voiceCall",matchId:lobby.matchId!,...call}}));
+  }
+  private voicePeerProjections(lobby:LobbyRecord,callId?:string,scopeSeat?:string):GatewayResult["projections"]{
+    const room=this.privateVoiceRoom(lobby),humans=lobby.seats.filter(seat=>seat.controller==="human");
+    const ids=callId?room.peers(scopeSeat??"",callId):humans.filter(seat=>room.inTable(seat.seatId)).map(seat=>seat.seatId);
+    const recipients=humans.filter(seat=>ids.includes(seat.seatId)),peers=recipients.map(seat=>({seatId:seat.seatId,muted:lobby.voiceMuted.get(seat.seatId)??false}));
+    return recipients.map(seat=>({token:seat.token,message:{type:"voicePeer",matchId:lobby.matchId!,peers,iceServers:this.iceServers,you:seat.seatId,...(callId?{callId}:{})}}));
+  }
+  /** Only the last socket for this authenticated seat should call this hook. */
+  disconnectSocial(token:string):GatewayResult{
+    const lobby=this.lobbyFor(token),seat=lobby?.seats.find(entry=>entry.token===token);
+    if(!lobby?.matchId||!seat)return {direct:[],projections:[]};
+    const changed=this.privateVoiceRoom(lobby).disconnect(seat.seatId);
+    for(const call of changed){lobby.voiceMuted.set(call.fromSeatId,true);lobby.voiceMuted.set(call.toSeatId,true);}
+    return {direct:[],projections:changed.length?[...changed.flatMap(call=>this.privateCallNotices(lobby,call)),...this.voicePeerProjections(lobby)]:[]};
   }
 
   private humanChatEligible(lobby: LobbyRecord): boolean {
@@ -776,10 +767,27 @@ export class GameGateway {
     const engine = lobby.engine;
     if (!engine) return;
     if (engine.state.tutorial && engine.state.tutorial.stage !== "complete") return;
+    const attemptedNegotiations=new Set<string>();
     for (let guard = 0; guard < 1024; guard += 1) {
       // Let committed receipts and recipient projections reach the socket before
       // starting another synchronous search/apply cycle. Read authority afterwards.
       await new Promise<void>(resolve => setImmediate(resolve));
+      // Negotiation replies are private, out-of-band commands: a human may own
+      // the ordinary action choice while a computer owes a draft response.
+      let replied=false;
+      if(engine.state.monitoredDeals?.drafts.length){
+        for(const participant of lobby.seats){
+          if(participant.controller!=="computer")continue;
+          const reply=monitoredNegotiationReply(engine.project(participant.seatId));
+          if(!reply)continue;
+          const key=`${participant.seatId}:${String(reply.args.contextId)}:${String(reply.args.revision??reply.args.expectedRevision)}:${reply.args.op}`;
+          if(attemptedNegotiations.has(key))continue;
+          attemptedNegotiations.add(key);
+          const result=engine.apply(participant.seatId,{...reply,matchId:engine.state.matchId,commandId:`computer-negotiation-${engine.state.version}-${guard}`});
+          if(result.ok){await this.persist(lobby);this.publish?.(this.projections(lobby));replied=true;break;}
+        }
+      }
+      if(replied)continue;
       const pending = engine.state.pending;
       if (!pending) return;
       const seat = lobby.seats.find((entry) => entry.seatId === pending.chooserSeat);

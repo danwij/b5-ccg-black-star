@@ -50974,7 +50974,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "Play before making a deal with another player.  Rotate a character with Psi of 5 or more.  If the deal is agreed upon by both players, then both players must honor the deal.  If either player literally cannot honor the deal, he loses 2 influence."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "event.monitored-deal"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "monitored_deal.webp"
@@ -50993,9 +50995,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: event.monitored-deal; owner-approved structured agreement subset, public accepted terms/private drafts, confirmed-breach exit and shared once-per-deal/player penalty; docs/monitored-deal-policy.md and docs/monitored-deal-native-validation.md; R1/R2 plus explicit owner policy owner-2026-11-18-v1; native/restart fixtures, actual sampled peers and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,
@@ -62507,7 +62509,9 @@
     "effectiveTextByRuleset": {
       "published-original-v1": "You may immediately ready any character who rotates as a result of a Monitored Deal.  Rotate this group to take the top Monitored Deal from your discard pile and put it in your hand."
     },
-    "behaviorRefsByRuleset": {},
+    "behaviorRefsByRuleset": {
+      "published-original-v1": "group.psi-arbitrators"
+    },
     "clarificationIds": [],
     "imageRefs": [
       "psi_arbitrators.webp"
@@ -62526,9 +62530,9 @@
       }
     ],
     "coverageByRuleset": {
-      "published-original-v1": "blocked"
+      "published-original-v1": "enabled"
     },
-    "coverageNote": "Blocked: Needs manual behavior worksheet. buckets=[activated-rotate] wave=blocked",
+    "coverageNote": "Enabled published-original-v1: group.psi-arbitrators; owner-approved structured agreement subset, public accepted terms/private drafts, confirmed-breach exit and shared once-per-deal/player penalty; docs/monitored-deal-policy.md and docs/monitored-deal-native-validation.md; R1/R2 plus explicit owner policy owner-2026-11-18-v1; native/restart fixtures, actual sampled peers and five-layer matrix.",
     "startingAmbassador": false,
     "raceRestricted": false,
     "damageResistance": false,

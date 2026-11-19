@@ -120,6 +120,7 @@ export interface ReadyActionReceipt {
   dispositions: Array<{actionId:string;revision:number;before:{canceled:boolean;preserved:boolean};after:{canceled:boolean;preserved:boolean};sourceId:string;generation:number}>;
 }
 export interface CardInstance {
+  directedEventPlan?:{generation:number;targetId:string|null;choice:{decline?:boolean;characterId?:string;generation?:number;conflictId?:string;role?:"support"|"oppose";rotatorId?:string;rotatorGeneration?:number}};
   eventDefinitionSnapshot?:import("@b5/rules-api").CardDefinition;
   eventApplicationDraft?:EventApplicationContext;
   eventApplicationStart?:{generation:number;index:number;sequence:number};
@@ -483,6 +484,7 @@ export interface FactionState {
 }
 
 export interface Commitment {
+  monitoredCause?:{actor:string;origin:"voluntary"|"mandatory"|"reversal"};
   unpaidConflictModifiers?:string[];
   /** Own-Psi participation or derived bonus at the resolution checkpoint. */
   usedOwnPsi?: boolean;
@@ -504,6 +506,7 @@ export interface Commitment {
 }
 
 export interface ConflictState {
+  monitoredInitiator?:{actor:string;origin:"voluntary"|"mandatory"|"reversal"};
   prolongedBase?:{recordId:string;support:number;opposition:number;sides:Record<string,number>};
   prolongedSuccessor?:string;
   worldTargetRaces?:string[];
@@ -724,7 +727,7 @@ export interface DirectedChangeRecord {
   reversed: boolean;
 }
 
-export type OperationKind = "foreignCharacterAction" | "prolongedTalks" | "agendaConspiracy" | "copyAgendaEntry" | "controlConversion" | "controlAlienTransfer" | "controlAmbassador" | "loyaltyContest" | "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
+export type OperationKind = "monitoredSource" | "monitoredPenalty" | "foreignCharacterAction" | "prolongedTalks" | "agendaConspiracy" | "copyAgendaEntry" | "controlConversion" | "controlAlienTransfer" | "controlAmbassador" | "loyaltyContest" | "unexpectedActivity" | "feint" | "doomedReturn" | "lateConflictAftermath" | "lateConflictSanction" | "lateConflictPresident" | "tacticsThree" | "timeJumpPermission" | "agendaVictoryStandard" | "heroicLeadership" | "tacticalAction" | "tacticalRetaliation" | "uniqueAgenda" | "eventReadyLock" | "promotionExpiry" | "markAbilityEffect" | "aftermathBan" | "conflictModifier" | "eventRotation" | "eventEntry" | "cardReturn" | "restrictedRestoration" | "aftermathOutcome" | "conflictIncomeRedirect" | "pawnPermission"
   | "readyLock" | "conflictConversion"
   | "gestalt"
   | "locationHealing"
@@ -793,6 +796,8 @@ export type OperationKind = "foreignCharacterAction" | "prolongedTalks" | "agend
   | "sponsorAction";
 
 export interface OperationRecord {
+  monitoredSource?: {sourcePlayId:string; toReversed:boolean; restoresOperationId?:string;monitor:import("@b5/rules-api").MonitoredEntryRef;rotationSequence:number;rotationTurn:number;rotationActionId?:string;restoreRotation?:boolean};
+  monitoredPenalty?: {id:string;contractId:string;sourcePlayId:string;reason:"breach"|"inability"};
   prolongedTransfer?:{beneficiary:string;operationId:string};
   applicationPayments?:import("./final-payments").ApplicationPaymentRefund[];
   controlConversionController?: string;
@@ -1088,6 +1093,15 @@ export interface DiscardResponseBatch {
 export interface RecoveryEventPlan {kind:import("@b5/card-behaviors").RecoveryEventKind;mode:string;targetId:string;targetGeneration:number;payerId?:string;payerGeneration?:number;conflictId?:string;marks:number;}
 export interface TacticalAttackPlan {kind:"breach"|"hostile"|"rampage"|"lashing"|"dragon"|"shot-dark";attackerId:string;attackerGeneration:number;targetId:string;targetGeneration:number;conflictId?:string;ability?:AbilityName;}
 export interface MatchState {
+  /** Runtime contains private authorizations/drafts; accepted public DTOs are projected explicitly. */
+  monitoredDeals?:import("@b5/rules-api").MonitoredDealState;
+  monitoredNegotiationRevision?:number;
+  monitoredPsi?:{entries:Array<{target:{id:string;generation:number};rotationSequence:number;groups:Array<{id:string;generation:number}>}>;saved?:{pending:PendingChoice|null;activeSeat:string|null};readying?:boolean};
+  monitoredOpening?:{actor:string;sourceId:string;sourceGeneration:number;monitor:import("@b5/rules-api").MonitoredEntryRef;rotationSequence:number;rotationActionId?:string;operationIds:string[]};
+  monitoredPenaltyEffects?:Array<{id:string;operationId:string;contractId:string;sourcePlayId:string}>;
+  monitoredBreach?:{actor:string;key:string;action:import("@b5/rules-api").MonitoredAction;assessment:Extract<import("@b5/rules-api").MonitoredActionAssessment,{kind:"requires-confirmation"}>;at:import("@b5/rules-api").MonitoredClock;entries:Array<{id:string;generation:number}>;checkpoint:MatchState;root:CommandDecisionFrame};
+  monitoredFulfillment?:{actor:string;contractId:string;clauseId:string;actionId:string;entry?:{id:string;generation:number}};
+  monitoredSeen?:{turn:number;phase:string;entries:Array<{id:string;generation:number}>;conflicts:Array<{id:string;status:string;initiated:boolean;sequence:number}>;commitments:Array<{key:string;actor:string;sequence:number}>;wars:string[];eliminated:string[]};
   /** Private while the replacement conflict is selected from its controller's hand. */
   muddyExchange?: {actor:string;turn:number;sourceId:string;sourceGeneration:number;oldCardId:string;oldCardGeneration:number;newCardId:string;newCardGeneration:number;beforeIds:string[];cursor:number};
   premonitionReplays?:Array<{actor:string;eventId:string;generation:number;sequence:number;pending:PendingChoice|null;resumeStack:MatchState["resumeStack"];phase:MatchState["phase"];substep:string;cursor:number;activeSeat:string|null;actionOpportunitySeat?:string}>;

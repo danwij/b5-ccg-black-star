@@ -1,4 +1,5 @@
 import { cloneMatchData } from "./clone-match-data";
+import {monitoredControllerChoice,monitoredNegotiationReply} from "./monitored-controller";
 import type { AgentDecision, DecisionAgent, DecisionBudget, LegalDecisionDescription, MatchCommand, PublicEvent, SeatObservation } from "@b5/rules-api";
 
 type AgentInput = Parameters<DecisionAgent["decide"]>[0];
@@ -46,7 +47,8 @@ export class LegalPassAgent implements DecisionAgent {
   }
 
   choose(input: AgentInput): AgentDecision {
-    return decisionCommand(input.observation, fallbackOptions(currentDecision(input)));
+    const monitored=monitoredControllerChoice(input.observation)??monitoredNegotiationReply(input.observation);
+    return monitored?{command:monitored}:decisionCommand(input.observation, fallbackOptions(currentDecision(input)));
   }
 }
 
@@ -64,6 +66,8 @@ export class LegalRandomAgent implements DecisionAgent {
   }
 
   async decide(input: AgentInput): Promise<AgentDecision> {
+    const monitored=monitoredControllerChoice(input.observation)??monitoredNegotiationReply(input.observation);
+    if(monitored)return {command:monitored};
     const decision = currentDecision(input);
     const options = decision.options.map(option => option.id);
     for (let i = options.length - 1; i > 0; i--) {
@@ -88,21 +92,37 @@ export function decisionCommand(observation: SeatObservation, optionId: string |
 }
 
 export interface AgentRunReport {
-  reason: "finished" | "decision-limit" | "no-pending-decision";
+  reason: "finished" | "decision-limit" | "no-pending-decision" | "human-decision";
   decisions: number;
   decisionKinds: Record<string, number>;
 }
 
-export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; observeWithPlanningState?: (seat:string)=>{observation:SeatObservation;planningState:import("@b5/rules-api").PublicStateReconstruction}; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[]; exportPublicReconstruction?: (seat: string) => import("@b5/rules-api").PublicStateReconstruction; exportPlanningState?: (seat: string) => import("@b5/rules-api").PublicHealingExport | undefined }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
+export async function runSeatAgents(engine: { state: { matchId: string; status: string; pending: { chooserSeat: string } | null; monitoredDeals?:Pick<import("@b5/rules-api").MonitoredDealState,"drafts"> }; apply: (seat: string, command: MatchCommand) => { ok: boolean; error?: { message: string } }; project: (seat: string) => SeatObservation; observeWithPlanningState?: (seat:string)=>{observation:SeatObservation;planningState:import("@b5/rules-api").PublicStateReconstruction}; decisionStamp?: () => { version: number; decisionId: string | undefined }; projectEvents?: (seat: string) => PublicEvent[]; exportPublicReconstruction?: (seat: string) => import("@b5/rules-api").PublicStateReconstruction; exportPlanningState?: (seat: string) => import("@b5/rules-api").PublicHealingExport | undefined }, agents: Record<string, DecisionAgent>, budget: DecisionBudget, limit = 400): Promise<AgentRunReport> {
   if (!Number.isInteger(limit) || limit < 0 || !Number.isFinite(budget.deadlineMs) || budget.deadlineMs <= 0) throw new Error("Invalid controller run budget.");
   const memory: Record<string, PublicEvent[]> = {};
   const report: AgentRunReport = { reason: "decision-limit", decisions: 0, decisionKinds: {} };
   for (let step = 0; step < limit && engine.state.status !== "finished"; step += 1) {
+    // Trusted scheduling may inspect recipient IDs, never feed private state to
+    // the policy. Ordinary games without drafts incur no extra projections.
+    let negotiated=false;
+    if(engine.state.monitoredDeals?.drafts.length)for(const seat of Object.keys(agents)) {
+      if(!engine.state.monitoredDeals.drafts.some(draft=>draft.audience.includes(seat)&&!draft.acceptedBy.includes(seat)))continue;
+      const observation=cloneMatchData(engine.project(seat));
+      const reply=monitoredNegotiationReply(observation);
+      if(!reply)continue;
+      const result=engine.apply(seat,{...reply,matchId:engine.state.matchId,commandId:`agent-monitored-${seat}-${observation.version}-${step}`});
+      if(!result.ok)throw new Error(result.error?.message??"Controller monitored response was rejected.");
+      report.decisions++;
+      report.decisionKinds["monitored-negotiation"]=(report.decisionKinds["monitored-negotiation"]??0)+1;
+      memory[seat]=cloneMatchData(engine.projectEvents?engine.projectEvents(seat):engine.project(seat).log);
+      negotiated=true;break;
+    }
+    if(negotiated)continue;
     const pending = engine.state.pending;
     if (!pending) break;
     const seat = pending.chooserSeat;
     const agent = agents[seat];
-    if (!agent) throw new Error(`No controller for ${seat}.`);
+    if (!agent) {report.reason="human-decision";break;}
     const observed=agent.agentType==="turn-planning"?engine.observeWithPlanningState?.(seat):undefined;
     const observation = observed?.observation??engine.project(seat);
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -112,7 +132,10 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     const started = performance.now();
     try {
       decision = await Promise.race([
-        Promise.resolve().then(() => agent.decide(input)),
+        Promise.resolve().then(() => {
+          const choice=agent.agentType==="scripted"?undefined:monitoredControllerChoice(input.observation);
+          return choice?{command:choice}:agent.decide(input);
+        }),
         new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Controller deadline exceeded for ${seat}.`)), budget.deadlineMs); }),
       ]);
     } finally { clearTimeout(timer); }
@@ -135,6 +158,6 @@ export async function runSeatAgents(engine: { state: { matchId: string; status: 
     report.decisionKinds[kind] = (report.decisionKinds[kind] ?? 0) + 1;
     memory[seat] = cloneMatchData(engine.projectEvents ? engine.projectEvents(seat) : engine.project(seat).log);
   }
-  report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : "decision-limit";
+  report.reason = engine.state.status === "finished" ? "finished" : !engine.state.pending ? "no-pending-decision" : report.reason==="human-decision"?"human-decision":"decision-limit";
   return report;
 }

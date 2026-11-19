@@ -1,4 +1,5 @@
 import { checkPlanningDeadline } from "./planning-deadline";
+import {monitoredControllerChoice,monitoredNegotiationReply} from "./monitored-controller";
 import {deckKnowledgeFor,drawPairProbabilities} from "./deck-knowledge";
 import { resolveComputerProfile, weightOption, type ComputerProfile } from "./computer-profile";
 import { activatedOf, getBehavior, type EffectOp } from "@b5/card-behaviors";
@@ -1638,7 +1639,10 @@ export class HeuristicAgent implements DecisionAgent {
 
   async decide(input: Input) { return this.choose(input); }
 
-  choose(input: Input, ranked = this.rank(input)) {
+  choose(input: Input, ranked?: ScoredAgentOption[]) {
+    const monitored=monitoredControllerChoice(input.observation)??monitoredNegotiationReply(input.observation);
+    if(monitored)return {command:monitored};
+    ranked??=this.rank(input);
     const decision = input.observation.pending!.decision!;
     if(decision.min===2&&decision.max===2&&decision.options.some(o=>o.coordinatedFire?.length)){
       const plans=[...new Map(decision.options.flatMap(o=>o.coordinatedFire??[]).map(p=>[JSON.stringify([p.selectionRefs,p.targetRef,p.conflictId]),p])).values()];

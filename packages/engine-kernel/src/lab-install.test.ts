@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogMap, ownerPoolBlocked } from "@b5/card-catalog";
+import { catalogMap } from "@b5/card-catalog";
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import type { FactionSetup } from "@b5/rules-api";
 import { Engine } from "./engine";
@@ -92,8 +92,11 @@ describe("mechanic lab install", () => {
   });
 
   it("rejects a blocked card", () => {
-    const blocked = ownerPoolBlocked()[0];
     const match = engine(true);
+    const reviewed = match["deps"].catalog.get("owner:1148")!;
+    const blocked = {...structuredClone(reviewed),id:"fixture.unreviewed-lab-group",identityKey:"fixture.unreviewed-lab-group",
+      coverageByRuleset:{...reviewed.coverageByRuleset,"published-original-v1":"blocked" as const},coverageNote:"Blocked: explicitly unreviewed test definition."};
+    match["deps"].catalog.set(blocked.id,blocked);
     expect(() =>
       match.installLab({
         extraInfluence: 0,
@@ -102,5 +105,7 @@ describe("mechanic lab install", () => {
       }),
     ).toThrow(/cannot be placed/i);
     expect(match.state.status).toBe("setup");
+    match["deps"].catalog.set(blocked.id,{...blocked,coverageByRuleset:{...blocked.coverageByRuleset,"published-original-v1":"enabled"}});
+    expect(()=>match.installLab({extraInfluence:0,note:"",placements:[{key:"reviewed",definitionId:blocked.id,seatId:"seat-1",zone:"hand"}]})).not.toThrow();
   });
 });
