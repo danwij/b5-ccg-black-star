@@ -71,3 +71,25 @@ it("does not calculate location races when no location rating bonus applies", ()
   try { engine["reconcileDirectRating"](); expect(race).not.toHaveBeenCalled(); }
   finally { race.mockRestore(); }
 });
+
+it("keeps provider order and refreshes controller and entry generation between reads", () => {
+  const { engine, agenda } = setup();
+  const definition = engine["deps"].catalog.get(agenda.definitionId)!;
+  const foreign = injectCard(engine, NARN, definition, "agenda");
+  const second = injectCard(engine, HUMAN, definition, "agenda");
+  const sources = (seat?: string) => engine["omenDirectValues"](seat).map(({ source }) => source.id);
+  expect(sources()).toEqual([agenda.id, foreign.id, second.id]);
+  expect(sources(HUMAN)).toEqual([agenda.id, second.id]);
+  expect(sources(NARN)).toEqual([foreign.id]);
+  engine["omenPrimeDirectProviders"]();
+  agenda.faceDown = true;
+  second.controllerSeat = NARN;
+  second.entryGeneration++;
+  expect(sources(HUMAN)).toEqual([]);
+  expect(sources(NARN)).toEqual([foreign.id, second.id]);
+  engine["reconcileDirectRating"]();
+  expect(second.omenDirectProviders?.map(({ seat, generation }) => [seat, generation]))
+    .toEqual([[HUMAN, second.entryGeneration - 1], [NARN, second.entryGeneration]]);
+  foreign.suppressed = true;
+  expect(sources()).toEqual([second.id]);
+});

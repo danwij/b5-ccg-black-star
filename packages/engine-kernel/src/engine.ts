@@ -13256,9 +13256,42 @@ export class Engine {
   private omenZogResolution(conflict:ConflictState):void{if(conflict.multiSide)return;const used=new Set<string>();for(const source of this.omenSources("zog")){const actor=source.controllerSeat;if(used.has(actor)||!this.omenZogReady(actor)||!this.conflictTargetsController(conflict,actor))continue;const amount=this.factionMarkTotal(faction(this.state,actor),"destiny"),answer=this.continuityRuleDecision(actor,source,"omen-zog-resolution",[conflict.id,amount,this.state.turn],[{id:"decline",label:"Do not reveal Zog!"},{id:"reveal",label:`Apply ${amount} opposition`}]);if(answer!=="reveal")continue;used.add(actor);this.omenReveal(source,[conflict.id,this.state.turn]);(conflict.strengthAdjustments??=[]).push({id:`zog-${this.state.nextSerial++}`,sourceInstanceId:source.id,role:"oppose",sideSeat:actor,amount});}}
   private omenInevitable(actor:string,source:CardInstance):void{const c=this.currentResolving();if(!c)throw new Error("Inevitable Destiny needs the just-resolved conflict.");let selected:CardInstance|undefined;const inspected:CardInstance[]=[];for(const card of this.deck(actor)){inspected.push(card);if(this.def(card).primaryType!=="aftermath")continue;const copy=new Engine(this.state.matchId,this.state.manifest,[],1,this.deps,cloneMatchData(this.state)),candidate=copy.state.instances[card.id],conflict=copy.state.conflicts.find(x=>x.id===c.id)!;if(this.behavior(source)?.aftermath?.immediate)conflict.immediateAftermaths.push(`${source.definitionId}:${conflict.id}`);candidate.zone="hand";if(copy.aftermathLegal(actor,candidate,conflict)){selected=card;break;}}this.log("chooser",`Inevitable Destiny inspects, from the top: ${inspected.map(card=>this.def(card).name).join(", ")||"an empty deck"}.`,actor);if(selected){this.moveZone(selected,"hand");selected.faceDown=true;selected.secretKey=`hand-${actor}-${this.state.nextSerial++}`;(this.state.omenInevitable??=[]).push({actor,sourceId:source.id,conflictId:c.id,selectedId:selected.id,stage:"waiting"});}else this.shuffleOwnedDeck(actor,"inevitable-destiny");}
   private omenAdvanceAftermath():boolean{while(this.state.omenInevitable?.length){const q=this.state.omenInevitable.at(-1)!;if(q.stage==="waiting"){q.stage="playing";this.state.resolvingConflictId=q.conflictId;this.state.pending=null;this.resolveAftermath(q.actor,`aftermath:${q.selectedId}`);return true;}this.state.omenInevitable.pop();this.shuffleOwnedDeck(q.actor,"inevitable-destiny");}return false;}
-  private omenDirectValues():Array<{source:CardInstance;seat:FactionState;raw:number}>{const out:Array<{source:CardInstance;seat:FactionState;raw:number}>=[];for(const source of Object.values(this.state.instances)){const spec=this.behavior(source)?.agenda;if(!spec||!spec.directRatingPerOwnRaceLocation&&spec.factionService!=="eye"||!this.inPlay(source)||source.faceDown||this.hostTextBlanked(source))continue;const seat=faction(this.state,source.controllerSeat),locations=(spec.directRatingPerOwnRaceLocation??0)*controlled(this.state,seat.seatId).filter(c=>this.inPlay(c)&&this.def(c).primaryType==="location"&&this.loyalTo(c,seat.race)).length,eye=spec.factionService==="eye"?activeFactions(this.state).filter(f=>f.seatId!==seat.seatId&&f.unrest>=4).length:0;out.push({source,seat,raw:locations+eye});}return out;}
+  private omenDirectValues(controller?: string): Array<{source: CardInstance; seat: FactionState; raw: number}> {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const values: Array<{source: CardInstance; seat: FactionState; raw: number}> = [];
+      for (const source of Object.values(this.state.instances)) {
+        if ((controller !== undefined && source.controllerSeat !== controller) || !this.inPlay(source) || source.faceDown) continue;
+        const spec = this.behavior(source)?.agenda;
+        if (!spec || (!spec.directRatingPerOwnRaceLocation && spec.factionService !== "eye") || this.hostTextBlanked(source)) continue;
+        const seat = faction(this.state, source.controllerSeat);
+        const perLocation = spec.directRatingPerOwnRaceLocation ?? 0;
+        const locations = perLocation === 0 ? 0 : perLocation * controlled(this.state, seat.seatId)
+          .filter(card => this.inPlay(card) && this.def(card).primaryType === "location" && this.loyalTo(card, seat.race)).length;
+        const eye = spec.factionService === "eye"
+          ? activeFactions(this.state).filter(rival => rival.seatId !== seat.seatId && rival.unrest >= 4).length : 0;
+        values.push({ source, seat, raw: locations + eye });
+      }
+      return values;
+    });
+  }
   private omenPrimeDirectProviders():void{for(const {source,seat,raw}of this.omenDirectValues()){const grants=source.omenDirectProviders??=[];if(!grants.some(g=>g.seat===seat.seatId&&g.generation===source.entryGeneration))grants.push({seat:seat.seatId,generation:source.entryGeneration,raw,canceled:0});}}
-  private omenDirectCanceled(seat:FactionState):number{let canceled=0;for(const {source,seat:owner,raw}of this.omenDirectValues()){if(owner.seatId!==seat.seatId)continue;const grants=source.omenDirectProviders??=[],old=grants.find(g=>g.seat===seat.seatId&&g.generation===source.entryGeneration)??{seat:seat.seatId,generation:source.entryGeneration,raw:0,canceled:0};if(!grants.includes(old))grants.push(old);if(raw<old.raw)old.canceled=Math.max(0,old.canceled-(old.raw-raw));else if(raw>old.raw)old.canceled+=raw-old.raw-this.omenBeforeGain(source,seat,raw-old.raw,true);old.raw=raw;canceled+=old.canceled;}return canceled;}
+  private omenDirectCanceled(values: ReturnType<Engine["omenDirectValues"]>): number {
+    let canceled = 0;
+    for (const { source, seat, raw } of values) {
+      const grants = source.omenDirectProviders ??= [];
+      let grant = grants.find(entry => entry.seat === seat.seatId && entry.generation === source.entryGeneration);
+      if (!grant) {
+        grant = { seat: seat.seatId, generation: source.entryGeneration, raw: 0, canceled: 0 };
+        grants.push(grant);
+      }
+      const change = raw - grant.raw;
+      if (change < 0) grant.canceled = Math.max(0, grant.canceled + change);
+      else if (change > 0) grant.canceled += change - this.omenBeforeGain(source, seat, change, true);
+      grant.raw = raw;
+      canceled += grant.canceled;
+    }
+    return canceled;
+  }
   private omenTransferSource?:CardInstance;
   private transferFromSource(source:CardInstance,...args:Parameters<Engine["transferRating"]>):ReturnType<Engine["transferRating"]>{const old=this.omenTransferSource;this.omenTransferSource=source;try{return this.transferRating(...args);}finally{this.omenTransferSource=old;}}
   private omenSameVersion(a:CardDefinition,b:CardDefinition):boolean{const x=getBehavior(a.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character,y=getBehavior(b.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.character;return a.identityKey===b.identityKey||this.otherCharacterVersion(a,b)||!!x?.mustReplaceNamed?.includes(b.name)||!!y?.mustReplaceNamed?.includes(a.name);}
@@ -25688,7 +25721,7 @@ export class Engine {
     const board = Object.values(this.state.instances).filter(source => this.inPlay(source));
     for(const seat of this.state.factions){
       // End the read-only scope before applying this seat's rating changes.
-      const {desired, retained, sponsorBonus, locations} = withProjectionStatCache(this.state, this.deps.catalog, () => {
+      const {desired, retained, sponsorBonus, locations, omenValues} = withProjectionStatCache(this.state, this.deps.catalog, () => {
         let characterBonus = 0, hostBonus = 0, retained = 0, sponsorBonus = 0;
         for (const source of board) {
           const behavior = this.behavior(source), own = source.controllerSeat === seat.seatId;
@@ -25706,9 +25739,10 @@ export class Engine {
         }
         const perLocation = activeAgendaPolicies(this.state,seat.seatId,this.deps.catalog).reduce((n,e)=>n+(e.directRatingPerOwnRaceLocation??0),0);
         const locations = perLocation === 0 ? 0 : perLocation * controlled(this.state,seat.seatId).filter(c=>this.inPlay(c) && this.def(c).primaryType==="location" && this.loyalTo(c,seat.race)).length;
-        return {desired: characterBonus + hostBonus, retained, sponsorBonus, locations};
+        return {desired: characterBonus + hostBonus, retained, sponsorBonus, locations, omenValues: this.omenDirectValues(seat.seatId)};
       });
-      const suppressed=this.omenDirectCanceled(seat),delta=desired+retained+sponsorBonus+locations-suppressed-(seat.directRatingBonusApplied??0);
+      // Outfoxed can open a choice or mutate a card. Leave the read scope before its hooks.
+      const suppressed=withoutProjectionStatCache(this.state,()=>this.omenDirectCanceled(omenValues)),delta=desired+retained+sponsorBonus+locations-suppressed-(seat.directRatingBonusApplied??0);
       if(delta){seat.influenceRating=Math.max(3,seat.influenceRating+delta);seat.appliedInfluence=Math.min(seat.appliedInfluence,seat.influenceRating);}
       seat.directRatingBonusApplied=desired+retained+sponsorBonus+locations-suppressed;
     }
