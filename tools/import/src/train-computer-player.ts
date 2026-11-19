@@ -16,7 +16,7 @@ import { freezeComputerRun } from "./freeze-computer-run.mjs";
 export interface TrainingConfig {
   schema: "b5.player-training.v1";
   trainSeeds: number[]; validationSeeds: number[]; heldOutSeeds: number[];
-  lineups: string[][]; rotations: number[];
+  lineups: string[][]; rotations: number[] | "all";
   limit: number; timeoutSeconds: number; exploration: number;
   budget: { maxSteps: number; deadlineMs: number };
   minimumCompletion?: number;
@@ -34,7 +34,8 @@ export function validateTrainingConfig(c: TrainingConfig) {
   if (c.decisionClock !== undefined && !["wall","node-budget"].includes(c.decisionClock)) throw new Error("Invalid decision clock.");
   const seeds = [...c.trainSeeds ?? [], ...c.validationSeeds ?? [], ...c.heldOutSeeds ?? []];
   if (c.schema !== "b5.player-training.v1" || !c.trainSeeds?.length || !c.validationSeeds?.length || !c.heldOutSeeds?.length || seeds.some(s => !Number.isSafeInteger(s) || s < 1 || s > 0xffffffff) || new Set(seeds).size !== seeds.length) throw new Error("Use nonempty, unique, disjoint train/validation/held-out seeds.");
-  if (!c.lineups?.length || c.lineups.some(l => l.length !== 2 || l.some(d => typeof d !== "string" || !d)) || !c.rotations?.length || new Set(c.rotations).size !== c.rotations.length || c.rotations.some(r => !Number.isInteger(r) || r < 0 || r > 1)) throw new Error("The first training experiment supports two-player lineups and rotations 0/1 only.");
+  if (!Array.isArray(c.lineups) || !c.lineups.length || c.lineups.some(l => !Array.isArray(l) || l.length < 2 || l.length > 8 || l.some(d => typeof d !== "string" || !d.trim()))) throw new Error("Use deck lineups of 2 through 8 players.");
+  if (c.rotations !== "all" && (!Array.isArray(c.rotations) || !c.rotations.length || new Set(c.rotations).size !== c.rotations.length || c.rotations.some(r => !Number.isInteger(r) || r < 0 || c.lineups.some(l => r >= l.length)))) throw new Error('Use distinct rotations valid for every lineup, or "all" for every lineup-specific order.');
   if (!Number.isInteger(c.limit) || c.limit < 1 || c.limit > 10000 || !Number.isFinite(c.timeoutSeconds) || c.timeoutSeconds <= 0 || c.timeoutSeconds > 3600 || !Number.isFinite(c.exploration) || c.exploration <= 0 || c.exploration >= 1 || !Number.isInteger(c.budget?.maxSteps) || c.budget.maxSteps < 1 || !Number.isFinite(c.budget?.deadlineMs) || c.budget.deadlineMs <= 0) throw new Error("Invalid training bounds.");
   if (!Number.isFinite(c.minimumCompletion ?? .9) || (c.minimumCompletion ?? .9) <= 0 || (c.minimumCompletion ?? .9) > 1) throw new Error("Invalid minimum completion fraction.");
 }
@@ -42,10 +43,16 @@ export function trainingJobs(c: TrainingConfig, mode: Run["mode"]): Job[] {
   validateTrainingConfig(c);
   const splits = mode === "collect" ? ["train", "validation"] as const : ["held-out"] as const;
   const jobs: Job[] = [];
+  const maxPlayers = Math.max(...c.lineups.map(decks => decks.length));
+  // Visit each lineup before advancing seats/orders, so a bounded run samples mixed table sizes early.
   for (const split of splits) for (const seed of split === "train" ? c.trainSeeds : split === "validation" ? c.validationSeeds : c.heldOutSeeds)
-    c.lineups.forEach((decks, lineup) => { for (const rotation of c.rotations) for (const subject of ["seat-1", "seat-2"])
-      for (const variant of mode === "collect" ? ["exploration"] as const : ["baseline", "candidate"] as const)
-        jobs.push({ key: `${split}-${seed}-${lineup}-${rotation}-${subject}-${variant}`, spec: { seed, decks, rotation }, subject, split, variant }); });
+    for (let order = 0; order < (c.rotations === "all" ? maxPlayers : c.rotations.length); order++)
+      for (let seat = 0; seat < maxPlayers; seat++) c.lineups.forEach((decks, lineup) => {
+        const rotation = c.rotations === "all" ? order : c.rotations[order], subject = `seat-${seat + 1}`;
+        if (rotation >= decks.length || seat >= decks.length) return;
+        for (const variant of mode === "collect" ? ["exploration"] as const : ["baseline", "candidate"] as const)
+          jobs.push({ key: `${split}-${seed}-${lineup}-${rotation}-${subject}-${variant}`, spec: { seed, decks, rotation }, subject, split, variant });
+      });
   if (jobs.length > 10000) throw new Error("At most 10000 matches per run.");
   return jobs;
 }
@@ -92,6 +99,7 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
   const label = trainingLabel(!!finished && status === "finished", rejected, winners, job.subject);
   const rows = label === null ? [] : samples.map(sample => ({ schema: "b5.action-training-row.v1", featureSchema: PLAYER_FEATURE_SCHEMA,
     match: job.key, seed: job.spec.seed, split: job.split, seat: sample.seat, version: sample.version,
+    playerCount: job.spec.decks.length, decks: job.spec.decks, rotation: job.spec.rotation,
     features: sample.candidates[sample.selected].features, selected: sample.selected, propensity: sample.propensity, label }));
   const data = rows.map(row => JSON.stringify(row)).join("\n") + (rows.length ? "\n" : "");
   writeFileSync(join(directory, job.key + ".jsonl"), data, { flag: "wx" });
@@ -107,6 +115,11 @@ export async function collectTrainingGame(job: Job, config: TrainingConfig, dire
     provenance: { sourceHash: run.sourceHash, frozenManifestHash: run.frozenManifestHash, manifest: engine?.state.manifest, baseline: config.baselinePlayerId ?? BASELINE_PLAYER_ID } };
 }
 export function summarizeTrainingGames(games: any[]) {
+  const counts = [...new Set<number>(games.flatMap(g => Array.isArray(g.job.spec?.decks) ? [g.job.spec.decks.length] : []))].sort((a, b) => a - b);
+  return { ...summarizeTrainingGroup(games), byPlayerCount: Object.fromEntries(counts.map(count => [count,
+    summarizeTrainingGroup(games.filter(g => g.job.spec?.decks?.length === count))])) };
+}
+function summarizeTrainingGroup(games: any[]) {
   const pairs: number[] = [];
   const blocks = new Map<number, number[]>();
   for (const candidate of games.filter(g => g.job.variant === "candidate")) {

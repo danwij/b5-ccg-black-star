@@ -61,6 +61,13 @@ def dataset(directory):
                 raise ValueError("Incompatible or mixed training row")
             if row["split"] != game["job"]["split"] or row["seed"] != game["job"]["spec"]["seed"] or row["seat"] != game["job"]["subject"] or row["label"] != game["label"]:
                 raise ValueError("Training row does not match its completed game")
+            spec = game["job"]["spec"]
+            if "decks" in spec:
+                count = len(spec["decks"])
+                if row.get("playerCount", count) != count or row.get("decks", spec["decks"]) != spec["decks"] or row.get("rotation", spec["rotation"]) != spec["rotation"] or row["seat"] not in [f"seat-{i + 1}" for i in range(count)]:
+                    raise ValueError("Training table context does not match its completed game")
+                # Legacy rows have no table metadata; their verified job still identifies the table.
+                row["playerCount"] = count
             if len(row["features"]) != len(features["features"]) or not all(math.isfinite(v) for v in row["features"]):
                 raise ValueError("Invalid training features")
             if row["seed"] not in run["config"]["trainSeeds" if row["split"] == "train" else "validationSeeds"] or not 0 <= row["label"] <= 1 or not 0 < row["propensity"] <= 1:
@@ -166,6 +173,7 @@ def fit(directory, output, prefix, previous=()):
                                  "trainSeeds": run["config"]["trainSeeds"], "validationSeeds": run["config"]["validationSeeds"],
                                  "trainingMatches": len({r["match"] for r in rows["train"]}), "validationMatches": len({r["match"] for r in rows["validation"]}),
                                  "trainingRows": len(y), "validationRows": len(vy), "dataFiles": files,
+                                 "playerCounts": sorted({r["playerCount"] for split in rows.values() for r in split if "playerCount" in r}),
                                  "collections": run["collections"],
                                  "python": platform.python_version(), "xgboost": xgb.__version__, "sklearn": sklearn.__version__, "numpy": np.__version__,
                                  "fitScriptHash": digest(Path(__file__).read_bytes()), "parameters": parameters if name == "xgboost" else {"max_depth": 3, "min_samples_leaf": 32, "random_state": 1}, **metrics}}

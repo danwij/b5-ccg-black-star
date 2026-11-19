@@ -10,7 +10,7 @@ fit_module = runpy.run_path(str(Path(__file__).with_name("fit-computer-player.py
 
 
 class FitPipelineTest(unittest.TestCase):
-    def fixture(self, directory, offset=0, source="frozen"):
+    def fixture(self, directory, offset=0, source="frozen", multiplayer=False, context=True):
         run = {"mode": "collect", "sourceHash": source, "frozenManifestHash": "manifest", "config": {"trainSeeds": [v + offset for v in [1, 2, 3, 4]], "validationSeeds": [v + offset for v in [5, 6]], "heldOutSeeds": [7 + offset]}}
         data = json.dumps(run).encode()
         (directory / "run.json").write_bytes(data)
@@ -21,13 +21,50 @@ class FitPipelineTest(unittest.TestCase):
             seed = index + offset
             split = "train" if index < 5 else "validation"
             label = index % 2
+            count = 4 + (index - 1) % 5 if multiplayer else 2
+            seat = f"seat-{count}" if multiplayer else "seat-1"
             rows = [{"schema": "b5.action-training-row.v1", "match": str(seed), "featureSchema": "b5.action-features.v1", "split": split, "seed": seed,
-                     "seat": "seat-1", "features": [label * 10 + i / 100, i % 2], "label": label, "propensity": .8} for i in range(40)]
+                     "seat": seat, "features": [label * 10 + i / 100, i % 2], "label": label, "propensity": .8} for i in range(40)]
+            spec = {"seed": seed, "decks": [f"deck-{i}" for i in range(count)], "rotation": count - 1}
+            if multiplayer and context:
+                for row in rows:
+                    row.update(playerCount=count, decks=spec["decks"], rotation=spec["rotation"])
             encoded = "".join(json.dumps(row) + "\n" for row in rows).encode()
             (directory / f"{seed}.jsonl").write_bytes(encoded)
-            games.append({"status": "finished", "label": label, "rejected": 0, "attempt": str(directory), "job": {"key": str(seed), "split": split, "spec": {"seed": seed}, "subject": "seat-1"},
+            games.append({"status": "finished", "label": label, "rejected": 0, "attempt": str(directory), "job": {"key": str(seed), "split": split, "spec": spec, "subject": seat},
                           "dataHash": hashlib.sha256(encoded).hexdigest(), "provenance": {"sourceHash": source}})
         (directory / "summary.json").write_text(json.dumps({"evaluated": 6, "planned": 6, "finished": 6, "sourceHash": source, "games": games}))
+
+    def test_fits_multiplayer_seats_and_preserves_table_coverage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            self.fixture(directory, multiplayer=True)
+            fit_module["fit"](directory, directory / "models", "multiplayer-v1")
+            for algorithm in ["decision-tree", "xgboost"]:
+                player = json.loads((directory / f"models/multiplayer-v1-{algorithm}.json").read_text())
+                self.assertEqual(player["provenance"]["playerCounts"], [4, 5, 6, 7, 8])
+                self.assertEqual(player["provenance"]["trainingMatches"], 4)
+            # Earlier rows remain readable using the table context in their verified jobs.
+            self.fixture(directory, multiplayer=True, context=False)
+            _, _, rows, _ = fit_module["dataset"](directory)
+            self.assertEqual({r["playerCount"] for split in rows.values() for r in split}, {4, 5, 6, 7, 8})
+
+    def test_rejects_multiplayer_rows_bound_to_the_wrong_table(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            for field, value in [("playerCount", 8), ("rotation", 0), ("decks", ["wrong-deck"]), ("seat", "seat-8")]:
+                with self.subTest(field=field):
+                    self.fixture(directory, multiplayer=True)
+                    summary = json.loads((directory / "summary.json").read_text())
+                    lines = (directory / "1.jsonl").read_text().splitlines()
+                    row = json.loads(lines[0]); row[field] = value
+                    lines[0] = json.dumps(row)
+                    data = ("\n".join(lines) + "\n").encode()
+                    (directory / "1.jsonl").write_bytes(data)
+                    summary["games"][0]["dataHash"] = hashlib.sha256(data).hexdigest()
+                    (directory / "summary.json").write_text(json.dumps(summary))
+                    with self.assertRaisesRegex(ValueError, "completed game"):
+                        fit_module["dataset"](directory)
 
     def test_combines_disjoint_collections_and_records_both_lineages(self):
         with tempfile.TemporaryDirectory() as temp:
