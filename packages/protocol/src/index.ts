@@ -120,10 +120,11 @@ export type ClientMessage =
   | { type: "spectate"; matchId: string }
   | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean }
   | { type: "sendChat"; matchId: string; channel: ChatChannel; text: string; clientMsgId: string }
-  | { type: "voiceReady"; matchId: string }
-  | { type: "voiceSignal"; matchId: string; toSeatId: string; signal: VoiceSignalPayload }
-  | { type: "voiceSpeaking"; matchId: string; speaking: boolean }
-  | { type: "voiceMute"; matchId: string; muted: boolean };
+  | { type: "voiceCall"; matchId: string; op: "invite" | "accept" | "decline" | "leave"; toSeatId?: string; callId?: string }
+  | { type: "voiceReady"; matchId: string; callId?: string }
+  | { type: "voiceSignal"; matchId: string; toSeatId: string; signal: VoiceSignalPayload; callId?: string }
+  | { type: "voiceSpeaking"; matchId: string; speaking: boolean; callId?: string }
+  | { type: "voiceMute"; matchId: string; muted: boolean; callId?: string };
 
 export interface ChatMessageView {
   messageId: string;
@@ -145,18 +146,20 @@ export type ServerMessage =
   | { type: "error"; code: string; message: string }
   | { type: "chatMessage"; message: ChatMessageView }
   | { type: "chatHistory"; matchId: string; messages: ChatMessageView[] }
+  | { type: "voiceCall"; matchId: string; callId: string; fromSeatId: string; toSeatId: string; status: "invited" | "active" | "ended" }
   | { type: "chatError"; code: string; message: string; clientMsgId?: string }
   | {
       type: "voicePeer";
+      callId?: string;
       matchId: string;
       peers: Array<{ seatId: string; muted: boolean }>;
       iceServers: IceServerConfig[];
       /** Local seat should create offers toward seats with a lower seatId (mesh bootstrap). */
       you: string;
     }
-  | { type: "voiceSignal"; matchId: string; fromSeatId: string; signal: VoiceSignalPayload }
-  | { type: "voiceSpeaking"; matchId: string; seatId: string; speaking: boolean }
-  | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean };
+  | { type: "voiceSignal"; matchId: string; fromSeatId: string; signal: VoiceSignalPayload; callId?: string }
+  | { type: "voiceSpeaking"; matchId: string; seatId: string; speaking: boolean; callId?: string }
+  | { type: "voiceMute"; matchId: string; seatId: string; muted: boolean; callId?: string };
 
 export interface LobbySeatView {
   factionKey?: string;

@@ -1,4 +1,5 @@
 import type { CardDefinition, SeatObservation } from "@b5/rules-api";
+import {exportMonitoredPublicSnapshot,hydrateMonitoredPublicSnapshot} from "./monitored-public-state";
 import { getBehavior } from "@b5/card-behaviors";
 import { Engine } from "./engine";
 import { type CardInstance, type MatchState } from "./model";
@@ -98,9 +99,10 @@ function capturePublicStateFromView(engine:Engine,recipient:string,catalog:Reado
   const publicIdentities=new Set(publicDefinitions.map(d=>d.identityKey));
   const publicNames=new Set(publicDefinitions.map(d=>d.name));
   const history={usedUnique:state.usedUnique.filter(id=>publicIdentities.has(id)),everEnteredNames:state.everEnteredNames.filter(name=>publicNames.has(name))};
+  const monitored=exportMonitoredPublicSnapshot(state.monitoredDeals,state.monitoredDeals?.contracts.length?engine.monitoredPublicCommitmentSequences():undefined);
   const continuation=state.pending?.resume.flow==="action" && state.pending.chooserSeat===recipient?"ordinary-action":state.pending?"boundary":"none";
   return structuredClone({schema:"b5.public-state.v1",binding:{recipient,version:view.version,manifestHash:view.manifest.manifestHash,decisionId:view.pending?.decisionId??null},
-    manifest:view.manifest,world,history,aftermathEffects:Object.fromEntries(state.aftermathPlays.map(play=>[play.id,(JSON.parse(play.opsJson) as unknown[]).map(op=>project(op,schema.roots.EffectOp,"aftermath-effect",policy)??null)])),factions:state.factions.map(f=>copy(f,"FactionState")),cards,conflicts,decision:view.pending,continuation,
+    manifest:view.manifest,world,history,...(monitored?{monitored}:{}),aftermathEffects:Object.fromEntries(state.aftermathPlays.map(play=>[play.id,(JSON.parse(play.opsJson) as unknown[]).map(op=>project(op,schema.roots.EffectOp,"aftermath-effect",policy)??null)])),factions:state.factions.map(f=>copy(f,"FactionState")),cards,conflicts,decision:view.pending,continuation,
     unknown:{hands:view.opponentHandCounts,decks:view.deckCounts,stored:Object.fromEntries(Object.values(state.instances).filter(c=>visible.has(c.id)&&c.storedInstanceIds.length).map(c=>[c.id,c.storedInstanceIds.length])),concealedCards:view.cards.filter(c=>c.hidden).length,references:unknownReferences}});
 }
 
@@ -137,6 +139,9 @@ function nativePublicState(packet:PublicStateReconstruction,expected:PublicState
     Object.values(value).forEach(hydrate);
   };
   hydrate(base);
+  const monitored=hydrateMonitoredPublicSnapshot(packet.monitored);
+  if(monitored)base.monitoredDeals=monitored;
+  engine.primeMonitoredPublicState(packet.monitored?.commitmentSequences);
   const refs=[...Object.keys(base.instances),...base.conflicts.map(c=>c.id),...(base.sourceActions??[]).map(a=>a.id),...base.operations.map(o=>o.id)];
   base.nextSerial=1+Math.max(0,...refs.map(id=>Number(id.match(/(\d+)$/)?.[1]??0)));
   base.pending=null;

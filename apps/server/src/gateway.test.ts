@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { phase2DuelDeck, starterDeck, ownerPoolBlocked } from "@b5/card-catalog";
+import { phase2DuelDeck, starterDeck } from "@b5/card-catalog";
 import type { ServerMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
@@ -553,14 +553,14 @@ describe("Phase 3 race and designation gates", () => {
     expect(third.observation.recipient).toBe("seat-1");
     expect(third.observation.hand).toHaveLength(1);
 
-    const blocked = ownerPoolBlocked()[0];
+    const unreviewedId = "fixture.unreviewed-lab-card";
     const denied = await gateway.handle(gateway.openSession("Blocked").token, {
       type: "createLab",
       displayName: "Blocked",
       races: ["Human", "Narn"],
       extraInfluence: 0,
-      subjectId: blocked.id,
-      placements: [{ key: "nope", definitionId: blocked.id, seatId: "seat-1", zone: "hand" }],
+      subjectId: unreviewedId,
+      placements: [{ key: "nope", definitionId: unreviewedId, seatId: "seat-1", zone: "hand" }],
     });
     expect(denied.direct.some((message) => message.type === "error")).toBe(true);
     expect(denied.projections).toHaveLength(0);

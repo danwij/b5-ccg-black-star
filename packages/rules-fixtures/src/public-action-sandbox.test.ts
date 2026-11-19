@@ -29,6 +29,12 @@ it("refuses unexported active effects and private continuations", () => {
   const engine=startAction(), catalog=engine["deps"].catalog, target=cards(engine.state,HUMAN,"fixture.human.ambassador")[0];
   target.normalDamage=1; engine["promptAction"](false);
   expect(exportPublicHealing(engine,HUMAN,catalog)).toBeDefined();
+  target.directedEventPlan={generation:target.entryGeneration,targetId:null,choice:{decline:true}};
+  const continuationIssues:string[]=[];
+  expect(exportPublicHealing(engine,HUMAN,catalog,continuationIssues)).toBeUndefined();
+  expect(continuationIssues).toEqual(["Active private directed-event continuation."]);
+  delete target.directedEventPlan;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeDefined();
   target.ignoreNormalDamageUntilEot=true;
   expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
   delete target.ignoreNormalDamageUntilEot;
@@ -200,11 +206,22 @@ it("reconstructs a natively declared and revealed conflict card", () => {
   const packet=exportPublicHealing(engine,HUMAN,catalog)!;
   expect(packet).toBeDefined();
   expect(packet.conflicts![0].source?.ref).toBe(conflict.cardInstanceId);
+  expect(conflict.monitoredInitiator).toEqual({actor:HUMAN,origin:"voluntary"});
+  expect(JSON.stringify(packet)).not.toContain("monitoredInitiator");
+  const provenance=conflict.monitoredInitiator;
+  conflict.monitoredInitiator={...provenance!,unknown:true} as typeof provenance;
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  conflict.monitoredInitiator={actor:"not-a-seat",origin:"mandatory"};
+  expect(exportPublicHealing(engine,HUMAN,catalog)).toBeUndefined();
+  conflict.monitoredInitiator=provenance;
   const before=engine.snapshot();
   const result=simulatePublicHealing(packet,`support:${actor.id}:${conflict.id}`,packet.binding,catalog.values());
   expect(engine.snapshot()).toEqual(before);
   must(chooseAction(engine,HUMAN,`support:${actor.id}:${conflict.id}`));
   expect(result.conflicts).toEqual(engine.project(HUMAN).conflicts);
+  const commitment=engine.state.conflicts[0].commitments.find(entry=>entry.instanceId===actor.id)!;
+  expect(commitment.monitoredCause).toEqual({actor:HUMAN,origin:"voluntary"});
+  expect(JSON.stringify(packet)).not.toContain("monitoredCause");
 });
 
 

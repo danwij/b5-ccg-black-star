@@ -93,12 +93,14 @@ it("projects accurate rules implementation status only in the admin catalogue", 
   const cards = await (await request("/catalog", { cookie: cookie(admin) })).json() as Array<{ id: string; rulesImplemented: boolean }>;
   expect(cards.length).toBeGreaterThan(0);
   expect(cards.every(card => typeof card.rulesImplemented === "boolean")).toBe(true);
-  for (const implemented of [true, false]) {
+  for (const implemented of new Set(cards.map(card => card.rulesImplemented))) {
     const card = cards.find(card => card.rulesImplemented === implemented);
     expect(card).toBeDefined();
     const mechanic = await (await request(`/lab/mechanic?id=${encodeURIComponent(card!.id)}`, { cookie: cookie(admin) })).json() as { placeable: boolean };
     expect(mechanic.placeable).toBe(implemented);
   }
+  const unknown = await (await request("/lab/mechanic?id=fixture.unreviewed-lab-card", { cookie: cookie(admin) })).json() as {placeable:boolean};
+  expect(unknown.placeable).toBe(false);
   const playerCards = await (await request("/catalog", { cookie: cookie(player) })).json() as Array<Record<string, unknown>>;
   expect(playerCards).toHaveLength(cards.length);
   expect(playerCards.every(card => !("rulesImplemented" in card))).toBe(true);

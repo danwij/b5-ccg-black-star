@@ -17,7 +17,7 @@ const requiredStrings = {
   createLobby: ["race"], createLab: [], setLabSeat: ["seatId"], joinLobby: ["race"], submitDeck: ["lobbyId"], acknowledge: ["lobbyId"],
   selectOpening: ["lobbyId", "ambassadorId"], startMatch: ["lobbyId"], submitCommand: [], requestSnapshot: ["matchId"], spectate: ["matchId"],
   setPreference: ["matchId"], sendChat: ["matchId", "text", "clientMsgId"], voiceReady: ["matchId"], voiceSignal: ["matchId", "toSeatId"],
-  voiceSpeaking: ["matchId"], voiceMute: ["matchId"],
+  voiceSpeaking: ["matchId"], voiceMute: ["matchId"], voiceCall: ["matchId"],
 } satisfies Record<ClientMessage["type"], string[]>;
 export function validClientMessage(value: unknown): value is ClientMessage {
   if (!record(value) || typeof value.type !== "string" || !CLIENT_MESSAGE_TYPES.has(value.type)) return false;
@@ -26,6 +26,7 @@ export function validClientMessage(value: unknown): value is ClientMessage {
   if ("displayName" in message && (typeof message.displayName !== "string" || message.displayName.length > 100)) return false;
   if ("humanDeckId" in message && !string(message.humanDeckId)) return false;
   if ("designations" in message && !strings(message.designations)) return false;
+  if (message.callId !== undefined && !string(message.callId)) return false;
   switch (message.type) {
     case "authenticate": return message.restoreMatch === undefined || typeof message.restoreMatch === "boolean";
     case "configureLobby": return (message.capacity === undefined || Number.isInteger(message.capacity) && Number(message.capacity) >= 2 && Number(message.capacity) <= MAX_MULTIPLAYER_PLAYERS) && ["addComputerRace", "addComputerDeckId", "removeComputerSeat", "updateComputerSeat", "humanDeckId", "computerDeckId", "computerPlayerId"].every(key => !(key in message) || string(message[key]));
@@ -38,6 +39,7 @@ export function validClientMessage(value: unknown): value is ClientMessage {
     case "submitCommand": return record(message.command) && ["matchId", "commandId", "kind"].every(key => string((message.command as Record<string, unknown>)[key])) && integer(message.command.expectedVersion) && record(message.command.args);
     case "setPreference": return typeof message.autoDeclineOptional === "boolean";
     case "sendChat": return message.channel === "all" || record(message.channel) && string(message.channel.dm);
+    case "voiceCall": return ["invite", "accept", "decline", "leave"].includes(String(message.op)) && (message.op === "invite" ? string(message.toSeatId) && message.callId === undefined : string(message.callId) && message.toSeatId === undefined);
     case "voiceSpeaking": return typeof message.speaking === "boolean";
     case "voiceMute": return typeof message.muted === "boolean";
     case "voiceSignal": return record(message.signal);

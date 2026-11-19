@@ -51,7 +51,8 @@ export function probeFullMobilizationPeer(peer:CardDefinition){const s=agendaRou
  if(peer.id==="owner:1556"){s.engine["addRelation"]("free-trade",[HUMAN,NARN]);s.engine["reconcileDiplomaticRatings"]();}
  const card=put(s,HUMAN,peer,"hand"),original=s.seat.appliedInfluence;
  if(["character","fleet","group","location","enhancement","agenda"].includes(peer.primaryType)){
-  const rejected=peer.primaryType==="agenda"&&!peer.subtypes.includes("Major")||["owner:1012","owner:343","owner:345","owner:1440","owner:1731","owner:1286","owner:1307","owner:1618","owner:1224","owner:1519"].includes(peer.id);
+  // This Human fixture has no matching Inner Circle sponsor for foreign racial groups, including The Right Contacts.
+  const rejected=peer.primaryType==="agenda"&&!peer.subtypes.includes("Major")||["owner:1012","owner:343","owner:345","owner:1440","owner:1731","owner:1286","owner:1307","owner:1618","owner:1224","owner:1507","owner:1519"].includes(peer.id);
   if(rejected){expect(chooseAction(s.engine,HUMAN,`sponsor:${card.id}`).ok).toBe(false);expect(owned(s,card.id).zone).toBe("hand");expect(s.seat.appliedInfluence).toBe(original);return s;}
   let target=s.hostId,price=peer.printedCost??0;const fixed:Record<string,number>={"owner:1491":6,"owner:365":8,"owner:1538":4,"owner:339":6,"owner:1028":10,"owner:1197":6,"owner:1582":10,"owner:34":10,"owner:1021":6,"owner:329":6,"owner:1000":7,"owner:1391":6,"owner:428":4,"owner:1030":7,"owner:120":12,"owner:1367":5,"owner:1732":10,"owner:1449":9,"owner:1001":4,"owner:1024":5,"owner:1232":12,"owner:315":3};
   if(peer.id==="owner:34"){const before=structuredClone(owned(s,card.id));expect(chooseAction(s.engine,HUMAN,`sponsor:${card.id}`).ok).toBe(false);expect(owned(s,card.id)).toEqual(before);expect(s.seat.appliedInfluence).toBe(original);s.host.marks.conspiracy=4;}

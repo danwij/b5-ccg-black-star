@@ -66,6 +66,8 @@ export type ResponseCardPolicy = "confrontation"|"tactical-error"|"protected"|"g
 export type ContinuityCardPolicy = "people-first"|"people-first-conflict"|"feast"|"onslaught"|"onslaught-conflict"|"search-home"|"war-crimes"|"pacification"|"subtle"|"taking-sides"|"path-conquest"|"colony"|"colony-conflict"|"nexus-win"|"contest-president"|"master-plan"|"misdirection"|"nuclear-bluff"|"surprising"|"mindwalkers"|"morden"|"magic-rock"|"meddle-unknown"|"no-return"|"implants"|"signs"|"strike-back"|"nexus"|"temporary-aid"|"thomas"|"under-protection"|"unity"|"unsung"|"pak"|"mindwipe"|"overwhelmed"|"master-manipulation"|"master-rotate"|"martial"|"oqm"|"defuse"|"maintain"|"maintain-create"|"demonstrative"|"destroy-babylon"|"mistaken"|"meddle"|"meddle-win"|"shadowwatch"|"isa-president"|"syria"|"gather"|"cyborg"|"fast-transport"|"higher-calling"|"shadow-war-fleet"|"shambah"|"balance"|"ancient"|"ranger-lennier"|"government"|"observers"|"injury"|"legend"|"culture"|"inertia"|"heavy"|"incarnate"|"incarnate-entry"|"quadrant"|"within"|"compensation"|"legacy"|"not-one"|"connections"|"shady"|"stops"|"carnage"|"begins"|"outfoxed"|"zog"|"tunnel"|"inevitable";
 
 export type EffectOp =
+  | {op:"monitoredDealContext"}
+  | {op:"retrieveTopNamedDiscard";name:string}
   | {op:"foreignCharacterAction";kind:"puppeteer"}
   | {op:"finalTemporal";kind:"talks"|"third-age"}
   | {op:"protectionExchange";kind:"abandoned"|"unstuck"}
@@ -649,6 +651,7 @@ export type ParticipantTacticKind="marked"|"predest"|"cost";
 export type FactionEventKind="stinker"|"all-cards"|"delegate"|"resigned"|"destiny";
 export type EntryPolicyEventKind="chart"|"working"|"circle";
 export interface EventBehavior {
+  monitoredDeal?:boolean;
   foreignAction?: "puppeteer";
   finalTemporal?: "talks" | "third-age";
   loyaltyContest?: boolean;
@@ -1524,6 +1527,7 @@ export interface CharacterBehavior {
 }
 
 export interface GroupBehavior {
+  psiArbitrators?:boolean;
   leadersWorldHive?:boolean;
   entryPromotionRumors?:boolean;
   continuityPolicy?:ContinuityCardPolicy;
@@ -3055,6 +3059,8 @@ const BASE_BEHAVIORS: readonly Behavior[] = [
   }}),
   behavior({id:"enhancement.changeling-net",copyEntryKind:"changeling",enhancement:{attachTo:"character",forbidAmbassador:true,uniquePerHost:true}}),
   behavior({id:"fleet.drone-fleet",copyEntryKind:"drone",fleet:{}}),
+  behavior({id:"event.monitored-deal",event:{monitoredDeal:true,influenceCost:0,target:"none",rotateControlledMinPsi:5,recordEffects:true,ops:[{op:"monitoredDealContext"}]}}),
+  behavior({id:"group.psi-arbitrators",group:{psiArbitrators:true,activated:{rotate:true,target:"none",validateTargets:true,ops:[{op:"retrieveTopNamedDiscard",name:"Monitored Deal"}]}}}),
   behavior({id:"event.coincidence",finalEventCopyKind:"coincidence",event:{influenceCost:0,target:"none",recordEffects:true,ops:[]}}),
   behavior({id:"enhancement.premonition",finalEventCopyKind:"premonition",enhancement:{targetFaction:true,targetSelfFaction:true}}),
   behavior({id:"enhancement.credit-chip",finalPaymentKind:"chip",enhancement:{attachTo:"character"}}),

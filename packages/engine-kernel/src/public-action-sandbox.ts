@@ -1,5 +1,6 @@
 import { WORLD_FIELDS, FACTION_SCALARS, exportPublicWorld, restorePublicWorld, publicWorldProblem } from "./public-world-state";
 import { getBehavior } from "@b5/card-behaviors";
+import {exportMonitoredPublicSnapshot,hydrateMonitoredPublicSnapshot} from "./monitored-public-state";
 import type { CardDefinition, PublicCard, SeatObservation, PublicHealingExport } from "@b5/rules-api";
 import { Engine } from "./engine";
 import { createMatchState, type CardInstance } from "./model";
@@ -10,6 +11,9 @@ export type { PublicHealingExport } from "@b5/rules-api";
 export function exportPublicHealing(engine: Engine, recipient: string, catalog: Map<string, CardDefinition>, issues?: string[]): PublicHealingExport | undefined {
   const reject=(reason:string)=>{issues?.push(reason);return undefined;};
   const state = engine.state, view = engine.project(recipient);
+  // A committed event target/role plan is an operative private continuation,
+  // including when its source card is outside the public in-play card list.
+  if(Object.values(state.instances).some(card=>card.directedEventPlan!==undefined))return reject("Active private directed-event continuation.");
   if(state.sponsoredCardHistory?.some(h=>!["character","fleet"].includes(catalog.get(h.definitionId)?.primaryType??"")))return reject("Unsupported sponsorship history visibility.");
   const worldProblem=publicWorldProblem(state);
   if(worldProblem)return reject(`Unreconstructed public section: ${worldProblem}.`);
@@ -25,7 +29,7 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
     if (publicOrUnused.has(key)) continue;
     // These exact provenance sections are checked against certified public
     // sources below. They are never included in the reconstruction payload.
-    if (["nativeCharacterActions", "nativeCharacterRotations", "paymentReceipts"].includes(key)) continue;
+    if (["nativeCharacterActions", "nativeCharacterRotations", "paymentReceipts", "monitoredDeals", "monitoredNegotiationRevision", "monitoredOpening", "monitoredPenaltyEffects", "monitoredBreach", "monitoredFulfillment", "monitoredSeen", "monitoredPsi"].includes(key)) continue;
     // Completed response cursors are overwritten when the next response window opens.
     if (["responseIndex","responseQueue"].includes(key) && state.responseIndex >= state.responseQueue.length) continue;
     if (JSON.stringify(state[key as keyof typeof state]) !== JSON.stringify(baseline[key as keyof typeof baseline])) return reject(`Unreconstructed match field: ${key}.`);
@@ -114,24 +118,33 @@ export function exportPublicHealing(engine: Engine, recipient: string, catalog: 
       (payment.actionKey !== undefined && (typeof payment.actionKey !== "string" || !character));
   })) return reject("Unsupported ordinary payment history.");
   const conflicts: NonNullable<PublicHealingExport["conflicts"]> = [];
+  const validMonitoredCause=(value:unknown):boolean=>{
+    if(value===undefined)return true;
+    if(!value||typeof value!=="object"||Array.isArray(value))return false;
+    const receipt=value as Record<string,unknown>;
+    return Object.keys(receipt).length===2&&Object.keys(receipt).every(key=>["actor","origin"].includes(key))&&
+      typeof receipt.actor==="string"&&state.factions.some(faction=>faction.seatId===receipt.actor)&&typeof receipt.origin==="string"&&["voluntary","mandatory","reversal"].includes(receipt.origin);
+  };
   const harmless = new Set(["id", "origin", "initiatorSeat", "type", "behaviorId", "status", "rewardMargin", "commitments", "declarationOrder", "cardInstanceId", "declarationSourceGeneration", "declaredTurn", "initiatedTurn", "initiatedType", "initiatedPhase", "reactionPresidentSeat", "politicsInitiated", "agendaRoundSeparateReveal", "agendaRoundInitiationDone", "isaDeclarationChecked", "warDefenderSeat", "targetFactionSeat", "initiatingCardTraits"]);
   for (const c of state.conflicts) {
+    if(!validMonitoredCause(c.monitoredInitiator)||c.commitments.some(entry=>!validMonitoredCause(entry.monitoredCause)))return reject("Invalid private monitored action provenance.");
     if(!validConflictHistory(c,state.factions.map(f=>f.seatId)))return reject("Invalid public conflict history.");
     if (!["diplomacy", "intrigue", "military", "psi", "leadership"].includes(c.type) || c.faceDown || c.status !== "initiated" || c.multiSide || c.war ||
-        Object.entries(c).some(([key,value]) => !harmless.has(key) && value !== null && value !== undefined && value !== false && value !== 0 && !(typeof value === "object" && Object.keys(value).length === 0))) return reject("Unsupported public state or dependency.");
+        Object.entries(c).some(([key,value]) => !harmless.has(key) && key!=="monitoredInitiator" && value !== null && value !== undefined && value !== false && value !== 0 && !(typeof value === "object" && Object.keys(value).length === 0))) return reject("Unsupported public state or dependency.");
     const source = c.cardInstanceId ? state.instances[c.cardInstanceId] : undefined;
     if (c.cardInstanceId && (c.origin !== "card" || !source || source.zone !== "support" || source.faceDown || source.controllerSeat !== c.initiatorSeat ||
         !cards.some(card => card.ref === source.id) || c.declarationSourceGeneration !== source.entryGeneration ||
         !plainConflictSource(catalog.get(source.definitionId)!, state.manifest.rulesetId, source.id, [c]))) return reject("Unsupported public state or dependency.");
     const behavior = getBehavior(c.behaviorId)?.conflict;
     if (behavior && Object.entries(behavior).some(([key,value]) => !["conflictType", "onWin", "onLose", "rewardMargin"].includes(key) && value !== null && value !== undefined && value !== false && value !== 0)) return reject("Unsupported public state or dependency.");
-    if (c.commitments.some(e => !["support", "oppose", "leader"].includes(e.role) || (e.entryGeneration !== undefined && e.entryGeneration !== state.instances[e.instanceId]?.entryGeneration) || Object.entries(e).some(([key,value]) => !["instanceId","seatId","sideSeat","role","sourceAbility","asAbility","entryGeneration","cardActionId","leadingFleetId","halfContribution","usedOwnPsi"].includes(key) && value !== undefined && value !== false && value !== null && !(Array.isArray(value) && value.length === 0)) || (e.cardActionId && !actions.some(a=>a.id===e.cardActionId && a.sourceId===e.instanceId)) || !cards.some(card => card.ref === e.instanceId))) return reject("Unsupported public state or dependency.");
+    if (c.commitments.some(e => !["support", "oppose", "leader"].includes(e.role) || (e.entryGeneration !== undefined && e.entryGeneration !== state.instances[e.instanceId]?.entryGeneration) || Object.entries(e).some(([key,value]) => !["instanceId","seatId","sideSeat","role","sourceAbility","asAbility","entryGeneration","cardActionId","leadingFleetId","halfContribution","usedOwnPsi","monitoredCause"].includes(key) && value !== undefined && value !== false && value !== null && !(Array.isArray(value) && value.length === 0)) || (e.cardActionId && !actions.some(a=>a.id===e.cardActionId && a.sourceId===e.instanceId)) || !cards.some(card => card.ref === e.instanceId))) return reject("Unsupported public state or dependency.");
     conflicts.push({ id:c.id, type:c.type as import("@b5/rules-api").AbilityName, initiator:c.initiatorSeat, behaviorId:c.behaviorId, requiredMargin:c.rewardMargin, source: source ? { ref:source.id, generation:source.entryGeneration } : undefined, declaredTurn:c.declaredTurn, initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, initiatedPhase:c.initiatedPhase, reactionPresidentSeat:c.reactionPresidentSeat, politicsInitiated:c.politicsInitiated, agendaRoundSeparateReveal:c.agendaRoundSeparateReveal, agendaRoundInitiationDone:c.agendaRoundInitiationDone, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,
-      commitments:c.commitments.map(e=>({ref:e.instanceId,seat:e.seatId,role:e.role as "support"|"oppose"|"leader",ability:e.asAbility,sourceAbility:e.sourceAbility,sideSeat:e.sideSeat,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId})) });
+      commitments:c.commitments.map(e=>({ref:e.instanceId,seat:e.seatId,role:e.role as "support"|"oppose"|"leader",ability:e.asAbility,sourceAbility:e.sourceAbility,sideSeat:e.sideSeat,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId,...(e.entryGeneration!==undefined?{entryGeneration:e.entryGeneration}:{})})) });
   }
   const options = view.pending?.decision?.options.filter(o => (o.id.startsWith("sponsor:") && cards.some(c=>c.ref===o.id.slice(8) && c.zone==="hand") && o.sponsorshipQuotes?.length || o.id.startsWith("assist:") || o.id.startsWith("lead:") || o.id.startsWith("support:") || o.id.startsWith("oppose:") || o.id.startsWith("heal:") || o.id.startsWith("repair:") && state.instances[o.id.slice(7)].normalDamage <= view.factions.find(f => f.seatId === recipient)!.availableInfluence)).map(o => o.id) ?? [];
   if (!options.length) return reject("No supported legal root action.");
-  return structuredClone({ schema: "b5.public-actions.v6", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
+  const monitored=exportMonitoredPublicSnapshot(state.monitoredDeals,state.monitoredDeals?.contracts.length?engine.monitoredPublicCommitmentSequences():undefined);
+  return structuredClone({ ...(monitored?{monitored}:{}),schema: "b5.public-actions.v6", binding: { recipient, version: view.version, decisionId: view.pending!.decisionId, manifestHash: view.manifest.manifestHash },
     manifest: view.manifest, turn: view.turn, world:exportPublicWorld(state,cards.filter(c=>["character","fleet"].includes(catalog.get(c.definitionId)!.primaryType)).map(c=>catalog.get(c.definitionId)!.identityKey)), factions: view.factions.map(f => ({ seatId: f.seatId, factionId: f.factionId, race: f.race, displayName: f.displayName, designations:[...f.designations],
       influenceRating: f.influenceRating, appliedInfluence: f.appliedInfluence, temporaryInfluence: f.temporaryInfluence, ambassadorInstanceId: state.factions.find(s=>s.seatId===f.seatId)!.ambassadorInstanceId })), cards, actions, conflicts, options,
     unknown: { hands: view.opponentHandCounts, decks: view.deckCounts } });
@@ -185,10 +198,17 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
   engine.state.conflicts = (packet.conflicts ?? []).map(c => ({ id:c.id, origin:"card", initiatorSeat:c.initiator, type:c.type, behaviorId:c.behaviorId,
     cardInstanceId:c.source?.ref ?? null,declarationSourceGeneration:c.source?.generation,declarationBlankedAtReveal:c.source ? false : undefined,declaredTurn:c.declaredTurn,initiatedTurn:c.initiatedTurn, initiatedType:c.initiatedType, initiatedPhase:c.initiatedPhase, reactionPresidentSeat:c.reactionPresidentSeat, politicsInitiated:c.politicsInitiated, agendaRoundSeparateReveal:c.agendaRoundSeparateReveal, agendaRoundInitiationDone:c.agendaRoundInitiationDone, isaDeclarationChecked:c.isaDeclarationChecked, warDefenderSeat:c.warDefenderSeat, targetFactionSeat:c.targetFactionSeat, initiatingCardTraits:c.initiatingCardTraits,revealedCardId:null,faceDown:false,status:"initiated",resolveFirst:false,rewardMargin:c.requiredMargin,multiSide:false,war:false,automaticOpposition:0,
     targetLocationId:null,targetCardId:null,alternateParticipationAbilities:[],participantHalfDamageSeats:[],
-    commitments:c.commitments.map(e=>({instanceId:e.ref,seatId:e.seat,sideSeat:e.sideSeat,role:e.role,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId,entryGeneration:engine.state.instances[e.ref].entryGeneration,sourceAbility:e.sourceAbility,asAbility:e.ability,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi})),
+    commitments:c.commitments.map(e=>({instanceId:e.ref,seatId:e.seat,sideSeat:e.sideSeat,role:e.role,cardActionId:e.cardActionId,leadingFleetId:e.leadingFleetId,...(e.entryGeneration!==undefined?{entryGeneration:e.entryGeneration}:{}),sourceAbility:e.sourceAbility,asAbility:e.ability,halfContribution:e.halfContribution,usedOwnPsi:e.usedOwnPsi})),
     won:null,rewardThresholdMet:null,contested:null,support:0,opposition:0,sides:{},declarationOrder:0,immediateAftermaths:[],selectedFilter:null,locationsCapturedIds:[],locationsNeutralizedIds:[] }));
+  const monitored=hydrateMonitoredPublicSnapshot(packet.monitored);
+  if(monitored)engine.state.monitoredDeals=monitored;
+  engine.primeMonitoredPublicState(packet.monitored?.commitmentSequences);
   const assumptions: string[] = [];
+  const monitoredBoundary=()=>{
+    if(engine.state.monitoredBreach)throw new Error("Monitored agreement requires explicit confirmation; simulation stops before committing the warned action.");
+  };
   const finishSponsor = () => {
+    monitoredBoundary();
     const pending=engine.state.pending;
     if (pending?.resume.flow === "sponsor-pick" && pending.chooserSeat === packet.binding.recipient) {
       const sponsor = [...(engine.project(packet.binding.recipient).pending?.decision?.options ?? [])].sort((a,b)=>(a.influenceCost ?? Infinity)-(b.influenceCost ?? Infinity) || a.id.localeCompare(b.id))[0];
@@ -203,6 +223,7 @@ export function simulatePublicHealing(packet: PublicHealingExport, option: strin
       if(!result.ok) throw new Error("Unsupported response.");
       assumptions.push(`${response.chooserSeat} declines response`);
     }
+    monitoredBoundary();
     if(engine.state.pending?.resume.flow !== "action") throw new Error("Unsupported action continuation.");
   };
   engine.state.pending = { decisionId: "simulation-heal", chooserSeat: packet.binding.recipient, kind: "action", optional: false, visibility: "public",

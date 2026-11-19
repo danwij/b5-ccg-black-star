@@ -267,7 +267,12 @@ wss.on("connection", (socket, request) => {
   });
   socket.on("close", () => {
     if (!token) return;
-    sockets.get(token)?.delete(socket);
+    const remaining=sockets.get(token);
+    remaining?.delete(socket);
+    if(!remaining?.size){
+      sockets.delete(token);
+      for(const projection of gateway.disconnectSocial(token).projections)for(const target of sockets.get(projection.token)??[])sendAuthorized(target,projection.message);
+    }
   });
 });
 

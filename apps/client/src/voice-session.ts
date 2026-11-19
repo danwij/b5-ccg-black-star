@@ -20,6 +20,7 @@ export class VoiceSession {
   private audioCtx: AudioContext | null = null;
   private iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
   private disposed = false;
+  private lifecycle=0;
 
   constructor(private readonly handlers: VoiceSessionHandlers) {}
 
@@ -39,15 +40,19 @@ export class VoiceSession {
 
   async start(you: string, peerSeatIds: string[], iceServers: IceServerConfig[]): Promise<void> {
     this.disposed = false;
+    const lifecycle=this.lifecycle;
     this.iceServers = iceServers.length > 0 ? iceServers : [{ urls: "stun:stun.l.google.com:19302" }];
     if (!this.localStream) {
       this.handlers.onStatus("connecting");
       try {
-        this.localStream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true },
           video: false,
         });
+        if(this.disposed||lifecycle!==this.lifecycle){for(const track of stream.getTracks())track.stop();return;}
+        this.localStream=stream;
       } catch {
+        if(this.disposed||lifecycle!==this.lifecycle)return;
         this.handlers.onStatus("denied", "Microphone permission denied.");
         return;
       }
@@ -55,13 +60,19 @@ export class VoiceSession {
       this.startVad();
     }
     const others = peerSeatIds.filter((seatId) => seatId !== you).sort();
+    for(const [id,connection] of this.peers)if(!others.includes(id)){
+      connection.close();this.peers.delete(id);
+      document.querySelectorAll<HTMLAudioElement>("audio[data-voice-peer]").forEach(audio=>{if(audio.dataset.voicePeer===id)audio.remove();});
+    }
     for (const peerId of others) {
       if (this.peers.has(peerId)) continue;
       const pc = this.ensurePeer(peerId);
       // Deterministic offerer: higher seatId creates the offer.
       if (you > peerId) {
         const offer = await pc.createOffer();
+        if(this.disposed||lifecycle!==this.lifecycle)return;
         await pc.setLocalDescription(offer);
+        if(this.disposed||lifecycle!==this.lifecycle)return;
         if (offer.sdp) this.handlers.onSignal(peerId, { kind: "offer", sdp: offer.sdp });
       }
     }
@@ -72,8 +83,10 @@ export class VoiceSession {
     const pc = this.ensurePeer(fromSeatId);
     if (signal.kind === "offer") {
       await pc.setRemoteDescription({ type: "offer", sdp: signal.sdp });
+      if(this.disposed)return;
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
+      if(this.disposed)return;
       if (answer.sdp) this.handlers.onSignal(fromSeatId, { kind: "answer", sdp: answer.sdp });
       return;
     }
@@ -109,7 +122,7 @@ export class VoiceSession {
   }
 
   dispose(): void {
-    this.disposed = true;
+    this.disposed = true;this.lifecycle++;
     if (this.vadTimer != null) {
       window.clearInterval(this.vadTimer);
       this.vadTimer = null;
@@ -136,7 +149,7 @@ export class VoiceSession {
       pc.addTrack(track, this.localStream!);
     }
     pc.onicecandidate = (event) => {
-      if (!event.candidate) return;
+      if (this.disposed||!event.candidate) return;
       this.handlers.onSignal(peerId, {
         kind: "ice",
         candidate: event.candidate.candidate,
@@ -145,6 +158,7 @@ export class VoiceSession {
       });
     };
     pc.ontrack = (event) => {
+      if(this.disposed)return;
       const stream = event.streams[0];
       if (!stream) return;
       let audio = document.querySelector<HTMLAudioElement>(`audio[data-voice-peer="${peerId}"]`);

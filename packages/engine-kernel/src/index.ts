@@ -1,4 +1,5 @@
 export { Engine, checkInvariants } from "./engine";
+export {monitoredNegotiationReply,monitoredControllerChoice} from "./monitored-controller";
 export type { EngineDeps, LabInstallRequest, LabPlacement } from "./engine";
 export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, runSeatAgents } from "./agents";
 export type { AgentRunReport } from "./agents";

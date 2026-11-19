@@ -1,4 +1,5 @@
 import type { CardInstance } from "../../engine-kernel/src/model";
+import {injectCard} from "./card-matrix/inject";
 import { describe, expect, it } from "vitest";
 import {
   OWNER_POOL,
@@ -35,7 +36,7 @@ describe("Phase 4 owner-pool mapping", () => {
     expect(DECISIONS.find((d) => d.decisionId === "D07")?.selectedInterpretation).toBe("no-tournament-preset");
   });
 
-  it("enables a vanilla owner body and keeps complex owner text blocked", () => {
+  it("enables vanilla owner bodies while retaining explicit blocked-definition gates", () => {
     const vanilla = OWNER_POOL.find(
       (card) =>
         card.coverageByRuleset["published-original-v1"] === "enabled" &&
@@ -45,10 +46,10 @@ describe("Phase 4 owner-pool mapping", () => {
     expect(vanilla).toBeTruthy();
     expect(isEnabled(vanilla!)).toBe(true);
 
-    const blocked = OWNER_POOL.find((card) => card.coverageByRuleset["published-original-v1"] === "blocked");
-    expect(blocked).toBeTruthy();
-    expect(isEnabled(blocked!)).toBe(false);
-    expect(blocked!.coverageNote).toMatch(/Blocked/i);
+    const blocked = {...structuredClone(vanilla!),coverageByRuleset:{...vanilla!.coverageByRuleset,"published-original-v1":"blocked" as const},
+      coverageNote:"Blocked: intentionally unreviewed definition for the coverage gate."};
+    expect(isEnabled(blocked)).toBe(false);
+    expect(blocked.coverageNote).toMatch(/Blocked/i);
   });
 
   it("D02 no longer blocks targetless aftermath coverage", () => {
@@ -67,52 +68,24 @@ describe("Phase 4 owner-pool mapping", () => {
 
   it("rejects sponsoring a blocked owner card", () => {
     const engine = startAction({ humanThird: "fixture.event.gain-one" });
-    const blocked = ownerPoolBlocked().find((card) => card.id === "owner:1148");
-    expect(blocked?.name).toBe("Psi Arbitrators");
-    expect(blocked?.primaryType).toBe("group");
-    expect(isEnabled(blocked!)).toBe(false);
-    const serial = engine.state.nextSerial++;
-    engine.state.instances[`blocked-${serial}`] = {
-      linkedInstanceId: null,
-      freeReplaceWithName: null,
-      suppressedBoldTraits: [],
-      suppressionClearedUntilEot: false,
-      suppressedUntilTurn: null,
-      id: `blocked-${serial}`,
-      definitionId: blocked!.id,
-      ownerSeat: HUMAN,
-      controllerSeat: HUMAN,
-      zone: "hand",
-      rotated: false,
-      neutralized: false,
-      neutralizedAtTurn: null,
-      normalDamage: 0,
-      severeDamage: 0,
-      marks: {},
-      entryGeneration: 1,
-      secretKey: `b-${serial}`,
-      faceDown: true,
-      attachedTo: null,
-      leaderOf: null,
-      sustainLeadership: false,
-      continuous: [],
-      printedDelta: {},
-      zeroed: false,
-      resolutionDouble: false,
-      chaos: 0,
-      suppressed: false,
-      capturedFromSeat: null,
-      captureMethod: null,
-      controlUntilEotPriorSeat: null,
-      temporaryUntilEndOfTurn: false,
-      dustNeutralizeAtEot: false,
-      dustStartedZeroPsi: false,
-      storedInstanceIds: [],
-      storedOnInstanceId: null,
-      lastEntryMethod: null,
-    };
-    const result = play(engine, HUMAN, `sponsor:blocked-${serial}`);
+    const reviewed = getCard("owner:1148")!;
+    const blocked = {...structuredClone(reviewed),coverageByRuleset:{...reviewed.coverageByRuleset,"published-original-v1":"blocked" as const}};
+    blocked.id = "fixture.unreviewed-owner-group";
+    blocked.identityKey = blocked.id;
+    blocked.coverageNote = "Blocked: intentionally unreviewed definition for the coverage gate.";
+    const seat = engine.state.factions.find(f => f.seatId === HUMAN)!;
+    seat.influenceRating = 20;seat.appliedInfluence = 0;
+    engine["deps"].catalog.set(blocked.id, blocked);
+    expect(isEnabled(blocked)).toBe(false);
+    const card = injectCard(engine,HUMAN,blocked,"hand");
+    const enabled = {...blocked,coverageByRuleset:{...blocked.coverageByRuleset,"published-original-v1":"enabled" as const}};
+    engine["deps"].catalog.set(enabled.id,enabled);
+    expect(engine["canSponsor"](seat,card)).toBe(true);
+    engine["deps"].catalog.set(blocked.id,blocked);
+    const before=structuredClone({card,factions:engine.state.factions});
+    const result = play(engine, HUMAN, `sponsor:${card.id}`);
     expect(result.ok).toBe(false);
+    expect({card:engine.state.instances[card.id],factions:engine.state.factions}).toEqual(before);
   });
 });
 
@@ -192,13 +165,12 @@ describe("Phase 4 wave spot checks", () => {
     expect(linked.length).toBe(13);
   });
 
-  it("keeps only the deliberately deferred Monitored Deal family blocked, with reasons", () => {
-    const blocked = ownerPoolBlocked();
-    expect(blocked.map(card => card.id).sort()).toEqual(["owner:1148", "owner:936"]);
-    expect(blocked.map(card => card.name).sort()).toEqual(["Monitored Deal", "Psi Arbitrators"]);
-    for (const card of blocked) {
-      expect(card.coverageNote).toMatch(/Blocked:/i);
-      expect(isEnabled(card)).toBe(false);
+  it("enables the final reviewed owner family without changing normalized published seeds", () => {
+    expect(ownerPoolBlocked()).toEqual([]);
+    for (const id of ["owner:936","owner:1148"]) {
+      const card=OWNER_POOL.find(card=>card.id===id)!;
+      expect(isEnabled(card)).toBe(true);
+      expect(card.coverageNote).toContain("owner-approved structured agreement subset");
     }
     expect(isEnabled(getCard("published.carrier-group")!)).toBe(true);
     expect(isEnabled(getCard("published.not-meant-to-be")!)).toBe(true);
