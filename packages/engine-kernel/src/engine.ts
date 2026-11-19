@@ -21126,12 +21126,26 @@ export class Engine {
       for(const seat of activeFactions(this.state).filter(f=>!this.reactionReadySkip(f.seatId)))this.applyOps(seat.seatId,source,[{op:"forceApplyInfluence",basis:"fixed",amount:this.factionMarkTotal(seat,mark)}],[`seat:${seat.seatId}`]);
     }
   }
-  private reconcileMarkBoundCharacters():void{
-    this.withDiscardBatch(()=>{for(const source of Object.values(this.state.instances))if(this.inPlay(source)&&!this.hostTextBlanked(source)&&this.behavior(source)?.character?.conditionCharacter==="krantz")for(const target of controlled(this.state,source.controllerSeat))if(this.inPlay(target)&&isZathrasFamilyCard(this.def(target)))this.removeInstance(target,"discard");});
-    this.withDiscardBatch(()=>{for(const source of Object.values(this.state.instances)){
-      const marks=this.behavior(source)?.character?.discardWithFactionMarks;
-      if(marks && this.inPlay(source) && !this.hostTextBlanked(source) && marks.some(mark=>this.factionMarkTotal(faction(this.state,source.controllerSeat),mark)>0))this.removeInstance(source,"discard");
-    }});
+  private reconcileMarkBoundCharacters(): void {
+    this.withDiscardBatch(() => {
+      for (const source of Object.values(this.state.instances)) {
+        if (!this.inPlay(source) || this.behavior(source)?.character?.conditionCharacter !== "krantz"
+          || this.hostTextBlanked(source)) continue;
+        for (const target of controlled(this.state, source.controllerSeat)) {
+          if (this.inPlay(target) && isZathrasFamilyCard(this.def(target))) this.removeInstance(target, "discard");
+        }
+      }
+    });
+    this.withDiscardBatch(() => {
+      for (const source of Object.values(this.state.instances)) {
+        if (!this.inPlay(source)) continue;
+        const marks = this.behavior(source)?.character?.discardWithFactionMarks;
+        if (marks && !this.hostTextBlanked(source)
+          && marks.some(mark => this.factionMarkTotal(faction(this.state, source.controllerSeat), mark) > 0)) {
+          this.removeInstance(source, "discard");
+        }
+      }
+    });
   }
   private markedPlayRecords():Array<{key:string;definitionId:string;turn?:number;playerSeat?:string}>{return [
     ...this.state.eventPlays.map(play=>({key:`event:${play.id}`,definitionId:play.definitionId,turn:play.turn,playerSeat:play.playerSeat})),

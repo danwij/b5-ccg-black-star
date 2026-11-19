@@ -51,6 +51,20 @@ for(const restart of [false,true]) {
     expect(owned(s,wrongType.id).zone).toBe("support");
   });
 }
+it("Krantz reconciles his faction's Zathras cards only while his text is active", () => {
+  const s = foreignActionSetup("owner:402");
+  const krantz = put(s, HUMAN, s.catalog.get("owner:856")!, "innerCircle");
+  const own = put(s, HUMAN, s.catalog.get("owner:1721")!);
+  const other = put(s, NARN, s.catalog.get("owner:1722")!);
+  krantz.suppressed = true;
+  s.engine["reconcileMarkBoundCharacters"]();
+  expect(owned(s, own.id).zone).toBe("support");
+  krantz.suppressed = false;
+  s.engine["reconcileMarkBoundCharacters"]();
+  expect(owned(s, own.id).zone).toBe("discard");
+  expect(owned(s, other.id).zone).toBe("support");
+});
+
 it("Family ability aura counts and enhances characters, never a group with the same apparent name",()=>{
   const s=foreignActionSetup("owner:402");
   const first=put(s,NARN,s.catalog.get("owner:1726")!);
