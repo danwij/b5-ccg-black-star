@@ -6943,7 +6943,11 @@ export class Engine {
     }
   }
 
-  private timingEnhancements():CardInstance[]{return Object.values(this.state.instances).filter(source=>this.inPlay(source) && !source.faceDown && !source.neutralized && !this.hostTextBlanked(source) && this.behavior(source)?.enhancement);}
+  private timingEnhancements(): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(source => this.inPlay(source) && !source.faceDown && !source.neutralized
+        && this.behavior(source)?.enhancement && !this.hostTextBlanked(source)));
+  }
   private corporateRaceProtection(race:string):boolean{return activeFactions(this.state).some(seat=>seat.race===race && this.corporateProtection(seat.seatId));}
   private corporateProtection(seatId:string,raceWide=false):boolean {
     const target=faction(this.state,seatId);
@@ -13195,7 +13199,11 @@ export class Engine {
   private searchReactionCardPlayed(actor:string,played:CardInstance,publicPlay=false):void{if((this.def(played).printedMarks.shadow??0)<=0)return;for(const source of Object.values(this.state.instances).filter(c=>this.continuityKind(c)==="signs"&&c.faceDown&&this.inPlay(c)&&!this.hostTextBlanked(c))){const seat=source.controllerSeat,host=this.contingencyHostLive(source);if(!publicPlay&&played.faceDown&&seat!==actor)continue;if(!host||this.state.searchSignsUses?.includes(seat))continue;const answer=this.continuityRuleDecision(seat,source,"signs-reveal",[played.id,played.entryGeneration,this.state.turn],[{id:"decline",label:"Do not reveal Signs and Portents"},{id:"reveal",label:"Reveal Signs and Portents"}]);if(answer!=="reveal")continue;(this.state.searchSignsUses??=[]).push(seat);this.agendaRoundReveal(source,seat);source.faceDown=false;this.removeInstance(source,"discard");const chosen:string[]=[],types=new Set<string>();for(let n=0;n<3;n++){const cards=this.deck(seat).filter(c=>this.searchReactionSignsEligible(c)&&!types.has(this.def(c).primaryType));if(!cards.length)break;const id=this.continuityRuleDecision(seat,source,"signs-search",[played.id,played.entryGeneration,n,chosen],[{id:"done",label:"Finish searching"},...cards.map(c=>({id:c.id,label:this.def(c).name}))],true);if(!id||id==="done")break;const card=cards.find(c=>c.id===id);if(!card)throw new Error("Choose a different primary card type picturing or requiring Vorlon Marks.");chosen.push(id);types.add(this.def(card).primaryType);}this.finishFilteredSearch(seat,chosen);}}
 
   private continuityKind(card:CardInstance|undefined){const b=card?this.behavior(card):undefined;return b?.contingency?.continuityPolicy??b?.character?.continuityPolicy??b?.fleet?.continuityPolicy??b?.enhancement?.continuityPolicy??b?.agenda?.continuityPolicy??b?.aftermath?.continuityPolicy??b?.event?.continuityPolicy??b?.conflict?.continuityPolicy??b?.group?.continuityPolicy??b?.location?.continuityPolicy;}
-  private continuitySources(kind:import("@b5/card-behaviors").ContinuityCardPolicy,includeBlanked=false){return Object.values(this.state.instances).filter(c=>this.inPlay(c)&&!c.faceDown&&this.continuityKind(c)===kind&&(includeBlanked||!this.hostTextBlanked(c)));}
+  private continuitySources(kind: import("@b5/card-behaviors").ContinuityCardPolicy, includeBlanked = false): CardInstance[] {
+    return withProjectionStatCache(this.state, this.deps.catalog, () => Object.values(this.state.instances)
+      .filter(source => this.inPlay(source) && !source.faceDown && this.continuityKind(source) === kind
+        && (includeBlanked || !this.hostTextBlanked(source))));
+  }
   private continuityPrompt(actor:string,source:CardInstance,kind:string,options:ChoiceOption[],data:Record<string,unknown>={},privateChoice=false,min=1,max=1){this.prompt(this.choice({questionSourceId:source.id,chooserSeat:actor,kind:"list",optional:min===0,visibility:privateChoice?"chooser":"public",prompt:"Choose an effect of "+this.def(source).name+".",publicPrompt:`${this.name(actor)} is resolving ${this.def(source).name}.`,options,min,max,resume:{flow:"continuity-card",kind,sourceId:source.id,generation:source.entryGeneration,turn:this.state.turn,aftermathPlayId:this.aftermathPlayContextId??undefined,...data}}));}
   private omenSecondary(run:()=>void):void{const start=this.state.operations.length;try{run();}finally{for(const op of this.state.operations.slice(start)){op.reversible=false;delete op.conflictId;delete op.aftermathPlayId;}}}
   private combatSearchKind(source:CardInstance|undefined){const b=source&&this.behavior(source);return b?.event?.combatSearchPolicy??b?.enhancement?.combatSearchPolicy??b?.contingency?.combatSearchPolicy??b?.aftermath?.combatSearchPolicy;}

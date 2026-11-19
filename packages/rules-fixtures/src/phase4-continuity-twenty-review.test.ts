@@ -6,6 +6,22 @@ import {serviceSetup,put,pick,settle,action,declare,owned,HUMAN,NARN,serviceRest
 import {chooseAction,serviceConflict,serviceResolve} from "./finite-services-five-fixtures";
 import {runContinuity} from "./continuity-twenty-fixtures";
 function historical(s:ReturnType<typeof serviceSetup>,host?:string){s.engine["moveZone"](s.subject,"support");s.subject.faceDown=false;s.subject.attachedTo=host??null;}
+
+it("includes a blanked Government Aid source only when the caller requests it", () => {
+  const s = serviceSetup("owner:596");
+  historical(s);
+  const sources = (includeBlanked?: boolean) => s.engine["continuitySources"]("government", includeBlanked).map(card => card.id);
+  expect(sources()).toEqual([s.subjectId]);
+  s.subject.suppressed = true;
+  expect(sources()).toEqual([]);
+  expect(sources(true)).toEqual([s.subjectId]);
+  s.subject.faceDown = true;
+  expect(sources(true)).toEqual([]);
+  s.subject.faceDown = false;
+  s.subject.suppressed = false;
+  expect(sources()).toEqual([s.subjectId]);
+});
+
 describe("choices and lasting effects / independent source boundaries",()=>{
  it("Balance counts applications before play and never refunds its limit on restoration",()=>{const s=serviceSetup("owner:119");s.other.influenceRating=10;action(s,"pass");expect(applyInfluence(s.seat,4)).toBeNull();action(s,`play:${s.subjectId}`);settle(s);expect(spendable(s.seat)).toBe(6);s.engine["applyOps"](HUMAN,s.subject,[{op:"restoreAppliedInfluence",amount:4}],[]);expect(spendable(s.seat)).toBe(6);expect(applyInfluence(s.seat,7)).toMatch(/Balance/);});
  it("Balance caps restricted development restoration as well as temporary influence",()=>{const s=runContinuity(serviceSetup("owner:119"));s.seat.temporaryInfluence=50;s.seat.restrictedRestorations=[{remaining:10}] as never;const before=s.seat.appliedInfluence;expect(applyDevelopmentInfluence(s.seat,1)).toMatch(/Balance/);expect(s.seat.appliedInfluence).toBe(before);});

@@ -1,6 +1,22 @@
 import {describe,it,expect} from "vitest";
 import {getBehavior} from "@b5/card-behaviors";
 import {enhancementTimingIds,timingSetup,timingProbe,timingProperty,enterTiming,timingResolution,timingAttack,timingChoice,restartTiming,HUMAN,NARN,must,chooseAction,injectCard,OWNER_POOL,conflictFor} from "./enhancement-timing-five-fixtures";
+
+it("preserves timing source order and refreshes eligibility between reads", () => {
+  const { engine, subject } = enterTiming(timingSetup("owner:190"));
+  const propaganda = injectCard(engine, NARN, OWNER_POOL.find(card => card.id === "owner:1140")!, "support");
+  const ids = () => engine["timingEnhancements"]().filter(card => card === subject || card === propaganda).map(card => card.id);
+  expect(ids()).toEqual([subject.id, propaganda.id]);
+  subject.suppressed = true;
+  expect(ids()).toEqual([propaganda.id]);
+  subject.suppressed = false;
+  propaganda.neutralized = true;
+  expect(ids()).toEqual([subject.id]);
+  propaganda.neutralized = false;
+  subject.zone = "discard";
+  expect(ids()).toEqual([propaganda.id]);
+});
+
 describe("R1 enhancement timing and R2:p93:e8 Propaganda",()=>{
  for(const id of enhancementTimingIds){it(`${id} native entry and quantitative outcome`,()=>timingProbe(OWNER_POOL.find(c=>c.id===id)!));it(`${id} same-engine replay and both views`,()=>timingProperty(OWNER_POOL.find(c=>c.id===id)!));}
  it("Calling the Shots offers only the highest initiative and changes only the Action Round",()=>{const s=enterTiming(timingSetup("owner:190"));s.engine.state.initiative=[HUMAN,NARN];s.engine.state.pending=null;s.engine["promptActionStartPayments"]();expect(s.engine.snapshot().pending?.resume.flow).not.toBe("calling-shots");s.engine.state.initiative=[NARN,HUMAN];s.engine.state.pending=null;s.engine["promptActionStartPayments"]();must(timingChoice(s,"first"));s.engine.state.phase="resolution";expect(s.engine["turnOrder"]()).toEqual([NARN,HUMAN]);});
