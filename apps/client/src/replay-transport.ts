@@ -11,6 +11,7 @@ export interface TransportRect { x: number; y: number; w: number; h: number }
 export interface ReplayTransportLayout {
   back: TransportRect;
   perspective: TransportRect;
+  export: TransportRect;
   bar: TransportRect;
   caption: TransportRect;
   play: TransportRect;
@@ -19,7 +20,7 @@ export interface ReplayTransportLayout {
   slider: TransportRect;
 }
 
-export type TransportControl = "archive" | "perspective" | "play" | "step-previous" | "step-next" | "slider" | "bar";
+export type TransportControl = "archive" | "perspective" | "export" | "play" | "step-previous" | "step-next" | "slider" | "bar";
 
 export interface ReplayTransportState {
   sequence: number;
@@ -48,9 +49,14 @@ export function layoutReplayTransport(width: number, height: number): ReplayTran
   const sliderX = previous.x + previous.w + gap;
   const slider = stacked ? { x: pad, y: rowY + 56, w: width - pad * 2, h: controlH }
     : { x: sliderX, y: rowY, w: Math.max(44, next.x - gap - sliderX), h: controlH };
+  const back = { x: pad, y: pad, w: stacked ? 76 : 104, h: controlH };
+  const exportW = 104;
+  const exportX = width - pad - exportW;
+  const perspectiveX = back.x + back.w + gap;
   return {
-    back: { x: pad, y: pad, w: 104, h: 48 },
-    perspective: { x: 124, y: pad, w: Math.max(44, Math.min(360, width - 136)), h: 48 },
+    back,
+    perspective: { x: perspectiveX, y: pad, w: Math.max(44, Math.min(360, exportX - gap - perspectiveX)), h: controlH },
+    export: { x: exportX, y: pad, w: exportW, h: controlH },
     bar: { x: 0, y: barY, w: Math.max(0, width), h: barHeight },
     caption: { x: pad, y: barY + 6, w: Math.max(0, width - pad * 2), h: 28 },
     play, previous, next, slider,
@@ -77,6 +83,7 @@ function contains(rect: TransportRect, x: number, y: number): boolean {
 export function transportControl(layout: ReplayTransportLayout, x: number, y: number): TransportControl | null {
   if (contains(layout.back, x, y)) return "archive";
   if (contains(layout.perspective, x, y)) return "perspective";
+  if (contains(layout.export, x, y)) return "export";
   if (contains(layout.play, x, y)) return "play";
   if (contains(layout.previous, x, y)) return "step-previous";
   if (contains(layout.next, x, y)) return "step-next";

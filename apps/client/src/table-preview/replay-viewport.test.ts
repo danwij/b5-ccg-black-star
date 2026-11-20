@@ -29,6 +29,11 @@ it.each([[320,568],[568,320],[768,1024],[1024,768],[1280,800]])("keeps replay GU
     expect(Reflect.get(view,"overControls").call(view,perspectiveRect.x+4,perspectiveRect.y+4)).toBe(true);
     actions.mockClear();perspective.onPointerClickObservable.notifyObservers({});expect(actions).toHaveBeenCalledExactlyOnceWith("perspective");
     view.focusAction("perspective");expect(perspective.thickness).toBe(3);
+    const exportButton=Reflect.get(view,"transportExport"),exportRect=layoutReplayTransport(width,height).export;
+    expect([exportButton.leftInPixels,exportButton.topInPixels,exportButton.widthInPixels,exportButton.heightInPixels]).toEqual([exportRect.x,exportRect.y,exportRect.w,exportRect.h]);
+    expect(Reflect.get(view,"overControls").call(view,exportRect.x+4,exportRect.y+4)).toBe(true);
+    actions.mockClear();exportButton.onPointerClickObservable.notifyObservers({});expect(actions).toHaveBeenCalledExactlyOnceWith("export");
+    view.focusAction("export");expect(exportButton.thickness).toBe(3);
     view.focusAction("archive");expect(back.thickness).toBe(3);
     view.focusAction(null);expect(back.thickness).toBe(1);
     if(width<900) expect(Reflect.get(view,"resourceHud").call(view).height).toBeGreaterThanOrEqual(REPLAY_HEADER_HEIGHT);

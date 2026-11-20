@@ -3,6 +3,7 @@ import { TablePreviewScreen } from "./table-preview-screen";
 import { TableStatusWidget } from "./table-status-widget";
 import { createDemoState } from "./demo-state";
 import { tensionTableView } from "./tension-table";
+import { REPLAY_HEADER_HEIGHT } from "../replay-transport";
 
 it("sizes and refreshes public status without a desktop command menu", () => {
   const screen = new TablePreviewScreen({ clientWidth: 1280, clientHeight: 800 } as HTMLCanvasElement,
@@ -28,5 +29,9 @@ it("sizes and refreshes public status without a desktop command menu", () => {
     faction.unrest = 4; call("syncLiveControls");
     expect(widget.unrestRows.get("you")!.value.text).toBe("4");
     expect(Reflect.get(screen, "controlPanel")).toBeNull();
+    Reflect.set(live, "transport", {});
+    call("fitStatusWidget");
+    expect(widget.panel.topInPixels).toBeGreaterThanOrEqual(REPLAY_HEADER_HEIGHT);
+    expect(call("statusWidgetRect").y).toBe(widget.panel.topInPixels);
   } finally { widget.panel.dispose(); }
 });

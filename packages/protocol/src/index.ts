@@ -16,6 +16,11 @@ export interface ReplaySummary {
   manifest: SeatObservation["manifest"]; seed?: number;
   provenance: { cwd: string; argv: string[]; node?: string; frozenSource?: string; frozenHash?: string };
 }
+
+export function canExportRecording(game: ReplaySummary): boolean {
+  return game.source !== "match" || !game.hasHuman || game.status === "finished";
+}
+
 export interface ReplayFrame {
   sequence: number; recordedAt: string; actor?: string; command?: MatchCommand; actionLabel?: string; observation: SeatObservation;
 }

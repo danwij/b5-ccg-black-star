@@ -1,6 +1,6 @@
 import type { ReplayStore } from "../../../tools/import/src/game-recording";
 import type { ReplayExport, ReplaySummary } from "@b5/protocol";
-import { encodeReplayFrame } from "@b5/protocol";
+import { canExportRecording, encodeReplayFrame } from "@b5/protocol";
 import type { ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import type { ReplayMaintenance } from "./replay-maintenance";
@@ -11,8 +11,6 @@ export function maintenanceResponse(maintenance: ReplayMaintenance, url: URL, me
   if (url.pathname === "/replays/maintenance/cancel" && method === "POST") return { status: 202, body: maintenance.cancel() };
   return { status: 405, body: { error: "Method not allowed." } };
 }
-
-const locked = (game: ReplaySummary) => game.source === "match" && game.hasHuman && game.status !== "finished";
 
 export function serveReplay(store: ReplayStore, url: URL, response: ServerResponse, method = "GET", maintenance?: ReplayMaintenance): void {
   const result: ReturnType<typeof replayResponse> = maintenance && (url.pathname === "/replays/maintenance" || url.pathname.startsWith("/replays/maintenance/"))
@@ -38,9 +36,9 @@ export function replayResponse(store: ReplayStore, url: URL, method = "GET"): { 
     const value = Number(url.searchParams.get(name) ?? fallback);
     return Number.isSafeInteger(value) && value >= min ? value : fallback;
   };
-  if (parts.length === 1) return { status: 200, body: store.list(integer("offset", 0, 0)).map(game => locked(game)
-    ? { ...game, seed: undefined, provenance: { cwd: "", argv: [] }, players: game.players.map(({ deck, ...player }) => player) }
-    : game) };
+  if (parts.length === 1) return { status: 200, body: store.list(integer("offset", 0, 0)).map(game => canExportRecording(game)
+    ? game
+    : { ...game, seed: undefined, provenance: { cwd: "", argv: [] }, players: game.players.map(({ deck, ...player }) => player) }) };
   const summary = store.summary(parts[1]);
   if (!summary) return { status: 404, body: { error: "Recording not found." } };
   if (method === "POST" && parts[2] === "compact") {
@@ -48,7 +46,7 @@ export function replayResponse(store: ReplayStore, url: URL, method = "GET"): { 
     try { return { status: 200, body: store.compact(summary.id) }; }
     catch { return { status: 500, body: { error: "Cleanup failed; the recording was preserved." } }; }
   }
-  if (locked(summary)) return { status: 409, body: { error: "This human match is still in progress." } };
+  if (!canExportRecording(summary)) return { status: 409, body: { error: "This human match is still in progress." } };
   if (parts.length === 2) return { status: 200, body: summary };
   if (parts.length === 3 && parts[2] === "export") {
     const header: Omit<ReplayExport, "frames"> = {

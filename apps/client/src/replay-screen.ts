@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
-import type { ReplayFrame, ReplaySummary } from "@b5/protocol";
+import { canExportRecording, type ReplayFrame, type ReplaySummary } from "@b5/protocol";
 import type { PublicCard } from "@b5/rules-api";
 import { hitTest, type HitBox } from "./layout";
 import { TableScreen } from "./table-screen";
@@ -53,8 +53,7 @@ export class ReplayScreen {
   private seekTimer: ReturnType<typeof setTimeout> | null = null;
   private seekGeneration = 0;
   private draggingSlider = false;
-  private backButton: Graphics | null = null;
-  private perspectiveButton: Graphics | null = null;
+  private readonly headerButtons = new Map<string, { background: Graphics; rect: ReplayTransportLayout["back"] }>();
   private transportLayout: ReplayTransportLayout | null = null;
   private listBody: Container | null = null;
   private listBounds: { x: number; y: number; w: number; h: number } | null = null;
@@ -80,7 +79,7 @@ export class ReplayScreen {
   }
   private stopTable(): void {
     this.playback?.pause(); this.generation++;
-    this.cancelQueuedSeek(); this.cache.clear(); this.gameId = null; this.draggingSlider = false; this.transportLayout = null; this.backButton = null;
+    this.cancelQueuedSeek(); this.cache.clear(); this.gameId = null; this.draggingSlider = false; this.transportLayout = null; this.headerButtons.clear();
     if (this.timer) clearInterval(this.timer); this.timer = null;
     this.abort?.abort(); this.abort = null;
     this.live?.dispose(); this.live = null; this.visible3d(false);
@@ -97,8 +96,8 @@ export class ReplayScreen {
     return [
       { id: "archive", label: "Back to recorded games", disabled: false },
       { id: "perspective", label: this.perspectiveLabel(), disabled: false },
-      { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "export", label: "Export game (JSON)", disabled: false },
+      { id: "copy-id", label: "Copy game UUID", disabled: false },
       { id: "compact", label: "Clean up recording", disabled: this.summary?.status !== "finished" },
       { id: "cards", label: "Inspect all players’ cards / hands", disabled: false },
       ...conflictPlaques(p.frame.observation).flatMap(conflict => conflict.cardViewRef ? [{
@@ -126,7 +125,7 @@ export class ReplayScreen {
     this.drawFinished = new Promise(resolve => { finish = resolve; });
     try {
       for (const child of this.root.removeChildren()) if (child !== this.table.root) child.destroy({ children: true });
-      this.backButton = null; this.perspectiveButton = null;
+      this.headerButtons.clear();
       this.hits = []; this.rowHits = []; this.listBody = null; this.listBounds = null; this.a11y.replaceChildren();
       if (!this.playback || this.browsingCards || this.browsingPerspective) { this.showList(); return; }
       const observation = this.observation();
@@ -186,10 +185,12 @@ export class ReplayScreen {
       button.addEventListener("click", () => this.live ? this.live.perform(action.id) : this.perform(action.id));
       button.addEventListener("focus", () => {
         this.live?.focusAction(action.id);
-        if (action.id === "archive") this.paintBackFocus(true);
-        if (action.id === "perspective") this.paintPerspectiveFocus(true);
+        this.paintHeaderFocus(action.id, true);
       });
-      button.addEventListener("blur", () => { if (action.id === "archive") this.paintBackFocus(false); if (action.id === "perspective") this.paintPerspectiveFocus(false); }); this.a11y.append(button);
+      button.addEventListener("blur", () => {
+        this.live?.focusAction(null);
+        this.paintHeaderFocus(action.id, false);
+      }); this.a11y.append(button);
       if (action.id === "perspective" && this.restorePerspectiveFocus) { this.restorePerspectiveFocus = false; button.focus(); }
     }
     if (!this.live) {
@@ -236,17 +237,11 @@ export class ReplayScreen {
     range.addEventListener("input", () => this.perform(`seek:${range.value}`));
     this.a11y.append(range);
   }
-  private paintBackFocus(focused: boolean): void {
-    if (!this.backButton || !this.transportLayout) return;
-    const rect = this.transportLayout.back;
-    this.backButton.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
-      .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
-    this.paint();
-  }
-  private paintPerspectiveFocus(focused: boolean): void {
-    if (!this.perspectiveButton || !this.transportLayout) return;
-    const rect = this.transportLayout.perspective;
-    this.perspectiveButton.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
+  private paintHeaderFocus(id: string, focused: boolean): void {
+    const button = this.headerButtons.get(id);
+    if (!button) return;
+    const { background, rect } = button;
+    background.clear().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x3d5c49)
       .stroke({ color: focused ? 0xf4e7c5 : 0x8aa0b4, width: focused ? 3 : 1 });
     this.paint();
   }
@@ -264,14 +259,17 @@ export class ReplayScreen {
       text.position.set(rect.x + 10, rect.y + 14); this.root.addChild(text);
     };
     this.root.addChild(new Graphics().rect(0, 0, this.width, REPLAY_HEADER_HEIGHT).fill(0x102018));
-    this.backButton = new Graphics(); this.root.addChild(this.backButton); this.paintBackFocus(false);
-    const backLabel = new Text({ text: "← Back", style: { fill: "#f7f3ea", fontSize: 15 } });
-    backLabel.position.set(layout.back.x + 12, layout.back.y + 14); this.root.addChild(backLabel);
-    this.perspectiveButton = new Graphics(); this.root.addChild(this.perspectiveButton); this.paintPerspectiveFocus(false);
-    const perspectiveLabel = new Text({ text: this.perspectiveLabel(), style: { fill: "#f7f3ea", fontSize: 14, wordWrap: true, wordWrapWidth: layout.perspective.w - 16, breakWords: true } });
-    perspectiveLabel.position.set(layout.perspective.x + 8, layout.perspective.y + 5); this.root.addChild(perspectiveLabel);
-    const mask = new Graphics().rect(layout.perspective.x, layout.perspective.y, layout.perspective.w, layout.perspective.h).fill(0xffffff);
-    this.root.addChild(mask); perspectiveLabel.mask = mask;
+    const headerButton = (id: string, rect: ReplayTransportLayout["back"], label: string, wrap = false) => {
+      const background = new Graphics();
+      this.root.addChild(background); this.headerButtons.set(id, { background, rect }); this.paintHeaderFocus(id, false);
+      const text = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, wordWrap: wrap, wordWrapWidth: rect.w - 16, breakWords: true } });
+      text.position.set(rect.x + 8, rect.y + (wrap ? 5 : 14)); this.root.addChild(text);
+      const mask = new Graphics().rect(rect.x, rect.y, rect.w, rect.h).fill(0xffffff);
+      this.root.addChild(mask); text.mask = mask;
+    };
+    headerButton("archive", layout.back, "← Back");
+    headerButton("perspective", layout.perspective, this.perspectiveLabel(), true);
+    headerButton("export", layout.export, "Export JSON");
     button(layout.play, transport.ended ? "Ended" : transport.paused ? "Play" : "Pause", !transport.ended);
     button(layout.previous, "Prev", transport.sequence > 0);
     button(layout.next, "Next", !transport.ended);
@@ -284,10 +282,11 @@ export class ReplayScreen {
     const cards = this.browsingCards ? [...new Map([...this.playback!.frame.observation.cards,
       ...this.playback!.frame.observation.hand].map(card => [card.viewRef, card])).values()]
       .filter(card => !this.handSeat || card.ownerSeat === this.handSeat && card.zone === "hand") : [];
-    const rows = this.browsingPerspective ? this.observation().factions.map(seat => ({ id: `perspective:${seat.seatId}`,
+    const rows: Array<{ id: string; label: string; exportId?: string }> = this.browsingPerspective ? this.observation().factions.map(seat => ({ id: `perspective:${seat.seatId}`,
       label: `${seat.seatId === this.observation().recipient ? "✓ " : ""}${seat.displayName} · ${seat.race}` })) : this.browsingCards ? cards.map(card => ({ id: `inspect:${card.viewRef}`,
       label: `${this.summary!.players.find(p => p.seatId === card.ownerSeat)?.name ?? card.ownerSeat} · ${card.zone} · ${card.name}` }))
-      : this.games.map(game => ({ id: `game:${game.id}`, label: `Game UUID: ${game.id}\n${new Date(game.startedAt).toLocaleString()} · ${game.hasHuman ? "Human involved" : "Bots only"} · ${game.status} · ${game.lastSequence} actions\n${game.players.map(p => `${p.name}: ${p.deckName}`).join(" · ")}` }));
+      : this.games.map(game => ({ id: `game:${game.id}`, exportId: canExportRecording(game) ? game.id : undefined,
+        label: `Game UUID: ${game.id}\n${new Date(game.startedAt).toLocaleString()} · ${game.hasHuman ? "Human involved" : "Bots only"} · ${game.status} · ${game.lastSequence} actions\n${game.players.map(p => `${p.name}: ${p.deckName}`).join(" · ")}` }));
     const rowStep = this.browsingCards || this.browsingPerspective ? 82 : 110;
     const capacity = this.rowsPerPage();
     if (this.browsingCards || this.browsingPerspective) this.cardPage = Math.min(this.cardPage, Math.max(0, Math.ceil(rows.length / capacity) - 1));
@@ -295,15 +294,16 @@ export class ReplayScreen {
     const layout = replayArchiveLayout(this.width,this.height,this.browsingCards || this.browsingPerspective);
     const title = new Text({ text: this.browsingPerspective ? "Choose perspective" : this.browsingCards ? `${this.handSeat ? "Hand" : "All cards"} · ${layout.compact ? "paused" : "playback paused"}` : "Recorded games", style: { fill: "#f4e7c5", fontSize: 26 } });
     title.position.set(24, 16); this.root.addChild(title);
-    const add = (id: string, label: string, x: number, y: number, w: number, h: number, parent = this.root, row = false) => {
+    const add = (id: string, label: string, x: number, y: number, w: number, h: number, parent = this.root,
+      row = false, wrap = row, accessibleLabel = label) => {
       const text = new Text({ text: label, style: { fill: "#f7f3ea", fontSize: 14, wordWrap: true, wordWrapWidth: w - 20, breakWords: true } });
-      if (layout.compact && row) h = Math.max(h,text.height + 20);
+      if (layout.compact && wrap) h = Math.max(h,text.height + 20);
       const hit = { id, label, x, y, w, h, kind: "menu" as const };
       (row && layout.compact ? this.rowHits : this.hits).push(hit);
       const bg = new Graphics().roundRect(x, y, w, h, 6).fill(0x3d5c49); parent.addChild(bg);
       text.position.set(x + 10, y + 8); parent.addChild(text);
       const mask = new Graphics().rect(x, y, w, h).fill(0xffffff); parent.addChild(mask); text.mask = mask;
-      const button = document.createElement("button"); button.textContent = label;
+      const button = document.createElement("button"); button.textContent = accessibleLabel;
       button.addEventListener("click", () => this.perform(id)); this.a11y.append(button);
       button.addEventListener("focus", () => { bg.stroke({ color: 0xf4e7c5, width: 3 }); this.paint(); });
       button.addEventListener("blur", () => { bg.clear().roundRect(x, y, w, h, 6).fill(0x3d5c49); this.paint(); });
@@ -319,7 +319,14 @@ export class ReplayScreen {
       const mask = new Graphics().rect(layout.body.x,layout.body.y,layout.body.w,layout.body.h).fill(0xffffff);
       this.root.addChild(mask); parent.mask = mask;
     }
-    rows.slice(page * capacity, (page + 1) * capacity).forEach(row => { y += add(row.id,row.label,24,y,this.width-48,rowStep-8,parent,true)+8; });
+    for (const row of rows.slice(page * capacity, (page + 1) * capacity)) {
+      const exportWidth = 104;
+      const detailsWidth = layout.body.w - (row.exportId ? exportWidth + 8 : 0);
+      const rowHeight = add(row.id, row.label, layout.body.x, y, detailsWidth, rowStep - 8, parent, true);
+      if (row.exportId) add(`export:${row.exportId}`, "Export JSON", layout.body.x + detailsWidth + 8, y, exportWidth, 48,
+        parent, true, false, `Export game ${row.exportId} as JSON`);
+      y += rowHeight + 8;
+    }
     const hint = this.browsingPerspective ? "Changes your seat view. All recorded cards remain available to inspect." : this.message;
     const note = new Text({ text: hint, style: { fill: "#d1d9c8", fontSize: 14, wordWrap: true, wordWrapWidth: this.width-48, breakWords: true } });
     note.position.set(24,layout.compact ? y + 8 : this.height-45); parent.addChild(note);
@@ -355,13 +362,18 @@ export class ReplayScreen {
         if (this.active && this.summary?.id === uuid) await this.show(this.width, this.height);
       })(); return;
     }
-    if (id === "export" && this.summary) {
-      this.pause();
+    if (id === "export" || id.startsWith("export:")) {
+      const game = id === "export" ? this.summary : this.games.find(game => game.id === id.slice("export:".length));
+      if (!game || !canExportRecording(game)) return;
       const link = document.createElement("a");
-      link.href = `/replays/${encodeURIComponent(this.summary.id)}/export`;
-      link.download = `b5-game-${this.summary.id}.json`;
+      link.href = `/replays/${encodeURIComponent(game.id)}/export`;
+      link.download = `b5-game-${game.id.replace(/[^a-zA-Z0-9-]/g, "_")}.json`;
       link.hidden = true; document.body.append(link); link.click(); link.remove();
-      void this.show(this.width, this.height); return;
+      if (id === "export" && this.playback && !this.playback.paused) {
+        this.pause();
+        void this.show(this.width, this.height);
+      }
+      return;
     }
     if (id === "copy-id" && this.summary) {
       const uuid = this.summary.id;
@@ -464,7 +476,7 @@ export class ReplayScreen {
   touchTarget(x: number, y: number): string | null {
     if (!this.playback || this.browsingCards || this.browsingPerspective) return this.listHit(x,y)?.id ?? null;
     const control = this.transportLayout && transportControl(this.transportLayout,x,y);
-    if (control === "archive" || control === "perspective") return control;
+    if (control === "archive" || control === "perspective" || control === "export") return control;
     return control ? `transport:${this.playback.frame.sequence}:${control}` : y < REPLAY_HEADER_HEIGHT ? null : this.table.touchTarget(x,y - REPLAY_HEADER_HEIGHT);
   }
   scrollAt(x: number, y: number, delta: number): boolean {

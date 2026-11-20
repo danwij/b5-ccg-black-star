@@ -21,7 +21,8 @@ function fixture(width=320,height=568) {
   vi.stubGlobal("document",{createElement:()=>({textContent:"",addEventListener:vi.fn(),setAttribute:vi.fn(),focus:vi.fn()})});
   const a11y={replaceChildren(){elements.length=0;},append(...items:unknown[]){elements.push(...items);}} as unknown as HTMLElement;
   const screen=new ReplayScreen([],{} as HTMLCanvasElement,a11y,()=>"2d",vi.fn(),vi.fn(),vi.fn(),vi.fn());
-  const games=Array.from({length:8},(_,i)=>({id:`game-${i}`,startedAt:"2026-11-07T10:00:00Z",status:"finished",hasHuman:true,lastSequence:237,
+  const games=Array.from({length:8},(_,i)=>({id:`game-${i}`,startedAt:"2026-11-07T10:00:00Z",source:"match",
+    status:i===1?"playing":"finished",hasHuman:true,lastSequence:237,
     players:[{seatId:"player",name:"A long commander name",deckName:"A very long deck title ".repeat(100),controller:"human"}]})) as ReplaySummary[];
   Object.assign(screen,{width,height,games,message:"",active:true});
   Reflect.get(screen,"showList").call(screen);
@@ -83,6 +84,28 @@ it("offers export in replay controls and downloads the selected game without sen
   } finally { vi.unstubAllGlobals(); }
 });
 
+it.each([[320, 568], [1280, 800]])("downloads from the archive at %sx%s without opening playback", (width, height) => {
+  const { screen, hit, rows, elements } = fixture(width, height);
+  const archiveHits = [...rows(), ...Reflect.get(screen, "hits")];
+  const button = archiveHits.find(entry => entry.id === "export:game-0");
+  expect(button).toMatchObject({ label: "Export JSON", w: 104, h: 48 });
+  expect(archiveHits.some(entry => entry.id === "export:game-1")).toBe(false);
+  expect(elements).toContainEqual(expect.objectContaining({ textContent: "Export game game-0 as JSON" }));
+  const link = { href: "", click: vi.fn(), remove: vi.fn() };
+  vi.stubGlobal("document", { createElement: () => link, body: { append: vi.fn() } });
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  try {
+    expect(screen.touchTarget(button.x + 10, button.y + 10)).toBe("export:game-0");
+    screen.pointer(button.x + 10, button.y + 10);
+    expect(link.href).toBe("/replays/game-0/export");
+    screen.perform("export:game-1");
+    expect(link.click).toHaveBeenCalledOnce();
+    expect(fetch).not.toHaveBeenCalled();
+    if (width >= 900) expect(hit("game:game-0").x + hit("game:game-0").w).toBeLessThan(button.x);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it("cleans a finished recording, reports savings and leaves active recordings disabled", async () => {
   const { screen } = fixture();
   const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ beforeBytes: 2097152, afterBytes: 1048576 }) });
@@ -113,7 +136,7 @@ it.each([[320,568],[390,844],[568,320],[844,390],[768,1024]])("keeps archive nav
 it("preserves desktop archive geometry",()=>{
   const f=fixture(1280,800);expect(f.hit("home")).toMatchObject({x:24,y:55,w:180,h:48});
   expect(f.hit("reload")).toMatchObject({x:588,y:55,w:180,h:48});
-  expect(f.hit("game:game-0")).toMatchObject({x:24,y:116,w:1232,h:102});
+  expect(f.hit("game:game-0")).toMatchObject({x:24,y:116,w:1120,h:102});
   expect(Reflect.get(f.screen,"listBody")).toBeNull();
 });
 class Canvas extends EventTarget {
@@ -147,7 +170,9 @@ it("keeps 2D slider drags continuous and stops seeking on cancellation",()=>{
   expect(f.screen.touchTarget(20,20)).toBe("archive");
   f.screen.pointer(20,20);expect(perform).toHaveBeenLastCalledWith("archive");
   const table=Reflect.get(f.screen,"table");
-  f.screen.pointer(200,20);expect(perform).toHaveBeenLastCalledWith("perspective");expect(table.handlePointer).not.toHaveBeenCalled();
+  f.screen.pointer(layout.perspective.x + 10,20);expect(perform).toHaveBeenLastCalledWith("perspective");expect(table.handlePointer).not.toHaveBeenCalled();
+  expect(f.screen.touchTarget(layout.export.x + 10,20)).toBe("export");
+  f.screen.pointer(layout.export.x + 10,20);expect(perform).toHaveBeenLastCalledWith("export");expect(table.handlePointer).not.toHaveBeenCalled();
   f.screen.pointer(200,100);expect(table.handlePointer).toHaveBeenLastCalledWith(200,28);
 });
 it("paginates by every rendered recording, including rows reached by scrolling",()=>{

@@ -241,6 +241,7 @@ export class TablePreviewScreen {
   private transportCaption: TextBlock | null = null;
   private transportBack: Button | null = null;
   private transportPerspective: Button | null = null;
+  private transportExport: Button | null = null;
   private transportPlay: Button | null = null;
   private transportPrevious: Button | null = null;
   private transportNext: Button | null = null;
@@ -724,6 +725,9 @@ export class TablePreviewScreen {
     perspective.zIndex = 32; perspective.isPointerBlocker = true;
     if (perspective.textBlock) { perspective.textBlock.textWrapping = true; perspective.textBlock.fontSize = 14; }
     ui.addControl(perspective); this.transportPerspective = perspective;
+    const exportButton = this.transportButton("export", "Export JSON");
+    exportButton.zIndex = 32; exportButton.isPointerBlocker = true;
+    ui.addControl(exportButton); this.transportExport = exportButton;
     const play = this.transportButton("play", "Play");
     const previous = this.transportButton("step-previous", "Prev");
     const next = this.transportButton("step-next", "Next");
@@ -798,6 +802,7 @@ export class TablePreviewScreen {
     if (this.transportCaptionBack) place(this.transportCaptionBack, layout.caption, { x: 0, y: 0 });
     if (this.transportBack) place(this.transportBack, layout.back, { x: 0, y: 0 });
     if (this.transportPerspective) place(this.transportPerspective, layout.perspective, { x: 0, y: 0 });
+    if (this.transportExport) place(this.transportExport, layout.export, { x: 0, y: 0 });
     place(this.transportPlay, layout.play, layout.bar);
     place(this.transportPrevious, layout.previous, layout.bar);
     place(this.transportNext, layout.next, layout.bar);
@@ -979,7 +984,8 @@ export class TablePreviewScreen {
   private readonly onCanvasDown = (event: PointerEvent) => {
     if (!this.state || !this.scene || event.button !== 0 || this.state.motion || this.state.inspectingId || this.discardBrowserSeat) return;
     const p = this.pointerPoint(event);
-    if (this.guiContains(this.transportBack, event) || this.guiContains(this.transportPerspective, event)) return;
+    if (this.guiContains(this.transportBack, event) || this.guiContains(this.transportPerspective, event)
+      || this.guiContains(this.transportExport, event)) return;
     if (this.chromeLayout().compact && p.y < this.chromeLayout().board.y) { this.setPhoneSheet("actions"); return; }
     if (this.pointerInTransport(p.y, p.height) || this.overControls(p.x, p.y) || this.pointerOverSidePreview(p.x, p.y, p.width, p.height)) return;
     if (this.overPowerDetails(p.x, p.y)) return;
@@ -2683,7 +2689,8 @@ export class TablePreviewScreen {
   private overControls(x: number, y: number): boolean {
     if (this.live?.transport) {
       const transport = layoutReplayTransport(this.canvas.clientWidth || 1280, this.canvas.clientHeight || 800);
-      if (insideChrome(transport.back, x, y) || insideChrome(transport.perspective, x, y)) return true;
+      if (insideChrome(transport.back, x, y) || insideChrome(transport.perspective, x, y)
+        || insideChrome(transport.export, x, y)) return true;
     }
     if (this.turnPromptRect && insideChrome(this.turnPromptRect, x, y)) return true;
     const status = this.statusWidgetRect();
@@ -2811,7 +2818,7 @@ export class TablePreviewScreen {
     const panel = this.statusWidget?.panel;
     if (!panel?.isVisible || this.chromeLayout().compact) return null;
     const w = panel.widthInPixels * panel.scaleX, h = panel.heightInPixels * panel.scaleY;
-    return { x: (this.canvas.clientWidth || 1280) - 20 - w, y: 16, w, h };
+    return { x: (this.canvas.clientWidth || 1280) - 20 - w, y: panel.topInPixels, w, h };
   }
 
   private syncHandTray(): void {
@@ -2928,12 +2935,12 @@ export class TablePreviewScreen {
       const table = this.statusWidget.panel;
       const oldSize = `${table.widthInPixels}:${table.heightInPixels}`;
       table.leftInPixels = -20;
-      table.topInPixels = 16;
+      table.topInPixels = 16 + (this.live?.transport ? REPLAY_HEADER_HEIGHT : 0);
       this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
         this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers);
       table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
-      const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - 32 - transport) / table.heightInPixels);
+      const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - table.topInPixels - 16 - transport) / table.heightInPixels);
       table.transformCenterX = 1; table.transformCenterY = 0;
       table.scaleX = table.scaleY = scale;
       if (oldSize !== `${table.widthInPixels}:${table.heightInPixels}`) this.layoutInfluenceColumn();
@@ -2971,6 +2978,7 @@ export class TablePreviewScreen {
     }
     if (this.guiContains(this.transportBack, event)) return "action:archive";
     if (this.guiContains(this.transportPerspective, event)) return "action:perspective";
+    if (this.guiContains(this.transportExport, event)) return "action:export";
     for (const [id, button] of this.turnPromptButtons) if (this.guiContains(button, event)) return `action:${id}`;
     if (!this.chromeLayout().compact && this.commandMenuVisible() && this.guiContains(this.menuTab, event)) return "drawer";
     if (this.chromeLayout().compact && this.guiContains(this.phoneHud, event)) return "drawer";
@@ -3186,6 +3194,10 @@ export class TablePreviewScreen {
     if (this.transportBack) {
       this.transportBack.thickness = this.focused === "archive" ? 3 : 1;
       this.transportBack.color = this.focused === "archive" ? "#f4e7c5" : "#8aa0b4";
+    }
+    if (this.transportExport) {
+      this.transportExport.thickness = this.focused === "export" ? 3 : 1;
+      this.transportExport.color = this.focused === "export" ? "#f4e7c5" : "#8aa0b4";
     }
     if (this.sideAttachments) {
       this.sideAttachments.thickness = this.focused === "preview:attachments" ? 3 : 1;
