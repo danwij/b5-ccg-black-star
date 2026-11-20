@@ -12626,7 +12626,24 @@ export class Engine {
   private mistakenOptions(source:CardInstance,hostId=source.attachedTo??""):ChoiceOption[]{const host=this.state.instances[hostId];if(!host||!this.inPlay(host))return [];const psi=currentAbility(this.state,host,this.def(host),"psi",this.deps.catalog);return this.state.conflicts.filter(c=>c.status==="initiated"&&c.type==="intrigue"&&c.targetCardId===host.id&&(c.targetCardGeneration===undefined||c.targetCardGeneration===host.entryGeneration)&&!this.resolutionParticipantEntries(c).some(e=>e.role==="support"&&this.def(this.state.instances[e.instanceId]).primaryType==="character"&&currentAbility(this.state,this.state.instances[e.instanceId],this.def(this.state.instances[e.instanceId]),"intrigue",this.deps.catalog)>psi)).flatMap(c=>controlled(this.state,host.controllerSeat).filter(t=>this.inPlay(t)&&this.def(t).primaryType==="character"&&preDamageAbility(this.state,t,this.def(t),"psi",this.deps.catalog)<=0&&!this.effectUntargetable(t)&&!!getBehavior(c.behaviorId)?.conflict&&this.reviewedConflictTargetLegal(c.initiatorSeat,getBehavior(c.behaviorId)!.conflict!,t.id)).map(t=>({id:`${c.id}|${t.id}`,label:`Redirect the conflict to ${this.def(t).name}`})));}
   private martialLawRecord(card:CardInstance,record?:import("./model").CardActionRecord):import("./model").CardActionRecord|undefined{return (record?[record]:[...(this.state.sourceActions??[])].reverse()).find(a=>{const grant=a.martialLaw,s=grant&&this.state.instances[grant.sourceId];return a.sourceId===card.id&&a.generation===card.entryGeneration&&grant&&s&&s.entryGeneration===grant.sourceGeneration&&this.inPlay(s)&&!this.hostTextBlanked(s)&&s.enhancedFactionSeat===grant.actor&&card.controllerSeat===grant.actor&&this.inPlay(card)&&!card.neutralized&&(a.preserved||card.rotated&&card.rotationSequence===a.rotationSequence)&&actionActive(this.state,a.id);});}
   private martialLawActions(actor:string):ChoiceOption[]{return this.continuitySources("martial").filter(s=>s.enhancedFactionSeat===actor).flatMap(s=>controlled(this.state,actor).filter(c=>this.inPlay(c)&&this.def(c).primaryType==="fleet"&&!c.rotated&&!c.neutralized&&c.neutralizedAtTurn!==this.state.turn&&!this.actionBanned(c,"martial-law")&&this.canRotateCard(c,actor)&&this.paymentSpendable(faction(this.state,actor))>=this.hostRotateInfluenceCost(c)).map(c=>({id:`martial-law:${s.id}:${s.entryGeneration}:${c.id}:${c.entryGeneration}`,label:`Rotate ${this.def(c).name} to enforce Martial Law`})));}
-  private reconcileMartialLaw():void{for(const seat of this.state.factions){const desired=Math.floor(controlled(this.state,seat.seatId).filter(c=>this.def(c).primaryType==="fleet"&&this.martialLawRecord(c)).reduce((n,c)=>n+currentAbility(this.state,c,this.def(c),"military",this.deps.catalog),0)/7),previous=seat.martialLawState;if(!previous&&!desired||previous?.desired===desired)continue;const before=seat.unrest,base=before+(previous?.applied??0);this.setUnrest(seat,base-desired);seat.martialLawState={desired,applied:desired?Math.min(desired,Math.max(0,base-seat.unrest)):0};this.recordUnrestChange(seat.seatId,seat.unrest-before);if(!desired)delete seat.martialLawState;}}
+  private reconcileMartialLaw(): void {
+    // Retained reductions still need to be cleared when the last action disappears.
+    if (!this.state.sourceActions?.some(action => action.martialLaw)
+      && !this.state.factions.some(seat => seat.martialLawState)) return;
+    for (const seat of this.state.factions) {
+      const desired = Math.floor(controlled(this.state, seat.seatId)
+        .filter(card => this.def(card).primaryType === "fleet" && this.martialLawRecord(card))
+        .reduce((total, card) => total + currentAbility(this.state, card, this.def(card), "military", this.deps.catalog), 0) / 7);
+      const previous = seat.martialLawState;
+      if ((!previous && !desired) || previous?.desired === desired) continue;
+      const before = seat.unrest;
+      const base = before + (previous?.applied ?? 0);
+      this.setUnrest(seat, base - desired);
+      seat.martialLawState = { desired, applied: desired ? Math.min(desired, Math.max(0, base - seat.unrest)) : 0 };
+      this.recordUnrestChange(seat.seatId, seat.unrest - before);
+      if (!desired) delete seat.martialLawState;
+    }
+  }
   private oqmSources(actor:string):CardInstance[]{return this.continuitySources("oqm").filter(c=>c.controllerSeat===actor&&!c.neutralized&&currentAbility(this.state,c,this.def(c),"military",this.deps.catalog)>0);}
   private oqmPotential(actor:string,card:CardInstance):number{return card.alternatePrice||card.sponsorActionMode==="seductive"?0:this.oqmSources(actor).reduce((n,c)=>n+Math.floor(currentAbility(this.state,c,this.def(c),"military",this.deps.catalog)/2),0);}
   private oqmSaving(card:CardInstance):number{return card.oqmPayment?.generation===card.entryGeneration&&card.oqmPayment.turn===this.state.turn?card.oqmPayment.saving:0;}

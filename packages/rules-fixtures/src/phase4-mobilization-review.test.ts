@@ -24,3 +24,13 @@ it("Cyborg Reconstruction cannot be targeted by either player's events",()=>{con
 it("Higher Calling and Prime Minister Mollari separate physical Diplomacy from counted influence loss [R2:p50:e10-e11]",()=>{const s=replacementSetup();const d=s.catalog.get("owner:642")!;s.engine["moveZone"](s.prior,"innerCircle");const c=injectCard(s.engine,HUMAN,d,"agenda");c.faceDown=false;s.prior.marks.shadow=2;s.engine.state.shadowInfluence=7;serviceReplace(s);expect(serviceAbility(s,"diplomacy")).toBe(8);expect(s.engine.state.shadowInfluence).toBe(3);});
 
 it("Mindwipe is Diplomacy while a Psi-only character can support it",()=>{const s=serviceSetup("owner:917"),target=put(s,NARN,s.make("psi-wipe-target"));target.marks.doom=1;const c=declare(s,s.subjectId,false,target.id),unit=put(s,HUMAN,s.make("psi-wipe-supporter","character",{psi:100}));expect(c.type).toBe("diplomacy");action(s,`support:${unit.id}:${c.id}`);settle(s,false,"psi");expect(s.engine["conflictStrength"](c).support).toBe(100);expect(c.commitments.some(x=>x.instanceId===unit.id)).toBe(true);});
+
+it("clears a retained Martial Law reduction after its action record is gone", () => {
+  const s = serviceSetup("owner:871");
+  s.seat.unrest = 2;
+  s.seat.martialLawState = { desired: 2, applied: 2 };
+  s.engine.state.sourceActions = [];
+  s.engine["reconcileMartialLaw"]();
+  expect(s.seat.unrest).toBe(4);
+  expect(s.seat.martialLawState).toBeUndefined();
+});
