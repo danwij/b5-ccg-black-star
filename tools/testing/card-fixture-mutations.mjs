@@ -59,6 +59,7 @@ function recordSources(directory) {
 }
 recordSources("packages/rules-fixtures/src");
 summary.sourceHashes["packages/card-behaviors/src/index.ts"] = sha(readFileSync(join(root, "packages/card-behaviors/src/index.ts")));
+summary.sourceHashes["packages/card-behaviors/src/card-rules.v1.json"] = sha(readFileSync(join(root, "packages/card-behaviors/src/card-rules.v1.json")));
 function run(name, files, pattern) {
   const directory = join(output, name); mkdirSync(join(directory, "temp"), { recursive: true });
   const report = join(directory, "vitest.json");

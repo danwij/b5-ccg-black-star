@@ -276,6 +276,6 @@ wss.on("connection", (socket, request) => {
   });
 });
 
-server.listen(port, () => {
+server.listen(port, process.env.B5_BIND_HOST, () => {
   console.log(`B5 match server listening on ${(server.address() as import("node:net").AddressInfo).port} (match store: ${matchDbPath})`);
 });

@@ -47,6 +47,7 @@ export function buildCardFixtureInventory(root: string) {
   }
   walk(join(root, "packages/rules-fixtures/src"));
   for (const file of ["packages/card-catalog/src/generated/owner-pool.json", "packages/card-behaviors/src/index.ts",
+    "packages/card-behaviors/src/card-rules.v1.json",
     "packages/engine-kernel/src/engine.ts", "packages/engine-kernel/src/stats.ts"]) {
     sourceHashes[file] = hash(readFileSync(join(root, file), "utf8"));
   }

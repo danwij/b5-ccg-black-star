@@ -17,6 +17,7 @@ import {remainingDeckKnowledge,firstEligibleProbabilities} from "./deck-knowledg
 import { cloneMatchData } from "./clone-match-data";
 import { receiptEvents } from "./receipt-events";
 import { cloneCommandCheckpoint } from "./command-checkpoint";
+import { CommandAdmission, commandAdmission } from "./command-admission";
 import { capturePublicState, replacementPlanningState, type ReconstructionVisibility } from "./public-state-reconstruction";
 import { exportPublicHealing } from "./public-action-sandbox";
 import { damageReadout } from "./damage-readout";
@@ -1453,7 +1454,8 @@ export class Engine {
 
   apply(actorSeatId: string, command: MatchCommand): CommandResult {
     const prior = this.state.receipts[command.commandId];
-    if (prior) return prior;
+    const admission = commandAdmission(Boolean(prior), this.state.version, command.expectedVersion);
+    if (admission === CommandAdmission.Duplicate) return prior;
     // Receipt records are append-only transport history: commands replace dictionary
     // entries, never mutate a prior result. Keep a separate dictionary for rollback.
     // Public snapshot/restore boundaries still deep-clone the entire state.
@@ -1464,7 +1466,7 @@ export class Engine {
       this.state.receipts[command.commandId] = result;
       return result;
     };
-    if (command.expectedVersion !== this.state.version) return fail("stale-version", "The match has moved on. Refresh and try again.");
+    if (admission === CommandAdmission.Stale) return fail("stale-version", "The match has moved on. Refresh and try again.");
     if (command.args.actorId && command.args.actorId !== actorSeatId) {
       // Session seat wins. A mismatched payload actor is ignored, not trusted.
     }

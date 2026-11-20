@@ -33,6 +33,8 @@
     "test:matrix:full": "tsx tools/import/src/run-matrix-full.ts",
     "auth:bootstrap": "tsx apps/server/src/bootstrap-accounts.ts",
     "dev:server": "tsx apps/server/src/index.ts",
+    "build:kernel:rust": "node tools/kernel-parity/build-addon.mjs",
+    "dev:server:rust": "tsx apps/server/src/rust-server.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",
     "audit:fixtures": "tsx tools/import/src/card-fixture-inventory.ts",

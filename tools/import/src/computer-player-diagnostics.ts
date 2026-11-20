@@ -69,6 +69,7 @@ export async function diagnoseComputerPlayer(seed: number, limit: number, oppone
   if (!["pass", "heuristic"].includes(opponentPolicy)) throw new Error("Opponent policy must be pass or heuristic.");
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const files = ["packages/rules-api/src/index.ts", "packages/engine-kernel/src/heuristic-agent.ts", "packages/engine-kernel/src/agents.ts", "packages/engine-kernel/src/engine.ts", "packages/engine-kernel/src/stats.ts", "packages/card-behaviors/src/index.ts", "packages/card-catalog/src/generated/owner-pool.json", "tools/default-decks/seed.json", "tools/import/src/computer-player-smoke.ts", "tools/import/src/computer-player-diagnostics.ts"];
+  files.push("packages/card-behaviors/src/card-rules.v1.json");
   const provenance = { gitHead: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(), sourceHashes: Object.fromEntries(files.map(file => [file, createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex")])) };
   const started = performance.now();
   options.onTiming?.({ phase: "setup-start", seed, limit, opponentPolicy, matchOptions: { opponentDeckId: options.opponentDeckId, reverseSeats: Boolean(options.reverseSeats) }, legacyProjection: Boolean(options.legacyProjection), provenance });
