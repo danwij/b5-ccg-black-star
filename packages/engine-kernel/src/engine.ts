@@ -7328,7 +7328,7 @@ export class Engine {
     const captured=new Map<string,NativeCharacterActor>();
     this.nativeCharacterOfferCapture=captured;this.nativeCharacterOfferActor=seatId;this.nativeCharacterOfferCaptureState=this.state;
     try {
-      const options=this.withAmbassadorOfferPreviewScope(seatId,()=>this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOpportunityOptions(seatId,this.actionOptionsUncached(seatId, mercenary)))));
+      const options=this.withAmbassadorOfferPreviewScope(seatId,()=>this.withReadyActionPreviewScope(seatId,()=>withProjectionStatCache(this.state, this.deps.catalog, () => this.actionOptionsUncached(seatId, mercenary, true))));
       for (const key of this.nativeCharacterOffers.keys()) if(key.startsWith(`${seatId}|`)) this.nativeCharacterOffers.delete(key);
       for (const key of this.nativeNonCharacterOffers) if(key.startsWith(`${seatId}|`)) this.nativeNonCharacterOffers.delete(key);
       const selected=this.nativeCharacterSelection&&this.state.instances[this.nativeCharacterSelection.id];
@@ -7349,7 +7349,18 @@ export class Engine {
     }
   }
 
-  private actionOptionsUncached(seatId: string, mercenary = false): ChoiceOption[] {
+  private actionOptionsUncached(seatId: string, mercenary = false, includeActionOpportunities = false): ChoiceOption[] {
+    const eventSources = new Map<ChoiceOption, CardInstance>();
+    const collected = this.collectActionOptions(seatId, mercenary, eventSources);
+    const options = includeActionOpportunities ? this.actionOpportunityOptions(seatId, collected) : collected;
+    for (const option of options) {
+      const source = eventSources.get(option);
+      if (source) option.eventOpportunity = this.eventOpportunityPreview(seatId, source);
+    }
+    return options;
+  }
+
+  private collectActionOptions(seatId: string, mercenary: boolean, eventSources: Map<ChoiceOption, CardInstance>): ChoiceOption[] {
     const warCrimes=!mercenary&&!this.boggedDown(seatId)&&this.agendaVictoryWarCrimesDue(seatId);if(warCrimes)return [{id:`war-crimes-vote:${warCrimes.id}`,label:"Call the War Crimes Trial Babylon 5 vote (next action)"}];
     const options: ChoiceOption[] = !mercenary && (this.hasTensionOppositionDuty(seatId) || this.hasMarkedFleetDuty(seatId)) ? [] : [{ id: "pass", label: "Pass" }];
     if(!mercenary)options.push(...this.drakhBatchActions(seatId),...this.foreignFleetActions(seatId),...this.copyEntryNetActions(seatId),...this.copyEntryShadowActions(seatId),...this.foreignCharacterActions(seatId));
@@ -7409,7 +7420,11 @@ export class Engine {
         options.push({ id: `sponsor:${card.id}`, economyProtection:this.economyProtectionPreviews(seatId,card), handFiltering:this.handFilteringPreviews(seatId,card), assetOpportunity:this.assetOpportunityPreviews(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), fixedSupport:this.fixedSupportPreviews(seatId,card), sponsorshipQuotes, eyeDevelopment:this.eyeDevelopmentPreviews(seatId,card), supportAssets:this.supportAssetPreviews(seatId,card), weaponSuppression:this.weaponSuppressionPreviews(seatId,card,cost), protectionChoices: this.personalProtectionPreviews(seatId, card), boardDevelopment: this.boardDevelopmentPreview(seatId, card, cost), markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if(behavior?.fleet?.unitedFleet && this.unitedFleetReady(seat,card))options.push({id:`united-fleet:${card.id}`,label:`Sponsor ${definition.name} by discarding fleets. No influence. No character rotates.`});
-      const eventOption=this.nativeCharacterSelection?undefined:this.eventActionOption(seatId,card);if(eventOption)options.push(eventOption);
+      const eventOption = this.nativeCharacterSelection ? undefined : this.eventActionOption(seatId, card);
+      if (eventOption) {
+        eventSources.set(eventOption, card);
+        options.push(eventOption);
+      }
       if (behavior?.contingency && (!behavior.contingency.firstActionOnly || this.contingencyHosts(seatId,card,behavior.contingency).length>0)) options.push({ id: `place:${card.id}`, label: `Place ${definition.name} face down.` });
       if (!seat.drakh && (behavior?.character?.drakhAmbassador || definition.subtypes.includes("Drakh") && definition.boldTraits.includes("Ambassador"))) {
         const plan=this.drakhSponsorshipPlan(seatId,card);
@@ -14770,7 +14785,7 @@ export class Engine {
       try{
         probe.prepareCoincidence(actor,candidate,play);
         if(probe.behavior(candidate)?.finalEventCopyKind==="coincidence")return false;
-        return probe.withEventPaymentSource(actor,candidate,()=>Boolean(probe.eventActionOption(actor,candidate)));
+        return probe.withEventPaymentSource(actor,candidate,()=>probe.eventActionLegal(actor,candidate));
       }catch{return false;}
     });
   }
@@ -14806,7 +14821,7 @@ export class Engine {
       probe.moveZone(event,"hand");event.controllerSeat=actor;
       (state.privateZoneCustody??={})[event.id]={generation:event.entryGeneration,seatId:actor};
       event.copiedApplication={generation:event.entryGeneration,actor,kind:"premonition",amount,remaining:amount,context:structuredClone(context)};
-      return probe.withEventPaymentSource(actor,event,()=>Boolean(probe.eventActionOption(actor,event)));
+      return probe.withEventPaymentSource(actor,event,()=>probe.eventActionLegal(actor,event));
     }catch{return false;}
   }
   private negateWithPremonition(actor:string,source:CardInstance):void {
@@ -27449,11 +27464,15 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
 
   /** Shared live and recovery action quote; recovery never recursively quotes itself. */
+  private eventActionLegal(seatId: string, card: CardInstance, event = this.behavior(card)?.event): boolean {
+    // Match the execution target gate; an empty reversal menu is not a legal action.
+    return !!event && this.eventPlayLegal(seatId, card)
+      && (event.target !== "reversible-event" || this.reversalChoices(seatId, card).length > 0);
+  }
+
   private eventActionOption(seatId:string,card:CardInstance,includeRetrieval=true):ChoiceOption|undefined {
     const definition=this.def(card),behavior=this.behavior(card),seat=faction(this.state,seatId);
-    if(!behavior?.event || !this.eventPlayLegal(seatId,card))return;
-    // Match the execution target gate; an empty reversal menu is not a legal action.
-    if (behavior.event.target === "reversible-event" && !this.reversalChoices(seatId, card).length) return;
+    if (!behavior?.event || !this.eventActionLegal(seatId, card, behavior.event)) return;
     const quoted = behavior.event.targetTurnGainCost ? activeFactions(this.state).filter(f=>f.ambassadorInstanceId && this.eventAdditionalTargetLegal(seatId,behavior.event!,this.state.instances[f.ambassadorInstanceId]) && this.eventInfluenceCost(seatId,card,`seat:${f.seatId}`)<=this.paymentSpendable(seat)).map(f=>this.eventInfluenceCost(seatId,card,`seat:${f.seatId}`)) : behavior.event.conflictControl ? this.state.conflicts.filter(c=>this.conflictControlTargetLegal(seatId,behavior.event!,c) && !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=this.paymentSpendable(seat)).map(c=>this.eventInfluenceCost(seatId,card,c.id)) : behavior.event.target === "reversible-event" ? this.eligibleReversiblePlays(seatId).map(play => this.eventInfluenceCost(seatId, card, play.id)) : (behavior.event.targetPrintedCostPayment?this.ordinaryEventTargets(seatId,card):this.targetsFor(seatId, behavior.event.target).filter(target => this.eventCharacterTargetLegal(behavior.event!, target))).map(target => this.eventInfluenceCost(seatId, card, target.id));
     const high = (behavior.event.target === "reversible-event" || behavior.event.conflictControl || behavior.event.targetTurnGainCost || behavior.event.targetPrintedCostPayment) && quoted.length ? Math.max(...quoted) : this.eventInfluenceCost(seatId, card, null);
     const low = Math.min(high, ...quoted);
@@ -27466,7 +27485,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       !this.eventHostProtected(seatId,c.id,"conflict") && this.eventInfluenceCost(seatId,card,c.id)<=this.paymentSpendable(seat)).map(c=>c.id)
       : ["character", "controlled-character"].includes(behavior.event.target) && Object.keys(behavior.event).every(key => ["target", "influenceCost", "ops"].includes(key))
       ? this.ordinaryEventTargets(seatId, card).filter(target => !target.faceDown && this.eventInfluenceCost(seatId, card, target.id) <= this.paymentSpendable(seat)).map(target => target.id) : undefined;
-    return { id: `play:${card.id}`, coordinatedFire:this.coordinatedFirePreviews(seatId,card), ambassadorOffer:this.ambassadorOfferPreviews(seatId,card), eventOpportunity:this.eventOpportunityPreview(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
+    return { id: `play:${card.id}`, coordinatedFire:this.coordinatedFirePreviews(seatId,card), ambassadorOffer:this.ambassadorOfferPreviews(seatId,card), eventOpportunity:undefined, contextualControl:this.contextualControlPreviews(seatId,card), nextConflictPlan:this.nextConflictPreview(seatId,card), influenceCost:low, boardDevelopment: this.boardDevelopmentPreview(seatId, card), reversalChoices: this.reversalPreviews(seatId, card), markDevelopmentChoices: this.markDevelopmentPreviews(seatId, card), recoveryChoices: this.eventRecoveryChoices(seatId, card), retrievalChoices:this.discardRetrievalPreviews(seatId,card), eventRetrieval:includeRetrieval?this.eventRetrievalPreviews(seatId,card):undefined, shadowStrike:this.shadowStrikePreviews(seatId,card), participationTactics:this.participationTacticPreviews(seatId,card), developmentChoices: this.eventDevelopmentPreviews(seatId, card), targetRefs, label: behavior.event.variableInfluence ? `Play ${definition.name}. Choose influence to apply.` : `Play ${definition.name}. Influence ${price}.${selectionPrice ? ` ${selectionPrice}` : ""}` };
   }
 
   private eventRetrievalPreviews(actor:string,source:CardInstance,selected?:string):ChoiceOption["eventRetrieval"] {
@@ -27485,7 +27504,9 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       // Reject unreviewed future deck/hand/search continuations before querying legality.
       const recoveredEvent=this.behavior(target)?.event;
       const safe=this.behavior(target)?.id==="event.shadow-strike" || recoveredEvent && Object.keys(recoveredEvent).every(k=>["influenceCost","target","ops","recordEffects","variableInfluence"].includes(k)) && ["none","character","controlled-character","fleet","character-or-fleet","reversible-event","discard-character"].includes(recoveredEvent.target) && recoveredEvent.ops.every(op=>["gainInfluence","powerBonus","drawCards","continuousAbility","removeDamage","removeNormalDamage","retrieveDiscardToHand","reverseEventPlay"].includes(op.op));
-      const followup=safe?probe.eventActionOption(actor,state.instances[target.id],false):undefined;
+      const recovered = state.instances[target.id];
+      const followup = safe ? probe.eventActionOption(actor, recovered, false) : undefined;
+      if (followup) followup.eventOpportunity = probe.eventOpportunityPreview(actor, recovered);
       const heldAlternative=Boolean(safe&&this.hand(actor).some(c=>c.id!==source.id && c.definitionId===target.definitionId && probe.eventPlayLegal(actor,c)));
       result.push({targetRef:target.id,influenceCost,availableInfluence:this.paymentSpendable(seat),appliedInfluence:seat.appliedInfluence,temporaryInfluence:seat.temporaryInfluence,heldAlternative,followup});
     }

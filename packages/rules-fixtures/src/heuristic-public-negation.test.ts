@@ -1,4 +1,4 @@
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
 import {catalogMap} from "@b5/card-catalog";
 import {Engine,HeuristicAgent} from "@b5/engine-kernel";
 import {HUMAN,NARN,startAction,factionOf,must,play} from "./helpers";
@@ -17,6 +17,28 @@ function counter(s:ReturnType<typeof setup>,seat=NARN){for(const f of s.e.state.
 function opportunity(s:ReturnType<typeof setup>){return s.e["eventOpportunityPreview"](HUMAN,s.source)!;}
 function branch(q:ReturnType<typeof opportunity>,id="decline"){return q.responses!.options.find(o=>id==="decline"?o.optionId===id:o.optionId!=="decline")!.quote;}
 function nativeScenario(name:string){if(name==="Conscription")return conscription(1,0);if(name==="Block Progress")return transfer();const s=setup(name),original=s.e["deps"].catalog.get("fixture.conflict.diplomacy")!;injectCard(s.e,NARN,{...original,id:"response-public-income",identityKey:"response-public-income",behaviorRefsByRuleset:{[s.e.state.manifest.rulesetId]:"conflict.dip-win-inf-1"}},"hand").revealedHandKey="";const held=s.e["hand"](NARN).find(c=>c.definitionId==="response-public-income")!;held.revealedHandKey=held.secretKey;person(s.e,NARN,10);factionOf(s.e,NARN).influenceRating=19;return s;}
+it("quotes event opportunities after filtering the legal menu", () => {
+  const s = transfer();
+  const forecast = vi.spyOn(s.e as unknown as { eventOpportunityPreview: (...args: unknown[]) => unknown }, "eventOpportunityPreview");
+  const duties = vi.spyOn(s.e as unknown as { krantzDuties: (...args: unknown[]) => string[] }, "krantzDuties");
+  try {
+    expect(s.e["eventActionLegal"](HUMAN, s.source)).toBe(true);
+    expect(forecast).not.toHaveBeenCalled();
+
+    duties.mockReturnValue(["pass"]);
+    menu(s.e);
+    expect(input(s.e).decision.options.map(option => option.id)).toEqual(["pass"]);
+    expect(forecast.mock.calls.some(([, card]) => card === s.source)).toBe(false);
+
+    duties.mockRestore();
+    menu(s.e);
+    expect(input(s.e).decision.options.find(option => option.id === `play:${s.source.id}`)?.eventOpportunity).toBeDefined();
+  } finally {
+    forecast.mockRestore();
+    duties.mockRestore();
+  }
+});
+
 describe.each(["Conscription","Block Progress","News of Galactic Import"])("%s public native negation",name=>{
  it("quotes both visible native replies and keeps the decision before hidden outcomes",()=>{const s=nativeScenario(name),c=counter(s),q=opportunity(s);expect(q.responses?.chooserSeat).toBe(NARN);expect(q.responses!.options.map(o=>o.optionId)).toEqual(["decline",`${c.id}|jadoc`]);expect(q.responses!.options.every(o=>!o.quote.responses&&o.quote.cases.length>0)).toBe(true);if(name==="Conscription"){expect(branch(q).eligibleCopies).toBe(1);expect(branch(q,"negate").eligibleCopies).toBeUndefined();expect(branch(q,"negate").cases.every(c=>!c.entered&&c.definitionId===undefined)).toBe(true);}});
  it("conservatively prices the rival's ability to negate rather than assuming consent",()=>{const s=nativeScenario(name),without=score(s.e,s.source.id).score;counter(s);expect(score(s.e,s.source.id).score).toBeLessThan(without);expect(score(s.e,s.source.id).reason).not.toMatch(/unmodeled/i);});
