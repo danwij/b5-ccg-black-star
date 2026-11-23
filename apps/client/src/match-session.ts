@@ -356,6 +356,7 @@ export class MatchSession {
     this.voiceStarted = false;this.voiceScope=undefined;
     if(clearCall){this.voiceCall=null;this.voiceSuspendedForCall=false;}
     this.speakingSeats.clear();
+    this.mutedSeats.clear();
     document.querySelectorAll("audio[data-voice-peer]").forEach((node) => node.remove());
   }
 
@@ -413,6 +414,10 @@ export class MatchSession {
     this.socket?.send(JSON.stringify(message));
   }
 
+  private isCurrentMatch(matchId: string): boolean {
+    return Boolean(this.lobby?.matchId && this.lobby.matchId === matchId);
+  }
+
   private onMessage(message: ServerMessage): void {
     if (this.disposed || this.reconnectRejected) return;
     if(message.type==="commandResult"&&this.pendingMonitoredCommands.delete(message.commandId)){
@@ -457,16 +462,19 @@ export class MatchSession {
       return;
     }
     if (message.type === "chatHistory") {
-      this.chatMessages = message.messages;
-      this.listeners.onChatHistory?.(message.messages);
+      if (!this.isCurrentMatch(message.matchId)) return;
+      this.chatMessages = message.messages.filter(entry => this.isCurrentMatch(entry.matchId));
+      this.listeners.onChatHistory?.(this.chatMessages);
       return;
     }
     if (message.type === "chatMessage") {
+      if (!this.isCurrentMatch(message.message.matchId)) return;
       this.chatMessages = [...this.chatMessages, message.message].slice(-100);
       this.listeners.onChatMessage?.(message.message);
       return;
     }
     if (message.type === "voiceSpeaking") {
+      if (!this.isCurrentMatch(message.matchId)) return;
       if(message.callId!==this.voiceScope)return;
       if (message.speaking) this.speakingSeats.add(message.seatId);
       else this.speakingSeats.delete(message.seatId);
@@ -474,16 +482,19 @@ export class MatchSession {
       return;
     }
     if (message.type === "voiceMute") {
+      if (!this.isCurrentMatch(message.matchId)) return;
       if(message.callId!==this.voiceScope)return;
       this.mutedSeats.set(message.seatId, message.muted);
       this.listeners.onVoiceMute?.(message.seatId, message.muted);
       return;
     }
     if (message.type === "voicePeer") {
+      if (!this.isCurrentMatch(message.matchId)) return;
       void this.onVoicePeer(message);
       return;
     }
     if (message.type === "voiceSignal") {
+      if (!this.isCurrentMatch(message.matchId)) return;
       if(message.callId===this.voiceScope)void this.voice?.handleSignal(message.fromSeatId, message.signal);
       return;
     }
@@ -492,7 +503,13 @@ export class MatchSession {
         this.rejectFinishedReconnect();
         return;
       }
-      if(this.lobby?.lobbyId && message.lobby.lobbyId && this.lobby.lobbyId!==message.lobby.lobbyId){this.playback.reset();this.observation=null;this.deckSubmitted=false;this.openingSubmitted=false;}
+      const changedLobby = this.lobby?.lobbyId && message.lobby.lobbyId && this.lobby.lobbyId !== message.lobby.lobbyId;
+      const changedMatch = this.lobby?.matchId && this.lobby.matchId !== message.lobby.matchId;
+      if (changedLobby || changedMatch) {
+        this.playback.reset(); this.observation = null; this.deckSubmitted = false; this.openingSubmitted = false;
+        this.chatMessages = [];
+        this.teardownVoice();
+      }
       this.lobby = message.lobby;
       if (message.lobby.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
       else if (message.lobby.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
@@ -560,13 +577,14 @@ export class MatchSession {
         },
       });
     }
-    await this.voice.start(
+    const voice = this.voice;
+    await voice.start(
       message.you,
       message.peers.map((peer) => peer.seatId),
       message.iceServers,
     );
-    if (this.lobby?.matchId) {
-      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: this.voice.isMuted,...(scope?{callId:scope}:{}) });
+    if (!this.disposed && this.voice === voice && this.isCurrentMatch(message.matchId) && this.voiceScope === scope) {
+      this.send({ type: "voiceMute", matchId: message.matchId, muted: voice.isMuted,...(scope?{callId:scope}:{}) });
     }
   }
 

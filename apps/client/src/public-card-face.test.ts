@@ -19,6 +19,10 @@ describe("ownerFaceFromPublic", () => {
     for(const label of ["Probe tokens: 5","Empathy tokens: 2","Unity tokens: 1","Pawn tokens: 1","Bio-weapon tokens: 3","Psi-win tokens: 2","Dreaming tokens: 4"])expect(text).toContain(label);
     expect(text).not.toMatch(/futureInternalGuard/i);
     expect(ownerFaceFromPublic({...card,hidden:true}).rulesText).not.toContain("tokens:");
+    expect(ownerFaceFromPublic(card).unityTokens).toBe(1);
+    expect(ownerFaceFromPublic({...card,rotated:true,effectCounters:{unity:4}}).unityTokens).toBe(4);
+    expect(ownerFaceFromPublic({...card,effectCounters:{unity:0}}).unityTokens).toBe(0);
+    expect(ownerFaceFromPublic({...card,hidden:true}).unityTokens).toBeUndefined();
   });
   it("keeps a generated token to four short lines without printing source activation, victory rules or live status", () => {
     const text = "Initiated by The Secret Masters.\nTarget: Na'Toth.\nSupport: Intrigue or Psi.\nOpposition: Diplomacy or Intrigue or Leadership.\nRotate to initiate a conflict. If successful, place a Pawn token. If you have at least 15 power, score a Major Victory.\nThis temporary token disappears when resolved.\n\nConflict status\nSupport 7 · Opposition 4";

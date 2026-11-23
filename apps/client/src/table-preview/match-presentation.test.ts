@@ -24,6 +24,21 @@ function observation(): SeatObservation {
   } as unknown as SeatObservation;
 }
 describe("live match presentation", () => {
+  it("assigns hand positions by type, cost, name and stable reference, leaving the observation intact", () => {
+    const input = observation();
+    const held = (id: string, name: string, primaryType: PublicCard["primaryType"], printedCost: number | null) =>
+      card(id, "you", "hand", { name, primaryType, printedCost });
+    input.hand = [
+      held("absent", "A", "character", null), held("character-z", "Z", "character", 0),
+      held("copy-b", "Same", "character", 0), held("agenda", "Z", "agenda", 4),
+      held("copy-a", "Same", "character", 0),
+    ];
+    input.cards.unshift(input.hand[0]);
+    const ordered = matchPresentation(input, []).state.cards.filter(card => card.zone === "hand" && card.seat === "player");
+    expect(ordered.map(card => [card.instanceId, card.order]))
+      .toEqual([["agenda", 0], ["copy-a", 1], ["copy-b", 2], ["character-z", 3], ["absent", 4]]);
+    expect(input.hand[0].viewRef).toBe("absent");
+  });
   it.each([false,true])("keeps Forced Impairment on its visible or concealed agenda rather than its old conflict position (hidden %s)",hidden=>{
     const input=observation();
     const agendaRef=hidden?"secret-agenda":"agenda";

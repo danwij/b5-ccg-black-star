@@ -6,7 +6,7 @@ import { manageAdministration } from "./admin-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
-import { conflictInspectionCard } from "./conflict-briefing";
+import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -167,6 +167,13 @@ function showLiveLoading(): void {
 let boardTargetChoice: { version: number; source: string; options: ChoiceOption[]; prompt: string } | null = null;
 
 function chooseMatchAction(id: string): void {
+  if (id.startsWith(CONFLICT_DETAILS_PREFIX)) {
+    const observation = tableObservation();
+    if (!observation || !boardTargetChoice?.options.some(option => option.id === id)) return;
+    const card = conflictDetailsCard(observation, id.slice(CONFLICT_DETAILS_PREFIX.length));
+    if (card) void openInspector(matchCardFace(card, catalog));
+    return;
+  }
   if (id === "local:targets:back") {
     const source = boardTargetChoice?.source;
     boardTargetChoice = null;
@@ -182,7 +189,14 @@ function tableObservation() {
   if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
   if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
   const back = {id: "local:targets:back", label: "Back to actions", explanation: "Return without committing"};
-  return { ...observation, legalActions: [...observation.legalActions.filter(action => boardTargetChoice!.options.some(option => option.id === action.id)), back],
+  const legalActions = boardTargetChoice.options.flatMap((option): SeatObservation["legalActions"] => {
+    if (option.id.startsWith(CONFLICT_DETAILS_PREFIX)) {
+      return [{ id: option.id, label: option.label, explanation: "Inspect without committing" }];
+    }
+    const action = observation.legalActions.find(entry => entry.id === option.id);
+    return action ? [{ ...action, label: option.label }] : [];
+  });
+  return { ...observation, legalActions: [...legalActions, back],
     pending: { ...observation.pending, decisionId: `targets:${observation.pending.decisionId}:${boardTargetChoice.options[0]?.id}`, publicPrompt: boardTargetChoice.prompt,
       decision: { ...observation.pending.decision, kind: "target", prompt: boardTargetChoice.prompt, options: [...boardTargetChoice.options, back] } } };
 }
@@ -202,10 +216,11 @@ function inspectMatchCard(viewRef: string): void {
   };
   const face = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
   const actions = groupedCardActions(observation, viewRef).map(group => ({ label: group.label, invoke: () => {
-    if (group.actions.length === 1) { invoke(group.actions[0]!); return; }
     const current = session?.choiceObservation();
     if (current?.version !== observation.version) { closeInspector(); return; }
-    const options = cardActionTargets(observation, viewRef, group.actions);
+    const participation = conflictParticipationChoices(observation, viewRef, group.actions);
+    if (!participation.length && group.actions.length === 1) { invoke(group.actions[0]!); return; }
+    const options = participation.length ? participation : cardActionTargets(observation, viewRef, group.actions);
     if (options.length) {
       closeInspector(false);
       boardTargetChoice = {version: observation.version, source: viewRef, options, prompt: `${group.label}: choose a target.`};
@@ -1300,7 +1315,7 @@ window.addEventListener("keydown", (event) => {
     if (navigation) { event.preventDefault(); if (event.key === "ArrowLeft") navigation.previous(); else navigation.next(); return; }
   }
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
-  if (mode === "table" && event.key === "Escape" && boardTargetChoice) {
+  if (mode === "table" && event.key === "Escape" && boardTargetChoice && !inspectFace) {
     event.preventDefault(); chooseMatchAction("local:targets:back"); return;
   }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);

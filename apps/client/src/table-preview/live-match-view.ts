@@ -60,7 +60,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   const commandPrompt = turnActionPrompt(observation);
   const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
     observation.pending?.decision?.prompt ?? lines[1],
-    ...conflicts.map(conflict => `${conflict.text.split("\n")[0]}\n${conflict.tally}`)].filter(Boolean).join("\n\n");
+    ...conflicts.map(conflict => `${conflict.text.split("\n")[0]} · ${conflict.initiator}\n${conflict.tally}`)].filter(Boolean).join("\n\n");
   return { presentation, summary, status: lines.filter(Boolean).join("\n\n"), actions,
     turnPrompt: commandPrompt,
     boardChoiceActions: observation.legalActions.map(action => ({ id: `legal:${action.id}`, label: action.label, disabled: false })),
@@ -69,7 +69,8 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
     legalCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref) || legalCardActions(observation, ref).length).concat([...cardOptions(observation.pending?.decision).map(option => option.viewRef),
       ...(observation.pending?.decision?.options ?? []).filter(option => cards.has(option.id)).map(option => option.id),
       ...observation.legalActions.map(action => optionViewRef(action.id)).filter((ref): ref is string => ref !== null)])),
-    conflictBriefings: new Map(conflicts.flatMap(conflict => conflict.cardViewRef ? [[conflict.cardViewRef, conflict.tally] as const] : [])),
+    conflictBriefings: new Map(conflicts.flatMap(conflict => conflict.cardViewRef
+      ? [[conflict.cardViewRef, `${conflict.initiator}\n${conflict.tally}`] as const] : [])),
     placements: livePlacements(observation),
     targetCardRefs: new Set([...cards.keys()].filter(ref => cardTargetOption(observation, ref))),
     attachmentCards: observation.cards,

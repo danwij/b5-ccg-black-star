@@ -9,6 +9,7 @@ import { playerResources, type PlayerResources } from "../player-resources";
 import { tensionTableView, type TensionTableView } from "./tension-table";
 import { cardTargetOption } from "../card-actions";
 import { decisionChoiceCard } from "../decision-card-choices";
+import { orderedHand } from "../hand-order";
 
 export interface MatchPresentation {
   state: DemoState;
@@ -32,7 +33,9 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   const tokens = conflictTokenCards(observation);
   const conflictRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
     conflict.cardViewRef ? [conflict.cardViewRef] : []).concat(tokens.map(card => card.viewRef)));
-  const visible = new Map([...observation.cards, ...observation.hand, ...tokens].map(card => [card.viewRef, card]));
+  const hand = orderedHand(observation.hand);
+  const handRefs = new Set(hand.map(card => card.viewRef));
+  const visible = new Map([...observation.cards.filter(card => !handRefs.has(card.viewRef)), ...hand, ...tokens].map(card => [card.viewRef, card]));
   const rootOf=(card:PublicCard):PublicCard=>{
     const seen=new Set<string>();let root=card;
     while(root.attachedTo && !seen.has(root.viewRef)){seen.add(root.viewRef);const parent=visible.get(root.attachedTo);if(!parent)break;root=parent;}

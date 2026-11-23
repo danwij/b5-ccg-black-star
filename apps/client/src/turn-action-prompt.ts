@@ -2,6 +2,7 @@ import type { SeatObservation } from "@b5/rules-api";
 import { actionReferencesCard, cardTargetOption } from "./card-actions";
 import { sortDecisionCardChoices } from "./decision-card-choices";
 import { choiceIsSelected } from "./choice-selection";
+import { CONFLICT_DETAILS_PREFIX } from "./conflict-briefing";
 
 /** Preserve the authorized label and command; add a visual cue only to refusals. */
 export function decisionActionAppearance(action: { id: string; label: string }) {
@@ -42,18 +43,20 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
   const commit = selection ? { id: "local:selection:confirm", label: "Commit", disabled: !confirm } : undefined;
-  const actions = sortDecisionCardChoices(observation, observation.legalActions
+  const offered = observation.legalActions
     .filter(action => !commit || action.id !== commit.id)
     .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
       !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
-    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) })));
+    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) }));
+  const hasConflictDetails = offered.some(action => action.id.startsWith(CONFLICT_DETAILS_PREFIX));
+  const actions = hasConflictDetails ? offered : sortDecisionCardChoices(observation, offered);
   if (!actions.length) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
   // A compact pending control keeps all answers available, including prices and declines.
   // Do not auto-answer even when only one legal option exists.
-  const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
+  const boardFirst = !hasConflictDetails && (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
   const compact = routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3);
   const label = decision?.kind === "sponsor-pick" ? "Choose sponsor" :

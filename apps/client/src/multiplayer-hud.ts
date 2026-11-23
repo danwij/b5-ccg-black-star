@@ -5,7 +5,7 @@ import type { SeatObservation } from '@b5/rules-api';
 import type { OwnerCardFace } from '@b5/card-catalog/face';
 import { matchCardFace } from './public-card-face';
 import { cardImageUrl } from './card-assets';
-import { conflictPlaques } from './conflict-briefing';
+import { conflictInitiator, conflictPlaques } from './conflict-briefing';
 import { factionPolitics, tensionTableView } from './politics-model';
 
 /** Shared canvas chrome: only recipient-authorized observations reach this layer. */
@@ -62,7 +62,8 @@ export class MultiplayerHud {
     this.politicsPage=(this.politicsPage||0)%politicsPages;
     const politicsColumns=width>=900?2:1;
     const politicsHeight=this.politicsOpen?48+Math.ceil(Math.min(2,politics.length)/politicsColumns)*96:0;
-    const conflicts=o.conflicts??[],active=conflicts.filter(c=>c.status!=='canceled'&&c.status!=='resolved');
+    const plaques=conflictPlaques(o);
+    const active=(o.conflicts??[]).filter(conflict=>plaques.some(plaque=>plaque.id===conflict.id));
     const pageSize=Math.max(1,Math.min(3,Math.floor((window.innerHeight-top-180)/94)));this.page%=Math.max(1,Math.ceil(active.length/pageSize));
     const shown=this.expanded?active.slice(this.page*pageSize,this.page*pageSize+pageSize):[];
     const orderHeight=this.orderDetails?(width<600?Math.min(3,o.factions.length)*68:o.factions.length*24)+48:0;
@@ -139,11 +140,9 @@ export class MultiplayerHud {
       });
     }
     if(this.expanded&&active.length>pageSize)button(`Page ${this.page+1}/${Math.ceil(active.length/pageSize)} · Next`,Math.min(270,width/2),top+16,Math.min(210,width/2-8),44,()=>{this.page=(this.page+1)%Math.ceil(active.length/pageSize);this.draw();});
-    const plaques=conflictPlaques(o);
     shown.forEach((conflict,i)=>{const y=top+68+orderHeight+i*94,ref=conflict.tokenCard?.viewRef??conflict.cardViewRef,plaque=plaques.find(p=>p.id===conflict.id);
-      text(`${plaque?.text.split("\n")[0]??(conflict.faceDown?"Face-down conflict":conflict.name??conflict.type)} - by ${o.factions.find(f=>f.seatId===conflict.initiatorSeat)?.displayName??conflict.initiatorSeat}`,8,y+15,width-20);
-      const standing=conflict.briefing?.standing;
-      text(!standing||standing.concealed?'Strength concealed':standing.sides?Object.entries(standing.sides).map(([id,n])=>`${o.factions.find(f=>f.seatId===id)?.displayName??id}: ${n}`).join(' · '):`Support ${standing.support??0} · Oppose ${standing.opposition??0}`,8,y+33,width-20);
+      text(`${plaque?.text.split("\n")[0]??(conflict.faceDown?"Face-down conflict":conflict.name??conflict.type)} · ${conflictInitiator(o,conflict.initiatorSeat)}`,8,y+15,width-20);
+      text(plaque?.tally ?? 'Strength concealed',8,y+33,width-20);
       const contributors=conflictContributors(o,conflict),limit=Math.max(1,Math.floor((width-110)/112));
       contributors.slice(0,limit).forEach((g,j)=>{const x=8+j*112;portrait(g.seat,x,y+43);text(`${g.role}${g.kind==='applied'?' effect':''}${g.amount!==undefined?' '+g.amount:''}`,x+36,y+57,72);text(g.side?o.factions.find(f=>f.seatId===g.side)?.displayName??g.side:'',x+36,y+74,72);});
       if(contributors.length>limit)text(`+${contributors.length-limit} more - inspect`,width-108,y+64,100);

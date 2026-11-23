@@ -3,6 +3,7 @@ import { publicDiscardPile } from "./discard-pile";
 import { cardOptions, nonCardOptions } from "./choice-targeting";
 import { actionReferencesCard, cardTargetOption, legalCardActions } from "./card-actions";
 import { conflictPlaques } from "./conflict-briefing";
+import { orderedHand } from "./hand-order";
 
 export type TableBand =
   | "opponentHand"
@@ -200,7 +201,7 @@ export function layoutMatchTable(
     ![...observation.hand, ...observation.cards].some(card => card.zone !== "discard" && actionReferencesCard(action.id, card.viewRef))) : allChromeActions;
   const pagedActions = pageTableActions(chromeActions, phone, actionPage);
   const discardPage = decision?.kind === "hand-discard" ? new Set(pagedActions.choices.map(option => option.id)) : null;
-  const ownHandCards = observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef)));
+  const ownHandCards = orderedHand(observation.hand.filter((card) => !card.hidden && (!discardPage || discardPage.has(card.viewRef))));
   const conflictCardRefs = new Set((observation.conflicts ?? []).flatMap(conflict =>
     conflict.status === "initiated" && conflict.cardViewRef ? [conflict.cardViewRef] : []));
   const ownBoardCards = observation.cards.filter((card) => card.controllerSeat === you && isBoardZone(card.zone) && !card.hidden && !conflictCardRefs.has(card.viewRef));

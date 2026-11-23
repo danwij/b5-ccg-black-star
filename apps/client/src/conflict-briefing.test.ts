@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { SeatObservation } from "@b5/rules-api";
-import { conflictInspectionCard, conflictPlaques } from "./conflict-briefing";
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
+import { conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices, conflictPlaques } from "./conflict-briefing";
 import { decisionFocus } from "./table-preview/decision-focus";
+import { turnActionPrompt } from "./turn-action-prompt";
 
 function observation(): SeatObservation {
   return {
@@ -41,7 +42,7 @@ describe("conflict side presentation", () => {
     const [plaque] = conflictPlaques(observation());
     expect(plaque.text).toContain("Diplomacy");
     expect(plaque.text.split("\n")[0]).toBe("Diplomacy");
-    expect(plaque.text).toContain("Started by Human against Narn");
+    expect(plaque.text).toContain("You initiated against Narn");
     expect(plaque.text).toContain("Support 4 · Opposition 1 · needs 1");
     expect(plaque.tally).toBe("Support 4 \u00b7 Opposition 1");
     expect(plaque.text).not.toContain("Current margin");
@@ -68,6 +69,44 @@ describe("conflict side presentation", () => {
     expect(focus?.refs.has("war-card")).toBe(true);
   });
 
+  it("offers independent details for a single destination without making details a board target", () => {
+    const view = observation();
+    view.cards = [];
+    view.hand = [];
+    const [support, details] = conflictParticipationChoices(view, "person", [{ id: "support:person:c1", label: "Support Diplomacy", explanation: "" }]);
+    expect(support).toMatchObject({ id: "support:person:c1", targetRefs: ["war-card"] });
+    expect(details).toEqual({ id: "local:conflict-details:c1", label: "Details · Diplomacy · You initiated" });
+    expect(conflictDetailsCard(view, "c1")?.text).toContain("Support 4 · Opposition 1");
+    view.pending!.decision!.kind = "target";
+    view.pending!.decision!.options = [support, details];
+    view.legalActions = [support, details].map(option => ({ ...option, explanation: "" }));
+    expect(turnActionPrompt(view)).toMatchObject({ startCollapsed: false, actions: [
+      { id: support.id }, { id: details.id },
+    ] });
+  });
+
+  it("keeps ownership visible through face-down declaration and a focused aftermath", () => {
+    const view = observation();
+    view.cards = [];
+    view.hand = [];
+    const conflict = view.conflicts[0];
+    conflict.status = "declared";
+    conflict.faceDown = true;
+    conflict.name = "Secret identity";
+    expect(conflictPlaques(view)[0].text).toBe("Face-down conflict\nYou initiated\nAwaiting initiation");
+    expect(conflictDetailsCard(view, "c1")?.text).not.toMatch(/Secret identity|Narn|Support 4/);
+    conflict.status = "resolved";
+    conflict.faceDown = false;
+    conflict.won = true;
+    expect(conflictPlaques(view)[0].text).toContain("You initiated against Narn\nWon");
+    view.pending!.decision!.conflictId = undefined;
+    view.pending!.decision!.kind = "aftermath";
+    view.cards = [{ viewRef: "war-card", primaryType: "conflict", zone: "support" } as PublicCard];
+    expect(conflictPlaques(view)[0].text).toContain("You initiated against Narn\nWon");
+    view.cards[0].zone = "discard";
+    expect(conflictPlaques(view)).toEqual([]);
+  });
+
   it("shows failure at a tied margin, and never invents concealed strength in an inspector", () => {
     const view = observation();
     view.cards = [{ viewRef: "war-card", name: "Diplomacy", hidden: false, text: "Printed rules." }] as SeatObservation["cards"];
@@ -81,5 +120,15 @@ describe("conflict side presentation", () => {
     expect(text).not.toContain("Current margin");
     expect(text).not.toContain("Support 4");
     expect(conflictInspectionCard({ ...view, cards: [{ ...view.cards[0], hidden: true }] }, "war-card")).toBeUndefined();
+  });
+
+  it("inspects the current conflict when a card is played again", () => {
+    const view = observation();
+    view.cards = [{ viewRef: "war-card", name: "Diplomacy", hidden: false, text: "Printed rules." }] as PublicCard[];
+    view.hand = [];
+    view.conflicts.unshift({ ...view.conflicts[0], id: "older", status: "resolved", won: false });
+    const card = conflictInspectionCard(view, "war-card");
+    expect(card?.text).toContain("Support 4 · Opposition 1");
+    expect(card?.text).not.toContain("Lost");
   });
 });

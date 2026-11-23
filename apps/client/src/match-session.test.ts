@@ -6,7 +6,7 @@ import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
 import { createTutorialEngine, advanceTutorial, tutorialObservation, tutorialView } from "../../server/src/tutorial";
 import { matchPresentation } from "./table-preview/match-presentation";
-import type { ClientMessage } from "@b5/protocol";
+import type { ChatMessageView, ClientMessage, ServerMessage } from "@b5/protocol";
 import { createPracticeEngine } from "../../server/src/practice-decks";
 
 describe("leaving and reconnecting", () => {
@@ -268,4 +268,105 @@ describe("fresh-session isolation", () => {
    expect(onLobby).not.toHaveBeenCalled();
   } finally {vi.unstubAllGlobals();}
  });
+});
+
+describe("social match isolation", () => {
+  const chat = (matchId: string, text = "Current table message"): ChatMessageView => ({
+    messageId: `${matchId}-message`, matchId, fromSeatId: "seat-2", channel: "all", text, sentAt: 1,
+  });
+  const socialMessages = (matchId: string): ServerMessage[] => [
+    { type: "chatHistory", matchId, messages: [chat(matchId)] },
+    { type: "chatMessage", message: chat(matchId) },
+    { type: "voiceSpeaking", matchId, seatId: "seat-2", speaking: true },
+    { type: "voiceMute", matchId, seatId: "seat-2", muted: true },
+    { type: "voicePeer", matchId, you: "seat-1", peers: [{ seatId: "seat-2", muted: true }], iceServers: [] },
+    { type: "voiceSignal", matchId, fromSeatId: "seat-2", signal: { kind: "offer", sdp: "dummy-offer" } },
+  ];
+
+  it("ignores old-table social events before a lobby exists and while another table is active", () => {
+    const listeners = { onChatHistory: vi.fn(), onChatMessage: vi.fn(), onVoiceSpeaking: vi.fn(), onVoiceMute: vi.fn() };
+    const session = new MatchSession(listeners), handleSignal = vi.fn(), onVoicePeer = vi.fn();
+    Reflect.set(session, "voice", { handleSignal });
+    Reflect.set(session, "onVoicePeer", onVoicePeer);
+    const receive = (message: ServerMessage) => Reflect.get(session, "onMessage").call(session, message);
+    socialMessages("previous-table").forEach(receive);
+    Reflect.set(session, "lobby", { matchId: "current-table" });
+    session.chatMessages = [chat("current-table")];
+    socialMessages("previous-table").forEach(receive);
+    // Chat binds the nested message's match, while history binds its envelope too.
+    Reflect.get(session, "onMessage").call(session, {
+      type: "chatMessage", matchId: "current-table", message: chat("previous-table"),
+    });
+    receive({ type: "chatHistory", matchId: "previous-table", messages: [chat("current-table")] });
+    expect(session.chatMessages).toEqual([chat("current-table")]);
+    expect(session.speakingSeats.size).toBe(0);
+    expect(session.mutedSeats.size).toBe(0);
+    for (const listener of Object.values(listeners)) expect(listener).not.toHaveBeenCalled();
+    expect(handleSignal).not.toHaveBeenCalled();
+    expect(onVoicePeer).not.toHaveBeenCalled();
+  });
+
+  it("keeps current-table chat and voice working and excludes foreign entries in its history", () => {
+    const listeners = { onChatHistory: vi.fn(), onChatMessage: vi.fn(), onVoiceSpeaking: vi.fn(), onVoiceMute: vi.fn() };
+    const session = new MatchSession(listeners), handleSignal = vi.fn(), onVoicePeer = vi.fn();
+    Reflect.set(session, "lobby", { matchId: "current-table" });
+    Reflect.set(session, "voice", { handleSignal });
+    Reflect.set(session, "onVoicePeer", onVoicePeer);
+    const receive = (message: ServerMessage) => Reflect.get(session, "onMessage").call(session, message);
+    const current = chat("current-table"), previous = chat("previous-table", "Previous table message");
+    receive({ type: "chatHistory", matchId: "current-table", messages: [previous, current] });
+    expect(session.chatMessages).toEqual([current]);
+    expect(listeners.onChatHistory).toHaveBeenCalledWith([current]);
+    socialMessages("current-table").slice(1).forEach(receive);
+    expect(session.chatMessages).toEqual([current, current]);
+    expect(listeners.onChatMessage).toHaveBeenCalledWith(current);
+    expect(listeners.onVoiceSpeaking).toHaveBeenCalledWith("seat-2", true);
+    expect(listeners.onVoiceMute).toHaveBeenCalledWith("seat-2", true);
+    expect(session.speakingSeats.has("seat-2")).toBe(true);
+    expect(session.mutedSeats.get("seat-2")).toBe(true);
+    expect(onVoicePeer).toHaveBeenCalledOnce();
+    expect(handleSignal).toHaveBeenCalledWith("seat-2", { kind: "offer", sdp: "dummy-offer" });
+  });
+
+  it.each(["current-lobby", "previous-lobby"])("clears previous-table social state when the match changes to %s", lobbyId => {
+    vi.stubGlobal("sessionStorage", { setItem: vi.fn(), removeItem: vi.fn() });
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    try {
+      const session = new MatchSession(), dispose = vi.fn();
+      Reflect.set(session, "lobby", { lobbyId: "previous-lobby", matchId: "previous-table" });
+      Reflect.set(session, "voice", { dispose });
+      Reflect.set(session, "voiceStarted", true);
+      session.chatMessages = [chat("previous-table")];
+      session.speakingSeats.add("seat-2"); session.mutedSeats.set("seat-2", true);
+      const receive = (message: unknown) => Reflect.get(session, "onMessage").call(session, message);
+      receive({ type: "lobby", lobby: { lobbyId, matchId: "current-table", status: "playing", seats: [] } });
+      expect(session.chatMessages).toEqual([]);
+      expect(session.speakingSeats.size).toBe(0);
+      expect(session.mutedSeats.size).toBe(0);
+      expect(dispose).toHaveBeenCalledOnce();
+      expect(Reflect.get(session, "voice")).toBeNull();
+      expect(Reflect.get(session, "voiceStarted")).toBe(false);
+      receive({ type: "chatMessage", message: chat("previous-table") });
+      expect(session.chatMessages).toEqual([]);
+      receive({ type: "chatMessage", message: chat("current-table") });
+      expect(session.chatMessages).toEqual([chat("current-table")]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("does not publish an old voice startup result into a later table", async () => {
+    const session = new MatchSession(), send = vi.fn();
+    let completeStart!: () => void;
+    const voice = { start: vi.fn(() => new Promise<void>(resolve => { completeStart = resolve; })), isMuted: true };
+    Reflect.set(session, "lobby", { matchId: "previous-table" });
+    Reflect.set(session, "socialEnabled", () => true);
+    Reflect.set(session, "voice", voice);
+    Reflect.set(session, "send", send);
+    const started = Reflect.get(session, "onVoicePeer").call(session, {
+      type: "voicePeer", matchId: "previous-table", you: "seat-1", peers: [], iceServers: [],
+    });
+    Reflect.set(session, "lobby", { matchId: "current-table" });
+    completeStart();
+    await started;
+    expect(send).not.toHaveBeenCalled();
+  });
 });

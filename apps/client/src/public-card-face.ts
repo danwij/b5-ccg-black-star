@@ -7,6 +7,7 @@ import { addedCardText } from "./added-card-text";
 export interface MatchCardFace extends OwnerCardFace {
   /** Public Pawn state, used by the portrait overlay rather than printed rules. */
   pawnTokens?: number;
+  unityTokens?: number;
   damageReadout?: DamageReadout;
   damageProtection?: DamageProtectionReadout;
   textBlanked?: boolean;
@@ -80,6 +81,7 @@ export function ownerFaceFromPublic(card: PublicCard, raceHint: string | null = 
     name: card.name ?? "Unknown card",
     primaryType,
     ...(!card.hidden && primaryType === "Character" && (card.effectCounters?.pawn ?? 0) > 0 ? { pawnTokens: card.effectCounters!.pawn } : {}),
+    ...(!card.hidden && primaryType === "Aftermath" && card.effectCounters?.unity !== undefined ? { unityTokens: card.effectCounters.unity } : {}),
     ...(primaryType === "Conflict" && card.text ? { readableText: card.text } : {}),
     subtype: card.conflictToken?.type ?? card.conflictToken?.participationAbilities.map(titleCase).join(" and ") ?? "",
     race: primaryType === "Character" ? race : null,

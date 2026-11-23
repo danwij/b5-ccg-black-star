@@ -147,6 +147,25 @@ export async function composeCard(
 
   if (card.primaryType === "Character" && (card.pawnTokens ?? 0) > 0) root.addChild(pawnOverlay(scale,card.damageProtection?PAWN_SEAL_OFFSET_WITH_PROTECTION:0));
   if(card.damageProtection)root.addChild(protectionBadge(card.damageProtection,scale));
+  if (card.unityTokens !== undefined) {
+    const badge = new Container();
+    badge.label = `Unity tokens: ${card.unityTokens}`;
+    badge.eventMode = "none";
+    badge.scale.set(scale);
+    badge.position.set((ART_WINDOW.x + 10) * scale, (ART_WINDOW.y + 10) * scale);
+    const count = new Text({
+      text: String(card.unityTokens),
+      style: { fill: "#fff6db", fontFamily: "Arial", fontSize: 23, fontWeight: "700" },
+    });
+    count.anchor.set(0, 0.5);
+    count.position.set(54, 21);
+    const emblem = new Graphics()
+      .roundRect(0, 0, 66 + count.width, 42, 21).fill(0x102533).stroke({ color: 0xf2d590, width: 2 })
+      .circle(20, 21, 9).stroke({ color: 0xf2d590, width: 3 })
+      .circle(32, 21, 9).stroke({ color: 0xf2d590, width: 3 });
+    badge.addChild(emblem, count);
+    root.addChild(badge);
+  }
 
   const name = new Text({
     text: card.name,
