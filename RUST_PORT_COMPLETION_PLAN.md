@@ -2,6 +2,39 @@
 
 Written 2026-11-23. This plan covers the remaining work on the Rust kernel port. It keeps the goals, ownership split, and rollout gates from [`docs/rust-kernel-migration-plan.md`](docs/rust-kernel-migration-plan.md) (Milestones A–G). It replaces that document's section 7 workflow, "Workflow for the remaining Rust port", which ports one supported board at a time.
 
+## Resume point (updated 2026-11-23, 23:40)
+
+**Where we are:** phase 0 is complete. Phase 1 has not started; no phase 1 code has been written.
+
+**Repository state:**
+
+- Work continues on branch `rust-port`. Its head is the commit that records this resume point, directly after `3e530f7b` (process-timing tests run after the parallel suite).
+- `master` is at `eb443266`. It holds the line-ending normalization commit and the three TypeScript bug-fix commits. It has not been pushed and is 4 commits ahead of `origin/master`.
+- The tag `rust-reference-v1` marks the TypeScript reference at `ba8184f3`. Its provenance and green full-gate results are in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md).
+- The branch `rust-port-backup` (`9f154b6e`) keeps the original unsplit snapshot. Delete it once the split history is accepted.
+- The working tree is clean.
+
+**Next step:** phase 1, step 1, corpus-wide trace capture. The following design was worked out but not implemented:
+
+- **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/corpus-capture.ts`, active only when `B5_KERNEL_FIXTURE_TRACE_DIR` is set. It wraps `Engine.prototype.apply`. This captures commands from tests that call `engine.apply` directly as well as from tests using the `command()` and `play()` helpers. The test files themselves need no edits.
+  - The current opt-in `captureFixture` in `tools/kernel-parity/fixture.ts` is used only by `core.test.ts`.
+  - `vitest.config.ts` has no setup files yet. Tests run in the `forks` pool, so each worker process writes its own trace files.
+- **Detecting direct state edits.** Before each command, hash the engine's canonical snapshot. If the hash differs from the state recorded after the previous command, the test edited state directly, so record a new `load` checkpoint containing the full snapshot. Also record a checkpoint before an engine's first command.
+- **Keeping the corpus small.** Store full snapshots only at checkpoints. After each command, store the actor, the command, the TypeScript result, and canonical (key-sorted) SHA-256 hashes of the post-command snapshot, each seat's visibility, and each seat's projected events.
+  - Store each distinct catalog once per corpus, keyed by hash; engines read it from `this.deps.catalog`. Cache the hash by `Map` identity. This assumes tests don't mutate a shared catalog in place.
+  - Gzip each trace file.
+  - Measure size and capture overhead on a few fixture files first. The 8 card-matrix files hold most of the 50,572 tests and may need opt-in capture.
+- **Diagnosing a mismatch.** The corpus stores only hashes, so a mismatch report can't show the differing field. Rerun that single test with the existing full-detail `B5_KERNEL_FIXTURE_TRACE` capture to find it.
+- **Runner (step 2).** Add a `corpus` mode to `tools/kernel-parity` that replays each trace through the resident handle API, following `throughAddon` in `resident-finish.ts`.
+  - Classify each command as `match`, `needs-gameplay` or `diverged`.
+  - After the first non-match in a trace, Rust's state is no longer comparable, so count the rest of that trace as unverified. Report verified commands out of total, plus traces fully verified.
+  - Write `docs/generated/rust-port-coverage.md` with counts per flow, per effect op, and per fixture file.
+  - `load` requests take `eventCatalog`, `deckCatalogOrder` (catalog IDs sorted with `localeCompare`) and `completeCatalog: true`, as `captureFixture` does today.
+- **Rust binaries.** Use the Node addon so that a panic doesn't end a whole batch; `npm run build:kernel:rust` builds it into `crates/b5-kernel/target/release/b5_kernel.node`. The CLI binary also works if one process is reused per batch of traces, because each `load` replaces the open match.
+- **Proving the runner works.** Check that the runner detects a deliberately injected result, state and visibility mismatch before trusting its numbers.
+
+After steps 1–2, continue with phase 1 steps 3–4 (typed state model and byte-identical round-trip) as described in section 4.
+
 ## 1. Summary
 
 The card-completion prerequisite is met, and the Rust crate builds and passes its own parity suite. However, the Rust crate covers only a small, board-gated fraction of the TypeScript engine. Its current method grows the Rust code faster than it adds coverage. Continuing that way would take months, and the remaining work would become harder as cards interact in more combinations.
