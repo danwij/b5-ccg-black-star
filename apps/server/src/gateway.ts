@@ -918,8 +918,8 @@ export class GameGateway {
       computerPlayerHash: seat.computerPlayerHash,
       computerDeckId: seat.computerDeckId,
       humanDeckId: seat.humanDeckId,openingRecipe:seat.openingRecipe,
-      acknowledged: true,
-      deck: null,
+      acknowledged: saved.snapshot.acknowledged[seat.seatId] === true,
+      deck: saved.snapshot.submittedDeckLists?.[seat.seatId] ?? null,
     }));
     const lobby: LobbyRecord = {
       id: saved.lobbyId,

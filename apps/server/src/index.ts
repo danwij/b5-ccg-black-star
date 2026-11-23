@@ -17,6 +17,7 @@ import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { serveReplay } from "./replay-api";
 import { ReplayMaintenance } from "./replay-maintenance";
+import { protectWebSocket } from "./websocket-connection";
 
 const root = process.cwd();
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
@@ -123,10 +124,13 @@ const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
 }, computerPlayers);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 const socketCredentials = new WeakMap<import("ws").WebSocket, string>();
+const socketConnections = new WeakMap<import("ws").WebSocket, ReturnType<typeof protectWebSocket>>();
 function sendAuthorized(socket: import("ws").WebSocket, message: unknown): void {
+  const connection = socketConnections.get(socket);
+  if (!connection?.isOpen()) return;
   const user = accounts.authenticate(socketCredentials.get(socket) ?? "");
-  if (!user || user.role !== "admin" && !gateway.standardAccountCanAccess(user.gameToken)) { socket.close(1008, "Account access changed."); return; }
-  socket.send(JSON.stringify(message));
+  if (!user || user.role !== "admin" && !gateway.standardAccountCanAccess(user.gameToken)) { connection.close(1008, "Account access changed."); return; }
+  connection.send(message);
 }
 
 const server = createServer((request, response) => {
@@ -225,54 +229,60 @@ const server = createServer((request, response) => {
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536,
   verifyClient: ({ req }: { req: import("node:http").IncomingMessage }) => sameOrigin(req) && Boolean(accounts.authenticate(cookieToken(req))) });
 wss.on("connection", (socket, request) => {
-  socketCredentials.set(socket, cookieToken(request));
   let token = "";
+  const connection = protectWebSocket(socket, () => {
+    socketCredentials.delete(socket);
+    if (!token) return;
+    const bucket = sockets.get(token);
+    bucket?.delete(socket);
+    if (bucket?.size === 0) {
+      sockets.delete(token);
+      for(const projection of gateway.disconnectSocial(token).projections)for(const target of sockets.get(projection.token)??[])sendAuthorized(target,projection.message);
+    }
+  });
+  socketConnections.set(socket, connection);
+  socketCredentials.set(socket, cookieToken(request));
   let messageQueue=Promise.resolve();
   socket.on("message", raw => {
+    if (!connection.isOpen()) return;
     messageQueue=messageQueue.then(async()=>{
+    if (!connection.isOpen()) return;
     try {
       const account = accounts.authenticate(cookieToken(request));
-      if (!account) { socket.close(1008, "Please log in."); return; }
+      if (!account) { connection.close(1008, "Please log in."); return; }
       const message: unknown = JSON.parse(String(raw));
-      if (!validClientMessage(message)) { socket.send(JSON.stringify({ type: "error", code: "protocol", message: "Invalid table request." })); return; }
+      if (!validClientMessage(message)) { connection.send({ type: "error", code: "protocol", message: "Invalid table request." }); return; }
       const tableRestricted = account.role !== "admin" && !gateway.standardAccountCanAccess(account.gameToken) &&
         !["createTutorial", "createPractice", "createLobby", "joinLobby"].includes(message.type);
-      if (tableRestricted && message.type !== "authenticate" || !canSend(account, message)) { socket.send(JSON.stringify({ type: "error", code: "forbidden", message: "Admin access required." })); return; }
+      if (tableRestricted && message.type !== "authenticate" || !canSend(account, message)) { connection.send({ type: "error", code: "forbidden", message: "Admin access required." }); return; }
       if (message.type === "authenticate") {
-        if (message.token !== account.gameToken) { socket.close(1008, "Invalid session."); return; }
+        if (message.token !== account.gameToken) { connection.close(1008, "Invalid session."); return; }
         gateway.ensureSession(account.gameToken, account.username);
         token = account.gameToken;
         if (tableRestricted) {
-          socket.send(JSON.stringify({ type: "session", token, seatId: token }));
+          connection.send({ type: "session", token, seatId: token });
           return;
         }
       }
-      if (token && token !== account.gameToken) { socket.close(1008, "Invalid session."); return; }
+      if (token && token !== account.gameToken) { connection.close(1008, "Invalid session."); return; }
       if (!token) {
-        socket.send(JSON.stringify({ type: "error", code: "auth", message: "Send authenticate first." }));
+        connection.send({ type: "error", code: "auth", message: "Send authenticate first." });
         return;
       }
       const result = await gateway.handle(token, message, account.role);
-      const bucket = sockets.get(token) ?? new Set();
-      bucket.add(socket);
-      sockets.set(token, bucket);
-      for (const entry of result.direct) sendAuthorized(socket, entry);
+      if (connection.isOpen()) {
+        const bucket = sockets.get(token) ?? new Set();
+        bucket.add(socket);
+        sockets.set(token, bucket);
+        for (const entry of result.direct) sendAuthorized(socket, entry);
+      }
       for (const projection of result.projections) {
         for (const target of sockets.get(projection.token) ?? []) sendAuthorized(target, projection.message);
       }
     } catch (error) {
-      socket.send(JSON.stringify({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." }));
+      connection.send({ type: "error", code: "server", message: error instanceof Error ? error.message : "Server error." });
     }
     });
-  });
-  socket.on("close", () => {
-    if (!token) return;
-    const remaining=sockets.get(token);
-    remaining?.delete(socket);
-    if(!remaining?.size){
-      sockets.delete(token);
-      for(const projection of gateway.disconnectSocial(token).projections)for(const target of sockets.get(projection.token)??[])sendAuthorized(target,projection.message);
-    }
   });
 });
 
