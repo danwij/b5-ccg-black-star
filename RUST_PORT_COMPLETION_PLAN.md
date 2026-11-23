@@ -1,52 +1,64 @@
 # Rust port completion plan
 
-Written 2026-11-23. This plan covers the remaining work on the Rust kernel port. It keeps the goals, ownership split, and rollout gates from [`docs/rust-kernel-migration-plan.md`](docs/rust-kernel-migration-plan.md) (Milestones A–G). It replaces that document's section 7 workflow, "Workflow for the remaining Rust port", which ports one supported board at a time.
+Written 2026-11-23 and amended the same day after a review. This plan covers the remaining work on the Rust kernel port. It keeps the goals, ownership split, and rollout gates from [`docs/rust-kernel-migration-plan.md`](docs/rust-kernel-migration-plan.md) (Milestones A–G). It replaces that document's section 7 workflow, "Workflow for the remaining Rust port", which ports one supported board at a time.
 
-## Resume point (updated 2026-11-23, 23:40)
+## What the review changed (2026-11-23)
+
+The strategy stands: translate the TypeScript interpreter structurally over typed state, and measure progress by differential comparison against the fixture suite. The review instrumented a 1-in-12 sample of the fixture files (see the appendix) and changed how the port is verified and ordered.
+
+| Earlier plan | Amended plan | Why |
+| --- | --- | --- |
+| Capture a hash-only trace corpus to disk, then replay it offline. After the first non-match, the rest of a trace is unverified. | Compare in-process while the fixture suite runs. After a non-match, reload Rust from the TypeScript state, so every command is verified on its own. | 29% of sampled commands need a full checkpoint of about 72 KB, which is about 3 GB uncompressed for the top-level fixtures alone. A hash-only report cannot show the differing field. |
+| Hash key-sorted snapshots. | Compare struct fields in any order, but record entries and arrays in order. | The insertion order of records is behavior: `Object.values(this.state.instances)` is iterated 687 times in `engine.ts`. Sorting keys hides a wrong order. |
+| Typed structs must reproduce every checkpoint byte for byte. | Typed structs must reproduce every checkpoint under the comparison above. | Objects of one type serialize their keys in conflicting orders (175 key pairs on card instances, 382 on conflicts), so no fixed field order can be byte-identical. |
+| Partition by a static call graph and translate bottom-up. | Order the work by the methods each command was measured to execute. | A typical gameplay command executes about 470 engine methods. Leaf units have no command-level signal, so they need their own check. |
+| Parallel streams start as soon as the typed state exists. | One stream first translates the match setup as a pilot and fixes the translation conventions. | The TypeScript relies on shared mutable references, thrown rejections and scoped fields throughout. Streams that choose different Rust equivalents cause rework. |
+| Seat projections, legal menus and cost quotes wait for phase 4. | Compare the full `project()` output for every seat from the start. | The migration plan says not to postpone projections needed to validate a slice, and they exercise the derived-stat code on every state. |
+| The headline metric is fixture commands matched out of the total. | The headline metric counts gameplay commands. Setup commands are reported separately. | 76% of sampled commands are the repeated match setup (acknowledge, submit deck, select opening). |
+
+The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 days to 5–7 because the pilot moves into it from phase 2. The amendments bring the first usable signal earlier and remove the trace-corpus tooling; they do not shorten the translation itself.
+
+## Resume point (updated 2026-11-23, after the review)
 
 **Where we are:** phase 0 is complete. Phase 1 has not started; no phase 1 code has been written.
 
 **Repository state:**
 
-- Work continues on branch `rust-port`. Its head is the commit that records this resume point, directly after `3e530f7b` (process-timing tests run after the parallel suite).
+- Work continues on branch `rust-port`, at `20f847d7`. The review amendments to this file are not committed yet.
 - `master` is at `eb443266`. It holds the line-ending normalization commit and the three TypeScript bug-fix commits. It has not been pushed and is 4 commits ahead of `origin/master`.
 - The tag `rust-reference-v1` marks the TypeScript reference at `ba8184f3`. Its provenance and green full-gate results are in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md).
 - The branch `rust-port-backup` (`9f154b6e`) keeps the original unsplit snapshot. Delete it once the split history is accepted.
-- The working tree is clean.
+- The review's measurement scripts and raw output are in `.b5-experiments/plan-review-20261123/` (ignored by git). `probe.setup.ts` there already wraps `Engine.prototype` the way the shadow harness needs.
 
-**Next step:** phase 1, step 1, corpus-wide trace capture. The following design was worked out but not implemented:
+**Next step:** phase 1, step 1, the shadow differential harness. Its design:
 
-- **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/corpus-capture.ts`, active only when `B5_KERNEL_FIXTURE_TRACE_DIR` is set. It wraps `Engine.prototype.apply`. This captures commands from tests that call `engine.apply` directly as well as from tests using the `command()` and `play()` helpers. The test files themselves need no edits.
-  - The current opt-in `captureFixture` in `tools/kernel-parity/fixture.ts` is used only by `core.test.ts`.
-  - `vitest.config.ts` has no setup files yet. Tests run in the `forks` pool, so each worker process writes its own trace files.
-- **Detecting direct state edits.** Before each command, hash the engine's canonical snapshot. If the hash differs from the state recorded after the previous command, the test edited state directly, so record a new `load` checkpoint containing the full snapshot. Also record a checkpoint before an engine's first command.
-- **Keeping the corpus small.** Store full snapshots only at checkpoints. After each command, store the actor, the command, the TypeScript result, and canonical (key-sorted) SHA-256 hashes of the post-command snapshot, each seat's visibility, and each seat's projected events.
-  - Store each distinct catalog once per corpus, keyed by hash; engines read it from `this.deps.catalog`. Cache the hash by `Map` identity. This assumes tests don't mutate a shared catalog in place.
-  - Gzip each trace file.
-  - Measure size and capture overhead on a few fixture files first. The 8 card-matrix files hold most of the 50,572 tests and may need opt-in capture.
-- **Diagnosing a mismatch.** The corpus stores only hashes, so a mismatch report can't show the differing field. Rerun that single test with the existing full-detail `B5_KERNEL_FIXTURE_TRACE` capture to find it.
-- **Runner (step 2).** Add a `corpus` mode to `tools/kernel-parity` that replays each trace through the resident handle API, following `throughAddon` in `resident-finish.ts`.
-  - Classify each command as `match`, `needs-gameplay` or `diverged`.
-  - After the first non-match in a trace, Rust's state is no longer comparable, so count the rest of that trace as unverified. Report verified commands out of total, plus traces fully verified.
-  - Write `docs/generated/rust-port-coverage.md` with counts per flow, per effect op, and per fixture file.
-  - `load` requests take `eventCatalog`, `deckCatalogOrder` (catalog IDs sorted with `localeCompare`) and `completeCatalog: true`, as `captureFixture` does today.
-- **Rust binaries.** Use the Node addon so that a panic doesn't end a whole batch; `npm run build:kernel:rust` builds it into `crates/b5-kernel/target/release/b5_kernel.node`. The CLI binary also works if one process is reused per batch of traces, because each `load` replaces the open match.
-- **Proving the runner works.** Check that the runner detects a deliberately injected result, state and visibility mismatch before trusting its numbers.
+- **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
+- **Rust side.** Use the Node addon's resident handles (`open`, `apply`, `snapshot`, `close` in `crates/b5-kernel/src/node/resident.rs`), following `throughAddon` in `resident-finish.ts`. The addon already catches panics and invalidates its sessions. `open` currently takes the whole catalog on every call; add an operation that registers each distinct catalog once per worker.
+- **Per command.**
+  1. Hash the TypeScript state. If it differs from the hash recorded after the previous command, the test changed state outside `apply` (16% of sampled commands). Open a fresh Rust handle from the TypeScript state in that case, and also for an engine's first command and after any non-match.
+  2. Apply the command in both engines.
+  3. Compare the result, the snapshot, the random state, and `project()` and `projectEvents()` for every seat. Classify the command as `match`, `needs-gameplay` (with the flow) or `diverged` (with the first differing path from `firstDifference`).
+- **Comparison rule.** Struct fields compare in any order. Record entries (TypeScript `Record<…>` types) and arrays compare in order. The typed-model generator in step 3 emits the list of record paths. Until it exists, treat `instances`, `receipts` and the other top-level records as ordered by hand.
+- **Query probes.** For read-only methods whose arguments are IDs and scalars (derived stats, costs, thresholds, legal options), the harness asks both engines the same question on the synchronized state and compares the answers. This verifies leaf translations before any command that uses them can run in Rust. The harness checks that each probe leaves the TypeScript state hash unchanged, because some engine code writes temporary values such as `reactionBudgetQuote` into the state.
+- **Projections.** Until the pilot translates `project()`, keep the existing reduced `seat-visibility` comparison and report projection parity as a separate column.
+- **Sandbox engines.** The bot sandboxes (`public-action-sandbox.ts`, `turn-planning-sandbox.ts`) apply hypothetical commands through `Engine.apply` in large numbers. Cap the commands shadowed per test and report what was skipped.
+- **Failing cases.** Write each non-match as a small file in the existing exchange format (`load`, `apply`, expected result and snapshot), so the CLI runner can reproduce it without Vitest.
+- **Proving the harness works.** Check that it detects a deliberately injected result, state, record-order, random-state and projection mismatch before trusting its numbers.
 
-After steps 1–2, continue with phase 1 steps 3–4 (typed state model and byte-identical round-trip) as described in section 4.
+After step 1, continue with phase 1 steps 2–6 as described in section 4.
 
 ## 1. Summary
 
 The card-completion prerequisite is met, and the Rust crate builds and passes its own parity suite. However, the Rust crate covers only a small, board-gated fraction of the TypeScript engine. Its current method grows the Rust code faster than it adds coverage. Continuing that way would take months, and the remaining work would become harder as cards interact in more combinations.
 
-The fastest path to a 100% port is to stop porting observed scenarios. Instead, translate the TypeScript interpreter (`packages/engine-kernel/src/engine.ts`) method by method into Rust over a typed state model. Measure progress by replaying the full existing fixture corpus differentially. Card rules are already data that both languages share (`card-rules.v1.json`). A faithful interpreter port therefore covers all 1,716 enabled cards at once, rather than one board shape at a time.
+The fastest path to a 100% port is to stop porting observed scenarios. Instead, translate the TypeScript interpreter (`packages/engine-kernel/src/engine.ts`) method by method into Rust over a typed state model. Measure progress by running the existing fixture suite with the Rust engine shadowing every TypeScript command. Card rules are already data that both languages share (`card-rules.v1.json`). A faithful interpreter port therefore covers all 1,716 enabled cards at once, rather than one board shape at a time.
 
 ## 2. Current state (measured 2026-11-23)
 
 | Measure | Value |
 | --- | --- |
 | Owner printings enabled / blocked / normalized | 1,716 / 0 / 13 of 1,729 |
-| TypeScript engine (`engine-kernel/src`, non-test) | 5.0 MB; `engine.ts` alone 3.6 MB, 33,869 dense lines, about 2,470 private methods |
+| TypeScript engine (`engine-kernel/src`, non-test) | 5.0 MB; `engine.ts` alone 3.6 MB, 33,869 dense lines, about 2,500 methods |
 | Shared card rules (`card-rules.v1.json`) | 771 KB, 337 distinct effect ops; `card-behaviors/index.ts` has only 9 functions left |
 | Rust kernel (`crates/b5-kernel/src`) | 3.4 MB, about 95,000 lines in 43 files; `resident_event.rs` alone is 1.37 MB |
 | TypeScript pending-decision flows (`resume.flow`) | 384 distinct |
@@ -58,9 +70,51 @@ The fastest path to a 100% port is to stop porting observed scenarios. Instead, 
 | Resident parity runner (`tools/kernel-parity/resident-finish.ts`) | 46 scenario functions, 104 distinct cards, passes in 612 s (release build) |
 | `cargo check --all-targets` | Clean, 15 s |
 | Rust `#[test]` functions | 133 |
-| Git status of the Rust work | Uncommitted. All 38 `resident_*.rs` modules and the new server bridge files are untracked; only one commit (`69bb7453`) touches `crates/`. |
+| Git status of the Rust work | Committed on `rust-port` (`41b2d53b`) during phase 0. |
 
-Most `resident_*` modules were written between 2026-11-20 and 2026-11-23 and were still being edited during this assessment.
+### What the review sample shows
+
+The sample is 46 of the 551 top-level fixture files (every 12th by name, 1,314 tests). The card-matrix files were not sampled. Method counts cover methods of the `Engine` class only.
+
+| Measure | Value |
+| --- | --- |
+| Commands applied | 13,070 (12,814 accepted, 256 rejected) on 1,684 engines |
+| Match-setup commands (never reach `submitChoice`) | 75.7% |
+| Setup before the match starts (acknowledge, deck submission, earlier opening selections) | About 66% of commands, executing 128 methods in total |
+| The opening selection that starts the match | 9.2% of commands, executing 468 methods, mostly option generation for the first action |
+| Gameplay commands | 3,175, with 913 distinct sets of executed methods |
+| Engine methods executed per gameplay command | Median 474, mean 421, maximum 735 |
+| Methods shared by gameplay commands | 136 run in at least 90% of them; 427 in at least 50% |
+| Engine methods executed by the sample | 1,527 of about 2,500, which is 73% of `engine.ts` by size |
+| Commands preceded by a state change outside `apply` | 2,101 (16.1%) |
+| Mean serialized state | 72 KB |
+| Key pairs serialized in both orders, by object type | Card instance 175, conflict 382, match state 129, pending decision 20, faction 17, commitment 13 |
+| Records with integer-like keys (which JavaScript reorders) | None seen |
+
+Translating methods in the best measured order unlocks commands as follows. A command counts as unlocked when every method it executed is translated.
+
+| Engine methods translated | Share of `engine.ts` by size | Sampled commands unlocked |
+| --- | --- | --- |
+| 200 | 6% | 65.8% (setup only) |
+| 500 | 22% | 75.5% (all setup) |
+| 1,000 | 40% | 87.3% |
+| 1,250 | 51% | 94.5% |
+| 1,500 | 72% | 99.8% |
+
+Three conclusions follow:
+
+- Setup before the match starts is cheap to port and makes a good pilot.
+- Almost no gameplay command can match until several hundred shared methods exist in Rust, so that shared set is the critical path.
+- Many of the shared methods generate legal options, judging by their names (`actionOptions`, `abilityActionPlans`, `activationChoices` and similar). Those that leave the state unchanged can be verified with query probes before any command runs.
+
+Properties of `engine.ts` that the translation must handle consistently:
+
+- About 990 methods take a `CardInstance` parameter and about 330 take a `ConflictState`. These are references into the mutable state, which Rust cannot hold while the state is mutated.
+- 1,857 `throw` statements signal rejection. `apply` restores a cloned checkpoint when one is thrown. Four thrown classes are control flow, not errors (`RuleCommandPaused`, `RuleCommandSettled`, `MonitoredCommandWarning`, `PaymentApplicationRefused`).
+- 68 private fields outside the snapshot carry context during a command, and 131 `finally` blocks restore them.
+- 13 sites build a what-if engine over a cloned state with `Object.create(Engine.prototype)`.
+- `resume` payloads are typed `Record<string, unknown>` in `model.ts`, so their shapes cannot be generated from the types. `model.ts` has 1,275 optional fields.
+- 875 lines are longer than 500 characters and hold 18% of the file; the longest is 4,249 characters.
 
 ### What works and is reusable
 
@@ -70,7 +124,7 @@ These parts are general, not tied to a board shape. They carry forward into the 
 - Deterministic RNG covering the legacy seeded RNG and the private HMAC counter stream (`match_random.rs`).
 - Influence payment planning (`influence_payment.rs`), deck validation (`deck_validation.rs`), the shared rule-pack loader (`card_rules.rs`), and event finalization.
 - Seat and spectator visibility, reconstruction visibility, event projection and replay export (`resident_visibility.rs`, `resident_replay.rs`).
-- The Neon Node-API addon with `forbid(unsafe_code)` and clippy `unwrap_used = forbid`, plus the server backend selector (`typescript`, `rust`, `rust-resident`).
+- The Neon Node-API addon with `forbid(unsafe_code)` and clippy `unwrap_used = forbid`, its resident handles and panic containment, plus the server backend selector (`typescript`, `rust`, `rust-resident`).
 - The parity tooling: fixture capture, the CLI and addon runners, and diagnostics that report the first divergence.
 
 ### Why the current approach will not reach 100% efficiently
@@ -80,15 +134,16 @@ These parts are general, not tied to a board shape. They carry forward into the 
 3. **State is untyped JSON.** All gameplay reads and mutates `serde_json::Value` paths (for example `self.snapshot["instances"][id]["zone"]`). The compiler cannot catch a misspelled field or a wrong type, so each slice needs a parity run to find mistakes that a type checker would catch in seconds.
 4. **The coverage signal is narrow.** Parity runs on 46 handwritten scenarios and one fixture file. The 561-file fixture corpus, which already encodes the rules oracle, is not used as the Rust acceptance signal.
 5. **The live bridge reopens the match on every command.** It serializes the full checkpoint and catalog into the addon for each command. That works for an experiment, but it is not the resident-handle design the migration plan requires.
-6. **The work is at risk.** About 3.4 MB of unreviewed Rust sits uncommitted and is being edited concurrently.
 
 ## 3. Strategy
 
-The strategy has three parts:
+The strategy has five parts:
 
 - **Translate, don't re-derive.** Port `engine.ts` structurally: same methods, same control flow, same pending and `resume.flow` protocol, same event and receipt construction. Translate the whole effect-op interpreter generically, so every card that uses an op works on every board.
-- **Use the type system.** Back the game state with typed Rust structs whose serialization reproduces the existing snapshot exactly, so the compiler catches most translation mistakes.
-- **Measure coverage with the corpus.** Turn every existing TypeScript fixture into a differential trace. The headline metric becomes "fixture commands executed in Rust with exact parity / total fixture commands", alongside "flows ported / 384".
+- **Use the type system.** Back the game state with typed Rust structs that reproduce the existing snapshot, so the compiler catches most translation mistakes.
+- **Verify every command against the live TypeScript engine.** Run the existing fixture suite with Rust shadowing each command. Because Rust is reloaded from the TypeScript state after a non-match, each command gets its own verdict. The headline metric is "gameplay commands with exact parity / total gameplay commands", alongside "flows ported / 384" and "fixture tests fully matched".
+- **Order the work by measurement.** Record which engine methods each command executes, and translate in the order that unlocks the most commands per unit of source. Verify read-only leaves with query probes while the commands that use them are still locked.
+- **Settle the conventions once.** One stream translates the match setup first and records how each recurring TypeScript pattern maps to Rust. Parallel streams start after that.
 
 The TypeScript engine stays the compatibility oracle. Source-linked fixtures stay the rules oracle. A disagreement between them is resolved in TypeScript first, as a separately reviewed behavior change, exactly as the existing plan requires.
 
@@ -106,43 +161,69 @@ Each phase lists its exit gate. Phases 2 and 3 run in parallel across several ag
 
 **Status (2026-11-23):** done. The work is committed on `rust-port`, with the TypeScript bug fixes in separate commits ahead of the Rust snapshot. The reference is tagged `rust-reference-v1`, and its provenance is in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md). The full gate is green. It now runs the three tests that time real child processes in a separate single-worker stage, so they don't time out under parallel load.
 
-### Phase 1: Coverage instrumentation and typed state (3–4 days)
+### Phase 1: Shadow harness, typed state and pilot (5–7 days)
 
 This phase is the critical path; everything after it parallelizes.
 
-1. **Corpus-wide trace capture.** Move `captureFixture` from per-test opt-in into the shared command helper in `packages/rules-fixtures/src/helpers.ts`, behind `B5_KERNEL_FIXTURE_TRACE_DIR`. A single run of the fixture suite then writes one trace per test: the checkpoint after setup, the public commands, and the TypeScript results after each command.
-2. **Batch differential runner.** Extend `tools/kernel-parity` with a `corpus` mode. It replays every trace through the addon on resident handles and compares results, state, receipts, continuations, random state, and each seat's view after every command. It writes a machine-readable report with three outcomes per command: `match`, `needs-gameplay` (with the flow), or `diverged` (with the first differing path). It also writes a burn-down summary per flow, per effect op, and per fixture file to `docs/generated/rust-port-coverage.md`.
-3. **Typed state model.** Generate Rust structs from the TypeScript `MatchState` types in `model.ts`, for example with a `ts-morph` script under `tools/kernel-parity/`. Field declaration order must match TypeScript serialization order, and optional fields must distinguish missing from `null`. Represent `resume` payloads as a tagged enum keyed by `flow`. During translation, flows that are not ported yet stay in a `Value` variant, which keeps checkpoints loadable and avoids placeholder code.
-4. **Golden round-trip.** Every checkpoint in the trace corpus must deserialize into the typed model and serialize back byte-identical. Add numeric, order, and hash golden vectors as described in Milestone B of the migration plan, with explicit JavaScript number semantics (`i64`/`f64` per field, and `Math.floor`/`Math.trunc` equivalents).
+1. **Shadow differential harness.** Build the harness described under "Resume point". It replaces both the trace corpus and the batch runner of the earlier plan.
+2. **Coverage report and method map.** In the same run, record the engine methods each command executes. Write `docs/generated/rust-port-coverage.md` with:
+   - gameplay and setup commands by outcome, per flow, per effect op and per fixture file;
+   - fixture tests in which every command matched;
+   - the translation order that unlocks the most gameplay commands per unit of source;
+   - the engine methods that no fixture executes. These have no differential oracle yet.
+3. **Typed state model.** Generate Rust structs from the TypeScript `MatchState` types in `model.ts`, for example with a `ts-morph` script under `tools/kernel-parity/`.
+   - Records become insertion-ordered maps. Struct-like objects become structs, and their inline anonymous types get generated names.
+   - Optional fields distinguish missing from `null`.
+   - The generator also emits the list of record paths that the harness compares in order.
+   - `resume` payloads are untyped in TypeScript. Keep them as `Value` at first. Give each flow a typed payload when that flow is translated, based on the code that builds it and the payloads the shadow run observed.
+4. **Round-trip gate.** Every state the shadow run loads into Rust must deserialize into the typed model and export equal to the original under the harness comparison rule. Add numeric, order, and hash golden vectors as described in Milestone B of the migration plan, with explicit JavaScript number semantics (`i64`/`f64` per field, and `Math.floor`/`Math.trunc` equivalents). Keep an assertion that no record has integer-like keys, because JavaScript would reorder them.
+5. **Method packets.** Generate one formatted file per engine method under an ignored output directory: the method body run through a formatter, the signatures of the methods it calls, and its callers. The reference source stays untouched. Translators read packets instead of 4,000-character source lines.
+6. **Pilot: match setup.** One stream translates the roughly 130 methods behind acknowledge, deck submission and the opening selections before the match starts into the new `engine/` module tree, including the `apply` wrapper, receipts, events and the parts of `project()` those states need. The pilot decides the conventions below and records them in the crate README:
+   - **State references.** Methods take typed IDs and look the object up when they need it. Where TypeScript deliberately keeps a detached copy, Rust keeps an owned clone.
+   - **Rejection.** A TypeScript `throw` becomes `Err` propagated with `?`. `apply` restores the checkpoint clone on `Err`, as TypeScript does. The four control-flow classes become variants of the same error type and are handled in `apply`.
+   - **Command context.** The 68 scoped fields move into one context struct. A single helper sets a field for the duration of a closure and restores it on every exit path.
+   - **What-if engines.** The engine is the state, the context, and shared read-only dependencies, so a query engine is a state clone.
+   - **JavaScript semantics.** Each helper such as `js_locale_compare` has one definition. Ad-hoc reimplementation is forbidden.
+   - **Naming.** Each Rust function keeps the TypeScript name in snake_case and a one-line `// ts: Engine.methodName` locator.
 
-**Exit gate:** the corpus report runs end to end, the round-trip is byte-identical for 100% of captured checkpoints, and the baseline burn-down numbers are published.
+**Exit gate:**
+
+- The shadow run completes over the full fixture suite and detects each injected mismatch.
+- The round-trip gate passes for every loaded state.
+- The baseline coverage report is published.
+- Every acknowledge, deck-submission and opening-selection command in the suite matches on the translated engine, including seat projections. The one exception is the opening selection that starts the match, which belongs to the gameplay spine.
+- The conventions are written down, and the pilot's measured throughput (source translated per day, divergences per unit) replaces the estimate in section 5.
+- An indicative paired timing of the setup commands on both engines is recorded. It is an early input on whether the port is worth finishing, not acceptance evidence; Milestone F still decides.
 
 ### Phase 2: Structural translation of the engine (2–3 weeks wall-clock, parallel)
 
-1. **Partition `engine.ts` mechanically.** Generate a method-level call graph and per-method `resume.flow` ownership with a script. Cluster methods into about 12–20 translation units along the subsystems the engine already has: setup and openings, turn structure (declaration, action, resolution, draw, ready), sponsorship and entry, abilities and costs, participation and attacks, damage and neutralization, conflict settlement and aftermaths, politics (ISA, council, votes, wars, tension), effect-op interpreter, ongoing modifiers and derived stats (`stats.ts`), receipts, cancellation and reversal, and visibility and projections.
-2. **Translate bottom-up in dependency order.** Start with leaves such as derived stats, queries, and helpers. Then do the effect-op interpreter, then the flows that depend on them. Each Rust function keeps the TypeScript name in snake_case and a one-line `// ts: Engine.methodName` locator, so reviewers and agents can diff the two side by side.
-3. **One engine, no board gates.** New code goes in a fresh module tree, for example `crates/b5-kernel/src/engine/`, as one `Engine` struct over the typed state. A command whose flow is not translated yet returns `NeedsGameplay`. That is the existing honest fallback and leaves the checkpoint untouched. No other board-shape gates are allowed.
-4. **Rules for translation units.** Each unit must:
+1. **Read path first, in parallel.** Translate `stats.ts` (89 exported functions), the engine's read-only query methods including legal-option generation, and the rest of `project()`. Query probes and the projection comparison verify these on every synchronized state, so several streams can work on them before any gameplay command runs in Rust.
+2. **Gameplay spine, one coordinated stream.** Translate the methods shared by ordinary gameplay commands: `submitChoice`, the reconcile and `pump` sequence in `executeCommandBody`, and the methods the coverage report shows in most gameplay footprints (427 methods run in at least half of the sampled gameplay commands). This is the critical path. Nothing else can show command-level parity until it lands. Its first milestone is the opening selection that starts the match.
+3. **Flow units in unlock order, in parallel.** Assign the remaining methods as units taken from the measured translation order. Use the static call graph only to place methods that no fixture executes. Each unit owns its module files.
+4. **One engine, no board gates.** New code goes in the `crates/b5-kernel/src/engine/` module tree, as one `Engine` struct over the typed state. A command whose flow is not translated yet returns `NeedsGameplay`. That is the existing honest fallback and leaves the checkpoint untouched. No other board-shape gates are allowed.
+5. **Rules for translation units.** Each unit must:
    - be translated faithfully, including the TypeScript tie-breaking, iteration order, and message text, without optimizing it;
-   - follow the crate's safety rules (no `unsafe`, no `.unwrap()`, errors propagated with `?`);
-   - land with its corpus burn-down delta, and must not introduce any new `diverged` result.
-5. **Retire the board-gated `resident_*` modules.** Keep them as an alternate path only until the translated engine passes the 46 resident scenarios. After that, delete them and keep the reusable modules listed in section 2. The 46 scenarios remain as end-to-end regression tests.
+   - follow the crate's safety rules (no `unsafe`, no `.unwrap()`, errors propagated with `?`) and the pilot's conventions;
+   - land with its coverage delta (commands unlocked, or query probes passing), and must not introduce any new `diverged` result;
+   - not run more than one unit ahead of verification. Code that no command or probe exercises yet is listed in the coverage report as unverified.
+6. **Retire the board-gated `resident_*` modules.** Keep them as an alternate path only until the translated engine passes the 46 resident scenarios. After that, delete them and keep the reusable modules listed in section 2. The 46 scenarios remain as end-to-end regression tests.
 
-**Exit gate:** all 384 flows are translated, the round-trip gate still passes, and no command in the corpus returns `needs-gameplay`.
+**Exit gate:** all 384 flows are translated, the round-trip gate still passes, and no command in the fixture suite returns `needs-gameplay`.
 
 ### Phase 3: Burn down divergences to zero (1–2 weeks, overlaps phase 2)
 
 1. Triage `diverged` results by first differing path, grouped by flow and op. Divergences usually cluster on a few shared mistakes, such as iteration order, numeric semantics, or missing-versus-`null` fields. Fix the cluster, not the individual card.
-2. **Differential self-play.** Add random-game fuzzing that drives TypeScript with the existing heuristic agents across all default decks and multiplayer seat counts. It replays the same commands into Rust with seeds recorded, and shrinks failing games to minimal command prefixes. This catches reachable positions that the fixtures never construct.
-3. Add the Rust invariant and property tests listed in Milestone E: rejection atomicity, the random stream unchanged on failed commands, reversal of reversal, and hidden-information noninterference using paired hidden states.
+2. **Differential self-play.** Drive TypeScript with the existing heuristic agents across all default decks and multiplayer seat counts, with the same shadow hook on the authoritative engine. Record seeds and shrink failing games to minimal command prefixes. This reaches positions that the fixtures never construct, and it is the first source of evidence for methods that no fixture executes. It can start as soon as the gameplay spine lands. These are computer-player matches, so run them from a frozen runtime with profiling enabled, as `AGENTS.md` requires.
+3. For a method that neither the fixtures nor self-play execute, add a TypeScript fixture that reaches it. If that is not practical, publish the method as translated without differential evidence.
+4. Add the Rust invariant and property tests listed in Milestone E: rejection atomicity, the random stream unchanged on failed commands, reversal of reversal, and hidden-information noninterference using paired hidden states.
 
-**Exit gate:** zero unexplained divergences across the full corpus and N fuzzing games. Agree on N, for example 5,000 games per seat count. Any remaining gap is published as a blocker, never silently excluded.
+**Exit gate:** zero unexplained divergences across the full fixture suite and N self-play games, with no reload after a non-match anywhere in the run. Agree on N, for example 5,000 games per seat count. Any remaining gap is published as a blocker, never silently excluded.
 
 ### Phase 4: Port the remaining engine-kernel surfaces (1 week, parallel with phase 3)
 
-`engine.ts` is not the whole authority surface. Port or route the following through the kernel API:
+Seat projections, including the decisions, options and costs they show, are already compared from phase 1 on. The following remain to be ported or routed through the kernel API:
 
-- legal menus, previews, and cost quotes;
+- `previewVisualPlacement` and any preview or quote that `project()` does not include;
 - `public-state-reconstruction.ts`, `public-world-state.ts`, `monitored-*`, and `contextual-marks.ts`;
 - tutorial, practice, and lab operations (currently "TypeScript only" in `rust-resident`);
 - simulation primitives used by bots: `public-action-sandbox.ts`, `turn-planning-sandbox.ts`, and `sampled-continuation.ts`.
@@ -161,39 +242,53 @@ Bot policies themselves (`heuristic-agent.ts`, `learned-player.ts`) stay in Type
 
 ### Phase 6: Measure, optimize, roll out (follows the existing Milestones F–G)
 
-Benchmark the frozen TypeScript reference against the Rust candidate with profiling enabled, in sequential runs and in fresh result directories, following `AGENTS.md`. Optimize only measured hotspots, re-running corpus parity after each change. Then roll out in the existing order: shadow, opt-in for new matches, then default, with rollback tested beforehand.
+Benchmark the frozen TypeScript reference against the Rust candidate with profiling enabled, in sequential runs and in fresh result directories, following `AGENTS.md`. Optimize only measured hotspots, re-running the shadow suite after each change. Then roll out in the existing order: shadow, opt-in for new matches, then default, with rollback tested beforehand.
 
 ## 5. Effort and why this path is faster
 
 | Path | Estimated time to full parity | Why |
 | --- | --- | --- |
 | Continue board-gated slices | About 2–4+ months; open-ended tail | Roughly 11% of flows in 4 days, extrapolated linearly, is about 5 more weeks for the flows alone. Interaction combinations then grow the gates super-linearly, and the code size grows faster than coverage. |
-| Structural translation (this plan) | About 4–6 weeks wall-clock with 3–5 parallel translation streams | The interpreter is translated once for all cards. The fixture corpus already exists as the oracle. Typed state moves most mistakes to compile time. Work parallelizes along subsystem boundaries after phase 1. |
+| Structural translation (this plan) | About 4–6 weeks wall-clock with 3–5 parallel translation streams | The interpreter is translated once for all cards. The fixture suite already exists as the oracle. Typed state moves most mistakes to compile time. Work parallelizes after the pilot and again after the gameplay spine. |
 
-These estimates assume the agent-assisted throughput observed during 2026-11-20 to 2026-11-23, and a frozen TypeScript reference. The largest uncertainties are listed in section 6. Re-estimate from the burn-down slope at the end of week 1 of phase 2.
+These estimates assume the agent-assisted throughput observed during 2026-11-20 to 2026-11-23, and a frozen TypeScript reference. They are not measured. The pilot at the end of phase 1 gives the first measured throughput for structural translation; re-estimate from it, and again from the coverage slope once the gameplay spine lands.
+
+The gameplay spine is the main schedule risk. Until it lands, only setup commands and query probes show parity, so a slow spine delays every command-level signal.
 
 ## 6. Risks and mitigations
 
 | Risk | Mitigation |
 | --- | --- |
 | TypeScript behavior keeps changing during the port | Reference tag plus a "dual change or wait" rule (phase 0). |
-| Dense, highly coupled `engine.ts` makes partitions conflict | Generate the call graph before assigning units. Translate leaf utilities first and merge them daily. Give each partition sole ownership of its module files. |
-| Snapshot byte-compatibility (field order, missing versus `null`, number formatting) | Phase 1 round-trip gate on every captured checkpoint before any translation starts. |
+| Dense, highly coupled `engine.ts` makes partitions conflict | Assign units from the measured translation order. Build the gameplay spine in one stream. Give each unit sole ownership of its module files and merge daily. |
+| Streams translate shared references, rejections and scoped fields differently | The pilot fixes the conventions before streams fan out (phase 1, step 6). |
+| Snapshot compatibility (record order, missing versus `null`, number formatting) | Phase 1 round-trip gate on every loaded state before any gameplay translation starts. Key order inside struct-like objects is not compared, because TypeScript itself does not keep it stable. |
 | JavaScript-specific semantics (floating-point math, sort stability, `localeCompare`, object key order) | Golden vectors plus helper functions with a single definition (for example, `js_locale_compare`). Forbid ad-hoc reimplementation. |
-| Fixtures build states directly instead of through commands | The trace captures the post-setup checkpoint, so Rust starts from the identical state. Separately count which fixtures depend on direct state mutation. |
+| Fixtures change state outside commands (16% of sampled commands) | The harness reloads Rust from the TypeScript state whenever the state hash changed between commands, and reports how often. |
+| Reloading after a non-match hides errors that only show across commands | The exit gate of phase 3 requires a full run with no such reload. The coverage report also counts fixture tests that matched from first command to last. |
+| The command count overstates progress, because setup dominates it | Report gameplay commands, distinct method footprints and flows. Report setup separately. |
+| Methods that no fixture executes are translated without an oracle | The coverage report lists them from phase 1. Self-play and added TypeScript fixtures cover them, or they are published as unverified (phase 3). |
 | Throwing away 3.4 MB of resident code feels wasteful | Its reusable 15–20% stays (section 2). The rest has served as a parity harness and is retired only after the translated engine passes the same scenarios. |
-| Agents silently weaken parity to get green results | Canonicalization is allowed only for documented non-semantic encoding differences. Corpus reports are diffed in review, and a new `diverged` result blocks merges. |
+| Agents silently weaken parity to get green results | The comparison rule is fixed in the harness and covered by the injected-mismatch checks. Coverage reports are diffed in review, and a new `diverged` result blocks merges. |
 
 ## 7. Immediate next actions
 
-1. Commit the current Rust and server work on a branch and tag the TypeScript reference (phase 0).
-2. Implement corpus-wide trace capture and the `corpus` runner mode, then publish the baseline burn-down (phase 1, steps 1–2).
+1. Build the shadow harness and prove it with injected mismatches (phase 1, step 1).
+2. Run it over the full suite and publish the baseline coverage report and method map (phase 1, step 2).
 3. Generate the typed state model and pass the round-trip gate (phase 1, steps 3–4).
-4. Generate the `engine.ts` call graph and partition map, and assign translation units (phase 2, step 1).
+4. Generate the method packets, translate the match setup as the pilot, and record the conventions (phase 1, steps 5–6).
+5. Re-estimate from the pilot, then start the read path and the gameplay spine (phase 2, steps 1–2).
 
 ## Appendix: how the measurements were taken
 
-- Sizes come from file lengths in the working tree on 2026-11-23, including uncommitted files.
+- Sizes come from file lengths in the working tree on 2026-11-23, including files that were uncommitted at the time.
 - Flows: distinct `flow: "<name>"` literals in `engine.ts`, compared with string literals in `crates/b5-kernel/src/*.rs`. A flow referenced in Rust is not necessarily fully supported, so 11% is an upper bound on flow coverage.
 - Parity: `cargo build --release --bin kernel-parity` into a separate target directory (`.b5-experiments/port-assessment-20261123/target`), then `npx tsx tools/kernel-parity/resident-finish.ts <binary>`, which passed in 612 s.
+- Review sample: a Vitest setup file (`.b5-experiments/plan-review-20261123/probe.setup.ts`) wrapped every method on `Engine.prototype` and ran the 46 files listed in `sample-files.txt` beside it; all 1,314 tests passed. For each command it recorded the methods executed, a key-sorted hash of the state before and after, and the key order of the main object types. `aggregate.mjs`, `unlock.mjs`, `top-footprints.mjs`, `setup-footprints.mjs` and `gameplay-spine.mjs` in the same directory produce the figures in section 2.
+  - A method counts as executed if any part of it ran. Functions outside the `Engine` class, such as those in `stats.ts`, are not counted.
+  - A state change outside `apply` includes direct edits by a test and calls such as `restore`.
+  - The unlock order is a greedy approximation that repeatedly completes the footprint with the most commands per untranslated byte. Method sizes are approximated by the distance between consecutive method declarations.
+  - The 3 GB checkpoint estimate is 3,785 sampled checkpoints of 72 KB, scaled from 46 to 551 files.
+  - The code-pattern counts are regular-expression matches over `engine.ts` and are approximate.
+- No Rust code was built or run for the review, and the Rust resident runner was not re-run.
 - No computer-player match evaluations were run for this assessment.
