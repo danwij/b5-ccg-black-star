@@ -3160,8 +3160,12 @@ export class Engine {
     if(pending.resume.flow==="isa-ambassador-repair"){
       const source=this.state.instances[String(pending.resume.sourceId)],ambassador=this.ambassadorCard(faction(this.state,actor)),amount=Number(option);
       if(!source || source.entryGeneration!==pending.resume.generation || !ambassador || ambassador.id!==pending.resume.ambassadorId || ambassador.entryGeneration!==pending.resume.ambassadorGeneration || !this.canIsaAmbassadorRepair(actor,source) || !Number.isInteger(amount) || amount<1 || amount>this.isaRepairMaximum(source))throw new Error("That ISA repair payment or target changed.");
-      this.rotateCard(ambassador,actor);beginCardAction(this.state,ambassador,"isa-repair");
-      this.applyOps(actor,source,[{op:"removeDamage",kind:"normal",amount,repair:true}],[source.id]);this.noteChance(actor,true);this.afterAction(actor,true);return;
+      this.rotateCard(ambassador,actor);
+      const action=beginCardAction(this.state,ambassador,"isa-repair");
+      const before=source.normalDamage;
+      this.applyOps(actor,source,[{op:"removeDamage",kind:"normal",amount,repair:true}],[source.id]);
+      action.isaRepair={targetId:source.id,targetGeneration:source.entryGeneration,amount:before-source.normalDamage};
+      this.noteChance(actor,true);this.afterAction(actor,true);return;
     }
     if(pending.resume.flow==="rangers-transfer"){
       const frame=this.state.isaFleetTransfer,fleet=frame&&this.state.instances[frame.fleetId],candidate=this.rangersTransferCandidate();
@@ -18815,10 +18819,13 @@ export class Engine {
         }
       } else if (op.op === "gainBabylonInfluence") {
         if(this.state.babylonDestroyedCount)continue;
-        const amount=op.amount>0 && this.additionalConflictIncomeForbidden() || op.amount<0&&this.activeTurnRules("protect-babylon-loss").length?0:op.amount;
-        this.state.babylon5Influence += amount;
+        const requested=op.amount>0 && this.additionalConflictIncomeForbidden() || op.amount<0&&this.activeTurnRules("protect-babylon-loss").length?0:op.amount;
+        const before = this.state.babylon5Influence;
+        // R2, 1999-07-16: non-player influence has a floor of zero.
+        const next = Math.max(0, before + requested);
+        this.state.babylon5Influence = next;
         this.agendaRoundObserve();
-        this.recordBenefit({ kind: "babylonInfluence", seatId: actor, amount });
+        this.recordBenefit({ kind: "babylonInfluence", seatId: actor, amount: next - before });
       } else if (op.op === "massRioting") {
         const recipients=activeFactions(this.state).map(seat=>({seat,amount:seat.unrest===5?3:seat.unrest===4?1:0}));
         for(const {seat,amount}of recipients)if(amount)this.applyOps(actor,source,[op.loss==="power"?{op:"powerBonus",who:"target",amount:-amount}:{op:"loseInfluence",amount}],[`seat:${seat.seatId}`]);
@@ -33623,12 +33630,23 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     });
     const pending = this.state.pending;
     const chooser = pending?.chooserSeat === you;
+    // Attach public context to the projected ballot without changing the saved decision.
+    const voteConflictId = this.state.councilVoteEffect?.afterConflictId;
+    const affirmationConflict = voteConflictId && pending?.visibility === "public"
+      && ["council-vote-order", "vote", "league-support-vote"].includes(String(pending.resume.flow))
+      ? this.state.conflicts.find(conflict => conflict.id === voteConflictId
+        && conflict.behaviorId === "conflict.affirmation-of-peace" && !conflict.faceDown)
+      : undefined;
+    const publicPrompt = affirmationConflict && pending
+      ? `Affirmation of Peace · ${this.state.voteRound?.kind === "isa" ? "ISA vote" : "Babylon 5 vote"} · ${pending.publicPrompt}`
+      : pending?.publicPrompt;
+    const decisionConflictId = affirmationConflict?.id ?? (pending ? this.pendingSideConflictId(pending) : undefined);
     const decision = includeDecisions && pending && (chooser || pending.visibility === "public")
       ? {
           decisionId: pending.decisionId,
           kind: pending.kind,
           optional: pending.optional,
-          prompt: chooser ? pending.prompt : pending.publicPrompt,
+          prompt: chooser ? pending.prompt : publicPrompt ?? pending.publicPrompt,
           ...(chooser ? (() => {
             const sourceId = pending.questionSourceId ?? this.cardQuestionSourceId(pending.resume);
             const source = sourceId ? this.state.instances[sourceId] : undefined;
@@ -33673,13 +33691,12 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
               return card && card.zone === "deck" && this.zoneSeat(card) === you ? [{optionId:option.id,definitionId:card.definitionId, sponsorship: pending.resume.flow === "corps-father-deck" && pending.resume.stage === "agenda" ? undefined : this.searchSponsorshipPreview(you!, card)}] : [];
             }) : [],
           } : undefined,
-          ...(this.pendingSideConflictId(pending) ? { conflictId: this.pendingSideConflictId(pending) } : {}),
+          ...(decisionConflictId ? { conflictId: decisionConflictId } : {}),
           chooserSeat: pending.chooserSeat,
         }
       : null;
     if (decision && pending && !chooser) {
       decision.options = [];
-      decision.prompt = pending.publicPrompt;
     }
     return {
       recipient,
@@ -33787,7 +33804,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
         isaMembers: this.state.isa.members,
       },
       pending: includeDecisions && pending
-        ? { decisionId: pending.decisionId, chooserSeat: pending.chooserSeat, youAreChooser: Boolean(chooser), publicPrompt: pending.publicPrompt, decision: chooser ? decision : pending.visibility === "public" ? decision : null }
+        ? { decisionId: pending.decisionId, chooserSeat: pending.chooserSeat, youAreChooser: Boolean(chooser), publicPrompt: publicPrompt ?? pending.publicPrompt, decision: chooser ? decision : pending.visibility === "public" ? decision : null }
         : null,
       legalActions: includeDecisions ? [...(chooser && decision ? decision.options.map((option) => ({ id: option.id, label: option.label, explanation: option.label })) : []),...(you ? [...this.powerRestrictionActions(you),...this.freeCharacterEntryActions(you)] : [])] : [],
       log: this.projectEvents(you),

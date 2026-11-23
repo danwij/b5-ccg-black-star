@@ -20,6 +20,66 @@ describe("Council timing five: full native entries and vote lifetimes (R1 Votes,
  it("a saved pre-ballot Payoff window reproduces cancellation without duplicate costs",()=>{const s=timingSetup("owner:368");enterTiming(s);startTimingVote(s);const restored=snapshotTiming(s);must(play(restored,HUMAN,`reveal:${s.subject.id}`));must(play(s.engine,HUMAN,`reveal:${s.subject.id}`));expect(restored.project(HUMAN)).toEqual(s.engine.project(HUMAN));expect(s.seat.powerBonus).toBe(-1);});
  it("the new response source generation is rechecked without rotation or power loss",()=>{const s=timingSetup("owner:368");enterTiming(s);startTimingVote(s);s.subject.entryGeneration++;const before=s.engine.snapshot();expect(play(s.engine,HUMAN,`reveal:${s.subject.id}`).ok).toBe(false);expect({...s.engine.snapshot(),receipts:before.receipts}).toEqual(before);expect(s.host.rotated).toBe(false);});
  it("failed Affirmation creates neither a vote nor tension changes",()=>{const s=timingSetup("owner:38");enterTiming(s);const before={...s.engine.state.tensions};s.engine.state.pending=null;s.engine["beginResolution"]();s.engine["pump"]();expect(s.engine.state.voteRound).toBeUndefined();expect(s.engine.state.tensions).toEqual(before);});
+ it.each([
+  { finalVote: "yes", initiatorCanVote: true },
+  { finalVote: "no", initiatorCanVote: true },
+  { finalVote: "yes", initiatorCanVote: false },
+ ])("keeps both Affirmation rewards pending through a final $finalVote ballot (initiator votes: $initiatorCanVote)", ({ finalVote, initiatorCanVote }) => {
+  const s = timingSetup("owner:38");
+  enterTiming(s);
+  s.seat.homeFaction = !initiatorCanVote;
+  const conflict = s.engine.state.conflicts.find(entry => entry.cardInstanceId === s.subject.id)!;
+  s.host.printedDelta.diplomacy = 12;
+  must(chooseAction(s.engine, HUMAN, `support:${s.host.id}:${conflict.id}`));
+  const rating = s.seat.influenceRating;
+  const otherRating = s.other.influenceRating;
+  const babylon = s.engine.state.babylon5Influence;
+  const tension = s.engine.state.tensions["Narn->Centauri"];
+  for (let step = 0; s.engine.state.phase === "action" && step < 12; step++) {
+   const pending = s.engine.state.pending!;
+   must(play(s.engine, pending.chooserSeat, pending.options.find(option => option.id === "pass" || option.id === "decline")!.id));
+  }
+  expect(s.engine.state.conflicts.find(entry => entry.id === conflict.id)?.won).toBe(true);
+  expect(s.engine.state.tensions["Narn->Centauri"]).toBe(tension - 1);
+  const order = s.engine.project(HUMAN).pending;
+  expect(order?.decision?.conflictId).toBe(conflict.id);
+  expect(order?.publicPrompt).toContain("Affirmation of Peace · Babylon 5 vote");
+  expect(s.seat.influenceRating).toBe(rating);
+  expect(s.engine.state.babylon5Influence).toBe(babylon);
+  if (initiatorCanVote) {
+   must(play(s.engine, HUMAN, HUMAN));
+   must(play(s.engine, HUMAN, "yes"));
+  }
+
+  const resumed = snapshotTiming(s);
+  const waiting = resumed.project(HUMAN);
+  expect(waiting.pending).toMatchObject({
+   chooserSeat: NARN,
+   youAreChooser: false,
+   publicPrompt: expect.stringContaining("Affirmation of Peace"),
+   decision: { kind: "vote", conflictId: conflict.id, options: [] },
+  });
+  expect(resumed.project(NARN).pending?.decision?.options.map(option => option.id)).toEqual(["yes", "no", "abstain"]);
+  expect(waiting.factions.find(faction => faction.seatId === HUMAN)?.influenceRating).toBe(rating);
+  expect(waiting.globals.babylon5Influence).toBe(babylon);
+
+  const command = {
+   matchId: resumed.state.matchId,
+   commandId: "affirmation-final-ballot",
+   expectedVersion: resumed.state.version,
+   kind: "submitChoice",
+   args: { decisionId: resumed.state.pending!.decisionId, optionIds: [finalVote] },
+  };
+  must(resumed.apply(NARN, command));
+  const settled = resumed.snapshot();
+  const award = finalVote === "yes" ? 2 : 0;
+  expect(settled.factions.find(faction => faction.seatId === HUMAN)?.influenceRating).toBe(rating + award);
+  expect(settled.factions.find(faction => faction.seatId === NARN)?.influenceRating).toBe(otherRating);
+  expect(settled.babylon5Influence).toBe(babylon + award);
+  expect(settled.councilVoteEffect).toBeUndefined();
+  must(resumed.apply(NARN, command));
+  expect(resumed.snapshot()).toEqual(settled);
+ });
  it("canceling Affirmation's resolution vote preserves earlier tension reductions and resumes aftermaths",()=>{const s=timingSetup("owner:38");enterTiming(s);const conflict=s.engine.state.conflicts.find(c=>c.cardInstanceId===s.subject.id)!;s.host.printedDelta.diplomacy=12;must(chooseAction(s.engine,HUMAN,`support:${s.host.id}:${conflict.id}`));const payoff=injectCard(s.engine,NARN,s.catalog.get("owner:368")!,"hand");must(chooseAction(s.engine,NARN,`place:${payoff.id}`));const rating=s.seat.influenceRating,b5=s.engine.state.babylon5Influence;s.engine.state.pending=null;s.engine["beginResolution"]();s.engine["pump"]();expect(s.engine.snapshot().pending?.chooserSeat).toBe(NARN);must(play(s.engine,NARN,`reveal:${payoff.id}`));expect(s.engine.state.tensions["Narn->Centauri"]).toBe(3);expect(s.seat.influenceRating).toBe(rating);expect(s.engine.state.babylon5Influence).toBe(b5);expect(s.engine.state.voteRound).toBeUndefined();expect(s.engine.snapshot().pending?.resume.flow).toBe("filter");expect(conflict.status).toBe("resolved");});
  it("Political Pull cancels real paid event outcomes without refunding the event",()=>{const s=timingSetup("owner:1109");enterTiming(s);const conflict=conflictFor(s.engine,s.host.id),event=injectCard(s.engine,HUMAN,s.catalog.get("owner:40")!,"hand");const paid=s.seat.appliedInfluence;must(chooseAction(s.engine,HUMAN,`play:${event.id}`));if(s.engine.state.pending?.resume.flow==="target")must(play(s.engine,HUMAN,conflict.id));if(s.engine.state.pending?.resume.flow==="council-vote-order")must(play(s.engine,HUMAN,NARN));must(play(s.engine,NARN,"yes"));expect(s.engine.state.pending?.chooserSeat).toBe(HUMAN);must(play(s.engine,HUMAN,`cancel-vote:${s.subject.id}`));expect(s.seat.appliedInfluence).toBe(paid+1);expect(conflict.strengthAdjustments??[]).toEqual([]);expect(s.engine.state.councilVoteEffect).toBeUndefined();});
  it("Political Pull does not cancel ISA or player ballots",()=>{for(const kind of ["isa","player"]){const s=timingSetup("owner:1109");enterTiming(s);if(kind==="isa"){s.engine.state.isa.exists=true;s.engine.state.isa.members=[HUMAN,NARN];s.engine.state.isa.founderSeat=HUMAN;startTimingVote(s);}else{s.engine.state.pending=null;s.engine["openPlayerVote"](HUMAN);s.engine["pump"]();}expect(s.engine.state.pending?.options.some(o=>o.id.startsWith("cancel-vote:"))).toBe(false);settleTimingVote(s);expect(s.subject.zone).toBe("support");}});

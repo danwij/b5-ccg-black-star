@@ -80,7 +80,14 @@ export interface ContinuousMod {
 }
 
 /** Identity of an activated action, independent of later rotations of its source. */
+export interface IsaRepairRecord {
+  targetId: string;
+  targetGeneration: number;
+  amount: number;
+}
+
 export interface CardActionRecord {
+  isaRepair?: IsaRepairRecord;
   weaknessAid?: {sourceId:string;sourceGeneration:number;fleetId:string;fleetGeneration:number};
   theoNeutralizedAction?:{turn:number;neutralizationSequence:number|null};
   martialLaw?:{sourceId:string;sourceGeneration:number;actor:string};

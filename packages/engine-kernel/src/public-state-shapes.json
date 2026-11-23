@@ -3087,8 +3087,18 @@
         "returnDone": "scalar"
       }
     },
+    "IsaRepairRecord": {
+      "fields": {
+        "targetId": "scalar",
+        "targetGeneration": "scalar",
+        "amount": "scalar"
+      }
+    },
     "CardActionRecord": {
       "fields": {
+        "isaRepair": {
+          "ref": "IsaRepairRecord"
+        },
         "weaknessAid": {
           "ref": "Record115"
         },
