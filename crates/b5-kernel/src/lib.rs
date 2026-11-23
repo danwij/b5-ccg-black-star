@@ -1,11 +1,53 @@
 //! Resident state and command admission for the offline migration harness.
 //! The gameplay executor is a separate responsibility.
 
+#![forbid(unsafe_code)]
+
 pub mod card_rules;
+mod deck_validation;
+mod event_finalization;
+pub mod influence_payment;
+mod match_random;
+mod resident_ability_actions;
+mod resident_action_start;
+mod resident_aftermath;
+mod resident_attack;
+mod resident_babylon_four;
+mod resident_basic_action;
+mod resident_conflict_resolution;
+mod resident_credit_chip;
+mod resident_crusade;
+mod resident_damage;
+mod resident_decks;
+mod resident_declaration;
+mod resident_discard_order;
+mod resident_draw;
+mod resident_entry_choices;
+mod resident_event;
+mod resident_finish;
+mod resident_fleet_mode;
+mod resident_leadership;
+mod resident_opening;
+mod resident_participation;
+mod resident_replacement;
+mod resident_replay;
+mod resident_resolution_vote;
+mod resident_row;
+mod resident_rule_choice;
+mod resident_setup;
+mod resident_sponsorship;
+mod resident_turn_one;
+mod resident_visibility;
+mod resident_vote_contingency;
+mod resident_war_settlement;
+mod resident_world;
+
+pub use resident_finish::{FinishedMatchView, ResidentCommand};
+pub use resident_replay::{ReplayAudience, ReplayExport};
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use std::{error::Error, fmt};
+use serde_json::{Map, Value, json};
+use std::{collections::HashMap, error::Error, fmt};
 
 const SNAPSHOT_SCHEMA_VERSION: u64 = 1;
 const MAX_SAFE_INTEGER: u64 = (1 << 53) - 1;
@@ -40,6 +82,10 @@ pub enum KernelError {
     Json(serde_json::Error),
     InvalidSnapshot(&'static str),
     InvalidCommandId,
+    WrongMatch,
+    ReconstructionPending,
+    UnknownReconstructionRecipient,
+    UnknownVisibilityRecipient,
 }
 
 impl fmt::Display for KernelError {
@@ -50,6 +96,16 @@ impl fmt::Display for KernelError {
                 write!(formatter, "invalid or unsupported snapshot field: {field}")
             }
             Self::InvalidCommandId => formatter.write_str("unsupported command ID"),
+            Self::WrongMatch => formatter.write_str("command names a different match"),
+            Self::ReconstructionPending => {
+                formatter.write_str("Reconstruction visibility requires a quiet state.")
+            }
+            Self::UnknownReconstructionRecipient => {
+                formatter.write_str("Unknown reconstruction recipient.")
+            }
+            Self::UnknownVisibilityRecipient => {
+                formatter.write_str("Unknown visibility recipient.")
+            }
         }
     }
 }
@@ -88,6 +144,10 @@ pub enum Admission {
 pub struct ResidentMatch {
     snapshot: Value,
     version: u64,
+    event_catalog: Option<Map<String, Value>>,
+    deck_catalog_order: Option<HashMap<String, usize>>,
+    sinclair_identity_keys: Option<Vec<String>>,
+    discard_execution: Option<resident_discard_order::DiscardExecution>,
 }
 
 impl ResidentMatch {
@@ -120,7 +180,14 @@ impl ResidentMatch {
             Some(pending) if pending["decisionId"].is_string() => {}
             _ => return Err(KernelError::InvalidSnapshot("pending")),
         }
-        Ok(Self { snapshot, version })
+        Ok(Self {
+            snapshot,
+            version,
+            event_catalog: None,
+            deck_catalog_order: None,
+            sinclair_identity_keys: None,
+            discard_execution: None,
+        })
     }
 
     pub fn decision_stamp(&self) -> DecisionStamp<'_> {
@@ -188,3 +255,4 @@ mod tests {
         }
     }
 }
+mod resident_corporation_payment;

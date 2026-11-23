@@ -1,7 +1,7 @@
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine, type MatchState } from "@b5/engine-kernel";
 import type { CardInstance } from "@b5/engine-kernel";
-import type { CommandResult, FactionSetup } from "@b5/rules-api";
+import type { CommandResult, FactionSetup, MatchCommand } from "@b5/rules-api";
 import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 
 export const HUMAN = "seat-human";
@@ -37,15 +37,18 @@ export function newPhase3Engine(setups: FactionSetup[], seed = 13): Engine {
   return new Engine("match-phase3", productManifest(PHASE3_SELECTION), setups, seed, { catalog: catalogMap() });
 }
 
-export function command(engine: Engine, seat: string, kind: string, args: Record<string, unknown> = {}): CommandResult {
+type ApplyFixtureCommand = (seat: string, command: MatchCommand) => CommandResult;
+
+export function command(engine: Engine, seat: string, kind: string, args: Record<string, unknown> = {}, apply?: ApplyFixtureCommand): CommandResult {
   serial += 1;
-  return engine.apply(seat, {
+  const input = {
     matchId: engine.state.matchId,
     commandId: `cmd-${serial}`,
     expectedVersion: engine.state.version,
     kind,
     args,
-  });
+  };
+  return apply ? apply(seat, input) : engine.apply(seat, input);
 }
 
 export function must(result: CommandResult): void {
@@ -152,10 +155,10 @@ export function startLeagueAction(options?: { humanThird?: string }): Engine {
   return engine;
 }
 
-export function play(engine: Engine, seat: string, optionId: string): CommandResult {
+export function play(engine: Engine, seat: string, optionId: string, apply?: ApplyFixtureCommand): CommandResult {
   const pending = engine.state.pending;
   if (!pending || pending.chooserSeat !== seat) throw new Error(`Expected ${seat} to choose, pending ${pending?.chooserSeat}`);
-  return command(engine, seat, "submitChoice", { decisionId: pending.decisionId, optionIds: [optionId] });
+  return command(engine, seat, "submitChoice", { decisionId: pending.decisionId, optionIds: [optionId] }, apply);
 }
 
 export function factionOf(engine: Engine, seat: string) {

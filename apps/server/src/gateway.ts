@@ -22,6 +22,7 @@ import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
 import { loadDeck, practiceDeckSummaries, createPracticeEngine } from "./practice-decks";
 import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
+import type { MatchAuthority } from "./rust-match-authority";
 
 interface SeatRecord {
   humanDeckId?: string;
@@ -82,7 +83,14 @@ export class GameGateway {
   constructor(private readonly store: MatchStore,
     private readonly record?: (engine: Engine, seats: SeatRecord[]) => void,
     private readonly publish?: (projections: GatewayResult["projections"]) => void,
-    private readonly computerPlayers = new ComputerPlayerRegistry()) {}
+    private readonly computerPlayers = new ComputerPlayerRegistry(),
+    private readonly matchAuthority?: MatchAuthority) {}
+
+  private selectMatchAuthority(engine: Engine): void {
+    if (!this.matchAuthority) return;
+    const execute = this.matchAuthority;
+    engine.apply = (actor, command) => execute(engine, actor, command);
+  }
 
   openSession(displayName: string, resumeToken?: string): { token: string } {
     const token = resumeToken && resumeToken.length > 0 ? resumeToken : randomUUID();
@@ -131,6 +139,10 @@ export class GameGateway {
     const session = this.sessions.get(token);
     if (!session) {
       return { direct: [{ type: "error", code: "auth", message: "Authenticate before using the table." }], projections: [] };
+    }
+    if (this.matchAuthority && (message.type === "createTutorial" || message.type === "advanceTutorial"
+        || message.type === "createPractice" || message.type === "createLab" || message.type === "setLabSeat")) {
+      return { direct: [{ type: "error", code: "match", message: "This table type requires the TypeScript match engine." }], projections: [] };
     }
     if (message.type === "createTutorial") {
       try {
@@ -319,6 +331,7 @@ export class GameGateway {
       if (!seat || !lobby.engine) {
         return { direct: [{ type: "error", code: "lobby", message: "Wait for another player before preparing a deck." }], projections: [] };
       }
+      const previous = { acknowledged: seat.acknowledged, deck: seat.deck };
       if (message.type === "acknowledge") seat.acknowledged = true;
       if (message.type === "submitDeck") {
         if (!seat.humanDeckId && !message.deck) return {direct:[{type:"error",code:"lobby",message:"Choose a faction deck before preparing your seat."}],projections:[]};
@@ -327,6 +340,7 @@ export class GameGateway {
       const command = this.lobbyCommand(lobby, message, seat.seatId);
       const result = lobby.engine.apply(seat.seatId, command);
       if (!result.ok) {
+        if (this.matchAuthority) Object.assign(seat, previous);
         direct.push({ type: "commandResult", commandId: command.commandId, ok: false, error: result.error?.message, version: result.version });
       }
       await this.persist(lobby);
@@ -397,7 +411,8 @@ export class GameGateway {
       const seat = lobby ? this.actingSeat(lobby, session.token) : undefined;
       if (!lobby?.engine || !seat) return { direct: [{ type: "error", code: "match", message: "No active match." }], projections: [] };
       if (lobby.matchId !== message.matchId) return { direct: [{ type: "error", code: "match", message: "Match mismatch." }], projections: [] };
-      lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
+      const result = lobby.engine.apply(seat.seatId, this.makeCommand(lobby.engine, "setPreference", { autoDeclineOptional: message.autoDeclineOptional }));
+      if (this.matchAuthority && !result.ok) direct.push({ type: "error", code: "match", message: result.error?.message ?? "Could not set preference." });
       await this.persist(lobby);
     } else if (
       message.type === "voiceCall" ||
@@ -702,13 +717,18 @@ export class GameGateway {
     // its RNG state so existing snapshots and replays retain their own sequence.
     const engine = new Engine(matchId, manifest, setups, randomInt(0x100000000), { catalog: catalogMap() });
     engine.state.privateRandom = { algorithm: "hmac-sha256-counter-v1", key: randomBytes(32).toString("hex"), counter: 0 };
+    this.selectMatchAuthority(engine);
     this.record?.(engine, lobby.seats);
+    const applySetup = (seat: SeatRecord, kind: string, args?: Record<string, unknown>) => {
+      const result = engine.apply(seat.seatId, this.makeCommand(engine, kind, args));
+      if (this.matchAuthority && !result.ok) throw new Error(result.error?.message ?? "Could not prepare the seat.");
+    };
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
-        engine.apply(seat.seatId, this.makeCommand(engine, "setPreference", { autoDeclineOptional: true }));
+        applySetup(seat, "setPreference", { autoDeclineOptional: true });
       }
-      if (seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "acknowledge"));
-      if (seat.deck && seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "submitDeck", { deck: seat.deck }));
+      if (seat.acknowledged) applySetup(seat, "acknowledge");
+      if (seat.deck && seat.acknowledged) applySetup(seat, "submitDeck", { deck: seat.deck });
       if (seat.controller === "computer" && seat.deck) {
         const selected=selectedDecks.find(d=>d.seat===seat)?.selected;
         if(selected){const owned=Object.values(engine.state.instances).filter(c=>c.ownerSeat===seat.seatId&&c.zone==="submitted"),pick=(id:string)=>owned.find(c=>c.definitionId===id)?.id;const ambassadorId=pick(selected.ambassador),otherIds=selected.opening.map(pick),secondaryAmbassadorId=selected.secondary?pick(selected.secondary):undefined;
@@ -933,6 +953,7 @@ export class GameGateway {
       voiceMuted: new Map(),
     };
     const manifest = saved.snapshot.manifest;
+    if (this.matchAuthority && (saved.snapshot.lab || saved.snapshot.tutorial)) return false;
     const setups: FactionSetup[] = seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
@@ -942,6 +963,7 @@ export class GameGateway {
     }));
     const engine = new Engine(saved.matchId, manifest, setups, 11, { catalog: catalogMap() });
     engine.restore(saved.snapshot);
+    this.selectMatchAuthority(engine);
     this.record?.(engine, seats);
     lobby.engine = engine;
     lobby.lab = engine.state.lab === true;

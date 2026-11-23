@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::Value;
-use std::{collections::HashMap, error::Error, fmt};
+use std::{borrow::Cow, collections::HashMap, error::Error, fmt};
 
 #[derive(Debug)]
 pub struct InvalidCardRules(String);
@@ -98,9 +98,132 @@ impl CardRulePack {
     pub fn search_lists(&self) -> &CardSearchLists {
         &self.data.search
     }
-    pub fn behavior(&self, id: &str) -> Option<&Value> {
+    fn behavior(&self, id: &str) -> Option<&Value> {
         self.by_id.get(id).map(|&index| &self.data.behaviors[index])
     }
+
+    /// Resolve the persisted behavior reference using the shared TypeScript registry semantics.
+    pub fn resolve_behavior(&self, id: &str) -> Option<Cow<'_, Value>> {
+        if let Some(specification) = id.strip_prefix("copied-text:") {
+            let specification: Value = serde_json::from_str(specification).ok()?;
+            let donor = self.resolve_behavior(specification["donor"].as_str()?)?;
+            if !donor["character"].is_object() {
+                return Some(donor);
+            }
+            let original = specification["original"]
+                .as_str()
+                .and_then(|id| self.resolve_behavior(id));
+            let mut donor = donor.into_owned();
+            let character = donor["character"].as_object_mut()?;
+            for key in [
+                "inherentTraits",
+                "personalityGroup",
+                "personalityNames",
+                "drakhAmbassador",
+            ] {
+                if let Some(value) = original
+                    .as_ref()
+                    .and_then(|original| original["character"].get(key))
+                {
+                    character.insert(key.into(), value.clone());
+                } else {
+                    character.shift_remove(key);
+                }
+            }
+            if specification["namedRotation"] == true {
+                if character
+                    .get("activated")
+                    .is_some_and(|action| action["rotate"] == true)
+                {
+                    character.shift_remove("activated");
+                }
+                if let Some(choices) = character
+                    .get_mut("activatedChoices")
+                    .and_then(Value::as_array_mut)
+                {
+                    choices.retain(|action| action["rotate"] != true);
+                }
+                character.shift_remove("additionalConflictSource");
+            }
+            return Some(Cow::Owned(donor));
+        }
+        if let Some((base, digits)) = id.split_once("@cost=")
+            && is_generic_event_behavior(base)
+            && decimal(digits)
+        {
+            let cost = digits
+                .parse::<u64>()
+                .ok()
+                .filter(|cost| *cost <= crate::MAX_SAFE_INTEGER)?;
+            let mut behavior = self.behavior(base)?.clone();
+            behavior
+                .get_mut("event")?
+                .as_object_mut()?
+                .insert("influenceCost".into(), cost.into());
+            return Some(Cow::Owned(behavior));
+        }
+        self.behavior(id).map(Cow::Borrowed)
+    }
+}
+
+/// Borrow canonical sections and move sections out of dynamically resolved documents.
+pub(crate) fn take_rule_field<'a>(rule: Cow<'a, Value>, field: &str) -> Option<Cow<'a, Value>> {
+    match rule {
+        Cow::Borrowed(document) => document.get(field).map(Cow::Borrowed),
+        Cow::Owned(mut document) => document
+            .as_object_mut()?
+            .shift_remove(field)
+            .map(Cow::Owned),
+    }
+}
+
+fn decimal(s: &str) -> bool {
+    !s.is_empty() && s.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn is_generic_event_behavior(id: &str) -> bool {
+    let Some(name) = id.strip_prefix("event.") else {
+        return false;
+    };
+    if let Some((kind, amount)) = name.split_once('-')
+        && matches!(kind, "draw" | "damage" | "gain" | "lose" | "transfer")
+    {
+        return decimal(amount);
+    }
+    if let Some(spec) = name.strip_prefix("temp-") {
+        let mut parts = spec.split('-');
+        return matches!(parts.next(), Some("dip" | "int" | "lead" | "psi"))
+            && matches!(parts.next(), Some("1" | "2"))
+            && (parts.next().is_none_or(|part| {
+                part == "per" && matches!(parts.next(), Some("destiny" | "conspiracy" | "doom"))
+            }))
+            && parts.next().is_none();
+    }
+    if let Some(spec) = name.strip_prefix("perm-") {
+        return spec.split_once('-').is_some_and(|(ability, amount)| {
+            matches!(ability, "dip" | "int" | "lead") && matches!(amount, "1" | "2")
+        });
+    }
+    matches!(
+        name,
+        "mark-conspiracy"
+            | "mark-destiny"
+            | "mark-doom"
+            | "mark-strife"
+            | "mark-shadow"
+            | "mark-vorlon"
+            | "shadow-inf-1"
+            | "vorlon-inf-1"
+            | "power-plus-1"
+            | "power-minus-1"
+            | "unrest-plus-1"
+            | "boost-diplomacy"
+            | "boost-psi"
+            | "half-damage-attack-fleet"
+            | "half-damage-diplomacy"
+            | "half-damage-intrigue"
+            | "cannot-be-attacked-fleet"
+    )
 }
 
 #[cfg(test)]
@@ -108,22 +231,93 @@ mod tests {
     use super::*;
 
     #[test]
-    fn opens_the_shared_typescript_pack() {
-        let pack = CardRulePack::builtin().unwrap();
+    fn opens_the_shared_typescript_pack() -> Result<(), InvalidCardRules> {
+        let pack = CardRulePack::builtin()?;
         assert!(!pack.behaviors().is_empty());
         for entry in pack.behaviors() {
-            assert!(std::ptr::eq(
-                pack.behavior(entry["id"].as_str().unwrap()).unwrap(),
-                entry
-            ));
+            let id = entry["id"]
+                .as_str()
+                .ok_or_else(|| InvalidCardRules(format!("Behavior has no string ID: {entry}")))?;
+            let indexed = pack.behavior(id).ok_or_else(|| {
+                InvalidCardRules(format!("Behavior is missing from the index: {id}"))
+            })?;
+            assert!(std::ptr::eq(indexed, entry));
         }
         for (alias, id) in &pack.data.aliases {
-            assert!(std::ptr::eq(
-                pack.behavior(alias).unwrap(),
-                pack.behavior(id).unwrap()
-            ));
+            let alias_entry = pack
+                .behavior(alias)
+                .ok_or_else(|| InvalidCardRules(format!("Behavior alias is missing: {alias}")))?;
+            let target = pack
+                .behavior(id)
+                .ok_or_else(|| InvalidCardRules(format!("Alias target is missing: {id}")))?;
+            assert!(std::ptr::eq(alias_entry, target));
         }
         assert!(!pack.search_lists().direct_military_leadership.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn resolves_priced_and_copied_behavior_references() -> Result<(), InvalidCardRules> {
+        let pack = CardRulePack::builtin()?;
+        let priced = pack
+            .resolve_behavior("event.gain-2@cost=004")
+            .ok_or_else(|| InvalidCardRules("priced event missing".into()))?;
+        assert_eq!(priced["id"], "event.gain-2");
+        assert_eq!(priced["event"]["influenceCost"], 4);
+        assert_eq!(priced["event"]["ops"][0]["amount"], 2);
+        assert_eq!(
+            pack.behavior("event.gain-2")
+                .map(|rule| &rule["event"]["influenceCost"]),
+            Some(&Value::from(0))
+        );
+        for unsupported in [
+            "event.gain-2@cost=-1",
+            "event.gain-one@cost=4",
+            "event.gain-2@cost=9007199254740992",
+            "event.gain-2@cost=4x",
+        ] {
+            assert!(
+                pack.resolve_behavior(unsupported).is_none(),
+                "{unsupported}"
+            );
+        }
+
+        let sample = serde_json::json!({
+            "schemaVersion":1, "originalHostDamagePrintings":[],
+            "search":{"directMilitaryLeadership":[],"characterAbilityIncrease":[]},
+            "aliases":{},
+            "behaviors":[
+                {"id":"donor","character":{"activated":{"rotate":true},"activatedChoices":[{"rotate":true},{"rotate":false}],
+                    "additionalConflictSource":{"kind":"donor"},"inherentTraits":["donor"],"personalityNames":["donor"]}},
+                {"id":"original","character":{"inherentTraits":["original"],"drakhAmbassador":true}}
+            ]
+        });
+        let sample = CardRulePack::from_json(&sample.to_string())?;
+        let copied = sample
+            .resolve_behavior(
+                r#"copied-text:{"donor":"donor","original":"original","namedRotation":true}"#,
+            )
+            .ok_or_else(|| InvalidCardRules("copied character missing".into()))?;
+        assert_eq!(
+            copied["character"]["inherentTraits"],
+            serde_json::json!(["original"])
+        );
+        assert_eq!(copied["character"]["drakhAmbassador"], true);
+        for removed in ["activated", "additionalConflictSource", "personalityNames"] {
+            assert!(copied["character"].get(removed).is_none(), "{removed}");
+        }
+        assert_eq!(
+            copied["character"]["activatedChoices"],
+            serde_json::json!([{"rotate":false}])
+        );
+        assert_eq!(
+            sample
+                .behavior("donor")
+                .map(|rule| &rule["character"]["activated"]["rotate"]),
+            Some(&Value::Bool(true))
+        );
+        assert!(sample.resolve_behavior("copied-text:{bad}").is_none());
+        Ok(())
     }
 
     #[test]

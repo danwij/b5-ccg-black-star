@@ -7,8 +7,17 @@ edition = "2024"
 crate-type = ["rlib", "cdylib"]
 
 [features]
-node = []
+node = ["dep:neon"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "forbid"
 
 [dependencies]
+hmac = "=0.12.1"
+neon = { version = "=1.1.1", default-features = false, features = ["napi-1"], optional = true }
 serde = { version = "=1.0.229", features = ["derive"] }
 serde_json = { version = "=1.0.151", features = ["preserve_order"] }
+sha2 = "=0.10.9"

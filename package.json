@@ -33,6 +33,8 @@
     "test:matrix:full": "tsx tools/import/src/run-matrix-full.ts",
     "auth:bootstrap": "tsx apps/server/src/bootstrap-accounts.ts",
     "dev:server": "tsx apps/server/src/index.ts",
+    "lint:kernel:rust": "cargo clippy --locked --all-targets --all-features --manifest-path crates/b5-kernel/Cargo.toml",
+    "prebuild:kernel:rust": "npm run lint:kernel:rust",
     "build:kernel:rust": "node tools/kernel-parity/build-addon.mjs",
     "dev:server:rust": "tsx apps/server/src/rust-server.ts",
     "dev:client": "npm run dev -w @b5/client",

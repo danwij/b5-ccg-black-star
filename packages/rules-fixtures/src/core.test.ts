@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { starterDeck } from "@b5/card-catalog";
+import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { coverageReport, getCard, isEnabled } from "@b5/card-catalog";
 import { TEST_DECK_MINIMUM_60 } from "@b5/formats";
 import { CompositionError, DECISIONS, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ENGINE_EDITION, testVictoryPackage } from "@b5/rules-variants";
 import { HUMAN, NARN, cards, command, factionOf, must, newEngine, play, productManifest, startAction } from "./helpers";
+import { captureFixture } from "../../../tools/kernel-parity/fixture";
 
 describe("phase 0 contracts", () => {
   it("records D01-D08 and the original profile", () => {
@@ -76,12 +77,14 @@ describe("setup and economy", () => {
 
   it("ECO02 a gain raises rating without erasing applied influence", () => {
     const engine = startAction();
-    must(play(engine, HUMAN, "build"));
+    const trace = captureFixture("ECO02 build and influence gain", engine, catalogMap());
+    must(play(engine, HUMAN, "build", trace?.apply));
     expect(factionOf(engine, HUMAN).influenceRating).toBe(5);
     expect(factionOf(engine, HUMAN).appliedInfluence).toBe(3);
     const event = cards(engine.state, NARN, "fixture.event.gain-one", "hand")[0];
-    must(play(engine, NARN, `play:${event.id}`));
+    must(play(engine, NARN, `play:${event.id}`, trace?.apply));
     expect(factionOf(engine, NARN).influenceRating).toBe(5);
     expect(factionOf(engine, NARN).appliedInfluence).toBe(0);
+    trace?.save();
   });
 });

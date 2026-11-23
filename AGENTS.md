@@ -11,3 +11,10 @@
 - Use `freezeComputerRun` for match evaluation runtimes. New snapshots reuse content-keyed, read-only trees in `.b5-runtime-store`; each result directory retains a source reference and the full frozen manifest. Never edit a frozen runtime, shared dependency tree, or a source junction. Make candidate changes only in an editable validation workspace.
 - Keep `.b5-runtime-store` with any results that reference it. To make a portable independent runtime, use `node tools/import/src/freeze-computer-run.mjs --export <run>/source <fresh-export-directory>`. Never delete shared snapshots while retained results reference them.
 - Keep profiles, timings, memory samples, seeds, configuration, replay data, and result summaries in each run's own directory. Sharing runtime files does not authorize pruning this evidence. Run `test:batch` / `test:validate` inside validation workspaces to reverify shared dependencies before the gate.
+
+## Rust Safety Rules
+
+1. **NO UNSAFE CODE.** Do not write, modify, or review `unsafe` blocks. If a change requires unsafe code, stop and ask the user to implement it. Keep `#![forbid(unsafe_code)]` enabled wherever it already applies.
+2. **NO `.unwrap()`.** Propagate errors with `?`. When converting an `Option` to a `Result`, use `.ok_or_else()` with a meaningful error, then propagate it with `?`.
+3. **NO PLACEHOLDERS.** Deliver complete, production-ready code.
+4. **SAFETY COMMENTS.** Any unavoidable unsafe boundary implemented by the user, such as FFI, must expose a safe API and include a `// SAFETY:` comment explaining the invariant. Rule 1 still applies to the agent.

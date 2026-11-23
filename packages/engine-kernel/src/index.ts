@@ -1,5 +1,6 @@
 export { Engine, checkInvariants } from "./engine";
 export { installCommandAdmissionBackend, type CommandAdmissionBackend } from "./command-admission";
+export { installInfluencePaymentPlanner, type InfluencePaymentPlanner } from "./influence-payment";
 export {monitoredNegotiationReply,monitoredControllerChoice} from "./monitored-controller";
 export type { EngineDeps, LabInstallRequest, LabPlacement } from "./engine";
 export { LegalPassAgent, LegalRandomAgent, ScriptedController, decisionCommand, runSeatAgents } from "./agents";

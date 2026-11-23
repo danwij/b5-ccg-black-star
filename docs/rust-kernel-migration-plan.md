@@ -122,6 +122,13 @@ Build these as vertical slices; do not postpone projections or receipt behavior 
 
 Use source-linked fixtures as the rules oracle and the frozen TypeScript engine as the compatibility oracle. If they disagree, stop that batch, resolve the discrepancy and update the reference through a separately reviewed behavior change. Rebaseline affected evidence deliberately.
 
+### Workflow for the remaining Rust port
+
+1. **Diagnose the first divergence.** Use the resident parity runner to identify the first failing command, pending flow and differing field. For `needs-gameplay`, instrument the rejecting gate if its reason is still unclear. Check serialized field order separately from the snapshot's values so both checks remain visible.
+2. **Batch by the TypeScript handler.** Find the first missing behavior shared by multiple cards. Trace the TypeScript path through the legal offer, cost, effect, receipt, reversal and expiry. Translate that path, including policy hooks outside the rule pack, and reuse Rust handlers that already match. Count a printing only when the entire behavior it needs is runnable.
+3. **Reuse TypeScript fixture setup.** Capture a checkpoint after fixture setup and replay the identical public commands on TypeScript, the Rust CLI and the Node addon with a resident match. Compare legal options and costs, state, receipts, continuations, seat views and randomness after the nearest illegal command. Keep representative fresh-match and live-backend runs to prove positions can be reached through ordinary play. See the [fixture replay workflow](../crates/b5-kernel/README.md#replay-a-typescript-fixture).
+4. **Share execution and reload logic.** Reuse the same Rust validation, effect and receipt logic when executing a command and validating a saved checkpoint. Keep the existing snapshot format. Reversal restores recorded deltas, and unsupported commands leave the checkpoint unchanged.
+
 Exit gate per batch: focused fixtures, nearest counterexamples, continuation restart tests and relevant differential traces pass. Full migration coverage includes every intended card, mechanism, supported profile and decision kind; random games supplement that inventory.
 
 ## 8. Milestone E: prove whole-system compatibility

@@ -1,6 +1,8 @@
-use b5_kernel::{CommandHeader, ResidentMatch};
+#![forbid(unsafe_code)]
+
+use b5_kernel::{CommandHeader, ReplayAudience, ResidentCommand, ResidentMatch};
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::{
     error::Error,
     io::{self, Write},
@@ -9,22 +11,80 @@ use std::{
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "kebab-case")]
 enum Request {
-    Load { snapshot: Value },
-    Admit { command: CommandHeader },
+    Load {
+        snapshot: Value,
+        #[serde(rename = "eventCatalog")]
+        event_catalog: Option<Map<String, Value>>,
+        #[serde(rename = "deckCatalogOrder")]
+        deck_catalog_order: Option<Vec<String>>,
+        #[serde(default, rename = "completeCatalog")]
+        complete_catalog: bool,
+    },
+    Admit {
+        command: CommandHeader,
+    },
+    Apply {
+        actor: String,
+        command: ResidentCommand,
+    },
     DecisionStamp,
+    ReconstructionVisibility {
+        recipient: String,
+    },
+    SeatVisibility {
+        recipient: String,
+    },
+    ProjectEvents {
+        recipient: Option<String>,
+    },
+    ExportReplay {
+        audience: ReplayAudience,
+    },
+    FinishedView,
     Snapshot,
 }
 
 fn run(state: &mut Option<ResidentMatch>, request: Request) -> Result<Value, Box<dyn Error>> {
-    if let Request::Load { snapshot } = request {
-        *state = Some(ResidentMatch::from_value(snapshot)?);
+    if let Request::Load {
+        snapshot,
+        event_catalog,
+        deck_catalog_order,
+        complete_catalog,
+    } = request
+    {
+        let engine = ResidentMatch::from_value(snapshot)?;
+        let engine = match event_catalog {
+            Some(catalog) => engine.with_event_catalog(catalog)?,
+            None => engine,
+        };
+        let engine = if complete_catalog {
+            engine.with_complete_catalog()?
+        } else {
+            engine
+        };
+        *state = Some(match deck_catalog_order {
+            Some(order) => engine.with_deck_catalog_order(order)?,
+            None => engine,
+        });
         return Ok(Value::Null);
     }
     let engine = state.as_mut().ok_or("load a checkpoint first")?;
     Ok(match request {
         Request::Load { .. } => unreachable!(),
         Request::Admit { command } => serde_json::to_value(engine.admit(&command)?)?,
+        Request::Apply { actor, command } => serde_json::to_value(engine.apply(&actor, &command)?)?,
         Request::DecisionStamp => serde_json::to_value(engine.decision_stamp())?,
+        Request::ReconstructionVisibility { recipient } => {
+            engine.reconstruction_visibility(&recipient)?
+        }
+        Request::SeatVisibility { recipient } => engine.seat_visibility(&recipient)?,
+        Request::ProjectEvents { recipient } => {
+            serde_json::to_value(engine.project_events(recipient.as_deref())?)?
+        }
+        Request::ExportReplay { audience } => {
+            serde_json::to_value(engine.export_replay(audience)?)?
+        }
+        Request::FinishedView => serde_json::to_value(engine.finished_view()?)?,
         Request::Snapshot => engine.snapshot().clone(),
     })
 }

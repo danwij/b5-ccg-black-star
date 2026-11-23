@@ -1,105 +1,85 @@
-//! Thin Node-API ABI. This module is only built for the opt-in addon.
+//! Node-API adapter for the optional addon.
 
 use crate::classify_command;
-use std::{
-    ffi::{c_char, c_void},
-    ptr,
-};
+use crate::influence_payment::plan_influence_payment;
+use neon::prelude::*;
 
-type Handle = *mut c_void;
-type Status = i32;
-type Callback = unsafe extern "C" fn(Handle, Handle) -> Handle;
+mod resident;
 
-unsafe extern "C" {
-    fn napi_get_cb_info(
-        env: Handle,
-        info: Handle,
-        argc: *mut usize,
-        argv: *mut Handle,
-        receiver: *mut Handle,
-        data: *mut Handle,
-    ) -> Status;
-    fn napi_get_value_bool(env: Handle, value: Handle, result: *mut bool) -> Status;
-    fn napi_get_value_double(env: Handle, value: Handle, result: *mut f64) -> Status;
-    fn napi_create_uint32(env: Handle, input: u32, result: *mut Handle) -> Status;
-    fn napi_create_function(
-        env: Handle,
-        name: *const c_char,
-        length: usize,
-        callback: Callback,
-        data: Handle,
-        result: *mut Handle,
-    ) -> Status;
-    fn napi_set_named_property(
-        env: Handle,
-        object: Handle,
-        name: *const c_char,
-        value: Handle,
-    ) -> Status;
-    fn napi_throw_type_error(env: Handle, code: *const c_char, message: *const c_char) -> Status;
+fn check_arity(cx: &mut FunctionContext, count: usize, message: &str) -> NeonResult<()> {
+    if cx.len() != count {
+        return cx.throw_type_error(message);
+    }
+    Ok(())
 }
 
-unsafe extern "C" fn admit(env: Handle, info: Handle) -> Handle {
-    let mut args = [ptr::null_mut(); 3];
-    let mut len = args.len();
-    let mut has_receipt = false;
-    let mut version = 0.0;
-    let mut expected = 0.0;
-    let mut result = ptr::null_mut();
-    // Node owns all handles and the callback info for the duration of this call.
-    unsafe {
-        if napi_get_cb_info(
-            env,
-            info,
-            &mut len,
-            args.as_mut_ptr(),
-            ptr::null_mut(),
-            ptr::null_mut(),
-        ) != 0
-            || len != args.len()
-            || napi_get_value_bool(env, args[0], &mut has_receipt) != 0
-            || napi_get_value_double(env, args[1], &mut version) != 0
-            || napi_get_value_double(env, args[2], &mut expected) != 0
-        {
-            napi_throw_type_error(
-                env,
-                ptr::null(),
-                c"Expected receipt flag and two match versions.".as_ptr(),
-            );
-            return ptr::null_mut();
-        }
-        if napi_create_uint32(
-            env,
-            classify_command(has_receipt, &version, &expected) as u32,
-            &mut result,
-        ) != 0
-        {
-            return ptr::null_mut();
-        }
+fn argument<'cx, T: Value>(
+    cx: &mut FunctionContext<'cx>,
+    index: usize,
+    message: &str,
+) -> JsResult<'cx, T> {
+    match cx
+        .argument_opt(index)
+        .and_then(|value| value.downcast(cx).ok())
+    {
+        Some(value) => Ok(value),
+        None => cx.throw_type_error(message),
     }
-    result
 }
 
-#[unsafe(no_mangle)]
-unsafe extern "C" fn napi_register_module_v1(env: Handle, exports: Handle) -> Handle {
-    let mut callback = ptr::null_mut();
-    let mut abi = ptr::null_mut();
-    // Register within the initialization scope supplied by Node.
-    unsafe {
-        if napi_create_function(
-            env,
-            c"admit".as_ptr(),
-            5,
-            admit,
-            ptr::null_mut(),
-            &mut callback,
-        ) != 0
-            || napi_create_uint32(env, 1, &mut abi) != 0
-            || napi_set_named_property(env, exports, c"admit".as_ptr(), callback) != 0
-            || napi_set_named_property(env, exports, c"abi".as_ptr(), abi) != 0
-        {
-            return ptr::null_mut();
+fn admit(mut cx: FunctionContext) -> JsResult<JsNumber> {
+    const MESSAGE: &str = "Expected receipt flag and two match versions.";
+    check_arity(&mut cx, 3, MESSAGE)?;
+    let has_receipt = argument::<JsBoolean>(&mut cx, 0, MESSAGE)?.value(&mut cx);
+    let version = argument::<JsNumber>(&mut cx, 1, MESSAGE)?.value(&mut cx);
+    let expected = argument::<JsNumber>(&mut cx, 2, MESSAGE)?.value(&mut cx);
+    Ok(cx.number(classify_command(has_receipt, &version, &expected) as u32))
+}
+
+fn influence_payment(mut cx: FunctionContext) -> JsResult<JsValue> {
+    const MESSAGE: &str = "Expected six payment numbers and an automatic flag.";
+    check_arity(&mut cx, 7, MESSAGE)?;
+    let mut values = [0.0; 6];
+    for (index, value) in values.iter_mut().enumerate() {
+        *value = argument::<JsNumber>(&mut cx, index, MESSAGE)?.value(&mut cx);
+    }
+    let automatic = argument::<JsBoolean>(&mut cx, 6, MESSAGE)?.value(&mut cx);
+    let [amount, available, reserve, limit, ordinary, temporary] = values;
+    let split = (!automatic).then_some((ordinary, temporary));
+    match plan_influence_payment(amount, available, reserve, limit, split) {
+        Err(error) => Ok(cx.number(error as u32).upcast()),
+        Ok((ordinary, temporary)) => {
+            let result = JsArray::new(&mut cx, 2);
+            let ordinary = cx.number(ordinary);
+            let temporary = cx.number(temporary);
+            result.set(&mut cx, 0, ordinary)?;
+            result.set(&mut cx, 1, temporary)?;
+            Ok(result.upcast())
         }
     }
-    exports
+}
+
+fn resident_request(mut cx: FunctionContext) -> JsResult<JsString> {
+    const MESSAGE: &str = "Invalid resident kernel request.";
+    check_arity(&mut cx, 1, MESSAGE)?;
+    let input = argument::<JsString>(&mut cx, 0, MESSAGE)?.value(&mut cx);
+    match std::panic::catch_unwind(|| resident::resident_response(&input)) {
+        Ok(response) => cx
+            .try_string(response)
+            .or_else(|_| cx.throw_type_error(MESSAGE)),
+        Err(_) => {
+            resident::invalidate_sessions();
+            cx.throw_type_error(MESSAGE)
+        }
+    }
+}
+
+#[neon::main]
+fn register(mut cx: ModuleContext) -> NeonResult<()> {
+    cx.export_function("admit", admit)?;
+    cx.export_function("planInfluencePayment", influence_payment)?;
+    cx.export_function("residentRequest", resident_request)?;
+    let abi = cx.number(2);
+    cx.export_value("abi", abi)?;
+    Ok(())
 }

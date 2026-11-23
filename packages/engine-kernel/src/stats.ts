@@ -5,6 +5,7 @@ import {cardEffectApplies,effectRecipient,withEffectRecipient,unstuckPlaceholder
 import { effectiveCatalogDefinition, effectiveInstanceDefinition } from "./copied-definition";
 import {sheridanMarkCount} from "./mark-reinterpretation";
 import { checkPlanningDeadline } from "./planning-deadline";
+import { PaymentRejection, planInfluencePayment } from "./influence-payment";
 import { contextualMarkTotal } from "./contextual-marks";
 import {conflictCanChangeBabylon} from "./conflict-outcomes";
 import { factionEnhancementSeats } from "./faction-enhancement-targets";
@@ -541,17 +542,18 @@ export function spendable(entry: FactionState): number {
 export function applyInfluence(entry: FactionState, amount: number, payment?: { ordinary?: number; temporary?: number }): string | null {
   if (amount < 0) return "Influence costs cannot be negative.";
   if (amount === 0) return null;
-  if(entry.continuityApplication?.limit!==undefined&&amount>spendable(entry))return "Balance prevents this influence application.";
-  let ordinary = payment?.ordinary;
-  let temporary = payment?.temporary;
-  if (ordinary === undefined && temporary === undefined) {
-    ordinary = Math.min(availableOrdinary(entry), amount);
-    temporary = amount - ordinary;
+  const planned = planInfluencePayment(amount, availableOrdinary(entry), entry.temporaryInfluence,
+    entry.continuityApplication?.limit === undefined ? Infinity : spendable(entry),
+    payment?.ordinary ?? 0, payment?.temporary ?? 0,
+    payment?.ordinary === undefined && payment?.temporary === undefined);
+  if (typeof planned === "number") {
+    switch (planned) {
+      case PaymentRejection.Balance: return "Balance prevents this influence application.";
+      case PaymentRejection.IncorrectTotal: return "Payment does not match the cost.";
+      case PaymentRejection.InsufficientInfluence: return "Not enough influence.";
+    }
   }
-  ordinary ??= 0;
-  temporary ??= 0;
-  if (ordinary + temporary !== amount) return "Payment does not match the cost.";
-  if (ordinary > availableOrdinary(entry) || temporary > entry.temporaryInfluence) return "Not enough influence.";
+  const [ordinary, temporary] = planned;
   if(entry.continuityApplication)entry.continuityApplication.applied+=amount;
   entry.appliedInfluence += ordinary;
   entry.temporaryInfluence -= temporary;

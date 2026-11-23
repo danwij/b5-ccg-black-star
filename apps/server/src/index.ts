@@ -17,9 +17,13 @@ import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { serveReplay } from "./replay-api";
 import { ReplayMaintenance } from "./replay-maintenance";
+import { configureServerKernel } from "./kernel-backend";
 import { protectWebSocket } from "./websocket-connection";
 
 const root = process.cwd();
+const kernel = configureServerKernel();
+if (kernel.backend === "rust") console.log("Rust kernel enabled (command admission and influence payments).");
+if (kernel.backend === "rust-resident") console.log("Rust match authority enabled for supported normal matches.");
 const ownerCatalog = loadOwnerCatalog(join(root, "data.sqlite"), join(root, "card_images"));
 const artworkAliases = new Map<string, string[]>();
 for (const definition of catalogMap().values()) for (const printing of definition.printingIds)
@@ -121,7 +125,7 @@ const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
 }), projections => {
   for (const projection of projections)
     for (const socket of sockets.get(projection.token) ?? []) sendAuthorized(socket, projection.message);
-}, computerPlayers);
+}, computerPlayers, kernel.authority);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 const socketCredentials = new WeakMap<import("ws").WebSocket, string>();
 const socketConnections = new WeakMap<import("ws").WebSocket, ReturnType<typeof protectWebSocket>>();

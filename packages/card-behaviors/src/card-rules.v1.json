@@ -4419,6 +4419,21 @@
       }
     },
     {
+      "id": "fixture.agenda-round.destiny",
+      "event": {
+        "target": "character",
+        "influenceCost": 0,
+        "recordEffects": true,
+        "ops": [
+          {
+            "op": "addMark",
+            "mark": "destiny",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
       "id": "fixture.agenda-round.discard",
       "event": {
         "target": "character",
@@ -22839,6 +22854,37 @@
           {
             "op": "loseInfluence",
             "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "fixture.event.shadow-play-tag",
+      "playedMarkRequirements": ["shadow"],
+      "event": {
+        "influenceCost": 0,
+        "target": "none",
+        "ops": [{"op": "gainInfluence", "amount": 1}]
+      }
+    },
+    {
+      "id": "fixture.event.vorlon-play-tag",
+      "playedMarkRequirements": ["vorlon"],
+      "event": {
+        "influenceCost": 0,
+        "target": "none",
+        "ops": [{"op": "gainInfluence", "amount": 1}]
+      }
+    },
+    {
+      "id": "fixture.event.transfer-to-next-faction",
+      "event": {
+        "influenceCost": 0,
+        "target": "none",
+        "ops": [
+          {
+            "op": "transferInfluence",
+            "amount": 1
           }
         ]
       }
