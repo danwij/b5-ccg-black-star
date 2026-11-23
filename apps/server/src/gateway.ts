@@ -1,7 +1,7 @@
 import { MAX_MULTIPLAYER_PLAYERS } from "@b5/protocol";
 import {PrivateVoiceCalls,type PrivateVoiceCall} from "./private-voice";
 import {assertFactionSeat,deckFactionClaim,seatFactionClaim} from "./faction-seating";
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import {
   assertPlayableRace,
   catalogMap,
@@ -698,7 +698,10 @@ export class GameGateway {
       displayName: seat.displayName,
     }));
     const matchId = randomUUID();
-    const engine = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap() });
+    // Production tables get private entropy; the deterministic kernel persists
+    // its RNG state so existing snapshots and replays retain their own sequence.
+    const engine = new Engine(matchId, manifest, setups, randomInt(0x100000000), { catalog: catalogMap() });
+    engine.state.privateRandom = { algorithm: "hmac-sha256-counter-v1", key: randomBytes(32).toString("hex"), counter: 0 };
     this.record?.(engine, lobby.seats);
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {

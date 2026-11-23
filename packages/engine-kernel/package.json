@@ -7,6 +7,7 @@
   "dependencies": {
     "@b5/rules-api": "0.1.0",
     "@b5/card-behaviors": "0.1.0",
-    "@b5/card-catalog": "0.1.0"
+    "@b5/card-catalog": "0.1.0",
+    "@noble/hashes": "2.0.1"
   }
 }

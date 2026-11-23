@@ -1381,6 +1381,8 @@ export interface MatchState {
   delayedPowerBonuses?: Array<{actor:string;turn:number;amount:number;sourceId:string}>;
   pending: PendingChoice | null;
   events: PublicEvent[];
+  /** Missing on legacy saves, which retain the original numeric RNG sequence. */
+  privateRandom?: import("./private-random").PrivateRandomState;
   randomState: number;
   randomLog: string[];
   operations: OperationRecord[];

@@ -1589,7 +1589,17 @@ export class Engine {
     return null;
   }
 
-  validateDeck(actor: string, deck: DeckList): string | null {
+  validateDeck(actor: string, value: unknown): string | null {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return "Choose a valid deck.";
+    const deck = value as Partial<DeckList>;
+    if (typeof deck.factionRace !== "string" || !Array.isArray(deck.cards)) return "Choose a valid deck.";
+    // Counts are untrusted command data. Validate before adding or materializing
+    // them so the validated totals match the number of physical card instances.
+    for (const entry of deck.cards) {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry) || typeof entry.definitionId !== "string" ||
+          typeof entry.count !== "number" || !Number.isSafeInteger(entry.count) || entry.count <= 0)
+        return "Each deck entry needs a card and a positive whole-number count.";
+    }
     const seat = faction(this.state, actor);
     if (deck.factionRace !== seat.race) return "The deck race does not match the seat.";
     let total = 0;
@@ -1600,8 +1610,11 @@ export class Engine {
       if (!definition) return "The deck contains an unknown card.";
       const coverage = definition.coverageByRuleset[this.state.manifest.rulesetId];
       if (coverage !== "enabled") return `${definition.name} is not enabled for this ruleset.`;
-      total += entry.count;
-      counts.set(definition.identityKey, (counts.get(definition.identityKey) ?? 0) + entry.count);
+      const nextTotal = total + entry.count;
+      const copies = (counts.get(definition.identityKey) ?? 0) + entry.count;
+      if (!Number.isSafeInteger(nextTotal) || !Number.isSafeInteger(copies)) return "The deck card count is too large.";
+      total = nextTotal;
+      counts.set(definition.identityKey, copies);
       if (getBehavior(definition.behaviorRefsByRuleset[this.state.manifest.rulesetId])?.crusade) crusadeCopies += entry.count;
     }
     if (total < this.state.manifest.deckMinimum) return `Original constructed requires at least ${this.state.manifest.deckMinimum} cards.`;

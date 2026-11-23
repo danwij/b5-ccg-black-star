@@ -1,3 +1,4 @@
+import { privateRandomWord } from "./private-random";
 import {isCurrentZathrasCharacter} from "./zathras-family";
 import {zoneCustodian} from "./zone-custody";
 import {cardEffectApplies,effectRecipient,withEffectRecipient,unstuckPlaceholder} from "./card-effect-applicability";
@@ -437,7 +438,8 @@ export interface Rng {
 export function makeRng(state: MatchState): Rng {
   return {
     float(label: string) {
-      state.randomState = (Math.imul(1664525, state.randomState) + 1013904223) >>> 0;
+      state.randomState = state.privateRandom ? privateRandomWord(state.privateRandom)
+        : (Math.imul(1664525, state.randomState) + 1013904223) >>> 0;
       state.randomLog.push(`${label}:${state.randomState}`);
       return state.randomState / 4294967296;
     },
