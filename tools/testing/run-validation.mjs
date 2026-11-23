@@ -60,23 +60,38 @@ if (mode === "full") {
   ok = run("typecheck", ["node_modules/typescript/bin/tsc", "-p", "tsconfig.json", "--noEmit"]);
   if (ok) ok = run("deck-library", ["--test", "tools/default-decks/library.test.mjs"]);
 }
-const report = resolve(output, "vitest.json");
+// These tests time real child processes, so they run after the parallel suite instead of competing with it.
+const isolatedFiles = [
+  "apps/server/src/access-control.test.ts",
+  "tools/import/src/benchmark-computer-workers.test.ts",
+  "tools/import/src/tune-computer-weights.test.ts",
+];
+const vitest = (name, report, selection) => run(name, ["node_modules/vitest/vitest.mjs", "run", ...selection,
+  "--reporter=default", "--reporter=json", `--outputFile=${report}`]);
+const reports = [];
 if (ok) {
-  const selection = mode === "batch" ? ["packages/rules-fixtures/src/card-matrix", ...files] : [];
-  ok = run("vitest", ["node_modules/vitest/vitest.mjs", "run", ...selection,
-    ...(workers ? [`--maxWorkers=${workers}`] : []),
-    "--reporter=default", "--reporter=json", `--outputFile=${report}`]);
+  const report = resolve(output, "vitest.json");
+  reports.push(report);
+  const selection = mode === "batch" ? ["packages/rules-fixtures/src/card-matrix", ...files]
+    : isolatedFiles.flatMap((file) => ["--exclude", file]);
+  ok = vitest("vitest", report, [...selection, ...(workers ? [`--maxWorkers=${workers}`] : [])]);
+  if (mode === "full") {
+    const isolated = resolve(output, "vitest-isolated.json");
+    reports.push(isolated);
+    ok = vitest("vitest-isolated", isolated, [...isolatedFiles, "--maxWorkers=1"]) && ok;
+  }
 }
 let tests;
 let slowFiles = [];
 try {
-  const data = JSON.parse(readFileSync(report, "utf8"));
-  tests = { total: data.numTotalTests, passed: data.numPassedTests, failed: data.numFailedTests, pending: data.numPendingTests };
-  slowFiles = data.testResults.map((file) => ({
+  const results = reports.map((report) => JSON.parse(readFileSync(report, "utf8")));
+  const sum = (key) => results.reduce((total, data) => total + data[key], 0);
+  if (results.length) tests = { total: sum("numTotalTests"), passed: sum("numPassedTests"), failed: sum("numFailedTests"), pending: sum("numPendingTests") };
+  slowFiles = results.flatMap((data) => data.testResults).map((file) => ({
     file: relative(root, file.name), durationMs: file.endTime - file.startTime, status: file.status,
   })).sort((a, b) => b.durationMs - a.durationMs);
 } catch {
-  if (stages.some((stage) => stage.name === "vitest")) ok = false;
+  if (stages.some((stage) => stage.name.startsWith("vitest"))) ok = false;
 }
 const summary = { mode, status: ok ? "passed" : "failed", focusedCards: cards?.split(","),
   workers: workers ? Number(workers) : "vitest-default", node: process.version, platform: process.platform,

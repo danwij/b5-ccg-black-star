@@ -71,7 +71,7 @@ Each phase lists its exit gate. Phases 2 and 3 run in parallel across several ag
 
 **Exit gate:** clean commit, tagged reference, and recorded green TypeScript gate.
 
-**Status (2026-11-23):** done, with one caveat. The work is committed on `rust-port`, with the TypeScript bug fixes in separate commits ahead of the Rust snapshot. The reference is tagged `rust-reference-v1`, and its provenance is in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md). In the full gate, every rules and card-matrix test passes. The caveat: one computer-player tuning test still times out under full-suite load, although it passes on its own.
+**Status (2026-11-23):** done. The work is committed on `rust-port`, with the TypeScript bug fixes in separate commits ahead of the Rust snapshot. The reference is tagged `rust-reference-v1`, and its provenance is in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md). The full gate is green. It now runs the three tests that time real child processes in a separate single-worker stage, so they don't time out under parallel load.
 
 ### Phase 1: Coverage instrumentation and typed state (3–4 days)
 

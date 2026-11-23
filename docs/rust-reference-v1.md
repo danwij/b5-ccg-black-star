@@ -37,7 +37,15 @@ Every failure was a timeout in a test that starts real servers or worker process
 - Run 1: `access-control.test.ts` (the authorization test server did not start in time). There were also 60-second timeouts in `benchmark-computer-workers.test.ts` and in two `tune-computer-weights.test.ts` cases. Run 1 overlapped with a Rust build.
 - Run 2: one `tune-computer-weights.test.ts` case ("prefills baseline games before overlapping candidate workers") hit its 60-second timeout.
 
-Run in isolation in the same workspace, all three files passed (17 tests, `rerun-timeouts.log`). `tune-computer-weights.test.ts` passed in three further isolated runs, each taking about 10 seconds of test time (`rerun-tune-1..3.log`). Every rules fixture and card-matrix test passed in both full runs. The remaining issue is a load-sensitive timeout in computer-player tuning tooling. It should be made robust before the full gate counts as strictly green.
+Run in isolation in the same workspace, all three files passed (17 tests, `rerun-timeouts.log`). `tune-computer-weights.test.ts` passed in three further isolated runs, each taking about 10 seconds of test time (`rerun-tune-1..3.log`). Every rules fixture and card-matrix test passed in both full runs.
+
+Raising the timeouts was not enough. Under full-suite load one tuning worker took 253 seconds, exceeded its own evaluation deadline, and changed the test outcome (`.b5-experiments/rust-reference-v1-timeouts-20261123`). Instead, `npm run test:validate` now runs these three process-timing files in a separate single-worker Vitest stage (`vitest-isolated`) after the parallel suite. The test files and the engine are unchanged.
+
+| Run | Command | Typecheck | Deck library | Vitest |
+| --- | --- | --- | --- | --- |
+| 3 (`2026-11-23T22-26-33-211Z-full-42832`, workspace `rust-reference-v1-isolated-20261123`) | `npm run test:validate` (default workers) | pass | pass | **passed**: 50,547 in the parallel stage plus 17 in the isolated stage; 0 failed, 8 skipped |
+
+The full TypeScript gate is green for the reference engine.
 
 Rust checks on the same commit:
 
