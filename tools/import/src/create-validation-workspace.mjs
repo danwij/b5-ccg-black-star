@@ -18,7 +18,7 @@ export function createValidationWorkspace(root,destination,{assets=false}={}){
  }
  const storage=publishTree(root,dependencies,"validation-dependencies");
  const files=[];
- for(const path of ["apps","packages","docs","tools/import/src","tools/default-decks","tools/testing",...(assets?["card_images","graphics","rule_books"]:[])]){
+ for(const path of ["apps","packages","docs","tools/import/src","tools/default-decks","tools/testing","tools/kernel-parity",...(assets?["card_images","graphics","rule_books"]:[])]){
   if(existsSync(join(root,path)))collectTree(root,path,files,{tests:true,omit:["node_modules","dist","coverage",".test-results","out"]});
  }
  for(const folder of ["","tools/import"]){
