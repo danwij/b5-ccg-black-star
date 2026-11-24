@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  Comparison, compareCommand, compareProjections, EXPECTED_DETECTION, inject, INJECTIONS, type Projection,
+  Comparison, compareCommand, compareProjections, allowedArrayIndexKey, emptyCensus, EXPECTED_DETECTION, inject, INJECTIONS, isArrayIndex, type Projection,
 } from "./shadow-compare";
 
 const comparison = new Comparison();
@@ -68,6 +68,34 @@ describe("shadow comparison rule", () => {
   });
 });
 
+describe("number census", () => {
+  it("records numbers under record and array patterns", () => {
+    const census = emptyCensus();
+    comparison.survey("state", state(), census);
+    comparison.survey("state", { ...state(), version: 3.5 }, census);
+    expect(census.numbers.get("state.version")).toMatchObject({ count: 2, fractional: 1, min: 3, max: 3.5 });
+    expect(census.numbers.get("state.factions.[].influence")).toMatchObject({ count: 4, fractional: 0, min: 2, max: 4 });
+    expect(census.numbers.get("state.receipts.{}.version")).toMatchObject({ count: 2 });
+    expect(census.arrayIndexKeys.size).toBe(0);
+  });
+
+  it("finds keys JavaScript enumerates out of insertion order", () => {
+    const census = emptyCensus();
+    comparison.survey("state", { ...state(), instances: { c1: {}, 12: {} } }, census);
+    expect([...census.arrayIndexKeys.keys()]).toEqual(["state.instances\u0000instances\u000012"]);
+    expect(allowedArrayIndexKey("state.pending.resume.{}", "selections")?.reason).toMatch(/policy-action/);
+    expect(allowedArrayIndexKey("state.pending.resume.{}", "other")).toBeUndefined();
+    expect(allowedArrayIndexKey("state.instances", "selections")).toBeUndefined();
+    for (const key of ["0", "7", "4294967294"]) expect(isArrayIndex(key)).toBe(true);
+    for (const key of ["01", "-1", "1.5", "4294967295", "", "a1"]) expect(isArrayIndex(key)).toBe(false);
+    for (const key of ["0", "7", "4294967294", "01", "-1", "1.5", "4294967295"]) {
+      const probe: Record<string, boolean> = { z: true };
+      probe[key] = true;
+      expect(isArrayIndex(key)).toBe(Object.keys(probe)[0] === key);
+    }
+  });
+});
+
 describe("shadow command verdicts", () => {
   it("reports result, random state and checkpoint differences as separate columns", () => {
     const expected = { result: result(), state: state() };
@@ -107,6 +135,13 @@ describe("generated record paths", () => {
   it.skipIf(!existsSync(crate))("and the generated Rust model are current with the TypeScript types", () => {
     const script = fileURLToPath(new URL("./rust-model.mjs", import.meta.url));
     const run = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+  }, 60_000);
+
+  it.skipIf(!existsSync(crate))("and the JavaScript golden vectors are current with Node", () => {
+    const script = fileURLToPath(new URL("./js-vectors.mjs", import.meta.url));
+    const tsx = fileURLToPath(new URL("../../node_modules/tsx/dist/cli.mjs", import.meta.url));
+    const run = spawnSync(process.execPath, [tsx, script, "--check"], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   }, 60_000);
 });

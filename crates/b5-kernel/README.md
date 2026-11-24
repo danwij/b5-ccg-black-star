@@ -18,12 +18,14 @@ node tools/kernel-parity/rust-model.mjs           # regenerate
 node tools/kernel-parity/rust-model.mjs --check   # fail if stale (also run by tools/kernel-parity/shadow.test.ts)
 ```
 
-- Records (`Record<…>`, index signatures) are `IndexMap<String, V>`, so insertion order survives. Struct-like objects are structs with `deny_unknown_fields`: a field the types do not declare fails to load instead of disappearing.
+- Records (`Record<…>`, index signatures) are `JsRecord<V>`: insertion-ordered, and refusing array-index keys on load and on insert, because JavaScript would enumerate those first. Struct-like objects are structs with `deny_unknown_fields`: a field the types do not declare fails to load instead of disappearing.
 - Optional fields keep missing and `null` apart; the table in `model/mod.rs` gives the mapping.
-- `number` is `JsNumber`, which writes integral values the way `JSON.stringify` does. Per-field integer and float semantics come with the round-trip gate.
+- `number` is `i64` where the number census of a full shadow run (`tools/kernel-parity/generated/number-kinds.json`) saw only safe integers at every position the field occupies, and `JsNumber` otherwise. `JsNumber` is an `f64` that writes integral values exactly as `JSON.stringify` does.
 - String literal unions are enums. Object unions with a literal-valued property (for example `kind`) are internally tagged enums; other unions are untagged.
 - `unknown` positions, including the `resume` payloads, stay `serde_json::Value` until their flows are typed.
-- Where the engine stores more than a type declares, `tools/kernel-parity/ts-types.mjs` substitutes a wider type (the engine's `ChoiceOption` is read as the rules-api `ChoiceOption`) and `rust-model.mjs` lists undeclared fields with the reason for each. Both generators fail when an entry goes stale.
+- Where the engine stores more than a type declares, `tools/kernel-parity/ts-types.mjs` substitutes a wider type (the engine's `ChoiceOption` is read as the rules-api `ChoiceOption`) and `rust-model.mjs` lists undeclared fields with the reason for each. `FRAME_SPREADS` there covers the continuations built as `{...root}` from the command frame being replayed (discard, guarded-discard and continuity-rule-choice continuations), which carry the replayed frame's fields. Both generators fail when an entry goes stale.
+
+`model/js.rs` (public as `b5_kernel::model::js`) holds the JavaScript semantics the port must reproduce, one definition each: `Number.prototype.toString` (shortest digits, closest to the exact value, ties to even), `JSON.stringify`, `canonicalString` and the FNV-1a `contentHash` of `@b5/rules-api`, `Math.floor`/`ceil`/`trunc`/`round`/`sign`, `Math.max`/`min` with NaN and signed zero (unlike `f64::max`), `%`, `ToInt32`/`ToUint32`/`Math.imul`, UTF-16 string order and the array-index key test. `model/js-vectors.json` holds golden vectors computed by Node; regenerate with `npx tsx tools/kernel-parity/js-vectors.mjs` (its `--check` runs in `shadow.test.ts`). `serde_json` is built with `float_roundtrip`, because its default float parser can read a JavaScript-written number one unit in the last place off.
 
 `model-round-trip <file>...` loads checkpoints, or the states in shadow-harness case files, into the model and checks that they export unchanged (ignoring key order):
 

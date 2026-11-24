@@ -37,6 +37,41 @@ export class Comparison {
     return this.records.has(this.resolve(pattern));
   }
 
+  /**
+   * Record every number and object key in `value` under its resolved pattern, the same patterns
+   * differences report (`state.instances.{}.marks.destiny`). `census` accumulates across calls.
+   */
+  survey(root: string, value: unknown, census: Census): void {
+    // `field` is the key the item sits under, kept because record patterns erase it.
+    const visit = (item: unknown, pattern: string, field = "") => {
+      const resolved = this.resolve(pattern);
+      if (typeof item === "number") {
+        const entry = census.numbers.get(resolved) ?? { count: 0, fractional: 0, unsafe: 0, min: item, max: item };
+        entry.count += 1;
+        if (!Number.isInteger(item)) entry.fractional += 1;
+        else if (!Number.isSafeInteger(item)) entry.unsafe += 1;
+        if (item < entry.min) entry.min = item;
+        if (item > entry.max) entry.max = item;
+        census.numbers.set(resolved, entry);
+        return;
+      }
+      if (!isObject(item)) return;
+      if (Array.isArray(item)) {
+        for (const element of item) visit(element, `${resolved}.[]`);
+        return;
+      }
+      const record = this.records.has(resolved);
+      for (const [key, child] of Object.entries(item)) {
+        if (isArrayIndex(key)) {
+          const found = `${resolved}\u0000${field}\u0000${key}`;
+          census.arrayIndexKeys.set(found, (census.arrayIndexKeys.get(found) ?? 0) + 1);
+        }
+        visit(child, record ? `${resolved}.{}` : `${resolved}.${key}`, key);
+      }
+    };
+    visit(value, root);
+  }
+
   private resolve(pattern: string): string {
     // A recursive type continues at the pattern where it was first entered. Child patterns are
     // always built from a resolved parent, so one lookup suffices.
@@ -86,6 +121,39 @@ export class Comparison {
     return undefined;
   }
 }
+
+/** Per pattern: how many numbers, how many fractional or beyond 2^53, and their range. */
+export type NumberCensus = { count: number; fractional: number; unsafe: number; min: number; max: number };
+export type Census = {
+  numbers: Map<string, NumberCensus>;
+  /**
+   * `pattern\0field\0key` -> occurrences of an object key JavaScript enumerates before insertion
+   * order. `field` is the key the object sits under.
+   */
+  arrayIndexKeys: Map<string, number>;
+};
+
+/**
+ * Objects the engine deliberately keys by array index. JavaScript enumerates these keys in numeric
+ * order whatever the insertion order, so the port must build them as index-ordered maps, not as
+ * records. Each entry is a resolved pattern, the key the object sits under, and the reason.
+ */
+export const ALLOWED_ARRAY_INDEX_KEYS: ReadonlyArray<{ pattern: RegExp; field: string; reason: string }> = [
+  {
+    pattern: /(^|\.)resume\.\{\}$/,
+    field: "selections",
+    reason: "the policy-action resume keys its selections by option index, String(index)",
+  },
+];
+
+/** The allowlist entry that covers an array-index key found under `pattern` and `field`, if any. */
+export const allowedArrayIndexKey = (pattern: string, field: string) =>
+  ALLOWED_ARRAY_INDEX_KEYS.find(entry => entry.pattern.test(pattern) && entry.field === field);
+export const emptyCensus = (): Census => ({ numbers: new Map(), arrayIndexKeys: new Map() });
+
+/** A key JavaScript treats as an array index (canonical integer below 2^32 - 1), as `js::is_array_index`. */
+export const isArrayIndex = (key: string): boolean =>
+  /^(0|[1-9][0-9]*)$/.test(key) && Number(key) < 4294967295;
 
 const isObject = (value: unknown): value is object => value !== null && typeof value === "object";
 const summary = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 160);

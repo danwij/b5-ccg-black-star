@@ -8,22 +8,28 @@
 //
 // Mapping:
 //   - Records (index signatures, Record<…>, Partial<Record<…>>) become insertion-ordered
-//     `IndexMap<String, V>`; struct-like objects become structs with `deny_unknown_fields`, so a
+//     `JsRecord<V>`, which refuses array-index keys; struct-like objects become structs with `deny_unknown_fields`, so a
 //     field the types do not declare fails to load instead of being dropped.
 //   - Optional fields distinguish missing from null: `field?: T` is `Option<T>` that may be
 //     missing but not null; `field: T | null` must be present; `field?: T | null` is
 //     `Option<Option<T>>` (missing, null, value).
-//   - `number` is `JsNumber`; string literal unions are enums; unions of objects that share a
+//   - `number` is `i64` where generated/number-kinds.json (from a full shadow run's census) saw
+//     only safe integers at every position the field occupies, and `JsNumber` (an f64 with
+//     JavaScript serialization) otherwise, including positions the census never saw; string
+//     literal unions are enums; unions of objects that share a
 //     literal-valued property become internally tagged enums; other unions are untagged enums.
 //   - `unknown` and `any` (the `resume` payloads, command arguments) stay `serde_json::Value`.
 // Declared types the engine stores more into are read as their wider substitutes (ts-types.mjs).
 // Anonymous object types with the same shape share one struct. References inside a cycle of
 // direct containment are boxed.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isRecordLike, loadTypes, recordValueTypes, root, ts } from "./ts-types.mjs";
 
 const output = join(root, "crates/b5-kernel/src/model/generated.rs");
+const recordPaths = JSON.parse(readFileSync(join(root, "tools/kernel-parity/generated/record-paths.json"), "utf8"));
+const numberKindsFile = join(root, "tools/kernel-parity/generated/number-kinds.json");
+const numberKinds = existsSync(numberKindsFile) ? JSON.parse(readFileSync(numberKindsFile, "utf8")).positions : {};
 
 // Optional fields the engine writes that no TypeScript type declares, keyed by generated struct
 // name. The generator fails when an entry no longer names a struct or the field becomes declared,
@@ -38,6 +44,15 @@ const UNDECLARED_FIELDS = [
     reason: "the conscript-entry prompt passes its host and faction choices, which carry generation, as options",
   },
 ];
+
+// Continuations the engine builds as `{...root, …}`, where `root` is the command frame being
+// replayed (`replayingCommand`), carry that frame's own fields too. Each `into` struct gains the
+// fields of every `from` struct it does not declare, as optional fields of the same type.
+const FRAME_SPREADS = {
+  into: ["DiscardCommandContinuation", "GuardedDiscardContinuation", "ContinuityRuleChoice"],
+  from: ["DiscardCommandContinuation", "GuardedDiscardContinuation", "ContinuityRuleChoice", "DamageCommandContinuation"],
+  reason: "built as {...root} from the replayed command frame, which may be another continuation",
+};
 const F = ts.TypeFlags;
 const { checker, exported, substitute } = loadTypes();
 const typeText = type => checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation);
@@ -67,7 +82,7 @@ const snake = text => {
 };
 // Type names the generated module uses or that would shadow the prelude.
 const RESERVED_TYPES = new Set(["Option", "Some", "None", "Result", "Ok", "Err", "Vec", "String", "Box", "Value", "JsNumber",
-  "IndexMap", "Default", "Self", "Serialize", "Deserialize", "Clone", "Debug", "PartialEq", "Copy", "Eq", "Hash", "Map"]);
+  "JsRecord", "IndexMap", "Default", "Self", "Serialize", "Deserialize", "Clone", "Debug", "PartialEq", "Copy", "Eq", "Hash", "Map"]);
 
 // ---- Definitions ---------------------------------------------------------------------------------
 
@@ -376,6 +391,51 @@ const component = new Map();
 }
 const boxed = (from, to) => component.get(from) === component.get(to);
 
+// ---- Number kinds ---------------------------------------------------------------------------------
+
+// Walk the type graph with the harness's position patterns (record-paths.json aliases resolve
+// recursive types to the pattern where they first occur) and collect every pattern each number
+// type expression occupies.
+const aliases = new Map(Object.entries(recordPaths.aliases));
+const resolvePattern = pattern => aliases.get(pattern) ?? pattern;
+const numberPatterns = new Map();
+const defPatterns = new Map();
+const valuePatterns = new Set();
+const visited = new Set();
+const visitType = (ty, pattern) => {
+  const resolved = resolvePattern(pattern);
+  switch (ty.k) {
+    case "number": {
+      const patterns = numberPatterns.get(ty) ?? new Set();
+      patterns.add(resolved);
+      numberPatterns.set(ty, patterns);
+      return;
+    }
+    case "nullable": return visitType(ty.of, resolved);
+    case "vec": return visitType(ty.of, `${resolved}.[]`);
+    case "map": return visitType(ty.of, `${resolved}.{}`);
+    case "tuple": for (const item of ty.items) visitType(item, `${resolved}.[]`); return;
+    case "def": return visitDef(canonical(ty.id), resolved);
+    case "value": valuePatterns.add(resolved); return;
+    default: return;
+  }
+};
+const visitDef = (id, pattern) => {
+  const key = `${id}@${pattern}`;
+  if (visited.has(key)) return;
+  visited.add(key);
+  defPatterns.set(id, (defPatterns.get(id) ?? new Set()).add(pattern));
+  const def = defs[id];
+  for (const field of def.fields ?? []) visitType(field.ty, `${pattern}.${field.name}`);
+  for (const variant of def.variants ?? []) visitType(variant.ty, pattern);
+};
+visitDef(canonical(rootDef.id), "state");
+// i64 only where every occupied position was seen and held safe integers only.
+const integerType = ty => {
+  const patterns = numberPatterns.get(ty);
+  return Boolean(patterns?.size) && [...patterns].every(pattern => numberKinds[pattern]?.kind === "integer");
+};
+
 // ---- Final names ----------------------------------------------------------------------------------
 
 const taken = new Set(RESERVED_TYPES);
@@ -408,7 +468,56 @@ for (const extra of UNDECLARED_FIELDS) {
   if (def.fields.some(field => field.name === extra.field)) throw new Error(`${extra.struct}.${extra.field} is declared now; remove it from UNDECLARED_FIELDS.`);
   const at = def.fields.findIndex(field => field.name === extra.after);
   if (at < 0) throw new Error(`${extra.struct} has no field ${extra.after} to place ${extra.field} after.`);
-  def.fields.splice(at + 1, 0, { name: extra.field, rust: snake(extra.field), ty: extra.type, optional: true, nullable: false, undeclared: extra.reason });
+  const field = { name: extra.field, rust: snake(extra.field), ty: { ...extra.type }, optional: true, nullable: false, undeclared: extra.reason };
+  def.fields.splice(at + 1, 0, field);
+  for (const pattern of defPatterns.get(def.id) ?? []) visitType(field.ty, `${pattern}.${field.name}`);
+}
+{
+  const structNamed = name => {
+    const def = live.find(candidate => nameOf.get(candidate.id) === name);
+    if (!def || def.kind !== "struct") throw new Error(`FRAME_SPREADS names ${name}, which is not a generated struct.`);
+    return def;
+  };
+  const sources = FRAME_SPREADS.from.map(structNamed);
+  // Fields every frame declares are the shared CommandDecisionFrame base.
+  const shared = new Set(sources[0].fields.map(field => field.name).filter(name => sources.every(def => def.fields.some(field => field.name === name))));
+  for (const target of FRAME_SPREADS.into.map(structNamed)) {
+    const added = new Map();
+    for (const source of sources) {
+      for (const field of source.fields) {
+        if (shared.has(field.name) || target.fields.some(existing => existing.name === field.name)) continue;
+        const type = JSON.stringify(shapeOf(field.ty)) + (field.nullable ? "|null" : "");
+        const earlier = added.get(field.name);
+        if (earlier && earlier.type !== type) throw new Error(`FRAME_SPREADS: ${field.name} has different types in ${earlier.from} and ${nameOf.get(source.id)}.`);
+        if (earlier) continue;
+        added.set(field.name, { type, from: nameOf.get(source.id) });
+        const copy = {
+          name: field.name, rust: field.rust, ty: JSON.parse(JSON.stringify(field.ty)), optional: true, nullable: field.nullable,
+          undeclared: `from ${nameOf.get(source.id)}, ${FRAME_SPREADS.reason}`,
+        };
+        target.fields.push(copy);
+        for (const pattern of defPatterns.get(target.id) ?? []) visitType(copy.ty, `${pattern}.${copy.name}`);
+      }
+    }
+  }
+}
+
+// A census position no number field occupies is inside an untyped value (kept as JSON), or a
+// field the types do not declare, which the round-trip gate reports as a load error.
+const occupied = new Set([...numberPatterns.values()].flatMap(patterns => [...patterns]));
+const insideValue = pattern => [...valuePatterns].some(prefix => pattern === prefix || pattern.startsWith(`${prefix}.`));
+const unplaced = Object.keys(numberKinds).filter(pattern => !occupied.has(pattern) && !insideValue(pattern));
+if (unplaced.length) {
+  console.warn(`${unplaced.length} census number positions match no declared field (the round-trip gate reports these):`);
+  for (const pattern of unplaced) console.warn(`  ${pattern}`);
+}
+const numberStats = { integer: 0, float: 0, partial: 0, unseen: 0 };
+for (const [ty, patterns] of numberPatterns) {
+  const seen = [...patterns].map(pattern => numberKinds[pattern]).filter(Boolean);
+  if (integerType(ty)) numberStats.integer += 1;
+  else if (seen.some(entry => entry.kind === "float")) numberStats.float += 1;
+  else if (seen.length) numberStats.partial += 1;
+  else numberStats.unseen += 1;
 }
 
 // ---- Render ---------------------------------------------------------------------------------------
@@ -416,12 +525,12 @@ for (const extra of UNDECLARED_FIELDS) {
 const rustType = (ty, from, direct = true) => {
   switch (ty.k) {
     case "string": return "String";
-    case "number": return "JsNumber";
+    case "number": return integerType(ty) ? "i64" : "JsNumber";
     case "bool": return "bool";
     case "value": return "Value";
     case "nullable": return `Option<${rustType(ty.of, from, direct)}>`;
     case "vec": return `Vec<${rustType(ty.of, from, false)}>`;
-    case "map": return `IndexMap<String, ${rustType(ty.of, from, false)}>`;
+    case "map": return `JsRecord<${rustType(ty.of, from, false)}>`;
     case "tuple": return `(${ty.items.map(item => rustType(item, from, direct)).join(", ")})`;
     case "def": {
       const id = canonical(ty.id);
@@ -492,11 +601,12 @@ const text = `${[
   "// @generated by tools/kernel-parity/rust-model.mjs from the TypeScript `MatchState` type. Do not edit;",
   "// change the TypeScript types and regenerate with `node tools/kernel-parity/rust-model.mjs`.",
   `// ${live.length} types: ${Object.entries(counts).map(([kind, count]) => `${count} ${kind}`).join(", ")}.`,
+  `// Number fields: ${numberStats.integer} i64 (only safe integers in the census); JsNumber for ${numberStats.float} with fractional or`,
+  `// unsafe values, ${numberStats.partial} seen at only some of their positions, ${numberStats.unseen} never seen. Census: generated/number-kinds.json.`,
   "",
   "#![allow(clippy::large_enum_variant, clippy::enum_variant_names, clippy::upper_case_acronyms)]",
   "",
-  "use super::{JsNumber, present, required_nullable};",
-  "use indexmap::IndexMap;",
+  "use super::{JsNumber, JsRecord, present, required_nullable};",
   "use serde::{Deserialize, Serialize};",
   "use serde_json::Value;",
   "",

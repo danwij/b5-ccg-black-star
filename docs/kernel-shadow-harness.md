@@ -22,10 +22,11 @@ On Windows PowerShell, set the variables with `$env:B5_KERNEL_SHADOW="1"` and so
 | `B5_KERNEL_SHADOW_PROJECT` | `0` skips the projection column. |
 | `B5_KERNEL_SHADOW_INJECT` | `1` corrupts a copy of each matching Rust response in six ways and records whether the harness notices (see below). |
 | `B5_KERNEL_SHADOW_FOOTPRINT` | `0` skips method footprints. They are on by default and feed the coverage report. |
+| `B5_KERNEL_SHADOW_MODEL` | `0` skips the typed-model round-trip gate and the number census. Both are on by default. |
 
 When the variable is unset, `vitest.config.ts` adds no setup file and the suite runs as before. With it set, the test timeout rises to 10 minutes. Shadowing slows every `apply`, so tests with wall-clock budgets can fail under the harness and pass without it: planner tests that hit `PlanningDeadlineExceeded`, and tests that set their own timeout. In the 2026-11-24 full run these were 17 tests in `turn-planning-agent`, `turn-planning-progression`, `benchmark-computer-workers`, `card-weight-matches` and `tune-computer-weights`; all pass unshadowed. A full run takes about an hour.
 
-`shadow-summary.mjs` writes `summary.md` and `summary.json` and exits non-zero when an injection check failed. To publish the coverage report and method map (phase 1 step 2) from a full run:
+`shadow-summary.mjs` writes `summary.md` and `summary.json` and exits non-zero when an injection check failed, when a loaded state failed the typed-model round trip, or when a state held an array-index object key. To publish the coverage report and method map (phase 1 step 2) from a full run:
 
 ```sh
 node tools/kernel-parity/coverage-report.mjs .b5-experiments/shadow-<date>/run
@@ -83,6 +84,19 @@ The harness uses the addon's resident handles. Two operations were added for it 
 - `find-catalog` (`key`) returns the ID or `null`, so later test files in the same worker do not resend the catalog.
 
 `open` accepts `catalog` (a registered ID) as an alternative to the inline catalog fields. Registered catalogs are immutable and survive a contained panic. The harness keys catalogs by a hash of their content, keeps at most 32 handles open per worker, and closes them after each test.
+
+## The typed-model gate and the number census
+
+Phase 1 step 4. Every state the harness loads into Rust (on each reload) is also sent to the addon's `model-round-trip` operation, which deserializes it into the generated `b5_kernel::model::MatchState` and serializes it back. The export must equal the original under the comparison rule above, record order included. The outcome is the row's `model` column (`match`, `load-error` or `diverged`, with the path and detail); failures write `cases/model-<hash>.json`, one per failure pattern, which `model-round-trip` (the crate binary) replays and locates to the failing top-level field.
+
+Each checked row also has a `lineage`. Once a test changes an engine's state outside `apply`, or applies a command with a replaced engine method, that engine's later states are `test-edited`: they can hold objects the test built (`as any` fields, partial instances) that the declared types reject. Their failures are listed, but only failures in `engine` lineage fail the gate. An engine's first state counts as `engine`, so tests that prepare state before their first command stay under the strict gate.
+
+The same states, plus every TypeScript after-state the harness parses, feed a census:
+
+- every number, by position pattern: count, how many were fractional or beyond 2^53, minimum and maximum;
+- every object key JavaScript treats as an array index (a canonical integer below 2^32 - 1), with the key the object sits under. JavaScript enumerates such keys first, in numeric order, whatever the insertion order, so the port's insertion-ordered records would disagree. `ALLOWED_ARRAY_INDEX_KEYS` in `shadow-compare.ts` lists the objects the engine keys by index on purpose (the `policy-action` resume's `selections`), which the port must build as index-ordered maps; the summary fails on any other.
+
+`node tools/kernel-parity/number-kinds.mjs <run>` merges a full run's census into `tools/kernel-parity/generated/number-kinds.json`, and `rust-model.mjs` makes a number field `i64` only where every position it occupies was seen and held safe integers only. Regenerate both after a full run whenever the types change, then rerun: the gate is what proves the choice.
 
 ## Method footprints and the coverage report
 

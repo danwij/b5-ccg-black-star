@@ -2,8 +2,8 @@
 //!
 //!   model-round-trip <file>...
 //!
-//! Each file is a `MatchState` checkpoint, or a shadow-harness case file whose `load` snapshot and
-//! expected `snapshot` value are both checked. A state passes when it deserializes into
+//! Each file is a `MatchState` checkpoint, or a shadow-harness case file whose `load` or
+//! `model-round-trip` snapshot and expected `snapshot` value are checked. A state passes when it deserializes into
 //! `b5_kernel::model::MatchState` and serializes back to an equal value. Object key order is not
 //! compared here; the shadow harness applies the full comparison rule. Exits non-zero when any
 //! state fails, after printing each distinct failure with a count and one example file.
@@ -24,6 +24,7 @@ fn states(text: &str) -> Result<Vec<(String, Value)>, Box<dyn Error>> {
     for exchange in exchanges {
         let (label, pointer) = match exchange.pointer("/request/op").and_then(Value::as_str) {
             Some("load") => ("load", "/request/snapshot"),
+            Some("model-round-trip") => ("model", "/request/snapshot"),
             Some("snapshot") => ("after", "/expected/value"),
             _ => continue,
         };
@@ -88,8 +89,28 @@ fn pattern(message: &str) -> String {
     out
 }
 
+/// serde reports no path for a load error, so find the state field that holds it: the first
+/// top-level field whose removal makes the original error go away.
+fn locate(value: &Value, error: &str) -> Option<String> {
+    let fields = value.as_object()?;
+    fields.keys().find_map(|key| {
+        let mut without = fields.clone();
+        without.shift_remove(key);
+        let still = MatchState::from_value(Value::Object(without))
+            .err()
+            .is_some_and(|other| other.to_string() == error);
+        (!still).then(|| key.clone())
+    })
+}
+
 fn check(value: Value) -> Result<(), String> {
-    let model = MatchState::from_value(value.clone()).map_err(|error| format!("load: {error}"))?;
+    let model = MatchState::from_value(value.clone()).map_err(|error| {
+        let message = error.to_string();
+        match locate(&value, &message) {
+            Some(field) => format!("load: state.{field}: {message}"),
+            None => format!("load: {message}"),
+        }
+    })?;
     let exported = model
         .to_value()
         .map_err(|error| format!("export: {error}"))?;

@@ -4,7 +4,8 @@
 //
 // Writes summary.json and summary.md into the directory and prints the markdown. Exits non-zero
 // when an injected mismatch went undetected (or a struct-order control was flagged), because the
-// run's numbers cannot be trusted then.
+// run's numbers cannot be trusted then; when a loaded state failed the typed-model round trip; or
+// when a state held an object key JavaScript enumerates out of insertion order.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -17,6 +18,7 @@ if (!out) {
 const files = [];
 const commands = [];
 const injections = [];
+const arrayIndexKeys = new Map();
 for (const name of readdirSync(join(out, "commands")).filter(entry => entry.endsWith(".jsonl")).sort()) {
   for (const line of readFileSync(join(out, "commands", name), "utf8").split("\n")) {
     if (!line) continue;
@@ -24,6 +26,17 @@ for (const name of readdirSync(join(out, "commands")).filter(entry => entry.ends
     if (row.type === "file") files.push(row);
     else if (row.type === "command") commands.push(row);
     else if (row.type === "injection") injections.push(row);
+    else if (row.type === "census") {
+      // One entry per object position: the resolved pattern and the key the object sits under.
+      for (const [pattern, field, key, occurrences, allowed] of row.arrayIndexKeys) {
+        const found = `${pattern} (${field || "root"})`;
+        const entry = arrayIndexKeys.get(found) ?? { occurrences: 0, keys: new Set(), files: new Set(), allowed };
+        entry.occurrences += occurrences;
+        entry.keys.add(key);
+        entry.files.add(row.file);
+        arrayIndexKeys.set(found, entry);
+      }
+    }
   }
 }
 
@@ -62,6 +75,17 @@ for (const entry of injections) {
   else if (totals.misses.length < 5) totals.misses.push({ file: entry.file, detected: entry.detected, path: entry.path });
 }
 const injectionFailures = Object.values(injectionTotals).some(totals => totals.ok !== totals.trials);
+const modelled = commands.filter(row => row.model);
+const modelFailures = modelled.filter(row => row.model !== "match");
+// States from engines a test edited (or stubbed) may hold test-built data; they are reported, but
+// only failures in engine lineage fail the gate.
+const engineModelFailures = modelFailures.filter(row => row.lineage !== "test-edited");
+const disallowedKeys = [...arrayIndexKeys].filter(([, entry]) => !entry.allowed);
+const failures = [
+  ...(injectionFailures ? ["an injected mismatch went undetected"] : []),
+  ...(engineModelFailures.length ? [`${engineModelFailures.length} engine-produced states failed the typed-model round trip`] : []),
+  ...(disallowedKeys.length ? [`${disallowedKeys.length} object positions held array-index keys outside the allowlist`] : []),
+];
 
 const summary = {
   files: files.length,
@@ -79,6 +103,15 @@ const summary = {
   topProjectionDivergences: top(commands.filter(row => row.projection === "diverged" || row.projection === "rust-error"), row => `${row.projection} ${row.projectionPath ?? String(row.projectionDetail).slice(0, 120)}`),
   injections: injectionTotals,
   injectionFailures,
+  model: {
+    checked: modelled.length,
+    outcomes: count(modelled, row => `${row.model} (${row.lineage ?? "engine"})`),
+    top: top(modelFailures, row => `${row.lineage ?? "engine"}: ${row.model} ${row.modelPattern ?? String(row.modelDetail).slice(0, 160)}`),
+  },
+  arrayIndexKeys: [...arrayIndexKeys].map(([found, entry]) => ({
+    found, occurrences: entry.occurrences, keys: entry.keys.size, files: [...entry.files].sort(), allowed: entry.allowed,
+  })),
+  failures,
 };
 
 const table = (header, rows) => [`| ${header.join(" | ")} |`, `| ${header.map(() => "---").join(" | ")} |`, ...rows.map(row => `| ${row.join(" | ")} |`)].join("\n");
@@ -112,6 +145,23 @@ const markdown = [
     : "Not run. Set B5_KERNEL_SHADOW_INJECT=1.",
   ...(injectionFailures ? ["", "**Injection check failed: the harness numbers in this run are not trustworthy.**"] : []),
   "",
+  "## Typed-model round trip (states loaded into Rust)",
+  "",
+  modelled.length
+    ? table(["Outcome (lineage)", "States"], Object.entries(summary.model.outcomes).map(([outcome, value]) => [outcome, String(value)]))
+    : "Not run. The gate runs unless B5_KERNEL_SHADOW_MODEL=0.",
+  ...(modelled.length ? ["", "`test-edited` states come from engines a test changed outside `apply` or ran with a replaced method; their failures are listed but do not fail the gate."] : []),
+  ...(summary.model.top.length ? ["", table(["Failure", "States"], summary.model.top.map(([group, value]) => [`\`${group}\``, String(value)]))] : []),
+  "",
+  "## Array-index object keys",
+  "",
+  arrayIndexKeys.size
+    ? table(["Position (field)", "Distinct keys", "Occurrences", "Files", "Allowed because"], summary.arrayIndexKeys.map(entry => [
+      `\`${entry.found}\``, String(entry.keys), String(entry.occurrences), String(entry.files.length), entry.allowed ?? "**not allowed**",
+    ]))
+    : (modelled.length ? "None. Every object key enumerates in insertion order." : "Not checked."),
+  ...(failures.length ? ["", `**Gate failed: ${failures.join("; ")}.**`] : []),
+  "",
   "## Most frequent non-matches",
   "",
   ...[["needs-gameplay (category, flow)", summary.topNeedsGameplay], ["diverged (column, pattern)", summary.topDiverged], ["Rust errors", summary.topRustErrors], ["Projection", summary.topProjectionDivergences]]
@@ -121,4 +171,4 @@ const markdown = [
 writeFileSync(join(out, "summary.json"), `${JSON.stringify(summary, null, 1)}\n`);
 writeFileSync(join(out, "summary.md"), `${markdown}\n`);
 console.log(markdown);
-process.exit(injectionFailures ? 1 : 0);
+process.exit(failures.length ? 1 : 0);

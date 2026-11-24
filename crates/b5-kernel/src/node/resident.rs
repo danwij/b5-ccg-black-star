@@ -22,6 +22,10 @@ enum Request {
     FindCatalog {
         key: String,
     },
+    /// Load a checkpoint into the typed model and export it again (the round-trip gate).
+    ModelRoundTrip {
+        snapshot: Value,
+    },
     Open {
         snapshot: Value,
         /// A registered catalog. Exclusive with the inline catalog fields.
@@ -142,6 +146,9 @@ impl Sessions {
                 );
                 self.catalog_keys.insert(key, id);
                 id.into()
+            }
+            Request::ModelRoundTrip { snapshot } => {
+                crate::model::MatchState::from_value(snapshot)?.to_value()?
             }
             Request::FindCatalog { key } => self
                 .catalog_keys
@@ -284,6 +291,21 @@ mod tests {
         let handle = handle.as_u64().ok_or("open returns a handle")?;
         let handle = u32::try_from(handle)?;
         assert!(sessions.live.contains_key(&handle));
+        Ok(())
+    }
+
+    #[test]
+    fn model_round_trip_reports_undeclared_fields() -> Result<(), Box<dyn Error>> {
+        let mut sessions = Sessions::default();
+        let unknown = run(
+            &mut sessions,
+            json!({"op":"model-round-trip","snapshot":{"notAField":1}}),
+        );
+        let message = unknown
+            .err()
+            .map(|error| error.to_string())
+            .unwrap_or_default();
+        assert!(message.contains("notAField"), "{message}");
         Ok(())
     }
 

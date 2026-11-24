@@ -11,6 +11,7 @@
 //   B5_KERNEL_SHADOW_PROJECT=0                                (skip the projection column)
 //   B5_KERNEL_SHADOW_INJECT=1                                 (corrupt each match, check detection)
 //   B5_KERNEL_SHADOW_FOOTPRINT=0                              (skip method footprints)
+//   B5_KERNEL_SHADOW_MODEL=0                                  (skip the typed-model gate and census)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
@@ -23,7 +24,7 @@ import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seatVisibility } from "./fixture";
 import {
-  Comparison, compareCommand, compareProjections, EXPECTED_DETECTION, inject, INJECTIONS,
+  allowedArrayIndexKey, Comparison, compareCommand, compareProjections, emptyCensus, EXPECTED_DETECTION, inject, INJECTIONS,
   type Difference, type Projection,
 } from "./shadow-compare";
 
@@ -56,12 +57,22 @@ type Row = {
   case?: string;
   tsMs: number;
   rustMs?: number;
+  /** The typed-model round trip of the state loaded before this command, when one was loaded. */
+  model?: "match" | "load-error" | "diverged";
+  /**
+   * `test-edited` once the test has changed this engine's state outside `apply`: later states may
+   * hold data the test built, which need not match the declared types. Otherwise `engine`.
+   */
+  lineage?: "engine" | "test-edited";
+  modelPath?: string;
+  modelPattern?: string;
+  modelDetail?: string;
   /** Per-file ID of the engine methods the TypeScript apply executed. */
   footprint?: number;
   /** Effect ops the command applied, in first-use order. */
   ops?: string[];
 };
-type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number };
+type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number; edited: boolean };
 
 if (setting) {
   const out = process.env.B5_KERNEL_SHADOW_OUT;
@@ -73,6 +84,7 @@ if (setting) {
   const projecting = process.env.B5_KERNEL_SHADOW_PROJECT !== "0";
   const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
   const footprinting = process.env.B5_KERNEL_SHADOW_FOOTPRINT !== "0";
+  const modelling = process.env.B5_KERNEL_SHADOW_MODEL !== "0";
   const MAX_LIVE_HANDLES = 32;
 
   // A native addon is loaded once per process, outside Vitest's module isolation.
@@ -143,6 +155,7 @@ if (setting) {
   const perTest = new Map<string, number>();
   let skipped = 0;
   const casesWritten = new Set<string>();
+  const census = emptyCensus();
 
   const writeCase = (
     row: Row, catalog: CatalogEntry, beforeText: string, actor: string, command: MatchCommand,
@@ -182,6 +195,36 @@ if (setting) {
 
   const markDiverged = (row: Row, at: string, difference: Difference) =>
     Object.assign(row, { verdict: "diverged", at, path: difference.path, pattern: difference.pattern, detail: difference.detail });
+
+  // The round-trip gate (plan phase 1 step 4): every state loaded into Rust must also load into
+  // the typed model and export equal under the comparison rule. Loaded states feed the census.
+  const writeModelCase = (row: Row, stateText: string) => {
+    const group = ["model", row.model, row.modelPattern ?? row.modelDetail ?? ""].join("|");
+    const name = createHash("sha256").update(group).digest("hex").slice(0, 16);
+    row.case = `cases/model-${name}.json`;
+    if (casesWritten.has(`model-${name}`)) return;
+    casesWritten.add(`model-${name}`);
+    const file = join(out, "cases", `model-${name}.json`);
+    if (existsSync(file)) return;
+    writeFileSync(file, `{"name":${JSON.stringify(`${relative(repository, testFile())} :: ${row.test}`)},"group":${JSON.stringify(group)},`
+      + `"exchanges":[{"request":{"op":"model-round-trip","snapshot":${stateText}},"expected":{"ok":true,"value":"equal"}}]}`);
+  };
+  const checkModel = (row: Row, stateText: string) => {
+    const state = JSON.parse(stateText) as Json;
+    comparison.survey("state", state, census);
+    const exported = call(`{"op":"model-round-trip","snapshot":${stateText}}`);
+    if (!exported.ok) {
+      Object.assign(row, { model: "load-error", modelDetail: exported.error.slice(0, 400) });
+    } else {
+      const difference = comparison.first("state", state, exported.value);
+      if (!difference) {
+        row.model = "match";
+        return;
+      }
+      Object.assign(row, { model: "diverged", modelPath: difference.path, modelPattern: difference.pattern, modelDetail: difference.detail });
+    }
+    writeModelCase(row, stateText);
+  };
 
   const original = Engine.prototype.apply;
   let depth = 0;
@@ -257,7 +300,7 @@ if (setting) {
     perTest.set(test, count);
     let session = sessions.get(this);
     if (!session) {
-      session = { id: (engineCount += 1), epoch, synced: false, sequence: 0 };
+      session = { id: (engineCount += 1), epoch, synced: false, sequence: 0, edited: false };
       sessions.set(this, session);
     }
     session.sequence += 1;
@@ -281,6 +324,10 @@ if (setting) {
           : session.handle === undefined || session.epoch !== epoch ? "handle-closed" : null;
 
     const replaced = stubbed(this);
+    // A test edit, or a command run with a replaced engine method, can leave state the engine
+    // would not build. The first state counts as the engine's, so tests that prepare state before
+    // their first command stay under the strict gate.
+    if (reload === "edited" || replaced.length) session.edited = true;
     const footprint = footprinting ? { methods: new Set<number>(), ops: new Set<string>() } : undefined;
     const tsStarted = performance.now();
     let result: CommandResult;
@@ -320,6 +367,10 @@ if (setting) {
 
     try {
       if (reload !== null) {
+        if (modelling) {
+          row.lineage = session.edited ? "test-edited" : "engine";
+          checkModel(row, beforeText);
+        }
         close(session);
         const opened = call(`{"op":"open","catalog":${catalog.id},"snapshot":${beforeText}}`);
         if (!opened.ok) {
@@ -354,6 +405,7 @@ if (setting) {
         return result;
       }
       const expected = { result: JSON.parse(JSON.stringify(result)) as Json, state: JSON.parse(afterText) as Json };
+      if (modelling) comparison.survey("state", expected.state, census);
       const actual = { result: admission.result ?? {}, state: snapshot.value as Json };
       const verdict = compareCommand(comparison, expected, actual);
       if (verdict.verdict === "diverged") {
@@ -439,6 +491,14 @@ if (setting) {
       ...injections.map(entry => JSON.stringify({ type: "injection", file, ...entry })),
       ...[...footprintIds].map(([key, id]) => JSON.stringify({ type: "footprint", file, id, methods: key ? key.split(",").map(Number) : [] })),
       ...(footprinting ? [JSON.stringify({ type: "called", file, methods: [...called].sort((a, b) => a - b) })] : []),
+      ...(modelling ? [JSON.stringify({
+        type: "census", file,
+        numbers: [...census.numbers].map(([pattern, entry]) => [pattern, entry.count, entry.fractional, entry.unsafe, entry.min, entry.max]),
+        arrayIndexKeys: [...census.arrayIndexKeys].map(([found, count]) => {
+          const [pattern, field, key] = found.split("\u0000");
+          return [pattern, field, key, count, allowedArrayIndexKey(pattern, field)?.reason ?? null];
+        }),
+      })] : []),
     ];
     writeFileSync(join(out, "commands", name), `${lines.join("\n")}\n`);
   });

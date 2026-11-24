@@ -2,7 +2,8 @@
 //!
 //! `generated.rs` is produced from the TypeScript `MatchState` type by
 //! `tools/kernel-parity/rust-model.mjs`; this module holds the hand-written support it uses.
-//! Records are insertion-ordered maps, structs reject fields the types do not declare, and
+//! Records are [`JsRecord`]s, insertion-ordered maps that refuse array-index keys (JavaScript
+//! would enumerate those first); structs reject fields the types do not declare; and
 //! optional fields keep missing and `null` apart:
 //!
 //! | TypeScript          | Rust                | Missing | `null`        |
@@ -16,10 +17,10 @@
 // Kept byte-for-byte as generated, so `rust-model.mjs --check` can compare it.
 #[rustfmt::skip]
 mod generated;
-mod js;
+pub mod js;
 
 pub use generated::*;
-pub use js::JsNumber;
+pub use js::{ArrayIndexKey, JsNumber, JsRecord};
 
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
@@ -61,7 +62,6 @@ impl MatchState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use indexmap::IndexMap;
     use serde::Serialize;
     use serde_json::json;
     use std::error::Error;
@@ -96,7 +96,7 @@ mod tests {
         )]
         opaque: Option<Value>,
         #[serde(rename = "record")]
-        record: IndexMap<String, JsNumber>,
+        record: JsRecord<JsNumber>,
     }
 
     fn round_trip(value: Value) -> Result<Value, Box<dyn Error>> {
