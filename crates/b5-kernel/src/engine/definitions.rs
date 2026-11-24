@@ -58,4 +58,12 @@ impl Engine {
         }
         Ok(definition)
     }
+
+    // ts: Engine.loyalTo
+    /// `race` is `None` for a `null` race; an `undefined` race is never loyal (callers that can
+    /// pass one answer `false`). `cardLoyalTo` applies the effective printing to `def` again.
+    pub(crate) fn loyal_to(&self, card: &CardInstance, race: Option<&str>) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        self.reader().card_loyal_to(card, &definition, race)
+    }
 }

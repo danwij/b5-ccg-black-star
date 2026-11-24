@@ -25,17 +25,40 @@ const seats = (engine: Engine) => engine.state.factions.map(seat => [{ ts: seat,
 const each = (...values: unknown[]) => () => values.map(value => [same(value)]);
 const catalog = (engine: Engine) => (engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog;
 
+const AGENDA_ROUND_POLICIES = ["chosen", "forging", "mobilization", "seeds", "seizing"];
+
 export const PROBES: readonly ProbeSpec[] = [
+  { method: "activeAgenda", calls: seats },
   { method: "activeIsaMembers", calls: () => [[]] },
+  { method: "activeParticipantPolicies", calls: () => [[]] },
+  {
+    method: "agendaRoundControlAllowed",
+    calls: engine => engine.state.factions.flatMap(seat => cards(engine).map(([card]) => [same(seat.seatId), card])),
+  },
+  {
+    // Every policy, for each controller and for none; Rust answers with the cards' IDs.
+    method: "agendaRoundSources",
+    calls: engine => AGENDA_ROUND_POLICIES.flatMap(kind => [undefined, ...engine.state.factions.map(seat => seat.seatId)]
+      .map(actor => [same(kind), { ts: actor, rust: actor ?? null }])),
+    run: (engine, kind: string, actor: string | undefined) => (engine as unknown as {
+      agendaRoundSources(kind: string, actor?: string): CardInstance[];
+    }).agendaRoundSources(kind, actor).map(card => card.id),
+  },
   { method: "behavior", calls: cards },
   { method: "bluffRevealBanned", calls: cards },
   { method: "chrysalisWaiver", calls: seatIds },
   { method: "def", calls: cards },
+  { method: "effectiveBabylonInfluence", calls: () => [[]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
   { method: "hasActivePreeminence", calls: cards },
   { method: "hostTextBlanked", calls: cards },
   { method: "inPlay", calls: cards },
   { method: "leadersWorldTheoAllowed", calls: cards },
+  {
+    // The races an agenda round names, a race no card has, and null (which matches a null loyalty).
+    method: "loyalTo",
+    calls: engine => cards(engine).flatMap(([card]) => ["Centauri", "Human", "Minbari", "Narn", "Shadow", null].map(race => [card, same(race)])),
+  },
   { method: "name", calls: engine => [...seatIds(engine), [same("no-such-seat")]] },
   { method: "permanentElder", calls: each("shadow", "vorlon") },
   { method: "politicalRace", calls: seats },

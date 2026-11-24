@@ -228,8 +228,12 @@ describe("query probes", () => {
     const methods = PROBES.map(spec => spec.method);
     expect(new Set(methods).size).toBe(methods.length);
     for (const spec of PROBES) {
-      if (spec.run) expect(spec.method, "helper probes are named <module>.<function>").toMatch(/^[a-z-]+\.[A-Za-z]+$/);
-      else expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.method], spec.method).toBe("function");
+      // A helper probe is named <module>.<function> and says how to run it; an engine method may
+      // also have `run`, to compare its result in the form Rust returns (card IDs, say).
+      if (spec.method.includes(".")) {
+        expect(spec.method, "helper probes are named <module>.<function>").toMatch(/^[a-z-]+\.[A-Za-z]+$/);
+        expect(spec.run, `${spec.method} needs run`).toBeTypeOf("function");
+      } else expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.method], spec.method).toBe("function");
     }
   });
 });

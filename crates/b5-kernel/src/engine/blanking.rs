@@ -720,7 +720,7 @@ impl<'a> Reader<'a> {
         host: &'a CardInstance,
         definition: &CardDefinition,
     ) -> EngineResult<Option<Vec<&'a CardInstance>>> {
-        if !self.card_loyal_to(host, definition, "Centauri")? {
+        if !self.card_loyal_to(host, definition, Some("Centauri"))? {
             return Ok(None);
         }
         let unblanked = self.with_recipient(None);
@@ -744,17 +744,19 @@ impl<'a> Reader<'a> {
     }
 
     // ts: cardLoyalTo (stats.ts)
-    fn card_loyal_to(
+    /// `race` is `None` for a `null` race, which matches a null loyalty (`includes(null)`). An
+    /// `undefined` race is never loyal; callers that can pass one answer `false` themselves.
+    pub(crate) fn card_loyal_to(
         &self,
         card: &'a CardInstance,
         definition: &CardDefinition,
-        race: &str,
+        race: Option<&str>,
     ) -> EngineResult<bool> {
         let definition = self.effective_instance_definition(card, definition)?;
         Ok(self
             .effective_loyalties(card, &definition)?
             .iter()
-            .any(|loyalty| loyalty.as_deref() == Some(race)))
+            .any(|loyalty| loyalty.as_deref() == race))
     }
 
     // ts: recipientStatRead (stats.ts)

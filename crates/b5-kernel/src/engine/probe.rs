@@ -13,16 +13,22 @@ use std::{error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
+    "activeAgenda",
     "activeIsaMembers",
+    "activeParticipantPolicies",
+    "agendaRoundControlAllowed",
+    "agendaRoundSources",
     "behavior",
     "bluffRevealBanned",
     "chrysalisWaiver",
     "def",
+    "effectiveBabylonInfluence",
     "entryPolicies",
     "hasActivePreeminence",
     "hostTextBlanked",
     "inPlay",
     "leadersWorldTheoAllowed",
+    "loyalTo",
     "name",
     "permanentElder",
     "politicalRace",
@@ -140,7 +146,22 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
     };
     match method {
         "activeIsaMembers" => json(engine.active_isa_members()),
+        "activeAgenda" => json(engine.active_agenda(arguments.seat(0)?)?.as_deref()),
+        "activeParticipantPolicies" => json(engine.active_participant_policies()),
+        "agendaRoundControlAllowed" => {
+            json(engine.agenda_round_control_allowed(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "agendaRoundSources" => {
+            let actor: Option<String> = arguments.parsed(1)?;
+            let sources = engine.agenda_round_sources(arguments.parsed(0)?, actor.as_deref())?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
+        "effectiveBabylonInfluence" => json(engine.effective_babylon_influence()?),
+        "loyalTo" => {
+            let race: Option<String> = arguments.parsed(1)?;
+            json(engine.loyal_to(arguments.card(0)?, race.as_deref())?)
+        }
         "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
         "chrysalisWaiver" => json(engine.chrysalis_waiver(arguments.text(0)?)?),
         "hasActivePreeminence" => json(engine.has_active_preeminence(arguments.card(0)?)?),

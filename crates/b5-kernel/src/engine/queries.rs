@@ -1,9 +1,15 @@
-//! Read-only engine methods with no dependencies beyond the state: the first translated leaves.
+//! Read-only engine methods with few dependencies: the first translated leaves.
 
-use super::{Engine, helpers::active_factions};
+use super::{
+    Engine,
+    blanking::Reader,
+    content::get_behavior,
+    error::EngineResult,
+    helpers::{action_active, active_factions},
+};
 use crate::model::{
-    CardInstance, ConflictEntryPolicies, ConflictEntryPoliciesKind, FactionState, ShadowOrVorlon,
-    ZoneName,
+    CardInstance, ConflictEntryPolicies, ConflictEntryPoliciesKind, FactionState, JsNumber,
+    ParticipationPolicies, ShadowOrVorlon, ZoneName, js,
 };
 
 impl Engine {
@@ -87,5 +93,69 @@ impl Engine {
             .map(|grant| grant.amount)
             .sum();
         (total - temporary).max(0)
+    }
+
+    // ts: Engine.activeParticipantPolicies
+    /// This turn's participation policies whose granting action is still active.
+    pub(crate) fn active_participant_policies(&self) -> Vec<&ParticipationPolicies> {
+        self.state
+            .participation_policies
+            .iter()
+            .flatten()
+            .filter(|policy| {
+                policy.turn == self.state.turn
+                    && action_active(&self.state, policy.card_action_id.as_deref())
+            })
+            .collect()
+    }
+
+    // ts: Engine.effectiveBabylonInfluence
+    /// Stored Babylon 5 influence plus continuous enhancement bonuses still in play.
+    pub(crate) fn effective_babylon_influence(&self) -> EngineResult<JsNumber> {
+        self.reader().effective_babylon_influence()
+    }
+}
+
+impl Reader<'_> {
+    // ts: effectiveBabylonInfluence (stats.ts)
+    /// A neutralized enhancement stops adding influence; a character's bonus keeps counting.
+    pub(crate) fn effective_babylon_influence(&self) -> EngineResult<JsNumber> {
+        // A safe integer converts to f64 exactly.
+        let mut total = self.state.babylon5_influence as f64;
+        for source in self.state.instances.values() {
+            if !matches!(
+                source.zone,
+                ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+            ) {
+                continue;
+            }
+            let Some(definition) = self.effective_catalog_definition(source)? else {
+                continue;
+            };
+            let reference = definition
+                .behavior_refs_by_ruleset
+                .get(&self.state.manifest.ruleset_id)
+                .map(String::as_str);
+            let behavior = get_behavior(reference)?;
+            let enhancement = behavior.as_ref().and_then(|behavior| {
+                behavior
+                    .enhancement
+                    .as_ref()?
+                    .babylon_influence_while_in_play
+            });
+            let character = behavior
+                .as_ref()
+                .and_then(|behavior| behavior.character.as_ref()?.babylon_influence_while_in_play);
+            let truthy =
+                |amount: Option<JsNumber>| amount.is_some_and(|amount| js::truthy_number(amount.0));
+            if (!truthy(enhancement) && !truthy(character)) || self.card_text_blanked(source)? {
+                continue;
+            }
+            if !source.neutralized {
+                total += enhancement.map_or(0.0, |amount| amount.0);
+            }
+            total += character.map_or(0.0, |amount| amount.0);
+        }
+        Ok(JsNumber(total))
     }
 }
