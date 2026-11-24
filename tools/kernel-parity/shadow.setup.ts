@@ -163,7 +163,7 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
-  type ProbeTotals = { calls: number; match: number; diverged: number; rustError: number; tsError: number; example?: string };
+  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; example?: string };
   const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
@@ -238,11 +238,11 @@ if (setting) {
       Object.assign(row, { probe: "rust-error", probeDetail: answered.error });
       return;
     }
-    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string }>;
+    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean }>;
     const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
     let outcome: NonNullable<Row["probe"]> = "match";
     calls.forEach((call, index) => {
-      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, rustError: 0, tsError: 0 };
+      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0 };
       probeTotals.set(call.method, totals);
       totals.calls += 1;
       const label = `${call.method}(${JSON.stringify(call.rust).slice(1, -1)})`;
@@ -255,6 +255,11 @@ if (setting) {
         return;
       }
       const rust = results[index];
+      // A path Rust has not translated yet is coverage, not a divergence.
+      if (rust?.unsupported) {
+        totals.unsupported += 1;
+        return;
+      }
       if (!rust?.ok) {
         totals.rustError += 1;
         totals.example ??= `${label}: ${rust?.error ?? "no answer"}`;

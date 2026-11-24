@@ -5,7 +5,7 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
-use super::Engine;
+use super::{Engine, error::EngineError};
 use crate::model::{CardInstance, FactionState};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -15,6 +15,7 @@ use std::{error::Error, fmt};
 pub const METHODS: &[&str] = &[
     "activeIsaMembers",
     "bluffRevealBanned",
+    "def",
     "entryPolicies",
     "inPlay",
     "name",
@@ -31,6 +32,21 @@ pub enum ProbeError {
         reason: String,
     },
     Result(serde_json::Error),
+    /// The method failed as the engine would: rejected, unsupported, or unreadable content.
+    Engine(EngineError),
+}
+
+impl From<EngineError> for ProbeError {
+    fn from(error: EngineError) -> Self {
+        Self::Engine(error)
+    }
+}
+
+impl ProbeError {
+    /// The method reached a path the port has not translated; not a divergence.
+    pub fn is_unsupported(&self) -> bool {
+        matches!(self, Self::Engine(EngineError::Unsupported(_)))
+    }
 }
 
 impl fmt::Display for ProbeError {
@@ -45,6 +61,7 @@ impl fmt::Display for ProbeError {
                 write!(formatter, "{method} argument {index}: {reason}")
             }
             Self::Result(error) => write!(formatter, "result: {error}"),
+            Self::Engine(error) => write!(formatter, "{error}"),
         }
     }
 }
@@ -115,6 +132,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
     match method {
         "activeIsaMembers" => json(engine.active_isa_members()),
         "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
+        "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
         "inPlay" => json(engine.in_play(arguments.card(0)?)),
         "name" => json(engine.name(arguments.text(0)?)),

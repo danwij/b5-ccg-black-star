@@ -28,8 +28,8 @@ for (const name of readdirSync(join(out, "commands")).filter(entry => entry.ends
     else if (row.type === "command") commands.push(row);
     else if (row.type === "injection") injections.push(row);
     else if (row.type === "probe") {
-      const entry = probes.get(row.method) ?? { calls: 0, match: 0, diverged: 0, rustError: 0, tsError: 0, examples: [] };
-      for (const key of ["calls", "match", "diverged", "rustError", "tsError"]) entry[key] += row[key];
+      const entry = probes.get(row.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0, examples: [] };
+      for (const key of ["calls", "match", "diverged", "unsupported", "rustError", "tsError"]) entry[key] += row[key] ?? 0;
       if (row.example && entry.examples.length < 3) entry.examples.push(`${row.file}: ${row.example}`);
       probes.set(row.method, entry);
     }
@@ -166,8 +166,8 @@ const markdown = [
   "## Query probes (translated read-only methods after matched commands)",
   "",
   probes.size
-    ? table(["Method", "Calls", "Match", "Diverged", "Rust error", "TypeScript threw", "Example"], [...probes].sort(([a], [b]) => a.localeCompare(b)).map(([method, entry]) => [
-      `\`${method}\``, String(entry.calls), String(entry.match), String(entry.diverged), String(entry.rustError), String(entry.tsError),
+    ? table(["Method", "Calls", "Match", "Diverged", "Not translated yet", "Rust error", "TypeScript threw", "Example"], [...probes].sort(([a], [b]) => a.localeCompare(b)).map(([method, entry]) => [
+      `\`${method}\``, String(entry.calls), String(entry.match), String(entry.diverged), String(entry.unsupported), String(entry.rustError), String(entry.tsError),
       entry.examples.length ? `\`${entry.examples[0].slice(0, 200).replace(/\|/g, "\\|")}\`` : "",
     ]))
     : "None. Probes run every B5_KERNEL_SHADOW_PROBE_EVERY-th command of an engine (default 10) once the addon has translated methods.",

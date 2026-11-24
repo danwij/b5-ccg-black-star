@@ -1,0 +1,271 @@
+//! Content the engine reads: the match's card catalog and the card rule pack, typed.
+
+use super::error::{EngineError, EngineResult};
+use crate::model::{Behavior, CardDefinition, JsNumber};
+use indexmap::IndexMap;
+use serde::Deserialize;
+use serde_json::{Map, Value};
+use std::{borrow::Cow, collections::HashMap, sync::OnceLock};
+
+/// The match's card catalog, in the TypeScript `Map`'s insertion order.
+#[derive(Debug, Clone, Default)]
+pub struct Content {
+    catalog: IndexMap<String, CardDefinition>,
+}
+
+impl Content {
+    /// Type a catalog as the resident addon receives it (`eventCatalog`).
+    pub fn from_catalog(catalog: &Map<String, Value>) -> EngineResult<Self> {
+        let mut typed = IndexMap::with_capacity(catalog.len());
+        for (id, definition) in catalog {
+            let definition = serde_json::from_value(definition.clone())
+                .map_err(|error| EngineError::InvalidContent(format!("catalog {id}: {error}")))?;
+            typed.insert(id.clone(), definition);
+        }
+        Ok(Self { catalog: typed })
+    }
+
+    /// `catalog.get(id)`.
+    pub fn definition(&self, id: &str) -> Option<&CardDefinition> {
+        self.catalog.get(id)
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WirePack {
+    aliases: IndexMap<String, String>,
+    behaviors: Vec<Behavior>,
+}
+
+// ts: behaviorRegistry (packages/card-behaviors/src/rule-pack.ts)
+/// Behaviors by ID and by alias, from the same pack the TypeScript build loads.
+fn registry() -> EngineResult<&'static HashMap<String, Behavior>> {
+    static REGISTRY: OnceLock<Result<HashMap<String, Behavior>, String>> = OnceLock::new();
+    REGISTRY
+        .get_or_init(|| {
+            let pack: WirePack = serde_json::from_str(include_str!(
+                "../../../../packages/card-behaviors/src/card-rules.v1.json"
+            ))
+            .map_err(|error| format!("card rule pack: {error}"))?;
+            let mut by_id = HashMap::with_capacity(pack.behaviors.len() + pack.aliases.len());
+            for behavior in pack.behaviors {
+                if behavior.id.is_empty() || by_id.contains_key(&behavior.id) {
+                    return Err("Invalid or duplicate card behavior ID.".to_owned());
+                }
+                by_id.insert(behavior.id.clone(), behavior);
+            }
+            let mut aliased = Vec::with_capacity(pack.aliases.len());
+            for (alias, target) in pack.aliases {
+                let entry = by_id
+                    .get(&target)
+                    .filter(|_| !alias.is_empty() && !by_id.contains_key(&alias))
+                    .ok_or_else(|| format!("Invalid card behavior alias: {alias}"))?;
+                aliased.push((alias, entry.clone()));
+            }
+            by_id.extend(aliased);
+            Ok(by_id)
+        })
+        .as_ref()
+        .map_err(|reason| EngineError::InvalidContent(reason.clone()))
+}
+
+/// A `copied-text:` behavior reference, as `copiedTextBehaviorRef` writes it.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CopiedText {
+    donor: Option<String>,
+    original: Option<String>,
+    named_rotation: Option<bool>,
+}
+
+// ts: genericEventBehavior (packages/card-behaviors/src/index.ts)
+/// Shared event templates priced by the printing (the TypeScript regular expression, spelled out).
+pub fn generic_event_behavior(id: &str) -> bool {
+    let Some(name) = id.strip_prefix("event.") else {
+        return false;
+    };
+    for prefix in ["draw-", "damage-", "gain-", "lose-", "transfer-"] {
+        if let Some(amount) = name.strip_prefix(prefix) {
+            return !amount.is_empty() && amount.bytes().all(|byte| byte.is_ascii_digit());
+        }
+    }
+    let fixed = [
+        "mark-conspiracy",
+        "mark-destiny",
+        "mark-doom",
+        "mark-strife",
+        "mark-shadow",
+        "mark-vorlon",
+        "perm-dip-1",
+        "perm-dip-2",
+        "perm-int-1",
+        "perm-int-2",
+        "perm-lead-1",
+        "perm-lead-2",
+        "shadow-inf-1",
+        "vorlon-inf-1",
+        "power-plus-1",
+        "power-minus-1",
+        "unrest-plus-1",
+        "boost-diplomacy",
+        "boost-psi",
+        "half-damage-attack-fleet",
+        "half-damage-diplomacy",
+        "half-damage-intrigue",
+        "cannot-be-attacked-fleet",
+    ];
+    if fixed.contains(&name) {
+        return true;
+    }
+    // temp-(dip|int|lead|psi)-[12](-per-(destiny|conspiracy|doom))?
+    let Some(rest) = name.strip_prefix("temp-") else {
+        return false;
+    };
+    let Some(rest) = ["dip-", "int-", "lead-", "psi-"]
+        .iter()
+        .find_map(|ability| rest.strip_prefix(ability))
+    else {
+        return false;
+    };
+    let Some(rest) = rest.strip_prefix('1').or_else(|| rest.strip_prefix('2')) else {
+        return false;
+    };
+    matches!(rest, "" | "-per-destiny" | "-per-conspiracy" | "-per-doom")
+}
+
+/// `^(event\.[\w-]+)@cost=(\d+)$`: the template and its digits.
+fn priced(id: &str) -> Option<(&str, &str)> {
+    let (template, digits) = id.split_once("@cost=")?;
+    let name = template.strip_prefix("event.")?;
+    let word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-';
+    let valid = !name.is_empty()
+        && name.bytes().all(word)
+        && !digits.is_empty()
+        && digits.bytes().all(|byte| byte.is_ascii_digit());
+    valid.then_some((template, digits))
+}
+
+/// `Number(digits)` when it is a safe integer.
+fn safe_integer(digits: &str) -> Option<f64> {
+    const MAX_SAFE: u128 = 9_007_199_254_740_991;
+    let value: u128 = digits.parse().ok()?;
+    // Below 2^53 the conversion is exact.
+    (value <= MAX_SAFE).then_some(value as f64)
+}
+
+// ts: getBehavior (packages/card-behaviors/src/index.ts)
+pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    let Some(id) = id.filter(|id| !id.is_empty()) else {
+        return Ok(None);
+    };
+    let registry = registry()?;
+    if let Some(spec) = id.strip_prefix("copied-text:") {
+        // A malformed reference makes TypeScript's JSON.parse throw with an engine-specific message.
+        let spec: CopiedText = serde_json::from_str(spec).map_err(|_| {
+            EngineError::Unsupported("getBehavior: malformed copied-text reference")
+        })?;
+        let donor = get_behavior(spec.donor.as_deref())?;
+        let original = get_behavior(spec.original.as_deref())?;
+        let Some(donor) = donor else {
+            return Ok(None);
+        };
+        let Some(donor_character) = donor.character.as_ref() else {
+            return Ok(Some(donor));
+        };
+        let original_character = original
+            .as_ref()
+            .and_then(|behavior| behavior.character.as_ref());
+        let mut character = donor_character.clone();
+        character.inherent_traits =
+            original_character.and_then(|value| value.inherent_traits.clone());
+        character.personality_group =
+            original_character.and_then(|value| value.personality_group.clone());
+        character.personality_names =
+            original_character.and_then(|value| value.personality_names.clone());
+        character.drakh_ambassador = original_character.and_then(|value| value.drakh_ambassador);
+        if spec.named_rotation.unwrap_or(false) {
+            if character
+                .activated
+                .as_ref()
+                .is_some_and(|activated| activated.rotate)
+            {
+                character.activated = None;
+            }
+            if let Some(choices) = character.activated_choices.as_mut() {
+                choices.retain(|action| !action.rotate);
+            }
+            character.additional_conflict_source = None;
+        }
+        let mut behavior = donor.into_owned();
+        behavior.character = Some(character);
+        return Ok(Some(Cow::Owned(behavior)));
+    }
+    if let Some((template, digits)) =
+        priced(id).filter(|(template, _)| generic_event_behavior(template))
+    {
+        let base = registry.get(template);
+        return Ok(match (base, safe_integer(digits)) {
+            (Some(base), Some(cost)) if base.event.is_some() => {
+                let mut behavior = base.clone();
+                if let Some(event) = behavior.event.as_mut() {
+                    event.influence_cost = JsNumber(cost);
+                }
+                Some(Cow::Owned(behavior))
+            }
+            _ => None,
+        });
+    }
+    Ok(registry.get(id).map(Cow::Borrowed))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn generic_event_templates_match_the_typescript_pattern() {
+        for id in [
+            "event.draw-2",
+            "event.damage-10",
+            "event.mark-doom",
+            "event.temp-psi-2-per-doom",
+            "event.temp-lead-1",
+            "event.perm-int-2",
+            "event.vorlon-inf-1",
+            "event.cannot-be-attacked-fleet",
+        ] {
+            assert!(generic_event_behavior(id), "{id}");
+        }
+        for id in [
+            "event.draw-",
+            "event.draw-2a",
+            "event.temp-psi-3",
+            "event.temp-psi-2-per-strife",
+            "event.mark-other",
+            "character.draw-2",
+            "event.perm-psi-1",
+        ] {
+            assert!(!generic_event_behavior(id), "{id}");
+        }
+    }
+
+    #[test]
+    fn behaviors_resolve_by_id_alias_and_price() -> EngineResult<()> {
+        let registry = registry()?;
+        assert!(registry.len() > 1000);
+        let draw = get_behavior(Some("event.draw-2"))?
+            .ok_or(EngineError::Unsupported("test: event.draw-2"))?;
+        let priced = get_behavior(Some("event.draw-2@cost=4"))?
+            .ok_or(EngineError::Unsupported("test: priced"))?;
+        assert_eq!(
+            priced.event.as_ref().map(|event| event.influence_cost),
+            Some(JsNumber(4.0))
+        );
+        assert_eq!(priced.id, draw.id);
+        assert!(get_behavior(Some("event.draw-2@cost=99999999999999999999"))?.is_none());
+        assert!(get_behavior(Some("no-such-behavior"))?.is_none());
+        assert!(get_behavior(Some(""))?.is_none());
+        Ok(())
+    }
+}

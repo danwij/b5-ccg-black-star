@@ -91,6 +91,8 @@ struct Catalog {
     event_catalog: Map<String, Value>,
     deck_catalog_order: Option<Vec<String>>,
     complete_catalog: bool,
+    /// The catalog typed for the structural engine, built on the first probe.
+    content: std::cell::OnceCell<std::sync::Arc<crate::engine::content::Content>>,
 }
 
 #[derive(Default)]
@@ -100,6 +102,8 @@ struct Sessions {
     next_catalog: u32,
     catalogs: HashMap<u32, Catalog>,
     catalog_keys: HashMap<String, u32>,
+    /// The registered catalog each match was opened with, for the structural engine.
+    match_catalogs: HashMap<u32, u32>,
 }
 
 fn open_match(
@@ -156,6 +160,7 @@ impl Sessions {
                         event_catalog,
                         deck_catalog_order,
                         complete_catalog,
+                        content: std::cell::OnceCell::new(),
                     },
                 );
                 self.catalog_keys.insert(key, id);
@@ -209,6 +214,9 @@ impl Sessions {
                     .ok_or("resident match handles exhausted")?;
                 self.next = handle;
                 self.live.insert(handle, engine);
+                if let Some(id) = catalog {
+                    self.match_catalogs.insert(handle, id);
+                }
                 handle.into()
             }
             Request::Apply {
@@ -228,13 +236,30 @@ impl Sessions {
                 // One typed copy of the state serves every call in the batch.
                 let state =
                     crate::model::MatchState::from_value(self.get(handle)?.snapshot().clone())?;
-                let engine = crate::engine::Engine::new(state);
+                let catalog = self
+                    .match_catalogs
+                    .get(&handle)
+                    .and_then(|id| self.catalogs.get(id))
+                    .ok_or("probes need a match opened with a registered catalog")?;
+                let content = match catalog.content.get() {
+                    Some(content) => content.clone(),
+                    None => {
+                        let typed = std::sync::Arc::new(
+                            crate::engine::content::Content::from_catalog(&catalog.event_catalog)?,
+                        );
+                        catalog.content.get_or_init(|| typed).clone()
+                    }
+                };
+                let engine = crate::engine::Engine::new(state, content);
                 Value::Array(
                     calls
                         .iter()
                         .map(|call| {
                             match crate::engine::probe::call(&engine, &call.method, &call.args) {
                                 Ok(value) => json!({"ok": true, "value": value}),
+                                Err(error) if error.is_unsupported() => {
+                                    json!({"ok": false, "unsupported": true, "error": error.to_string()})
+                                }
                                 Err(error) => json!({"ok": false, "error": error.to_string()}),
                             }
                         })
@@ -263,6 +288,7 @@ impl Sessions {
                 self.live
                     .remove(&handle)
                     .ok_or("unknown resident match handle")?;
+                self.match_catalogs.remove(&handle);
                 Value::Null
             }
         })

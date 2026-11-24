@@ -18,6 +18,7 @@ const each = (...values: unknown[]) => () => values.map(value => [same(value)]);
 export const PROBES: readonly ProbeSpec[] = [
   { method: "activeIsaMembers", calls: () => [[]] },
   { method: "bluffRevealBanned", calls: cards },
+  { method: "def", calls: cards },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
   { method: "inPlay", calls: cards },
   { method: "name", calls: engine => [...seatIds(engine), [same("no-such-seat")]] },
