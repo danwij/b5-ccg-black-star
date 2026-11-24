@@ -3,7 +3,18 @@
 //! (`withProjectionStatCache`, `scopedCardBehavior`) only memoize within a read, so translations
 //! compute directly.
 
-use crate::model::{FactionState, MatchState, js};
+use crate::model::{CardInstance, FactionState, MatchState, js};
+
+// ts: controlled (packages/engine-kernel/src/stats.ts), without its zone filter
+/// The cards a seat controls, in instance order; uncontrolled globals belong to no seat.
+pub(crate) fn controlled<'a>(
+    state: &'a MatchState,
+    seat_id: &'a str,
+) -> impl Iterator<Item = &'a CardInstance> {
+    state.instances.values().filter(move |card| {
+        card.uncontrolled_global != Some(true) && card.controller_seat == seat_id
+    })
+}
 
 // ts: activeFactions (packages/engine-kernel/src/model.ts)
 /// Seats still in the game: not eliminated and without a forfeit cause (an empty cause is falsy).

@@ -18,6 +18,8 @@
 //     serialization) where it saw a fraction or never saw the field; string
 //     literal unions are enums; unions of objects that share a
 //     literal-valued property become internally tagged enums; other unions are untagged enums.
+//     An untagged union of objects that all have a required literal property whose values
+//     overlap (`EffectOp`'s `op`) gets an accessor for it, so code never names variants by number.
 //   - `unknown` and `any` (the `resume` payloads, command arguments) stay `serde_json::Value`.
 // Declared types the engine stores more into are read as their wider substitutes (ts-types.mjs).
 // Anonymous object types with the same shape share one struct. References inside a cycle of
@@ -269,16 +271,18 @@ const requiredOnly = (resolved, hint) => {
   return resolved.nullable ? { k: "nullable", of: resolved.ty } : resolved.ty;
 };
 
+/** The string-literal values of a required property, or undefined. */
+const literalsOf = (object, name) => {
+  const property = checker.getPropertyOfType(object, name);
+  if (!property || property.flags & ts.SymbolFlags.Optional) return undefined;
+  const type = checker.getTypeOfSymbol(property);
+  const parts = type.isUnion() ? type.types : [type];
+  if (!parts.every(part => part.flags & F.StringLiteral)) return undefined;
+  return parts.map(part => part.value);
+};
+
 /** A literal-valued property every object member has, with disjoint values, or undefined. */
 function discriminant(objects) {
-  const literalsOf = (object, name) => {
-    const property = checker.getPropertyOfType(object, name);
-    if (!property || property.flags & ts.SymbolFlags.Optional) return undefined;
-    const type = checker.getTypeOfSymbol(property);
-    const parts = type.isUnion() ? type.types : [type];
-    if (!parts.every(part => part.flags & F.StringLiteral)) return undefined;
-    return parts.map(part => part.value);
-  };
   for (const property of checker.getPropertiesOfType(objects[0])) {
     const name = property.getName();
     const sets = objects.map(object => literalsOf(object, name));
@@ -287,6 +291,12 @@ function discriminant(objects) {
     if (new Set(all).size === all.length) return { name, sets };
   }
   return undefined;
+}
+
+/** A literal-valued property every object member has, its values possibly shared, or undefined. */
+function sharedLiteral(objects) {
+  return checker.getPropertiesOfType(objects[0]).map(property => property.getName())
+    .find(name => objects.every(object => literalsOf(object, name)));
 }
 
 function resolveMixedUnion(groups, hint, whole) {
@@ -326,6 +336,7 @@ function resolveMixedUnion(groups, hint, whole) {
     ordered.forEach((object, index) => def.variants.push({
       label: objects.length > 1 ? `Object${index}` : "Object", ty: resolveObject(object, `${base}Object${objects.length > 1 ? index : ""}`),
     }));
+    if (onlyObjects && objects.length > 1) def.tag = sharedLiteral(ordered);
   }
   return { k: "def", id: def.id };
 }
@@ -562,6 +573,30 @@ const variantNames = labels => {
   });
 };
 
+// Accessors for an untagged union's shared literal property: a single-value variant returns its
+// literal, a multi-value one asks its field's enum, which then gets `as_str`.
+const accessors = new Map();
+const needsAsStr = new Set();
+for (const def of live) {
+  if (def.kind !== "untagged" || !def.tag) continue;
+  const names = variantNames(def.variants.map(variant => variant.label));
+  const arms = def.variants.map((variant, index) => {
+    const struct = defs[canonical(variant.ty.id)];
+    const field = struct.fields.find(entry => entry.name === def.tag);
+    const literals = field?.ty.k === "def" ? defs[canonical(field.ty.id)] : undefined;
+    if (literals?.kind !== "literals") throw new Error(`${nameOf.get(def.id)}: ${def.tag} is not a literal field.`);
+    if (literals.values.length === 1) return `            Self::${names[index]}(_) => ${quote(literals.values[0])},`;
+    needsAsStr.add(literals.id);
+    return `            Self::${names[index]}(value) => value.${field.rust}.as_str(),`;
+  });
+  accessors.set(def.id, [
+    `impl ${nameOf.get(def.id)} {`,
+    `    /// The \`${def.tag}\` value of this variant (TypeScript \`value.${def.tag}\`).`,
+    `    pub fn ${snake(def.tag)}(&self) -> &'static str {`,
+    "        match self {", ...arms, "        }", "    }", "}",
+  ].join("\n"));
+}
+
 const blocks = [];
 for (const def of live) {
   const name = nameOf.get(def.id);
@@ -589,6 +624,11 @@ for (const def of live) {
     const lines = [`/// ${origin}`, "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]", `pub enum ${name} {`];
     def.values.forEach((value, index) => lines.push(`    #[serde(rename = ${quote(value)})]`, `    ${names[index]},`));
     lines.push("}");
+    if (needsAsStr.has(def.id)) {
+      lines.push("", `impl ${name} {`, "    /// The TypeScript string literal.", "    pub fn as_str(self) -> &'static str {", "        match self {");
+      def.values.forEach((value, index) => lines.push(`            Self::${names[index]} => ${quote(value)},`));
+      lines.push("        }", "    }", "}");
+    }
     blocks.push(lines.join("\n"));
   } else if (def.kind === "tagged") {
     const names = variantNames(def.variants.map(variant => variant.value));
@@ -601,6 +641,7 @@ for (const def of live) {
     const lines = [`/// ${origin}`, "#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]", "#[serde(untagged)]", `pub enum ${name} {`];
     def.variants.forEach((variant, index) => lines.push(`    ${names[index]}(${rustType(variant.ty, def.id)}),`));
     lines.push("}");
+    if (accessors.has(def.id)) lines.push("", accessors.get(def.id));
     blocks.push(lines.join("\n"));
   }
 }

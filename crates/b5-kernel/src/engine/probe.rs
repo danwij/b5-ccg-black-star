@@ -14,11 +14,15 @@ use std::{error::Error, fmt};
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
     "activeIsaMembers",
+    "behavior",
     "bluffRevealBanned",
+    "chrysalisWaiver",
     "def",
     "entryPolicies",
+    "hasActivePreeminence",
     "hostTextBlanked",
     "inPlay",
+    "leadersWorldTheoAllowed",
     "name",
     "permanentElder",
     "politicalRace",
@@ -136,7 +140,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
     };
     match method {
         "activeIsaMembers" => json(engine.active_isa_members()),
+        "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
         "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
+        "chrysalisWaiver" => json(engine.chrysalis_waiver(arguments.text(0)?)?),
+        "hasActivePreeminence" => json(engine.has_active_preeminence(arguments.card(0)?)?),
+        "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
         "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
         "inPlay" => json(engine.in_play(arguments.card(0)?)),

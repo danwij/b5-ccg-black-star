@@ -27,11 +27,15 @@ const catalog = (engine: Engine) => (engine as unknown as { deps: { catalog: Map
 
 export const PROBES: readonly ProbeSpec[] = [
   { method: "activeIsaMembers", calls: () => [[]] },
+  { method: "behavior", calls: cards },
   { method: "bluffRevealBanned", calls: cards },
+  { method: "chrysalisWaiver", calls: seatIds },
   { method: "def", calls: cards },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
+  { method: "hasActivePreeminence", calls: cards },
   { method: "hostTextBlanked", calls: cards },
   { method: "inPlay", calls: cards },
+  { method: "leadersWorldTheoAllowed", calls: cards },
   { method: "name", calls: engine => [...seatIds(engine), [same("no-such-seat")]] },
   { method: "permanentElder", calls: each("shadow", "vorlon") },
   { method: "politicalRace", calls: seats },

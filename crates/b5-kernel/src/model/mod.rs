@@ -185,6 +185,40 @@ mod tests {
         Ok(())
     }
 
+    /// Every object in `value` (at any depth) with a string `op`.
+    fn op_objects<'v>(value: &'v Value, into: &mut Vec<&'v Value>) {
+        match value {
+            Value::Array(items) => items.iter().for_each(|item| op_objects(item, into)),
+            Value::Object(fields) => {
+                if fields.get("op").is_some_and(Value::is_string) {
+                    into.push(value);
+                }
+                fields.values().for_each(|field| op_objects(field, into));
+            }
+            _ => {}
+        }
+    }
+
+    #[test]
+    fn effect_op_accessor_names_each_rule_pack_op() -> Result<(), Box<dyn Error>> {
+        let pack: Value = serde_json::from_str(include_str!(
+            "../../../../packages/card-behaviors/src/card-rules.v1.json"
+        ))?;
+        let mut objects = Vec::new();
+        op_objects(&pack, &mut objects);
+        let mut checked = 0;
+        for object in objects {
+            // Other object types also have an `op`; only effect ops are this accessor's concern.
+            let Ok(op) = serde_json::from_value::<EffectOp>(object.clone()) else {
+                continue;
+            };
+            assert_eq!(Some(op.op()), object["op"].as_str(), "{object}");
+            checked += 1;
+        }
+        assert!(checked > 1000, "only {checked} effect ops in the rule pack");
+        Ok(())
+    }
+
     #[test]
     fn every_generated_catalog_definition_round_trips() -> Result<(), Box<dyn Error>> {
         let catalog: Vec<Value> = serde_json::from_str(include_str!(
