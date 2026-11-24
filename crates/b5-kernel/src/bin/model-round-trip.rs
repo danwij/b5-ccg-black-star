@@ -2,21 +2,28 @@
 //!
 //!   model-round-trip <file>...
 //!
-//! Each file is a `MatchState` checkpoint, or a shadow-harness case file whose `load` or
-//! `model-round-trip` snapshot and expected `snapshot` value are checked. A state passes when it deserializes into
-//! `b5_kernel::model::MatchState` and serializes back to an equal value. Object key order is not
+//! Each file is a `MatchState` checkpoint; a shadow-harness case file, whose `load` or
+//! `model-round-trip` snapshot and expected `snapshot` value are checked; or a shadow-harness
+//! catalog (`eventCatalog`), whose definitions are checked as `CardDefinition`s. A value passes
+//! when it deserializes into the typed model and serializes back to an equal value. Object key order is not
 //! compared here; the shadow harness applies the full comparison rule. Exits non-zero when any
 //! state fails, after printing each distinct failure with a count and one example file.
 
 #![forbid(unsafe_code)]
 
-use b5_kernel::model::MatchState;
+use b5_kernel::model::{CardDefinition, MatchState};
 use serde_json::Value;
 use std::{collections::BTreeMap, error::Error, fs, process::ExitCode};
 
 /// The checkpoints a file holds, with a label for each.
 fn states(text: &str) -> Result<Vec<(String, Value)>, Box<dyn Error>> {
     let value: Value = serde_json::from_str(text)?;
+    if let Some(catalog) = value.get("eventCatalog").and_then(Value::as_object) {
+        return Ok(catalog
+            .values()
+            .map(|definition| ("definition".to_owned(), definition.clone()))
+            .collect());
+    }
     let Some(exchanges) = value.get("exchanges").and_then(Value::as_array) else {
         return Ok(vec![("state".to_owned(), value)]);
     };
@@ -103,6 +110,17 @@ fn locate(value: &Value, error: &str) -> Option<String> {
     })
 }
 
+fn check_definition(value: Value) -> Result<(), String> {
+    let definition: CardDefinition = serde_json::from_value(value.clone())
+        .map_err(|error| format!("definition load: {error}"))?;
+    let exported =
+        serde_json::to_value(definition).map_err(|error| format!("definition export: {error}"))?;
+    match first_difference(&value, &exported, "definition") {
+        Some(difference) => Err(format!("definition differs: {difference}")),
+        None => Ok(()),
+    }
+}
+
 fn check(value: Value) -> Result<(), String> {
     let model = MatchState::from_value(value.clone()).map_err(|error| {
         let message = error.to_string();
@@ -131,7 +149,12 @@ fn run() -> Result<bool, Box<dyn Error>> {
         let text = fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))?;
         for (label, value) in states(&text).map_err(|error| format!("{file}: {error}"))? {
             checked += 1;
-            if let Err(message) = check(value) {
+            let outcome = if label == "definition" {
+                check_definition(value)
+            } else {
+                check(value)
+            };
+            if let Err(message) = outcome {
                 let entry = failures
                     .entry(pattern(&message))
                     .or_insert_with(|| (0, format!("{file} ({label})")));

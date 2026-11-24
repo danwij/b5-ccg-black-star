@@ -5,6 +5,7 @@
 
 pub mod card_rules;
 mod deck_validation;
+pub mod engine;
 mod event_finalization;
 pub mod influence_payment;
 mod match_random;

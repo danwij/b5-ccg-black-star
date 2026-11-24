@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Engine } from "@b5/engine-kernel";
+import { PROBES } from "./shadow-probes";
 import {
   Comparison, compareCommand, compareProjections, allowedArrayIndexKey, emptyCensus, EXPECTED_DETECTION, inject, INJECTIONS, isArrayIndex, type Projection,
 } from "./shadow-compare";
@@ -219,4 +221,12 @@ describe("method packets", () => {
       rmSync(out, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe("query probes", () => {
+  it("name engine methods, each once", () => {
+    const methods = PROBES.map(spec => spec.method);
+    expect(new Set(methods).size).toBe(methods.length);
+    for (const method of methods) expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[method], method).toBe("function");
+  });
 });

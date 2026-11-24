@@ -45,6 +45,13 @@ enum Request {
     Snapshot {
         handle: u32,
     },
+    /// The translated engine methods `probe` can run.
+    ProbeMethods,
+    /// Run translated read-only engine methods on a match's current state (the query probes).
+    Probe {
+        handle: u32,
+        calls: Vec<ProbeCall>,
+    },
     DecisionStamp {
         handle: u32,
     },
@@ -70,6 +77,13 @@ enum Request {
     Close {
         handle: u32,
     },
+}
+
+#[derive(Deserialize)]
+struct ProbeCall {
+    method: String,
+    #[serde(default)]
+    args: Vec<Value>,
 }
 
 /// Immutable once registered, so a contained panic leaves it valid.
@@ -209,6 +223,24 @@ impl Sessions {
                 serde_json::to_value(engine.apply(&actor, &command)?)?
             }
             Request::Snapshot { handle } => self.get(handle)?.snapshot().clone(),
+            Request::ProbeMethods => json!(crate::engine::probe::METHODS),
+            Request::Probe { handle, calls } => {
+                // One typed copy of the state serves every call in the batch.
+                let state =
+                    crate::model::MatchState::from_value(self.get(handle)?.snapshot().clone())?;
+                let engine = crate::engine::Engine::new(state);
+                Value::Array(
+                    calls
+                        .iter()
+                        .map(|call| {
+                            match crate::engine::probe::call(&engine, &call.method, &call.args) {
+                                Ok(value) => json!({"ok": true, "value": value}),
+                                Err(error) => json!({"ok": false, "error": error.to_string()}),
+                            }
+                        })
+                        .collect(),
+                )
+            }
             Request::DecisionStamp { handle } => {
                 serde_json::to_value(self.get(handle)?.decision_stamp())?
             }

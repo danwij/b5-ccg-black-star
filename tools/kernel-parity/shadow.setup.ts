@@ -12,6 +12,8 @@
 //   B5_KERNEL_SHADOW_INJECT=1                                 (corrupt each match, check detection)
 //   B5_KERNEL_SHADOW_FOOTPRINT=0                              (skip method footprints)
 //   B5_KERNEL_SHADOW_MODEL=0                                  (skip the typed-model gate and census)
+//   B5_KERNEL_SHADOW_PROBE_EVERY=<n>                          (query-probe every nth matched command
+//                                                              of a test file; default 10, 0 off)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
@@ -23,6 +25,7 @@ import { createRequire } from "node:module";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seatVisibility } from "./fixture";
+import { PROBES } from "./shadow-probes";
 import {
   allowedArrayIndexKey, Comparison, compareCommand, compareProjections, emptyCensus, EXPECTED_DETECTION, inject, INJECTIONS,
   type Difference, type Projection,
@@ -64,6 +67,9 @@ type Row = {
    * hold data the test built, which need not match the declared types. Otherwise `engine`.
    */
   lineage?: "engine" | "test-edited";
+  /** The query probes after this command, when it was probed: the worst outcome of its calls. */
+  probe?: "match" | "diverged" | "rust-error";
+  probeDetail?: string;
   modelPath?: string;
   modelPattern?: string;
   modelDetail?: string;
@@ -85,6 +91,7 @@ if (setting) {
   const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
   const footprinting = process.env.B5_KERNEL_SHADOW_FOOTPRINT !== "0";
   const modelling = process.env.B5_KERNEL_SHADOW_MODEL !== "0";
+  const probeEvery = Number(process.env.B5_KERNEL_SHADOW_PROBE_EVERY ?? 10);
   const MAX_LIVE_HANDLES = 32;
 
   // A native addon is loaded once per process, outside Vitest's module isolation.
@@ -156,6 +163,8 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
+  type ProbeTotals = { calls: number; match: number; diverged: number; rustError: number; tsError: number; example?: string };
+  const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
     row: Row, catalog: CatalogEntry, beforeText: string, actor: string, command: MatchCommand,
@@ -209,6 +218,65 @@ if (setting) {
     writeFileSync(file, `{"name":${JSON.stringify(`${relative(repository, testFile())} :: ${row.test}`)},"group":${JSON.stringify(group)},`
       + `"exchanges":[{"request":{"op":"model-round-trip","snapshot":${stateText}},"expected":{"ok":true,"value":"equal"}}]}`);
   };
+  // Query probes (phase 1 step 6): after a matched command both engines hold equal states, so the
+  // translated read-only methods must answer alike. Probed methods: shadow-probes.ts ∩ the addon.
+  let rustProbeMethods: Set<string> | undefined;
+  let matchedCommands = 0;
+  const runProbes = (engine: Engine, handle: number, row: Row) => {
+    if (!rustProbeMethods) {
+      const listed = request({ op: "probe-methods" });
+      rustProbeMethods = new Set(listed.ok ? (listed.value as string[]) : []);
+    }
+    const calls: Array<{ method: string; ts: unknown[]; rust: unknown[] }> = [];
+    for (const spec of PROBES) {
+      if (!rustProbeMethods.has(spec.method)) continue;
+      for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust) });
+    }
+    if (!calls.length) return;
+    const answered = request({ op: "probe", handle, calls: calls.map(call => ({ method: call.method, args: call.rust })) });
+    if (!answered.ok) {
+      Object.assign(row, { probe: "rust-error", probeDetail: answered.error });
+      return;
+    }
+    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string }>;
+    const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
+    let outcome: NonNullable<Row["probe"]> = "match";
+    calls.forEach((call, index) => {
+      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, rustError: 0, tsError: 0 };
+      probeTotals.set(call.method, totals);
+      totals.calls += 1;
+      const label = `${call.method}(${JSON.stringify(call.rust).slice(1, -1)})`;
+      let expected: unknown;
+      try {
+        expected = JSON.parse(JSON.stringify(methods[call.method](...call.ts)) ?? "null");
+      } catch (error) {
+        totals.tsError += 1;
+        totals.example ??= `${label}: TypeScript threw ${error instanceof Error ? error.message : String(error)}`;
+        return;
+      }
+      const rust = results[index];
+      if (!rust?.ok) {
+        totals.rustError += 1;
+        totals.example ??= `${label}: ${rust?.error ?? "no answer"}`;
+        if (outcome === "match") outcome = "rust-error";
+        return;
+      }
+      const difference = comparison.first("probe", expected, rust.value);
+      if (difference) {
+        totals.diverged += 1;
+        totals.example ??= `${label}: ${difference.detail} at ${difference.path}`;
+        outcome = "diverged";
+      } else {
+        totals.match += 1;
+      }
+      if (injecting && index === 0) {
+        const detected = comparison.first("probe", expected, { corrupted: rust.value }) ? "probe" : "none";
+        injections.push({ kind: "probe", expected: "probe", detected, ok: detected === "probe" });
+      }
+    });
+    row.probe = outcome;
+  };
+
   const checkModel = (row: Row, stateText: string) => {
     const state = JSON.parse(stateText) as Json;
     comparison.survey("state", state, census);
@@ -447,6 +515,9 @@ if (setting) {
         row.projection = "skipped";
       }
 
+      // Sample across the file, not per engine: most fixture engines run only a few commands.
+      if (probeEvery > 0 && session.synced && (matchedCommands += 1) % probeEvery === 1 % probeEvery) runProbes(this, handle, row);
+
       if (injecting) {
         for (const kind of INJECTIONS) {
           const corrupted = inject(kind, { result: actual.result, state: actual.state, projections: rustViews });
@@ -491,6 +562,7 @@ if (setting) {
       ...injections.map(entry => JSON.stringify({ type: "injection", file, ...entry })),
       ...[...footprintIds].map(([key, id]) => JSON.stringify({ type: "footprint", file, id, methods: key ? key.split(",").map(Number) : [] })),
       ...(footprinting ? [JSON.stringify({ type: "called", file, methods: [...called].sort((a, b) => a - b) })] : []),
+      ...[...probeTotals].map(([method, totals]) => JSON.stringify({ type: "probe", file, method, ...totals })),
       ...(modelling ? [JSON.stringify({
         type: "census", file,
         numbers: [...census.numbers].map(([pattern, entry]) => [pattern, entry.count, entry.fractional, entry.unsafe, entry.min, entry.max]),

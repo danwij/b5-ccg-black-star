@@ -19,6 +19,7 @@ const files = [];
 const commands = [];
 const injections = [];
 const arrayIndexKeys = new Map();
+const probes = new Map();
 for (const name of readdirSync(join(out, "commands")).filter(entry => entry.endsWith(".jsonl")).sort()) {
   for (const line of readFileSync(join(out, "commands", name), "utf8").split("\n")) {
     if (!line) continue;
@@ -26,6 +27,12 @@ for (const name of readdirSync(join(out, "commands")).filter(entry => entry.ends
     if (row.type === "file") files.push(row);
     else if (row.type === "command") commands.push(row);
     else if (row.type === "injection") injections.push(row);
+    else if (row.type === "probe") {
+      const entry = probes.get(row.method) ?? { calls: 0, match: 0, diverged: 0, rustError: 0, tsError: 0, examples: [] };
+      for (const key of ["calls", "match", "diverged", "rustError", "tsError"]) entry[key] += row[key];
+      if (row.example && entry.examples.length < 3) entry.examples.push(`${row.file}: ${row.example}`);
+      probes.set(row.method, entry);
+    }
     else if (row.type === "census") {
       // One entry per object position: the resolved pattern and the key the object sits under.
       for (const [pattern, field, key, occurrences, allowed] of row.arrayIndexKeys) {
@@ -81,10 +88,12 @@ const modelFailures = modelled.filter(row => row.model !== "match");
 // only failures in engine lineage fail the gate.
 const engineModelFailures = modelFailures.filter(row => row.lineage !== "test-edited");
 const disallowedKeys = [...arrayIndexKeys].filter(([, entry]) => !entry.allowed);
+const failingProbes = [...probes].filter(([, entry]) => entry.diverged || entry.rustError);
 const failures = [
   ...(injectionFailures ? ["an injected mismatch went undetected"] : []),
   ...(engineModelFailures.length ? [`${engineModelFailures.length} engine-produced states failed the typed-model round trip`] : []),
   ...(disallowedKeys.length ? [`${disallowedKeys.length} object positions held array-index keys outside the allowlist`] : []),
+  ...(failingProbes.length ? [`query probes diverged or failed in Rust for ${failingProbes.map(([method]) => method).join(", ")}`] : []),
 ];
 
 const summary = {
@@ -111,6 +120,7 @@ const summary = {
   arrayIndexKeys: [...arrayIndexKeys].map(([found, entry]) => ({
     found, occurrences: entry.occurrences, keys: entry.keys.size, files: [...entry.files].sort(), allowed: entry.allowed,
   })),
+  probes: Object.fromEntries([...probes].sort(([a], [b]) => a.localeCompare(b))),
   failures,
 };
 
@@ -152,6 +162,15 @@ const markdown = [
     : "Not run. The gate runs unless B5_KERNEL_SHADOW_MODEL=0.",
   ...(modelled.length ? ["", "`test-edited` states come from engines a test changed outside `apply` or ran with a replaced method; their failures are listed but do not fail the gate."] : []),
   ...(summary.model.top.length ? ["", table(["Failure", "States"], summary.model.top.map(([group, value]) => [`\`${group}\``, String(value)]))] : []),
+  "",
+  "## Query probes (translated read-only methods after matched commands)",
+  "",
+  probes.size
+    ? table(["Method", "Calls", "Match", "Diverged", "Rust error", "TypeScript threw", "Example"], [...probes].sort(([a], [b]) => a.localeCompare(b)).map(([method, entry]) => [
+      `\`${method}\``, String(entry.calls), String(entry.match), String(entry.diverged), String(entry.rustError), String(entry.tsError),
+      entry.examples.length ? `\`${entry.examples[0].slice(0, 200).replace(/\|/g, "\\|")}\`` : "",
+    ]))
+    : "None. Probes run every B5_KERNEL_SHADOW_PROBE_EVERY-th command of an engine (default 10) once the addon has translated methods.",
   "",
   "## Array-index object keys",
   "",

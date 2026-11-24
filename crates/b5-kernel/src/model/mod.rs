@@ -140,4 +140,65 @@ mod tests {
         assert!(text.ends_with(r#""record":{"z":1,"a":2,"m":3}}"#), "{text}");
         Ok(())
     }
+
+    /// Load each value as `T` and export it again; return the index and reason of each failure.
+    fn content_round_trip<T>(values: &[Value]) -> Vec<String>
+    where
+        T: serde::de::DeserializeOwned + Serialize,
+    {
+        values
+            .iter()
+            .enumerate()
+            .filter_map(|(index, value)| {
+                let typed = match serde_json::from_value::<T>(value.clone()) {
+                    Ok(typed) => typed,
+                    Err(error) => return Some(format!("{index}: load: {error}")),
+                };
+                match serde_json::to_value(typed) {
+                    // Value equality ignores object key order; record order is kept by JsRecord.
+                    Ok(exported) if &exported == value => None,
+                    Ok(_) => Some(format!("{index}: exported differently")),
+                    Err(error) => Some(format!("{index}: export: {error}")),
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_rule_pack_behavior_round_trips() -> Result<(), Box<dyn Error>> {
+        let pack: Value = serde_json::from_str(include_str!(
+            "../../../../packages/card-behaviors/src/card-rules.v1.json"
+        ))?;
+        let behaviors = pack
+            .get("behaviors")
+            .and_then(Value::as_array)
+            .ok_or("the rule pack has no behaviors")?;
+        assert!(behaviors.len() > 1000);
+        let failures = content_round_trip::<Behavior>(behaviors);
+        assert!(
+            failures.is_empty(),
+            "{} of {}: {:?}",
+            failures.len(),
+            behaviors.len(),
+            &failures[..failures.len().min(10)]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn every_generated_catalog_definition_round_trips() -> Result<(), Box<dyn Error>> {
+        let catalog: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../../packages/card-catalog/src/generated/owner-pool.json"
+        ))?;
+        assert!(catalog.len() > 1000);
+        let failures = content_round_trip::<CardDefinition>(&catalog);
+        assert!(
+            failures.is_empty(),
+            "{} of {}: {:?}",
+            failures.len(),
+            catalog.len(),
+            &failures[..failures.len().min(10)]
+        );
+        Ok(())
+    }
 }

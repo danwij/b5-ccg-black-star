@@ -256,6 +256,16 @@ impl Ord for BigUint {
     }
 }
 
+/// JavaScript truthiness of an optional string (`!!value`): present and not empty.
+pub fn truthy_str(value: Option<&str>) -> bool {
+    value.is_some_and(|text| !text.is_empty())
+}
+
+/// JavaScript truthiness of a number (`!!value`): not 0, -0 or NaN.
+pub fn truthy_number(value: f64) -> bool {
+    value != 0.0 && !value.is_nan()
+}
+
 /// `Math.floor`.
 pub fn floor(value: f64) -> f64 {
     value.floor()

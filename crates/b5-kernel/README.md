@@ -47,6 +47,21 @@ node tools/kernel-parity/method-packets.mjs [--out <directory>] [--only <method>
 
 The reference source is read, never changed. Packets name the `engine.ts` SHA-256 they were generated from.
 
+## Structural engine conventions
+
+`src/engine/` is the structural port of the TypeScript `Engine` (phase 1 step 6 of the plan), translated method by method from the method packets. These conventions hold for every translated method; the ones marked *pending* are fixed by the plan and take shape with the first method that needs them.
+
+- **Naming.** A method keeps its TypeScript name in snake_case and has a `// ts: Engine.<name>` line directly above it. Module-level TypeScript helpers go in `engine/helpers.rs` with `// ts: <name> (<file>)`.
+- **State references.** Read-only methods borrow (`&CardInstance`, `&FactionState`) from the state. Methods that change state take typed IDs and look the object up when they need it, because a borrowed card and a mutable state cannot coexist; where TypeScript deliberately keeps a detached copy, Rust clones it.
+- **Numbers.** Model fields are `i64` where the census saw only safe integers and `JsNumber` (an `f64`) otherwise. Arithmetic follows JavaScript through `model::js` (`max`/`min` with NaN, `round`, `%`, `to_int32`); an `i64` compared with a `JsNumber` converts to `f64`, which is exact below 2^53.
+- **JavaScript truthiness** is spelled out: `js::truthy_str` for optional strings (an empty string is falsy), `js::truthy_number`, and `!x.flag.unwrap_or(false)` for optional booleans. `(list ?? [])` is `.iter().flatten()` over the `Option<Vec<_>>`.
+- **Order.** Records are `JsRecord`s in insertion order; filters and maps keep order; sorts use stable `sort_by` with the TypeScript comparator, and default string sorts use `js::compare_utf16`.
+- **Rejection** *(pending)*. A TypeScript `throw` becomes an `Err` propagated with `?`; the four control-flow classes of `apply` (`RuleCommandPaused`, `RuleCommandSettled`, `MonitoredCommandWarning`, `PaymentApplicationRefused`) are variants of the same error type, handled in `apply`, which restores the checkpoint clone on any other error. Methods that return `{code, message} | null` return `Result<(), CommandError>`.
+- **Command context** *(pending)*. The engine's instance fields beyond `state` (the 68 scoped fields such as `effectApplication`) move into one context struct, and a single helper sets a field for the duration of a closure and restores it on every exit path.
+- **What-if engines** are clones of `Engine`.
+- **Planning deadlines.** `checkPlanningDeadline()` bounds agent planning time in TypeScript sandboxes and is not part of authoritative rules, so translations omit it.
+- **Verification.** Every translated read-only method gets a dispatch arm in `engine/probe.rs` (and an entry in `METHODS`) and an argument generator in `tools/kernel-parity/shadow-probes.ts`. The shadow harness then calls it on both engines after sampled matched commands (`B5_KERNEL_SHADOW_PROBE_EVERY`, default every 10th per test file) and fails on any difference. State-changing methods are verified through the command comparison once their commands run on the structural engine.
+
 ## Choose the server backend
 
 Select the backend at server startup. All modes use the existing snapshot format.

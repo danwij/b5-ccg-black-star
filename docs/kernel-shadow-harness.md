@@ -114,6 +114,6 @@ Footprints are stored once per file and distinct footprint (`footprint` lines), 
 
 A method counts as executed when it was entered, even if it returned at its first guard, so footprints overstate the logic a command needs. Module-level helper functions in `engine.ts` are not methods and are not attributed.
 
-## Not covered yet
+## Query probes
 
-- **Query probes.** The design compares read-only engine methods on synchronized states. The Rust engine has no translated query methods yet, so there is nothing to probe; the probe operation is added with the first leaf translations (phase 1 step 6, phase 2 step 1).
+Phase 1 step 6. After a sampled matched command (every `B5_KERNEL_SHADOW_PROBE_EVERY`-th matched command of a test file, default 10; `0` turns probes off) both engines hold equal states, so the harness calls each translated read-only engine method on both and compares the results under the comparison rule. `tools/kernel-parity/shadow-probes.ts` generates the arguments (every card, every seat, each enum value); the addon's `probe-methods` lists the methods Rust has translated, and `probe` runs a batch of calls on one typed copy of the state. The summary has a table per method and fails on any divergence or Rust error. With injections on, one Rust answer per probed command is corrupted to prove a probe difference is detected.

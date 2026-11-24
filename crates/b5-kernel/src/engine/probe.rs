@@ -1,0 +1,145 @@
+//! Query probes: run a translated read-only engine method on a state and return its result as
+//! JSON, so the shadow harness can compare it with the TypeScript method on the same state.
+//!
+//! Arguments arrive as JSON: a card is its instance ID, a seat (`FactionState`) its seat ID, and an
+//! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
+//! the methods both sides know.
+
+use super::Engine;
+use crate::model::{CardInstance, FactionState};
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::Value;
+use std::{error::Error, fmt};
+
+/// The TypeScript names of the methods [`call`] can run.
+pub const METHODS: &[&str] = &[
+    "activeIsaMembers",
+    "bluffRevealBanned",
+    "entryPolicies",
+    "inPlay",
+    "name",
+    "permanentElder",
+    "politicalRace",
+];
+
+#[derive(Debug)]
+pub enum ProbeError {
+    UnknownMethod(String),
+    Argument {
+        method: String,
+        index: usize,
+        reason: String,
+    },
+    Result(serde_json::Error),
+}
+
+impl fmt::Display for ProbeError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::UnknownMethod(method) => write!(formatter, "no translated method {method}"),
+            Self::Argument {
+                method,
+                index,
+                reason,
+            } => {
+                write!(formatter, "{method} argument {index}: {reason}")
+            }
+            Self::Result(error) => write!(formatter, "result: {error}"),
+        }
+    }
+}
+
+impl Error for ProbeError {}
+
+struct Arguments<'a> {
+    method: &'a str,
+    values: &'a [Value],
+    engine: &'a Engine,
+}
+
+impl<'a> Arguments<'a> {
+    fn error(&self, index: usize, reason: impl Into<String>) -> ProbeError {
+        ProbeError::Argument {
+            method: self.method.to_owned(),
+            index,
+            reason: reason.into(),
+        }
+    }
+
+    fn text(&self, index: usize) -> Result<&'a str, ProbeError> {
+        self.values
+            .get(index)
+            .and_then(Value::as_str)
+            .ok_or_else(|| self.error(index, "expected a string"))
+    }
+
+    fn card(&self, index: usize) -> Result<&'a CardInstance, ProbeError> {
+        let id = self.text(index)?;
+        self.engine
+            .state
+            .instances
+            .get(id)
+            .ok_or_else(|| self.error(index, format!("no instance {id}")))
+    }
+
+    fn seat(&self, index: usize) -> Result<&'a FactionState, ProbeError> {
+        let id = self.text(index)?;
+        self.engine
+            .state
+            .factions
+            .iter()
+            .find(|seat| seat.seat_id == id)
+            .ok_or_else(|| self.error(index, format!("no seat {id}")))
+    }
+
+    fn parsed<T: DeserializeOwned>(&self, index: usize) -> Result<T, ProbeError> {
+        let value = self
+            .values
+            .get(index)
+            .ok_or_else(|| self.error(index, "missing"))?;
+        serde_json::from_value(value.clone()).map_err(|error| self.error(index, error.to_string()))
+    }
+}
+
+fn json<T: Serialize>(value: T) -> Result<Value, ProbeError> {
+    serde_json::to_value(value).map_err(ProbeError::Result)
+}
+
+/// Run `method` (its TypeScript name) with JSON `args` and return the result as JSON.
+pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, ProbeError> {
+    let arguments = Arguments {
+        method,
+        values: args,
+        engine,
+    };
+    match method {
+        "activeIsaMembers" => json(engine.active_isa_members()),
+        "bluffRevealBanned" => json(engine.bluff_reveal_banned(arguments.card(0)?)),
+        "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
+        "inPlay" => json(engine.in_play(arguments.card(0)?)),
+        "name" => json(engine.name(arguments.text(0)?)),
+        "permanentElder" => json(engine.permanent_elder(arguments.parsed(0)?)),
+        "politicalRace" => json(engine.political_race(arguments.seat(0)?)),
+        other => Err(ProbeError::UnknownMethod(other.to_owned())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_listed_method_is_dispatched() {
+        // A method listed but not dispatched would fail every probe of it as unknown.
+        for method in METHODS {
+            let source = include_str!("probe.rs");
+            assert!(
+                source.contains(&format!("\"{method}\" => json(")),
+                "{method} is listed but not dispatched"
+            );
+        }
+        let mut sorted = METHODS.to_vec();
+        sorted.sort_unstable();
+        assert_eq!(sorted, METHODS, "keep METHODS sorted");
+    }
+}
