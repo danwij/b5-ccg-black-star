@@ -1,0 +1,371 @@
+// Shadow differential harness (Rust port plan, phase 1 step 1). Active only when B5_KERNEL_SHADOW
+// is set. Wraps Engine.prototype.apply so every command a fixture applies, through `engine.apply`
+// or the `command()` / `play()` helpers, also runs on a resident Rust handle. The Rust handle is
+// reloaded from the TypeScript checkpoint on an engine's first command, after any non-match, and
+// whenever the checkpoint changed outside `apply`, so each command gets its own verdict. Commands
+// applied while a test has replaced an engine method run in TypeScript only (`ts-stubbed`).
+//
+//   B5_KERNEL_SHADOW=<addon .node, or 1 for the release build>
+//   B5_KERNEL_SHADOW_OUT=<fresh results directory>            (required)
+//   B5_KERNEL_SHADOW_CAP=<commands shadowed per test>         (default 2000)
+//   B5_KERNEL_SHADOW_PROJECT=0                                (skip the projection column)
+//   B5_KERNEL_SHADOW_INJECT=1                                 (corrupt each match, check detection)
+//
+// See docs/kernel-shadow-harness.md.
+import { Engine } from "@b5/engine-kernel";
+import type { CommandResult, MatchCommand } from "@b5/rules-api";
+import { afterAll, afterEach, expect } from "vitest";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { seatVisibility } from "./fixture";
+import {
+  Comparison, compareCommand, compareProjections, EXPECTED_DETECTION, inject, INJECTIONS,
+  type Difference, type Projection,
+} from "./shadow-compare";
+
+const setting = process.env.B5_KERNEL_SHADOW;
+const repository = fileURLToPath(new URL("../..", import.meta.url));
+
+type Json = Record<string, unknown>;
+type Envelope = { ok: true; value: unknown } | { ok: false; error: string };
+type Category = "setup" | "start" | "gameplay";
+type Verdict = "match" | "needs-gameplay" | "diverged" | "rust-error" | "rust-panic" | "ts-stubbed" | "skipped";
+type Row = {
+  test: string;
+  engine: number;
+  sequence: number;
+  kind: string;
+  status: string;
+  flow: string | null;
+  category: Category;
+  reload: "first" | "edited" | "after-non-match" | "handle-closed" | null;
+  tsOk: boolean;
+  tsError?: string;
+  verdict: Verdict;
+  at?: string;
+  path?: string;
+  pattern?: string;
+  detail?: string;
+  projection?: "match" | "diverged" | "ts-error" | "rust-error" | "ts-mutated-state" | "skipped";
+  projectionPath?: string;
+  projectionDetail?: string;
+  case?: string;
+  tsMs: number;
+  rustMs?: number;
+};
+type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number };
+
+if (setting) {
+  const out = process.env.B5_KERNEL_SHADOW_OUT;
+  if (!out) throw new Error("B5_KERNEL_SHADOW_OUT is required when B5_KERNEL_SHADOW is set.");
+  const addonPath = setting === "1"
+    ? join(repository, "crates/b5-kernel/target/release/b5_kernel.node")
+    : resolve(setting);
+  const cap = Number(process.env.B5_KERNEL_SHADOW_CAP ?? 2000);
+  const projecting = process.env.B5_KERNEL_SHADOW_PROJECT !== "0";
+  const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
+  const MAX_LIVE_HANDLES = 32;
+
+  // A native addon is loaded once per process, outside Vitest's module isolation.
+  const addon = createRequire(import.meta.url)(addonPath) as { residentRequest(input: string): string };
+  const comparison = new Comparison();
+  for (const folder of ["commands", "cases", "catalogs"]) mkdirSync(join(out, folder), { recursive: true });
+
+  class Panic extends Error {}
+  // A contained Rust panic drops every resident match; bump the epoch so all sessions reload.
+  let epoch = 0;
+  const call = (body: string): Envelope => {
+    try {
+      return JSON.parse(addon.residentRequest(body)) as Envelope;
+    } catch (error) {
+      epoch += 1;
+      throw new Panic(error instanceof Error ? error.message : String(error));
+    }
+  };
+  const request = (value: Json) => call(JSON.stringify(value));
+
+  // Catalogs: register each distinct catalog once per process, keyed by content.
+  type CatalogEntry = { id: number; key: string; payload: string };
+  const catalogs = new WeakMap<object, CatalogEntry>();
+  const catalogFor = (engine: Engine): CatalogEntry | undefined => {
+    const catalog = (engine as unknown as { deps?: { catalog?: Map<string, unknown> } }).deps?.catalog;
+    if (!(catalog instanceof Map)) return undefined;
+    const known = catalogs.get(catalog);
+    if (known) return known;
+    // The same normalization as captureFixture: insertion-ordered lookup, locale-sorted deck order.
+    const payload = JSON.stringify({
+      eventCatalog: Object.fromEntries(catalog),
+      deckCatalogOrder: [...catalog.keys()].sort((a, b) => a.localeCompare(b)),
+      completeCatalog: true,
+    });
+    const key = createHash("sha256").update(payload).digest("hex").slice(0, 24);
+    const found = call(JSON.stringify({ op: "find-catalog", key }));
+    if (!found.ok) throw new Error(`find-catalog failed: ${found.error}`);
+    let id = found.value;
+    if (id === null) {
+      const registered = call(`{"op":"register-catalog","key":${JSON.stringify(key)},${payload.slice(1)}`);
+      if (!registered.ok) throw new Error(`register-catalog failed: ${registered.error}`);
+      id = registered.value;
+    }
+    const file = join(out, "catalogs", `${key}.json`);
+    if (!existsSync(file)) writeFileSync(file, payload);
+    const entry = { id: Number(id), key, payload };
+    catalogs.set(catalog, entry);
+    return entry;
+  };
+
+  // Sessions: one resident handle per TypeScript engine, bounded in number.
+  const sessions = new WeakMap<Engine, Session>();
+  const live: Session[] = [];
+  let engineCount = 0;
+  const close = (session: Session) => {
+    if (session.handle !== undefined && session.epoch === epoch) {
+      try { request({ op: "close", handle: session.handle }); } catch { /* panic already dropped it */ }
+    }
+    session.handle = undefined;
+    const index = live.indexOf(session);
+    if (index >= 0) live.splice(index, 1);
+  };
+
+  // Results for this test file.
+  const testFile = () => expect.getState().testPath ?? "unknown";
+  const rows: Row[] = [];
+  const injections: Array<{ kind: string; expected: string; detected: string; ok: boolean; path?: string }> = [];
+  const perTest = new Map<string, number>();
+  let skipped = 0;
+  const casesWritten = new Set<string>();
+
+  const writeCase = (
+    row: Row, catalog: CatalogEntry, beforeText: string, actor: string, command: MatchCommand,
+    result: CommandResult, afterText: string,
+  ) => {
+    const group = [row.verdict, row.at ?? "", row.flow ?? `(${row.status}:${row.kind})`, row.pattern ?? row.detail ?? ""].join("|");
+    const name = createHash("sha256").update(group).digest("hex").slice(0, 16);
+    row.case = `cases/${name}.json`;
+    if (casesWritten.has(name)) return;
+    casesWritten.add(name);
+    const file = join(out, "cases", `${name}.json`);
+    if (existsSync(file)) return;
+    writeFileSync(file, `{"name":${JSON.stringify(`${relative(repository, testFile())} :: ${row.test}`)},"group":${JSON.stringify(group)},"exchanges":[`
+      + `{"request":{"op":"load","catalogFile":"../catalogs/${catalog.key}.json","snapshot":${beforeText}},"expected":{"ok":true,"value":null}},`
+      + `{"request":${JSON.stringify({ op: "apply", actor, command })},"expected":${JSON.stringify({ ok: true, value: { status: "recorded", result } })},"context":${JSON.stringify({ phase: row.status, flow: row.flow ?? undefined })}},`
+      + `{"request":{"op":"snapshot"},"expected":{"ok":true,"value":${afterText}}}]}`);
+  };
+
+  const tsProjections = (engine: Engine): Projection[] => [
+    ...engine.state.factions.map(({ seatId }) => ({
+      recipient: seatId, seat: seatVisibility(engine, seatId), events: JSON.parse(JSON.stringify(engine.projectEvents(seatId))),
+    })),
+    { recipient: null, events: JSON.parse(JSON.stringify(engine.projectEvents(null))) },
+  ];
+  const rustProjections = (handle: number, expected: Projection[]): Projection[] | string => {
+    const actual: Projection[] = [];
+    for (const { recipient } of expected) {
+      const events = request({ op: "project-events", handle, recipient });
+      if (!events.ok) return `project-events ${recipient}: ${events.error}`;
+      if (recipient === null) { actual.push({ recipient, events: events.value }); continue; }
+      const seat = request({ op: "seat-visibility", handle, recipient });
+      if (!seat.ok) return `seat-visibility ${recipient}: ${seat.error}`;
+      actual.push({ recipient, seat: seat.value, events: events.value });
+    }
+    return actual;
+  };
+
+  const markDiverged = (row: Row, at: string, difference: Difference) =>
+    Object.assign(row, { verdict: "diverged", at, path: difference.path, pattern: difference.pattern, detail: difference.detail });
+
+  const original = Engine.prototype.apply;
+  let depth = 0;
+
+  // Tests that replace an engine method (vi.spyOn, assignment) make the TypeScript outcome
+  // something no port should reproduce. Methods are compared with the prototype as loaded.
+  const prototype = Engine.prototype as unknown as Record<string, unknown>;
+  const methods = new Map(Object.getOwnPropertyNames(prototype)
+    .filter(name => name !== "constructor" && name !== "apply" && typeof Object.getOwnPropertyDescriptor(prototype, name)?.value === "function")
+    .map(name => [name, prototype[name]]));
+  const stubbed = (engine: Engine): string[] => {
+    const replaced = Object.getOwnPropertyNames(engine).filter(name =>
+      methods.has(name) && typeof (engine as unknown as Record<string, unknown>)[name] === "function");
+    for (const [name, method] of methods) if (prototype[name] !== method) replaced.push(`Engine.prototype.${name}`);
+    return replaced;
+  };
+
+  Engine.prototype.apply = function (this: Engine, actor: string, command: MatchCommand): CommandResult {
+    if (depth > 0) return original.call(this, actor, command);
+    const test = expect.getState().currentTestName ?? "(outside a test)";
+    const count = (perTest.get(test) ?? 0) + 1;
+    perTest.set(test, count);
+    let session = sessions.get(this);
+    if (!session) {
+      session = { id: (engineCount += 1), epoch, synced: false, sequence: 0 };
+      sessions.set(this, session);
+    }
+    session.sequence += 1;
+    const catalog = count > cap ? undefined : catalogFor(this);
+    if (!catalog) {
+      // Over the cap, or an engine without a catalog: run TypeScript only and resync next time.
+      skipped += 1;
+      session.synced = false;
+      depth += 1;
+      try { return original.call(this, actor, command); } finally { depth -= 1; }
+    }
+
+    const beforeText = JSON.stringify(this.snapshot());
+    const status = String(this.state.status);
+    const pendingFlow = this.state.pending?.resume?.flow;
+    const flow = typeof pendingFlow === "string" ? pendingFlow : null;
+    const reload: Row["reload"] = session.lastText === undefined ? "first"
+      : session.lastText !== beforeText ? "edited"
+        : !session.synced ? "after-non-match"
+          : session.handle === undefined || session.epoch !== epoch ? "handle-closed" : null;
+
+    const replaced = stubbed(this);
+    const tsStarted = performance.now();
+    let result: CommandResult;
+    depth += 1;
+    try {
+      result = original.call(this, actor, command);
+    } catch (error) {
+      session.synced = false;
+      session.lastText = undefined;
+      throw error;
+    } finally {
+      depth -= 1;
+    }
+    const tsMs = performance.now() - tsStarted;
+    const afterText = JSON.stringify(this.snapshot());
+    const after = String(this.state.status);
+    const category: Category = status === "setup" ? (after === "setup" ? "setup" : "start") : "gameplay";
+    const row: Row = {
+      test, engine: session.id, sequence: session.sequence, kind: command.kind, status, flow, category, reload,
+      tsOk: result.ok, tsError: result.ok ? undefined : result.error?.code, verdict: "match", tsMs,
+    };
+    rows.push(row);
+    session.lastText = afterText;
+    session.synced = false;
+    if (replaced.length) {
+      Object.assign(row, { verdict: "ts-stubbed", detail: replaced.join(", ") });
+      return result;
+    }
+
+    try {
+      if (reload !== null) {
+        close(session);
+        const opened = call(`{"op":"open","catalog":${catalog.id},"snapshot":${beforeText}}`);
+        if (!opened.ok) {
+          Object.assign(row, { verdict: "rust-error", at: "load", detail: opened.error });
+          writeCase(row, catalog, beforeText, actor, command, result, afterText);
+          return result;
+        }
+        session.handle = Number(opened.value);
+        session.epoch = epoch;
+        live.push(session);
+        while (live.length > MAX_LIVE_HANDLES) close(live[0]);
+      }
+      const handle = session.handle as number;
+      const rustStarted = performance.now();
+      const applied = request({ op: "apply", handle, actor, command });
+      row.rustMs = performance.now() - rustStarted;
+      if (!applied.ok) {
+        Object.assign(row, { verdict: "rust-error", at: "apply", detail: applied.error });
+        writeCase(row, catalog, beforeText, actor, command, result, afterText);
+        return result;
+      }
+      const admission = applied.value as { status: string; result?: Json };
+      if (admission.status === "needs-gameplay") {
+        row.verdict = "needs-gameplay";
+        writeCase(row, catalog, beforeText, actor, command, result, afterText);
+        return result;
+      }
+      const snapshot = request({ op: "snapshot", handle });
+      if (!snapshot.ok) {
+        Object.assign(row, { verdict: "rust-error", at: "snapshot", detail: snapshot.error });
+        writeCase(row, catalog, beforeText, actor, command, result, afterText);
+        return result;
+      }
+      const expected = { result: JSON.parse(JSON.stringify(result)) as Json, state: JSON.parse(afterText) as Json };
+      const actual = { result: admission.result ?? {}, state: snapshot.value as Json };
+      const verdict = compareCommand(comparison, expected, actual);
+      if (verdict.verdict === "diverged") {
+        markDiverged(row, verdict.at, verdict.difference);
+        writeCase(row, catalog, beforeText, actor, command, result, afterText);
+        return result;
+      }
+      session.synced = true;
+
+      let tsViews: Projection[] = [];
+      let rustViews: Projection[] = [];
+      if (projecting || injecting) {
+        try {
+          tsViews = tsProjections(this);
+        } catch (error) {
+          row.projection = "ts-error";
+          row.projectionDetail = error instanceof Error ? error.message : String(error);
+        }
+        if (JSON.stringify(this.snapshot()) !== afterText) {
+          // Projection wrote into the state; keep the TypeScript run as the reference.
+          row.projection = "ts-mutated-state";
+          session.synced = false;
+        } else if (!row.projection) {
+          const views = rustProjections(handle, tsViews);
+          if (typeof views === "string") {
+            row.projection = "rust-error";
+            row.projectionDetail = views;
+          } else {
+            rustViews = views;
+            const difference = compareProjections(comparison, tsViews, rustViews);
+            row.projection = difference ? "diverged" : "match";
+            if (difference) {
+              row.projectionPath = difference.path;
+              row.projectionDetail = difference.detail;
+            }
+          }
+        }
+      } else {
+        row.projection = "skipped";
+      }
+
+      if (injecting) {
+        for (const kind of INJECTIONS) {
+          const corrupted = inject(kind, { result: actual.result, state: actual.state, projections: rustViews });
+          if (!corrupted) continue;
+          const commandVerdict = compareCommand(comparison, expected, corrupted);
+          const projection = rustViews.length ? compareProjections(comparison, tsViews, corrupted.projections) : undefined;
+          const detected = commandVerdict.verdict === "diverged" ? commandVerdict.at : projection ? "projection" : "none";
+          injections.push({
+            kind, expected: EXPECTED_DETECTION[kind], detected, ok: detected === EXPECTED_DETECTION[kind],
+            path: commandVerdict.verdict === "diverged" ? commandVerdict.difference.path : projection?.path,
+          });
+        }
+      }
+      return result;
+    } catch (error) {
+      if (!(error instanceof Panic)) throw error;
+      Object.assign(row, { verdict: "rust-panic", detail: error.message });
+      writeCase(row, catalog, beforeText, actor, command, result, afterText);
+      session.handle = undefined;
+      return result;
+    }
+  };
+
+
+  afterEach(() => {
+    // Engines may outlive a test (beforeAll); they reload on their next command.
+    for (const session of [...live]) close(session);
+  });
+
+  afterAll(() => {
+    Engine.prototype.apply = original;
+    const name = `${process.pid}-${Date.now()}-${basename(testFile()).replace(/[^\w.-]/g, "_")}.jsonl`;
+    const file = relative(repository, testFile()).replace(/\\/g, "/");
+    const lines = [
+      JSON.stringify({ type: "file", file, commands: rows.length, skipped, cap, projecting, injecting }),
+      ...rows.map(row => JSON.stringify({ type: "command", file, ...row })),
+      ...injections.map(entry => JSON.stringify({ type: "injection", file, ...entry })),
+    ];
+    writeFileSync(join(out, "commands", name), `${lines.join("\n")}\n`);
+  });
+}

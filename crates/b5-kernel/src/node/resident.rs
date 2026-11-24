@@ -8,8 +8,24 @@ use std::{cell::RefCell, collections::HashMap, error::Error};
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "kebab-case")]
 enum Request {
+    /// Store a catalog once per process. Callers name it by a content key they choose, so a
+    /// later caller can find it again without sending it.
+    RegisterCatalog {
+        key: String,
+        #[serde(rename = "eventCatalog")]
+        event_catalog: Map<String, Value>,
+        #[serde(rename = "deckCatalogOrder")]
+        deck_catalog_order: Option<Vec<String>>,
+        #[serde(default, rename = "completeCatalog")]
+        complete_catalog: bool,
+    },
+    FindCatalog {
+        key: String,
+    },
     Open {
         snapshot: Value,
+        /// A registered catalog. Exclusive with the inline catalog fields.
+        catalog: Option<u32>,
         #[serde(rename = "eventCatalog")]
         event_catalog: Option<Map<String, Value>>,
         #[serde(rename = "deckCatalogOrder")]
@@ -52,10 +68,42 @@ enum Request {
     },
 }
 
+/// Immutable once registered, so a contained panic leaves it valid.
+struct Catalog {
+    event_catalog: Map<String, Value>,
+    deck_catalog_order: Option<Vec<String>>,
+    complete_catalog: bool,
+}
+
 #[derive(Default)]
 struct Sessions {
     next: u32,
     live: HashMap<u32, ResidentMatch>,
+    next_catalog: u32,
+    catalogs: HashMap<u32, Catalog>,
+    catalog_keys: HashMap<String, u32>,
+}
+
+fn open_match(
+    snapshot: Value,
+    event_catalog: Option<Map<String, Value>>,
+    deck_catalog_order: Option<Vec<String>>,
+    complete_catalog: bool,
+) -> Result<ResidentMatch, Box<dyn Error>> {
+    let engine = ResidentMatch::from_value(snapshot)?;
+    let engine = match event_catalog {
+        Some(catalog) => engine.with_event_catalog(catalog)?,
+        None => engine,
+    };
+    let engine = if complete_catalog {
+        engine.with_complete_catalog()?
+    } else {
+        engine
+    };
+    Ok(match deck_catalog_order {
+        Some(order) => engine.with_deck_catalog_order(order)?,
+        None => engine,
+    })
 }
 
 impl Sessions {
@@ -67,25 +115,72 @@ impl Sessions {
 
     fn execute(&mut self, request: Request) -> Result<Value, Box<dyn Error>> {
         Ok(match request {
-            Request::Open {
-                snapshot,
+            Request::RegisterCatalog {
+                key,
                 event_catalog,
                 deck_catalog_order,
                 complete_catalog,
             } => {
-                let engine = ResidentMatch::from_value(snapshot)?;
-                let engine = match event_catalog {
-                    Some(catalog) => engine.with_event_catalog(catalog)?,
-                    None => engine,
-                };
-                let engine = if complete_catalog {
-                    engine.with_complete_catalog()?
-                } else {
-                    engine
-                };
-                let engine = match deck_catalog_order {
-                    Some(order) => engine.with_deck_catalog_order(order)?,
-                    None => engine,
+                if key.is_empty() {
+                    return Err("a registered catalog needs a key".into());
+                }
+                if let Some(id) = self.catalog_keys.get(&key) {
+                    return Ok((*id).into());
+                }
+                let id = self
+                    .next_catalog
+                    .checked_add(1)
+                    .ok_or("resident catalog handles exhausted")?;
+                self.next_catalog = id;
+                self.catalogs.insert(
+                    id,
+                    Catalog {
+                        event_catalog,
+                        deck_catalog_order,
+                        complete_catalog,
+                    },
+                );
+                self.catalog_keys.insert(key, id);
+                id.into()
+            }
+            Request::FindCatalog { key } => self
+                .catalog_keys
+                .get(&key)
+                .map_or(Value::Null, |id| (*id).into()),
+            Request::Open {
+                snapshot,
+                catalog,
+                event_catalog,
+                deck_catalog_order,
+                complete_catalog,
+            } => {
+                let engine = match catalog {
+                    Some(id) => {
+                        if event_catalog.is_some()
+                            || deck_catalog_order.is_some()
+                            || complete_catalog
+                        {
+                            return Err(
+                                "pass either a registered catalog or an inline catalog".into()
+                            );
+                        }
+                        let stored = self
+                            .catalogs
+                            .get(&id)
+                            .ok_or("unknown resident catalog handle")?;
+                        open_match(
+                            snapshot,
+                            Some(stored.event_catalog.clone()),
+                            stored.deck_catalog_order.clone(),
+                            stored.complete_catalog,
+                        )?
+                    }
+                    None => open_match(
+                        snapshot,
+                        event_catalog,
+                        deck_catalog_order,
+                        complete_catalog,
+                    )?,
                 };
                 let handle = self
                     .next
@@ -150,6 +245,72 @@ pub(super) fn resident_response(input: &str) -> String {
     .to_string()
 }
 
+/// Drop every match after a contained panic. Registered catalogs are never mutated, so they stay.
 pub(super) fn invalidate_sessions() {
     SESSIONS.with_borrow_mut(|sessions| sessions.live.clear());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(sessions: &mut Sessions, request: Value) -> Result<Value, Box<dyn Error>> {
+        sessions.execute(serde_json::from_value(request)?)
+    }
+
+    fn checkpoint() -> Value {
+        json!({"manifest":{"schemaVersion":1},"matchId":"m","version":0,"receipts":{},"pending":null})
+    }
+
+    #[test]
+    fn registered_catalogs_are_found_by_key_and_opened_by_id() -> Result<(), Box<dyn Error>> {
+        let mut sessions = Sessions::default();
+        let catalog = json!({"a":{"id":"a"},"b":{"id":"b"}});
+        assert_eq!(
+            run(&mut sessions, json!({"op":"find-catalog","key":"k"}))?,
+            Value::Null
+        );
+        let register = json!({"op":"register-catalog","key":"k","eventCatalog":catalog,"deckCatalogOrder":["a","b"]});
+        let id = run(&mut sessions, register.clone())?;
+        assert_eq!(run(&mut sessions, register)?, id);
+        assert_eq!(
+            run(&mut sessions, json!({"op":"find-catalog","key":"k"}))?,
+            id
+        );
+        let handle = run(
+            &mut sessions,
+            json!({"op":"open","snapshot":checkpoint(),"catalog":id}),
+        )?;
+        let handle = handle.as_u64().ok_or("open returns a handle")?;
+        let handle = u32::try_from(handle)?;
+        assert!(sessions.live.contains_key(&handle));
+        Ok(())
+    }
+
+    #[test]
+    fn open_rejects_unknown_or_mixed_catalogs() -> Result<(), Box<dyn Error>> {
+        let mut sessions = Sessions::default();
+        assert!(
+            run(
+                &mut sessions,
+                json!({"op":"open","snapshot":checkpoint(),"catalog":7})
+            )
+            .is_err()
+        );
+        let id = run(
+            &mut sessions,
+            json!({"op":"register-catalog","key":"k","eventCatalog":{"a":{"id":"a"}}}),
+        )?;
+        let mixed =
+            json!({"op":"open","snapshot":checkpoint(),"catalog":id,"completeCatalog":true});
+        assert!(run(&mut sessions, mixed).is_err());
+        assert!(
+            run(
+                &mut sessions,
+                json!({"op":"register-catalog","key":"","eventCatalog":{}})
+            )
+            .is_err()
+        );
+        Ok(())
+    }
 }

@@ -1,0 +1,124 @@
+// Summarize a shadow-harness run.
+//
+//   node tools/kernel-parity/shadow-summary.mjs <B5_KERNEL_SHADOW_OUT directory>
+//
+// Writes summary.json and summary.md into the directory and prints the markdown. Exits non-zero
+// when an injected mismatch went undetected (or a struct-order control was flagged), because the
+// run's numbers cannot be trusted then.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const out = process.argv[2];
+if (!out) {
+  console.error("Usage: shadow-summary.mjs <results directory>");
+  process.exit(2);
+}
+
+const files = [];
+const commands = [];
+const injections = [];
+for (const name of readdirSync(join(out, "commands")).filter(entry => entry.endsWith(".jsonl")).sort()) {
+  for (const line of readFileSync(join(out, "commands", name), "utf8").split("\n")) {
+    if (!line) continue;
+    const row = JSON.parse(line);
+    if (row.type === "file") files.push(row);
+    else if (row.type === "command") commands.push(row);
+    else if (row.type === "injection") injections.push(row);
+  }
+}
+
+const count = (rows, key) => {
+  const totals = {};
+  for (const row of rows) {
+    const value = typeof key === "function" ? key(row) : row[key];
+    totals[value] = (totals[value] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(totals).sort(([, a], [, b]) => b - a));
+};
+const top = (rows, key, limit = 25) => Object.entries(count(rows, key)).slice(0, limit);
+const percent = (part, whole) => (whole ? `${(100 * part / whole).toFixed(1)}%` : "n/a");
+
+const categories = ["setup", "start", "gameplay"];
+const verdicts = ["match", "needs-gameplay", "diverged", "rust-error", "rust-panic", "ts-stubbed"];
+const byCategory = Object.fromEntries(categories.map(category => [category, count(commands.filter(row => row.category === category), "verdict")]));
+// Commands a test applied with a replaced engine method have no reference outcome to match.
+const gameplay = commands.filter(row => row.category === "gameplay" && row.verdict !== "ts-stubbed");
+const stubbedCommands = commands.filter(row => row.verdict === "ts-stubbed");
+const matchedGameplay = gameplay.filter(row => row.verdict === "match").length;
+
+// A fixture test matches fully when every shadowed command in it matched.
+const tests = new Map();
+for (const row of commands) {
+  const key = `${row.file} :: ${row.test}`;
+  tests.set(key, (tests.get(key) ?? true) && row.verdict === "match");
+}
+const fullyMatchedTests = [...tests.values()].filter(Boolean).length;
+
+const injectionTotals = {};
+for (const entry of injections) {
+  const totals = (injectionTotals[entry.kind] ??= { expected: entry.expected, trials: 0, ok: 0, misses: [] });
+  totals.trials += 1;
+  if (entry.ok) totals.ok += 1;
+  else if (totals.misses.length < 5) totals.misses.push({ file: entry.file, detected: entry.detected, path: entry.path });
+}
+const injectionFailures = Object.values(injectionTotals).some(totals => totals.ok !== totals.trials);
+
+const summary = {
+  files: files.length,
+  commands: commands.length,
+  skipped: files.reduce((sum, file) => sum + file.skipped, 0),
+  headline: { gameplayMatched: matchedGameplay, gameplayTotal: gameplay.length },
+  stubbed: { commands: stubbedCommands.length, methods: count(stubbedCommands, "detail") },
+  byCategory,
+  reload: count(commands, row => row.reload ?? "none"),
+  projection: count(commands.filter(row => row.verdict === "match"), row => row.projection ?? "none"),
+  tests: { total: tests.size, fullyMatched: fullyMatchedTests },
+  topNeedsGameplay: top(commands.filter(row => row.verdict === "needs-gameplay"), row => `${row.category} ${row.flow ?? `(${row.status}:${row.kind})`}`),
+  topDiverged: top(commands.filter(row => row.verdict === "diverged"), row => `${row.at} ${row.pattern}`),
+  topRustErrors: top(commands.filter(row => row.verdict === "rust-error" || row.verdict === "rust-panic"), row => `${row.verdict} ${row.at ?? ""} ${String(row.detail).slice(0, 120)}`),
+  topProjectionDivergences: top(commands.filter(row => row.projection === "diverged" || row.projection === "rust-error"), row => `${row.projection} ${row.projectionPath ?? String(row.projectionDetail).slice(0, 120)}`),
+  injections: injectionTotals,
+  injectionFailures,
+};
+
+const table = (header, rows) => [`| ${header.join(" | ")} |`, `| ${header.map(() => "---").join(" | ")} |`, ...rows.map(row => `| ${row.join(" | ")} |`)].join("\n");
+const markdown = [
+  "# Shadow harness run",
+  "",
+  `**Gameplay commands with exact parity: ${matchedGameplay} / ${gameplay.length} (${percent(matchedGameplay, gameplay.length)}).**`,
+  "",
+  `${summary.files} test files, ${summary.commands} shadowed commands, ${summary.skipped} skipped over the per-test cap or without a catalog. ${fullyMatchedTests} of ${tests.size} tests matched on every command. ${stubbedCommands.length} commands ran with a test-replaced engine method (\`ts-stubbed\`) and are left out of the headline.`,
+  "",
+  "## Commands by category and verdict",
+  "",
+  table(["Category", ...verdicts, "Total"], categories.map(category => {
+    const totals = byCategory[category];
+    const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
+    return [category, ...verdicts.map(verdict => String(totals[verdict] ?? 0)), String(total)];
+  })),
+  "",
+  "## Rust reloads before a command",
+  "",
+  table(["Reason", "Commands", "Share"], Object.entries(summary.reload).map(([reason, value]) => [reason, String(value), percent(value, commands.length)])),
+  "",
+  "## Projection column (matched commands only)",
+  "",
+  table(["Outcome", "Commands"], Object.entries(summary.projection).map(([outcome, value]) => [outcome, String(value)])),
+  "",
+  "## Injected mismatches",
+  "",
+  injections.length
+    ? table(["Kind", "Must be detected at", "Trials", "Correct"], Object.entries(injectionTotals).map(([kind, totals]) => [kind, totals.expected, String(totals.trials), String(totals.ok)]))
+    : "Not run. Set B5_KERNEL_SHADOW_INJECT=1.",
+  ...(injectionFailures ? ["", "**Injection check failed: the harness numbers in this run are not trustworthy.**"] : []),
+  "",
+  "## Most frequent non-matches",
+  "",
+  ...[["needs-gameplay (category, flow)", summary.topNeedsGameplay], ["diverged (column, pattern)", summary.topDiverged], ["Rust errors", summary.topRustErrors], ["Projection", summary.topProjectionDivergences]]
+    .flatMap(([title, rows]) => rows.length ? [`### ${title}`, "", table(["Group", "Commands"], rows.map(([group, value]) => [`\`${group}\``, String(value)])), ""] : []),
+].join("\n");
+
+writeFileSync(join(out, "summary.json"), `${JSON.stringify(summary, null, 1)}\n`);
+writeFileSync(join(out, "summary.md"), `${markdown}\n`);
+console.log(markdown);
+process.exit(injectionFailures ? 1 : 0);
