@@ -10,13 +10,14 @@
 //   B5_KERNEL_SHADOW_CAP=<commands shadowed per test>         (default 2000)
 //   B5_KERNEL_SHADOW_PROJECT=0                                (skip the projection column)
 //   B5_KERNEL_SHADOW_INJECT=1                                 (corrupt each match, check detection)
+//   B5_KERNEL_SHADOW_FOOTPRINT=0                              (skip method footprints)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
 import type { CommandResult, MatchCommand } from "@b5/rules-api";
 import { afterAll, afterEach, expect } from "vitest";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,6 +56,10 @@ type Row = {
   case?: string;
   tsMs: number;
   rustMs?: number;
+  /** Per-file ID of the engine methods the TypeScript apply executed. */
+  footprint?: number;
+  /** Effect ops the command applied, in first-use order. */
+  ops?: string[];
 };
 type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number };
 
@@ -67,6 +72,7 @@ if (setting) {
   const cap = Number(process.env.B5_KERNEL_SHADOW_CAP ?? 2000);
   const projecting = process.env.B5_KERNEL_SHADOW_PROJECT !== "0";
   const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
+  const footprinting = process.env.B5_KERNEL_SHADOW_FOOTPRINT !== "0";
   const MAX_LIVE_HANDLES = 32;
 
   // A native addon is loaded once per process, outside Vitest's module isolation.
@@ -179,10 +185,55 @@ if (setting) {
 
   const original = Engine.prototype.apply;
   let depth = 0;
+  const prototype = Engine.prototype as unknown as Record<string, unknown>;
+
+  // Method footprints (phase 1 step 2). Every prototype method except `apply` is wrapped. Inside
+  // a shadowed TypeScript apply, calls add to that command's footprint; elsewhere, calls by the
+  // fixture (not by the harness) add to the file's set of called methods. Effect ops are read
+  // from `applyApplicableOps`, through which every card effect op passes.
+  const methodNames = Object.getOwnPropertyNames(prototype)
+    .filter(name => name !== "constructor" && name !== "apply" && typeof Object.getOwnPropertyDescriptor(prototype, name)?.value === "function")
+    .sort();
+  const methodsKey = createHash("sha256").update(methodNames.join(",")).digest("hex").slice(0, 16);
+  const unwrapped = new Map<string, unknown>();
+  let recording: { methods: Set<number>; ops: Set<string> } | undefined;
+  let quiet = 0;
+  const called = new Set<number>();
+  const footprintIds = new Map<string, number>();
+  if (footprinting) {
+    const methodsFile = join(out, `methods-${methodsKey}.json`);
+    if (!existsSync(methodsFile)) writeFileSync(methodsFile, JSON.stringify(methodNames));
+    methodNames.forEach((name, index) => {
+      const method = prototype[name] as (...args: unknown[]) => unknown;
+      unwrapped.set(name, method);
+      const collectsOps = name === "applyApplicableOps";
+      prototype[name] = function (this: unknown, ...args: unknown[]) {
+        if (quiet === 0) {
+          called.add(index);
+          if (recording) {
+            recording.methods.add(index);
+            if (collectsOps && Array.isArray(args[2])) {
+              for (const op of args[2] as Array<{ op?: unknown }>) if (typeof op?.op === "string") recording.ops.add(op.op);
+            }
+          }
+        }
+        return method.apply(this, args);
+      };
+    });
+  }
+  const footprintOf = (methods: Set<number>): number => {
+    const key = [...methods].sort((a, b) => a - b).join(",");
+    let id = footprintIds.get(key);
+    if (id === undefined) footprintIds.set(key, (id = footprintIds.size));
+    return id;
+  };
+  const sha256 = (path: string) => {
+    try { return createHash("sha256").update(readFileSync(path)).digest("hex"); } catch { return null; }
+  };
 
   // Tests that replace an engine method (vi.spyOn, assignment) make the TypeScript outcome
-  // something no port should reproduce. Methods are compared with the prototype as loaded.
-  const prototype = Engine.prototype as unknown as Record<string, unknown>;
+  // something no port should reproduce. Methods are compared with the prototype as loaded,
+  // after the footprint wrappers are installed.
   const methods = new Map(Object.getOwnPropertyNames(prototype)
     .filter(name => name !== "constructor" && name !== "apply" && typeof Object.getOwnPropertyDescriptor(prototype, name)?.value === "function")
     .map(name => [name, prototype[name]]));
@@ -195,6 +246,12 @@ if (setting) {
 
   Engine.prototype.apply = function (this: Engine, actor: string, command: MatchCommand): CommandResult {
     if (depth > 0) return original.call(this, actor, command);
+    quiet += 1;
+    try { return shadowApply.call(this, actor, command); } finally { quiet -= 1; }
+  };
+
+  // Runs with `quiet` raised: engine calls the harness makes are not fixture calls.
+  function shadowApply(this: Engine, actor: string, command: MatchCommand): CommandResult {
     const test = expect.getState().currentTestName ?? "(outside a test)";
     const count = (perTest.get(test) ?? 0) + 1;
     perTest.set(test, count);
@@ -210,7 +267,8 @@ if (setting) {
       skipped += 1;
       session.synced = false;
       depth += 1;
-      try { return original.call(this, actor, command); } finally { depth -= 1; }
+      quiet -= 1;
+      try { return original.call(this, actor, command); } finally { depth -= 1; quiet += 1; }
     }
 
     const beforeText = JSON.stringify(this.snapshot());
@@ -223,9 +281,12 @@ if (setting) {
           : session.handle === undefined || session.epoch !== epoch ? "handle-closed" : null;
 
     const replaced = stubbed(this);
+    const footprint = footprinting ? { methods: new Set<number>(), ops: new Set<string>() } : undefined;
     const tsStarted = performance.now();
     let result: CommandResult;
     depth += 1;
+    quiet -= 1;
+    recording = footprint;
     try {
       result = original.call(this, actor, command);
     } catch (error) {
@@ -233,6 +294,8 @@ if (setting) {
       session.lastText = undefined;
       throw error;
     } finally {
+      recording = undefined;
+      quiet += 1;
       depth -= 1;
     }
     const tsMs = performance.now() - tsStarted;
@@ -243,6 +306,10 @@ if (setting) {
       test, engine: session.id, sequence: session.sequence, kind: command.kind, status, flow, category, reload,
       tsOk: result.ok, tsError: result.ok ? undefined : result.error?.code, verdict: "match", tsMs,
     };
+    if (footprint) {
+      row.footprint = footprintOf(footprint.methods);
+      if (footprint.ops.size) row.ops = [...footprint.ops];
+    }
     rows.push(row);
     session.lastText = afterText;
     session.synced = false;
@@ -349,8 +416,7 @@ if (setting) {
       session.handle = undefined;
       return result;
     }
-  };
-
+  }
 
   afterEach(() => {
     // Engines may outlive a test (beforeAll); they reload on their next command.
@@ -359,12 +425,20 @@ if (setting) {
 
   afterAll(() => {
     Engine.prototype.apply = original;
+    for (const [method, implementation] of unwrapped) prototype[method] = implementation;
     const name = `${process.pid}-${Date.now()}-${basename(testFile()).replace(/[^\w.-]/g, "_")}.jsonl`;
     const file = relative(repository, testFile()).replace(/\\/g, "/");
+    const provenance = {
+      addonSha256: sha256(addonPath),
+      engineSha256: sha256(join(repository, "packages/engine-kernel/src/engine.ts")),
+      methods: footprinting ? methodsKey : null,
+    };
     const lines = [
-      JSON.stringify({ type: "file", file, commands: rows.length, skipped, cap, projecting, injecting }),
+      JSON.stringify({ type: "file", file, commands: rows.length, skipped, cap, projecting, injecting, ...provenance }),
       ...rows.map(row => JSON.stringify({ type: "command", file, ...row })),
       ...injections.map(entry => JSON.stringify({ type: "injection", file, ...entry })),
+      ...[...footprintIds].map(([key, id]) => JSON.stringify({ type: "footprint", file, id, methods: key ? key.split(",").map(Number) : [] })),
+      ...(footprinting ? [JSON.stringify({ type: "called", file, methods: [...called].sort((a, b) => a - b) })] : []),
     ];
     writeFileSync(join(out, "commands", name), `${lines.join("\n")}\n`);
   });

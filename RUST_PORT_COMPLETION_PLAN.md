@@ -18,32 +18,34 @@ The strategy stands: translate the TypeScript interpreter structurally over type
 
 The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 days to 5–7 because the pilot moves into it from phase 2. The amendments bring the first usable signal earlier and remove the trace-corpus tooling; they do not shorten the translation itself.
 
-## Resume point (updated 2026-11-24, after the full shadow run)
+## Resume point (updated 2026-11-24, after phase 1 step 2)
 
-**Where we are:** phase 0 is complete. Phase 1 step 1, the shadow harness, is complete: it ran over the full fixture suite against the real Rust addon and detected every injected mismatch. It is not committed yet. Usage and design are in [`docs/kernel-shadow-harness.md`](docs/kernel-shadow-harness.md).
+**Where we are:** phase 0 is complete. Phase 1 steps 1 and 2 are complete: the shadow harness runs the full fixture suite against the Rust addon, and the baseline coverage report and method map are published in [`docs/generated/rust-port-coverage.md`](docs/generated/rust-port-coverage.md) (data in `rust-port-coverage.json`). Harness usage and design are in [`docs/kernel-shadow-harness.md`](docs/kernel-shadow-harness.md).
 
-**Step 1 status (2026-11-24):**
+**Step 1 (committed as `b1a34183`):** the harness (`tools/kernel-parity/shadow.setup.ts`, `shadow-compare.ts`, `shadow-case.ts`, `shadow-summary.mjs`, `shadow.test.ts`), the record-path generator (`record-paths.mjs`, 314 record positions and 37 recursive aliases from the TypeScript types), and the `register-catalog` / `find-catalog` addon operations. Verified on Windows with clippy, `cargo test --features node` (135 tests), the addon build and the harness tests. The first full run (`.b5-experiments/shadow-20261124/full`) detected every one of 2,169,935 injected mismatches. It found:
 
-- Written, not yet committed: `tools/kernel-parity/shadow.setup.ts`, `shadow-compare.ts`, `shadow-case.ts`, `shadow-summary.mjs`, `shadow.test.ts`, `record-paths.mjs` with `record-paths.entry.ts` and `generated/record-paths.json`; the `register-catalog` / `find-catalog` operations and `open` by catalog ID in `crates/b5-kernel/src/node/resident.rs`; the opt-in setup file in `vitest.config.ts`.
-- The record-path generator runs ahead of step 3: it lists 314 record positions and 37 recursive aliases from the TypeScript types, so the comparison rule no longer depends on a hand-written list.
-- Verified on Windows: `npm run lint:kernel:rust` is clean for the changed file (the 263 clippy warnings are elsewhere and predate it); `cargo test --features node` passes 135 tests, including the two new catalog tests; `npm run build:kernel:rust` builds; `shadow.test.ts` passes 8 tests; the harness files typecheck against the root `tsconfig.json`, although that config does not include them, so the check used a temporary config.
-- `core.test.ts` against the real addon: all 30 commands match, including projections, and all 176 injections are detected in the expected column.
-- **Full-suite baseline** (`.b5-experiments/shadow-20261124/full`, 977 files, 490,806 shadowed commands, about 57 minutes): setup 231,804 / 232,018 match, start 44,544 / 44,937, gameplay 92,820 / 213,851 match (43.4%). Gameplay non-matches are 116,968 `needs-gameplay`, 3,937 `rust-error`, 126 `diverged`, and no panics. All 369,168 matched commands also match their projections. Every one of 2,169,935 injection trials was detected in the expected column. No commands were skipped.
-- **The run found:**
-  - All 126 divergences came from three tests that replace engine methods (`receipt-event-retention`, `rollback-copy-isolation`, `command-checkpoint`). The harness now classifies such commands as `ts-stubbed` and leaves them out of the headline. A rerun of those files plus `core.test.ts` shows no divergences and 374 stubbed commands. The full-suite numbers above predate this change.
-  - Rust errors are restrictions in the existing Rust admission code that TypeScript does not have. `unsupported command ID` (3,587): `lib.rs` `admit` accepts only IDs made of ASCII letters, digits and `-`, while fixtures use forms such as `participation-fixed-leadership:leadership`. `command names a different match` (348): `resident_finish.rs` checks `matchId`, which the TypeScript engine does not. `expectedVersion: -1` (2): Rust parses the version as `u64`, while TypeScript replays the receipt or answers `stale-version`. The translated `apply` wrapper in the pilot must follow TypeScript on all three.
-  - 17 tests fail only under the harness, because shadowing slows `apply`: planner deadlines and tests with their own timeouts. All 71 tests in those 5 files pass unshadowed.
+- 126 divergences, all from tests that replace engine methods. Such commands are now classified `ts-stubbed` and left out of the headline.
+- Restrictions in the existing Rust admission code that TypeScript does not have. `unsupported command ID` (3,587 commands): `lib.rs` `admit` accepts only IDs made of ASCII letters, digits and `-`, while fixtures use forms such as `participation-fixed-leadership:leadership`. `command names a different match` (348): `resident_finish.rs` checks `matchId`, which the TypeScript engine does not. `expectedVersion: -1` (2): Rust parses the version as `u64`, while TypeScript replays the receipt or answers `stale-version`. **The translated `apply` wrapper in the pilot must follow TypeScript on all three.**
+- Tests with wall-clock budgets (planner deadlines, own timeouts) can fail under the harness and pass without it: 17 in that run, 1 in the next. All pass unshadowed.
+
+**Step 2 status (2026-11-24, not yet committed):**
+
+- The harness records each shadowed command's method footprint (every `Engine.prototype` method it entered) and effect ops, plus methods fixtures call outside `apply`, with SHA-256 provenance of the addon and `engine.ts`. `tools/kernel-parity/coverage-report.mjs` turns a run into the report; `shadow.test.ts` (9 tests) covers it on synthetic data.
+- **Baseline run** (`.b5-experiments/shadow-20261124/full-footprints`, commit `b1a34183` plus the uncommitted step 2 harness, 977 files, 491,319 shadowed commands, 36 minutes): setup 231,804 / 232,018 match, start 44,544 / 44,937, **gameplay 92,572 / 211,823 (43.7%)**, with 2,541 `ts-stubbed` gameplay commands excluded. Non-matching gameplay commands are 115,315 `needs-gameplay` and 3,936 `rust-error` (the admission gaps above); 0 `diverged`, 0 panics. 5,590 of 42,597 tests match on every command. All 2,168,447 injection trials were detected. One test (`tune-computer-weights`) hit its own 60-second timeout under the harness.
+- **Method map:** 2,507 engine methods, 3,683k characters. 2,414 run inside commands; 74 only outside `apply` (projections and queries tests call directly); 19 (11k characters) never run. 18,892 distinct gameplay footprints.
+- **Pilot scope differs from the estimate in size, not count.** Setup commands before the match starts execute 142 methods (estimate: about 130), but 345k characters, 9.4% of method source. `resolveOptionNative` alone is 180k characters, about 5% of the engine, and 44,878 setup commands enter it. The pilot should translate only the branches setup reaches and leave the rest as an explicit `needs-gameplay` fallback, rather than port the whole method. Footprints count a method as soon as it is entered, so they overstate the logic needed; branch-level coverage of `resolveOptionNative` would size this properly.
+- **Translation order:** with the pilot translated, 37.4% of gameplay and match-start commands are unlocked. The greedy order then reaches 65% at 30% of method source, 77% at 50% and 89% at 80%; engine.ts source order stays near 37% until 80%. The full order is in the JSON.
 - Query probes wait for the first translated leaf methods; the Rust engine has none to probe yet.
 
 **Repository state:**
 
-- Work continues on branch `rust-port`, at `20f847d7`. The review amendments to this file are not committed yet.
+- Work continues on branch `rust-port`. Step 1 is `b1a34183`; step 2 is not committed yet.
 - `master` is at `eb443266`. It holds the line-ending normalization commit and the three TypeScript bug-fix commits. It has not been pushed and is 4 commits ahead of `origin/master`.
 - The tag `rust-reference-v1` marks the TypeScript reference at `ba8184f3`. Its provenance and green full-gate results are in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md).
 - The branch `rust-port-backup` (`9f154b6e`) keeps the original unsplit snapshot. Delete it once the split history is accepted.
 - The review's measurement scripts and raw output are in `.b5-experiments/plan-review-20261123/` (ignored by git). `probe.setup.ts` there already wraps `Engine.prototype` the way the shadow harness needs.
 
-**Next step:** commit step 1, then phase 1 step 2: add method footprints to the harness, rerun the full suite into a fresh results directory (which also gives a baseline with `ts-stubbed` separated), and publish `docs/generated/rust-port-coverage.md`. The design step 1 implements:
+**Next step:** commit step 2, then phase 1 step 3, the typed state model, with the round-trip gate (step 4). Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
 - **Rust side.** Use the Node addon's resident handles (`open`, `apply`, `snapshot`, `close` in `crates/b5-kernel/src/node/resident.rs`), following `throughAddon` in `resident-finish.ts`. The addon already catches panics and invalidates its sessions. `open` currently takes the whole catalog on every call; add an operation that registers each distinct catalog once per worker.
@@ -287,7 +289,7 @@ The gameplay spine is the main schedule risk. Until it lands, only setup command
 ## 7. Immediate next actions
 
 1. ~~Build the shadow harness and prove it with injected mismatches (phase 1, step 1).~~ Done 2026-11-24.
-2. Run it over the full suite and publish the baseline coverage report and method map (phase 1, step 2).
+2. ~~Run it over the full suite and publish the baseline coverage report and method map (phase 1, step 2).~~ Done 2026-11-24.
 3. Generate the typed state model and pass the round-trip gate (phase 1, steps 3–4).
 4. Generate the method packets, translate the match setup as the pilot, and record the conventions (phase 1, steps 5–6).
 5. Re-estimate from the pilot, then start the read path and the gameplay spine (phase 2, steps 1–2).

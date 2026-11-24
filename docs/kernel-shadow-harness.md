@@ -21,10 +21,17 @@ On Windows PowerShell, set the variables with `$env:B5_KERNEL_SHADOW="1"` and so
 | `B5_KERNEL_SHADOW_CAP` | Commands shadowed per test, default 2000. Bot sandboxes apply many hypothetical commands; the rest run in TypeScript only and are counted as skipped. |
 | `B5_KERNEL_SHADOW_PROJECT` | `0` skips the projection column. |
 | `B5_KERNEL_SHADOW_INJECT` | `1` corrupts a copy of each matching Rust response in six ways and records whether the harness notices (see below). |
+| `B5_KERNEL_SHADOW_FOOTPRINT` | `0` skips method footprints. They are on by default and feed the coverage report. |
 
 When the variable is unset, `vitest.config.ts` adds no setup file and the suite runs as before. With it set, the test timeout rises to 10 minutes. Shadowing slows every `apply`, so tests with wall-clock budgets can fail under the harness and pass without it: planner tests that hit `PlanningDeadlineExceeded`, and tests that set their own timeout. In the 2026-11-24 full run these were 17 tests in `turn-planning-agent`, `turn-planning-progression`, `benchmark-computer-workers`, `card-weight-matches` and `tune-computer-weights`; all pass unshadowed. A full run takes about an hour.
 
-`shadow-summary.mjs` writes `summary.md` and `summary.json` and exits non-zero when an injection check failed. Step 2 of phase 1 extends the run with the method map and the published coverage report.
+`shadow-summary.mjs` writes `summary.md` and `summary.json` and exits non-zero when an injection check failed. To publish the coverage report and method map (phase 1 step 2) from a full run:
+
+```sh
+node tools/kernel-parity/coverage-report.mjs .b5-experiments/shadow-<date>/run
+```
+
+It writes `docs/generated/rust-port-coverage.md` and `rust-port-coverage.json`; `--out <directory>` writes elsewhere.
 
 ## What it does per command
 
@@ -77,7 +84,22 @@ The harness uses the addon's resident handles. Two operations were added for it 
 
 `open` accepts `catalog` (a registered ID) as an alternative to the inline catalog fields. Registered catalogs are immutable and survive a contained panic. The harness keys catalogs by a hash of their content, keeps at most 32 handles open per worker, and closes them after each test.
 
+## Method footprints and the coverage report
+
+While the setup file is active, every `Engine.prototype` method except `apply` is wrapped, and the wrappers are removed after the test file. Inside a shadowed TypeScript apply, each call adds the method to the command's footprint, including calls from nested applies. Effect ops are read from the `ops` argument of `applyApplicableOps`, through which every card effect op passes. Calls the fixture makes outside `apply`, such as projections or queries, are recorded per file as `called`; calls the harness makes itself are not.
+
+Footprints are stored once per file and distinct footprint (`footprint` lines), and commands refer to them by ID. Method names are written once per run to `methods-<hash>.json`. Each file line records the SHA-256 of the addon and of `engine.ts`, so the report can show which builds produced it.
+
+`coverage-report.mjs` sizes each method as its characters in `engine.ts` and reports:
+
+- commands by verdict per category, per setup command kind, per gameplay flow, per effect op and per fixture file;
+- the fixture tests in which every command matched;
+- the pilot: the methods setup commands execute before the match starts;
+- a translation order, seeded with the pilot, that repeatedly finishes the footprint (gameplay commands plus the command that starts the match) with the most commands per untranslated character, compared with engine.ts source order;
+- the methods no fixture executes, and those executed only outside `apply`.
+
+A method counts as executed when it was entered, even if it returned at its first guard, so footprints overstate the logic a command needs. Module-level helper functions in `engine.ts` are not methods and are not attributed.
+
 ## Not covered yet
 
 - **Query probes.** The design compares read-only engine methods on synchronized states. The Rust engine has no translated query methods yet, so there is nothing to probe; the probe operation is added with the first leaf translations (phase 1 step 6, phase 2 step 1).
-- **Method footprints** are phase 1 step 2.

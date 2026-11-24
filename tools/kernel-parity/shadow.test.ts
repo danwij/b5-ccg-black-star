@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   Comparison, compareCommand, compareProjections, EXPECTED_DETECTION, inject, INJECTIONS, type Projection,
@@ -97,5 +100,53 @@ describe("generated record paths", () => {
     const script = fileURLToPath(new URL("./record-paths.mjs", import.meta.url));
     const run = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
+  }, 60_000);
+});
+
+describe("coverage report", () => {
+  it("separates the pilot, orders translation by commands per character and lists unexecuted methods", () => {
+    const run = mkdtempSync(join(tmpdir(), "b5-coverage-"));
+    try {
+      // Real engine method names, so the report finds their sizes in engine.ts.
+      const methods = ["autoOption", "executeCommandBody", "race", "zoneSeat", "freeCharacterEntryActions"];
+      writeFileSync(join(run, "methods-k.json"), JSON.stringify(methods));
+      mkdirSync(join(run, "commands"));
+      const file = "packages/x.test.ts";
+      const command = (test: string, category: string, verdict: string, footprint: number, ops?: string[]) => ({
+        type: "command", file, test, category, verdict, footprint, ops, kind: "submitChoice",
+        status: category === "gameplay" ? "playing" : "setup", flow: category === "gameplay" ? "action" : null,
+      });
+      const lines = [
+        { type: "file", file, methods: "k", addonSha256: "a", engineSha256: "e", injecting: false, cap: 2000 },
+        command("t1", "setup", "match", 0),
+        command("t1", "gameplay", "match", 1, ["gainInfluence"]),
+        command("t1", "gameplay", "match", 1),
+        command("t2", "gameplay", "match", 1),
+        command("t2", "gameplay", "needs-gameplay", 2, ["gainInfluence", "readyAction"]),
+        command("t3", "gameplay", "ts-stubbed", 1),
+        { type: "footprint", file, id: 0, methods: [0] },
+        { type: "footprint", file, id: 1, methods: [0, 1] },
+        { type: "footprint", file, id: 2, methods: [0, 1, 2] },
+        { type: "called", file, methods: [0, 1, 2, 3] },
+      ];
+      writeFileSync(join(run, "commands", "1-x.jsonl"), `${lines.map(line => JSON.stringify(line)).join("\n")}\n`);
+      const script = fileURLToPath(new URL("./coverage-report.mjs", import.meta.url));
+      const result = spawnSync(process.execPath, [script, run, "--out", join(run, "report")], { encoding: "utf8" });
+      expect(result.status, result.stderr).toBe(0);
+      const report = JSON.parse(readFileSync(join(run, "report", "rust-port-coverage.json"), "utf8"));
+      expect(report.headline).toMatchObject({ gameplayMatched: 3, gameplayTotal: 4, stubbedGameplay: 1, testsMatched: 1, tests: 3 });
+      expect(report.pilot.methods).toEqual(["autoOption"]);
+      expect(report.translationOrder.map((step: { method: string; unlocked: number }) => [step.method, step.unlocked]))
+        .toEqual([["executeCommandBody", 3], ["race", 4]]);
+      expect(report.byOp.find((entry: { group: string }) => entry.group === "gainInfluence")).toMatchObject({ match: 1, "needs-gameplay": 1 });
+      const byName = Object.fromEntries(report.methods.map((entry: { name: string }) => [entry.name, entry]));
+      expect(byName.zoneSeat).toMatchObject({ commands: 0, calledOutsideCommands: true });
+      expect(byName.freeCharacterEntryActions).toMatchObject({ commands: 0, calledOutsideCommands: false });
+      expect(byName.executeCommandBody.characters).toBeGreaterThan(0);
+      const markdown = readFileSync(join(run, "report", "rust-port-coverage.md"), "utf8");
+      expect(markdown).toMatch(/Never executed \(1\)[\s\S]*`freeCharacterEntryActions`/);
+    } finally {
+      rmSync(run, { recursive: true, force: true });
+    }
   }, 60_000);
 });
