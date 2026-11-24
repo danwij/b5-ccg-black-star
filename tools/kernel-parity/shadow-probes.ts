@@ -1,5 +1,5 @@
-// Query probes (Rust port plan, phase 1 step 6): call translated read-only engine methods and
-// helpers on both engines after a matched command, when their states are equal, and compare the
+// Query probes (Rust port plan, phase 1 step 6): call translated engine methods and helpers on
+// both engines after a matched command, when their states are equal, and compare the
 // results under the harness comparison rule. Each spec generates argument lists from the
 // TypeScript engine; an argument is passed to TypeScript as `ts` and to Rust as `rust` (a card is
 // the instance object in TypeScript and its ID in Rust). A spec with `run` probes a module helper
@@ -16,6 +16,8 @@ export type ProbeSpec = {
   calls: (engine: Engine) => ProbeArgument[][];
   /** For module helpers: how TypeScript computes the result from the engine and the `ts` arguments. */
   run?: (engine: Engine, ...args: never[]) => unknown;
+  /** The method changes state: both sides run it on a copy and compare the result and the state. */
+  mutates?: true;
 };
 
 const same = (value: unknown): ProbeArgument => ({ ts: value, rust: value });
@@ -31,6 +33,10 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "activeAgenda", calls: seats },
   { method: "activeIsaMembers", calls: () => [[]] },
   { method: "activeParticipantPolicies", calls: () => [[]] },
+  // Mutators: each runs on a copy of the engine in both languages.
+  { method: "agendaRoundObserve", calls: () => [[]], mutates: true },
+  { method: "agendaVictoryHomeAllowances", calls: () => [[]], mutates: true },
+  { method: "assumeSinclairReplacement", calls: () => [[]], mutates: true },
   {
     method: "agendaRoundControlAllowed",
     calls: engine => engine.state.factions.flatMap(seat => cards(engine).map(([card]) => [same(seat.seatId), card])),

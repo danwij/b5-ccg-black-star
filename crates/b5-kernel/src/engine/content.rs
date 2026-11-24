@@ -29,6 +29,11 @@ impl Content {
     pub fn definition(&self, id: &str) -> Option<&CardDefinition> {
         self.catalog.get(id)
     }
+
+    /// Every definition in catalog order (`deps.catalog.values()`).
+    pub fn definitions(&self) -> impl Iterator<Item = &CardDefinition> {
+        self.catalog.values()
+    }
 }
 
 #[derive(Deserialize)]

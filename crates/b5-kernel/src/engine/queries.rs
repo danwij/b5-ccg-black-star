@@ -5,7 +5,7 @@ use super::{
     blanking::Reader,
     content::get_behavior,
     error::EngineResult,
-    helpers::{action_active, active_factions},
+    helpers::{action_active, active_factions, card_in_play},
 };
 use crate::model::{
     CardInstance, ConflictEntryPolicies, ConflictEntryPoliciesKind, FactionState, JsNumber,
@@ -25,10 +25,7 @@ impl Engine {
 
     // ts: Engine.inPlay
     pub(crate) fn in_play(&self, card: &CardInstance) -> bool {
-        matches!(
-            card.zone,
-            ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
-        )
+        card_in_play(card)
     }
 
     // ts: Engine.bluffRevealBanned

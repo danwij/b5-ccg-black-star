@@ -3,22 +3,20 @@
 //! printed aftermath name applied.
 //!
 //! TypeScript builds the converted and blanked behaviors as object literals of types with hundreds
-//! of optional fields; [`literal`] reads the same literal through serde, so the result has exactly
-//! the fields the literal names.
+//! of optional fields; `helpers::literal` reads the same literal through serde.
 
 use super::{
     Engine,
     blanking::hive_dormant_attachment,
     content::get_behavior,
-    error::{EngineError, EngineResult},
-    helpers::controlled,
+    error::EngineResult,
+    helpers::{controlled, literal},
 };
 use crate::model::{
     ActivatedBehaviorTarget, Behavior, CardInstance, CardInstanceEntryPromotionPresidentProfile,
     CardType, EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, JsNumber,
     MarkAmount, MarkName, PublicCardAbilities, ZoneName,
 };
-use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use std::borrow::Cow;
 
@@ -34,12 +32,6 @@ const ABILITIES: [(&str, AbilityRead); 5] = [
     ("military", |abilities| abilities.military),
     ("leadership", |abilities| abilities.leadership),
 ];
-
-/// A TypeScript object literal read as its declared type.
-fn literal<T: DeserializeOwned>(value: Value) -> EngineResult<T> {
-    serde_json::from_value(value)
-        .map_err(|error| EngineError::InvalidContent(format!("behavior literal: {error}")))
-}
 
 // ts: printedAftermathBehavior (stats.ts)
 /// The aftermath names the printing it was played as, so negation can refer to it.
@@ -67,7 +59,7 @@ impl Engine {
     // ts: Engine.chrysalisWaiver
     /// A seat controls an active card whose character text waives Chrysalis's Vorlon marks.
     pub(crate) fn chrysalis_waiver(&self, actor: &str) -> EngineResult<bool> {
-        for card in controlled(&self.state, actor) {
+        for card in controlled(&self.state.instances, actor) {
             if self.in_play(card)
                 && !self.host_text_blanked(card)?
                 && self.behavior(card)?.is_some_and(|behavior| {

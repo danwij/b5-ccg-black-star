@@ -277,6 +277,9 @@ impl Sessions {
                                 Err(error) if error.is_unsupported() => {
                                     json!({"ok": false, "unsupported": true, "error": error.to_string()})
                                 }
+                                Err(error) if error.rejection().is_some() => {
+                                    json!({"ok": false, "rejected": error.rejection(), "error": error.to_string()})
+                                }
                                 Err(error) => json!({"ok": false, "error": error.to_string()}),
                             }
                         })

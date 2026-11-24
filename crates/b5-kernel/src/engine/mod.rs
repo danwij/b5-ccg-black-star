@@ -6,6 +6,7 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod agenda;
+mod agenda_rounds;
 mod behavior;
 mod blanking;
 pub mod content;

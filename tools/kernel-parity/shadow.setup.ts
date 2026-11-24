@@ -229,15 +229,24 @@ if (setting) {
   // TypeScript after-state of sampled commands in both engines. Probed: shadow-probes.ts ∩ the addon.
   let rustProbeMethods: Set<string> | undefined;
   let shadowedCommands = 0;
+  /** An independent engine on exactly this state: the constructor's legacy-save repairs are undone. */
+  const engineCopy = (engine: Engine, stateText: string): Engine => {
+    const internal = engine as unknown as { deps: ConstructorParameters<typeof Engine>[4] };
+    const state = JSON.parse(stateText) as Engine["state"];
+    const copy = new Engine(state.matchId, state.manifest, [], 1, internal.deps, state);
+    (copy as unknown as { state: Engine["state"] }).state = JSON.parse(stateText) as Engine["state"];
+    return copy;
+  };
+
   const runProbes = (engine: Engine, stateText: string, catalogId: number, row: Row) => {
     if (!rustProbeMethods) {
       const listed = request({ op: "probe-methods" });
       rustProbeMethods = new Set(listed.ok ? (listed.value as string[]) : []);
     }
-    const calls: Array<{ method: string; ts: unknown[]; rust: unknown[]; run?: (engine: Engine, ...args: never[]) => unknown }> = [];
+    const calls: Array<{ method: string; ts: unknown[]; rust: unknown[]; run?: (engine: Engine, ...args: never[]) => unknown; mutates?: true }> = [];
     for (const spec of PROBES) {
       if (!rustProbeMethods.has(spec.method)) continue;
-      for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust), run: spec.run });
+      for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust), run: spec.run, mutates: spec.mutates });
     }
     if (!calls.length) return;
     const batch = JSON.stringify(calls.map(call => ({ method: call.method, args: call.rust })));
@@ -247,7 +256,7 @@ if (setting) {
       Object.assign(row, { probe: "state-error", probeDetail: answered.error.slice(0, 400) });
       return;
     }
-    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean }>;
+    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean; rejected?: string }>;
     const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
     let outcome: NonNullable<Row["probe"]> = "match";
     calls.forEach((call, index) => {
@@ -256,19 +265,35 @@ if (setting) {
       totals.calls += 1;
       const label = `${call.method}(${JSON.stringify(call.rust).slice(1, -1)})`;
       let expected: unknown;
+      const rust = results[index];
       try {
-        const value = call.run ? call.run(engine, ...(call.ts as never[])) : methods[call.method](...call.ts);
-        expected = JSON.parse(JSON.stringify(value) ?? "null");
-        // A probe that only ever sees false, null, 0, "" or empty values proves little.
-        const trivial = expected === false || expected === null || expected === 0 || expected === ""
-          || (typeof expected === "object" && Object.keys(expected as object).length === 0);
-        if (!trivial) totals.nonTrivial += 1;
+        if (call.mutates) {
+          // A mutator runs on its own copy, so the engine under test keeps its state.
+          const copy = engineCopy(engine, stateText);
+          const result = (copy as unknown as Record<string, (...args: unknown[]) => unknown>)[call.method](...call.ts);
+          const after = JSON.stringify(copy.snapshot());
+          expected = { result: JSON.parse(JSON.stringify(result) ?? "null"), state: JSON.parse(after) };
+          if (after !== stateText) totals.nonTrivial += 1;
+        } else {
+          const value = call.run ? call.run(engine, ...(call.ts as never[])) : methods[call.method](...call.ts);
+          expected = JSON.parse(JSON.stringify(value) ?? "null");
+          // A probe that only ever sees false, null, 0, "" or empty values proves little.
+          const trivial = expected === false || expected === null || expected === 0 || expected === ""
+            || (typeof expected === "object" && Object.keys(expected as object).length === 0);
+          if (!trivial) totals.nonTrivial += 1;
+        }
       } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        // A rejection with TypeScript's message is the same answer.
+        if (rust?.rejected !== undefined && rust.rejected === message) {
+          totals.match += 1;
+          return;
+        }
         totals.tsError += 1;
-        totals.example ??= `${label}: TypeScript threw ${error instanceof Error ? error.message : String(error)}`;
+        totals.example ??= `${label}: TypeScript threw ${message}${rust?.ok ? "; Rust answered" : ""}`;
+        if (rust?.ok && outcome === "match") outcome = "diverged";
         return;
       }
-      const rust = results[index];
       // A path Rust has not translated yet is coverage, not a divergence.
       if (rust?.unsupported) {
         totals.unsupported += 1;
@@ -280,7 +305,10 @@ if (setting) {
         if (outcome === "match") outcome = "rust-error";
         return;
       }
-      const difference = comparison.first("probe", expected, rust.value);
+      const difference = call.mutates
+        ? comparison.first("probe", (expected as { result: unknown }).result, (rust.value as { result?: unknown }).result)
+          ?? comparison.first("state", (expected as { state: unknown }).state, (rust.value as { state?: unknown }).state)
+        : comparison.first("probe", expected, rust.value);
       if (difference) {
         totals.diverged += 1;
         totals.example ??= `${label}: ${difference.detail} at ${difference.path}`;

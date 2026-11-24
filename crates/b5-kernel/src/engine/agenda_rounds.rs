@@ -1,0 +1,205 @@
+//! Agenda-round bookkeeping the engine runs after each command: Forging thresholds and the
+//! influence allowances of an agenda-victory home conquest.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{card_in_play, controlled, literal, safe_integer},
+};
+use crate::model::{
+    AgendaBehaviorAgendaRoundPolicy, CardInstanceAgendaRoundData, FactionStateScheduledInfluence,
+    MatchState, js,
+};
+use serde_json::json;
+
+/// The races a Forging agenda can name, in the order it offers them.
+const FORGING_RACES: [&str; 7] = [
+    "Centauri",
+    "Human",
+    "Minbari",
+    "Narn",
+    "Non-Aligned",
+    "Shadow",
+    "Vorlon",
+];
+
+/// `source.agendaRoundData ??= { generation: source.entryGeneration }`
+fn round_data(
+    data: &mut Option<CardInstanceAgendaRoundData>,
+    generation: i64,
+) -> &mut CardInstanceAgendaRoundData {
+    data.get_or_insert_with(|| CardInstanceAgendaRoundData {
+        generation,
+        species: None,
+        races: None,
+        threshold: None,
+        seed_occurrences: None,
+        seizing_claims: None,
+    })
+}
+
+impl Engine {
+    /// `Math.floor(this.effectiveBabylonInfluence() / 5)`, the Forging threshold the station allows.
+    fn forging_cap(&self) -> EngineResult<i64> {
+        let influence = self.effective_babylon_influence()?;
+        safe_integer(js::floor(influence.0 / 5.0), "agendaRoundData.threshold")
+    }
+
+    /// The instance a mutator looked up by ID; it was collected from the same state.
+    fn instance_mut(&mut self, id: &str) -> EngineResult<&mut crate::model::CardInstance> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    // ts: Engine.agendaRoundObserve
+    /// Raise every face-up Forging agenda's threshold to what Babylon 5's influence allows. A
+    /// blanked or neutralized one only records the threshold; an active one names a race per step.
+    pub(crate) fn agenda_round_observe(&mut self) -> EngineResult<()> {
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.face_down
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior
+                        .agenda
+                        .as_ref()
+                        .and_then(|agenda| agenda.agenda_round_policy)
+                        == Some(AgendaBehaviorAgendaRoundPolicy::Forging)
+                })
+            {
+                sources.push(card.id.clone());
+            }
+        }
+        for id in sources {
+            let source = self
+                .state
+                .instances
+                .get(&id)
+                .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
+            let generation = source.entry_generation;
+            if self.host_text_blanked(source)? || source.neutralized {
+                let cap = self.forging_cap()?;
+                let data = round_data(&mut self.instance_mut(&id)?.agenda_round_data, generation);
+                data.threshold = Some(data.threshold.unwrap_or(0).max(cap));
+            } else {
+                self.agenda_round_forging_threshold(&id)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.agendaRoundForgingThreshold
+    /// Step the threshold up to the cap. Each step with a race left to name asks the controller
+    /// (`continuityRuleDecision`), which is not translated yet.
+    pub(crate) fn agenda_round_forging_threshold(&mut self, id: &str) -> EngineResult<()> {
+        let current = self.forging_cap()?;
+        let source = self.instance_mut(id)?;
+        let generation = source.entry_generation;
+        let data = round_data(&mut source.agenda_round_data, generation);
+        let races = data.races.get_or_insert_with(Vec::new);
+        while data.threshold.unwrap_or(0) < current {
+            let next = data.threshold.unwrap_or(0) + 1;
+            if FORGING_RACES
+                .iter()
+                .any(|race| !races.iter().any(|named| named == race))
+            {
+                return Err(EngineError::Unsupported("continuityRuleDecision"));
+            }
+            data.threshold = Some(next);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.agendaVictoryHomeAllowances
+    /// A conquered agenda-victory home grants its controller temporary influence each turn
+    /// (printed Military above 10). The grant is suspended while the home is lost and resumes
+    /// when it is held again.
+    pub(crate) fn agenda_victory_home_allowances(&mut self) -> EngineResult<()> {
+        let MatchState {
+            factions,
+            instances,
+            next_serial,
+            turn,
+            ..
+        } = &mut self.state;
+        let turn = *turn;
+        for seat in factions.iter_mut() {
+            for grant in seat.scheduled_influence.iter_mut().flatten() {
+                let Some(reference) = grant.home_conquest.as_ref() else {
+                    continue;
+                };
+                if grant.turn != turn {
+                    continue;
+                }
+                let active = instances
+                    .get(&reference.location_id)
+                    .is_some_and(|location| {
+                        card_in_play(location)
+                            && reference.generation == location.entry_generation
+                            && location.controller_seat == seat.seat_id
+                            && location.agenda_victory_home.iter().flatten().any(|home| {
+                                home.actor == seat.seat_id
+                                    && home.generation == location.entry_generation
+                            })
+                    });
+                let suspended = grant.suspended == Some(true);
+                if !active && !suspended {
+                    seat.temporary_influence =
+                        (seat.temporary_influence - grant.remaining.unwrap_or(0)).max(0);
+                    grant.suspended = Some(true);
+                } else if active && suspended {
+                    seat.temporary_influence += grant.remaining.unwrap_or(0);
+                    grant.suspended = Some(false);
+                }
+            }
+            let locations: Vec<&str> = controlled(instances, &seat.seat_id)
+                .filter(|card| card_in_play(card))
+                .map(|card| card.id.as_str())
+                .collect();
+            for id in locations {
+                let Some(location) = instances.get(id) else {
+                    continue;
+                };
+                let Some(home) = location.agenda_victory_home.iter().flatten().find(|home| {
+                    home.actor == seat.seat_id && home.generation == location.entry_generation
+                }) else {
+                    continue;
+                };
+                let granted = seat.scheduled_influence.iter().flatten().any(|grant| {
+                    grant.turn == turn
+                        && grant.home_conquest.as_ref().is_some_and(|conquest| {
+                            conquest.location_id == location.id
+                                && conquest.generation == location.entry_generation
+                        })
+                });
+                if granted {
+                    continue;
+                }
+                let amount = safe_integer(
+                    js::max(0.0, home.printed_military.0 - 10.0),
+                    "scheduledInfluence.amount",
+                )?;
+                let serial = *next_serial;
+                *next_serial += 1;
+                let grant: FactionStateScheduledInfluence = literal(json!({
+                    "id": format!("home-quota-{serial}"),
+                    "turn": turn,
+                    "amount": amount,
+                    "remaining": amount,
+                    "allowanceSpent": 0,
+                    "activated": true,
+                    "extensionChecked": true,
+                    "countsForInitiative": false,
+                    "homeConquest": { "locationId": location.id, "generation": location.entry_generation },
+                }))?;
+                seat.scheduled_influence
+                    .get_or_insert_with(Vec::new)
+                    .push(grant);
+                seat.temporary_influence += amount;
+            }
+        }
+        Ok(())
+    }
+}

@@ -4,7 +4,31 @@
 //! compute directly.
 
 use super::error::{EngineError, EngineResult};
-use crate::model::{CardInstance, FactionState, MatchState, js};
+use crate::model::{CardInstance, FactionState, JsNumber, JsRecord, MatchState, ZoneName, js};
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+
+/// A TypeScript object literal read as its declared type. Literals of types with many optional
+/// fields are written as JSON so the result has exactly the fields the literal names.
+pub(crate) fn literal<T: DeserializeOwned>(value: Value) -> EngineResult<T> {
+    serde_json::from_value(value)
+        .map_err(|error| EngineError::InvalidContent(format!("object literal: {error}")))
+}
+
+/// A number stored into a census-typed `i64` field; anything else the model cannot hold.
+pub(crate) fn safe_integer(value: f64, field: &str) -> EngineResult<i64> {
+    JsNumber(value).to_safe_integer().ok_or_else(|| {
+        EngineError::InvalidContent(format!("{field} would hold {value}, not a safe integer"))
+    })
+}
+
+// ts: Engine.inPlay, as a free function for code that holds the state mutably.
+pub(crate) fn card_in_play(card: &CardInstance) -> bool {
+    matches!(
+        card.zone,
+        ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+    )
+}
 
 // ts: faction (packages/engine-kernel/src/stats.ts)
 pub(crate) fn faction<'a>(state: &'a MatchState, seat_id: &str) -> EngineResult<&'a FactionState> {
@@ -18,10 +42,10 @@ pub(crate) fn faction<'a>(state: &'a MatchState, seat_id: &str) -> EngineResult<
 // ts: controlled (packages/engine-kernel/src/stats.ts), without its zone filter
 /// The cards a seat controls, in instance order; uncontrolled globals belong to no seat.
 pub(crate) fn controlled<'a>(
-    state: &'a MatchState,
-    seat_id: &'a str,
+    instances: &'a JsRecord<CardInstance>,
+    seat_id: &str,
 ) -> impl Iterator<Item = &'a CardInstance> {
-    state.instances.values().filter(move |card| {
+    instances.values().filter(move |card| {
         card.uncontrolled_global != Some(true) && card.controller_seat == seat_id
     })
 }

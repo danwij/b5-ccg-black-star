@@ -50,7 +50,7 @@ impl Engine {
         seat: &FactionState,
     ) -> EngineResult<Option<Cow<'static, AgendaBehavior>>> {
         let Some(card) =
-            controlled(&self.state, &seat.seat_id).find(|card| card.zone == ZoneName::Agenda)
+            controlled(&self.state.instances, &seat.seat_id).find(|card| card.zone == ZoneName::Agenda)
         else {
             return Ok(None);
         };
@@ -144,7 +144,7 @@ impl Engine {
                 0.0
             } else {
                 let mut count = 0_u32;
-                for card in controlled(&self.state, &seat.seat_id) {
+                for card in controlled(&self.state.instances, &seat.seat_id) {
                     if self.in_play(card)
                         && self.def(card)?.primary_type == CardType::Location
                         && self.loyal_to(card, Some(&seat.race))?

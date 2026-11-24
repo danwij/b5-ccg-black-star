@@ -1,5 +1,7 @@
-//! Query probes: run a translated read-only engine method on a state and return its result as
-//! JSON, so the shadow harness can compare it with the TypeScript method on the same state.
+//! Query probes: run a translated engine method on a state and return its result as JSON, so the
+//! shadow harness can compare it with the TypeScript method on the same state. A method that
+//! changes state runs on a copy of the engine and answers `{ result, state }` with the state it
+//! leaves ([`mutate`]); the harness runs TypeScript's on a copy too and compares both.
 //!
 //! Arguments arrive as JSON: a card is its instance ID, a seat (`FactionState`) its seat ID, and an
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
@@ -17,7 +19,10 @@ pub const METHODS: &[&str] = &[
     "activeIsaMembers",
     "activeParticipantPolicies",
     "agendaRoundControlAllowed",
+    "agendaRoundObserve",
     "agendaRoundSources",
+    "agendaVictoryHomeAllowances",
+    "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
     "chrysalisWaiver",
@@ -65,6 +70,14 @@ impl ProbeError {
     /// The method reached a path the port has not translated; not a divergence.
     pub fn is_unsupported(&self) -> bool {
         matches!(self, Self::Engine(EngineError::Unsupported(_)))
+    }
+
+    /// The message of a rejection, which a TypeScript `throw` with the same message matches.
+    pub fn rejection(&self) -> Option<&str> {
+        match self {
+            Self::Engine(EngineError::Rejected(message)) => Some(message),
+            _ => None,
+        }
     }
 }
 
@@ -141,6 +154,17 @@ fn json<T: Serialize>(value: T) -> Result<Value, ProbeError> {
     serde_json::to_value(value).map_err(ProbeError::Result)
 }
 
+/// A mutator probe: run the method on a copy of the engine and answer with its result and the
+/// state it leaves, which the harness compares with TypeScript's under the command state rule.
+fn mutate<T: Serialize>(
+    engine: &Engine,
+    run: impl FnOnce(&mut Engine) -> Result<T, EngineError>,
+) -> Result<Value, ProbeError> {
+    let mut copy = engine.clone();
+    let result = run(&mut copy)?;
+    Ok(serde_json::json!({ "result": json(result)?, "state": json(&copy.state)? }))
+}
+
 /// Run `method` (its TypeScript name) with JSON `args` and return the result as JSON.
 pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, ProbeError> {
     let arguments = Arguments {
@@ -160,6 +184,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let sources = engine.agenda_round_sources(arguments.parsed(0)?, actor.as_deref())?;
             json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
         }
+        "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
+        "agendaVictoryHomeAllowances" => mutate(engine, Engine::agenda_victory_home_allowances),
+        "assumeSinclairReplacement" => mutate(engine, |copy| {
+            copy.assume_sinclair_replacement();
+            Ok(())
+        }),
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
         "continuityKind" => json(engine.continuity_kind(arguments.card(0)?)?),
         "continuitySources" => {

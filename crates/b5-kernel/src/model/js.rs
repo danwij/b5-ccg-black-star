@@ -47,6 +47,18 @@ impl PartialOrd<i64> for JsNumber {
     }
 }
 
+/// `Number.MAX_SAFE_INTEGER`.
+pub const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
+
+impl JsNumber {
+    /// The value as an `i64` when it is a safe integer, the values a census-typed `i64` field
+    /// holds; `None` for fractions, unsafe magnitudes and NaN.
+    pub fn to_safe_integer(self) -> Option<i64> {
+        // Exact: a safe integer is within i64 range and has no fractional part.
+        (self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER).then_some(self.0 as i64)
+    }
+}
+
 impl From<f64> for JsNumber {
     fn from(value: f64) -> Self {
         Self(value)

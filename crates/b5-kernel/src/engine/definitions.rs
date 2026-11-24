@@ -59,6 +59,25 @@ impl Engine {
         Ok(definition)
     }
 
+    // ts: Engine.assumeSinclairReplacement
+    /// Sheridan has replaced Sinclair: every Jeffrey Sinclair identity is banned, in catalog order.
+    pub(crate) fn assume_sinclair_replacement(&mut self) {
+        self.state.sheridan_succeeded_sinclair = Some(true);
+        self.state.sinclair_assumed_replaced = Some(true);
+        for definition in self.content.definitions() {
+            if definition.name == "Jeffrey Sinclair"
+                && !self
+                    .state
+                    .banned_identity_keys
+                    .contains(&definition.identity_key)
+            {
+                self.state
+                    .banned_identity_keys
+                    .push(definition.identity_key.clone());
+            }
+        }
+    }
+
     // ts: Engine.loyalTo
     /// `race` is `None` for a `null` race; an `undefined` race is never loyal (callers that can
     /// pass one answer `false`). `cardLoyalTo` applies the effective printing to `def` again.
