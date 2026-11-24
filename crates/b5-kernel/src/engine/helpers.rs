@@ -3,7 +3,17 @@
 //! (`withProjectionStatCache`, `scopedCardBehavior`) only memoize within a read, so translations
 //! compute directly.
 
+use super::error::{EngineError, EngineResult};
 use crate::model::{CardInstance, FactionState, MatchState, js};
+
+// ts: faction (packages/engine-kernel/src/stats.ts)
+pub(crate) fn faction<'a>(state: &'a MatchState, seat_id: &str) -> EngineResult<&'a FactionState> {
+    state
+        .factions
+        .iter()
+        .find(|entry| entry.seat_id == seat_id)
+        .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))
+}
 
 // ts: controlled (packages/engine-kernel/src/stats.ts), without its zone filter
 /// The cards a seat controls, in instance order; uncontrolled globals belong to no seat.

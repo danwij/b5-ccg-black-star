@@ -47,6 +47,18 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "behavior", calls: cards },
   { method: "bluffRevealBanned", calls: cards },
   { method: "chrysalisWaiver", calls: seatIds },
+  { method: "continuityKind", calls: cards },
+  {
+    method: "continuitySources",
+    // The kinds cards on the board have, and one kind (Shambah) for the empty answer.
+    calls: engine => [...new Set([...Object.values(engine.state.instances).map(card => (engine as unknown as {
+      continuityKind(card: CardInstance): string | undefined;
+    }).continuityKind(card)), "shambah"])].filter(kind => kind !== undefined)
+      .flatMap(kind => [false, true].map(includeBlanked => [same(kind), same(includeBlanked)])),
+    run: (engine, kind: string, includeBlanked: boolean) => (engine as unknown as {
+      continuitySources(kind: string, includeBlanked: boolean): CardInstance[];
+    }).continuitySources(kind, includeBlanked).map(card => card.id),
+  },
   { method: "def", calls: cards },
   { method: "effectiveBabylonInfluence", calls: () => [[]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
@@ -60,6 +72,14 @@ export const PROBES: readonly ProbeSpec[] = [
     calls: engine => cards(engine).flatMap(([card]) => ["Centauri", "Human", "Minbari", "Narn", "Shadow", null].map(race => [card, same(race)])),
   },
   { method: "name", calls: engine => [...seatIds(engine), [same("no-such-seat")]] },
+  {
+    method: "omenDirectValues",
+    calls: engine => [undefined, ...engine.state.factions.map(seat => seat.seatId)].map(controller => [{ ts: controller, rust: controller ?? null }]),
+    run: (engine, controller: string | undefined) => (engine as unknown as {
+      omenDirectValues(controller?: string): Array<{ source: CardInstance; seat: { seatId: string }; raw: number }>;
+    }).omenDirectValues(controller).map(({ source, seat, raw }) => ({ source: source.id, seat: seat.seatId, raw })),
+  },
+  { method: "ongoingKind", calls: cards },
   { method: "permanentElder", calls: each("shadow", "vorlon") },
   { method: "politicalRace", calls: seats },
   {

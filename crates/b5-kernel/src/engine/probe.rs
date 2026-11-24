@@ -21,6 +21,8 @@ pub const METHODS: &[&str] = &[
     "behavior",
     "bluffRevealBanned",
     "chrysalisWaiver",
+    "continuityKind",
+    "continuitySources",
     "def",
     "effectiveBabylonInfluence",
     "entryPolicies",
@@ -30,6 +32,8 @@ pub const METHODS: &[&str] = &[
     "leadersWorldTheoAllowed",
     "loyalTo",
     "name",
+    "omenDirectValues",
+    "ongoingKind",
     "permanentElder",
     "politicalRace",
     "stats.cardTextBlanked",
@@ -157,6 +161,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
         }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
+        "continuityKind" => json(engine.continuity_kind(arguments.card(0)?)?),
+        "continuitySources" => {
+            let sources = engine.continuity_sources(arguments.parsed(0)?, arguments.parsed(1)?)?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
+        "omenDirectValues" => {
+            let controller: Option<String> = arguments.parsed(0)?;
+            json(engine.omen_direct_values(controller.as_deref())?)
+        }
+        "ongoingKind" => json(engine.ongoing_kind(arguments.card(0)?)?),
         "effectiveBabylonInfluence" => json(engine.effective_babylon_influence()?),
         "loyalTo" => {
             let race: Option<String> = arguments.parsed(1)?;

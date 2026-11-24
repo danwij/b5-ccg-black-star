@@ -9,6 +9,7 @@ mod agenda;
 mod behavior;
 mod blanking;
 pub mod content;
+mod continuity;
 mod definitions;
 pub mod error;
 mod helpers;
