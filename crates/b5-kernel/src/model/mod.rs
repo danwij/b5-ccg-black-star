@@ -1,0 +1,143 @@
+//! The typed match state (Rust port plan, phase 1 step 3).
+//!
+//! `generated.rs` is produced from the TypeScript `MatchState` type by
+//! `tools/kernel-parity/rust-model.mjs`; this module holds the hand-written support it uses.
+//! Records are insertion-ordered maps, structs reject fields the types do not declare, and
+//! optional fields keep missing and `null` apart:
+//!
+//! | TypeScript          | Rust                | Missing | `null`        |
+//! | ------------------- | ------------------- | ------- | ------------- |
+//! | `field: T`          | `T`                 | error   | error         |
+//! | `field: T \| null`  | `Option<T>`         | error   | `None`        |
+//! | `field?: T`         | `Option<T>`         | `None`  | error         |
+//! | `field?: T \| null` | `Option<Option<T>>` | `None`  | `Some(None)`  |
+//! | `unknown`           | `Value`             | error   | `Value::Null` |
+
+// Kept byte-for-byte as generated, so `rust-model.mjs --check` can compare it.
+#[rustfmt::skip]
+mod generated;
+mod js;
+
+pub use generated::*;
+pub use js::JsNumber;
+
+use serde::{Deserialize, Deserializer};
+use serde_json::Value;
+
+/// Reads an optional field that is present. A missing field takes the `default` instead, so only
+/// a present value reaches this function, and `null` is read as the inner type's `null` (an error
+/// for non-nullable types, `Some(None)` for nullable ones).
+fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
+/// Reads a required nullable field. Naming a function here also stops serde from treating the
+/// missing field as `None`, so a missing field is an error.
+fn required_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Option::<T>::deserialize(deserializer)
+}
+
+impl MatchState {
+    /// Read a checkpoint as produced by the TypeScript `Engine.snapshot()`.
+    pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
+        serde_json::from_value(value)
+    }
+
+    /// Write the checkpoint back to JSON. Struct fields come out in declaration order, record
+    /// entries in insertion order.
+    pub fn to_value(&self) -> Result<Value, serde_json::Error> {
+        serde_json::to_value(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use indexmap::IndexMap;
+    use serde::Serialize;
+    use serde_json::json;
+    use std::error::Error;
+
+    // The attribute pattern the generator emits for each kind of field.
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Fields {
+        #[serde(rename = "required")]
+        required: String,
+        #[serde(rename = "nullable", deserialize_with = "required_nullable")]
+        nullable: Option<JsNumber>,
+        #[serde(
+            rename = "optional",
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "present"
+        )]
+        optional: Option<bool>,
+        #[serde(
+            rename = "optionalNullable",
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "present"
+        )]
+        optional_nullable: Option<Option<String>>,
+        #[serde(
+            rename = "opaque",
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "present"
+        )]
+        opaque: Option<Value>,
+        #[serde(rename = "record")]
+        record: IndexMap<String, JsNumber>,
+    }
+
+    fn round_trip(value: Value) -> Result<Value, Box<dyn Error>> {
+        let fields: Fields = serde_json::from_value(value)?;
+        Ok(serde_json::to_value(fields)?)
+    }
+
+    #[test]
+    fn keeps_missing_and_null_apart() -> Result<(), Box<dyn Error>> {
+        let all = json!({"required":"a","nullable":null,"optional":true,"optionalNullable":null,"opaque":null,"record":{}});
+        assert_eq!(round_trip(all.clone())?, all);
+        let missing = json!({"required":"a","nullable":2,"record":{}});
+        assert_eq!(round_trip(missing.clone())?, missing);
+        let fields: Fields = serde_json::from_value(
+            json!({"required":"a","nullable":null,"optionalNullable":null,"opaque":null,"record":{}}),
+        )?;
+        assert_eq!(fields.optional_nullable, Some(None));
+        assert_eq!(fields.opaque, Some(Value::Null));
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_missing_required_null_optional_and_unknown_fields() {
+        for value in [
+            json!({"nullable":null,"record":{}}),
+            json!({"required":"a","record":{}}),
+            json!({"required":"a","nullable":null,"optional":null,"record":{}}),
+            json!({"required":"a","nullable":null,"record":{},"extra":1}),
+        ] {
+            assert!(
+                serde_json::from_value::<Fields>(value.clone()).is_err(),
+                "{value}"
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_record_insertion_order() -> Result<(), Box<dyn Error>> {
+        let value = json!({"required":"a","nullable":null,"record":{"z":1,"a":2,"m":3}});
+        let text = serde_json::to_string(&serde_json::from_value::<Fields>(value)?)?;
+        assert!(text.ends_with(r#""record":{"z":1,"a":2,"m":3}}"#), "{text}");
+        Ok(())
+    }
+}

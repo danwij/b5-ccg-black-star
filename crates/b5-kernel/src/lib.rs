@@ -8,6 +8,7 @@ mod deck_validation;
 mod event_finalization;
 pub mod influence_payment;
 mod match_random;
+pub mod model;
 mod resident_ability_actions;
 mod resident_action_start;
 mod resident_aftermath;

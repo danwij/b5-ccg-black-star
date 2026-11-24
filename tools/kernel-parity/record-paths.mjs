@@ -5,16 +5,13 @@
 //   node tools/kernel-parity/record-paths.mjs [--check]
 //
 // Writes tools/kernel-parity/generated/record-paths.json. With --check, exits non-zero when the
-// committed file is out of date instead of writing it. The phase 1 typed-model generator will
-// take this over; until then this is the single source of the comparison rule's record list.
-import ts from "typescript";
+// committed file is out of date instead of writing it. It shares the record rule and the type
+// substitutions with the typed-model generator, rust-model.mjs, through ts-types.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { isRecordLike, loadTypes, recordValueTypes, root, ts } from "./ts-types.mjs";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
 const output = join(root, "tools/kernel-parity/generated/record-paths.json");
-const entry = join(root, "tools/kernel-parity/record-paths.entry.ts");
 
 // Each root names the value the harness compares and the exported type that describes it.
 const roots = [
@@ -23,23 +20,7 @@ const roots = [
   ["event", "PublicEvent"],
 ];
 
-const program = ts.createProgram([entry], {
-  target: ts.ScriptTarget.ES2022,
-  module: ts.ModuleKind.ESNext,
-  moduleResolution: ts.ModuleResolutionKind.Bundler,
-  strict: true,
-  skipLibCheck: true,
-  noEmit: true,
-  resolveJsonModule: true,
-  types: [],
-  baseUrl: root,
-  // Workspace links may be Windows junctions; resolve packages from source directly.
-  paths: { "@b5/*": ["packages/*/src/index.ts"] },
-});
-const checker = program.getTypeChecker();
-const source = program.getSourceFile(entry);
-if (!source) throw new Error(`Cannot read ${entry}.`);
-const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(source));
+const { checker, exported, substitute } = loadTypes();
 
 const records = new Set();
 const structs = new Set();
@@ -49,23 +30,8 @@ const truncated = new Set();
 const aliases = new Map();
 const MAX_DEPTH = 48;
 
-const isRecordLike = type => {
-  if (checker.getIndexInfoOfType(type, ts.IndexKind.String)) return true;
-  if (!(type.flags & ts.TypeFlags.Object)) return false;
-  // Record<K, V> and Partial<Record<K, V>> over literal key unions resolve to mapped types with
-  // declared properties. Their keys are still data, inserted in play order. Partial<Interface>
-  // is a mapped type too, but its keys are fields, so look at the written form.
-  const text = checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias);
-  return /^(Readonly<|Partial<|Required<)*Record</.test(text);
-};
-
-const recordValueType = type => {
-  const index = checker.getIndexInfoOfType(type, ts.IndexKind.String);
-  if (index) return [index.type];
-  return checker.getPropertiesOfType(type).map(property => checker.getTypeOfSymbol(property));
-};
-
-function walk(type, pattern, stack) {
+function walk(declared, pattern, stack) {
+  const type = substitute(declared);
   const earlier = stack.find(frame => frame.type === type);
   if (earlier) {
     aliases.set(pattern, earlier.pattern);
@@ -90,9 +56,9 @@ function walk(type, pattern, stack) {
     for (const element of checker.getTypeArguments(type)) walk(element, `${pattern}.[]`, next);
     return;
   }
-  if (isRecordLike(type)) {
+  if (isRecordLike(checker, type)) {
     records.add(pattern);
-    for (const value of recordValueType(type)) walk(value, `${pattern}.{}`, next);
+    for (const value of recordValueTypes(checker, type)) walk(value, `${pattern}.{}`, next);
     return;
   }
   structs.add(pattern);
@@ -101,11 +67,7 @@ function walk(type, pattern, stack) {
   }
 }
 
-for (const [name, typeName] of roots) {
-  const symbol = exports.find(candidate => candidate.getName() === typeName);
-  if (!symbol) throw new Error(`The entry file does not export ${typeName}.`);
-  walk(checker.getDeclaredTypeOfSymbol(symbol), name, []);
-}
+for (const [name, typeName] of roots) walk(exported(typeName), name, []);
 
 // A position typed as a record in one union member and a struct in another compares in order.
 const conflicts = [...records].filter(pattern => structs.has(pattern)).sort();

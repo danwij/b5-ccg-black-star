@@ -9,6 +9,28 @@ Checkpoint data the offline port does not own yet stays in an ordered JSON tree.
 The library and parity executable forbid unsafe Rust. The optional addon uses Neon's safe Node-API interface for argument handling and registration.
 Run `npm run lint:kernel:rust` to check the kernel, CLI, addon, and Rust tests. Clippy forbids `.unwrap()` across those targets. The npm addon build runs this check before compiling.
 
+## Typed match state
+
+`src/model` holds the typed match state for the structural port (phase 1 step 3 of [`RUST_PORT_COMPLETION_PLAN.md`](../../RUST_PORT_COMPLETION_PLAN.md)). `model/generated.rs` is generated from the TypeScript `MatchState` type; do not edit it:
+
+```sh
+node tools/kernel-parity/rust-model.mjs           # regenerate
+node tools/kernel-parity/rust-model.mjs --check   # fail if stale (also run by tools/kernel-parity/shadow.test.ts)
+```
+
+- Records (`Record<…>`, index signatures) are `IndexMap<String, V>`, so insertion order survives. Struct-like objects are structs with `deny_unknown_fields`: a field the types do not declare fails to load instead of disappearing.
+- Optional fields keep missing and `null` apart; the table in `model/mod.rs` gives the mapping.
+- `number` is `JsNumber`, which writes integral values the way `JSON.stringify` does. Per-field integer and float semantics come with the round-trip gate.
+- String literal unions are enums. Object unions with a literal-valued property (for example `kind`) are internally tagged enums; other unions are untagged.
+- `unknown` positions, including the `resume` payloads, stay `serde_json::Value` until their flows are typed.
+- Where the engine stores more than a type declares, `tools/kernel-parity/ts-types.mjs` substitutes a wider type (the engine's `ChoiceOption` is read as the rules-api `ChoiceOption`) and `rust-model.mjs` lists undeclared fields with the reason for each. Both generators fail when an entry goes stale.
+
+`model-round-trip <file>...` loads checkpoints, or the states in shadow-harness case files, into the model and checks that they export unchanged (ignoring key order):
+
+```sh
+cargo run --release --bin model-round-trip -- .b5-experiments/<run>/cases/*.json
+```
+
 ## Choose the server backend
 
 Select the backend at server startup. All modes use the existing snapshot format.

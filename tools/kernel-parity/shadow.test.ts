@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,6 +98,14 @@ describe("shadow command verdicts", () => {
 describe("generated record paths", () => {
   it("are current with model.ts", () => {
     const script = fileURLToPath(new URL("./record-paths.mjs", import.meta.url));
+    const run = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+  }, 60_000);
+
+  // Validation workspaces copy tools/kernel-parity but not the Rust crate; skip there, visibly.
+  const crate = fileURLToPath(new URL("../../crates/b5-kernel/src/model", import.meta.url));
+  it.skipIf(!existsSync(crate))("and the generated Rust model are current with the TypeScript types", () => {
+    const script = fileURLToPath(new URL("./rust-model.mjs", import.meta.url));
     const run = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
     expect(run.status, run.stderr).toBe(0);
   }, 60_000);

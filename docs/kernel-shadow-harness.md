@@ -58,7 +58,7 @@ Implemented in `tools/kernel-parity/shadow-compare.ts`:
 - Record entries and array elements compare in order. Insertion order is behavior.
 - Missing and `null` differ.
 
-Record positions come from `tools/kernel-parity/generated/record-paths.json`, generated from the TypeScript types by `node tools/kernel-parity/record-paths.mjs` (any index signature, `Record<…>` or `Partial<Record<…>>`). Recursive types are recorded as aliases to the position where they first occur, for example a checkpoint nested in `continuityRuleChoice.checkpoint` compares like the top-level state. `shadow.test.ts` fails when the file is stale.
+Record positions come from `tools/kernel-parity/generated/record-paths.json`, generated from the TypeScript types by `node tools/kernel-parity/record-paths.mjs` (any index signature, `Record<…>` or `Partial<Record<…>>`). It shares its record rule and type substitutions with the typed Rust model generator through `tools/kernel-parity/ts-types.mjs`, so the harness and the model agree on which positions are records. Recursive types are recorded as aliases to the position where they first occur, for example a checkpoint nested in `continuityRuleChoice.checkpoint` compares like the top-level state. `shadow.test.ts` fails when the file is stale.
 
 Positions typed `unknown` (the `resume` payloads, command `args`, event `data`; listed as `opaque` in the generated file) compare as structs: their key order is not checked until the flows that build them are typed in phase 1 step 3. Projections are compared without a record list.
 

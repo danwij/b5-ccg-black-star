@@ -1,0 +1,144 @@
+//! Round-trip match states through the typed model and report what does not survive.
+//!
+//!   model-round-trip <file>...
+//!
+//! Each file is a `MatchState` checkpoint, or a shadow-harness case file whose `load` snapshot and
+//! expected `snapshot` value are both checked. A state passes when it deserializes into
+//! `b5_kernel::model::MatchState` and serializes back to an equal value. Object key order is not
+//! compared here; the shadow harness applies the full comparison rule. Exits non-zero when any
+//! state fails, after printing each distinct failure with a count and one example file.
+
+#![forbid(unsafe_code)]
+
+use b5_kernel::model::MatchState;
+use serde_json::Value;
+use std::{collections::BTreeMap, error::Error, fs, process::ExitCode};
+
+/// The checkpoints a file holds, with a label for each.
+fn states(text: &str) -> Result<Vec<(String, Value)>, Box<dyn Error>> {
+    let value: Value = serde_json::from_str(text)?;
+    let Some(exchanges) = value.get("exchanges").and_then(Value::as_array) else {
+        return Ok(vec![("state".to_owned(), value)]);
+    };
+    let mut found = Vec::new();
+    for exchange in exchanges {
+        let (label, pointer) = match exchange.pointer("/request/op").and_then(Value::as_str) {
+            Some("load") => ("load", "/request/snapshot"),
+            Some("snapshot") => ("after", "/expected/value"),
+            _ => continue,
+        };
+        if let Some(snapshot) = exchange.pointer(pointer) {
+            found.push((label.to_owned(), snapshot.clone()));
+        }
+    }
+    Ok(found)
+}
+
+/// The first path at which two values differ, ignoring object key order.
+fn first_difference(expected: &Value, actual: &Value, path: &str) -> Option<String> {
+    match (expected, actual) {
+        (Value::Object(left), Value::Object(right)) => {
+            for (key, value) in left {
+                let at = format!("{path}.{key}");
+                match right.get(key) {
+                    Some(other) => {
+                        if let Some(found) = first_difference(value, other, &at) {
+                            return Some(found);
+                        }
+                    }
+                    None => return Some(format!("{at} missing after the round trip")),
+                }
+            }
+            right
+                .keys()
+                .find(|key| !left.contains_key(*key))
+                .map(|key| format!("{path}.{key} added by the round trip"))
+        }
+        (Value::Array(left), Value::Array(right)) => {
+            if left.len() != right.len() {
+                return Some(format!("{path} length {} != {}", left.len(), right.len()));
+            }
+            left.iter()
+                .zip(right)
+                .enumerate()
+                .find_map(|(index, (a, b))| first_difference(a, b, &format!("{path}[{index}]")))
+        }
+        (Value::Number(left), Value::Number(right)) => {
+            (left.as_f64() != right.as_f64()).then(|| format!("{path}: {left} != {right}"))
+        }
+        _ => (expected != actual).then(|| format!("{path}: {expected} != {actual}")),
+    }
+}
+
+/// Replace array indexes so failures at the same position group together.
+fn pattern(message: &str) -> String {
+    let mut out = String::with_capacity(message.len());
+    let mut in_index = false;
+    for character in message.chars() {
+        match character {
+            '[' => {
+                in_index = true;
+                out.push_str("[]");
+            }
+            ']' if in_index => in_index = false,
+            _ if in_index => {}
+            _ => out.push(character),
+        }
+    }
+    out
+}
+
+fn check(value: Value) -> Result<(), String> {
+    let model = MatchState::from_value(value.clone()).map_err(|error| format!("load: {error}"))?;
+    let exported = model
+        .to_value()
+        .map_err(|error| format!("export: {error}"))?;
+    match first_difference(&value, &exported, "state") {
+        Some(difference) => Err(format!("differs: {difference}")),
+        None => Ok(()),
+    }
+}
+
+fn run() -> Result<bool, Box<dyn Error>> {
+    let files: Vec<String> = std::env::args().skip(1).collect();
+    if files.is_empty() {
+        return Err("usage: model-round-trip <state or case file>...".into());
+    }
+    let mut checked = 0usize;
+    let mut failures: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    for file in &files {
+        let text = fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))?;
+        for (label, value) in states(&text).map_err(|error| format!("{file}: {error}"))? {
+            checked += 1;
+            if let Err(message) = check(value) {
+                let entry = failures
+                    .entry(pattern(&message))
+                    .or_insert_with(|| (0, format!("{file} ({label})")));
+                entry.0 += 1;
+            }
+        }
+    }
+    let failed: usize = failures.values().map(|(count, _)| count).sum();
+    println!(
+        "{checked} states from {} files: {} passed, {failed} failed",
+        files.len(),
+        checked - failed
+    );
+    let mut ordered: Vec<_> = failures.into_iter().collect();
+    ordered.sort_by(|a, b| b.1.0.cmp(&a.1.0).then_with(|| a.0.cmp(&b.0)));
+    for (message, (count, example)) in ordered {
+        println!("{count:>6}  {message}\n        e.g. {example}");
+    }
+    Ok(failed == 0)
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::from(2)
+        }
+    }
+}
