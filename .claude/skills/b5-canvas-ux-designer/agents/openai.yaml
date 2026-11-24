@@ -1,0 +1,4 @@
+interface:
+  display_name: "B5 Canvas UX Designer"
+  short_description: "Build guided canvas interactions and polished UI"
+  default_prompt: "Use $b5-canvas-ux-designer to implement or review the relevant Babylon 5 CCG work."
