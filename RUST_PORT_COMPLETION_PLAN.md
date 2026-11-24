@@ -18,9 +18,9 @@ The strategy stands: translate the TypeScript interpreter structurally over type
 
 The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 days to 5–7 because the pilot moves into it from phase 2. The amendments bring the first usable signal earlier and remove the trace-corpus tooling; they do not shorten the translation itself.
 
-## Resume point (updated 2026-11-24, after phase 1 step 4)
+## Resume point (updated 2026-11-24, after phase 1 step 5)
 
-**Where we are:** phase 0 is complete. Phase 1 steps 1–4 are complete: the shadow harness runs the full fixture suite against the Rust addon; the baseline coverage report and method map are published in [`docs/generated/rust-port-coverage.md`](docs/generated/rust-port-coverage.md); the typed Rust state model is generated from the TypeScript types (`crates/b5-kernel/src/model`); and the round-trip gate passes for every engine-produced state the suite loads. Harness usage and design are in [`docs/kernel-shadow-harness.md`](docs/kernel-shadow-harness.md); the model and the JavaScript helpers are described in the crate README.
+**Where we are:** phase 0 is complete. Phase 1 steps 1–5 are complete: the shadow harness runs the full fixture suite against the Rust addon; the baseline coverage report and method map are published in [`docs/generated/rust-port-coverage.md`](docs/generated/rust-port-coverage.md); the typed Rust state model is generated from the TypeScript types (`crates/b5-kernel/src/model`); the round-trip gate passes for every engine-produced state the suite loads; and method packets can be generated for every engine method. Harness usage and design are in [`docs/kernel-shadow-harness.md`](docs/kernel-shadow-harness.md); the model and the JavaScript helpers are described in the crate README.
 
 **Step 1 (committed as `b1a34183`):** the harness (`tools/kernel-parity/shadow.setup.ts`, `shadow-compare.ts`, `shadow-case.ts`, `shadow-summary.mjs`, `shadow.test.ts`), the record-path generator (`record-paths.mjs`, 314 record positions and 37 recursive aliases from the TypeScript types), and the `register-catalog` / `find-catalog` addon operations. Verified on Windows with clippy, `cargo test --features node` (135 tests), the addon build and the harness tests. The first full run (`.b5-experiments/shadow-20261124/full`) detected every one of 2,169,935 injected mismatches. It found:
 
@@ -46,7 +46,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - The reference sources are unchanged. Each table fails generation when its entry goes stale.
 - **Verified:** clippy and rustfmt report nothing in the new code; `cargo test --features node` passes 140 tests (5 new). `model-round-trip` (new binary) loaded all 1,792 states in the shadow runs' case files (load and expected states) into the model, and every one exported equal to the original, ignoring key order. Case files hold one command per failure group, so this is a sample, not every state the suite loads.
 
-**Step 4 status (2026-11-24, not yet committed):**
+**Step 4 (committed as `b2d65229`):**
 
 - **JavaScript semantics in Rust** (`b5_kernel::model::js`), one definition each, checked against golden vectors that Node computes (`tools/kernel-parity/js-vectors.mjs` writes `model/js-vectors.json`: 552 unary and 376 binary number cases, string escaping, default sort order, array-index keys, and 15 `canonicalString`/`contentHash` values). The helpers cover `Number.prototype.toString`, `JSON.stringify`, `canonicalString`, the FNV-1a `contentHash`, `Math.floor`/`ceil`/`trunc`/`round`/`sign`/`max`/`min`, `%`, `ToInt32`/`ToUint32`/`imul`, UTF-16 string comparison and the array-index key test. The vectors caught three real differences, all fixed:
   - serde_json's default float parser reads some JavaScript-written numbers one unit in the last place off. The crate now builds serde_json with `float_roundtrip` (no new crate).
@@ -63,17 +63,24 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Verified:** clippy and rustfmt report nothing in the new code; `cargo test --features node` passes 144 tests; `shadow.test.ts` passes 13 (including the `--check` of the record paths, the Rust model and the golden vectors).
 - **Not covered:** `String.prototype.localeCompare` (ICU collation) has no Rust equivalent yet; the deck catalog order still comes from TypeScript. The PRNG vectors of Milestone B belong with the random translation. Two thirds of loaded states are in test-edited lineage, so the strict gate covers 53,884 states; their own test-built fields are the only failures. `JsNumber` writes non-integral values in Rust's exponent spelling through serde (same value); `js::stringify` gives the exact JavaScript text where it matters.
 
+**Step 5 status (2026-11-24, not yet committed):**
+
+- `tools/kernel-parity/method-packets.mjs` writes packets for all 2,511 engine methods into the ignored `tools/kernel-parity/out/method-packets/` in about 3 seconds. Each holds the method formatted one statement per line by the TypeScript printer (no new dependency), its source lines and size, the Rust name and `// ts:` locator, its coverage from the step 2 report, the signatures of the engine methods it calls, its callers, and the engine fields, `this.state` fields (writes marked), helpers and imports it uses. `index.md` lists every method; `pilot.md` orders the pilot's 142 methods with callees before callers. Usage is in the crate README; `shadow.test.ts` covers it (14 tests).
+- **Flow dispatchers get branch packets.** `resolveOptionNative` is a dispatcher of 271 top-level `if (pending.resume.flow === "…")` branches, which hold 148,409 of its 180,188 characters; the rest is a shared preamble and checks between branches. Each branch has its own packet with its callees and how many shadowed commands answered that flow. This gives step 6 a way to translate only the branches setup reaches.
+- **The pilot cannot be translated strictly bottom-up.** `pilot.md` has 130 groups. Two small groups call each other (`behavior`, `calculateCardBehavior`, `chrysalisWaiver`; and `discardService`, `makeInstance`, `moveZone`, `reconcileOngoingPromotions`, `settleDiscardBatch`). The last group is the command spine (`dispatch`, `executeCommandBody`, `pump`, `resolveOption`, `resolveOptionNative`, `submitChoice`, `finishCorporationRefusal`, 201,239 characters), so the pilot has to cut into that cycle.
+- **Open for step 6:** footprints say that setup commands enter `resolveOptionNative` (44,878 of them), not which branches they take. Before translating, add a probe that records the flow of each `resolveOptionNative` call during setup commands, so the pilot translates exactly those branches and leaves the rest as an explicit `needs-gameplay` fallback.
+
 - Query probes wait for the first translated leaf methods; the Rust engine has none to probe yet.
 
 **Repository state:**
 
-- Work continues on branch `rust-port`. Step 1 is `b1a34183`, step 2 `596bae78`, step 3 `ac6172c9`; step 4 is not committed yet.
+- Work continues on branch `rust-port`. Step 1 is `b1a34183`, step 2 `596bae78`, step 3 `ac6172c9`, step 4 `b2d65229`; step 5 is not committed yet.
 - `master` is at `eb443266`. It holds the line-ending normalization commit and the three TypeScript bug-fix commits. It has not been pushed and is 4 commits ahead of `origin/master`.
 - The tag `rust-reference-v1` marks the TypeScript reference at `ba8184f3`. Its provenance and green full-gate results are in [`docs/rust-reference-v1.md`](docs/rust-reference-v1.md).
 - The branch `rust-port-backup` (`9f154b6e`) keeps the original unsplit snapshot. Delete it once the split history is accepted.
 - The review's measurement scripts and raw output are in `.b5-experiments/plan-review-20261123/` (ignored by git). `probe.setup.ts` there already wraps `Engine.prototype` the way the shadow harness needs.
 
-**Next step:** commit step 4, then phase 1 step 5, the method packets, and step 6, the match-setup pilot. The pilot must follow TypeScript on the admission gaps step 1 found and decide how to treat `resolveOptionNative` (step 2). Step 1 implemented this design:
+**Next step:** commit step 5, then phase 1 step 6, the match-setup pilot: first the branch probe for `resolveOptionNative` during setup, then the translation in `pilot.md` order. The pilot must follow TypeScript on the admission gaps step 1 found, build the `policy-action` selections as an index-ordered map when that flow is typed (step 4), and record the conventions in this crate README. Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
 - **Rust side.** Use the Node addon's resident handles (`open`, `apply`, `snapshot`, `close` in `crates/b5-kernel/src/node/resident.rs`), following `throughAddon` in `resident-finish.ts`. The addon already catches panics and invalidates its sessions. `open` currently takes the whole catalog on every call; add an operation that registers each distinct catalog once per worker.

@@ -33,6 +33,20 @@ node tools/kernel-parity/rust-model.mjs --check   # fail if stale (also run by t
 cargo run --release --bin model-round-trip -- .b5-experiments/<run>/cases/*.json
 ```
 
+## Method packets
+
+Translators work from method packets rather than `engine.ts`, whose lines pack many statements (phase 1 step 5 of the plan). Generate them into the ignored `tools/kernel-parity/out/method-packets/`:
+
+```sh
+node tools/kernel-parity/method-packets.mjs [--out <directory>] [--only <method>,<method>]
+```
+
+- `methods/<name>.ts`: the method formatted one statement per line by the TypeScript printer, with a header giving its source lines and size, the Rust name and `// ts:` locator, its coverage (commands, flows, pilot membership and translation rank from `docs/generated/rust-port-coverage.json`), the signatures of the engine methods it calls, its callers, and the engine fields, `this.state` fields (marking writes), `engine.ts` helpers and imports it uses.
+- `methods/<name>/<flow>.ts`: for flow dispatchers (methods with at least 10 top-level `if (….flow === "…")` branches; today only `resolveOptionNative`, 271 branches), one packet per branch with its callees and the number of shadowed commands that answered that flow. Branches run in source order and the statements between them still apply, so the method packet stays the reference.
+- `index.md`: every method with size, coverage, rank and call counts. `pilot.md`: the pilot's methods with callees before callers, methods that call each other grouped.
+
+The reference source is read, never changed. Packets name the `engine.ts` SHA-256 they were generated from.
+
 ## Choose the server backend
 
 Select the backend at server startup. All modes use the existing snapshot format.

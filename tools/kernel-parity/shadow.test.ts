@@ -193,3 +193,30 @@ describe("coverage report", () => {
     }
   }, 60_000);
 });
+
+describe("method packets", () => {
+  it("format methods with their callees, callers and flow branches", () => {
+    const out = mkdtempSync(join(tmpdir(), "b5-packets-"));
+    try {
+      const script = fileURLToPath(new URL("./method-packets.mjs", import.meta.url));
+      const run = spawnSync(process.execPath, [script, "--out", out, "--only", "selectOpening,resolveOptionNative"], { encoding: "utf8" });
+      expect(run.status, run.stderr).toBe(0);
+      const packet = readFileSync(join(out, "methods", "selectOpening.ts"), "utf8");
+      expect(packet).toContain("// Rust: fn select_opening with the locator `// ts: Engine.selectOpening`");
+      expect(packet).toMatch(/\/\/ Called by \d+:.*resolveOptionNative/);
+      expect(packet).toMatch(/\/\/   setDeckOrder\(/);
+      expect(packet).toContain("private selectOpening(actor: string");
+      // One statement per line: the packed source is reformatted.
+      expect(packet.split("\n").every(line => line.length < 2000)).toBe(true);
+      const dispatcher = readFileSync(join(out, "methods", "resolveOptionNative.ts"), "utf8");
+      expect(dispatcher).toMatch(/\/\/ Flow branches \(\d+,/);
+      const branch = readFileSync(join(out, "methods", "resolveOptionNative", "crusade-pile.ts"), "utf8");
+      expect(branch).toContain('flow "crusade-pile"');
+      expect(branch).toMatch(/\/\/   selectOpening\(/);
+      expect(readFileSync(join(out, "pilot.md"), "utf8")).toContain("[`selectOpening`](methods/selectOpening.ts)");
+      expect(readFileSync(join(out, "index.md"), "utf8")).toContain("[`resolveOptionNative`](methods/resolveOptionNative.ts)");
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 60_000);
+});

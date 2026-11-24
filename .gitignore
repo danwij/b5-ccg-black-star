@@ -32,3 +32,6 @@ data/computer-players/
 
 # Local account database and bootstrap secret.
 .b5-auth/
+
+# Generated method packets for the Rust port (tools/kernel-parity/method-packets.mjs).
+tools/kernel-parity/out/
