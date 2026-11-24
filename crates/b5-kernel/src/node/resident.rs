@@ -47,9 +47,12 @@ enum Request {
     },
     /// The translated engine methods `probe` can run.
     ProbeMethods,
-    /// Run translated read-only engine methods on a match's current state (the query probes).
+    /// Run translated read-only engine methods (the query probes) on a match's current state, or
+    /// on a given checkpoint with a registered catalog.
     Probe {
-        handle: u32,
+        handle: Option<u32>,
+        snapshot: Option<Value>,
+        catalog: Option<u32>,
         calls: Vec<ProbeCall>,
     },
     DecisionStamp {
@@ -232,15 +235,29 @@ impl Sessions {
             }
             Request::Snapshot { handle } => self.get(handle)?.snapshot().clone(),
             Request::ProbeMethods => json!(crate::engine::probe::METHODS),
-            Request::Probe { handle, calls } => {
+            Request::Probe {
+                handle,
+                snapshot,
+                catalog,
+                calls,
+            } => {
                 // One typed copy of the state serves every call in the batch.
-                let state =
-                    crate::model::MatchState::from_value(self.get(handle)?.snapshot().clone())?;
+                let (snapshot, catalog_id) = match (handle, snapshot, catalog) {
+                    (Some(handle), None, None) => (
+                        self.get(handle)?.snapshot().clone(),
+                        *self
+                            .match_catalogs
+                            .get(&handle)
+                            .ok_or("probes need a match opened with a registered catalog")?,
+                    ),
+                    (None, Some(snapshot), Some(catalog)) => (snapshot, catalog),
+                    _ => return Err("probe takes a handle, or a snapshot and a catalog".into()),
+                };
+                let state = crate::model::MatchState::from_value(snapshot)?;
                 let catalog = self
-                    .match_catalogs
-                    .get(&handle)
-                    .and_then(|id| self.catalogs.get(id))
-                    .ok_or("probes need a match opened with a registered catalog")?;
+                    .catalogs
+                    .get(&catalog_id)
+                    .ok_or("unknown resident catalog handle")?;
                 let content = match catalog.content.get() {
                     Some(content) => content.clone(),
                     None => {

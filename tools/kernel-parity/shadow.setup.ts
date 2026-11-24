@@ -12,8 +12,8 @@
 //   B5_KERNEL_SHADOW_INJECT=1                                 (corrupt each match, check detection)
 //   B5_KERNEL_SHADOW_FOOTPRINT=0                              (skip method footprints)
 //   B5_KERNEL_SHADOW_MODEL=0                                  (skip the typed-model gate and census)
-//   B5_KERNEL_SHADOW_PROBE_EVERY=<n>                          (query-probe every nth matched command
-//                                                              of a test file; default 10, 0 off)
+//   B5_KERNEL_SHADOW_PROBE_EVERY=<n>                          (query-probe the after-state of every nth
+//                                                              command of a test file; default 10, 0 off)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
@@ -68,7 +68,7 @@ type Row = {
    */
   lineage?: "engine" | "test-edited";
   /** The query probes after this command, when it was probed: the worst outcome of its calls. */
-  probe?: "match" | "diverged" | "rust-error";
+  probe?: "match" | "diverged" | "rust-error" | "state-error";
   probeDetail?: string;
   modelPath?: string;
   modelPattern?: string;
@@ -113,13 +113,20 @@ if (setting) {
   const request = (value: Json) => call(JSON.stringify(value));
 
   // Catalogs: register each distinct catalog once per process, keyed by content.
-  type CatalogEntry = { id: number; key: string; payload: string };
+  type CatalogEntry = { id: number; key: string; payload: string; definitions: unknown[] };
   const catalogs = new WeakMap<object, CatalogEntry>();
   const catalogFor = (engine: Engine): CatalogEntry | undefined => {
     const catalog = (engine as unknown as { deps?: { catalog?: Map<string, unknown> } }).deps?.catalog;
     if (!(catalog instanceof Map)) return undefined;
     const known = catalogs.get(catalog);
-    if (known) return known;
+    // Tests add or replace definitions (catalog.set) after the engine is built; a changed catalog
+    // is a new registration under its new content key. Entries are compared by identity, so a
+    // definition object edited in place is not detected.
+    if (known && known.definitions.length === catalog.size) {
+      let index = 0, unchanged = true;
+      for (const definition of catalog.values()) if (definition !== known.definitions[index++]) { unchanged = false; break; }
+      if (unchanged) return known;
+    }
     // The same normalization as captureFixture: insertion-ordered lookup, locale-sorted deck order.
     const payload = JSON.stringify({
       eventCatalog: Object.fromEntries(catalog),
@@ -137,7 +144,7 @@ if (setting) {
     }
     const file = join(out, "catalogs", `${key}.json`);
     if (!existsSync(file)) writeFileSync(file, payload);
-    const entry = { id: Number(id), key, payload };
+    const entry = { id: Number(id), key, payload, definitions: [...catalog.values()] };
     catalogs.set(catalog, entry);
     return entry;
   };
@@ -163,7 +170,7 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
-  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; example?: string };
+  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; example?: string };
   const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
@@ -218,37 +225,44 @@ if (setting) {
     writeFileSync(file, `{"name":${JSON.stringify(`${relative(repository, testFile())} :: ${row.test}`)},"group":${JSON.stringify(group)},`
       + `"exchanges":[{"request":{"op":"model-round-trip","snapshot":${stateText}},"expected":{"ok":true,"value":"equal"}}]}`);
   };
-  // Query probes (phase 1 step 6): after a matched command both engines hold equal states, so the
-  // translated read-only methods must answer alike. Probed methods: shadow-probes.ts ∩ the addon.
+  // Query probes (phase 1 step 6): translated read-only methods and helpers, run on the
+  // TypeScript after-state of sampled commands in both engines. Probed: shadow-probes.ts ∩ the addon.
   let rustProbeMethods: Set<string> | undefined;
-  let matchedCommands = 0;
-  const runProbes = (engine: Engine, handle: number, row: Row) => {
+  let shadowedCommands = 0;
+  const runProbes = (engine: Engine, stateText: string, catalogId: number, row: Row) => {
     if (!rustProbeMethods) {
       const listed = request({ op: "probe-methods" });
       rustProbeMethods = new Set(listed.ok ? (listed.value as string[]) : []);
     }
-    const calls: Array<{ method: string; ts: unknown[]; rust: unknown[] }> = [];
+    const calls: Array<{ method: string; ts: unknown[]; rust: unknown[]; run?: (engine: Engine, ...args: never[]) => unknown }> = [];
     for (const spec of PROBES) {
       if (!rustProbeMethods.has(spec.method)) continue;
-      for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust) });
+      for (const args of spec.calls(engine)) calls.push({ method: spec.method, ts: args.map(arg => arg.ts), rust: args.map(arg => arg.rust), run: spec.run });
     }
     if (!calls.length) return;
-    const answered = request({ op: "probe", handle, calls: calls.map(call => ({ method: call.method, args: call.rust })) });
+    const batch = JSON.stringify(calls.map(call => ({ method: call.method, args: call.rust })));
+    const answered = call(`{"op":"probe","catalog":${catalogId},"snapshot":${stateText},"calls":${batch}}`);
     if (!answered.ok) {
-      Object.assign(row, { probe: "rust-error", probeDetail: answered.error });
+      // The typed model could not read this state (test-built data); no method is at fault.
+      Object.assign(row, { probe: "state-error", probeDetail: answered.error.slice(0, 400) });
       return;
     }
     const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean }>;
     const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
     let outcome: NonNullable<Row["probe"]> = "match";
     calls.forEach((call, index) => {
-      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0 };
+      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0, nonTrivial: 0 };
       probeTotals.set(call.method, totals);
       totals.calls += 1;
       const label = `${call.method}(${JSON.stringify(call.rust).slice(1, -1)})`;
       let expected: unknown;
       try {
-        expected = JSON.parse(JSON.stringify(methods[call.method](...call.ts)) ?? "null");
+        const value = call.run ? call.run(engine, ...(call.ts as never[])) : methods[call.method](...call.ts);
+        expected = JSON.parse(JSON.stringify(value) ?? "null");
+        // A probe that only ever sees false, null, 0, "" or empty values proves little.
+        const trivial = expected === false || expected === null || expected === 0 || expected === ""
+          || (typeof expected === "object" && Object.keys(expected as object).length === 0);
+        if (!trivial) totals.nonTrivial += 1;
       } catch (error) {
         totals.tsError += 1;
         totals.example ??= `${label}: TypeScript threw ${error instanceof Error ? error.message : String(error)}`;
@@ -439,6 +453,10 @@ if (setting) {
     }
 
     try {
+      // Probes read the TypeScript after-state, whatever Rust makes of the command, so method
+      // translations are checked on gameplay states too. Sampled across the file: most fixture
+      // engines run only a few commands.
+      if (probeEvery > 0 && (shadowedCommands += 1) % probeEvery === 1 % probeEvery) runProbes(this, afterText, catalog.id, row);
       if (reload !== null) {
         if (modelling) {
           row.lineage = session.edited ? "test-edited" : "engine";
@@ -520,8 +538,6 @@ if (setting) {
         row.projection = "skipped";
       }
 
-      // Sample across the file, not per engine: most fixture engines run only a few commands.
-      if (probeEvery > 0 && session.synced && (matchedCommands += 1) % probeEvery === 1 % probeEvery) runProbes(this, handle, row);
 
       if (injecting) {
         for (const kind of INJECTIONS) {

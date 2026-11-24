@@ -1,85 +1,13 @@
-//! Card definitions as the engine sees them: the catalog printing, a copied definition, and the
-//! engine's personality, identity and conversion overrides.
+//! Card definitions as the engine sees them: the effective printing (`Reader::effective_instance_definition`),
+//! with the engine's personality, identity and conversion overrides.
 
 use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::action_active,
 };
-use crate::model::{
-    CardDefinition, CardInstance, CardInstanceCopiedCardScope, CardType, IdentityClass, MatchState,
-    ZoneName, js,
-};
+use crate::model::{CardDefinition, CardInstance, CardType, IdentityClass};
 use std::borrow::Cow;
-
-// ts: effectiveInstanceDefinition (packages/engine-kernel/src/copied-definition.ts)
-/// The printing, or the definition copied onto this entry of the card. A text copy applies only
-/// while its granting attachment is in play, rotated, unneutralized and its actions are live.
-fn effective_instance_definition<'a>(
-    state: &'a MatchState,
-    card: &'a CardInstance,
-    base: &'a CardDefinition,
-) -> EngineResult<Cow<'a, CardDefinition>> {
-    let Some(copy) = card.copied_card.as_ref() else {
-        return Ok(Cow::Borrowed(base));
-    };
-    if copy.generation != card.entry_generation {
-        return Ok(Cow::Borrowed(base));
-    }
-    if copy.scope != CardInstanceCopiedCardScope::Text {
-        return Ok(Cow::Borrowed(&copy.definition));
-    }
-    // The engine always passes its state and catalog, so only the granting source can be missing.
-    let Some(granting) = copy.granting_source.as_ref() else {
-        return Ok(Cow::Borrowed(base));
-    };
-    let Some(source) = state.instances.get(&granting.id) else {
-        return Ok(Cow::Borrowed(base));
-    };
-    let attached_here = source.attached_to.as_deref() == Some(card.id.as_str());
-    let in_play = matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle);
-    let action_id = copy.action_id.as_deref();
-    if source.entry_generation != granting.generation
-        || !attached_here
-        || source.face_down
-        || !in_play
-        || !source.rotated
-        || source.neutralized
-        || !js::truthy_str(action_id)
-        || !action_active(state, action_id)
-        || !action_active(state, copy.granting_action_id.as_deref())
-    {
-        return Ok(Cow::Borrowed(base));
-    }
-    let actions = || state.source_actions.iter().flatten();
-    if !actions().any(|action| {
-        Some(action.id.as_str()) == action_id
-            && action.source_id == card.id
-            && action.generation == card.entry_generation
-    }) {
-        return Ok(Cow::Borrowed(base));
-    }
-    if let Some(granting_action) = copy
-        .granting_action_id
-        .as_deref()
-        .filter(|id| !id.is_empty())
-    {
-        let granted = actions().any(|action| {
-            action.id == granting_action
-                && action.source_id == source.id
-                && action.generation == source.entry_generation
-                && (action.rotation_sequence.is_none()
-                    || action.preserved
-                    || action.rotation_sequence == source.rotation_sequence)
-        });
-        if !granted {
-            return Ok(Cow::Borrowed(base));
-        }
-    }
-    // Whether the granting source's text is blanked decides between the base and the copy.
-    Err(EngineError::Unsupported("cardTextBlanked"))
-}
 
 impl Engine {
     // ts: Engine.def
@@ -95,7 +23,7 @@ impl Engine {
             .ok_or_else(|| {
                 EngineError::Rejected(format!("Missing definition {}.", card.definition_id))
             })?;
-        let mut definition = effective_instance_definition(&self.state, card, base)?;
+        let mut definition = self.reader().effective_instance_definition(card, base)?;
         let reference = definition
             .behavior_refs_by_ruleset
             .get(&self.state.manifest.ruleset_id)

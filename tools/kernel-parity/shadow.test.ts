@@ -224,9 +224,12 @@ describe("method packets", () => {
 });
 
 describe("query probes", () => {
-  it("name engine methods, each once", () => {
+  it("name engine methods or module helpers, each once", () => {
     const methods = PROBES.map(spec => spec.method);
     expect(new Set(methods).size).toBe(methods.length);
-    for (const method of methods) expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[method], method).toBe("function");
+    for (const spec of PROBES) {
+      if (spec.run) expect(spec.method, "helper probes are named <module>.<function>").toMatch(/^[a-z-]+\.[A-Za-z]+$/);
+      else expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.method], spec.method).toBe("function");
+    }
   });
 });

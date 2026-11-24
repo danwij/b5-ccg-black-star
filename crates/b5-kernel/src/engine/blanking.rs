@@ -1,0 +1,1194 @@
+//! Card-text blanking and the reads it depends on (`stats.ts`, `copied-definition.ts`,
+//! `card-effect-applicability.ts`, `faction-enhancement-targets.ts`, `action-lifetime.ts`).
+//!
+//! These TypeScript helpers read three pieces of module-level context keyed by the state: the
+//! effect recipient (`withEffectRecipient`), and two recursion guards (`resolvingCopies`,
+//! `virtualHostReads`). A [`Reader`] carries them explicitly: the recipient by value, the guards
+//! shared by every reader of one query. The read-scope caches are memoization and are not
+//! translated (see the crate README).
+
+use super::{
+    Engine,
+    content::{Content, get_behavior},
+    error::EngineResult,
+    helpers::action_active,
+};
+use crate::model::{
+    AbilityName, ActionGrantKind, Behavior, CardDefinition, CardInstance,
+    CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
+    EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
+    NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
+};
+use std::{borrow::Cow, cell::RefCell, rc::Rc};
+
+/// The recursion guards TypeScript keeps per state for the duration of a read.
+#[derive(Debug, Default)]
+struct Guards {
+    resolving_copies: RefCell<Vec<String>>,
+    virtual_host_reads: RefCell<Vec<String>>,
+}
+
+/// A strict-equality key for `attachedTo === hostId`, where the host may be undefined, null or an ID.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HostKey<'a> {
+    Undefined,
+    Null,
+    Id(&'a str),
+}
+
+impl HostKey<'_> {
+    /// `card.attachedTo === hostId`; `attachedTo` is a required `string | null`.
+    fn matches(self, attached_to: Option<&str>) -> bool {
+        match self {
+            Self::Undefined => false,
+            Self::Null => attached_to.is_none(),
+            Self::Id(id) => attached_to == Some(id),
+        }
+    }
+}
+
+/// Reads with the TypeScript module context made explicit.
+#[derive(Debug, Clone)]
+pub(crate) struct Reader<'a> {
+    pub state: &'a MatchState,
+    pub content: &'a Content,
+    recipient: Option<&'a CardInstance>,
+    guards: Rc<Guards>,
+}
+
+type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
+
+fn in_zone(card: &CardInstance, zones: &[ZoneName]) -> bool {
+    zones.contains(&card.zone)
+}
+
+const ACTIVE: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle];
+const IN_PLAY: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle, ZoneName::Agenda];
+
+// ts: rumorEnhancement (stats.ts)
+/// A Rumor Mongers card is an enhancement, not a second character body or text provider.
+pub(crate) fn rumor_enhancement(card: &CardInstance) -> bool {
+    card.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Enhancement)
+        && card
+            .entry_promotion_rumor
+            .as_ref()
+            .is_some_and(|rumor| rumor.generation == card.entry_generation)
+        && in_zone(card, ACTIVE)
+}
+
+// ts: hiveCharacterEnhancement (stats.ts)
+pub(crate) fn hive_character_enhancement(card: &CardInstance) -> bool {
+    card.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Enhancement)
+        && card
+            .leaders_world_hive
+            .as_ref()
+            .is_some_and(|hive| hive.generation == card.entry_generation)
+        && in_zone(card, ACTIVE)
+}
+
+// ts: inactiveCharacterBody (stats.ts)
+pub(crate) fn inactive_character_body(card: &CardInstance) -> bool {
+    rumor_enhancement(card) || hive_character_enhancement(card)
+}
+
+// ts: hiveDormantAttachment (stats.ts)
+pub(crate) fn hive_dormant_attachment(state: &MatchState, card: &CardInstance) -> bool {
+    let Some(host) = state
+        .instances
+        .get(card.attached_to.as_deref().unwrap_or(""))
+    else {
+        return false;
+    };
+    let Some(original) = host.leaders_world_hive_attachments.as_ref() else {
+        return false;
+    };
+    hive_character_enhancement(host)
+        && original.generation == host.entry_generation
+        && original
+            .attachments
+            .iter()
+            .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
+}
+
+// ts: unstuckPlaceholder (card-effect-applicability.ts)
+pub(crate) fn unstuck_placeholder(card: Option<&CardInstance>) -> bool {
+    card.is_some_and(|card| {
+        card.unstuck_in_time
+            .as_ref()
+            .is_some_and(|unstuck| unstuck.generation == card.entry_generation)
+            && in_zone(card, ACTIVE)
+    })
+}
+
+// ts: isaMemberSeats (stats.ts)
+pub(crate) fn isa_member_seats(state: &MatchState) -> Vec<&str> {
+    if !state.isa.exists {
+        return Vec::new();
+    }
+    state
+        .factions
+        .iter()
+        .filter(|seat| !seat.eliminated && state.isa.members.contains(&seat.seat_id))
+        .map(|seat| seat.seat_id.as_str())
+        .collect()
+}
+
+/// `[...new Set(values)]`: first occurrences, in order.
+fn unique<'v>(values: impl IntoIterator<Item = &'v String>) -> Vec<&'v String> {
+    let mut seen: Vec<&String> = Vec::new();
+    for value in values {
+        if !seen.contains(&value) {
+            seen.push(value);
+        }
+    }
+    seen
+}
+
+impl Engine {
+    /// A reader of this engine's state with no effect recipient and fresh recursion guards.
+    pub(crate) fn reader(&self) -> Reader<'_> {
+        Reader {
+            state: &self.state,
+            content: &self.content,
+            recipient: None,
+            guards: Rc::default(),
+        }
+    }
+
+    // ts: Engine.hostTextBlanked
+    pub(crate) fn host_text_blanked(&self, card: &CardInstance) -> EngineResult<bool> {
+        if self.bluff_reveal_banned(card) {
+            return Ok(true);
+        }
+        self.reader().card_text_blanked(card)
+    }
+}
+
+impl<'a> Reader<'a> {
+    /// The same read with another effect recipient (`withEffectRecipient`), sharing the guards.
+    fn with_recipient(&self, recipient: Option<&'a CardInstance>) -> Reader<'a> {
+        Reader {
+            recipient,
+            ..self.clone()
+        }
+    }
+
+    fn is_recipient(&self, card: &CardInstance) -> bool {
+        self.recipient
+            .is_some_and(|recipient| std::ptr::eq(recipient, card))
+    }
+
+    // ts: effectiveCatalogDefinition (copied-definition.ts)
+    pub(crate) fn effective_catalog_definition(
+        &self,
+        card: &'a CardInstance,
+    ) -> EngineResult<Option<Cow<'a, CardDefinition>>> {
+        match self.content.definition(&card.definition_id) {
+            Some(base) => self.effective_instance_definition(card, base).map(Some),
+            None => Ok(None),
+        }
+    }
+
+    // ts: effectiveInstanceDefinition (copied-definition.ts)
+    /// The printing, or the definition copied onto this entry of the card. A text copy applies
+    /// only while its granting attachment is in play, rotated, unneutralized, its actions are
+    /// live and its own text is not blanked.
+    pub(crate) fn effective_instance_definition<'d>(
+        &self,
+        card: &'a CardInstance,
+        base: &'d CardDefinition,
+    ) -> EngineResult<Cow<'d, CardDefinition>>
+    where
+        'a: 'd,
+    {
+        let Some(copy) = card.copied_card.as_ref() else {
+            return Ok(Cow::Borrowed(base));
+        };
+        if copy.generation != card.entry_generation {
+            return Ok(Cow::Borrowed(base));
+        }
+        if copy.scope != CardInstanceCopiedCardScope::Text {
+            return Ok(Cow::Borrowed(&copy.definition));
+        }
+        // The engine always reads with its state and catalog; only the granting source can be missing.
+        let Some(granting) = copy.granting_source.as_ref() else {
+            return Ok(Cow::Borrowed(base));
+        };
+        let Some(source) = self.state.instances.get(&granting.id) else {
+            return Ok(Cow::Borrowed(base));
+        };
+        let action_id = copy.action_id.as_deref();
+        if source.entry_generation != granting.generation
+            || source.attached_to.as_deref() != Some(card.id.as_str())
+            || source.face_down
+            || !in_zone(source, ACTIVE)
+            || !source.rotated
+            || source.neutralized
+            || !js::truthy_str(action_id)
+            || !action_active(self.state, action_id)
+            || !action_active(self.state, copy.granting_action_id.as_deref())
+        {
+            return Ok(Cow::Borrowed(base));
+        }
+        let actions = || self.state.source_actions.iter().flatten();
+        if !actions().any(|action| {
+            Some(action.id.as_str()) == action_id
+                && action.source_id == card.id
+                && action.generation == card.entry_generation
+        }) {
+            return Ok(Cow::Borrowed(base));
+        }
+        if let Some(granting_action) = copy
+            .granting_action_id
+            .as_deref()
+            .filter(|id| !id.is_empty())
+        {
+            let granted = actions().any(|action| {
+                action.id == granting_action
+                    && action.source_id == source.id
+                    && action.generation == source.entry_generation
+                    && (action.rotation_sequence.is_none()
+                        || action.preserved
+                        || action.rotation_sequence == source.rotation_sequence)
+            });
+            if !granted {
+                return Ok(Cow::Borrowed(base));
+            }
+        }
+        if self.guards.resolving_copies.borrow().contains(&card.id) {
+            return Ok(Cow::Borrowed(base));
+        }
+        self.guards
+            .resolving_copies
+            .borrow_mut()
+            .push(card.id.clone());
+        let blanked = self.card_text_blanked(source);
+        self.guards
+            .resolving_copies
+            .borrow_mut()
+            .retain(|id| id != &card.id);
+        Ok(if blanked? {
+            Cow::Borrowed(base)
+        } else {
+            Cow::Borrowed(&copy.definition)
+        })
+    }
+
+    /// `getBehavior(effectiveCatalogDefinition(catalog, card, state)?.behaviorRefsByRuleset[rulesetId])`.
+    fn card_behavior(
+        &self,
+        card: &'a CardInstance,
+    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+        let definition = self.effective_catalog_definition(card)?;
+        let reference = definition
+            .as_ref()
+            .and_then(|definition| {
+                definition
+                    .behavior_refs_by_ruleset
+                    .get(&self.state.manifest.ruleset_id)
+            })
+            .map(String::as_str);
+        get_behavior(reference)
+    }
+
+    // ts: cardTextBlanked (stats.ts)
+    pub(crate) fn card_text_blanked(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        if let Some(recipient) = self.recipient {
+            let unblanked = self.with_recipient(None);
+            let text_active = |source: &'a CardInstance| -> EngineResult<bool> {
+                Ok(!unblanked.uncached_card_text_blanked(source)?)
+            };
+            if !self.card_effect_applies(card, recipient, Some(&text_active))? {
+                return Ok(true);
+            }
+        }
+        self.uncached_card_text_blanked(card)
+    }
+
+    // ts: uncachedCardTextBlanked (stats.ts)
+    fn uncached_card_text_blanked(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        let state = self.state;
+        if rumor_enhancement(card) || hive_dormant_attachment(state, card) {
+            return Ok(true);
+        }
+        if card
+            .continuity_stops
+            .as_ref()
+            .is_some_and(|stops| stops.converted_here && stops.generation == card.entry_generation)
+        {
+            return Ok(true);
+        }
+        let behavior = self.card_behavior(card)?;
+        let enhancement = behavior
+            .as_ref()
+            .and_then(|behavior| behavior.enhancement.as_ref());
+        if enhancement.is_some_and(|effect| effect.presidential_coup.unwrap_or(false)) {
+            return Ok(false);
+        }
+        let character_unblankable = behavior
+            .as_ref()
+            .and_then(|behavior| behavior.character.as_ref())
+            .is_some_and(|character| character.cannot_be_blanked.unwrap_or(false));
+        let agenda_unblankable = behavior
+            .as_ref()
+            .and_then(|behavior| behavior.agenda.as_ref())
+            .is_some_and(|agenda| agenda.cannot_be_blanked.unwrap_or(false));
+        let enhancement_unblankable =
+            enhancement.is_some_and(|effect| effect.cannot_be_blanked.unwrap_or(false));
+        if (!hive_character_enhancement(card) && character_unblankable)
+            || agenda_unblankable
+            || enhancement_unblankable
+        {
+            return Ok(false);
+        }
+        if self.zathras_text_restored(card) {
+            return Ok(false);
+        }
+        if self.card_irrevocable(card)? {
+            return Ok(false);
+        }
+        let rotation = card.rotation_sequence.unwrap_or(0);
+        if card.rotated
+            && card.reaction_nuclear_blanks.iter().flatten().any(|blank| {
+                blank.generation == card.entry_generation && blank.rotation == rotation
+            })
+        {
+            return Ok(true);
+        }
+        for action in state.source_actions.iter().flatten() {
+            let Some(boost) = action.boost.as_ref() else {
+                continue;
+            };
+            let targeted = || {
+                boost.targets.iter().any(|target| {
+                    target.id == card.id && target.generation == card.entry_generation
+                })
+            };
+            if !boost.spec.blank_text.unwrap_or(false) || !targeted() {
+                continue;
+            }
+            if boost.spec.mindwalkers.unwrap_or(false) {
+                let provider = state
+                    .instances
+                    .get(boost.spec.permission_source_id.as_deref().unwrap_or(""));
+                let Some(provider) = provider else {
+                    continue;
+                };
+                if Some(provider.entry_generation) != boost.spec.permission_source_generation
+                    || !in_zone(provider, ACTIVE)
+                    || self.card_text_blanked(provider)?
+                {
+                    continue;
+                }
+            }
+            if !action_active(state, Some(&action.id)) {
+                continue;
+            }
+            let Some(source) = state.instances.get(&action.source_id) else {
+                continue;
+            };
+            if source.entry_generation == action.generation
+                && in_zone(source, ACTIVE)
+                && source.rotated
+                && (action.preserved || source.rotation_sequence == action.rotation_sequence)
+                && targeted()
+            {
+                return Ok(true);
+            }
+        }
+        if self.has_active_group_suppression(card) {
+            return Ok(true);
+        }
+        if card.zone == ZoneName::Agenda {
+            let host = match state
+                .factions
+                .iter()
+                .find(|seat| seat.seat_id == card.controller_seat)
+            {
+                None => HostKey::Undefined,
+                Some(seat) => seat
+                    .ambassador_instance_id
+                    .as_deref()
+                    .map_or(HostKey::Null, HostKey::Id),
+            };
+            for source in self.blanking_attachments(host) {
+                if !in_zone(source, ACTIVE) || !host.matches(source.attached_to.as_deref()) {
+                    continue;
+                }
+                let disrupts = self
+                    .card_behavior(source)?
+                    .and_then(|behavior| behavior.aftermath.as_ref()?.disrupt_host_faction_agenda)
+                    .unwrap_or(false);
+                if disrupts && !self.card_text_blanked(source)? {
+                    return Ok(true);
+                }
+            }
+        }
+        if card.neutralized
+            && card.neutralization_blanking.iter().flatten().any(|effect| {
+                effect.generation == card.entry_generation
+                    && effect.sequence == card.neutralized_at_sequence
+            })
+        {
+            return Ok(true);
+        }
+        if self.declaration_blanks(card)? {
+            return Ok(true);
+        }
+        let is_location = self
+            .effective_catalog_definition(card)?
+            .is_some_and(|definition| definition.primary_type == CardType::Location);
+        let unrest = state
+            .factions
+            .iter()
+            .find(|seat| seat.seat_id == card.controller_seat)
+            .map_or(0, |seat| seat.unrest);
+        if is_location && unrest >= 4 {
+            for source in self.effect_attachments(Some(&card.id))? {
+                if source.attached_to.as_deref() != Some(card.id.as_str())
+                    || !in_zone(source, ACTIVE)
+                    || source.neutralized
+                {
+                    continue;
+                }
+                let independence = self.card_behavior(source)?.and_then(|behavior| {
+                    behavior
+                        .enhancement
+                        .as_ref()
+                        .and_then(|effect| effect.attachment_policy)
+                }) == Some(EnhancementBehaviorAttachmentPolicy::Independence);
+                if independence && !self.card_text_blanked(source)? {
+                    return Ok(true);
+                }
+            }
+        }
+        let captured = js::truthy_str(card.captured_from_seat.as_deref())
+            && card.suppressed_until_turn.is_none();
+        let inherent_capture_exception = captured
+            && (card
+                .colony_text_permission
+                .as_ref()
+                .is_some_and(|permission| {
+                    permission.generation == card.entry_generation
+                        && permission.controller == card.controller_seat
+                })
+                || behavior
+                    .as_ref()
+                    .and_then(|behavior| behavior.location.as_ref()?.usable_text_while_captured)
+                    .unwrap_or(false));
+        let restored_capture = inherent_capture_exception
+            || (captured && {
+                let mut restored = false;
+                for source in self.effect_attachments(Some(&card.id))? {
+                    if self.host_effect_applies(source, card)?
+                        && in_zone(source, ACTIVE)
+                        && !source.neutralized
+                        && !self.card_text_blanked(source)?
+                        && self
+                            .card_behavior(source)?
+                            .and_then(|behavior| {
+                                behavior
+                                    .enhancement
+                                    .as_ref()?
+                                    .restore_captured_location_text
+                            })
+                            .unwrap_or(false)
+                    {
+                        restored = true;
+                        break;
+                    }
+                }
+                restored
+            });
+        if (card.suppressed
+            && !restored_capture
+            && self.action_grant_amount(card, ActionGrantKind::ClearSuppression, None)? == 0)
+            || self.has_live_text_suppression(card)
+        {
+            return Ok(true);
+        }
+        for source in self.effect_attachments(Some(&card.id))? {
+            let suppressed = (source.suppressed || self.has_live_text_suppression(source))
+                && !self.zathras_text_restored(source);
+            if hive_dormant_attachment(state, source)
+                || source
+                    .continuity_stops
+                    .as_ref()
+                    .is_some_and(|stops| stops.converted_here)
+                || source.attached_to.as_deref() != Some(card.id.as_str())
+                || source.neutralized
+                || suppressed
+                || !in_zone(source, ACTIVE)
+            {
+                continue;
+            }
+            if self.effective_catalog_definition(source)?.is_none() {
+                continue;
+            }
+            let Some(behavior) = self.card_behavior(source)? else {
+                continue;
+            };
+            let blanks = behavior
+                .enhancement
+                .as_ref()
+                .is_some_and(|effect| effect.blank_host_while_attached.unwrap_or(false))
+                || behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                    aftermath.friendless_forgotten.unwrap_or(false)
+                        || aftermath.blank_host_while_attached.unwrap_or(false)
+                });
+            if blanks {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// `card.textSuppressions?.some(live this turn or later)`.
+    fn has_live_text_suppression(&self, card: &CardInstance) -> bool {
+        card.text_suppressions.iter().flatten().any(|effect| {
+            effect.generation == card.entry_generation
+                && action_active(self.state, effect.card_action_id.as_deref())
+                && effect.turn >= self.state.turn
+        })
+    }
+
+    // ts: activeGroupSuppressions (stats.ts), as a non-empty test
+    fn has_active_group_suppression(&self, card: &CardInstance) -> bool {
+        let rotation = card.rotation_sequence.unwrap_or(0);
+        card.group_suppressions.iter().flatten().any(|effect| {
+            card.rotated
+                && effect.generation == card.entry_generation
+                && effect.rotation_sequence == rotation
+                && action_active(self.state, effect.action_id.as_deref())
+        })
+    }
+
+    // ts: zathrasTextRestored (stats.ts)
+    fn zathras_text_restored(&self, card: &CardInstance) -> bool {
+        let state = self.state;
+        state.zathras_effects.iter().flatten().any(|effect| {
+            let Some(source) = state.instances.get(&effect.source_id) else {
+                return false;
+            };
+            if effect.kind != NextCardCostOrRestoreTextOrInterceptInfluence::RestoreText
+                || effect.target != card.id
+                || !effect
+                    .target_generation
+                    .is_some_and(|generation| generation == card.entry_generation)
+                || !action_active(state, effect.card_action_id.as_deref())
+                || source.entry_generation != effect.source_generation
+                || !in_zone(source, ACTIVE)
+                || source.neutralized
+            {
+                return false;
+            }
+            let action = state
+                .source_actions
+                .iter()
+                .flatten()
+                .find(|action| Some(action.id.as_str()) == effect.card_action_id.as_deref());
+            action.is_some_and(|action| action.preserved)
+                || (source.rotated
+                    && action
+                        .is_none_or(|action| action.rotation_sequence == source.rotation_sequence))
+        })
+    }
+
+    // ts: cardIrrevocable (stats.ts)
+    fn card_irrevocable(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        if !in_zone(card, IN_PLAY) || card.face_down {
+            return Ok(false);
+        }
+        if card.sponsored_irrevocable.is_some() {
+            return Ok(true);
+        }
+        let definition = self.effective_catalog_definition(card)?;
+        let reference = definition
+            .as_ref()
+            .and_then(|definition| {
+                definition
+                    .behavior_refs_by_ruleset
+                    .get(&self.state.manifest.ruleset_id)
+            })
+            .map(String::as_str);
+        let behavior = get_behavior(reference)?;
+        let effect = behavior
+            .as_ref()
+            .and_then(|behavior| behavior.enhancement.as_ref());
+        if behavior
+            .as_ref()
+            .is_some_and(|behavior| behavior.crusade.is_some())
+            && !card.suppressed
+            && !self.has_live_text_suppression(card)
+        {
+            return Ok(true);
+        }
+        if let Some(threshold) = effect.and_then(|effect| effect.irrevocable_at_isa_members) {
+            return Ok(threshold <= js_length(isa_member_seats(self.state).len()));
+        }
+        Ok(
+            definition.is_some_and(|definition| definition.irrevocable.unwrap_or(false))
+                || effect.is_some_and(|effect| effect.irrevocable.unwrap_or(false)),
+        )
+    }
+
+    // ts: scanAttachments / blankingAttachments (stats.ts)
+    /// The cards whose `attachedTo` strictly equals `host`, in instance order.
+    fn blanking_attachments(&self, host: HostKey<'_>) -> Vec<&'a CardInstance> {
+        self.state
+            .instances
+            .values()
+            .filter(|source| host.matches(source.attached_to.as_deref()))
+            .collect()
+    }
+
+    // ts: effectAttachments (stats.ts)
+    fn effect_attachments(&self, host_id: Option<&'a str>) -> EngineResult<Vec<&'a CardInstance>> {
+        let host = host_id
+            .filter(|id| !id.is_empty())
+            .and_then(|id| self.state.instances.get(id));
+        match (host, host_id) {
+            (Some(host), _) => self.host_effect_sources(host),
+            (None, Some(id)) => Ok(self.blanking_attachments(HostKey::Id(id))),
+            (None, None) => Ok(self.blanking_attachments(HostKey::Undefined)),
+        }
+    }
+
+    // ts: hostEffectApplies (stats.ts)
+    fn host_effect_applies(
+        &self,
+        source: &'a CardInstance,
+        host: &'a CardInstance,
+    ) -> EngineResult<bool> {
+        if source.attached_to.as_deref() == Some(host.id.as_str()) {
+            return Ok(true);
+        }
+        if !source
+            .valarius_faction
+            .as_ref()
+            .is_some_and(|grant| grant.generation == source.entry_generation)
+        {
+            return Ok(false);
+        }
+        Ok(self
+            .host_effect_sources(host)?
+            .iter()
+            .any(|candidate| candidate.id == source.id))
+    }
+
+    // ts: hostEffectSources (stats.ts)
+    /// A host's attachments, plus, for a Centauri-loyal fleet in play, the Valarius-shared
+    /// enhancements of its controller.
+    pub(crate) fn host_effect_sources(
+        &self,
+        host: &'a CardInstance,
+    ) -> EngineResult<Vec<&'a CardInstance>> {
+        let physical = self.blanking_attachments(HostKey::Id(&host.id));
+        let Some(definition) = self.effective_catalog_definition(host)? else {
+            return Ok(physical);
+        };
+        if definition.primary_type != CardType::Fleet || !in_zone(host, ACTIVE) {
+            return Ok(physical);
+        }
+        if self.guards.virtual_host_reads.borrow().contains(&host.id) {
+            return Ok(physical);
+        }
+        self.guards
+            .virtual_host_reads
+            .borrow_mut()
+            .push(host.id.clone());
+        let shared = self.valarius_shared(host, &definition);
+        self.guards
+            .virtual_host_reads
+            .borrow_mut()
+            .retain(|id| id != &host.id);
+        let Some(shared) = shared? else {
+            return Ok(physical);
+        };
+        let mut sources = physical;
+        for source in shared {
+            if !sources.iter().any(|card| card.id == source.id) {
+                sources.push(source);
+            }
+        }
+        Ok(sources)
+    }
+
+    /// The Valarius-shared sources of a fleet host, or `None` when the host is not Centauri-loyal.
+    fn valarius_shared(
+        &self,
+        host: &'a CardInstance,
+        definition: &CardDefinition,
+    ) -> EngineResult<Option<Vec<&'a CardInstance>>> {
+        if !self.card_loyal_to(host, definition, "Centauri")? {
+            return Ok(None);
+        }
+        let unblanked = self.with_recipient(None);
+        let text_active = |entry: &'a CardInstance| -> EngineResult<bool> {
+            Ok(!unblanked.card_text_blanked(entry)?)
+        };
+        let mut shared = Vec::new();
+        for source in self.state.instances.values() {
+            let granted = source.valarius_faction.as_ref().is_some_and(|grant| {
+                grant.generation == source.entry_generation && grant.seat_id == host.controller_seat
+            });
+            if granted
+                && in_zone(source, ACTIVE)
+                && !source.face_down
+                && self.card_effect_applies(source, host, Some(&text_active))?
+            {
+                shared.push(source);
+            }
+        }
+        Ok(Some(shared))
+    }
+
+    // ts: cardLoyalTo (stats.ts)
+    fn card_loyal_to(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+        race: &str,
+    ) -> EngineResult<bool> {
+        let definition = self.effective_instance_definition(card, definition)?;
+        Ok(self
+            .effective_loyalties(card, &definition)?
+            .iter()
+            .any(|loyalty| loyalty.as_deref() == Some(race)))
+    }
+
+    // ts: recipientStatRead (stats.ts)
+    /// Read `card`'s stats as the effect recipient when abandoned sources or another recipient
+    /// could change which effects apply to it.
+    fn recipient_stat_read<T>(
+        &self,
+        card: &'a CardInstance,
+        run: impl FnOnce(&Reader<'a>) -> T,
+    ) -> T {
+        let abandoned = self
+            .state
+            .abandoned_sources
+            .as_ref()
+            .is_some_and(|sources| !sources.is_empty());
+        if (!abandoned && !unstuck_placeholder(Some(card)) && self.recipient.is_none())
+            || self.is_recipient(card)
+        {
+            return run(self);
+        }
+        run(&self.with_recipient(Some(card)))
+    }
+
+    // ts: effectiveLoyalties (stats.ts)
+    /// R1 loyalty, with the printed Pak enhancement's explicit four-loyalty exception.
+    pub(crate) fn effective_loyalties(
+        &self,
+        card: &'a CardInstance,
+        definition: &CardDefinition,
+    ) -> EngineResult<Vec<Option<String>>> {
+        let abandoned = self
+            .state
+            .abandoned_sources
+            .as_ref()
+            .is_some_and(|sources| !sources.is_empty());
+        if (abandoned || self.recipient.is_some()) && !self.is_recipient(card) {
+            return self
+                .recipient_stat_read(card, |reader| reader.effective_loyalties(card, definition));
+        }
+        let definition = self.effective_instance_definition(card, definition)?;
+        let state = self.state;
+        let drakh = definition.printed_race.as_deref() == Some("Drakh");
+        if definition.primary_type == CardType::Character && !drakh && in_zone(card, ACTIVE) {
+            if definition.name != "Ambassador Kosh" {
+                for source in self.active_stat_sources() {
+                    if source.controller_seat != card.controller_seat || !in_zone(source, ACTIVE) {
+                        continue;
+                    }
+                    let loyalty = self.card_behavior(source)?.and_then(|behavior| {
+                        behavior
+                            .character
+                            .as_ref()?
+                            .faction_character_loyalty
+                            .clone()
+                    });
+                    if let Some(loyalty) = loyalty.filter(|loyalty| !loyalty.is_empty())
+                        && !self.card_text_blanked(source)?
+                    {
+                        return Ok(vec![Some(loyalty)]);
+                    }
+                }
+            }
+            let sources = self.effect_attachments(Some(&card.id))?;
+            let mut chosen = None;
+            for source in &sources {
+                let implants = self
+                    .card_behavior(source)?
+                    .and_then(|behavior| behavior.enhancement.as_ref()?.host_implants_psi_ward)
+                    .unwrap_or(false);
+                if implants
+                    && !source.neutralized
+                    && in_zone(source, ACTIVE)
+                    && !self.card_text_blanked(source)?
+                {
+                    chosen = Some(*source);
+                    break;
+                }
+            }
+            if chosen.is_none() {
+                for source in &sources {
+                    if source.neutralized || !in_zone(source, ACTIVE) {
+                        continue;
+                    }
+                    let hosts = self.card_behavior(source)?.is_some_and(|behavior| {
+                        behavior.enhancement.as_ref().is_some_and(|effect| {
+                            js::truthy_str(effect.host_race.as_deref())
+                                || effect.host_loyalties.is_some()
+                        })
+                    });
+                    if hosts && !self.card_text_blanked(source)? {
+                        chosen = Some(*source);
+                        break;
+                    }
+                }
+            }
+            if let Some(source) = chosen {
+                let behavior = self.card_behavior(source)?;
+                let effect = behavior
+                    .as_ref()
+                    .and_then(|behavior| behavior.enhancement.as_ref());
+                return Ok(
+                    match effect.and_then(|effect| effect.host_loyalties.as_ref()) {
+                        Some(loyalties) => loyalties.iter().cloned().map(Some).collect(),
+                        None => vec![effect.and_then(|effect| effect.host_race.clone())],
+                    },
+                );
+            }
+        }
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&state.manifest.ruleset_id)
+            .map(String::as_str);
+        let psi_corps_identity = get_behavior(reference)?
+            .and_then(|behavior| behavior.character.as_ref()?.psi_corps_faction_identity)
+            .unwrap_or(false);
+        if psi_corps_identity
+            && state
+                .factions
+                .iter()
+                .any(|seat| seat.seat_id == card.controller_seat && seat.psi_corps)
+            && !self.card_text_blanked(card)?
+        {
+            return Ok(vec![Some("Human".to_owned())]);
+        }
+        let character_or_location = matches!(
+            definition.primary_type,
+            CardType::Character | CardType::Location
+        );
+        Ok(vec![
+            if character_or_location && !drakh && in_zone(card, ACTIVE) {
+                card.loyalty_race
+                    .clone()
+                    .or_else(|| definition.printed_race.clone())
+            } else {
+                definition.printed_race.clone()
+            },
+        ])
+    }
+
+    // ts: activeStatSources (stats.ts), outside a read scope
+    /// Structural candidates: every instance that is not an inactive body or dormant attachment.
+    fn active_stat_sources(&self) -> impl Iterator<Item = &'a CardInstance> + '_ {
+        self.state.instances.values().filter(|card| {
+            !inactive_character_body(card) && !hive_dormant_attachment(self.state, card)
+        })
+    }
+
+    // ts: declarationBlanks (stats.ts)
+    pub(crate) fn declaration_blanks(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        if !isa_member_seats(self.state).contains(&card.controller_seat.as_str()) {
+            return Ok(false);
+        }
+        let Some(definition) = self.effective_catalog_definition(card)? else {
+            return Ok(false);
+        };
+        let ruleset = &self.state.manifest.ruleset_id;
+        let agenda = get_behavior(
+            definition
+                .behavior_refs_by_ruleset
+                .get(ruleset)
+                .map(String::as_str),
+        )?;
+        let require_mark = agenda
+            .as_ref()
+            .and_then(|behavior| behavior.agenda.as_ref())
+            .and_then(|agenda| agenda.require_mark);
+        let named = [
+            "Chosen of God",
+            "Defense in Depth",
+            "Full Mobilization",
+            "Seizing Advantage",
+            "Show the Colors",
+            "War Footing",
+        ]
+        .contains(&definition.name.as_str());
+        let marked_agenda = definition.primary_type == CardType::Agenda && {
+            let text = definition
+                .effective_text_by_ruleset
+                .get(ruleset)
+                .unwrap_or(&definition.printed_text);
+            definition.printed_marks.shadow.unwrap_or(0) > 0
+                || definition.printed_marks.vorlon.unwrap_or(0) > 0
+                || definition.printed_vorlon_requirement.unwrap_or(0) > 0
+                || matches!(require_mark, Some(MarkName::Shadow | MarkName::Vorlon))
+                || (js::truthy_str(definition.printed_race.as_deref())
+                    && js::contains_word_ignore_ascii_case(text, "count"))
+        };
+        if !named && !marked_agenda {
+            return Ok(false);
+        }
+        for source in self.state.instances.values() {
+            if !in_zone(source, ACTIVE) || source.face_down {
+                continue;
+            }
+            let declares = self
+                .card_behavior(source)?
+                .and_then(|behavior| behavior.enhancement.as_ref()?.declaration_of_principles)
+                .unwrap_or(false);
+            if declares && !self.card_text_blanked(source)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: actionGrantAmount (action-lifetime.ts)
+    pub(crate) fn action_grant_amount(
+        &self,
+        target: &CardInstance,
+        kind: ActionGrantKind,
+        ability: Option<AbilityName>,
+    ) -> EngineResult<i64> {
+        let state = self.state;
+        let mut total = 0;
+        for grant in state.action_grants.iter().flatten() {
+            let current = grant.turn == state.turn
+                || (grant.kind == ActionGrantKind::SuppressStrife && grant.turn >= state.turn);
+            let ability_matches = match (grant.ability, ability) {
+                (Some(granted), Some(wanted)) => granted == wanted,
+                _ => true,
+            };
+            if grant.kind == kind
+                && grant.target_id == target.id
+                && grant.generation == target.entry_generation
+                && current
+                && ability_matches
+                && action_active(state, Some(&grant.action_id))
+            {
+                total += grant.amount.unwrap_or(1);
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: cardEffectApplies (card-effect-applicability.ts), with the context blanking passes
+    /// Recipient immunity does not blank its sources for other recipients.
+    fn card_effect_applies(
+        &self,
+        source: &'a CardInstance,
+        recipient: &'a CardInstance,
+        text_active: Option<TextActive<'_, 'a>>,
+    ) -> EngineResult<bool> {
+        let state = self.state;
+        if unstuck_placeholder(Some(recipient)) {
+            return Ok(false);
+        }
+        let Some(abandoned_sources) = state
+            .abandoned_sources
+            .as_ref()
+            .filter(|sources| !sources.is_empty())
+        else {
+            return Ok(true);
+        };
+        let mut abandoned = false;
+        for reference in abandoned_sources {
+            let Some(card) = state.instances.get(&reference.id) else {
+                continue;
+            };
+            if card.entry_generation == reference.generation
+                && in_zone(card, IN_PLAY)
+                && !card.face_down
+                && card.attached_to.as_deref() == Some(recipient.id.as_str())
+                && !card.suppressed
+                && text_active.map_or(Ok(true), |active| active(card))?
+            {
+                abandoned = true;
+                break;
+            }
+        }
+        if !abandoned {
+            return Ok(true);
+        }
+        if source.attached_to.as_deref() == Some(recipient.id.as_str()) && in_zone(source, IN_PLAY)
+        {
+            return Ok(true);
+        }
+        let seat = recipient.controller_seat.as_str();
+        let host = source
+            .attached_to
+            .as_deref()
+            .and_then(|id| state.instances.get(id));
+        let targets = self.faction_enhancement_seats(source, text_active)?;
+        if targets.contains(&seat) {
+            return Ok(false);
+        }
+        let attacked = state.conflicts.iter().any(|conflict| {
+            (conflict.card_instance_id.as_deref() == Some(source.id.as_str())
+                || conflict
+                    .generated_source
+                    .as_ref()
+                    .and_then(|generated| generated.entry.as_ref())
+                    .is_some_and(|entry| entry.id == source.id))
+                && !js::truthy_str(conflict.target_card_id.as_deref())
+                && !js::truthy_str(conflict.target_location_id.as_deref())
+                && conflict.target_faction_seat.as_deref() == Some(seat)
+                && conflict.status != ConflictStateStatus::Canceled
+        });
+        if attacked {
+            return Ok(false);
+        }
+        let behavior = self.card_behavior(source)?;
+        let global = source.uncontrolled_global.unwrap_or(false)
+            || source
+                .converted_subtypes
+                .iter()
+                .flatten()
+                .any(|kind| kind.to_lowercase() == "global")
+            || behavior
+                .as_ref()
+                .and_then(|behavior| behavior.enhancement.as_ref()?.global)
+                .unwrap_or(false);
+        if in_zone(source, IN_PLAY) && !global {
+            let source_seat = match host.filter(|host| in_zone(host, IN_PLAY)) {
+                Some(host) => host.controller_seat.as_str(),
+                None => source
+                    .enhanced_faction_seat
+                    .as_deref()
+                    .unwrap_or(source.controller_seat.as_str()),
+            };
+            if source_seat == seat {
+                return Ok(false);
+            }
+        }
+        // The blanking callers pass no acting seat, so the resolving-event exception never applies.
+        Ok(true)
+    }
+
+    // ts: factionEnhancementSeats (faction-enhancement-targets.ts), with no default target
+    fn faction_enhancement_seats(
+        &self,
+        source: &'a CardInstance,
+        text_active: Option<TextActive<'_, 'a>>,
+    ) -> EngineResult<Vec<&'a str>> {
+        let state = self.state;
+        if !in_zone(source, IN_PLAY) {
+            return Ok(Vec::new());
+        }
+        let live = |seat: &str| {
+            state
+                .factions
+                .iter()
+                .any(|faction| faction.seat_id == seat && !faction.eliminated)
+        };
+        if let Some(treaty) = source
+            .defense_treaty
+            .as_ref()
+            .filter(|treaty| treaty.generation == source.entry_generation)
+        {
+            let (first, second) = treaty.beneficiaries.as_ref().unwrap_or(&treaty.seats);
+            return Ok(unique([first, second])
+                .into_iter()
+                .map(String::as_str)
+                .filter(|seat| live(seat))
+                .collect());
+        }
+        if source.isa_enhancement_relay.is_some() {
+            return self.relay_seats(source, text_active);
+        }
+        let Some(target) = source
+            .enhanced_faction_seat
+            .as_deref()
+            .filter(|seat| !seat.is_empty())
+        else {
+            return Ok(Vec::new());
+        };
+        if !live(target) {
+            return Ok(Vec::new());
+        }
+        let identity = self.identity_of(source)?;
+        for other in state.instances.values() {
+            if other.id == source.id || other.isa_enhancement_relay.is_none() {
+                continue;
+            }
+            if self.identity_of(other)? == identity
+                && self.relay_seats(other, text_active)?.contains(&target)
+            {
+                return Ok(Vec::new());
+            }
+        }
+        Ok(vec![target])
+    }
+
+    /// The identity `cardEffectApplies` gives `factionEnhancementSeats`: the effective identity
+    /// key, or the definition ID without a definition.
+    fn identity_of(&self, card: &'a CardInstance) -> EngineResult<String> {
+        Ok(self.effective_catalog_definition(card)?.map_or_else(
+            || card.definition_id.clone(),
+            |definition| definition.identity_key.clone(),
+        ))
+    }
+
+    // ts: relaySeats (faction-enhancement-targets.ts)
+    /// Live ISA members, while the relay sits on its generation-bound host whose text is active.
+    fn relay_seats(
+        &self,
+        source: &'a CardInstance,
+        text_active: Option<TextActive<'_, 'a>>,
+    ) -> EngineResult<Vec<&'a str>> {
+        let state = self.state;
+        let Some(receipt) = source.isa_enhancement_relay.as_ref() else {
+            return Ok(Vec::new());
+        };
+        if !in_zone(source, IN_PLAY)
+            || source.attached_to.as_deref() != Some(receipt.host_id.as_str())
+            || !state.isa.exists
+        {
+            return Ok(Vec::new());
+        }
+        let Some(host) = state.instances.get(&receipt.host_id) else {
+            return Ok(Vec::new());
+        };
+        // `factionEnhancementSeats` passes `!context.textActive || context.textActive(entry)`.
+        let active = text_active.map_or(Ok(true), |active| active(host))?;
+        if !in_zone(host, IN_PLAY)
+            || host.face_down
+            || host.entry_generation != receipt.host_generation
+            || !active
+        {
+            return Ok(Vec::new());
+        }
+        Ok(unique(&state.isa.members)
+            .into_iter()
+            .map(String::as_str)
+            .filter(|seat| {
+                state
+                    .factions
+                    .iter()
+                    .any(|faction| faction.seat_id == *seat && !faction.eliminated)
+            })
+            .collect())
+    }
+}
+
+/// An array length compared with a JavaScript number.
+fn js_length(length: usize) -> i64 {
+    i64::try_from(length).unwrap_or(i64::MAX)
+}

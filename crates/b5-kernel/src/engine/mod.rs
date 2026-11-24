@@ -5,6 +5,7 @@
 //! conventions are in the crate README under "Structural engine conventions". Translated read-only
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
+mod blanking;
 pub mod content;
 mod definitions;
 pub mod error;

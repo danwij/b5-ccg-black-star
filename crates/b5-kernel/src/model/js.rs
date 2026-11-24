@@ -33,6 +33,20 @@ pub struct JsNumber(pub f64);
 /// Below this magnitude JavaScript prints an integral number in plain digits.
 const PLAIN_INTEGER_LIMIT: f64 = 1e21;
 
+/// JavaScript `===` and `<` between a number and an integer field. Safe integers convert to `f64`
+/// exactly, so these agree with comparing the two numbers in JavaScript.
+impl PartialEq<i64> for JsNumber {
+    fn eq(&self, other: &i64) -> bool {
+        self.0 == *other as f64
+    }
+}
+
+impl PartialOrd<i64> for JsNumber {
+    fn partial_cmp(&self, other: &i64) -> Option<std::cmp::Ordering> {
+        self.0.partial_cmp(&(*other as f64))
+    }
+}
+
 impl From<f64> for JsNumber {
     fn from(value: f64) -> Self {
         Self(value)
@@ -264,6 +278,23 @@ pub fn truthy_str(value: Option<&str>) -> bool {
 /// JavaScript truthiness of a number (`!!value`): not 0, -0 or NaN.
 pub fn truthy_number(value: f64) -> bool {
     value != 0.0 && !value.is_nan()
+}
+
+/// `/\bword\b/i.test(text)` for an ASCII `word`: the word, in any ASCII case, not preceded or
+/// followed by a regular-expression word character (`[A-Za-z0-9_]`).
+pub fn contains_word_ignore_ascii_case(text: &str, word: &str) -> bool {
+    let haystack = text.as_bytes();
+    let needle = word.as_bytes();
+    if needle.is_empty() || haystack.len() < needle.len() {
+        return false;
+    }
+    let is_word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
+    (0..=haystack.len() - needle.len()).any(|start| {
+        let end = start + needle.len();
+        haystack[start..end].eq_ignore_ascii_case(needle)
+            && (start == 0 || !is_word(haystack[start - 1]))
+            && (end == haystack.len() || !is_word(haystack[end]))
+    })
 }
 
 /// `Math.floor`.

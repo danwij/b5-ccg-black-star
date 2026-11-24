@@ -17,10 +17,15 @@ pub const METHODS: &[&str] = &[
     "bluffRevealBanned",
     "def",
     "entryPolicies",
+    "hostTextBlanked",
     "inPlay",
     "name",
     "permanentElder",
     "politicalRace",
+    "stats.cardTextBlanked",
+    "stats.declarationBlanks",
+    "stats.effectiveLoyalties",
+    "stats.hostEffectSources",
 ];
 
 #[derive(Debug)]
@@ -138,6 +143,28 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "name" => json(engine.name(arguments.text(0)?)),
         "permanentElder" => json(engine.permanent_elder(arguments.parsed(0)?)),
         "politicalRace" => json(engine.political_race(arguments.seat(0)?)),
+        "hostTextBlanked" => json(engine.host_text_blanked(arguments.card(0)?)?),
+        "stats.cardTextBlanked" => json(engine.reader().card_text_blanked(arguments.card(0)?)?),
+        "stats.declarationBlanks" => json(engine.reader().declaration_blanks(arguments.card(0)?)?),
+        "stats.effectiveLoyalties" => {
+            let card = arguments.card(0)?;
+            let definition = engine
+                .content
+                .definition(&card.definition_id)
+                .ok_or_else(|| {
+                    arguments.error(0, format!("no definition {}", card.definition_id))
+                })?;
+            json(engine.reader().effective_loyalties(card, definition)?)
+        }
+        "stats.hostEffectSources" => {
+            let sources = engine.reader().host_effect_sources(arguments.card(0)?)?;
+            json(
+                sources
+                    .iter()
+                    .map(|card| card.id.as_str())
+                    .collect::<Vec<_>>(),
+            )
+        }
         other => Err(ProbeError::UnknownMethod(other.to_owned())),
     }
 }
@@ -152,7 +179,7 @@ mod tests {
         for method in METHODS {
             let source = include_str!("probe.rs");
             assert!(
-                source.contains(&format!("\"{method}\" => json(")),
+                source.contains(&format!("\"{method}\" =>")),
                 "{method} is listed but not dispatched"
             );
         }
