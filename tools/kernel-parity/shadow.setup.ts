@@ -14,6 +14,14 @@
 //   B5_KERNEL_SHADOW_MODEL=0                                  (skip the typed-model gate and census)
 //   B5_KERNEL_SHADOW_PROBE_EVERY=<n>                          (query-probe the after-state of every nth
 //                                                              command of a test file; default 10, 0 off)
+//   B5_KERNEL_SHADOW_STRUCTURAL_EVERY=<n>                     (run every nth setup command of a test file
+//                                                              on the structural engine; default 1)
+//   B5_KERNEL_SHADOW_INJECT_EVERY=<n>                         (with injections on, check every nth
+//                                                              opportunity of a test file; default 1)
+//   B5_KERNEL_SHADOW_QUICK=1                                  (working-run preset: footprints and the model
+//                                                              gate off, structural every 20th setup command,
+//                                                              injections on at every 20th opportunity;
+//                                                              probes unchanged. An explicit knob wins.)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
@@ -108,17 +116,34 @@ if (setting) {
   const addonPath = setting === "1"
     ? join(repository, "crates/b5-kernel/target/release/b5_kernel.node")
     : resolve(setting);
-  const cap = Number(process.env.B5_KERNEL_SHADOW_CAP ?? 2000);
-  const projecting = process.env.B5_KERNEL_SHADOW_PROJECT !== "0";
+  // A knob's value: the environment's when set, else the quick preset's or the full run's default.
+  const quick = process.env.B5_KERNEL_SHADOW_QUICK === "1";
+  const knob = (name: string, full: string, quickValue = full) => process.env[`B5_KERNEL_SHADOW_${name}`] ?? (quick ? quickValue : full);
+  const every = (name: string, full: number, quickValue: number) => {
+    const value = Number(knob(name, String(full), String(quickValue)));
+    if (!Number.isInteger(value) || value < 0) throw new Error(`B5_KERNEL_SHADOW_${name} must be a whole number.`);
+    return value;
+  };
+  const cap = Number(knob("CAP", "2000"));
+  const projecting = knob("PROJECT", "1") !== "0";
   // Setup commands also run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL=0.
-  const structural = process.env.B5_KERNEL_SHADOW_STRUCTURAL !== "0";
+  const structural = knob("STRUCTURAL", "1") !== "0";
+  const structuralEvery = every("STRUCTURAL_EVERY", 1, 20);
   // The rule pack as loaded, which is what the Rust content holds; tests that edit it in place
   // are detected before probes and structural runs (about 1 ms per check).
   const rulePackText = JSON.stringify(BEHAVIORS);
-  const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
-  const footprinting = process.env.B5_KERNEL_SHADOW_FOOTPRINT !== "0";
-  const modelling = process.env.B5_KERNEL_SHADOW_MODEL !== "0";
-  const probeEvery = Number(process.env.B5_KERNEL_SHADOW_PROBE_EVERY ?? 10);
+  const injecting = knob("INJECT", "0", "1") === "1";
+  const injectEvery = every("INJECT_EVERY", 1, 20);
+  const footprinting = knob("FOOTPRINT", "1", "0") !== "0";
+  const modelling = knob("MODEL", "1", "0") !== "0";
+  const probeEvery = every("PROBE_EVERY", 10, 10);
+  /** Sampling: true on the 1st, (n+1)th, (2n+1)th… call for this counter; never when n is 0. */
+  const sampler = (n: number) => {
+    let count = 0;
+    return () => n > 0 && count++ % n === 0;
+  };
+  const structuralTurn = sampler(structuralEvery);
+  const injectionTurn = sampler(injectEvery);
   const MAX_LIVE_HANDLES = 32;
 
   // A native addon is loaded once per process, outside Vitest's module isolation.
@@ -312,7 +337,7 @@ if (setting) {
         }
       }
     }
-    if (injecting) {
+    if (injecting && injectionTurn()) {
       for (const kind of ["result", "state", "record-order", "random"] as const) {
         const corrupted = inject(kind, { result: outcome.value.result, state: outcome.value.state, projections: [] });
         if (!corrupted) continue;
@@ -401,7 +426,7 @@ if (setting) {
       } else {
         totals.match += 1;
       }
-      if (injecting && index === 0) {
+      if (injecting && index === 0 && injectionTurn()) {
         const detected = comparison.first("probe", expected, { corrupted: rust.value }) ? "probe" : "none";
         injections.push({ kind: "probe", expected: "probe", detected, ok: detected === "probe" });
       }
@@ -570,7 +595,7 @@ if (setting) {
       // translations are checked on gameplay states too. Sampled across the file: most fixture
       // engines run only a few commands.
       const probing = probeEvery > 0 && (shadowedCommands += 1) % probeEvery === 1 % probeEvery;
-      const structuring = status === "setup" && structural;
+      const structuring = status === "setup" && structural && structuralTurn();
       if ((probing || structuring) && JSON.stringify(BEHAVIORS) !== rulePackText) row.rulePackEdited = true;
       else if (probing || structuring) {
         // The content as the command ran: a definition edited in place is registered anew.
@@ -661,7 +686,7 @@ if (setting) {
       }
 
 
-      if (injecting) {
+      if (injecting && injectionTurn()) {
         for (const kind of INJECTIONS) {
           const corrupted = inject(kind, { result: actual.result, state: actual.state, projections: rustViews });
           if (!corrupted) continue;
@@ -700,7 +725,10 @@ if (setting) {
       methods: footprinting ? methodsKey : null,
     };
     const lines = [
-      JSON.stringify({ type: "file", file, commands: rows.length, skipped, cap, projecting, injecting, ...provenance }),
+      JSON.stringify({
+        type: "file", file, commands: rows.length, skipped, cap, projecting, injecting,
+        quick, structuralEvery, injectEvery, probeEvery, footprinting, modelling, ...provenance,
+      }),
       ...rows.map(row => JSON.stringify({ type: "command", file, ...row })),
       ...injections.map(entry => JSON.stringify({ type: "injection", file, ...entry })),
       ...[...footprintIds].map(([key, id]) => JSON.stringify({ type: "footprint", file, id, methods: key ? key.split(",").map(Number) : [] })),

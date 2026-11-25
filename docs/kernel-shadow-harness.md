@@ -24,6 +24,24 @@ On Windows PowerShell, set the variables with `$env:B5_KERNEL_SHADOW="1"` and so
 | `B5_KERNEL_SHADOW_FOOTPRINT` | `0` skips method footprints. They are on by default and feed the coverage report. |
 | `B5_KERNEL_SHADOW_MODEL` | `0` skips the typed-model round-trip gate and the number census. Both are on by default. |
 | `B5_KERNEL_SHADOW_STRUCTURAL` | `0` skips the structural engine column. It is on by default and runs every command that starts in setup through the structural engine (see below). |
+| `B5_KERNEL_SHADOW_STRUCTURAL_EVERY` | Runs every nth setup command of a test file through the structural engine (default 1, every one). |
+| `B5_KERNEL_SHADOW_INJECT_EVERY` | With injections on, checks every nth injection opportunity of a test file (default 1, every one). |
+| `B5_KERNEL_SHADOW_QUICK` | `1` selects the working-run preset below. A variable set explicitly overrides the preset. |
+
+### Quick runs and gate runs
+
+A full run with every check takes 40–50 minutes on an otherwise idle machine. Most of that does not change while one read path is translated. In phase 1, replaying setup commands on the structural engine cost more CPU (3,732 s) than the resident Rust engine (2,211 s), and every replay first re-serializes the 3 MB catalog. Footprints wrap every engine method on every call, and the model gate and injections re-check machinery that phase 1 already proved.
+
+`B5_KERNEL_SHADOW_QUICK=1` is for working runs while translating:
+- turns off footprints and the model gate;
+- runs every 20th setup command through the structural engine;
+- turns injections on, checking every 20th opportunity;
+- keeps probes at every 10th command, because probes test read-path translations;
+- shadows every command, in TypeScript and Rust, as before.
+
+Use it with test paths that reach the code being translated. `summary.md` then opens with **"Quick run (sampled): not gate evidence"**, and `summary.json` has `"mode": "quick"` plus the settings each file ran with.
+
+A gate run uses the defaults, all checks, over the whole suite. Run it once after the branches are merged, not once per branch. Run one heavy shadow run at a time: on 2026-11-25 three concurrent full runs on a 20-thread machine held the CPU at 100%, each ran for hours instead of under one, and tests with wall-clock budgets failed.
 
 When the variable is unset, `vitest.config.ts` adds no setup file and the suite runs as before. With it set, the test timeout rises to 10 minutes. Shadowing slows every `apply`, so tests with wall-clock budgets can fail under the harness and pass without it: planner tests that hit `PlanningDeadlineExceeded`, and tests that set their own timeout. In the 2026-11-24 full run these were 17 tests in `turn-planning-agent`, `turn-planning-progression`, `benchmark-computer-workers`, `card-weight-matches` and `tune-computer-weights`; all pass unshadowed. A full run takes about an hour.
 

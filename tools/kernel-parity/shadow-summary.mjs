@@ -109,7 +109,18 @@ const failures = [
   ...(structuralProjectionFailures.length ? [`${structuralProjectionFailures.length} structural setup states project differently from TypeScript`] : []),
 ];
 
+// The sampling settings each file ran with. Files from before these settings were recorded ran
+// everything (the full-run defaults).
+const settingsOf = file => JSON.stringify({
+  quick: file.quick ?? false, structuralEvery: file.structuralEvery ?? 1, injectEvery: file.injectEvery ?? 1,
+  probeEvery: file.probeEvery ?? null, footprinting: file.footprinting ?? null, modelling: file.modelling ?? null,
+});
+const modes = [...new Set(files.map(settingsOf))].map(text => JSON.parse(text));
+const quickRun = modes.some(mode => mode.quick || mode.structuralEvery !== 1 || mode.injectEvery !== 1);
+
 const summary = {
+  mode: quickRun ? "quick" : "full",
+  settings: modes,
   files: files.length,
   commands: commands.length,
   skipped: files.reduce((sum, file) => sum + file.skipped, 0),
@@ -153,6 +164,10 @@ const table = (header, rows) => [`| ${header.join(" | ")} |`, `| ${header.map(()
 const markdown = [
   "# Shadow harness run",
   "",
+  ...(quickRun ? [
+    `**Quick run (sampled): not gate evidence.** Settings: ${modes.map(mode => `\`${JSON.stringify(mode)}\``).join(", ")}. Structural and injection counts below cover the sampled commands only.`,
+    "",
+  ] : []),
   `**Gameplay commands with exact parity: ${matchedGameplay} / ${gameplay.length} (${percent(matchedGameplay, gameplay.length)}).**`,
   "",
   `${summary.files} test files, ${summary.commands} shadowed commands, ${summary.skipped} skipped over the per-test cap or without a catalog. ${fullyMatchedTests} of ${tests.size} tests matched on every command. ${stubbedCommands.length} commands ran with a test-replaced engine method (\`ts-stubbed\`) and are left out of the headline. ${rulePackEdited.length} commands ran after the test edited the shared rule pack in place; they skip probes and the structural engine.`,
