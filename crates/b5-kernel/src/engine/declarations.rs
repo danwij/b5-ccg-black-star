@@ -624,28 +624,61 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative
-    /// Only the `declare` flow is translated. Every flow test before it is for another flow,
-    /// and the three preamble calls that run for every flow (`finishCorporationRefusal`,
-    /// `finishFinalEventChoice`, `ongoingConsent`) return `false` for `declare` without effects.
+    /// The `declare`, `crusade-pile` and `action` flows are translated. Every flow test before
+    /// them is for another flow, and the three preamble calls that run for every flow
+    /// (`finishCorporationRefusal`, `finishFinalEventChoice`, `ongoingConsent`) return `false`
+    /// for them without effects, except `ongoingConsent` on an attack.
     fn resolve_option_native(
         &mut self,
         actor: &str,
         pending: &crate::model::PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
-        if pending.flow() != Some("declare") {
-            return unsupported("resolveOptionNative: a flow other than declare");
+        let flow = pending.flow();
+        if !matches!(flow, Some("declare" | "crusade-pile" | "action")) {
+            return unsupported("resolveOptionNative: an untranslated flow");
         }
         // `if (pending.resume.foreignChoiceActor) actor = String(...)`: any truthy value.
-        if pending.resume.get("foreignChoiceActor").is_some_and(|foreign| {
-            !matches!(foreign, Value::Null | Value::Bool(false))
-                && foreign.as_str() != Some("")
-                && foreign.as_f64().is_none_or(|n| n != 0.0 && !n.is_nan())
-        }) {
+        if super::zones::js_truthy(pending.resume.get("foreignChoiceActor")) {
             return unsupported("resolveOptionNative: a foreign choice actor");
         }
+        if flow == Some("crusade-pile") {
+            return self.finish_crusade_pile(actor, &pending.resume, option_ids);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("action") {
+            if option.starts_with("attack:") {
+                return unsupported("ongoingConsent");
+            }
+            return self.resolve_action(actor, &option);
+        }
         self.resolve_declare(actor, &option)
+    }
+
+    /// The `crusade-pile` branch: rerun `selectOpening` with the chosen pile.
+    fn finish_crusade_pile(
+        &mut self,
+        actor: &str,
+        resume: &crate::model::JsRecord<Value>,
+        pile_ids: &[String],
+    ) -> EngineResult<()> {
+        let mut opening = Map::new();
+        for key in [
+            "ambassadorId",
+            "otherIds",
+            "crusadeId",
+            "secondaryAmbassadorId",
+        ] {
+            if let Some(value) = resume.get(key) {
+                opening.insert(key.to_owned(), value.clone());
+            }
+        }
+        opening.insert("pileIds".to_owned(), Value::from(pile_ids.to_vec()));
+        // `if(error)throw new Error(error.message)`
+        if let Some(error) = self.select_opening(actor, &opening)? {
+            return Err(EngineError::Rejected(error.message));
+        }
+        Ok(())
     }
 
     // ts: Engine.resolveDeclare

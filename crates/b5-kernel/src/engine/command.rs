@@ -61,7 +61,7 @@ impl Engine {
             && self.state.status == Status::Setup
             && self.state.pending.as_ref().and_then(|p| p.flow()) == Some("crusade-pile")
         {
-            return self.submit_crusade_pile(actor, &command.args);
+            return self.submit_choice(actor, &command.args);
         }
         if self.state.status == Status::Setup {
             return Ok(Some(CommandError::illegal("The match has not started.")));
@@ -69,21 +69,46 @@ impl Engine {
         if self.state.status == Status::Finished {
             return Ok(Some(CommandError::illegal("The match is over.")));
         }
-        Err(EngineError::Unsupported("dispatch: gameplay commands"))
+        match kind {
+            "monitoredDeal" => return Err(EngineError::Unsupported("monitoredNativeCommand")),
+            "freeCharacterEntry" => return Err(EngineError::Unsupported("freeCharacterEntry")),
+            "discardPowerRestriction" => {
+                return Err(EngineError::Unsupported("discardPowerRestriction"));
+            }
+            "submitChoice" => return self.submit_choice(actor, &command.args),
+            _ => {}
+        }
+        let (Some(option), Some(pending)) = (
+            semantic_option(kind, &command.args)?,
+            self.state.pending.as_ref(),
+        ) else {
+            return Ok(Some(CommandError::illegal("That command is not available.")));
+        };
+        if pending.chooser_seat != actor {
+            return Ok(Some(CommandError::illegal("It is not your decision.")));
+        }
+        if !pending.options.iter().any(|entry| entry.id == option) {
+            return Ok(Some(CommandError {
+                code: "hidden-reject".to_owned(),
+                message: "That is not a legal choice.".to_owned(),
+            }));
+        }
+        let mut args = crate::model::JsRecord::new();
+        args.insert(
+            "decisionId".to_owned(),
+            Value::from(pending.decision_id.as_str()),
+        )?;
+        args.insert("optionIds".to_owned(), Value::from(vec![option]))?;
+        self.submit_choice(actor, &args)
     }
 
-    // ts: Engine.submitChoice, for the setup Crusade pile
-    /// The one choice setup asks: the Crusade pile, resolved by `resolveOptionNative`'s
-    /// `crusade-pile` branch, which reruns `selectOpening` with the chosen pile. The checks
-    /// `resolveOptionNative` makes before that branch (`finishCorporationRefusal`,
-    /// `finishFinalEventChoice`, `ongoingConsent`) answer `false` for this flow without effects;
-    /// a resume naming a character-action or foreign-choice actor is `Unsupported`.
-    fn submit_crusade_pile(
+    // ts: Engine.submitChoice
+    fn submit_choice(
         &mut self,
         actor: &str,
         args: &crate::model::JsRecord<Value>,
     ) -> EngineResult<Option<CommandError>> {
-        let Some(pending) = self.state.pending.clone() else {
+        let Some(pending) = self.state.pending.as_ref() else {
             return Ok(Some(CommandError::illegal(
                 "Nothing is waiting for a choice.",
             )));
@@ -130,29 +155,12 @@ impl Engine {
                 message: "That is not a legal choice.".to_owned(),
             }));
         }
-        let resume = &pending.resume;
-        if super::zones::js_truthy(resume.get("characterActionActor"))
-            || super::zones::js_truthy(resume.get("foreignChoiceActor"))
-        {
-            return Err(EngineError::Unsupported("resolveOption: a delegated actor"));
-        }
-        self.state.pending = None;
-        let mut opening = serde_json::Map::new();
-        for key in [
-            "ambassadorId",
-            "otherIds",
-            "crusadeId",
-            "secondaryAmbassadorId",
-        ] {
-            if let Some(value) = resume.get(key) {
-                opening.insert(key.to_owned(), value.clone());
-            }
-        }
-        opening.insert("pileIds".to_owned(), Value::from(option_ids));
-        // `if(error)throw new Error(error.message)`
-        if let Some(error) = self.select_opening(actor, &opening)? {
-            return Err(EngineError::Rejected(error.message));
-        }
+        let pending = self
+            .state
+            .pending
+            .take()
+            .ok_or(EngineError::Invariant("submitChoice: no pending choice"))?;
+        self.resolve_option(actor, pending, &option_ids)?;
         Ok(None)
     }
 
@@ -285,6 +293,8 @@ impl Engine {
         message: &str,
     ) -> EngineResult<CommandResult> {
         self.state = backup;
+        // A new state object has no performer records.
+        self.offers = super::NativeOffers::default();
         let result = CommandResult {
             ok: false,
             command_id: command.command_id.clone(),
@@ -300,4 +310,45 @@ impl Engine {
             .insert(command.command_id.clone(), result.clone())?;
         Ok(result)
     }
+}
+
+// ts: semanticOption (engine.ts)
+/// The choice option a named command stands for.
+fn semantic_option(
+    kind: &str,
+    args: &crate::model::JsRecord<Value>,
+) -> EngineResult<Option<String>> {
+    // A template literal of an argument: only strings are translated.
+    let text = |name: &str| {
+        args.get(name)
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("semanticOption: a non-string argument"))
+    };
+    Ok(match kind {
+        "pass" => Some("pass".to_owned()),
+        "declineConflict" => Some("decline".to_owned()),
+        "sponsor" | "playEvent" | "placeContingency" | "promote" | "heal" | "repair" | "bid" => {
+            let prefix = match kind {
+                "playEvent" => "play",
+                "placeContingency" => "place",
+                other => other,
+            };
+            Some(format!("{prefix}:{}", text("instanceId")?))
+        }
+        "build" => Some("build".to_owned()),
+        "lead" => Some(format!("lead:{}:{}", text("characterId")?, text("fleetId")?)),
+        "participate" => Some(format!(
+            "{}:{}:{}",
+            text("role")?,
+            text("instanceId")?,
+            text("conflictId")?
+        )),
+        "attack" => Some(format!(
+            "attack:{}:{}:{}",
+            text("attackerId")?,
+            text("targetId")?,
+            text("conflictId")?
+        )),
+        _ => None,
+    })
 }

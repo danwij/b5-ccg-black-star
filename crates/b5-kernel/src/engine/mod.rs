@@ -6,8 +6,10 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod abilities;
+mod action_end;
 mod action_options;
 mod action_previews;
+mod action_resolve;
 mod action_round;
 mod agenda;
 mod agenda_rounds;
@@ -52,7 +54,7 @@ use crate::model::MatchState;
 use content::Content;
 use std::{
     cell::{Cell, RefCell},
-    collections::HashMap,
+    collections::{BTreeMap, BTreeSet, HashMap},
     sync::Arc,
 };
 
@@ -63,6 +65,36 @@ pub struct Engine {
     pub state: MatchState,
     pub content: Arc<Content>,
     pub(crate) context: CommandContext,
+    /// The performer records `actionOptions` keeps beside the state.
+    pub offers: NativeOffers,
+}
+
+/// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
+/// by the state object, so it survives commands that change the state in place and is empty again
+/// when the state object is replaced (a rolled-back or restored command).
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NativeOffers {
+    /// `nativeCharacterOffers`: `actor|option` to the performer.
+    pub offers: BTreeMap<String, NativeOffer>,
+    /// `nativeNonCharacterOffers`: `actor|option` of the options with no performer.
+    pub non_character_offers: BTreeSet<String>,
+    /// `nativeCharacterOfferActors`: the seats whose options were recorded.
+    pub actors: BTreeSet<String>,
+}
+
+/// ts: NativeCharacterActor, as `characterActionOffer` records it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NativeOffer {
+    pub actor: String,
+    pub id: String,
+    pub generation: i64,
+    pub kind: crate::model::NativeCharacterActionKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conflict_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub payment_key: Option<String>,
 }
 
 /// Engine fields TypeScript sets only while a command step runs. They are not part of the match
@@ -151,6 +183,7 @@ impl Engine {
             state,
             content,
             context: CommandContext::default(),
+            offers: NativeOffers::default(),
         }
     }
 }

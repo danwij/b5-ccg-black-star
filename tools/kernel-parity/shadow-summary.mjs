@@ -92,8 +92,13 @@ const engineModelFailures = modelFailures.filter(row => row.lineage !== "test-ed
 const disallowedKeys = [...arrayIndexKeys].filter(([, entry]) => !entry.allowed);
 const failingProbes = [...probes].filter(([, entry]) => entry.diverged || entry.rustError);
 // The structural engine runs every command that starts in setup. The pilot gate is the setup
-// category (the opening selection that starts the match belongs to the gameplay spine).
-const structuralRows = commands.filter(row => row.structural);
+// category (the opening selection that starts the match belongs to the gameplay spine). Gameplay
+// commands it also runs (B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY) are counted apart.
+const allStructuralRows = commands.filter(row => row.structural);
+const structuralRows = allStructuralRows.filter(row => row.category !== "gameplay");
+const gameplayStructural = allStructuralRows.filter(row => row.category === "gameplay");
+const gameplayFailed = gameplayStructural.filter(row => row.structural === "diverged" || row.structural === "rust-error"
+  || row.structural === "match" && row.structuralProjection && row.structuralProjection !== "match");
 const structuralGate = structuralRows.filter(row => row.category === "setup" && ["acknowledge", "submitDeck", "selectOpening"].includes(row.kind));
 const structuralFailures = structuralRows.filter(row => row.structural === "diverged" || row.structural === "rust-error");
 const structuralMatched = structuralRows.filter(row => row.structural === "match");
@@ -108,6 +113,7 @@ const failures = [
   ...(failingProbes.length ? [`query probes diverged or failed in Rust for ${failingProbes.map(([method]) => method).join(", ")}`] : []),
   ...(structuralFailures.length ? [`${structuralFailures.length} setup commands diverged or failed on the structural engine`] : []),
   ...(structuralProjectionFailures.length ? [`${structuralProjectionFailures.length} structural setup states project differently from TypeScript`] : []),
+  ...(gameplayFailed.length ? [`${gameplayFailed.length} gameplay commands diverged, failed or projected differently on the structural engine`] : []),
 ];
 
 // The sampling settings each file ran with. Files from before these settings were recorded ran
@@ -157,6 +163,15 @@ const summary = {
     topUnsupported: top(structuralRows.filter(row => row.structural === "unsupported"), row => `${row.category} ${row.kind}: ${row.structuralDetail}`),
     topFailures: top(structuralFailures, row => `${row.structural} ${row.structuralAt ?? ""} ${row.structuralPath ?? String(row.structuralDetail).slice(0, 160)}`),
     pairedTiming: { commands: structuralMatched.length, typescriptMs: pairedTs, rustMs: pairedRust },
+  },
+  structuralGameplay: {
+    commands: gameplayStructural.length,
+    outcomes: count(gameplayStructural, "structural"),
+    byGroup: Object.fromEntries([...new Set(gameplayStructural.map(row => `${row.flow ?? "-"} ${row.kind} ${row.option ?? "-"}`))].sort()
+      .map(group => [group, count(gameplayStructural.filter(row => `${row.flow ?? "-"} ${row.kind} ${row.option ?? "-"}` === group), "structural")])),
+    projections: count(gameplayStructural.filter(row => row.structuralProjection), "structuralProjection"),
+    topUnsupported: top(gameplayStructural.filter(row => row.structural === "unsupported"), row => `${row.flow ?? "-"} ${row.option ?? row.kind}: ${row.structuralDetail}`),
+    topFailures: top(gameplayFailed, row => `${row.flow ?? "-"} ${row.option ?? row.kind}: ${row.structural} ${row.structuralAt ?? ""} ${row.structuralPath ?? String(row.structuralDetail ?? row.structuralProjectionDetail).slice(0, 160)}`),
   },
   failures,
 };
@@ -233,6 +248,20 @@ const markdown = [
       ...(summary.structural.topProjectionFailures.length ? ["", table(["Projection failure", "Commands"], summary.structural.topProjectionFailures.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
     ].join("\n")
     : "Not run. Setup commands run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL=0.",
+  "",
+  "## Structural engine (gameplay commands)",
+  "",
+  gameplayStructural.length
+    ? [
+      table(["Flow, kind, option", "Match", "Not translated yet", "Diverged", "Rust error"], Object.entries(summary.structuralGameplay.byGroup).map(([group, outcomes]) => [
+        `\`${group}\``, String(outcomes.match ?? 0), String(outcomes.unsupported ?? 0), String(outcomes.diverged ?? 0), String(outcomes["rust-error"] ?? 0),
+      ])),
+      "",
+      `Outcomes: ${JSON.stringify(summary.structuralGameplay.outcomes)}. Seat projections of the matched states: ${JSON.stringify(summary.structuralGameplay.projections)}.`,
+      ...(summary.structuralGameplay.topUnsupported.length ? ["", table(["Not translated yet (flow option: path)", "Commands"], summary.structuralGameplay.topUnsupported.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
+      ...(summary.structuralGameplay.topFailures.length ? ["", table(["Failure", "Commands"], summary.structuralGameplay.topFailures.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
+    ].join("\n")
+    : "Not run. Action Round answers run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0.",
   "",
   "## Array-index object keys",
   "",

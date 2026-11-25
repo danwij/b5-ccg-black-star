@@ -9,7 +9,7 @@
 //! are read only by gameplay commands, which are not translated yet.
 
 use super::{
-    Engine,
+    Engine, NativeOffer,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction},
     sponsor_costs::Price,
@@ -169,7 +169,7 @@ impl Engine {
     }
 
     // ts: Engine.boggedDown
-    fn bogged_down(&self, actor: &str) -> bool {
+    pub(crate) fn bogged_down(&self, actor: &str) -> bool {
         self.active_turn_rules(TurnRuleKind::BoggedDown)
             .iter()
             .any(|effect| effect.passed_seats.iter().any(|seat| seat == actor))
@@ -260,12 +260,13 @@ impl Engine {
     }
 
     // ts: Engine.actionOptions
-    pub(crate) fn action_options(&self, actor: &str) -> EngineResult<Vec<Value>> {
+    pub(crate) fn action_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
         guard(
             self.context.native_character_selection.is_some(),
             "actionOptions: a native character selection",
         )?;
         let collected = self.action_options_uncached(actor)?;
+        self.record_offers(actor, &collected)?;
         let mut options = Vec::new();
         for option in collected.options {
             let id = option_id(&option);
@@ -282,6 +283,46 @@ impl Engine {
             }
         }
         Ok(options)
+    }
+
+    /// The end of `actionOptions`: replace this seat's performer records. The selection branch
+    /// needs a native character selection, which `actionOptions` refuses.
+    fn record_offers(&mut self, actor: &str, collected: &Collected) -> EngineResult<()> {
+        let prefix = format!("{actor}|");
+        self.offers.offers.retain(|key, _| !key.starts_with(&prefix));
+        self.offers
+            .non_character_offers
+            .retain(|key| !key.starts_with(&prefix));
+        let mut captured = std::collections::BTreeSet::new();
+        for performer in &collected.performers {
+            let card = self
+                .state
+                .instances
+                .get(&performer.id)
+                .ok_or(EngineError::Invariant("actionOptions: a performer"))?;
+            captured.insert(performer.option.as_str());
+            self.offers.offers.insert(
+                format!("{actor}|{}", performer.option),
+                NativeOffer {
+                    actor: actor.to_owned(),
+                    id: performer.id.clone(),
+                    generation: card.entry_generation,
+                    kind: performer.kind,
+                    conflict_id: None,
+                    payment_key: None,
+                },
+            );
+        }
+        for option in &collected.options {
+            let id = option_id(option);
+            if !captured.contains(id) {
+                self.offers
+                    .non_character_offers
+                    .insert(format!("{actor}|{id}"));
+            }
+        }
+        self.offers.actors.insert(actor.to_owned());
+        Ok(())
     }
 
     // ts: Engine.actionOptionsUncached, with the action opportunities

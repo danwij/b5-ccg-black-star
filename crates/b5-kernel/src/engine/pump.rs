@@ -997,6 +997,7 @@ impl Engine {
         {
             return unsupported("promptEntryRetaliation");
         }
+        // ts: Engine.promptDrawRotationOffer
         let draw_offer = self.state.phase == PhaseName::Draw
             && self.state.draw_rotation_resume.is_none()
             && self
@@ -1005,7 +1006,13 @@ impl Engine {
                 .as_ref()
                 .is_none_or(|pending| matches!(pending.flow(), Some("discard" | "buy")));
         if draw_offer {
-            return unsupported("promptDrawRotationOffer");
+            let turn = self.state.turn;
+            if let Some(offers) = self.state.draw_rotation_offers.as_mut() {
+                offers.retain(|offer| offer.turn == turn);
+                if !offers.is_empty() {
+                    return unsupported("promptDrawRotationOffer");
+                }
+            }
         }
         if self.pending_flow() != Some("pressure-hand-discard")
             && self
@@ -1042,8 +1049,19 @@ impl Engine {
             self.resolve_option(&chooser, pending, &[auto])?;
             return Ok(false);
         }
-        if !self.state.resume_stack.is_empty() {
-            return unsupported("resumeStack");
+        if let Some(next) = self.state.resume_stack.pop() {
+            match next.r#type {
+                crate::model::PremonitionReplaysResumeStackType::AfterFreeEntry => {
+                    return unsupported("restoreFreeCharacterEntry");
+                }
+                crate::model::PremonitionReplaysResumeStackType::AfterMercenary => {
+                    self.after_mercenary()?;
+                }
+                crate::model::PremonitionReplaysResumeStackType::AfterAction => {
+                    self.after_action(&next.actor, next.substantive)?;
+                }
+            }
+            return Ok(false);
         }
         if self.state.lab == Some(true)
             && self.state.lab_installed == Some(true)

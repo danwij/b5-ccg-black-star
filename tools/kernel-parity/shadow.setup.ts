@@ -47,6 +47,9 @@ type Json = Record<string, unknown>;
 type Envelope = { ok: true; value: unknown } | { ok: false; error: string };
 type Category = "setup" | "start" | "gameplay";
 type Verdict = "match" | "needs-gameplay" | "diverged" | "rust-error" | "rust-panic" | "ts-stubbed" | "skipped";
+/** `nativeCharacterOfferStates` for one state, as the structural engine takes it. */
+type Offers = { offers: Record<string, object>; nonCharacterOffers: string[]; actors: string[] };
+
 type Row = {
   test: string;
   engine: number;
@@ -96,6 +99,8 @@ type Row = {
   structuralPath?: string;
   structuralDetail?: string;
   structuralMs?: number;
+  /** The kind of option a choice answered: the first option ID up to its first colon. */
+  option?: string;
   /** Seat projections of the structural engine's state against TypeScript's, when it matched. */
   structuralProjection?: "match" | "diverged" | "rust-error";
   structuralProjectionDetail?: string;
@@ -129,6 +134,9 @@ if (setting) {
   // Setup commands also run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL=0.
   const structural = knob("STRUCTURAL", "1") !== "0";
   const structuralEvery = every("STRUCTURAL_EVERY", 1, 20);
+  // Gameplay commands that also run on the structural engine: "action" (default) for those
+  // answering an Action Round prompt, "all", or "0" for none.
+  const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action");
   // The rule pack as loaded, which is what the Rust content holds; tests that edit it in place
   // are detected before probes and structural runs (about 1 ms per check).
   const rulePackText = JSON.stringify(BEHAVIORS);
@@ -143,6 +151,7 @@ if (setting) {
     return () => n > 0 && count++ % n === 0;
   };
   const structuralTurn = sampler(structuralEvery);
+  const gameplayTurn = sampler(structuralEvery);
   const injectionTurn = sampler(injectEvery);
   const MAX_LIVE_HANDLES = 32;
 
@@ -294,17 +303,39 @@ if (setting) {
     return copy;
   };
 
-  /** Run a setup command on the structural engine from its before-state and compare. */
+  /**
+   * The performer records `actionOptions` keeps beside the state (`nativeCharacterOfferStates`),
+   * read without creating them: the structural engine takes them with the before-state.
+   */
+  const offersOf = (engine: Engine): Offers => {
+    const held = (engine as unknown as {
+      nativeCharacterOfferStates: WeakMap<object, { offers: Map<string, object>; actors: Set<string>; nonCharacterOffers: Set<string> }>;
+    }).nativeCharacterOfferStates.get(engine.state);
+    return {
+      offers: Object.fromEntries(held?.offers ?? []),
+      nonCharacterOffers: [...(held?.nonCharacterOffers ?? [])],
+      actors: [...(held?.actors ?? [])],
+    };
+  };
+  const offerKey = (held: Offers) => JSON.stringify([
+    Object.keys(held.offers).sort().map(key => [key, Object.entries(held.offers[key]).sort(([a], [b]) => a.localeCompare(b))]),
+    [...held.nonCharacterOffers].sort(),
+    [...held.actors].sort(),
+  ]);
+
+  /** Run a command on the structural engine from its before-state and compare. */
   const runStructural = (engine: Engine, beforeText: string, afterText: string, catalogId: number, row: Row,
-    actor: string, command: MatchCommand, result: CommandResult) => {
+    actor: string, command: MatchCommand, result: CommandResult, offers: { before: Offers; after: Offers }) => {
     const started = performance.now();
-    const answered = call(`{"op":"structural-apply","catalog":${catalogId},"snapshot":${beforeText},"actor":${JSON.stringify(actor)},"command":${JSON.stringify(command)}}`);
+    const answered = call(`{"op":"structural-apply","catalog":${catalogId},"snapshot":${beforeText},"actor":${JSON.stringify(actor)},"command":${JSON.stringify(command)},"offers":${JSON.stringify(offers.before)}}`);
     row.structuralMs = performance.now() - started;
     if (!answered.ok) {
       Object.assign(row, { structural: "rust-error", structuralDetail: answered.error.slice(0, 400) });
       return;
     }
-    const outcome = answered.value as { ok: boolean; value?: { result: Json; state: Json }; unsupported?: boolean; error?: string };
+    const outcome = answered.value as {
+      ok: boolean; value?: { result: Json; state: Json; offers: Offers }; unsupported?: boolean; error?: string;
+    };
     if (!outcome.ok || !outcome.value) {
       Object.assign(row, { structural: outcome.unsupported ? "unsupported" : "rust-error", structuralDetail: (outcome.error ?? "no answer").slice(0, 400) });
       return;
@@ -313,6 +344,14 @@ if (setting) {
     const verdict = compareCommand(comparison, expected, outcome.value);
     if (verdict.verdict === "diverged") {
       Object.assign(row, { structural: "diverged", structuralAt: verdict.at, structuralPath: verdict.difference.path, structuralDetail: verdict.difference.detail.slice(0, 400) });
+      return;
+    }
+    const [expectedOffers, actualOffers] = [offerKey(offers.after), offerKey(outcome.value.offers)];
+    if (expectedOffers !== actualOffers) {
+      Object.assign(row, {
+        structural: "diverged", structuralAt: "offers", structuralPath: "offers",
+        structuralDetail: `typescript ${expectedOffers.slice(0, 190)} rust ${actualOffers.slice(0, 190)}`,
+      });
       return;
     }
     row.structural = "match";
@@ -557,6 +596,12 @@ if (setting) {
     // their first command stay under the strict gate.
     if (reload === "edited" || replaced.length) session.edited = true;
     const footprint = footprinting ? { methods: new Set<number>(), ops: new Set<string>() } : undefined;
+    const gameplayStructured = status !== "setup" && structural
+      && (structuralGameplay === "all" || (structuralGameplay === "action" && flow === "action"));
+    const offersBefore = status === "setup" || gameplayStructured ? offersOf(this) : undefined;
+    // The option answered, for grouping what the structural engine cannot do yet.
+    const optionIds = command.args.optionIds;
+    const option = Array.isArray(optionIds) && typeof optionIds[0] === "string" ? optionIds[0].split(":")[0] : undefined;
     const tsStarted = performance.now();
     let result: CommandResult;
     depth += 1;
@@ -574,12 +619,13 @@ if (setting) {
       depth -= 1;
     }
     const tsMs = performance.now() - tsStarted;
+    const offersAfter = offersBefore ? offersOf(this) : undefined;
     const afterText = JSON.stringify(this.snapshot());
     const after = String(this.state.status);
     const category: Category = status === "setup" ? (after === "setup" ? "setup" : "start") : "gameplay";
     const row: Row = {
       test, engine: session.id, sequence: session.sequence, kind: command.kind, status, flow, category, reload,
-      tsOk: result.ok, tsError: result.ok ? undefined : result.error?.code, verdict: "match", tsMs,
+      tsOk: result.ok, tsError: result.ok ? undefined : result.error?.code, verdict: "match", tsMs, option,
     };
     if (footprint) {
       row.footprint = footprintOf(footprint.methods);
@@ -598,14 +644,16 @@ if (setting) {
       // translations are checked on gameplay states too. Sampled across the file: most fixture
       // engines run only a few commands.
       const probing = probeEvery > 0 && (shadowedCommands += 1) % probeEvery === 1 % probeEvery;
-      const structuring = status === "setup" && structural && structuralTurn();
+      const structuring = status === "setup" ? structural && structuralTurn() : gameplayStructured && gameplayTurn();
       if ((probing || structuring) && JSON.stringify(BEHAVIORS) !== rulePackText) row.rulePackEdited = true;
       else if (probing || structuring) {
         // The content as the command ran: a definition edited in place is registered anew.
         const current = catalogFor(this, true) ?? catalog;
         if (current !== catalog) row.catalogEdited = true;
         if (probing) runProbes(this, afterText, current.id, row);
-        if (structuring) runStructural(this, beforeText, afterText, current.id, row, actor, command, result);
+        if (structuring && offersBefore && offersAfter) {
+          runStructural(this, beforeText, afterText, current.id, row, actor, command, result, { before: offersBefore, after: offersAfter });
+        }
       }
       if (reload !== null) {
         if (modelling) {

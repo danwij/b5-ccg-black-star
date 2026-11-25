@@ -62,6 +62,8 @@ enum Request {
         snapshot: Value,
         actor: String,
         command: Value,
+        /// The performer records TypeScript holds for the state, if any.
+        offers: Option<Value>,
     },
     DecisionStamp {
         handle: u32,
@@ -307,14 +309,19 @@ impl Sessions {
                 snapshot,
                 actor,
                 command,
+                offers,
             } => {
                 let state = crate::model::MatchState::from_value(snapshot)?;
                 let command: crate::model::MatchCommand = serde_json::from_value(command)?;
                 let content = self.typed_content(catalog)?;
                 let mut engine = crate::engine::Engine::new(state, content);
+                if let Some(offers) = offers {
+                    engine.offers = serde_json::from_value(offers)?;
+                }
                 match engine.apply(&actor, &command) {
                     Ok(result) => {
-                        json!({"ok": true, "value": {"result": result, "state": engine.state}})
+                        json!({"ok": true, "value":
+                            {"result": result, "state": engine.state, "offers": engine.offers}})
                     }
                     Err(error @ crate::engine::error::EngineError::Unsupported(_)) => {
                         json!({"ok": false, "unsupported": true, "error": error.to_string()})

@@ -1,0 +1,447 @@
+//! Answering the Action Round prompt (gameplay spine, milestone 2): `resolveAction` and the pass
+//! answer, the chance bookkeeping after it, `afterAction` and the next seat's prompt. Card-specific
+//! branches are guarded as elsewhere in the spine: nothing happens unless a card or a queued entry
+//! that could make TypeScript act is present, and such a case is not translated yet.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{controlled, faction},
+};
+use crate::model::{
+    ActionChancesValue, ConflictStateStatus, OngoingCardPolicy, PhaseName,
+    PremonitionReplaysResumeStack, PremonitionReplaysResumeStackType, Status, TurnRuleKind,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
+    queue.as_ref().is_some_and(|entries| !entries.is_empty())
+}
+
+impl Engine {
+    // ts: Engine.resolveAction
+    /// The performer records decide whose credit the action gets; only actions without a
+    /// character performer are translated.
+    pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        guard(
+            option.starts_with("valarius-sponsor:"),
+            "beginValariusSponsorship",
+        )?;
+        guard(
+            option.starts_with("unstuck-replace:"),
+            "finishUnstuckReplacement",
+        )?;
+        if option.starts_with("play:") {
+            return self.resolve_action_native(actor, option);
+        }
+        let key = format!("{actor}|{option}");
+        let mut performer = self.offers.offers.get(&key);
+        let stale = match performer {
+            Some(held) => self
+                .state
+                .instances
+                .get(&held.id)
+                .is_none_or(|card| card.entry_generation != held.generation),
+            None => !self.offers.non_character_offers.contains(&key),
+        };
+        if !self.offers.actors.contains(actor) || stale {
+            self.action_options(actor)?;
+            performer = self.offers.offers.get(&key);
+        }
+        guard(performer.is_some(), "withNativeCharacterActor")?;
+        self.resolve_action_native(actor, option)
+    }
+
+    // ts: Engine.resolveActionNative
+    /// The pass answer. The duties TypeScript checks first are guarded.
+    fn resolve_action_native(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        guard(option != "pass", "resolveActionNative: an action other than pass")?;
+        self.next_action_duties_guard(actor)?;
+        self.action_pass_duties_guard(actor)?;
+        // activeTurnRules("bogged-down"): each live rule records the pass.
+        let live: Vec<usize> = {
+            let active = self.active_turn_rules(TurnRuleKind::BoggedDown);
+            self.state
+                .turn_rules
+                .iter()
+                .flatten()
+                .enumerate()
+                .filter(|(_, rule)| active.iter().any(|entry| std::ptr::eq(*entry, *rule)))
+                .map(|(index, _)| index)
+                .collect()
+        };
+        if let Some(rules) = self.state.turn_rules.as_mut() {
+            for (index, rule) in rules.iter_mut().enumerate() {
+                if live.contains(&index) && !rule.passed_seats.iter().any(|seat| seat == actor) {
+                    rule.passed_seats.push(actor.to_owned());
+                }
+            }
+        }
+        let summary = format!("{} passes.", self.name(actor));
+        self.log("public", &summary, None)?;
+        let sequence = self.state.sequence;
+        self.faction_mut(actor)?.last_pass_sequence = Some(sequence);
+        self.note_chance(actor, false)?;
+        self.defer(actor, false, PremonitionReplaysResumeStackType::AfterAction)?;
+        self.queue_chaos(actor)
+    }
+
+    fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {
+        self.state
+            .factions
+            .iter_mut()
+            .find(|entry| entry.seat_id == seat_id)
+            .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))
+    }
+
+    /// `feintSheridans`, `agendaVictoryWarCrimesDue` and `krantzDuties`: the duties that bind a
+    /// seat's next action.
+    fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
+        let acting = self.state.phase == PhaseName::Action;
+        guard(
+            acting && self.state.substep != "mercenary" && self.feint_duty_exists(actor),
+            "feintSheridans",
+        )?;
+        let turn = self.state.turn;
+        guard(
+            acting
+                && self.state.conflicts.iter().any(|conflict| {
+                    conflict.initiator_seat == actor
+                        && conflict.status == ConflictStateStatus::Initiated
+                        && conflict.declaration_blanked_at_reveal != Some(true)
+                        && conflict
+                            .agenda_victory_war_vote
+                            .as_ref()
+                            .is_some_and(|vote| vote.turn == turn && !vote.called)
+                }),
+            "agendaVictoryWarCrimesDue",
+        )?;
+        if acting && self.state.substep != "mercenary" && self.action_chance_ordinal(actor) == 0 {
+            for card in controlled(&self.state.instances, actor) {
+                guard(
+                    self.in_play(card)
+                        && self.behavior(card)?.is_some_and(|behavior| {
+                            behavior.character.as_ref().is_some_and(|character| {
+                                serde_json::to_value(character.condition_character)
+                                    .is_ok_and(|value| value == "krantz")
+                            })
+                        }),
+                    "krantzDuties",
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// `hasMarkedFleetDuty` and `hasTensionOppositionDuty`: both need a conflict.
+    fn action_pass_duties_guard(&self, actor: &str) -> EngineResult<()> {
+        if self.state.conflicts.is_empty() {
+            return Ok(());
+        }
+        let bogged = self.bogged_down(actor);
+        for card in controlled(&self.state.instances, actor) {
+            let Some(behavior) = self.behavior(card)? else {
+                continue;
+            };
+            guard(
+                behavior
+                    .fleet
+                    .as_ref()
+                    .is_some_and(|fleet| fleet.marked_support_priority == Some(true)),
+                "hasMarkedFleetDuty",
+            )?;
+            guard(
+                !bogged
+                    && self.in_play(card)
+                    && behavior.character.as_ref().is_some_and(|character| {
+                        character.must_oppose_tension_raising_conflict == Some(true)
+                    }),
+                "hasTensionOppositionDuty",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.noteChance
+    pub(crate) fn note_chance(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
+        guard(
+            self.state.foreign_character_action.is_some(),
+            "noteChance: a foreign character action",
+        )?;
+        guard(
+            self.state.tactical_attack.is_some()
+                || self.state.coordinated_attack.is_some()
+                || waiting(&self.state.attack_interruptions),
+            "noteChance: an attack in progress",
+        )?;
+        if self
+            .state
+            .pawn_action
+            .as_ref()
+            .is_some_and(|pawn| pawn.actor == actor)
+        {
+            self.state.pawn_action = None;
+        }
+        if self.state.phase == PhaseName::Action {
+            let count = self.action_chance_ordinal(actor);
+            let turn = self.state.turn;
+            self.state
+                .action_chances
+                .get_or_insert_default()
+                .insert(
+                    actor.to_owned(),
+                    ActionChancesValue {
+                        turn,
+                        count: count + 1,
+                    },
+                )?;
+        }
+        if let Some(grants) = self.state.next_action_event_protections.as_mut() {
+            grants.retain(|grant| grant.actor_seat != actor);
+        }
+        let sequence = self.state.sequence;
+        self.state
+            .last_chance_sequence
+            .insert(actor.to_owned(), sequence)?;
+        if substantive {
+            let ordinal = self.state.action_ordinal.get(actor).copied().unwrap_or(0);
+            self.state
+                .action_ordinal
+                .insert(actor.to_owned(), ordinal + 1)?;
+            self.faction_mut(actor)?.last_substantive_sequence = sequence;
+        }
+        Ok(())
+    }
+
+    /// `finishCopiedEventChoice`: only a stored event replay of this seat does anything.
+    fn copied_event_choice_guard(&self, actor: &str) -> EngineResult<()> {
+        guard(
+            self.state
+                .premonition_replays
+                .as_ref()
+                .and_then(|frames| frames.last())
+                .is_some_and(|frame| frame.actor == actor),
+            "finishCopiedEventChoice",
+        )
+    }
+
+    // ts: Engine.defer
+    fn defer(
+        &mut self,
+        actor: &str,
+        substantive: bool,
+        kind: PremonitionReplaysResumeStackType,
+    ) -> EngineResult<()> {
+        self.copied_event_choice_guard(actor)?;
+        self.state.resume_stack.push(PremonitionReplaysResumeStack {
+            r#type: kind,
+            actor: actor.to_owned(),
+            substantive,
+        });
+        Ok(())
+    }
+
+    // ts: Engine.queueChaos
+    fn queue_chaos(&mut self, actor: &str) -> EngineResult<()> {
+        if !faction(&self.state, actor)?.drakh {
+            return Ok(());
+        }
+        let sources: Vec<_> = controlled(&self.state.instances, actor)
+            .filter(|card| card.chaos > 0)
+            .collect();
+        let mut destinations = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            let definition = self.def(card)?;
+            if definition.subtypes.iter().any(|trait_| trait_ == "Drakh")
+                || definition.bold_traits.iter().any(|trait_| trait_ == "Drakh")
+            {
+                destinations.push(card);
+            }
+        }
+        if sources.is_empty() || destinations.is_empty() {
+            return Ok(());
+        }
+        let mut options = Vec::new();
+        for source in &sources {
+            for destination in destinations.iter().filter(|card| card.id != source.id) {
+                options.push(json!({
+                    "id": format!("{}:{}", source.id, destination.id),
+                    "label": format!(
+                        "Move Chaos from {} to {}",
+                        self.def(source)?.name,
+                        self.def(destination)?.name
+                    ),
+                }));
+            }
+        }
+        if options.is_empty() {
+            return Ok(());
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "chaos",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Move Chaos from one card to one Drakh card.",
+            "publicPrompt": format!("{} is moving Chaos.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("chaos"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.afterAction
+    pub(crate) fn after_action(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
+        self.copied_event_choice_guard(actor)?;
+        self.after_action_sources_guard()?;
+        if self.state.status == Status::Finished {
+            return Ok(());
+        }
+        guard(
+            self.state.pending.is_none() && waiting(&self.state.holo_payment_queue),
+            "promptQueuedHolo",
+        )?;
+        guard(
+            self.state.event_ready_queue.is_some(),
+            "continueEventReadies",
+        )?;
+        if self.state.pending.is_some() || !self.state.response_queue.is_empty() {
+            return Ok(());
+        }
+        let turn = self.state.turn;
+        guard(
+            self.state.instances.values().any(|card| {
+                card.leaders_world_theo.as_ref().is_some_and(|grant| {
+                    grant.used != Some(true)
+                        && grant.generation == card.entry_generation
+                        && grant.turn == turn
+                })
+            }),
+            "afterAction: a Theo grant",
+        )?;
+        guard(waiting(&self.state.ongoing_mark_offers), "promptOngoingMark")?;
+        guard(waiting(&self.state.mage_ready_offers), "promptMageReady")?;
+        guard(
+            self.state.tactical_attack.is_some(),
+            "continueTacticalAttack",
+        )?;
+        guard(self.state.recovery_recycle.is_some(), "offerRecoveryRecycle")?;
+        guard(waiting(&self.state.enhancement_draw_queue), "continueDrawAwards")?;
+        self.state.ongoing_consents = None;
+        self.state.media_permissions = None;
+        self.state.vorlon_dream_payment = None;
+        for card in self.state.instances.values_mut() {
+            card.shadow_play = None;
+            card.vorlon_play = None;
+        }
+        guard(
+            waiting(&self.state.air_restoration_offers),
+            "afterAction: an air restoration offer",
+        )?;
+        guard(
+            self.state.attack_context.is_none()
+                && (self.state.coordinated_attack.is_some()
+                    || waiting(&self.state.attack_interruptions)),
+            "afterAction: an attack to resume",
+        )?;
+        if substantive {
+            self.queue_chaos(actor)?;
+            if self.state.pending.is_some() {
+                if self.state.phase == PhaseName::Action && self.state.substep == "mercenary" {
+                    self.defer(
+                        actor,
+                        substantive,
+                        PremonitionReplaysResumeStackType::AfterMercenary,
+                    )?;
+                }
+                return Ok(());
+            }
+            self.state.pass_marks = Vec::new();
+        } else if !self.state.pass_marks.iter().any(|seat| seat == actor) {
+            self.state.pass_marks.push(actor.to_owned());
+        }
+        guard(
+            self.state
+                .round_final_action
+                .as_ref()
+                .is_some_and(|final_action| {
+                    final_action.actor == actor && final_action.turn == turn
+                }),
+            "afterAction: a final action",
+        )?;
+        guard(
+            self.state
+                .round_forced_end
+                .as_ref()
+                .is_some_and(|forced| forced.actor == actor && forced.turn == turn),
+            "afterAction: a forced round end",
+        )?;
+        guard(
+            self.state.foreign_character_action.is_some(),
+            "afterAction: a foreign character action",
+        )?;
+        self.copied_event_choice_guard(actor)?;
+        if self.state.phase == PhaseName::Action && self.state.substep == "mercenary" {
+            return self.after_mercenary();
+        }
+        guard(
+            self.state
+                .immediate_action_burst
+                .as_ref()
+                .is_some_and(|burst| burst.actor == actor),
+            "afterAction: an immediate action burst",
+        )?;
+        let seats = self.turn_order();
+        if seats.iter().all(|seat| self.state.pass_marks.contains(seat)) {
+            return self.end_action();
+        }
+        let count = super::helpers::length_i64(seats.len(), "afterAction seats")?;
+        self.state.cursor = (self.state.cursor + 1)
+            .checked_rem(count)
+            .ok_or(EngineError::Invariant("afterAction: no seats"))?;
+        self.prompt_action(false)
+    }
+
+    /// The Thirdspace eliminations and Trade Windfall gains `afterAction` makes first.
+    fn after_action_sources_guard(&self) -> EngineResult<()> {
+        let mut monopoly = false;
+        for card in self.state.instances.values() {
+            if !self.in_play(card) {
+                continue;
+            }
+            guard(
+                !card.face_down
+                    && self.behavior(card)?.is_some_and(|behavior| {
+                        behavior.conflict.as_ref().is_some_and(|conflict| {
+                            serde_json::to_value(conflict.recurring_kind)
+                                .is_ok_and(|value| value == "thirdspace")
+                        })
+                    }),
+                "recurringThirdspaceEliminations",
+            )?;
+            monopoly |= self.ongoing_kind(card)? == Some(OngoingCardPolicy::Monopoly);
+        }
+        guard(
+            monopoly
+                && self.state.event_plays.iter().any(|play| {
+                    self.content
+                        .definition(&play.definition_id)
+                        .is_some_and(|definition| definition.name == "Trade Windfall")
+                }),
+            "afterAction: Trade Windfall",
+        )
+    }
+}
