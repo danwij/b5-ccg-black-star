@@ -6,8 +6,10 @@
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
 mod abilities;
+mod action_round;
 mod agenda;
 mod agenda_rounds;
+mod anytime;
 mod behavior;
 mod blanking;
 mod bookkeeping;
@@ -15,6 +17,7 @@ mod command;
 pub mod content;
 mod continuity;
 mod continuity_reconcile;
+mod declarations;
 mod definitions;
 mod effect_scope;
 pub mod error;
@@ -22,6 +25,7 @@ mod event_costs;
 mod events;
 mod helpers;
 mod marks;
+mod match_start;
 mod payments;
 mod play_fees;
 mod post_dispatch;

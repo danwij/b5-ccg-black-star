@@ -133,6 +133,10 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "omenPrimeDirectProviders", calls: () => [[]], mutates: true },
   { method: "politicsReconcile", calls: () => [[]], mutates: true },
   { method: "pump", calls: () => [[]], mutates: true },
+  // The match start (gameplay spine, milestone 1), run on whatever state the command left.
+  { method: "calculateInitiative", calls: () => [[]], mutates: true },
+  { method: "completeVerdictReveal", calls: () => [[]], mutates: true },
+  { method: "promptConflict", calls: () => [[]], mutates: true },
   { method: "reactionReconcile", calls: () => [[]], mutates: true },
   { method: "reconcileAttachedMarkPurges", calls: () => [[]], mutates: true },
   { method: "reconcileContinuityCards", calls: () => [[]], mutates: true },

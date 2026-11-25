@@ -514,7 +514,7 @@ impl Engine {
             .iter()
             .all(|seat| self.state.openings_selected.get(&seat.seat_id) == Some(&true))
         {
-            return Err(EngineError::Unsupported("freezeAndStart"));
+            self.freeze_and_start()?;
         }
         Ok(None)
     }

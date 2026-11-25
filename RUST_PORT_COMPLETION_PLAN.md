@@ -135,6 +135,27 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 
 **Next step:** commit the step 6 completion, then start phase 2. The gameplay spine comes first, and its first milestone is the match-starting opening selection, which enters `resolveOptionNative` through the `declare` flow. The read path (`stats.ts`, query methods, `project()` in the structural tree) can run in parallel. Re-estimate from the coverage slope once the spine lands (section 5).
 
+**Phase 2 gameplay spine, milestone 1 (match start), in progress (2026-11-25):**
+
+- **What a match start runs.** The footprints of the 44,937 match-starting opening selections (gate run `.b5-experiments/shadow-20261125/gate-merged`) show the path:
+  1. `freezeAndStart` and `calculateInitiative`;
+  2. `promptConflict` for each seat;
+  3. the automatic "decline" through `pump` → `autoOption` → `resolveOption` → `resolveOptionNative`'s `declare` flow → `resolveDeclareWithBudgetQuote`;
+  4. `revealConflicts` and `completeVerdictReveal`;
+  5. `promptAction` → `actionOptions`, which builds every action preview.
+- **Translated so far** (`engine/match_start.rs`, `declarations.rs`, `anytime.rs`, `action_round.rs`, plus the automatic-choice step in `pump.rs`): steps 1 to 4 and `promptAction` up to `actionOptions`.
+  - Each declaration family, anytime-payment list and action-start prompt is a sound guard: it gives "nothing" only when a necessary condition of the TypeScript predicate fails (they are pure), and `Unsupported` otherwise.
+  - Opening hands rarely hold a playable conflict card (63 of 44,937 starts reach the card checks), so card conflict offers are guarded too.
+  - `planningReadyBoundary`, `timeJumpForecastStop`, `opportunityDeclarationBoundary` and `muddyQuote` are set only in planning and quote sandboxes, so their early returns are omitted.
+- **Iteration.** `.b5-experiments/spine-20261125/iterate.sh <run>` builds the probe addon and runs the structural shadow on four `phase4` files with 441 match starts. It prints the frontier: the untranslated path each start command reaches.
+  - All 441 now pass every step above and stop at `actionOptions`, with 0 divergences.
+  - The setup gate still holds: 2,205 of 2,205.
+- **Mutator probes** for `calculateInitiative`, `promptConflict` and `completeVerdictReveal` (`probes1`, five files, probing every command):
+  - `calculateInitiative` matched 2,355 of 2,355 calls, each changing the state;
+  - `promptConflict` matched 1,278, and the other 1,077 reached a guard;
+  - 0 divergences.
+- **Remaining for the milestone:** `actionOptions` (`actionOptionsUncached` → `collectActionOptions` and its previews). About 217 untranslated methods of 293k characters are entered by nearly every start command, an upper bound, since many return at their first guard. That is about 1.7 stream-days at the step 6 rate. Commands verify only once a start command completes, so translate the previews with sound guards first and widen them by frontier counts.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

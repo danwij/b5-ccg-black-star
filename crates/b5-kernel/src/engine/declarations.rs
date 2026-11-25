@@ -1,0 +1,729 @@
+//! The Conflict Round's declaration prompt (`Engine.promptConflict`) and the reads that build its
+//! options (gameplay spine, milestone 1).
+//!
+//! Each option family is translated where a starting board reaches it and guarded elsewhere: a
+//! guard returns "no options" only when a necessary condition of the TypeScript predicate fails,
+//! and `Unsupported` otherwise. The TypeScript predicates are pure, so testing a necessary
+//! condition first gives the same answer as TypeScript's evaluation order.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, faction},
+};
+use crate::model::{
+    AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
+    ContinuityCardPolicy, PhaseName, ProlongedTalksStage, TurnRuleKind, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+impl Engine {
+    /// `onlyInitiatorMayDeclareUntilTurn !== null && turn <= until && onlyInitiatorMayDeclareSeat !== actor`.
+    /// A missing value (`undefined`) fails the comparison, as `null` fails the first test.
+    fn only_initiator_blocks(&self, actor: &str) -> bool {
+        self.state
+            .only_initiator_may_declare_until_turn
+            .is_some_and(|until| (self.state.turn as f64) <= f64::from(until))
+            && self.state.only_initiator_may_declare_seat.as_deref() != Some(actor)
+    }
+
+    fn no_conflicts_rule(&self) -> bool {
+        !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
+    }
+
+    // ts: Engine.hiddenAgentSources
+    /// Face-up hidden agents attached to the seat's ambassador, watching an active seat.
+    pub(crate) fn hidden_agent_sources(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.clone();
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            let Some(target) = card.hidden_agent_target.as_deref().filter(|t| !t.is_empty()) else {
+                continue;
+            };
+            if card.controller_seat != actor || !self.in_play(card) || card.face_down {
+                continue;
+            }
+            // `instances[attachedTo ?? ""]?.id === ambassadorInstanceId`
+            let host_id = self
+                .state
+                .instances
+                .get(card.attached_to.as_deref().unwrap_or(""))
+                .map(|host| host.id.as_str());
+            if host_id != ambassador.as_deref() {
+                continue;
+            }
+            if !active_factions(&self.state).any(|seat| seat.seat_id == target) {
+                continue;
+            }
+            let hidden = self.behavior(card)?.is_some_and(|behavior| {
+                behavior
+                    .aftermath
+                    .as_ref()
+                    .is_some_and(|aftermath| aftermath.hidden_agent == Some(true))
+            });
+            if hidden && !self.host_text_blanked(card)? {
+                sources.push(card);
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.hiddenAgentBeforeDeclaration
+    /// Without hidden agents at the table the schedule is dropped; with them, not translated yet.
+    fn hidden_agent_before_declaration(&mut self) -> EngineResult<bool> {
+        let seats: Vec<String> = active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        for seat in &seats {
+            if !self.hidden_agent_sources(seat)?.is_empty() {
+                return unsupported("hiddenAgentBeforeDeclaration");
+            }
+        }
+        self.state.hidden_agent_schedule = None;
+        Ok(false)
+    }
+
+    // ts: Engine.monitoredDeclaredTargets
+    fn monitored_declared_targets(&self) -> EngineResult<()> {
+        if self.state.monitored_deals.is_none() {
+            return Ok(());
+        }
+        if self
+            .state
+            .conflicts
+            .iter()
+            .any(|conflict| conflict.status == ConflictStateStatus::Declared)
+        {
+            return unsupported("monitoredDeclaredTargets");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.prepareProlongedConflicts
+    fn prepare_prolonged_conflicts(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        if self.state.prolonged_talks.iter().flatten().any(|record| {
+            record.revoked != Some(true)
+                && record.stage == ProlongedTalksStage::Postponed
+                && record.due_turn <= turn
+        }) {
+            return unsupported("prepareProlongedConflicts");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.recurringPrepare
+    fn recurring_prepare(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        // The plague delay writes only while a no-conflicts rule is active.
+        let delayed = self.state.instances.values().any(|card| {
+            card.plague_return.as_ref().is_some_and(|plague| {
+                plague.turn == turn && !crate::model::js::truthy_str(plague.used_conflict_id.as_deref())
+            })
+        });
+        if delayed && self.no_conflicts_rule() {
+            return unsupported("recurringPrepare: plague delay");
+        }
+        if self
+            .state
+            .recurring_conflicts
+            .iter()
+            .flatten()
+            .any(|record| record.done != Some(true) && record.due_turn <= turn)
+        {
+            return unsupported("recurringPrepare");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.completeMuddyDeclaration
+    fn complete_muddy_declaration(&self) -> EngineResult<bool> {
+        let Some(frame) = self.state.muddy_exchange.as_ref() else {
+            return Ok(false);
+        };
+        if f64::from(frame.turn) != self.state.turn as f64 {
+            return Ok(false);
+        }
+        let replaced = self.state.conflicts.iter().any(|conflict| {
+            !frame.before_ids.contains(&conflict.id)
+                && conflict.card_instance_id.as_deref() == Some(frame.new_card_id.as_str())
+        });
+        if replaced {
+            return unsupported("completeMuddyDeclaration");
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.timeJumpGrant
+    fn time_jump_granted(&self, actor: &str, card: &CardInstance) -> bool {
+        let turn = self.state.turn;
+        self.state.time_jump_grants.iter().flatten().any(|grant| {
+            grant.actor == actor
+                && grant.used != Some(true)
+                && grant.revoked != Some(true)
+                && grant.start_turn <= turn
+                && grant.end_turn >= turn
+                && grant.target_id == card.id
+                && grant.target_generation == card.entry_generation
+                && card.zone == ZoneName::Discard
+        })
+    }
+
+    // ts: Engine.agendaRoundConflictCards
+    fn agenda_round_conflict_cards(&self, actor: &str) -> EngineResult<Vec<&CardInstance>> {
+        let mut cards = self.hand(actor)?;
+        let seizing = !self
+            .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seizing, Some(actor))?
+            .is_empty();
+        for card in self.state.instances.values() {
+            if card.zone == ZoneName::Discard
+                && self.def(card)?.primary_type == CardType::Conflict
+                && (self.time_jump_granted(actor, card) || (card.owner_seat != actor && seizing))
+            {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.cardConflictOfferLegal
+    /// Every offer requires a conflict behavior (the final conjunct), and the checks before it
+    /// only return `false`, so a card without one is never offered. Conflict cards are not
+    /// translated yet. `withReactionBudget` around a pure read leaves the seat as it was.
+    fn card_conflict_offer_legal(&self, card: &CardInstance) -> EngineResult<bool> {
+        if self.behavior(card)?.is_some_and(|behavior| behavior.conflict.is_some()) {
+            return unsupported("cardConflictOfferLegal: a conflict card");
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.alienDeclarations
+    fn alien_declarations_guard(&self, actor: &str) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        if self.state.phase != PhaseName::Conflict
+            || seat.conflict_declared
+            || self.no_conflicts_rule()
+            || self.only_initiator_blocks(actor)
+        {
+            return Ok(());
+        }
+        // Every offer comes from an Alien Takeover aftermath in play (`controlConverted("alien")`).
+        for card in self.state.instances.values() {
+            let alien = self.behavior(card)?.is_some_and(|behavior| {
+                behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                    aftermath.conflict_control == Some(AftermathBehaviorConflictControl::Alien)
+                })
+            });
+            if alien && self.in_play(card) && !card.face_down {
+                return unsupported("alienDeclarations");
+            }
+        }
+        Ok(())
+    }
+
+    /// Cards with this continuity policy, as `agendaVictorySources` reads them before its filters
+    /// that only narrow.
+    fn any_agenda_victory_source(&self, kind: ContinuityCardPolicy) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if source.zone == ZoneName::Agenda
+                && !source.face_down
+                && self.continuity_kind(source)? == Some(kind)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.agendaVictoryDeclarations
+    fn agenda_victory_declarations_guard(&self, actor: &str) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Conflict
+            || self.state.immediate_declaration.is_some()
+            || self.no_conflicts_rule()
+            || self.only_initiator_blocks(actor)
+        {
+            return Ok(());
+        }
+        if self.any_agenda_victory_source(ContinuityCardPolicy::PeopleFirst)?
+            || (self.at_war(actor) && self.any_agenda_victory_source(ContinuityCardPolicy::Feast)?)
+            || (!faction(&self.state, actor)?.conflict_declared
+                && self.any_agenda_victory_source(ContinuityCardPolicy::Onslaught)?)
+        {
+            return unsupported("agendaVictoryDeclarations");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.recurringPlagueChoices
+    fn recurring_plague_choices_guard(&self, actor: &str) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Conflict
+            || self.no_conflicts_rule()
+            || self.only_initiator_blocks(actor)
+        {
+            return Ok(());
+        }
+        let turn = self.state.turn;
+        for card in self.hand(actor)? {
+            if card.plague_return.as_ref().is_some_and(|plague| {
+                plague.turn == turn
+                    && plague.generation == card.entry_generation
+                    && !crate::model::js::truthy_str(plague.used_conflict_id.as_deref())
+            }) {
+                return unsupported("recurringPlagueChoices");
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.warConflictEnemySeats
+    /// Not translated past its emptiness: any war relation of the seat, or any active agenda
+    /// that makes war at tension five, is refused.
+    fn war_conflict_enemy_seats_empty(&self, seat_id: &str) -> EngineResult<bool> {
+        if self
+            .state
+            .relations
+            .iter()
+            .any(|relation| relation.kind == "war" && relation.parties.iter().any(|p| p == seat_id))
+        {
+            return unsupported("warConflictEnemySeats: a war relation");
+        }
+        for owner in active_factions(&self.state) {
+            if self
+                .active_agenda(owner)?
+                .is_some_and(|agenda| crate::model::js::truthy_str(agenda.war_conflict_race_at_five.as_deref()))
+            {
+                return unsupported("warConflictEnemySeats: war at tension five");
+            }
+        }
+        Ok(true)
+    }
+
+    /// The per-card declaration families, refused when a card could offer one.
+    fn card_declaration_sources_guard(
+        &self,
+        seat_id: &str,
+        unrestricted: bool,
+    ) -> EngineResult<()> {
+        let phase_conflict = self.state.phase == PhaseName::Conflict;
+        for source in self.state.instances.values() {
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let controlled_here = source.controller_seat == seat_id
+                && source.uncontrolled_global != Some(true);
+            let enhancement = behavior.enhancement.as_ref();
+            // perpetualWarSources: a converted enhancement granting an extra war conflict.
+            if phase_conflict
+                && enhancement.is_some_and(|e| e.extra_war_after_card_conflict == Some(true))
+                && self.in_play(source)
+            {
+                return unsupported("perpetualWarSources");
+            }
+            // generatedDiscardTypes: every offer needs a generated-discard spec.
+            if unrestricted
+                && (enhancement.is_some_and(|e| e.generated_discard_conflict.is_some())
+                    || behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.generated_discard_conflict.is_some()))
+                && self.in_play(source)
+            {
+                return unsupported("generatedDiscardTypes");
+            }
+            if !controlled_here {
+                continue;
+            }
+            // teamPlayerSources
+            if enhancement.is_some_and(|e| e.team_player == Some(true)) && self.in_play(source) {
+                return unsupported("teamPlayerSources");
+            }
+            // canDeclareFromDeck
+            if phase_conflict
+                && behavior
+                    .character
+                    .as_ref()
+                    .is_some_and(|c| c.deck_conflict_instead_of_declaration == Some(true))
+                && self.in_play(source)
+            {
+                return unsupported("canDeclareFromDeck");
+            }
+            // canDeclareAgainstFirstOnes and tableAgendaLegal (agendas only)
+            if source.zone == ZoneName::Agenda
+                && let Some(agenda) = behavior.agenda.as_ref()
+                && (agenda.declare_against_first_ones == Some(true)
+                    || agenda.declaration_conflict.is_some())
+            {
+                return unsupported("agenda declarations");
+            }
+            // canDeclareRecapture
+            if phase_conflict
+                && enhancement.is_some_and(|e| e.recapture_location_conflict == Some(true))
+                && self.in_play(source)
+            {
+                return unsupported("canDeclareRecapture");
+            }
+            // canDeclarePrintedConflict: needs a printed conflict kind.
+            let printed = behavior
+                .character
+                .as_ref()
+                .and_then(|c| c.additional_conflict_source.as_ref())
+                .is_some()
+                || behavior
+                    .group
+                    .as_ref()
+                    .and_then(|g| g.additional_conflict_source.as_ref())
+                    .is_some()
+                || enhancement
+                    .and_then(|e| e.additional_conflict_source.as_ref())
+                    .is_some();
+            if printed && !self.only_initiator_blocks(seat_id) {
+                return unsupported("canDeclarePrintedConflict");
+            }
+            // canDeclarePsiInspection
+            let inspection = behavior
+                .group
+                .as_ref()
+                .is_some_and(|g| g.additional_psi_inspection == Some(true))
+                || enhancement.is_some_and(|e| e.additional_hand_inspection_conflict == Some(true));
+            if inspection && !self.only_initiator_blocks(seat_id) {
+                return unsupported("canDeclarePsiInspection");
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.searchReactionRockOpportunity
+    fn search_reaction_rock_opportunity(&self, actor: &str) -> EngineResult<bool> {
+        Ok(self.state.phase == PhaseName::Conflict
+            && !faction(&self.state, actor)?.conflict_declared
+            && !self.no_conflicts_rule()
+            && !self.only_initiator_blocks(actor))
+    }
+
+    // ts: Engine.searchReactionRockSources
+    fn search_reaction_rock_sources_empty(&self, actor: &str) -> EngineResult<bool> {
+        for source in self.continuity_sources(ContinuityCardPolicy::MagicRock, false)? {
+            if source.controller_seat == actor
+                && crate::model::js::truthy_str(source.attached_to.as_deref())
+            {
+                return unsupported("searchReactionRockSources");
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.promptConflict
+    /// `planningReadyBoundary`, `timeJumpForecastStop`, `opportunityDeclarationBoundary` and
+    /// `muddyQuote` are set only inside planning and quote sandboxes, never while a command runs
+    /// here, so their early returns are omitted.
+    pub(crate) fn prompt_conflict(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        if self.state.phase == PhaseName::Conflict
+            && self
+                .state
+                .reaction_president_conflict_seat
+                .as_ref()
+                .map(|seat| seat.turn)
+                != Some(turn)
+        {
+            let actor = self
+                .continuity_sources(ContinuityCardPolicy::IsaPresident, false)?
+                .first()
+                .map(|president| {
+                    self.state
+                        .instances
+                        .get(president.attached_to.as_deref().unwrap_or(""))
+                        .map_or_else(|| president.controller_seat.clone(), |host| host.controller_seat.clone())
+                });
+            self.state.reaction_president_conflict_seat =
+                Some(crate::model::ReactionPresidentConflictSeat { turn, actor });
+        }
+        self.monitored_declared_targets()?;
+        self.prepare_prolonged_conflicts()?;
+        self.recurring_prepare()?;
+        if self.state.deck_declaration.is_some() {
+            return unsupported("promptConflict: a deck declaration");
+        }
+        if self
+            .state
+            .immediate_declaration
+            .as_ref()
+            .is_some_and(|frame| !frame.choosing)
+        {
+            return unsupported("completeImmediateDeclaration");
+        }
+        if self.state.conflicts.iter().any(|conflict| {
+            conflict.declared_turn == Some(turn) && conflict.isa_declaration_checked != Some(true)
+        }) {
+            return unsupported("finalizeIsaDeclaration");
+        }
+        if self.complete_muddy_declaration()? {
+            return Ok(());
+        }
+        let seats = self.turn_order();
+        let cursor = self.state.cursor;
+        let previous = usize::try_from(cursor - 1)
+            .ok()
+            .and_then(|index| seats.get(index))
+            .cloned();
+        if let Some(previous) = previous.as_deref() {
+            if self.state.repeat_conflict_seat.as_deref() == Some(previous) {
+                self.state.cursor -= 1;
+                self.state.repeat_conflict_seat = None;
+            } else if faction(&self.state, previous)?.conflict_declared
+                && self.state.conflicts.iter().any(|conflict| {
+                    conflict.initiator_seat == previous && conflict.declared_turn == Some(turn)
+                })
+            {
+                // The last conjunct of TypeScript's condition holds; the others (another
+                // declaration available to the previous seat) are not translated yet. Without
+                // a conflict of the previous seat this turn, as after a decline, the cursor stays.
+                return unsupported("promptConflict: another declaration by the previous seat");
+            }
+        }
+        if self.hidden_agent_before_declaration()? {
+            return Ok(());
+        }
+        let cursor = usize::try_from(self.state.cursor)
+            .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+        let Some(seat_id) = seats.get(cursor).cloned() else {
+            return self.reveal_conflicts();
+        };
+        let declared = faction(&self.state, &seat_id)?.conflict_declared;
+        if declared {
+            return unsupported("promptConflict: extraCardConflictAvailable");
+        }
+        // With no declaration yet and no `extra`, `(!declared || open) && (!extra || open)` holds
+        // whatever `openConflictDeclarations()` says, so the gates reduce to the no-conflicts rule.
+        let unrestricted = !self.no_conflicts_rule();
+        self.alien_declarations_guard(&seat_id)?;
+        self.agenda_victory_declarations_guard(&seat_id)?;
+        self.recurring_plague_choices_guard(&seat_id)?;
+        self.card_declaration_sources_guard(&seat_id, unrestricted)?;
+        for card in self.agenda_round_conflict_cards(&seat_id)? {
+            if self.card_conflict_offer_legal(card)? {
+                return unsupported("promptConflict: a card conflict offer");
+            }
+        }
+        if unrestricted && !self.war_conflict_enemy_seats_empty(&seat_id)? {
+            return unsupported("promptConflict: a war declaration");
+        }
+        if self.search_reaction_rock_opportunity(&seat_id)? {
+            self.search_reaction_rock_sources_empty(&seat_id)?;
+        }
+        // Only "decline" is left. `hiddenAgentDeclarationAllowed` is not consulted for it,
+        // `declarationSourceAvailable("decline")` is true (no source key), and a feint duty
+        // requires a `declare:` option to be present.
+        let options = vec![json!({ "id": "decline", "label": "Decline to declare a conflict" })];
+        let partial = json!({
+            "chooserSeat": seat_id,
+            "kind": "declare",
+            "optional": false,
+            "visibility": "chooser",
+            "prompt": "Declare one conflict or decline.",
+            "publicPrompt": format!("{} is declaring a conflict.", self.name(&seat_id)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("declare"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.revealConflicts
+    /// With no declared conflict there is nothing to reveal; `completeVerdictReveal` follows.
+    fn reveal_conflicts(&mut self) -> EngineResult<()> {
+        if self
+            .state
+            .conflicts
+            .iter()
+            .any(|conflict| conflict.status == ConflictStateStatus::Declared)
+        {
+            return unsupported("revealConflicts");
+        }
+        self.complete_verdict_reveal()
+    }
+
+    // ts: Engine.feintDuty
+    /// Only whether a live duty exists; with one, the decline check is not translated yet.
+    fn feint_duty_exists(&self, actor: &str) -> bool {
+        self.state.feint_duties.iter().flatten().any(|duty| {
+            let card = self.state.instances.get(&duty.card_id);
+            duty.actor == actor
+                && duty.canceled != Some(true)
+                && !crate::model::js::truthy_str(duty.conflict_id.as_deref())
+                && card.is_some_and(|card| {
+                    card.zone == ZoneName::Hand
+                        && card.owner_seat == actor
+                        && card.entry_generation == duty.generation
+                })
+        })
+    }
+
+    // ts: Engine.offerUnexpectedActivity
+    /// Only a live Unexpected Activity grant for this seat offers anything; that is not
+    /// translated yet.
+    fn offer_unexpected_activity(&self, actor: &str) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Conflict || self.state.unexpected_declaration.is_some() {
+            return Ok(false);
+        }
+        if faction(&self.state, actor)?.conflict_declared {
+            return unsupported("offerUnexpectedActivity: after a declaration");
+        }
+        let turn = self.state.turn;
+        let already = self.state.conflicts.iter().any(|conflict| {
+            conflict.initiator_seat == actor
+                && (conflict.initiated_turn == Some(turn)
+                    || (conflict.declared_turn == Some(turn)
+                        && matches!(
+                            conflict.status,
+                            ConflictStateStatus::Declared
+                                | ConflictStateStatus::Initiated
+                                | ConflictStateStatus::Resolved
+                        )))
+        });
+        if already {
+            return Ok(false);
+        }
+        let live = self.state.unexpected_activities.iter().flatten().any(|grant| {
+            grant.target == actor
+                && grant.turn == turn
+                && grant.used != Some(true)
+                && grant.canceled != Some(true)
+                && self.state.instances.contains_key(&grant.source_id)
+                && active_factions(&self.state).any(|seat| seat.seat_id == grant.actor)
+        });
+        if live {
+            return unsupported("offerUnexpectedActivity");
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.resolveOption
+    pub(crate) fn resolve_option(
+        &mut self,
+        actor: &str,
+        pending: crate::model::PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        if pending
+            .resume
+            .get("characterActionActor")
+            .is_some_and(|performer| !performer.is_null())
+        {
+            return unsupported("resolveOption: a character action actor");
+        }
+        self.resolve_option_native(actor, &pending, option_ids)
+    }
+
+    // ts: Engine.resolveOptionNative
+    /// Only the `declare` flow is translated. Every flow test before it is for another flow,
+    /// and the three preamble calls that run for every flow (`finishCorporationRefusal`,
+    /// `finishFinalEventChoice`, `ongoingConsent`) return `false` for `declare` without effects.
+    fn resolve_option_native(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        if pending.flow() != Some("declare") {
+            return unsupported("resolveOptionNative: a flow other than declare");
+        }
+        // `if (pending.resume.foreignChoiceActor) actor = String(...)`: any truthy value.
+        if pending.resume.get("foreignChoiceActor").is_some_and(|foreign| {
+            !matches!(foreign, Value::Null | Value::Bool(false))
+                && foreign.as_str() != Some("")
+                && foreign.as_f64().is_none_or(|n| n != 0.0 && !n.is_nan())
+        }) {
+            return unsupported("resolveOptionNative: a foreign choice actor");
+        }
+        let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        self.resolve_declare(actor, &option)
+    }
+
+    // ts: Engine.resolveDeclare
+    /// A decline names no card, so `withReactionBudget` runs the body directly.
+    fn resolve_declare(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if option != "decline" {
+            return unsupported("resolveDeclare: a declaration");
+        }
+        self.resolve_declare_decline(actor)
+    }
+
+    // ts: Engine.resolveDeclareWithBudgetQuote
+    /// The `decline` path.
+    fn resolve_declare_decline(&mut self, actor: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        if self
+            .state
+            .muddy_exchange
+            .as_ref()
+            .is_some_and(|muddy| f64::from(muddy.turn) == turn as f64)
+        {
+            // A decline is never the exact Muddy the Waters replacement.
+            return Err(EngineError::Rejected(
+                "Only the exact selected Muddy the Waters replacement may use this continuation."
+                    .to_owned(),
+            ));
+        }
+        // `recurringPlagueChoices` marks its cards declined; the guard refuses any candidate.
+        self.recurring_plague_choices_guard(actor)?;
+        // `perpetualWarSources` and the agenda victory sources are marked declined; refused
+        // whenever one could exist.
+        if self.state.phase == PhaseName::Conflict {
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && self.behavior(source)?.is_some_and(|behavior| {
+                        behavior
+                            .enhancement
+                            .as_ref()
+                            .is_some_and(|e| e.extra_war_after_card_conflict == Some(true))
+                    })
+                {
+                    return unsupported("resolveDeclare: perpetualWarSources");
+                }
+            }
+        }
+        if self.any_agenda_victory_source(ContinuityCardPolicy::PeopleFirst)?
+            || self.any_agenda_victory_source(ContinuityCardPolicy::Feast)?
+            || self.any_agenda_victory_source(ContinuityCardPolicy::Onslaught)?
+        {
+            return unsupported("resolveDeclare: agenda victory sources");
+        }
+        let index = self.seat_index(actor)?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        seat.printed_conflict_declined_turn = Some(turn);
+        seat.open_declarations_declined_turn = Some(turn);
+        // `declarationSourceAvailable(actor, "decline")` is true; `agendaVictoryDeclare` and the
+        // prefixed branches do not take a decline.
+        if self.feint_duty_exists(actor) {
+            return unsupported("resolveDeclare: a feint duty");
+        }
+        if self.offer_unexpected_activity(actor)? {
+            return Ok(());
+        }
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        seat.recapture_declined_turn = Some(turn);
+        if seat.conflict_declared {
+            return unsupported("resolveDeclare: a decline after a declaration");
+        }
+        seat.conflict_declared = true;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    fn seat_index(&self, actor: &str) -> EngineResult<usize> {
+        self.state
+            .factions
+            .iter()
+            .position(|seat| seat.seat_id == actor)
+            .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))
+    }
+}

@@ -303,7 +303,7 @@ impl Engine {
     }
 
     // ts: Engine.promptSettlementPartner
-    fn prompt_settlement_partner(&mut self) -> EngineResult<bool> {
+    pub(crate) fn prompt_settlement_partner(&mut self) -> EngineResult<bool> {
         if self.pending_flow() == Some("settlement-partner") || self.pending_kind_is("response") {
             return Ok(false);
         }
@@ -1021,10 +1021,26 @@ impl Engine {
         }
         if let Some(pending) = self.state.pending.as_ref() {
             // `const auto = this.autoOption(pending); if (!auto) return;`
-            if self.auto_option(pending)?.is_none() {
+            let Some(auto) = self.auto_option(pending)? else {
                 return Ok(true);
-            }
-            return unsupported("resolveOption: an automatic choice");
+            };
+            let Some(pending) = self.state.pending.take() else {
+                return Err(EngineError::Invariant("pump: the pending choice vanished"));
+            };
+            let visibility =
+                if pending.visibility == crate::model::PendingChoiceVisibility::Chooser {
+                    "chooser"
+                } else {
+                    "public"
+                };
+            self.log(
+                visibility,
+                "A determined choice was resolved automatically.",
+                Some(&pending.chooser_seat),
+            )?;
+            let chooser = pending.chooser_seat.clone();
+            self.resolve_option(&chooser, pending, &[auto])?;
+            return Ok(false);
         }
         if !self.state.resume_stack.is_empty() {
             return unsupported("resumeStack");
@@ -1044,8 +1060,7 @@ impl Engine {
     // ts: Engine.autoOption
     /// The option the engine picks for a choice with only one meaningful answer, or `None` when
     /// the seat must answer. `replacementPlanningActor` is set only inside planning reads, never
-    /// while a command runs here. Outside play both anytime-action lists are empty;
-    /// in play they are not translated yet.
+    /// while a command runs here. Outside play both anytime-action lists are empty.
     pub(crate) fn auto_option(
         &self,
         choice: &crate::model::PendingChoice,
@@ -1059,8 +1074,11 @@ impl Engine {
         if flow == Some("card-play-negation") {
             return Ok(decline_optional.then(|| "decline".to_owned()));
         }
-        if self.state.status == crate::model::Status::Playing {
-            return unsupported("powerRestrictionActions");
+        // An otherwise forced pass/draw must leave a real opportunity to use an anytime payment.
+        if self.power_restriction_actions_any(&choice.chooser_seat)?
+            || self.free_character_entry_actions_any(&choice.chooser_seat)?
+        {
+            return Ok(None);
         }
         if matches!(
             flow,
