@@ -7,7 +7,20 @@ The crate opens trusted schema-v1 checkpoints. It exposes privileged snapshot an
 Checkpoint data the offline port does not own yet stays in an ordered JSON tree. The hybrid server passes only the scalars needed for the current operation through Node-API. The parity executable exchanges privileged snapshots on stdin/stdout and is intended for local validation.
 
 The library and parity executable forbid unsafe Rust. The optional addon uses Neon's safe Node-API interface for argument handling and registration.
-Run `npm run lint:kernel:rust` to check the kernel, CLI, addon, and Rust tests. Clippy forbids `.unwrap()` across those targets. The npm addon build runs this check before compiling.
+Run `npm run lint:kernel:rust` to check the kernel, CLI, addon, and Rust tests; it fails on any warning (`-D warnings`). The npm addon build runs this check before compiling. The lint policy is in `Cargo.toml`:
+- **Forbidden:** `unsafe` and `.unwrap()`, everywhere, tests included.
+- **Denied:**
+  - panicking paths: `expect`, `panic!`, `todo!`, `unimplemented!`, `unreachable!`, indexing and slicing, and string slicing;
+  - `_` arms in a `match` over an enum;
+  - integer division;
+  - casts that can truncate, wrap or lose a sign;
+  - `#[allow]`;
+  - `dbg!` and printing.
+
+  Translate an index as `get(..)` and propagate a missing value. Use `engine::helpers::at`/`at_mut` (`EngineError::Invariant`) for an index the code took from the same list. Use `helpers::length_i64` for a length stored as `i64`, and `if let` or `matches!` when one variant of a large enum matters.
+- **Exceptions:** an unavoidable exception is a local `#[expect(lint, reason = "...")]`. The board-gated `resident_*` modules carry generated expectations in `lib.rs`, since they are retired in phase 2. Regenerate them with `node tools/kernel-parity/resident-expect.mjs` after a lint change.
+- **Tests:** `clippy.toml` lets tests use `expect`, indexing and panics.
+- **Not denied:** `float_cmp`, because the port keeps JavaScript's exact `f64` equality, and `cast_precision_loss`, because `i64` to `f64` mirrors JavaScript numbers.
 
 ## Typed match state
 

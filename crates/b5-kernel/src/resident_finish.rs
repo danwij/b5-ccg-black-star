@@ -402,7 +402,7 @@ impl ResidentMatch {
             self.snapshot["winners"] = winners;
             self.append_public_event(actor, message, sequence);
         }
-        self.apply_event_finalization(event_updates);
+        self.apply_event_finalization(event_updates)?;
         Ok(self.complete_success(command_id, version))
     }
 

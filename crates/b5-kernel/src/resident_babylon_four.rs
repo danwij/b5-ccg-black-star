@@ -409,7 +409,7 @@ impl ResidentMatch {
                     format!("deck-{actor}-{serial}-{position}").into();
                 serial = next_rebuild_serial(serial)?;
             }
-            random.commit(&mut self.snapshot);
+            random.commit(&mut self.snapshot)?;
             let name = self.snapshot["factions"]
                 .as_array()
                 .ok_or(INVALID)?

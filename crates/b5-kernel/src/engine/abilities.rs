@@ -152,18 +152,17 @@ fn names_babylon4(text: &str) -> bool {
     let chars: Vec<char> = text.chars().collect();
     let word: Vec<char> = "babylon".chars().collect();
     (0..chars.len()).any(|start| {
-        if start + word.len() > chars.len() {
-            return false;
-        }
-        let matches = chars[start..start + word.len()]
-            .iter()
-            .zip(&word)
-            .all(|(c, w)| c.to_ascii_lowercase() == *w);
+        let matches = chars.get(start..start + word.len()).is_some_and(|window| {
+            window
+                .iter()
+                .zip(&word)
+                .all(|(c, w)| c.to_ascii_lowercase() == *w)
+        });
         if !matches {
             return false;
         }
         let mut index = start + word.len();
-        while index < chars.len() && js_whitespace(chars[index]) {
+        while chars.get(index).is_some_and(|c| js_whitespace(*c)) {
             index += 1;
         }
         chars.get(index) == Some(&'4')
@@ -1386,7 +1385,6 @@ impl<'a> Reader<'a> {
     }
 
     // ts: uncachedPreDamageAbility (stats.ts)
-    #[allow(clippy::too_many_lines)]
     fn uncached_pre_damage_ability(
         &self,
         card: &'a CardInstance,
@@ -2891,7 +2889,7 @@ impl<'a> Reader<'a> {
                     .is_some_and(|value| value > 0)
             })
             .collect();
-            if printed.len() == 1 && printed[0] == ability {
+            if printed.len() == 1 && printed.first().is_some_and(|only| *only == ability) {
                 let mut best = 0.0;
                 for (source, effect) in self.table_enhancements()? {
                     let Some(roles) = effect.racial_single_ability_roles.as_ref() else {
@@ -3035,7 +3033,7 @@ impl<'a> Reader<'a> {
                 let check = with_guard(checking, abyss_guard.clone());
                 let values = self.survey(card, definition, &ABILITIES, &check)?;
                 let leaders = Self::survey_leaders(&values);
-                if leaders.len() == 1 && leaders[0] == ability {
+                if leaders.len() == 1 && leaders.first().is_some_and(|only| *only == ability) {
                     let mut count = 0usize;
                     for member in state.instances.values() {
                         if member.zone != ZoneName::InnerCircle
@@ -3575,7 +3573,7 @@ impl<'a> Reader<'a> {
                 ];
                 let values = self.survey(card, definition, &keys, &check)?;
                 let leaders = Self::survey_leaders(&values);
-                if leaders.len() == 1 && leaders[0] == ability {
+                if leaders.len() == 1 && leaders.first().is_some_and(|only| *only == ability) {
                     total += bonus;
                 }
             }
@@ -3650,7 +3648,6 @@ impl<'a> Reader<'a> {
     }
 
     /// The fleet military block of `uncachedPreDamageAbility` (`ability === "military"` on a fleet).
-    #[allow(clippy::too_many_lines)]
     fn fleet_military(
         &self,
         card: &'a CardInstance,

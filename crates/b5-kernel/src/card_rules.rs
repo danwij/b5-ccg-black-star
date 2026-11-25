@@ -1,5 +1,6 @@
 //! Portable card behavior catalog. Operation execution belongs to the rules engine.
 
+use crate::field;
 use serde::Deserialize;
 use serde_json::Value;
 use std::{borrow::Cow, collections::HashMap, error::Error, fmt};
@@ -71,10 +72,11 @@ impl CardRulePack {
         for (alias, target) in &data.aliases {
             // Check the target in the canonical list even if another alias has
             // already been indexed, so alias chains are never accepted.
-            let index = by_id
-                .get(target)
-                .copied()
-                .filter(|&index| data.behaviors[index]["id"] == target.as_str());
+            let index = by_id.get(target).copied().filter(|&index| {
+                data.behaviors
+                    .get(index)
+                    .is_some_and(|behavior| field(behavior, "id") == target.as_str())
+            });
             let Some(index) = index else {
                 return Err(InvalidCardRules(format!(
                     "invalid card behavior alias target: {alias}"
@@ -99,22 +101,24 @@ impl CardRulePack {
         &self.data.search
     }
     fn behavior(&self, id: &str) -> Option<&Value> {
-        self.by_id.get(id).map(|&index| &self.data.behaviors[index])
+        self.by_id
+            .get(id)
+            .and_then(|&index| self.data.behaviors.get(index))
     }
 
     /// Resolve the persisted behavior reference using the shared TypeScript registry semantics.
     pub fn resolve_behavior(&self, id: &str) -> Option<Cow<'_, Value>> {
         if let Some(specification) = id.strip_prefix("copied-text:") {
             let specification: Value = serde_json::from_str(specification).ok()?;
-            let donor = self.resolve_behavior(specification["donor"].as_str()?)?;
-            if !donor["character"].is_object() {
+            let donor = self.resolve_behavior(field(&specification, "donor").as_str()?)?;
+            if !field(&donor, "character").is_object() {
                 return Some(donor);
             }
-            let original = specification["original"]
+            let original = field(&specification, "original")
                 .as_str()
                 .and_then(|id| self.resolve_behavior(id));
             let mut donor = donor.into_owned();
-            let character = donor["character"].as_object_mut()?;
+            let character = donor.get_mut("character")?.as_object_mut()?;
             for key in [
                 "inherentTraits",
                 "personalityGroup",
@@ -130,7 +134,7 @@ impl CardRulePack {
                     character.shift_remove(key);
                 }
             }
-            if specification["namedRotation"] == true {
+            if field(&specification, "namedRotation") == true {
                 if character
                     .get("activated")
                     .is_some_and(|action| action["rotate"] == true)

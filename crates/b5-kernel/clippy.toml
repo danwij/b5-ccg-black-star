@@ -1,0 +1,6 @@
+# Tests may panic on a failed expectation; `.unwrap()` stays forbidden everywhere (Cargo.toml).
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true
+allow-dbg-in-tests = true

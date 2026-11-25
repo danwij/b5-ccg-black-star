@@ -770,7 +770,7 @@ impl ResidentMatch {
             self.snapshot["instances"][id]["faceDown"] = true.into();
         }
         if let Some(random) = random {
-            random.commit(&mut self.snapshot);
+            random.commit(&mut self.snapshot)?;
         }
         if let Some(crusade) = opening.crusade {
             self.snapshot["instances"][crusade.host]["zone"] = "support".into();

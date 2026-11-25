@@ -238,7 +238,7 @@ mod tests {
                 }
                 fields.values().for_each(|field| op_objects(field, into));
             }
-            _ => {}
+            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
         }
     }
 

@@ -1,4 +1,4 @@
-use crate::{KernelError, ResidentMatch};
+use crate::{KernelError, ResidentMatch, field};
 use serde_json::{Map, Value};
 
 pub(crate) struct EventPlayUpdate {
@@ -27,7 +27,7 @@ impl ResidentMatch {
     pub(crate) fn plan_event_finalization(
         &self,
     ) -> Result<Option<Vec<EventPlayUpdate>>, KernelError> {
-        let records = self.snapshot["eventPlays"]
+        let records = field(&self.snapshot, "eventPlays")
             .as_array()
             .ok_or(KernelError::InvalidSnapshot("eventPlays"))?;
         let mut updates = Vec::new();
@@ -41,7 +41,7 @@ impl ResidentMatch {
                 .ok_or(KernelError::InvalidSnapshot("eventPlays.definitionId"))?;
             let source = play["sourceInstanceId"]
                 .as_str()
-                .and_then(|id| self.snapshot["instances"].get(id));
+                .and_then(|id| field(&self.snapshot, "instances").get(id));
             let mut current = None;
             if let Some(source) = source {
                 let start = &source["eventApplicationStart"];
@@ -98,12 +98,23 @@ impl ResidentMatch {
         Ok(Some(updates))
     }
 
-    pub(crate) fn apply_event_finalization(&mut self, updates: Vec<EventPlayUpdate>) {
-        let plays = self.snapshot["eventPlays"]
-            .as_array_mut()
-            .expect("event plays were validated");
+    pub(crate) fn apply_event_finalization(
+        &mut self,
+        updates: Vec<EventPlayUpdate>,
+    ) -> Result<(), KernelError> {
+        let plays = self
+            .snapshot
+            .get_mut("eventPlays")
+            .and_then(Value::as_array_mut)
+            .ok_or(KernelError::InvalidSnapshot("eventPlays"))?;
+        // The plan read these indexes from the same list; check them all before writing any.
+        if updates.iter().any(|update| update.index >= plays.len()) {
+            return Err(KernelError::InvalidSnapshot("eventPlays"));
+        }
         for update in updates {
-            let play = &mut plays[update.index];
+            let Some(play) = plays.get_mut(update.index) else {
+                return Err(KernelError::InvalidSnapshot("eventPlays"));
+            };
             if let Some(definition) = update.definition {
                 play["effectiveDefinition"] = definition;
             }
@@ -112,5 +123,6 @@ impl ResidentMatch {
             }
             play["applicationContext"] = update.context;
         }
+        Ok(())
     }
 }

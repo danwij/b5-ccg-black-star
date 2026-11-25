@@ -646,7 +646,7 @@ impl Engine {
                 }
                 Ok(false)
             }
-            _ => Ok(false),
+            Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => Ok(false),
         }
     }
 
@@ -1195,14 +1195,12 @@ impl Engine {
             return unsupported("loyaltyCandidates");
         }
         if event.is_some_and(|e| {
-            e.ops.iter().any(|op| match op {
-                crate::model::EffectOp::Object49(purge) => {
-                    !purge.up_to.unwrap_or(false)
+            e.ops.iter().any(|op| {
+                matches!(op, crate::model::EffectOp::Object49(purge)
+                    if !purge.up_to.unwrap_or(false)
                         && purge
                             .who
-                            .is_none_or(|who| who == crate::model::ActorOrTarget::Actor)
-                }
-                _ => false,
+                            .is_none_or(|who| who == crate::model::ActorOrTarget::Actor))
             })
         }) {
             return unsupported("requiredPurgeAmount");
@@ -1353,9 +1351,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        let policy = behavior.ops.iter().find_map(|op| match op {
-            crate::model::EffectOp::Object84(policy) => Some(policy),
-            _ => None,
+        let policy = behavior.ops.iter().find_map(|op| {
+            if let crate::model::EffectOp::Object84(policy) = op {
+                Some(policy)
+            } else {
+                None
+            }
         });
         if let Some(policy) = policy {
             let affordable = if matches!(

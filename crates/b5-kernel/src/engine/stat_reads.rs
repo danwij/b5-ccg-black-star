@@ -462,8 +462,9 @@ impl<'a> Reader<'a> {
         }
         if lower == "senator" {
             let name = definition.name.as_bytes();
-            let starts = name.len() >= 7
-                && name[..7].eq_ignore_ascii_case(b"senator")
+            let starts = name
+                .get(..7)
+                .is_some_and(|head| head.eq_ignore_ascii_case(b"senator"))
                 && name
                     .get(7)
                     .is_none_or(|byte| !(byte.is_ascii_alphanumeric() || *byte == b'_'));

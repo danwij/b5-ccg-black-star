@@ -6,7 +6,7 @@ use neon::prelude::*;
 
 mod resident;
 
-fn check_arity(cx: &mut FunctionContext, count: usize, message: &str) -> NeonResult<()> {
+fn check_arity(cx: &mut FunctionContext<'_>, count: usize, message: &str) -> NeonResult<()> {
     if cx.len() != count {
         return cx.throw_type_error(message);
     }
@@ -27,7 +27,7 @@ fn argument<'cx, T: Value>(
     }
 }
 
-fn admit(mut cx: FunctionContext) -> JsResult<JsNumber> {
+fn admit(mut cx: FunctionContext<'_>) -> JsResult<'_, JsNumber> {
     const MESSAGE: &str = "Expected receipt flag and two match versions.";
     check_arity(&mut cx, 3, MESSAGE)?;
     let has_receipt = argument::<JsBoolean>(&mut cx, 0, MESSAGE)?.value(&mut cx);
@@ -36,7 +36,7 @@ fn admit(mut cx: FunctionContext) -> JsResult<JsNumber> {
     Ok(cx.number(classify_command(has_receipt, &version, &expected) as u32))
 }
 
-fn influence_payment(mut cx: FunctionContext) -> JsResult<JsValue> {
+fn influence_payment(mut cx: FunctionContext<'_>) -> JsResult<'_, JsValue> {
     const MESSAGE: &str = "Expected six payment numbers and an automatic flag.";
     check_arity(&mut cx, 7, MESSAGE)?;
     let mut values = [0.0; 6];
@@ -59,7 +59,7 @@ fn influence_payment(mut cx: FunctionContext) -> JsResult<JsValue> {
     }
 }
 
-fn resident_request(mut cx: FunctionContext) -> JsResult<JsString> {
+fn resident_request(mut cx: FunctionContext<'_>) -> JsResult<'_, JsString> {
     const MESSAGE: &str = "Invalid resident kernel request.";
     check_arity(&mut cx, 1, MESSAGE)?;
     let input = argument::<JsString>(&mut cx, 0, MESSAGE)?.value(&mut cx);
@@ -75,7 +75,7 @@ fn resident_request(mut cx: FunctionContext) -> JsResult<JsString> {
 }
 
 #[neon::main]
-fn register(mut cx: ModuleContext) -> NeonResult<()> {
+fn register(mut cx: ModuleContext<'_>) -> NeonResult<()> {
     cx.export_function("admit", admit)?;
     cx.export_function("planInfluencePayment", influence_payment)?;
     cx.export_function("residentRequest", resident_request)?;

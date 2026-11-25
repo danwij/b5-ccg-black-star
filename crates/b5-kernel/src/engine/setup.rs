@@ -4,7 +4,7 @@ use super::{
     Engine,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{faction, literal},
+    helpers::{at, at_mut, faction, literal},
 };
 use crate::model::{CardInstance, CoverageState, DeckList, DeckListCards, JsNumber, ZoneName, js};
 use serde_json::{Value, json};
@@ -98,14 +98,17 @@ impl Engine {
             let index = counts
                 .iter()
                 .position(|(key, _)| *key == definition.identity_key);
-            let copies = index.map_or(0.0, |index| counts[index].1) + count;
+            let copies = match index {
+                Some(index) => at(&counts, index, "deck identity count")?.1,
+                None => 0.0,
+            } + count;
             let safe = |number: f64| number.fract() == 0.0 && number.abs() <= js::MAX_SAFE_INTEGER;
             if !safe(next_total) || !safe(copies) {
                 return Ok(Some("The deck card count is too large.".to_owned()));
             }
             total = next_total;
             match index {
-                Some(index) => counts[index].1 = copies,
+                Some(index) => at_mut(&mut counts, index, "deck identity count")?.1 = copies,
                 None => counts.push((&definition.identity_key, copies)),
             }
             let reference = definition

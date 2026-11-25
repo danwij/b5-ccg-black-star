@@ -115,7 +115,7 @@ impl Engine {
                 ));
             }
         };
-        let count = option_ids.len() as i64;
+        let count = super::helpers::length_i64(option_ids.len(), "submitChoice option count")?;
         if count < pending.min || count > pending.max {
             return Ok(Some(CommandError::illegal(
                 "Choose a legal number of options.",
@@ -211,7 +211,7 @@ impl Engine {
             command_id: command.command_id.clone(),
             version: self.state.version,
             error: None,
-            events: self.state.events[start..].to_vec(),
+            events: self.state.events.get(start..).unwrap_or_default().to_vec(),
         };
         self.state
             .receipts

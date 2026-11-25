@@ -26,7 +26,10 @@ fn key_bytes(key: &str) -> Option<[u8; 32]> {
         return None;
     }
     for (byte, pair) in bytes.iter_mut().zip(encoded.chunks_exact(2)) {
-        *byte = (digit(pair[0])? << 4) | digit(pair[1])?;
+        let &[high, low] = pair else {
+            return None;
+        };
+        *byte = (digit(high)? << 4) | digit(low)?;
     }
     Some(bytes)
 }
@@ -80,6 +83,11 @@ pub(crate) fn random_shuffle<T>(
 ) -> EngineResult<Vec<T>> {
     for i in (1..items.len()).rev() {
         // `i + 1` is at most the item count, far below 2^53.
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the floor of a value in [0, i + 1): a small non-negative integer"
+        )]
         let j = js::floor(random_float(state, label)? * (i + 1) as f64) as usize;
         items.swap(i, j);
     }

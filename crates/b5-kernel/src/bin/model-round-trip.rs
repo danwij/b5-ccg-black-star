@@ -10,6 +10,11 @@
 //! state fails, after printing each distinct failure with a count and one example file.
 
 #![forbid(unsafe_code)]
+#![expect(
+    clippy::print_stdout,
+    clippy::print_stderr,
+    reason = "a command-line tool reports on standard output and error"
+)]
 
 use b5_kernel::model::{CardDefinition, MatchState};
 use serde_json::Value;

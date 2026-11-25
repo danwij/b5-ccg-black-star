@@ -26,7 +26,11 @@ fn mentions_media(text: &str) -> bool {
     let text = text.to_ascii_lowercase();
     let word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
     text.match_indices("media").any(|(at, found)| {
-        !word(text[..at].chars().next_back()) && !word(text[at + found.len()..].chars().next())
+        !word(text.get(..at).and_then(|before| before.chars().next_back()))
+            && !word(
+                text.get(at + found.len()..)
+                    .and_then(|after| after.chars().next()),
+            )
     })
 }
 
@@ -742,12 +746,22 @@ impl Engine {
         let mut start = 0;
         while let Some(found) = words.get(start..).and_then(|rest| rest.find(&needle)) {
             let at = start + found;
-            if !letter(words[..at].chars().next_back())
-                && !letter(words[at + needle.len()..].chars().next())
-            {
+            if !letter(
+                words
+                    .get(..at)
+                    .and_then(|before| before.chars().next_back()),
+            ) && !letter(
+                words
+                    .get(at + needle.len()..)
+                    .and_then(|after| after.chars().next()),
+            ) {
                 return Ok(true);
             }
-            start = at + words[at..].chars().next().map_or(1, char::len_utf8);
+            start = at
+                + words
+                    .get(at..)
+                    .and_then(|rest| rest.chars().next())
+                    .map_or(1, char::len_utf8);
         }
         Ok(false)
     }

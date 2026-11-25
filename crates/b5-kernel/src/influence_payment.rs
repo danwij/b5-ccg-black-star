@@ -49,6 +49,10 @@ fn exact_units(value: f64) -> Option<i64> {
     if !value.is_finite() {
         return None;
     }
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a saturating conversion; the round trip below keeps only exact integers"
+    )]
     let units = value as i64;
     (units as f64 == value).then_some(units)
 }
@@ -135,15 +139,12 @@ pub(crate) fn consume_scheduled_temporary(
     }
     seat["temporaryInfluence"] = next.into();
     if charge_continuity {
-        let paid = seat["continuityApplication"]["applied"].as_i64().ok_or(
-            crate::KernelError::InvalidSnapshot("continuity application"),
-        )?;
-        seat["continuityApplication"]["applied"] = paid
-            .checked_add(temporary)
-            .ok_or(crate::KernelError::InvalidSnapshot(
-                "continuity application",
-            ))?
-            .into();
+        let invalid = || crate::KernelError::InvalidSnapshot("continuity application");
+        let applied = seat
+            .pointer_mut("/continuityApplication/applied")
+            .ok_or_else(invalid)?;
+        let paid = applied.as_i64().ok_or_else(invalid)?;
+        *applied = paid.checked_add(temporary).ok_or_else(invalid)?.into();
     }
     Ok(())
 }

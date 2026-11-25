@@ -70,7 +70,8 @@ fn run(state: &mut Option<ResidentMatch>, request: Request) -> Result<Value, Box
     }
     let engine = state.as_mut().ok_or("load a checkpoint first")?;
     Ok(match request {
-        Request::Load { .. } => unreachable!(),
+        // `load` returned above.
+        Request::Load { .. } => return Err("load is handled before the other requests".into()),
         Request::Admit { command } => serde_json::to_value(engine.admit(&command)?)?,
         Request::Apply { actor, command } => serde_json::to_value(engine.apply(&actor, &command)?)?,
         Request::DecisionStamp => serde_json::to_value(engine.decision_stamp())?,

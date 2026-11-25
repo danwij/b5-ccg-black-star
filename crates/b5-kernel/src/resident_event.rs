@@ -2360,7 +2360,7 @@ fn apply_deck_shuffle(staged: &mut Value, actor: &str, serial: u64) -> Option<u6
     if !staged["randomLog"].is_array() {
         return None;
     }
-    random.commit(staged);
+    random.commit(staged).ok()?;
     for (offset, id) in order.iter().enumerate() {
         let key_serial = serial.checked_add(u64::try_from(offset).ok()?)?;
         staged["instances"][id]["secretKey"] = format!("deck-{actor}-{key_serial}").into();
@@ -2410,7 +2410,7 @@ fn apply_hand_shuffle(staged: &mut Value, seat: &str) -> Option<()> {
     if !staged["randomLog"].is_array() {
         return None;
     }
-    random.commit(staged);
+    random.commit(staged).ok()?;
     staged["deckOrder"][seat] = Value::Array(order.into_iter().map(Value::String).collect());
     Some(())
 }

@@ -37,15 +37,21 @@ fn dot_plus_space_plus(prefix: &str) -> bool {
             None => return false,
         }
     };
-    head < prefix.len() && !prefix[..head].chars().any(line_terminator)
+    head < prefix.len()
+        && prefix
+            .get(..head)
+            .is_some_and(|head| !head.chars().any(line_terminator))
 }
 
 /// The text before an ASCII-case-insensitive `suffix` (whose first byte is ASCII), if it ends with it.
 fn strip_suffix_ignore_ascii_case<'t>(text: &'t str, suffix: &str) -> Option<&'t str> {
     let start = text.len().checked_sub(suffix.len())?;
     let tail = text.as_bytes().get(start..)?;
-    (tail.eq_ignore_ascii_case(suffix.as_bytes()) && text.is_char_boundary(start))
-        .then(|| &text[..start])
+    if tail.eq_ignore_ascii_case(suffix.as_bytes()) {
+        text.get(..start)
+    } else {
+        None
+    }
 }
 
 /// `text.includes(needle)` with ASCII case folding, for an ASCII `needle`.
@@ -70,10 +76,15 @@ fn names_drakh_ambassador(text: &str) -> bool {
     };
     (0..bytes.len().saturating_sub(NEEDLE.len() - 1)).any(|start| {
         let end = start + NEEDLE.len();
-        bytes[start..end].eq_ignore_ascii_case(NEEDLE)
-            && (start == 0 || !is_word(bytes[start - 1]))
-            && (end == bytes.len() || !is_word(bytes[end]))
-            && !possessive(&bytes[end..])
+        bytes
+            .get(start..end)
+            .is_some_and(|window| window.eq_ignore_ascii_case(NEEDLE))
+            && start
+                .checked_sub(1)
+                .and_then(|before| bytes.get(before))
+                .is_none_or(|byte| !is_word(*byte))
+            && bytes.get(end).is_none_or(|byte| !is_word(*byte))
+            && !possessive(bytes.get(end..).unwrap_or_default())
     })
 }
 

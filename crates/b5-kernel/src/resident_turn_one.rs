@@ -1283,7 +1283,7 @@ impl ResidentMatch {
         self.snapshot["readyRounds"] = (turn - 1).into();
         self.snapshot["initiative"] =
             json!(ranked.iter().map(|entry| &entry.id).collect::<Vec<_>>());
-        random.commit(&mut self.snapshot);
+        random.commit(&mut self.snapshot)?;
         let names = ranked
             .iter()
             .map(|entry| entry.name.as_str())

@@ -7,7 +7,7 @@ use super::{
     blanking::Reader,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{action_active, active_factions, faction, safe_integer},
+    helpers::{action_active, active_factions, at, at_mut, faction, length_i64, safe_integer},
 };
 use crate::model::{
     Behavior, CardInstance, ConflictStateContinuityCompensationTarget, ConflictStateStatus,
@@ -298,7 +298,7 @@ impl Engine {
                     }
                 }
             }
-            reduction += races.len() as i64;
+            reduction += length_i64(races.len(), "legacy race count")?;
         }
         for action in self.state.source_actions.iter().flatten() {
             let Some(spec) = action
@@ -454,7 +454,8 @@ impl Engine {
                 .aftermath_plays
                 .iter()
                 .filter(|play| play.player_seat == controller)
-                .count() as i64;
+                .count();
+            let plays = length_i64(plays, "aftermath play count")?;
             set_counter(self.instance_mut_by_id(id)?, "legacyObserved", plays)?;
         }
         Ok(())
@@ -493,7 +494,11 @@ impl Engine {
         }
         self.refresh_continuity_applications()?;
         for index in 0..self.state.conflicts.len() {
-            let conflict = &self.state.conflicts[index];
+            let conflict = at(
+                &self.state.conflicts,
+                index,
+                "continuity compensation conflict",
+            )?;
             let compensation = get_behavior(Some(&conflict.behavior_id))?.is_some_and(|behavior| {
                 behavior
                     .conflict
@@ -517,7 +522,12 @@ impl Engine {
                 seat: target.controller_seat.clone(),
                 identity_key: self.def(target)?.identity_key.clone(),
             };
-            self.state.conflicts[index].continuity_compensation_target = Some(entry);
+            at_mut(
+                &mut self.state.conflicts,
+                index,
+                "continuity compensation conflict",
+            )?
+            .continuity_compensation_target = Some(entry);
         }
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         for id in &ids {
@@ -581,7 +591,8 @@ impl Engine {
                 .aftermath_plays
                 .iter()
                 .filter(|play| play.player_seat == card.controller_seat)
-                .count() as i64;
+                .count();
+            let count = length_i64(count, "aftermath play count")?;
             let old = counter(card, "legacyObserved").unwrap_or(count);
             set_counter(self.instance_mut_by_id(&source)?, "legacyObserved", count)?;
             let card = self.instance(&source)?;

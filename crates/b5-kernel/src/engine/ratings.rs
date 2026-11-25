@@ -7,7 +7,7 @@ use super::{
     blanking::Reader,
     content::get_behavior,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, controlled, literal, safe_integer},
+    helpers::{active_factions, at, at_mut, controlled, literal, safe_integer},
 };
 use crate::model::{
     AftermathBehaviorRecoveryService, AgendaBehavior, AgendaBehaviorFactionService, CardInstance,
@@ -126,7 +126,7 @@ impl Engine {
                     grants.len() - 1
                 }
             };
-            let grant = &mut grants[index];
+            let grant = at_mut(grants, index, "scheduled influence grant")?;
             let change = value.raw - grant.raw;
             if change < 0 {
                 grant.canceled = (grant.canceled + change).max(0);
@@ -236,7 +236,7 @@ impl Engine {
             .collect();
         for seat_index in 0..self.state.factions.len() {
             let (seat_id, race) = {
-                let seat = &self.state.factions[seat_index];
+                let seat = at(&self.state.factions, seat_index, "direct rating seat")?;
                 (seat.seat_id.clone(), seat.race.clone())
             };
             // `retained` (Rise aftermaths) only grows through the untranslated branch below.
@@ -345,7 +345,7 @@ impl Engine {
             let suppressed = self.omen_direct_canceled(omen)? as f64;
             let desired = character_bonus + host_bonus;
             let total = desired + sponsor_bonus + locations - suppressed;
-            let seat = &mut self.state.factions[seat_index];
+            let seat = at_mut(&mut self.state.factions, seat_index, "direct rating seat")?;
             let delta = total - seat.direct_rating_bonus_applied.unwrap_or(0) as f64;
             if js::truthy_number(delta) {
                 let rating = js::max(3.0, seat.influence_rating as f64 + delta);

@@ -16,6 +16,26 @@ pub(crate) fn literal<T: DeserializeOwned>(value: Value) -> EngineResult<T> {
 }
 
 /// A number stored into a census-typed `i64` field; anything else the model cannot hold.
+/// `list[index]` for an index the caller took from the same list (`0..len`, `position`): an
+/// out-of-range index is a broken invariant, reported instead of a panic.
+pub(crate) fn at<'l, T>(list: &'l [T], index: usize, what: &'static str) -> EngineResult<&'l T> {
+    list.get(index).ok_or(EngineError::Invariant(what))
+}
+
+/// `array.length` as the `i64` the typed model stores; a length beyond `i64` is a broken invariant.
+pub(crate) fn length_i64(length: usize, what: &'static str) -> EngineResult<i64> {
+    i64::try_from(length).map_err(|_| EngineError::Invariant(what))
+}
+
+/// [`at`] for writing.
+pub(crate) fn at_mut<'l, T>(
+    list: &'l mut [T],
+    index: usize,
+    what: &'static str,
+) -> EngineResult<&'l mut T> {
+    list.get_mut(index).ok_or(EngineError::Invariant(what))
+}
+
 pub(crate) fn safe_integer(value: f64, field: &str) -> EngineResult<i64> {
     JsNumber(value).to_safe_integer().ok_or_else(|| {
         EngineError::Unrepresentable(format!("{field} would hold {value}, not a safe integer"))

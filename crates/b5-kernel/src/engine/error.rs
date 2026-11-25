@@ -17,6 +17,9 @@ pub enum EngineError {
     /// A value TypeScript would store that the typed model cannot hold: a fraction in a field the
     /// census typed `i64`, or an array-index key in a record.
     Unrepresentable(String),
+    /// An index or lookup the engine established itself did not hold: a port bug, reported instead
+    /// of a panic.
+    Invariant(&'static str),
 }
 
 pub type EngineResult<T> = Result<T, EngineError>;
@@ -28,6 +31,7 @@ impl fmt::Display for EngineError {
             Self::Unsupported(path) => write!(formatter, "not translated yet: {path}"),
             Self::InvalidContent(reason) => write!(formatter, "invalid content: {reason}"),
             Self::Unrepresentable(reason) => write!(formatter, "not representable: {reason}"),
+            Self::Invariant(what) => write!(formatter, "engine invariant broken: {what}"),
         }
     }
 }

@@ -47,8 +47,11 @@ fn contains_word_ci(text: &str, word: &str) -> bool {
     let word = word.to_ascii_lowercase();
     let is_word = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
     text.match_indices(&word).any(|(at, found)| {
-        !is_word(text[..at].chars().next_back())
-            && !is_word(text[at + found.len()..].chars().next())
+        !is_word(text.get(..at).and_then(|before| before.chars().next_back()))
+            && !is_word(
+                text.get(at + found.len()..)
+                    .and_then(|after| after.chars().next()),
+            )
     })
 }
 
@@ -62,7 +65,7 @@ fn mentions_influence(text: &str, side: MarkName) -> bool {
     };
     leads.iter().any(|lead| {
         text.match_indices(lead).any(|(at, found)| {
-            let rest = &text[at + found.len()..];
+            let rest = text.get(at + found.len()..).unwrap_or_default();
             let trimmed = rest.trim_start();
             trimmed.len() < rest.len() && trimmed.starts_with("influence")
         })
@@ -2047,7 +2050,7 @@ impl Engine {
                         label: format!(
                             "Sponsor {} for {} influence at normal cost via {}; no other cost reductions",
                             definition.name,
-                            crate::model::js::number_to_string(cost),
+                            js::number_to_string(cost),
                             self.def(source)?.name
                         ),
                         card: card.id.clone(),

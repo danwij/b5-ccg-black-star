@@ -42,7 +42,7 @@ impl PartialEq<i64> for JsNumber {
 }
 
 impl PartialOrd<i64> for JsNumber {
-    fn partial_cmp(&self, other: &i64) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &i64) -> Option<Ordering> {
         self.0.partial_cmp(&(*other as f64))
     }
 }
@@ -55,7 +55,12 @@ impl JsNumber {
     /// holds; `None` for fractions, unsafe magnitudes and NaN.
     pub fn to_safe_integer(self) -> Option<i64> {
         // Exact: a safe integer is within i64 range and has no fractional part.
-        (self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER).then_some(self.0 as i64)
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "only returned when it is a safe integer, which i64 holds exactly"
+        )]
+        let integer = self.0 as i64;
+        (self.0.fract() == 0.0 && self.0.abs() <= MAX_SAFE_INTEGER).then_some(integer)
     }
 }
 
@@ -117,7 +122,8 @@ pub fn number_to_string(value: f64) -> String {
         format!("{digits}{}", "0".repeat(zeros))
     } else if 0 < n && n <= 21 {
         let split = usize::try_from(n).unwrap_or(0);
-        format!("{}.{}", &digits[..split], &digits[split..])
+        let (whole, fraction) = digits.split_at_checked(split).unwrap_or((&digits, ""));
+        format!("{whole}.{fraction}")
     } else if -6 < n && n <= 0 {
         let zeros = usize::try_from(-n).unwrap_or(0);
         format!("0.{}{digits}", "0".repeat(zeros))
@@ -243,7 +249,8 @@ impl BigUint {
     }
 
     fn shl(&mut self, bits: u32) {
-        let words = usize::try_from(bits / 32).unwrap_or(0);
+        // `bits / 32` for an unsigned count.
+        let words = usize::try_from(bits >> 5).unwrap_or(0);
         let shift = bits % 32;
         if shift > 0 {
             let mut carry = 0u32;
@@ -274,10 +281,11 @@ impl Ord for BigUint {
             |limbs: &[u32]| limbs.len() - limbs.iter().rev().take_while(|limb| **limb == 0).count();
         let (left, right) = (trimmed(&self.0), trimmed(&other.0));
         left.cmp(&right).then_with(|| {
-            self.0[..left]
-                .iter()
-                .rev()
-                .cmp(other.0[..right].iter().rev())
+            let (mine, theirs) = (
+                self.0.get(..left).unwrap_or_default(),
+                other.0.get(..right).unwrap_or_default(),
+            );
+            mine.iter().rev().cmp(theirs.iter().rev())
         })
     }
 }
@@ -303,9 +311,14 @@ pub fn contains_word_ignore_ascii_case(text: &str, word: &str) -> bool {
     let is_word = |byte: u8| byte.is_ascii_alphanumeric() || byte == b'_';
     (0..=haystack.len() - needle.len()).any(|start| {
         let end = start + needle.len();
-        haystack[start..end].eq_ignore_ascii_case(needle)
-            && (start == 0 || !is_word(haystack[start - 1]))
-            && (end == haystack.len() || !is_word(haystack[end]))
+        haystack
+            .get(start..end)
+            .is_some_and(|window| window.eq_ignore_ascii_case(needle))
+            && start
+                .checked_sub(1)
+                .and_then(|before| haystack.get(before))
+                .is_none_or(|byte| !is_word(*byte))
+            && haystack.get(end).is_none_or(|byte| !is_word(*byte))
     })
 }
 
@@ -406,14 +419,19 @@ pub fn to_uint32(value: f64) -> u32 {
         return 0;
     }
     let wrapped = value.trunc().rem_euclid(TWO_32);
-    // In [0, 2^32) after rem_euclid, so the conversion is exact.
-    wrapped as u32
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "in [0, 2^32) after rem_euclid, so the conversion is exact"
+    )]
+    let exact = wrapped as u32;
+    exact
 }
 
 /// ECMAScript ToInt32, as in `x | 0`.
 pub fn to_int32(value: f64) -> i32 {
     // Two's complement reinterpretation of the same 32 bits.
-    to_uint32(value) as i32
+    i32::from_ne_bytes(to_uint32(value).to_ne_bytes())
 }
 
 /// `Math.imul`.

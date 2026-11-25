@@ -4,8 +4,6 @@
 // Number fields: 962 i64 (only safe integers in the census; 492 of them seen at only some of their
 // positions); JsNumber for 3 with fractional or unsafe values and 234 never seen. Census: generated/number-kinds.json.
 
-#![allow(clippy::large_enum_variant, clippy::enum_variant_names, clippy::upper_case_acronyms)]
-
 use super::{JsNumber, JsRecord, present, required_nullable};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

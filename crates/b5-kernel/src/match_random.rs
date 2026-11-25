@@ -1,4 +1,4 @@
-use crate::MAX_SAFE_INTEGER;
+use crate::{KernelError, MAX_SAFE_INTEGER};
 use hmac::{Hmac, Mac};
 use serde_json::Value;
 use sha2::Sha256;
@@ -22,9 +22,13 @@ impl PrivateStream {
             return None;
         }
         for (byte, pair) in key.iter_mut().zip(encoded.chunks_exact(2)) {
-            *byte = hex_digit(pair[0])? << 4 | hex_digit(pair[1])?;
+            let &[high, low] = pair else {
+                return None;
+            };
+            *byte = hex_digit(high)? << 4 | hex_digit(low)?;
         }
-        let mut mac = Hmac::<Sha256>::new_from_slice(&key).expect("HMAC accepts a 32-byte key");
+        // HMAC accepts any key length, so this never fails.
+        let mut mac = Hmac::<Sha256>::new_from_slice(&key).ok()?;
         mac.update(b"b5/game-random/v1\0");
         Some(Self { mac, counter })
     }
@@ -37,9 +41,7 @@ impl PrivateStream {
         mac.update(&self.counter.to_be_bytes());
         let digest = mac.finalize().into_bytes();
         self.counter += 1;
-        Some(u32::from_be_bytes(
-            digest[..4].try_into().expect("SHA-256 prefix"),
-        ))
+        Some(u32::from_be_bytes(digest.get(..4)?.try_into().ok()?))
     }
 }
 
@@ -95,14 +97,29 @@ impl MatchRandom {
         Some(())
     }
 
-    pub(crate) fn commit(self, snapshot: &mut Value) {
-        snapshot["randomState"] = self.word.into();
-        if let Some(stream) = self.private {
-            snapshot["privateRandom"]["counter"] = stream.counter.into();
+    /// Write the random state, the private counter and the log. Everything is checked first, so a
+    /// malformed snapshot is left unchanged.
+    pub(crate) fn commit(self, snapshot: &mut Value) -> Result<(), KernelError> {
+        let object = snapshot
+            .as_object_mut()
+            .ok_or(KernelError::InvalidSnapshot("snapshot"))?;
+        if !object.get("randomLog").is_some_and(Value::is_array) {
+            return Err(KernelError::InvalidSnapshot("randomLog"));
         }
-        snapshot["randomLog"]
-            .as_array_mut()
-            .expect("checked random log")
-            .extend(self.log.into_iter().map(Value::String));
+        if self.private.is_some() && !object.get("privateRandom").is_some_and(Value::is_object) {
+            return Err(KernelError::InvalidSnapshot("privateRandom"));
+        }
+        object.insert("randomState".to_owned(), self.word.into());
+        if let Some(stream) = self.private
+            && let Some(private) = object
+                .get_mut("privateRandom")
+                .and_then(Value::as_object_mut)
+        {
+            private.insert("counter".to_owned(), stream.counter.into());
+        }
+        if let Some(log) = object.get_mut("randomLog").and_then(Value::as_array_mut) {
+            log.extend(self.log.into_iter().map(Value::String));
+        }
+        Ok(())
     }
 }

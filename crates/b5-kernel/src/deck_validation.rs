@@ -1,5 +1,5 @@
 use crate::card_rules::{CardRulePack, InvalidCardRules};
-use crate::{KernelError, MAX_SAFE_INTEGER};
+use crate::{KernelError, MAX_SAFE_INTEGER, field};
 use serde_json::{Map, Value};
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -40,7 +40,15 @@ fn positive_safe_count(value: &Value) -> Option<u64> {
     value
         .as_f64()
         .filter(|n| *n > 0.0 && *n <= MAX_SAFE_INTEGER as f64 && n.fract() == 0.0)
-        .map(|n| n as u64)
+        .map(|n| {
+            #[expect(
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss,
+                reason = "a positive safe integer, so exact in u64"
+            )]
+            let count = n as u64;
+            count
+        })
 }
 
 pub(crate) fn validate_deck<'a>(
@@ -84,7 +92,7 @@ pub(crate) fn validate_deck<'a>(
         let definition = catalog
             .get(entry.definition_id)
             .ok_or_else(|| illegal("The deck contains an unknown card."))?;
-        if definition["coverageByRuleset"][ruleset] != "enabled" {
+        if field(field(definition, "coverageByRuleset"), ruleset) != "enabled" {
             let name = definition["name"]
                 .as_str()
                 .ok_or_else(|| invalid("catalog.name"))?;
@@ -100,10 +108,10 @@ pub(crate) fn validate_deck<'a>(
         if total > MAX_SAFE_INTEGER || *copies > MAX_SAFE_INTEGER {
             return Err(illegal("The deck card count is too large."));
         }
-        if definition["behaviorRefsByRuleset"][ruleset]
+        if field(field(definition, "behaviorRefsByRuleset"), ruleset)
             .as_str()
             .and_then(|id| rules.resolve_behavior(id))
-            .is_some_and(|behavior| behavior["crusade"].is_object())
+            .is_some_and(|behavior| field(&behavior, "crusade").is_object())
         {
             crusade_copies += entry.count;
         }

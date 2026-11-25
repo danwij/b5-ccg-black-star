@@ -5,7 +5,7 @@ use super::{
     Engine,
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{faction, safe_integer},
+    helpers::{at_mut, faction, length_i64, safe_integer},
     random::random_shuffle,
     setup::CommandError,
 };
@@ -234,11 +234,12 @@ impl Engine {
             None | Some(Value::Null) => Vec::new(),
             Some(Value::Array(items)) => items
                 .iter()
-                .map(|item| match item {
-                    Value::String(id) => Ok(id.clone()),
-                    _ => Err(EngineError::Unsupported(
-                        "selectOpening: a non-string opening ID",
-                    )),
+                .map(|item| {
+                    item.as_str()
+                        .map(str::to_owned)
+                        .ok_or(EngineError::Unsupported(
+                            "selectOpening: a non-string opening ID",
+                        ))
                 })
                 .collect::<EngineResult<_>>()?,
             Some(_) => {
@@ -423,24 +424,27 @@ impl Engine {
             .iter()
             .position(|seat| seat.seat_id == actor)
             .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
-        self.state.factions[seat_index].ambassador_instance_id = Some(ambassador_id.clone());
+        at_mut(&mut self.state.factions, seat_index, "ambassador seat")?.ambassador_instance_id =
+            Some(ambassador_id.clone());
         if assumes {
             self.assume_sinclair_replacement();
         }
         if let Some(influence) = starting_influence {
-            self.state.factions[seat_index].influence_rating =
+            at_mut(&mut self.state.factions, seat_index, "ambassador seat")?.influence_rating =
                 safe_integer(influence.0, "influenceRating")?;
         }
         if gambler {
-            self.state.factions[seat_index].round_gambler = Some(FactionStateRoundGambler {
-                id: ambassador_id.clone(),
-                generation,
-                cards_drawn: 0,
-                marks_seen: false,
-            });
+            at_mut(&mut self.state.factions, seat_index, "ambassador seat")?.round_gambler =
+                Some(FactionStateRoundGambler {
+                    id: ambassador_id.clone(),
+                    generation,
+                    cards_drawn: 0,
+                    marks_seen: false,
+                });
         }
         if let Some(unrest) = starting_unrest {
-            self.state.factions[seat_index].unrest = safe_integer(unrest.0, "unrest")?;
+            at_mut(&mut self.state.factions, seat_index, "ambassador seat")?.unrest =
+                safe_integer(unrest.0, "unrest")?;
         }
         for id in &others {
             self.move_zone(id, ZoneName::Hand)?;
@@ -599,8 +603,9 @@ impl Engine {
             }
         }
         // Small integers, so `Math.min(eligible.length, pool - 70)` is exact in `i64`.
-        let pool = submitted as i64 - reserved.len() as i64;
-        let maximum = (eligible.len() as i64).min(pool - 70);
+        let pool = length_i64(submitted, "Crusade submitted count")?
+            - length_i64(reserved.len(), "Crusade reserved count")?;
+        let maximum = length_i64(eligible.len(), "Crusade eligible count")?.min(pool - 70);
         if eligible.len() < 20 {
             return illegal(
                 "Crusade pile must contain at least 20 eligible cards after extraction (D04).",
@@ -649,9 +654,12 @@ impl Engine {
         };
         let mut pile: Vec<String> = Vec::with_capacity(items.len());
         for item in items {
-            match item {
-                Value::String(id) if !pile.contains(id) => pile.push(id.clone()),
-                _ => return illegal("Choose each Crusade pile card once."),
+            if let Value::String(id) = item
+                && !pile.contains(id)
+            {
+                pile.push(id.clone());
+            } else {
+                return illegal("Choose each Crusade pile card once.");
             }
         }
         if pile
@@ -665,7 +673,7 @@ impl Engine {
                 "Crusade pile must contain at least 20 eligible cards after extraction (D04).",
             );
         }
-        if pile.len() as i64 > maximum {
+        if length_i64(pile.len(), "Crusade pile size")? > maximum {
             return illegal(
                 "After Crusade extraction, at least 70 cards must remain in the draw deck (D04).",
             );

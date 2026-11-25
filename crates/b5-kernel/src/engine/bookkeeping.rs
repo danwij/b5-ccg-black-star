@@ -4,7 +4,7 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, literal},
+    helpers::{at, at_mut, controlled, literal},
 };
 use crate::model::{JsNumber, JsRecord, PendingChoice, PublicEvent, ZoneName, js};
 use serde_json::Value;
@@ -89,13 +89,12 @@ impl Engine {
                 .and_then(|c| c.printed_source.as_ref())
                 .map(|source| Value::from(source.id.clone())),
         ];
-        candidates
-            .into_iter()
-            .flatten()
-            .find_map(|candidate| match candidate {
-                Value::String(id) if self.state.instances.contains_key(&id) => Some(id),
-                _ => None,
-            })
+        candidates.into_iter().flatten().find_map(|candidate| {
+            candidate
+                .as_str()
+                .filter(|id| self.state.instances.contains_key(*id))
+                .map(str::to_owned)
+        })
     }
 
     // ts: Engine.choice
@@ -254,12 +253,20 @@ impl Engine {
     /// the active, unblanked cards its seat controls.
     pub(crate) fn reconcile_finite_influence(&mut self) -> EngineResult<()> {
         for seat_index in 0..self.state.factions.len() {
-            let grants = self.state.factions[seat_index]
-                .scheduled_influence
-                .as_ref()
-                .map_or(0, Vec::len);
+            let grants = at(
+                &self.state.factions,
+                seat_index,
+                "reconcileFiniteInfluence seat",
+            )?
+            .scheduled_influence
+            .as_ref()
+            .map_or(0, Vec::len);
             for grant_index in 0..grants {
-                let seat = &self.state.factions[seat_index];
+                let seat = at(
+                    &self.state.factions,
+                    seat_index,
+                    "reconcileFiniteInfluence seat",
+                )?;
                 let Some(grant) = seat
                     .scheduled_influence
                     .as_ref()
@@ -284,11 +291,14 @@ impl Engine {
                             .map_or(0.0, |amount| amount.0);
                     }
                 }
-                let Some(grant) = self.state.factions[seat_index]
-                    .scheduled_influence
-                    .as_mut()
-                    .and_then(|grants| grants.get_mut(grant_index))
-                else {
+                let Some(grant) = at_mut(
+                    &mut self.state.factions,
+                    seat_index,
+                    "reconcileFiniteInfluence seat",
+                )?
+                .scheduled_influence
+                .as_mut()
+                .and_then(|grants| grants.get_mut(grant_index)) else {
                     continue;
                 };
                 grant.extension_checked = Some(true);
@@ -341,7 +351,11 @@ impl Engine {
                 .filter(|id| actual.contains(id))
                 .cloned()
                 .collect();
-            if (1..pile.len()).any(|index| pile[..index].contains(&pile[index])) {
+            if pile
+                .iter()
+                .enumerate()
+                .any(|(index, id)| pile.iter().take(index).any(|earlier| earlier == id))
+            {
                 return Err(EngineError::Rejected(
                     "Duplicate discard-order entry.".to_owned(),
                 ));

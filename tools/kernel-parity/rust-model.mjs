@@ -654,8 +654,6 @@ const text = `${[
   `// Number fields: ${numberStats.integer} i64 (only safe integers in the census; ${numberStats.partial} of them seen at only some of their`,
   `// positions); JsNumber for ${numberStats.float} with fractional or unsafe values and ${numberStats.unseen} never seen. Census: generated/number-kinds.json.`,
   "",
-  "#![allow(clippy::large_enum_variant, clippy::enum_variant_names, clippy::upper_case_acronyms)]",
-  "",
   "use super::{JsNumber, JsRecord, present, required_nullable};",
   "use serde::{Deserialize, Serialize};",
   "use serde_json::Value;",
