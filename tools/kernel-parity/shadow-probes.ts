@@ -9,8 +9,10 @@ import type { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import type { CardInstance } from "../../packages/engine-kernel/src/model";
 import {
-  cardTextBlanked, declarationBlanks, effectiveLoyalties, effectiveTraits, hostEffectSources, shadowWarThreshold, tableEnhancements,
+  baseAbility, cardTextBlanked, characterMarkCount, currentAbility, declarationBlanks, effectiveInfluenceRating, effectiveLoyalties,
+  effectivePrintedAbility, effectiveTraits, factionMarkCount, hostEffectSources, preDamageAbility, shadowWarThreshold, tableEnhancements,
 } from "../../packages/engine-kernel/src/stats";
+import type { AbilityName, MarkName } from "@b5/rules-api";
 
 export type ProbeArgument = { ts: unknown; rust: unknown };
 export type ProbeSpec = {
@@ -28,6 +30,12 @@ const seatIds = (engine: Engine) => engine.state.factions.map(seat => [same(seat
 const seats = (engine: Engine) => engine.state.factions.map(seat => [{ ts: seat, rust: seat.seatId }]);
 const each = (...values: unknown[]) => () => values.map(value => [same(value)]);
 const catalog = (engine: Engine) => (engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog;
+
+const ABILITY_NAMES: AbilityName[] = ["diplomacy", "intrigue", "psi", "military", "leadership"];
+const MARK_NAMES: MarkName[] = ["conspiracy", "destiny", "doom", "strife", "shadow", "vorlon"];
+/** Every card with each value (an ability or a mark). */
+const cardsBy = (values: readonly string[]) => (engine: Engine) => cards(engine).flatMap(([card]) => values.map(value => [card, same(value)]));
+const definitionOf = (engine: Engine, card: CardInstance) => catalog(engine).get(card.definitionId)!;
 
 const AGENDA_ROUND_POLICIES = ["chosen", "forging", "mobilization", "seeds", "seizing"];
 
@@ -87,6 +95,7 @@ export const PROBES: readonly ProbeSpec[] = [
       agendaRoundSources(kind: string, actor?: string): CardInstance[];
     }).agendaRoundSources(kind, actor).map(card => card.id),
   },
+  { method: "ambassadorAbility", calls: engine => seats(engine).flatMap(([seat]) => ABILITY_NAMES.map(ability => [seat, same(ability)])) },
   { method: "behavior", calls: cards },
   { method: "bluffRevealBanned", calls: cards },
   { method: "chrysalisWaiver", calls: seatIds },
@@ -152,6 +161,36 @@ export const PROBES: readonly ProbeSpec[] = [
   {
     method: "stats.effectiveTraits", calls: cards,
     run: (engine, card: CardInstance) => effectiveTraits(engine.state, card, catalog(engine).get(card.definitionId)!, catalog(engine)),
+  },
+  // The ability engine: every card with each ability, every card and seat with each mark.
+  {
+    method: "stats.currentAbility", calls: cardsBy(ABILITY_NAMES),
+    run: (engine, card: CardInstance, ability: AbilityName) => currentAbility(engine.state, card, definitionOf(engine, card), ability, catalog(engine)),
+  },
+  {
+    method: "stats.preDamageAbility", calls: cardsBy(ABILITY_NAMES),
+    run: (engine, card: CardInstance, ability: AbilityName) => preDamageAbility(engine.state, card, definitionOf(engine, card), ability, catalog(engine)),
+  },
+  {
+    method: "stats.baseAbility", calls: cardsBy(ABILITY_NAMES),
+    run: (engine, card: CardInstance, ability: AbilityName) => baseAbility(card, definitionOf(engine, card), ability, engine.state, catalog(engine)),
+  },
+  {
+    method: "stats.effectivePrintedAbility", calls: cardsBy(ABILITY_NAMES),
+    run: (engine, card: CardInstance, ability: AbilityName) => effectivePrintedAbility(card, definitionOf(engine, card), ability, engine.state, catalog(engine)),
+  },
+  {
+    method: "stats.characterMarkCount", calls: cardsBy(MARK_NAMES),
+    run: (engine, card: CardInstance, mark: MarkName) => characterMarkCount(engine.state, card, mark, catalog(engine)),
+  },
+  {
+    method: "stats.factionMarkCount",
+    calls: engine => seats(engine).flatMap(([seat]) => MARK_NAMES.map(mark => [seat, same(mark)])),
+    run: (engine, seat: Engine["state"]["factions"][number], mark: MarkName) => factionMarkCount(engine.state, seat, mark, catalog(engine)),
+  },
+  {
+    method: "stats.effectiveInfluenceRating", calls: seats,
+    run: (engine, seat: Engine["state"]["factions"][number]) => effectiveInfluenceRating(engine.state, seat, catalog(engine)),
   },
   {
     method: "stats.hostEffectSources", calls: cards,
