@@ -88,7 +88,7 @@ Positions typed `unknown` (the `resume` payloads, command `args`, event `data`; 
 
 ## Failing cases
 
-Each non-match writes a case file under `cases/`, one per group of verdict, column, flow (or status and command kind) and differing pattern, so the count stays bounded. A case is in the exchange format (`load`, `apply`, `snapshot` with the TypeScript outcome as expected). Its catalog is stored once under `catalogs/` and referenced by `catalogFile`. Replay cases without Vitest, under the same comparison rule:
+Each non-match writes a case file under `cases/`, one per group of verdict, column, flow (or status and command kind) and differing pattern, so the count stays bounded. A case is in the exchange format (`load`, `apply`, `snapshot` with the TypeScript outcome as expected). Its catalog is stored once under `catalogs/` and referenced by `catalogFile`; only catalogs that a case cites are stored. Replay cases without Vitest, under the same comparison rule:
 
 ```sh
 npx tsx tools/kernel-parity/shadow-case.ts crates/b5-kernel/target/release/b5_kernel.node <run>/cases/*.json

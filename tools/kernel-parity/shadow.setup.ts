@@ -197,8 +197,6 @@ if (setting) {
       if (!registered.ok) throw new Error(`register-catalog failed: ${registered.error}`);
       id = registered.value;
     }
-    const file = join(out, "catalogs", `${key}.json`);
-    if (!existsSync(file)) writeFileSync(file, payload);
     const entry = { id: Number(id), key, payload, definitions: [...catalog.values()], text };
     catalogs.set(catalog, entry);
     return entry;
@@ -239,6 +237,9 @@ if (setting) {
     casesWritten.add(name);
     const file = join(out, "cases", `${name}.json`);
     if (existsSync(file)) return;
+    // Only catalogs a case cites are stored (each is about 3 MB); written before the case that cites it.
+    const catalogFile = join(out, "catalogs", `${catalog.key}.json`);
+    if (!existsSync(catalogFile)) writeFileSync(catalogFile, catalog.payload);
     writeFileSync(file, `{"name":${JSON.stringify(`${relative(repository, testFile())} :: ${row.test}`)},"group":${JSON.stringify(group)},"exchanges":[`
       + `{"request":{"op":"load","catalogFile":"../catalogs/${catalog.key}.json","snapshot":${beforeText}},"expected":{"ok":true,"value":null}},`
       + `{"request":${JSON.stringify({ op: "apply", actor, command })},"expected":${JSON.stringify({ ok: true, value: { status: "recorded", result } })},"context":${JSON.stringify({ phase: row.status, flow: row.flow ?? undefined })}},`

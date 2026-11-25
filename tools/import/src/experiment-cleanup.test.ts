@@ -19,7 +19,7 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   put("packages/example/package.json",JSON.stringify({name:"@b5/example"}));put("packages/example/src/index.ts","base");
   put("tools/import/src/runner.ts","runner");put("node_modules/example/index.js","dependency");put("card_images/a.webp","art-a");put("card_images/b.webp","art-b");
   execFileSync("git",["init","-q"],{cwd:root});
-  put("docs/evidence.md","See .b5-experiments/legacy/results/summary.json and .b5-experiments/pinned/target/keep.bin");
+  put("docs/evidence.md","See .b5-experiments/legacy/results/summary.json and .b5-experiments/pinned/target/keep.bin (runs live under .b5-experiments/... and .b5-experiments/.)");
   execFileSync("git",["add","docs/evidence.md"],{cwd:root});
 
   // Stale validation workspace: one edited file, one new result, one unchanged copy, dependency junctions.
@@ -52,6 +52,10 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   put(".b5-experiments/old-run/release/CACHEDIR.TAG",TAG);put(".b5-experiments/old-run/release/debug/x.rlib","build");
   put(".b5-experiments/lint-target/CACHEDIR.TAG",TAG);put(".b5-experiments/lint-target/debug/y.rlib","build");
   put(".b5-experiments/old-run/notes/CACHEDIR.TAG","not a cache tag");put(".b5-experiments/old-run/notes/n.md","notes");
+  // Crate build profiles: debug and custom profiles go, release (the gate's addon) stays.
+  put("crates/k/target/CACHEDIR.TAG",CARGO_TAG);put("crates/k/target/debug/deps/old.rlib","stale");
+  put("crates/k/target/probe/deps/p.rlib","probe build");put("crates/k/target/release/k.node","addon");
+  put("crates/k/src/lib.rs","source");age(join(root,"crates"));
   // Shadow run: one catalog cited by a case, one uncited.
   const shadow=".b5-experiments/shadow-old/full";
   put(shadow+"/commands/a.jsonl","{}");put(shadow+"/summary.json","{}");
@@ -65,6 +69,7 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   const byClass=(cls:string)=>p.candidates.filter((c:any)=>c.class===cls).map((c:any)=>c.path).sort();
   expect(byClass("build-cache")).toEqual([".b5-experiments/lint-target",".b5-experiments/old-run/release",".b5-experiments/old-run/validation/target"]);
   expect(byClass("shadow-catalog")).toEqual([".b5-experiments/shadow-old/full/catalogs"]);
+  expect(byClass("crate-target")).toEqual(["crates/k/target/debug","crates/k/target/probe"]);
   expect(p.candidates.find((c:any)=>c.class==="shadow-catalog").names).toEqual(["uncited.json"]);
   expect(byClass("installed-deps")).toEqual([".b5-experiments/legacy/node_modules"]);
   expect(byClass("asset-copy")).toEqual([".b5-experiments/legacy/card_images"]);
@@ -87,7 +92,7 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   expect(existsSync(join(root,".b5-experiments/lint-target"))).toBe(false);
   expect(existsSync(join(root,".b5-experiments/old-run/release"))).toBe(false);
   expect(readFileSync(join(root,".b5-experiments/old-run/notes/n.md"),"utf8")).toBe("notes");
-  const result=apply(planPath,["shadow-catalog","installed-deps","asset-copy","stale-workspace","stray-test-dir","store-orphan"]);
+  const result=apply(planPath,["crate-target","shadow-catalog","installed-deps","asset-copy","stale-workspace","stray-test-dir","store-orphan"]);
   expect(result.freed).toBeGreaterThan(2<<20);
   expect(existsSync(join(root,".b5-experiments/legacy/node_modules"))).toBe(false);
   expect(existsSync(join(root,".b5-experiments/legacy/card_images/a.webp"))).toBe(false);
@@ -109,6 +114,10 @@ it("removes only reviewed regenerable classes and keeps evidence, edits, links' 
   expect(existsSync(join(root,".b5-stray-test-AbC123"))).toBe(false);
   expect(readFileSync(join(root,shadow,"catalogs/cited.json"),"utf8")).toBe("cited catalog");
   expect(existsSync(join(root,shadow,"catalogs/uncited.json"))).toBe(false);
+  expect(existsSync(join(root,"crates/k/target/debug"))).toBe(false);
+  expect(existsSync(join(root,"crates/k/target/probe"))).toBe(false);
+  expect(readFileSync(join(root,"crates/k/target/release/k.node"),"utf8")).toBe("addon");
+  expect(readFileSync(join(root,"crates/k/src/lib.rs"),"utf8")).toBe("source");
   expect(readFileSync(join(root,".b5-storage-audits/test/applied.jsonl"),"utf8")).toMatch(/"result":"slimmed"/);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });

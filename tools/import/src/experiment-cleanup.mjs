@@ -25,6 +25,7 @@ export const CLASSES={
  "stale-workspace":"Validation workspaces older than --workspace-days: unchanged copied source and dependency links are removed; validation-workspace.json, edited and new files (results) stay in place.",
  "stray-test-dir":"Leftover .b5-*-test-XXXXXX temp folders (from mkdtemp in tests) in the repository root.",
  "store-orphan":".b5-runtime-store snapshots that no retained result, workspace or link references.",
+ "crate-target":"Cargo profile folders in crates/*/target other than release (debug, probe, ...): stale builds accumulate there; the release addon the shadow gate loads stays.",
 };
 
 const sha=path=>{const h=createHash("sha256"),fd=openSync(path,"r"),buf=Buffer.allocUnsafe(1<<20);try{for(let n;(n=readSync(fd,buf,0,buf.length,null))>0;)h.update(buf.subarray(0,n));}finally{closeSync(fd);}return h.digest("hex");};
@@ -66,7 +67,11 @@ function docReferences(root){
  const refs=new Set();
  for(const file of tracked){
   const text=readFileSync(join(root,file),"utf8");
-  for(const match of text.matchAll(/\.b5-experiments\/[^\s)`'"<>\]|,;*]+/g))refs.add(match[0].replace(/[.:]+$/,""));
+  for(const match of text.matchAll(/\.b5-experiments\/[^\s)`'"<>\]|,;*]+/g)){
+   // A citation names something under the tree; `.b5-experiments/...` or a trailing `/.` does not.
+   const ref=match[0].replace(/[.:]+$/,"").replace(/\/+$/,"");
+   if(/[A-Za-z0-9]/.test(ref.slice(".b5-experiments/".length)))refs.add(ref);
+  }
  }
  return refs;
 }
@@ -140,6 +145,20 @@ export function plan(root,{keepDays=3,workspaceDays=14}={}){
 
  const tops=existsSync(experiments)?readdirSync(experiments).map(name=>join(experiments,name)):[];
  for(const top of tops)scanRun(top,"experiment");
+ // Crate build profiles: everything but release, which holds the addon the gate loads.
+ for(const crate of existsSync(join(root,"crates"))?readdirSync(join(root,"crates"),{withFileTypes:true}):[]){
+  const target=join(root,"crates",crate.name,"target");
+  if(!crate.isDirectory()||crate.isSymbolicLink()||!cacheTagged(target))continue;
+  const run={path:posix(relative(root,target)),bytes:0,files:0,newest:0,classes:{},label:"crate-target"};
+  for(const entry of readdirSync(target,{withFileTypes:true})){
+   const size=entry.isDirectory()&&!entry.isSymbolicLink()?measure(join(target,entry.name)):{bytes:lstatSync(join(target,entry.name)).size,files:1,newest:0};
+   run.bytes+=size.bytes;run.files+=size.files;run.newest=Math.max(run.newest,size.newest);
+   if(!entry.isDirectory()||entry.isSymbolicLink()||entry.name==="release")continue;
+   candidates.push({class:"crate-target",run:run.path,path:posix(relative(root,join(target,entry.name))),bytes:size.bytes,files:size.files,newest:size.newest});
+   run.classes["crate-target"]=(run.classes["crate-target"]??0)+size.bytes;
+  }
+  runs.push(run);
+ }
  for(const name of readdirSync(root))if(STRAY.test(name)){
   const run=scanRun(join(root,name),"stray");
   candidates.push({class:"stray-test-dir",run:run.path,path:run.path,bytes:run.bytes,files:run.files,newest:run.newest});
@@ -213,7 +232,8 @@ export function apply(planPath,classes,{maxAgeDays=7}={}){
  // Deeper paths first, so a workspace is processed after its own caches.
  for(const c of p.candidates.filter(c=>classes.includes(c.class)).sort((a,b)=>b.path.length-a.path.length)){
   const path=join(root,c.path);
-  if(c.class!=="stray-test-dir"&&!protectedRoots.some(r=>inside(r,path)&&r!==path)){note({...c,result:"refused-outside-roots"});continue;}
+  if(c.class==="crate-target"&&!(cacheTagged(dirname(path))&&dirname(dirname(dirname(path)))===join(root,"crates")&&!path.endsWith(sep+"release"))){note({...c,result:"refused-not-crate-profile"});continue;}
+  if(c.class!=="stray-test-dir"&&c.class!=="crate-target"&&!protectedRoots.some(r=>inside(r,path)&&r!==path)){note({...c,result:"refused-outside-roots"});continue;}
   if(c.class==="stray-test-dir"&&(dirname(path)!==root||!STRAY.test(c.path))){note({...c,result:"refused-not-stray"});continue;}
   if(!existsSync(path)){note({...c,result:"missing"});continue;}
   if(lstatSync(path).isSymbolicLink()){note({...c,result:"refused-link"});continue;}
@@ -277,9 +297,10 @@ const stamp=()=>new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const [command,...rest]=process.argv.slice(2);
  const option=(name,fallback)=>{const i=rest.indexOf("--"+name);return i>=0?rest[i+1]:fallback;};
- const root=projectRoot(process.cwd());
+ const root=option("root")?resolve(option("root")):projectRoot(process.cwd());
  if(command==="plan"){
-  const out=join(root,".b5-storage-audits","cleanup-"+stamp());
+  // Audits live with the main checkout, also when planning a worktree with --root.
+  const out=join(projectRoot(process.cwd()),".b5-storage-audits","cleanup-"+stamp()+(option("root")?"-"+posix(resolve(option("root"))).split("/").pop():""));
   mkdirSync(out,{recursive:true});
   const p=plan(root,{keepDays:Number(option("keep-days",3)),workspaceDays:Number(option("workspace-days",14))});
   writeFileSync(join(out,"plan.json"),JSON.stringify(p,null,1)+"\n");
@@ -292,6 +313,6 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const result=apply(resolve(rest[0]),classes);
   console.log(`Freed ${gb(result.freed)}. Log: ${result.log}`);
  }else{
-  console.log("Usage: plan [--keep-days N] [--workspace-days N] | apply <plan.json> --classes "+Object.keys(CLASSES).join(","));
+  console.log("Usage: plan [--root <checkout>] [--keep-days N] [--workspace-days N] | apply <plan.json> --classes "+Object.keys(CLASSES).join(","));
  }
 }

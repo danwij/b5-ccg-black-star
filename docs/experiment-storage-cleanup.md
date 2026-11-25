@@ -50,8 +50,22 @@ Suggested cadence:
 | `installed-deps` | real `node_modules` installs over 1 MiB outside frozen snapshots | — | `npm ci` |
 | `asset-copy` | files in `card_images`, `graphics` and `rule_books` of old full clones that are byte-identical (SHA-256) to the repository copy | differing or extra files | copy from the repository |
 | `stale-workspace` | in validation workspaces past `--workspace-days`: copied source whose hash still matches `validation-workspace.json`, plus dependency junctions | the manifest, edited files, new files (results, logs, profiles), anything a tracked doc cites; adds `SLIMMED.json` | `npm run experiment:workspace` for a fresh workspace; the kept edits show the candidate change |
+| `crate-target` | Cargo profile folders in `crates/*/target` other than `release` (`debug`, `probe`, …). Cargo never prunes stale artifacts there, so they grow with every build | `release` (the addon the shadow gate loads) | the next `cargo` build of that profile (a full rebuild) |
 | `stray-test-dir` | `.b5-<name>-test-XXXXXX` temp folders left in the repository root by interrupted tests | — | — |
 | `store-orphan` | `.b5-runtime-store/<kind>/<key>` snapshots that no retained link, `*.storage.json` or `validation-workspace.json` references (scanned in `.b5-experiments`, stray folders, `data`, `tools/import/out`) | every referenced snapshot | rerun `freezeComputerRun` from the recorded source |
+
+## Worktrees
+
+Session worktrees under `.claude/worktrees/<name>` are full checkouts, each with its own
+`.b5-experiments`, stray test folders and `crates/b5-kernel/target`. Plan each one separately:
+
+```
+npm run experiments:cleanup:plan -- --root .claude/worktrees/<name>
+```
+
+The plan is still written under the main checkout's `.b5-storage-audits` (with the worktree name in the
+folder name). Apply it the same way. To remove a worktree whose branch is merged, use the app's own cleanup
+or archive the session instead. Removing the worktree itself is the owner's decision.
 
 ## Never removed
 
