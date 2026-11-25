@@ -430,6 +430,39 @@ pub fn compare_utf16(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
+/// Printable ASCII in ICU root collation order (Node's `localeCompare` with no locale), each
+/// letter's lowercase and uppercase sharing a primary weight. Punctuation is not ignorable.
+const ASCII_COLLATION: &str = r#" _-,;:!?.'"()[]{}@*/\&#%`^+<=>|~$0123456789aAbBcCdDeEfFgGhHiIjJkKlLmMnNoOpPqQrRsStTuUvVwWxXyYzZ"#;
+
+/// The primary weight of a printable ASCII character: its position among the collation groups.
+fn ascii_primary(character: char) -> Option<usize> {
+    let folded = character.to_ascii_lowercase();
+    ASCII_COLLATION
+        .chars()
+        .filter(|candidate| !candidate.is_ascii_uppercase())
+        .position(|candidate| candidate == folded)
+}
+
+/// `a.localeCompare(b)` (ICU root collation) for printable ASCII strings: primary weights first,
+/// then case, lowercase before uppercase, at the first difference. `None` when either string has
+/// another character, which the port does not collate yet.
+pub fn locale_compare(a: &str, b: &str) -> Option<Ordering> {
+    let primaries =
+        |text: &str| -> Option<Vec<usize>> { text.chars().map(ascii_primary).collect() };
+    let primary = primaries(a)?.cmp(&primaries(b)?);
+    if primary != Ordering::Equal {
+        return Some(primary);
+    }
+    // Equal primaries mean equal lengths and the same letters up to case.
+    let tertiary = a
+        .chars()
+        .zip(b.chars())
+        .map(|(left, right)| left.is_ascii_uppercase().cmp(&right.is_ascii_uppercase()))
+        .find(|order| *order != Ordering::Equal)
+        .unwrap_or(Ordering::Equal);
+    Some(tertiary)
+}
+
 /// Whether JavaScript treats `key` as an array index, enumerating it before other keys in
 /// ascending numeric order regardless of insertion: a canonical decimal integer below 2^32 - 1.
 pub fn is_array_index(key: &str) -> bool {
@@ -775,6 +808,18 @@ mod tests {
             input.sort_by(|a, b| compare_utf16(a, b));
             assert_eq!(input, expected);
         }
+        let collations = list(&root, "collations")?;
+        assert!(collations.len() > 500);
+        for entry in collations {
+            let (a, b) = (text(entry, "a")?, text(entry, "b")?);
+            let expected = match field(entry, "order")?.as_i64().ok_or("order")? {
+                -1 => Ordering::Less,
+                0 => Ordering::Equal,
+                _ => Ordering::Greater,
+            };
+            assert_eq!(locale_compare(a, b), Some(expected), "{a:?} vs {b:?}");
+        }
+        assert_eq!(locale_compare("é", "e"), None);
         for entry in list(&root, "keys")? {
             let key = text(entry, "key")?;
             let expected = field(entry, "arrayIndex")?.as_bool().ok_or("arrayIndex")?;

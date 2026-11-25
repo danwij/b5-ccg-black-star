@@ -82,6 +82,21 @@ const sortInputs = [
 ];
 const sorts = sortInputs.map(input => ({ input, sorted: [...input].sort() }));
 
+// String.prototype.localeCompare (ICU root collation) on printable ASCII, which the port supports;
+// other characters make Rust's js::locale_compare decline. Pairs share prefixes so later
+// characters and the case tiebreak decide.
+const ascii = Array.from({ length: 95 }, (_, index) => String.fromCharCode(32 + index));
+const alphabet = "aAbBzZ09:-._ ~\"!/";
+const collationPairs = [["a", "A"], ["ab", "Aa"], ["aB", "Ab"], ["a-b", "ab"], ["a b", "ab"], ["owner:10", "owner:9"],
+  ["owner:1126", "owner:112"], ["", "a"], ["a", "a"], ["Z", "a"], ["_", "-"]];
+for (const a of ascii) collationPairs.push([a, "m"], [`x${a}`, "x"]);
+for (let index = 0; index < 400; index += 1) {
+  const word = () => Array.from({ length: 1 + Math.floor(next() * 5) }, () => alphabet[Math.floor(next() * alphabet.length)]).join("");
+  const stem = next() < 0.5 ? "owner:" : "";
+  collationPairs.push([stem + word(), stem + word()]);
+}
+const collations = collationPairs.map(([a, b]) => ({ a, b, order: Math.sign(a.localeCompare(b)) }));
+
 const keyInputs = ["0", "1", "7", "10", "01", "00", "-1", "1.5", "1e3", "4294967294", "4294967295", "4294967296", " 1", "1 ",
   "abc", "", "123abc", "9007199254740993", "+1", "٣"];
 const keys = keyInputs.map(key => {
@@ -111,7 +126,7 @@ const document = {
   generatedBy: "tools/kernel-parity/js-vectors.mjs",
   node: process.versions.node,
   v8: process.versions.v8,
-  unary, binary, strings, sorts, keys, hashes,
+  unary, binary, strings, sorts, collations, keys, hashes,
 };
 // The Node and V8 versions are recorded but do not make the file stale.
 const comparable = text => text.replace(/"node": "[^"]*",\n "v8": "[^"]*",\n/, "");
@@ -126,5 +141,5 @@ if (process.argv.includes("--check")) {
   console.log(`JS vectors current: ${unary.length} unary, ${binary.length} binary`);
 } else {
   writeFileSync(output, text);
-  console.log(`${unary.length} unary, ${binary.length} binary, ${strings.length} strings, ${sorts.length} sorts, ${keys.length} keys, ${hashes.length} hashes -> ${output}`);
+  console.log(`${unary.length} unary, ${binary.length} binary, ${strings.length} strings, ${sorts.length} sorts, ${collations.length} collations, ${keys.length} keys, ${hashes.length} hashes -> ${output}`);
 }

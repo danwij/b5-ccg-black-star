@@ -49,8 +49,8 @@ impl Engine {
         &self,
         seat: &FactionState,
     ) -> EngineResult<Option<Cow<'static, AgendaBehavior>>> {
-        let Some(card) =
-            controlled(&self.state.instances, &seat.seat_id).find(|card| card.zone == ZoneName::Agenda)
+        let Some(card) = controlled(&self.state.instances, &seat.seat_id)
+            .find(|card| card.zone == ZoneName::Agenda)
         else {
             return Ok(None);
         };

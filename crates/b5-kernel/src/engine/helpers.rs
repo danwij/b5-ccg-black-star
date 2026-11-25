@@ -12,13 +12,13 @@ use serde_json::Value;
 /// fields are written as JSON so the result has exactly the fields the literal names.
 pub(crate) fn literal<T: DeserializeOwned>(value: Value) -> EngineResult<T> {
     serde_json::from_value(value)
-        .map_err(|error| EngineError::InvalidContent(format!("object literal: {error}")))
+        .map_err(|error| EngineError::Unrepresentable(format!("object literal: {error}")))
 }
 
 /// A number stored into a census-typed `i64` field; anything else the model cannot hold.
 pub(crate) fn safe_integer(value: f64, field: &str) -> EngineResult<i64> {
     JsNumber(value).to_safe_integer().ok_or_else(|| {
-        EngineError::InvalidContent(format!("{field} would hold {value}, not a safe integer"))
+        EngineError::Unrepresentable(format!("{field} would hold {value}, not a safe integer"))
     })
 }
 

@@ -9,13 +9,24 @@ mod agenda;
 mod agenda_rounds;
 mod behavior;
 mod blanking;
+mod bookkeeping;
+mod command;
 pub mod content;
 mod continuity;
+mod continuity_reconcile;
 mod definitions;
 pub mod error;
 mod helpers;
+mod post_dispatch;
 pub mod probe;
+mod pump;
 mod queries;
+mod random;
+mod ratings;
+mod setup;
+mod shadow_war;
+mod traits;
+mod zones;
 
 use crate::model::MatchState;
 use content::Content;
@@ -37,6 +48,23 @@ pub struct Engine {
 pub(crate) struct CommandContext {
     /// ts: Engine.entryPromotionRumorEntering: the Rumor Mongers target while it enters play.
     pub(crate) entry_promotion_rumor_entering: Option<String>,
+    /// ts: Engine.executingCommand: the command `apply` is running.
+    pub(crate) executing_command: Option<ExecutingCommand>,
+    /// ts: Engine.commandCheckpoint: the state before the command, for its rollback.
+    pub(crate) command_checkpoint: Option<Box<MatchState>>,
+    /// ts: Engine.effectApplication: the effect whose recipients are being checked, by source ID.
+    pub(crate) effect_application: Option<String>,
+    /// ts: Engine.unstuckTransition: Unstuck in Time is moving its own placeholder.
+    pub(crate) unstuck_transition: bool,
+    /// ts: Engine.discardBatch: discards collected to settle together.
+    pub(crate) discard_batch: Option<Vec<String>>,
+}
+
+/// ts: the type of `Engine.executingCommand`, with the fields translated methods read so far
+/// (`command` joins when `apply` is translated).
+#[derive(Debug, Clone)]
+pub(crate) struct ExecutingCommand {
+    pub(crate) actor: String,
 }
 
 impl Engine {

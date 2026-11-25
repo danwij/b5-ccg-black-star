@@ -1,0 +1,599 @@
+//! The continuity-card reconcile every command runs (`reconcileContinuityCards`) with the
+//! martial-law, reaction, politics and culture reconciles it calls, and the `stats.ts` continuity
+//! reads behind them.
+
+use super::{
+    Engine,
+    blanking::Reader,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::{action_active, active_factions, faction, safe_integer},
+};
+use crate::model::{
+    Behavior, CardInstance, ConflictStateContinuityCompensationTarget, ConflictStateStatus,
+    ContinuityCardPolicy, FactionState, FactionStateContinuityApplication, IdGeneration, JsNumber,
+    JsRecord, TurnRuleKind, ZoneName,
+};
+
+/// `b?.agenda?.continuityPolicy ?? b?.fleet?.continuityPolicy ?? …`, the `stats.ts` order, which
+/// differs from `Engine.continuityKind`'s.
+fn printed_continuity_policy(behavior: &Behavior) -> Option<ContinuityCardPolicy> {
+    behavior
+        .agenda
+        .as_ref()
+        .and_then(|kind| kind.continuity_policy)
+        .or_else(|| behavior.fleet.as_ref()?.continuity_policy)
+        .or_else(|| behavior.conflict.as_ref()?.continuity_policy)
+        .or_else(|| behavior.character.as_ref()?.continuity_policy)
+        .or_else(|| behavior.enhancement.as_ref()?.continuity_policy)
+        .or_else(|| behavior.aftermath.as_ref()?.continuity_policy)
+        .or_else(|| behavior.group.as_ref()?.continuity_policy)
+        .or_else(|| behavior.location.as_ref()?.continuity_policy)
+        .or_else(|| behavior.event.as_ref()?.continuity_policy)
+}
+
+/// `(card.effectCounters ??= {})[key] = value`.
+fn set_counter(card: &mut CardInstance, key: &str, value: i64) -> EngineResult<()> {
+    card.effect_counters
+        .get_or_insert_with(JsRecord::new)
+        .insert(key.to_owned(), value)?;
+    Ok(())
+}
+
+fn counter(card: &CardInstance, key: &str) -> Option<i64> {
+    card.effect_counters.as_ref()?.get(key).copied()
+}
+
+impl<'a> Reader<'a> {
+    // ts: continuityPolicy (stats.ts)
+    pub(crate) fn continuity_policy(
+        &self,
+        card: &'a CardInstance,
+    ) -> EngineResult<Option<ContinuityCardPolicy>> {
+        let Some(definition) = self.effective_catalog_definition(card)? else {
+            return Ok(None);
+        };
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        Ok(get_behavior(reference)?.and_then(|behavior| printed_continuity_policy(&behavior)))
+    }
+
+    // ts: continuityCards (stats.ts)
+    /// Face-up, unblanked cards in play with this printed continuity policy.
+    pub(crate) fn continuity_cards(
+        &self,
+        kind: ContinuityCardPolicy,
+    ) -> EngineResult<Vec<&'a CardInstance>> {
+        let mut cards = Vec::new();
+        for card in self.active_stat_sources() {
+            if matches!(
+                card.zone,
+                ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+            ) && !card.face_down
+                && self.continuity_policy(card)? == Some(kind)
+                && !self.card_text_blanked(card)?
+            {
+                cards.push(card);
+            }
+        }
+        Ok(cards)
+    }
+
+    // ts: continuityMarksSuppressed (stats.ts)
+    /// A neutralized card under an active Injury continuity card has no marks.
+    pub(crate) fn continuity_marks_suppressed(&self, card: &'a CardInstance) -> EngineResult<bool> {
+        if !card.neutralized {
+            return Ok(false);
+        }
+        for source in self.effect_attachments(Some(&card.id))? {
+            if source.attached_to.as_deref() == Some(card.id.as_str())
+                && matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !source.face_down
+                && self.continuity_policy(source)? == Some(ContinuityCardPolicy::Injury)
+                && !self.card_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}
+
+impl Engine {
+    fn instance(&self, id: &str) -> EngineResult<&CardInstance> {
+        self.state
+            .instances
+            .get(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    fn instance_mut_by_id(&mut self, id: &str) -> EngineResult<&mut CardInstance> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    fn continuity_source_ids(
+        &self,
+        kind: ContinuityCardPolicy,
+        include_blanked: bool,
+    ) -> EngineResult<Vec<String>> {
+        Ok(self
+            .continuity_sources(kind, include_blanked)?
+            .into_iter()
+            .map(|card| card.id.clone())
+            .collect())
+    }
+
+    // ts: refreshContinuityApplications (stats.ts)
+    /// Each seat's Balance allowance starts afresh each turn; its limit is set while Balance is
+    /// active (from the effective influence ratings, not translated yet).
+    pub(crate) fn refresh_continuity_applications(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let active = self.state.turn_rules.iter().flatten().any(|rule| {
+            rule.kind == TurnRuleKind::Balance
+                && rule.start_turn <= turn
+                && rule.end_turn >= turn
+                && action_active(&self.state, rule.card_action_id.as_deref())
+        });
+        if active {
+            return Err(EngineError::Unsupported("effectiveInfluenceRating"));
+        }
+        for entry in &mut self.state.factions {
+            let current = entry
+                .continuity_application
+                .as_ref()
+                .is_some_and(|application| application.turn == turn);
+            if !current {
+                entry.continuity_application = Some(FactionStateContinuityApplication {
+                    turn,
+                    applied: 0,
+                    limit: None,
+                });
+            }
+            if let Some(application) = entry.continuity_application.as_mut() {
+                application.limit = None;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileMartialLaw
+    /// Martial law lowers unrest by the military of the seat's martial-law fleets. Without a
+    /// martial-law action or retained reduction there is nothing to do.
+    pub(crate) fn reconcile_martial_law(&mut self) -> EngineResult<()> {
+        let acting = self
+            .state
+            .source_actions
+            .iter()
+            .flatten()
+            .any(|action| action.martial_law.is_some());
+        if !acting
+            && !self
+                .state
+                .factions
+                .iter()
+                .any(|seat| seat.martial_law_state.is_some())
+        {
+            return Ok(());
+        }
+        Err(EngineError::Unsupported("reconcileMartialLaw"))
+    }
+
+    // ts: Engine.reactionThomasGrants
+    pub(crate) fn reaction_thomas_grants(&mut self) -> EngineResult<()> {
+        if self
+            .continuity_sources(ContinuityCardPolicy::Thomas, false)?
+            .is_empty()
+        {
+            return Ok(());
+        }
+        Err(EngineError::Unsupported("reactionThomasGrants"))
+    }
+
+    // ts: Engine.reactionReconcile
+    /// Thomas grants, the Nexus rating (per three destiny marks) and Master Plan's ambassador check.
+    pub(crate) fn reaction_reconcile(&mut self) -> EngineResult<()> {
+        self.reaction_thomas_grants()?;
+        let mut nexus_by_seat: Vec<(String, i64)> = Vec::new();
+        for card in self.continuity_sources(ContinuityCardPolicy::Nexus, false)? {
+            if card.zone != ZoneName::Agenda {
+                continue;
+            }
+            match nexus_by_seat
+                .iter_mut()
+                .find(|(seat, _)| *seat == card.controller_seat)
+            {
+                Some((_, count)) => *count += 1,
+                None => nexus_by_seat.push((card.controller_seat.clone(), 1)),
+            }
+        }
+        for seat in &mut self.state.factions {
+            let active = nexus_by_seat
+                .iter()
+                .find(|(id, _)| *id == seat.seat_id)
+                .map_or(0, |(_, count)| *count);
+            if active != 0 {
+                return Err(EngineError::Unsupported("factionMarkTotal"));
+            }
+            let desired = 0.0;
+            let before = seat.reaction_nexus_rating.map_or(0.0, |rating| rating.0);
+            if desired != before {
+                let floor = if seat.eliminated { 0.0 } else { 3.0 };
+                let rating = (seat.influence_rating as f64 + desired - before).max(floor);
+                seat.influence_rating = safe_integer(rating, "influenceRating")?;
+                seat.reaction_nexus_rating = Some(JsNumber(desired));
+            }
+        }
+        for source in self.continuity_sources(ContinuityCardPolicy::MasterPlan, false)? {
+            if source
+                .enhanced_faction_seat
+                .as_deref()
+                .is_some_and(|seat| !seat.is_empty())
+            {
+                return Err(EngineError::Unsupported("ambassadorCard"));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.politicsSources
+    /// Face-up, unblanked cards in play with this continuity kind.
+    pub(crate) fn politics_sources(
+        &self,
+        kind: ContinuityCardPolicy,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let mut sources = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.face_down
+                && self.continuity_kind(card)? == Some(kind)
+                && !self.host_text_blanked(card)?
+            {
+                sources.push(card);
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.politicsMaximumUnrest
+    /// 5, less one per rival race at war with this race while it holds Path of Conquest, and one
+    /// per active Pacification boost for it; at least 1.
+    pub(crate) fn politics_maximum_unrest(&self, seat: &FactionState) -> EngineResult<i64> {
+        let race = self.political_race(seat);
+        let mut reduction = 0;
+        let mut conquest = false;
+        for card in self.politics_sources(ContinuityCardPolicy::PathConquest)? {
+            if self.political_race(faction(&self.state, &card.controller_seat)?) == race {
+                conquest = true;
+                break;
+            }
+        }
+        if conquest {
+            let mut races: Vec<String> = Vec::new();
+            for relation in &self.state.relations {
+                if relation.kind != "war" {
+                    continue;
+                }
+                let mut involved = false;
+                for party in &relation.parties {
+                    if self.political_race(faction(&self.state, party)?) == race {
+                        involved = true;
+                        break;
+                    }
+                }
+                if !involved {
+                    continue;
+                }
+                for party in &relation.parties {
+                    if !active_factions(&self.state).any(|active| active.seat_id == *party) {
+                        continue;
+                    }
+                    let other = self.political_race(faction(&self.state, party)?);
+                    if other != race && !races.contains(&other) {
+                        races.push(other);
+                    }
+                }
+            }
+            reduction += races.len() as i64;
+        }
+        for action in self.state.source_actions.iter().flatten() {
+            let Some(spec) = action
+                .boost
+                .as_ref()
+                .and_then(|boost| boost.spec.pacification.as_ref())
+            else {
+                continue;
+            };
+            let Some(host) = self.state.instances.get(&action.source_id) else {
+                continue;
+            };
+            if spec.race == race
+                && host.entry_generation == action.generation
+                && host.rotated
+                && !host.neutralized
+                && self.in_play(host)
+                && action_active(&self.state, Some(&action.id))
+                && action.boost_until_turn.unwrap_or(-1) >= self.state.turn
+            {
+                reduction += 1;
+            }
+        }
+        Ok((5 - reduction).max(1))
+    }
+
+    // ts: Engine.politicsReconcile
+    pub(crate) fn politics_reconcile(&mut self) -> EngineResult<()> {
+        if !self
+            .politics_sources(ContinuityCardPolicy::TakingSides)?
+            .is_empty()
+        {
+            return Err(EngineError::Unsupported("politicsEndpointTension"));
+        }
+        for seat in active_factions(&self.state) {
+            if seat.unrest > self.politics_maximum_unrest(seat)? {
+                return Err(EngineError::Unsupported("setUnrest"));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileCultureUnrestFloors
+    /// Each active Culture card enhancing a race raises that race's unrest floor (at most 5).
+    pub(crate) fn reconcile_culture_unrest_floors(&mut self) -> EngineResult<()> {
+        let mut culture_by_race: Vec<(String, i64)> = Vec::new();
+        for source in self
+            .reader()
+            .continuity_cards(ContinuityCardPolicy::Culture)?
+        {
+            let Some(race) = self
+                .state
+                .factions
+                .iter()
+                .find(|seat| Some(seat.seat_id.as_str()) == source.enhanced_faction_seat.as_deref())
+                .map(|seat| seat.race.clone())
+            else {
+                continue;
+            };
+            match culture_by_race.iter_mut().find(|(known, _)| *known == race) {
+                Some((_, count)) => *count += 1,
+                None => culture_by_race.push((race, 1)),
+            }
+        }
+        for seat in &mut self.state.factions {
+            let count = culture_by_race
+                .iter()
+                .find(|(race, _)| *race == seat.race)
+                .map_or(0, |(_, count)| *count);
+            if count != 0 {
+                let floor = (1 + count).min(5);
+                if seat.unrest < floor {
+                    seat.unrest = floor;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.continuityEntry
+    /// The counters a continuity card starts with when it is first seen face up.
+    pub(crate) fn continuity_entry(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
+        let kind = self.continuity_kind(card)?;
+        if kind == Some(ContinuityCardPolicy::Inertia) {
+            let agendas: Vec<String> = self
+                .state
+                .instances
+                .values()
+                .filter(|agenda| agenda.zone == ZoneName::Agenda && !agenda.face_down)
+                .map(|agenda| agenda.id.clone())
+                .collect();
+            for agenda in agendas {
+                let agenda = self.instance_mut_by_id(&agenda)?;
+                let generation = agenda.entry_generation;
+                set_counter(agenda, "inertiaObserved", generation)?;
+            }
+        }
+        let card = self.instance(id)?;
+        if card.zone == ZoneName::Agenda && !card.face_down {
+            let sources: Vec<IdGeneration> = self
+                .continuity_sources(ContinuityCardPolicy::Inertia, false)?
+                .into_iter()
+                .map(|source| IdGeneration {
+                    id: source.id.clone(),
+                    generation: source.entry_generation,
+                })
+                .collect();
+            let turn = self.state.turn;
+            let card = self.instance_mut_by_id(id)?;
+            let generation = card.entry_generation;
+            set_counter(card, "inertiaObserved", generation)?;
+            if !sources.is_empty() {
+                card.continuity_inertia = Some(crate::model::CardInstanceContinuityInertia {
+                    generation: JsNumber(generation as f64),
+                    limit: JsNumber(1.0),
+                    ready_turn: JsNumber(turn as f64),
+                    sources,
+                });
+            }
+        }
+        if kind == Some(ContinuityCardPolicy::Heavy) {
+            let war = i64::from(self.state.shadow_war);
+            set_counter(self.instance_mut_by_id(id)?, "heavyWar", war)?;
+        }
+        if kind == Some(ContinuityCardPolicy::Observers) {
+            let card = self.instance_mut_by_id(id)?;
+            if let Some(target) = card
+                .continuity_observer_target
+                .as_ref()
+                .filter(|t| t.agreed)
+            {
+                card.enhanced_faction_seat = Some(target.seat.clone());
+                card.continuity_observer_target = None;
+            }
+        }
+        if kind == Some(ContinuityCardPolicy::Government) {
+            let keys: Vec<String> = self
+                .state
+                .conflicts
+                .iter()
+                .map(|conflict| format!("government:{}", conflict.id))
+                .collect();
+            let card = self.instance_mut_by_id(id)?;
+            for key in keys {
+                set_counter(card, &key, 1)?;
+            }
+        }
+        if kind == Some(ContinuityCardPolicy::Legacy) {
+            let controller = self.instance(id)?.controller_seat.clone();
+            let plays = self
+                .state
+                .aftermath_plays
+                .iter()
+                .filter(|play| play.player_seat == controller)
+                .count() as i64;
+            set_counter(self.instance_mut_by_id(id)?, "legacyObserved", plays)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.reconcileContinuityCards
+    pub(crate) fn reconcile_continuity_cards(&mut self) -> EngineResult<()> {
+        self.reconcile_martial_law()?;
+        self.reaction_reconcile()?;
+        self.politics_reconcile()?;
+        for source in self.continuity_sources(ContinuityCardPolicy::IsaPresident, false)? {
+            let Some(host_id) = source.attached_to.as_deref().filter(|id| !id.is_empty()) else {
+                continue;
+            };
+            let controller = self
+                .state
+                .instances
+                .get(host_id)
+                .map_or("", |host| host.controller_seat.as_str());
+            if !self
+                .active_isa_members()
+                .iter()
+                .any(|seat| seat == controller)
+            {
+                return Err(EngineError::Unsupported("removeInstance"));
+            }
+        }
+        for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {
+            let host = self
+                .state
+                .instances
+                .get(source.attached_to.as_deref().unwrap_or_default());
+            if host.is_some_and(|host| self.in_play(host) && host.neutralized) {
+                return Err(EngineError::Unsupported("removeInstance"));
+            }
+        }
+        self.refresh_continuity_applications()?;
+        for index in 0..self.state.conflicts.len() {
+            let conflict = &self.state.conflicts[index];
+            let compensation = get_behavior(Some(&conflict.behavior_id))?.is_some_and(|behavior| {
+                behavior
+                    .conflict
+                    .as_ref()
+                    .and_then(|conflict| conflict.continuity_policy)
+                    == Some(ContinuityCardPolicy::Compensation)
+            });
+            if !compensation || conflict.continuity_compensation_target.is_some() {
+                continue;
+            }
+            let Some(target) = self
+                .state
+                .instances
+                .get(conflict.target_card_id.as_deref().unwrap_or_default())
+            else {
+                continue;
+            };
+            let entry = ConflictStateContinuityCompensationTarget {
+                id: target.id.clone(),
+                generation: target.entry_generation,
+                seat: target.controller_seat.clone(),
+                identity_key: self.def(target)?.identity_key.clone(),
+            };
+            self.state.conflicts[index].continuity_compensation_target = Some(entry);
+        }
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in &ids {
+            let card = self.instance(id)?;
+            if card.zone == ZoneName::Agenda
+                && !card.face_down
+                && counter(card, "inertiaObserved") != Some(card.entry_generation)
+            {
+                self.continuity_entry(id)?;
+            }
+            let card = self.instance(id)?;
+            let covered = self.reader().continuity_marks_suppressed(card)?;
+            if card.continuity_injury_covered == Some(true) && !covered && self.in_play(card) {
+                return Err(EngineError::Unsupported("continuity injury mark removal"));
+            }
+            // `covered || undefined`: false leaves no key.
+            self.instance_mut_by_id(id)?.continuity_injury_covered = covered.then_some(true);
+            let card = self.instance(id)?;
+            let kind = self.continuity_kind(card)?;
+            if kind == Some(ContinuityCardPolicy::Injury)
+                && self.in_play(card)
+                && card
+                    .attached_to
+                    .as_deref()
+                    .filter(|host| !host.is_empty())
+                    .is_some_and(|host| {
+                        !self
+                            .state
+                            .instances
+                            .get(host)
+                            .is_some_and(|host| host.neutralized)
+                    })
+            {
+                return Err(EngineError::Unsupported("removeInstance"));
+            }
+            if kind == Some(ContinuityCardPolicy::Heavy) && self.in_play(card) {
+                let was = counter(card, "heavyWar");
+                if was == Some(0) && self.state.shadow_war && !self.host_text_blanked(card)? {
+                    return Err(EngineError::Unsupported("removeInstance"));
+                }
+                let war = i64::from(self.state.shadow_war);
+                set_counter(self.instance_mut_by_id(id)?, "heavyWar", war)?;
+            }
+        }
+        self.reconcile_culture_unrest_floors()?;
+        for source in self.continuity_source_ids(ContinuityCardPolicy::Government, true)? {
+            for conflict in &self.state.conflicts {
+                let key = format!("government:{}", conflict.id);
+                let counted =
+                    counter(self.instance(&source)?, &key).is_some_and(|count| count != 0);
+                if conflict.status != ConflictStateStatus::Initiated || counted {
+                    continue;
+                }
+                return Err(EngineError::Unsupported("government continuity"));
+            }
+        }
+        for source in self.continuity_source_ids(ContinuityCardPolicy::Legacy, true)? {
+            let card = self.instance(&source)?;
+            let count = self
+                .state
+                .aftermath_plays
+                .iter()
+                .filter(|play| play.player_seat == card.controller_seat)
+                .count() as i64;
+            let old = counter(card, "legacyObserved").unwrap_or(count);
+            set_counter(self.instance_mut_by_id(&source)?, "legacyObserved", count)?;
+            let card = self.instance(&source)?;
+            if self.host_text_blanked(card)? {
+                continue;
+            }
+            for _ in old..count {
+                if faction(&self.state, &card.controller_seat)?.applied_influence > 0 {
+                    return Err(EngineError::Unsupported("continuityRuleDecision"));
+                }
+            }
+        }
+        Ok(())
+    }
+}

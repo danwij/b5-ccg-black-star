@@ -8,7 +8,9 @@
 import type { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import type { CardInstance } from "../../packages/engine-kernel/src/model";
-import { cardTextBlanked, declarationBlanks, effectiveLoyalties, hostEffectSources } from "../../packages/engine-kernel/src/stats";
+import {
+  cardTextBlanked, declarationBlanks, effectiveLoyalties, effectiveTraits, hostEffectSources, shadowWarThreshold, tableEnhancements,
+} from "../../packages/engine-kernel/src/stats";
 
 export type ProbeArgument = { ts: unknown; rust: unknown };
 export type ProbeSpec = {
@@ -37,6 +39,41 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "agendaRoundObserve", calls: () => [[]], mutates: true },
   { method: "agendaVictoryHomeAllowances", calls: () => [[]], mutates: true },
   { method: "assumeSinclairReplacement", calls: () => [[]], mutates: true },
+  { method: "checkShadowWarThreshold", calls: () => [[]], mutates: true },
+  { method: "forgetDeckOrder", calls: seatIds, mutates: true },
+  {
+    // A public and a chooser event, with and without a seat.
+    method: "log", mutates: true,
+    calls: engine => [["public", "Probe event.", undefined], ["chooser", "Probe choice.", engine.state.factions[0]?.seatId]]
+      .map(([visibility, summary, seat]) => [same(visibility), same(summary), { ts: seat, rust: seat ?? null }]),
+  },
+  // Re-prompting the pending choice, the one well-formed choice a state carries.
+  { method: "prompt", calls: engine => engine.state.pending ? [[same(engine.state.pending)]] : [], mutates: true },
+  { method: "reconcileDiscardLedger", calls: () => [[]], mutates: true },
+  // The reconciles every command runs around dispatch, and the pump that resolves what they queue.
+  { method: "observeContextualMarkGains", calls: () => [[]], mutates: true },
+  { method: "omenPrimeDirectProviders", calls: () => [[]], mutates: true },
+  { method: "politicsReconcile", calls: () => [[]], mutates: true },
+  { method: "pump", calls: () => [[]], mutates: true },
+  { method: "reactionReconcile", calls: () => [[]], mutates: true },
+  { method: "reconcileAttachedMarkPurges", calls: () => [[]], mutates: true },
+  { method: "reconcileContinuityCards", calls: () => [[]], mutates: true },
+  { method: "reconcileCultureUnrestFloors", calls: () => [[]], mutates: true },
+  { method: "reconcileDamageFloors", calls: () => [[]], mutates: true },
+  { method: "reconcileDirectRating", calls: () => [[]], mutates: true },
+  { method: "reconcileIsaFormation", calls: () => [[]], mutates: true },
+  { method: "reconcileMartialLaw", calls: () => [[]], mutates: true },
+  { method: "reconcileProvidedHostMarks", calls: () => [[]], mutates: true },
+  { method: "reconcileRecoveryConstraints", calls: () => [[]], mutates: true },
+  { method: "reconcileRootControl", calls: () => [[]], mutates: true },
+  { method: "reconcileServiceAttachments", calls: () => [[]], mutates: true },
+  { method: "reconcileFiniteInfluence", calls: () => [[]], mutates: true },
+  { method: "recordBabylonMilestone", calls: () => [[]], mutates: true },
+  {
+    // Each seat's deck order reversed, which also forgets what seats knew of it.
+    method: "setDeckOrder", mutates: true,
+    calls: engine => Object.entries(engine.state.deckOrder).map(([seat, order]) => [same(seat), same([...order].reverse())]),
+  },
   {
     method: "agendaRoundControlAllowed",
     calls: engine => engine.state.factions.flatMap(seat => cards(engine).map(([card]) => [same(seat.seatId), card])),
@@ -88,6 +125,18 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "ongoingKind", calls: cards },
   { method: "permanentElder", calls: each("shadow", "vorlon") },
   { method: "politicalRace", calls: seats },
+  { method: "politicsMaximumUnrest", calls: seats },
+  {
+    // Each seat judging each card as if it controlled it in play.
+    method: "roundControlAllowed",
+    calls: engine => engine.state.factions.flatMap(seat => cards(engine).map(([card]) => [same(seat.seatId), card])),
+  },
+  { method: "takeOverBlocks", calls: cards },
+  { method: "stats.shadowWarThreshold", calls: () => [[]], run: engine => shadowWarThreshold(engine.state, catalog(engine)) },
+  {
+    method: "stats.tableEnhancements", calls: () => [[]],
+    run: engine => tableEnhancements(engine.state, catalog(engine)).map(({ source, effect }) => ({ source: source.id, effect })),
+  },
   {
     method: "stats.cardTextBlanked", calls: cards,
     run: (engine, card: CardInstance) => cardTextBlanked(engine.state, card, catalog(engine)),
@@ -99,6 +148,10 @@ export const PROBES: readonly ProbeSpec[] = [
   {
     method: "stats.effectiveLoyalties", calls: cards,
     run: (engine, card: CardInstance) => effectiveLoyalties(card, catalog(engine).get(card.definitionId)!, engine.state, catalog(engine)),
+  },
+  {
+    method: "stats.effectiveTraits", calls: cards,
+    run: (engine, card: CardInstance) => effectiveTraits(engine.state, card, catalog(engine).get(card.definitionId)!, catalog(engine)),
   },
   {
     method: "stats.hostEffectSources", calls: cards,

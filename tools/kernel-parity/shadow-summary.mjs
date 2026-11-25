@@ -64,6 +64,7 @@ const byCategory = Object.fromEntries(categories.map(category => [category, coun
 // Commands a test applied with a replaced engine method have no reference outcome to match.
 const gameplay = commands.filter(row => row.category === "gameplay" && row.verdict !== "ts-stubbed");
 const stubbedCommands = commands.filter(row => row.verdict === "ts-stubbed");
+const rulePackEdited = commands.filter(row => row.rulePackEdited);
 const matchedGameplay = gameplay.filter(row => row.verdict === "match").length;
 
 // A fixture test matches fully when every shadowed command in it matched.
@@ -89,11 +90,23 @@ const modelFailures = modelled.filter(row => row.model !== "match");
 const engineModelFailures = modelFailures.filter(row => row.lineage !== "test-edited");
 const disallowedKeys = [...arrayIndexKeys].filter(([, entry]) => !entry.allowed);
 const failingProbes = [...probes].filter(([, entry]) => entry.diverged || entry.rustError);
+// The structural engine runs every command that starts in setup. The pilot gate is the setup
+// category (the opening selection that starts the match belongs to the gameplay spine).
+const structuralRows = commands.filter(row => row.structural);
+const structuralGate = structuralRows.filter(row => row.category === "setup" && ["acknowledge", "submitDeck", "selectOpening"].includes(row.kind));
+const structuralFailures = structuralRows.filter(row => row.structural === "diverged" || row.structural === "rust-error");
+const structuralMatched = structuralRows.filter(row => row.structural === "match");
+const structuralProjected = structuralRows.filter(row => row.structuralProjection);
+const structuralProjectionFailures = structuralProjected.filter(row => row.structuralProjection !== "match");
+const pairedTs = structuralMatched.reduce((sum, row) => sum + row.tsMs, 0);
+const pairedRust = structuralMatched.reduce((sum, row) => sum + (row.structuralMs ?? 0), 0);
 const failures = [
   ...(injectionFailures ? ["an injected mismatch went undetected"] : []),
   ...(engineModelFailures.length ? [`${engineModelFailures.length} engine-produced states failed the typed-model round trip`] : []),
   ...(disallowedKeys.length ? [`${disallowedKeys.length} object positions held array-index keys outside the allowlist`] : []),
   ...(failingProbes.length ? [`query probes diverged or failed in Rust for ${failingProbes.map(([method]) => method).join(", ")}`] : []),
+  ...(structuralFailures.length ? [`${structuralFailures.length} setup commands diverged or failed on the structural engine`] : []),
+  ...(structuralProjectionFailures.length ? [`${structuralProjectionFailures.length} structural setup states project differently from TypeScript`] : []),
 ];
 
 const summary = {
@@ -121,6 +134,18 @@ const summary = {
     found, occurrences: entry.occurrences, keys: entry.keys.size, files: [...entry.files].sort(), allowed: entry.allowed,
   })),
   probes: Object.fromEntries([...probes].sort(([a], [b]) => a.localeCompare(b))),
+  structural: {
+    commands: structuralRows.length,
+    rulePackEdited: rulePackEdited.filter(row => row.status === "setup").length,
+    byCategory: Object.fromEntries(["setup", "start"].map(category => [category, count(structuralRows.filter(row => row.category === category), "structural")])),
+    byKind: Object.fromEntries([...new Set(structuralRows.map(row => row.kind))].sort().map(kind => [kind, count(structuralRows.filter(row => row.kind === kind), "structural")])),
+    gate: { matched: structuralGate.filter(row => row.structural === "match").length, total: structuralGate.length },
+    projections: { ...count(structuralProjected, "structuralProjection"), total: structuralProjected.length },
+    topProjectionFailures: top(structuralProjectionFailures, row => `${row.structuralProjection} ${String(row.structuralProjectionDetail).slice(0, 160)}`),
+    topUnsupported: top(structuralRows.filter(row => row.structural === "unsupported"), row => `${row.category} ${row.kind}: ${row.structuralDetail}`),
+    topFailures: top(structuralFailures, row => `${row.structural} ${row.structuralAt ?? ""} ${row.structuralPath ?? String(row.structuralDetail).slice(0, 160)}`),
+    pairedTiming: { commands: structuralMatched.length, typescriptMs: pairedTs, rustMs: pairedRust },
+  },
   failures,
 };
 
@@ -130,7 +155,7 @@ const markdown = [
   "",
   `**Gameplay commands with exact parity: ${matchedGameplay} / ${gameplay.length} (${percent(matchedGameplay, gameplay.length)}).**`,
   "",
-  `${summary.files} test files, ${summary.commands} shadowed commands, ${summary.skipped} skipped over the per-test cap or without a catalog. ${fullyMatchedTests} of ${tests.size} tests matched on every command. ${stubbedCommands.length} commands ran with a test-replaced engine method (\`ts-stubbed\`) and are left out of the headline.`,
+  `${summary.files} test files, ${summary.commands} shadowed commands, ${summary.skipped} skipped over the per-test cap or without a catalog. ${fullyMatchedTests} of ${tests.size} tests matched on every command. ${stubbedCommands.length} commands ran with a test-replaced engine method (\`ts-stubbed\`) and are left out of the headline. ${rulePackEdited.length} commands ran after the test edited the shared rule pack in place; they skip probes and the structural engine.`,
   "",
   "## Commands by category and verdict",
   "",
@@ -171,6 +196,27 @@ const markdown = [
       entry.examples.length ? `\`${entry.examples[0].slice(0, 200).replace(/\|/g, "\\|")}\`` : "",
     ]))
     : "None. Probes run every B5_KERNEL_SHADOW_PROBE_EVERY-th command of an engine (default 10) once the addon has translated methods.",
+  "",
+  "## Structural engine (commands that start in setup)",
+  "",
+  structuralRows.length
+    ? [
+      `**Pilot gate: ${summary.structural.gate.matched} / ${summary.structural.gate.total} acknowledge, deck-submission and opening-selection commands that stay in setup match on the structural engine (${percent(summary.structural.gate.matched, summary.structural.gate.total)}).**`,
+      "",
+      table(["Kind", "Match", "Not translated yet", "Diverged", "Rust error"], Object.entries(summary.structural.byKind).map(([kind, outcomes]) => [
+        `\`${kind}\``, String(outcomes.match ?? 0), String(outcomes.unsupported ?? 0), String(outcomes.diverged ?? 0), String(outcomes["rust-error"] ?? 0),
+      ])),
+      "",
+      `Seat projections of the matched structural states (by the resident Rust projection code; the structural tree has no \`project\` yet): ${summary.structural.projections.match ?? 0} / ${summary.structural.projections.total} match TypeScript's.`,
+      "",
+      `By category: ${Object.entries(summary.structural.byCategory).map(([category, outcomes]) => `${category} ${JSON.stringify(outcomes)}`).join("; ")}.`,
+      "",
+      `Paired timing on the ${structuralMatched.length} matched commands: TypeScript ${pairedTs.toFixed(0)} ms, structural Rust ${pairedRust.toFixed(0)} ms through the addon (each Rust call also parses the before-state and serializes the after-state; the TypeScript time is the command alone). Indicative only.`,
+      ...(summary.structural.topUnsupported.length ? ["", table(["Not translated yet (category kind: path)", "Commands"], summary.structural.topUnsupported.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
+      ...(summary.structural.topFailures.length ? ["", table(["Failure", "Commands"], summary.structural.topFailures.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
+      ...(summary.structural.topProjectionFailures.length ? ["", table(["Projection failure", "Commands"], summary.structural.topProjectionFailures.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
+    ].join("\n")
+    : "Not run. Setup commands run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL=0.",
   "",
   "## Array-index object keys",
   "",

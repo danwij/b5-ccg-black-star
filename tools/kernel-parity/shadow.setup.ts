@@ -24,6 +24,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BEHAVIORS } from "@b5/card-behaviors";
 import { seatVisibility } from "./fixture";
 import { PROBES } from "./shadow-probes";
 import {
@@ -77,6 +78,27 @@ type Row = {
   footprint?: number;
   /** Effect ops the command applied, in first-use order. */
   ops?: string[];
+  /**
+   * The structural engine (phase 1 step 6) on a command that starts in setup: run from the
+   * before-state and compared with TypeScript like the resident engine. `unsupported` names an
+   * untranslated path in `structuralDetail`.
+   */
+  structural?: "match" | "diverged" | "unsupported" | "rust-error";
+  structuralAt?: string;
+  structuralPath?: string;
+  structuralDetail?: string;
+  structuralMs?: number;
+  /** Seat projections of the structural engine's state against TypeScript's, when it matched. */
+  structuralProjection?: "match" | "diverged" | "rust-error";
+  structuralProjectionDetail?: string;
+  /**
+   * The test edited the shared rule-pack behaviors in place (for example
+   * `getBehavior(id).conflict.targetFaction = …`). The Rust content was built from the pack as
+   * loaded, so probes and the structural engine are skipped for this command.
+   */
+  rulePackEdited?: true;
+  /** A catalog definition was edited in place; probes and the structural engine used the edited content. */
+  catalogEdited?: true;
 };
 type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number; edited: boolean };
 
@@ -88,6 +110,11 @@ if (setting) {
     : resolve(setting);
   const cap = Number(process.env.B5_KERNEL_SHADOW_CAP ?? 2000);
   const projecting = process.env.B5_KERNEL_SHADOW_PROJECT !== "0";
+  // Setup commands also run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL=0.
+  const structural = process.env.B5_KERNEL_SHADOW_STRUCTURAL !== "0";
+  // The rule pack as loaded, which is what the Rust content holds; tests that edit it in place
+  // are detected before probes and structural runs (about 1 ms per check).
+  const rulePackText = JSON.stringify(BEHAVIORS);
   const injecting = process.env.B5_KERNEL_SHADOW_INJECT === "1";
   const footprinting = process.env.B5_KERNEL_SHADOW_FOOTPRINT !== "0";
   const modelling = process.env.B5_KERNEL_SHADOW_MODEL !== "0";
@@ -113,26 +140,29 @@ if (setting) {
   const request = (value: Json) => call(JSON.stringify(value));
 
   // Catalogs: register each distinct catalog once per process, keyed by content.
-  type CatalogEntry = { id: number; key: string; payload: string; definitions: unknown[] };
+  type CatalogEntry = { id: number; key: string; payload: string; definitions: unknown[]; text: string };
   const catalogs = new WeakMap<object, CatalogEntry>();
-  const catalogFor = (engine: Engine): CatalogEntry | undefined => {
+  /**
+   * The engine's catalog, registered with the addon. Tests add or replace definitions
+   * (catalog.set) after the engine is built; a changed catalog is a new registration under its new
+   * content key. Entries are compared by identity on every command. `deep` also compares their
+   * content (about 3 MB of JSON), which catches a definition edited in place
+   * (`catalog.get(id).printedRace = …`); probes and the structural engine ask for it.
+   */
+  const catalogFor = (engine: Engine, deep = false): CatalogEntry | undefined => {
     const catalog = (engine as unknown as { deps?: { catalog?: Map<string, unknown> } }).deps?.catalog;
     if (!(catalog instanceof Map)) return undefined;
     const known = catalogs.get(catalog);
-    // Tests add or replace definitions (catalog.set) after the engine is built; a changed catalog
-    // is a new registration under its new content key. Entries are compared by identity, so a
-    // definition object edited in place is not detected.
+    let text: string | undefined;
     if (known && known.definitions.length === catalog.size) {
       let index = 0, unchanged = true;
       for (const definition of catalog.values()) if (definition !== known.definitions[index++]) { unchanged = false; break; }
-      if (unchanged) return known;
+      if (unchanged && !deep) return known;
+      if (unchanged && (text = JSON.stringify(Object.fromEntries(catalog))) === known.text) return known;
     }
     // The same normalization as captureFixture: insertion-ordered lookup, locale-sorted deck order.
-    const payload = JSON.stringify({
-      eventCatalog: Object.fromEntries(catalog),
-      deckCatalogOrder: [...catalog.keys()].sort((a, b) => a.localeCompare(b)),
-      completeCatalog: true,
-    });
+    text ??= JSON.stringify(Object.fromEntries(catalog));
+    const payload = `{"eventCatalog":${text},"deckCatalogOrder":${JSON.stringify([...catalog.keys()].sort((a, b) => a.localeCompare(b)))},"completeCatalog":true}`;
     const key = createHash("sha256").update(payload).digest("hex").slice(0, 24);
     const found = call(JSON.stringify({ op: "find-catalog", key }));
     if (!found.ok) throw new Error(`find-catalog failed: ${found.error}`);
@@ -144,7 +174,7 @@ if (setting) {
     }
     const file = join(out, "catalogs", `${key}.json`);
     if (!existsSync(file)) writeFileSync(file, payload);
-    const entry = { id: Number(id), key, payload, definitions: [...catalog.values()] };
+    const entry = { id: Number(id), key, payload, definitions: [...catalog.values()], text };
     catalogs.set(catalog, entry);
     return entry;
   };
@@ -236,6 +266,61 @@ if (setting) {
     const copy = new Engine(state.matchId, state.manifest, [], 1, internal.deps, state);
     (copy as unknown as { state: Engine["state"] }).state = JSON.parse(stateText) as Engine["state"];
     return copy;
+  };
+
+  /** Run a setup command on the structural engine from its before-state and compare. */
+  const runStructural = (engine: Engine, beforeText: string, afterText: string, catalogId: number, row: Row,
+    actor: string, command: MatchCommand, result: CommandResult) => {
+    const started = performance.now();
+    const answered = call(`{"op":"structural-apply","catalog":${catalogId},"snapshot":${beforeText},"actor":${JSON.stringify(actor)},"command":${JSON.stringify(command)}}`);
+    row.structuralMs = performance.now() - started;
+    if (!answered.ok) {
+      Object.assign(row, { structural: "rust-error", structuralDetail: answered.error.slice(0, 400) });
+      return;
+    }
+    const outcome = answered.value as { ok: boolean; value?: { result: Json; state: Json }; unsupported?: boolean; error?: string };
+    if (!outcome.ok || !outcome.value) {
+      Object.assign(row, { structural: outcome.unsupported ? "unsupported" : "rust-error", structuralDetail: (outcome.error ?? "no answer").slice(0, 400) });
+      return;
+    }
+    const expected = { result: JSON.parse(JSON.stringify(result)) as Json, state: JSON.parse(afterText) as Json };
+    const verdict = compareCommand(comparison, expected, outcome.value);
+    if (verdict.verdict === "diverged") {
+      Object.assign(row, { structural: "diverged", structuralAt: verdict.at, structuralPath: verdict.difference.path, structuralDetail: verdict.difference.detail.slice(0, 400) });
+      return;
+    }
+    row.structural = "match";
+    if (projecting) {
+      // The seat projections of the structural state, by the Rust projection code the resident
+      // engine uses (checked against TypeScript on every resident match), against TypeScript's.
+      const opened = call(`{"op":"open","catalog":${catalogId},"snapshot":${JSON.stringify(outcome.value.state)}}`);
+      if (!opened.ok) {
+        Object.assign(row, { structuralProjection: "rust-error", structuralProjectionDetail: opened.error.slice(0, 400) });
+      } else {
+        const handle = Number(opened.value);
+        try {
+          const expectedViews = tsProjections(engine);
+          const views = rustProjections(handle, expectedViews);
+          if (typeof views === "string") Object.assign(row, { structuralProjection: "rust-error", structuralProjectionDetail: views.slice(0, 400) });
+          else {
+            const difference = compareProjections(comparison, expectedViews, views);
+            row.structuralProjection = difference ? "diverged" : "match";
+            if (difference) row.structuralProjectionDetail = `${difference.detail} at ${difference.path}`.slice(0, 400);
+          }
+        } finally {
+          request({ op: "close", handle });
+        }
+      }
+    }
+    if (injecting) {
+      for (const kind of ["result", "state", "record-order", "random"] as const) {
+        const corrupted = inject(kind, { result: outcome.value.result, state: outcome.value.state, projections: [] });
+        if (!corrupted) continue;
+        const check = compareCommand(comparison, expected, corrupted);
+        const detected = check.verdict === "diverged" ? check.at : "none";
+        injections.push({ kind: `structural-${kind}`, expected: EXPECTED_DETECTION[kind], detected, ok: detected === EXPECTED_DETECTION[kind] });
+      }
+    }
   };
 
   const runProbes = (engine: Engine, stateText: string, catalogId: number, row: Row) => {
@@ -484,7 +569,16 @@ if (setting) {
       // Probes read the TypeScript after-state, whatever Rust makes of the command, so method
       // translations are checked on gameplay states too. Sampled across the file: most fixture
       // engines run only a few commands.
-      if (probeEvery > 0 && (shadowedCommands += 1) % probeEvery === 1 % probeEvery) runProbes(this, afterText, catalog.id, row);
+      const probing = probeEvery > 0 && (shadowedCommands += 1) % probeEvery === 1 % probeEvery;
+      const structuring = status === "setup" && structural;
+      if ((probing || structuring) && JSON.stringify(BEHAVIORS) !== rulePackText) row.rulePackEdited = true;
+      else if (probing || structuring) {
+        // The content as the command ran: a definition edited in place is registered anew.
+        const current = catalogFor(this, true) ?? catalog;
+        if (current !== catalog) row.catalogEdited = true;
+        if (probing) runProbes(this, afterText, current.id, row);
+        if (structuring) runStructural(this, beforeText, afterText, current.id, row, actor, command, result);
+      }
       if (reload !== null) {
         if (modelling) {
           row.lineage = session.edited ? "test-edited" : "engine";
@@ -622,5 +716,6 @@ if (setting) {
       })] : []),
     ];
     writeFileSync(join(out, "commands", name), `${lines.join("\n")}\n`);
-  });
+    // Writing a large file's rows can outlast the default hook timeout on a loaded machine.
+  }, 600_000);
 }

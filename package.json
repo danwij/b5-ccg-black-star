@@ -36,6 +36,7 @@
     "lint:kernel:rust": "cargo clippy --locked --all-targets --all-features --manifest-path crates/b5-kernel/Cargo.toml",
     "prebuild:kernel:rust": "npm run lint:kernel:rust",
     "build:kernel:rust": "node tools/kernel-parity/build-addon.mjs",
+    "build:kernel:rust:probe": "node tools/kernel-parity/build-addon.mjs --profile probe",
     "dev:server:rust": "tsx apps/server/src/rust-server.ts",
     "dev:client": "npm run dev -w @b5/client",
     "coverage:cards": "tsx tools/import/src/cli.ts",

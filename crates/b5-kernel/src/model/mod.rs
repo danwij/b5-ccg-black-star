@@ -46,6 +46,13 @@ where
     Option::<T>::deserialize(deserializer)
 }
 
+impl PendingChoice {
+    /// `pending.resume.flow` when it is a string (the resume payload is untyped until its flow is).
+    pub fn flow(&self) -> Option<&str> {
+        self.resume.get("flow").and_then(Value::as_str)
+    }
+}
+
 impl MatchState {
     /// Read a checkpoint as produced by the TypeScript `Engine.snapshot()`.
     pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {

@@ -52,17 +52,17 @@ impl HostKey<'_> {
 pub(crate) struct Reader<'a> {
     pub state: &'a MatchState,
     pub content: &'a Content,
-    recipient: Option<&'a CardInstance>,
+    pub(crate) recipient: Option<&'a CardInstance>,
     guards: Rc<Guards>,
 }
 
 type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
 
-fn in_zone(card: &CardInstance, zones: &[ZoneName]) -> bool {
+pub(crate) fn in_zone(card: &CardInstance, zones: &[ZoneName]) -> bool {
     zones.contains(&card.zone)
 }
 
-const ACTIVE: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle];
+pub(crate) const ACTIVE: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle];
 const IN_PLAY: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle, ZoneName::Agenda];
 
 // ts: rumorEnhancement (stats.ts)
@@ -173,7 +173,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn is_recipient(&self, card: &CardInstance) -> bool {
+    pub(crate) fn is_recipient(&self, card: &CardInstance) -> bool {
         self.recipient
             .is_some_and(|recipient| std::ptr::eq(recipient, card))
     }
@@ -275,7 +275,7 @@ impl<'a> Reader<'a> {
     }
 
     /// `getBehavior(effectiveCatalogDefinition(catalog, card, state)?.behaviorRefsByRuleset[rulesetId])`.
-    fn card_behavior(
+    pub(crate) fn card_behavior(
         &self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<Cow<'static, Behavior>>> {
@@ -643,7 +643,10 @@ impl<'a> Reader<'a> {
     }
 
     // ts: effectAttachments (stats.ts)
-    fn effect_attachments(&self, host_id: Option<&'a str>) -> EngineResult<Vec<&'a CardInstance>> {
+    pub(crate) fn effect_attachments(
+        &self,
+        host_id: Option<&'a str>,
+    ) -> EngineResult<Vec<&'a CardInstance>> {
         let host = host_id
             .filter(|id| !id.is_empty())
             .and_then(|id| self.state.instances.get(id));
@@ -762,7 +765,7 @@ impl<'a> Reader<'a> {
     // ts: recipientStatRead (stats.ts)
     /// Read `card`'s stats as the effect recipient when abandoned sources or another recipient
     /// could change which effects apply to it.
-    fn recipient_stat_read<T>(
+    pub(crate) fn recipient_stat_read<T>(
         &self,
         card: &'a CardInstance,
         run: impl FnOnce(&Reader<'a>) -> T,
@@ -898,7 +901,7 @@ impl<'a> Reader<'a> {
 
     // ts: activeStatSources (stats.ts), outside a read scope
     /// Structural candidates: every instance that is not an inactive body or dormant attachment.
-    fn active_stat_sources(&self) -> impl Iterator<Item = &'a CardInstance> + '_ {
+    pub(crate) fn active_stat_sources(&self) -> impl Iterator<Item = &'a CardInstance> + '_ {
         self.state.instances.values().filter(|card| {
             !inactive_character_body(card) && !hive_dormant_attachment(self.state, card)
         })

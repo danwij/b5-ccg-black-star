@@ -25,26 +25,56 @@ pub const METHODS: &[&str] = &[
     "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
+    "checkShadowWarThreshold",
     "chrysalisWaiver",
     "continuityKind",
     "continuitySources",
     "def",
     "effectiveBabylonInfluence",
     "entryPolicies",
+    "forgetDeckOrder",
     "hasActivePreeminence",
     "hostTextBlanked",
     "inPlay",
     "leadersWorldTheoAllowed",
+    "log",
     "loyalTo",
     "name",
+    "observeContextualMarkGains",
     "omenDirectValues",
+    "omenPrimeDirectProviders",
     "ongoingKind",
     "permanentElder",
     "politicalRace",
+    "politicsMaximumUnrest",
+    "politicsReconcile",
+    "prompt",
+    "pump",
+    "reactionReconcile",
+    "reconcileAttachedMarkPurges",
+    "reconcileContinuityCards",
+    "reconcileCultureUnrestFloors",
+    "reconcileDamageFloors",
+    "reconcileDirectRating",
+    "reconcileDiscardLedger",
+    "reconcileFiniteInfluence",
+    "reconcileIsaFormation",
+    "reconcileMartialLaw",
+    "reconcileProvidedHostMarks",
+    "reconcileRecoveryConstraints",
+    "reconcileRootControl",
+    "reconcileServiceAttachments",
+    "recordBabylonMilestone",
+    "roundControlAllowed",
+    "setDeckOrder",
     "stats.cardTextBlanked",
     "stats.declarationBlanks",
     "stats.effectiveLoyalties",
+    "stats.effectiveTraits",
     "stats.hostEffectSources",
+    "stats.shadowWarThreshold",
+    "stats.tableEnhancements",
+    "takeOverBlocks",
 ];
 
 #[derive(Debug)]
@@ -190,6 +220,66 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             copy.assume_sinclair_replacement();
             Ok(())
         }),
+        "checkShadowWarThreshold" => mutate(engine, Engine::check_shadow_war_threshold),
+        "observeContextualMarkGains" => mutate(engine, Engine::observe_contextual_mark_gains),
+        "omenPrimeDirectProviders" => mutate(engine, Engine::omen_prime_direct_providers),
+        "politicsReconcile" => mutate(engine, Engine::politics_reconcile),
+        "pump" => mutate(engine, Engine::pump),
+        "reactionReconcile" => mutate(engine, Engine::reaction_reconcile),
+        "reconcileAttachedMarkPurges" => mutate(engine, Engine::reconcile_attached_mark_purges),
+        "reconcileContinuityCards" => mutate(engine, Engine::reconcile_continuity_cards),
+        "reconcileCultureUnrestFloors" => mutate(engine, Engine::reconcile_culture_unrest_floors),
+        "reconcileDamageFloors" => mutate(engine, Engine::reconcile_damage_floors),
+        "reconcileDirectRating" => mutate(engine, Engine::reconcile_direct_rating),
+        "reconcileIsaFormation" => mutate(engine, Engine::reconcile_isa_formation),
+        "reconcileMartialLaw" => mutate(engine, Engine::reconcile_martial_law),
+        "reconcileProvidedHostMarks" => mutate(engine, Engine::reconcile_provided_host_marks),
+        "reconcileRecoveryConstraints" => mutate(engine, Engine::reconcile_recovery_constraints),
+        "reconcileRootControl" => mutate(engine, Engine::reconcile_root_control),
+        "reconcileServiceAttachments" => mutate(engine, Engine::reconcile_service_attachments),
+        "politicsMaximumUnrest" => json(engine.politics_maximum_unrest(arguments.seat(0)?)?),
+        "roundControlAllowed" => {
+            json(engine.round_control_allowed(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "takeOverBlocks" => json(engine.take_over_blocks(arguments.text(0)?)?),
+        "forgetDeckOrder" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| {
+                copy.forget_deck_order(seat);
+                Ok(())
+            })
+        }
+        "log" => {
+            let (visibility, summary) = (arguments.text(0)?, arguments.text(1)?);
+            let seat: Option<String> = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                copy.log(visibility, summary, seat.as_deref())
+            })
+        }
+        "prompt" => {
+            let choice = arguments.parsed(0)?;
+            mutate(engine, |copy| {
+                copy.prompt(choice);
+                Ok(())
+            })
+        }
+        "reconcileDiscardLedger" => mutate(engine, Engine::reconcile_discard_ledger),
+        "reconcileFiniteInfluence" => mutate(engine, Engine::reconcile_finite_influence),
+        "recordBabylonMilestone" => mutate(engine, Engine::record_babylon_milestone),
+        "setDeckOrder" => {
+            let (seat, order) = (arguments.text(0)?, arguments.parsed(1)?);
+            mutate(engine, |copy| copy.set_deck_order(seat, order))
+        }
+        "stats.shadowWarThreshold" => json(engine.reader().shadow_war_threshold()?),
+        "stats.tableEnhancements" => {
+            let effects = engine.reader().table_enhancements()?;
+            json(
+                effects
+                    .iter()
+                    .map(|(source, effect)| serde_json::json!({ "source": source.id, "effect": effect }))
+                    .collect::<Vec<_>>(),
+            )
+        }
         "behavior" => json(engine.behavior(arguments.card(0)?)?.as_deref()),
         "continuityKind" => json(engine.continuity_kind(arguments.card(0)?)?),
         "continuitySources" => {
@@ -228,6 +318,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                     arguments.error(0, format!("no definition {}", card.definition_id))
                 })?;
             json(engine.reader().effective_loyalties(card, definition)?)
+        }
+        "stats.effectiveTraits" => {
+            let card = arguments.card(0)?;
+            let definition = engine
+                .content
+                .definition(&card.definition_id)
+                .ok_or_else(|| {
+                    arguments.error(0, format!("no definition {}", card.definition_id))
+                })?;
+            json(engine.reader().effective_traits(card, definition)?)
         }
         "stats.hostEffectSources" => {
             let sources = engine.reader().host_effect_sources(arguments.card(0)?)?;

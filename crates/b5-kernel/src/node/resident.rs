@@ -55,6 +55,14 @@ enum Request {
         catalog: Option<u32>,
         calls: Vec<ProbeCall>,
     },
+    /// Run one command on the structural engine (`engine::Engine::apply`) from a checkpoint with a
+    /// registered catalog, and answer with its result and the state it leaves.
+    StructuralApply {
+        catalog: u32,
+        snapshot: Value,
+        actor: String,
+        command: Value,
+    },
     DecisionStamp {
         handle: u32,
     },
@@ -136,6 +144,26 @@ impl Sessions {
         self.live
             .get(&handle)
             .ok_or_else(|| "unknown resident match handle".into())
+    }
+
+    /// The typed content of a registered catalog, built once and shared by every engine on it.
+    fn typed_content(
+        &self,
+        catalog_id: u32,
+    ) -> Result<std::sync::Arc<crate::engine::content::Content>, Box<dyn Error>> {
+        let catalog = self
+            .catalogs
+            .get(&catalog_id)
+            .ok_or("unknown resident catalog handle")?;
+        Ok(match catalog.content.get() {
+            Some(content) => content.clone(),
+            None => {
+                let typed = std::sync::Arc::new(crate::engine::content::Content::from_catalog(
+                    &catalog.event_catalog,
+                )?);
+                catalog.content.get_or_init(|| typed).clone()
+            }
+        })
     }
 
     fn execute(&mut self, request: Request) -> Result<Value, Box<dyn Error>> {
@@ -254,19 +282,7 @@ impl Sessions {
                     _ => return Err("probe takes a handle, or a snapshot and a catalog".into()),
                 };
                 let state = crate::model::MatchState::from_value(snapshot)?;
-                let catalog = self
-                    .catalogs
-                    .get(&catalog_id)
-                    .ok_or("unknown resident catalog handle")?;
-                let content = match catalog.content.get() {
-                    Some(content) => content.clone(),
-                    None => {
-                        let typed = std::sync::Arc::new(
-                            crate::engine::content::Content::from_catalog(&catalog.event_catalog)?,
-                        );
-                        catalog.content.get_or_init(|| typed).clone()
-                    }
-                };
+                let content = self.typed_content(catalog_id)?;
                 let engine = crate::engine::Engine::new(state, content);
                 Value::Array(
                     calls
@@ -285,6 +301,26 @@ impl Sessions {
                         })
                         .collect(),
                 )
+            }
+            Request::StructuralApply {
+                catalog,
+                snapshot,
+                actor,
+                command,
+            } => {
+                let state = crate::model::MatchState::from_value(snapshot)?;
+                let command: crate::model::MatchCommand = serde_json::from_value(command)?;
+                let content = self.typed_content(catalog)?;
+                let mut engine = crate::engine::Engine::new(state, content);
+                match engine.apply(&actor, &command) {
+                    Ok(result) => {
+                        json!({"ok": true, "value": {"result": result, "state": engine.state}})
+                    }
+                    Err(error @ crate::engine::error::EngineError::Unsupported(_)) => {
+                        json!({"ok": false, "unsupported": true, "error": error.to_string()})
+                    }
+                    Err(error) => json!({"ok": false, "error": error.to_string()}),
+                }
             }
             Request::DecisionStamp { handle } => {
                 serde_json::to_value(self.get(handle)?.decision_stamp())?

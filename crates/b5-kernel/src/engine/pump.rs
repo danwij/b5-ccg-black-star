@@ -1,0 +1,1124 @@
+//! `Engine.pump`, the rules loop every command ends with, and the prompts and reconciles it runs.
+//!
+//! Each callee is translated with an exact no-op test: the conditions under which TypeScript
+//! provably does nothing. Where the test cannot establish that, the callee returns
+//! `Unsupported` instead of acting. Setup states pass every test (the setup effect probe found no
+//! callee that changes a setup state), and a test that is too strict only costs coverage, never
+//! correctness.
+
+use super::{
+    Engine,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::faction,
+};
+use crate::model::{
+    ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy, PhaseName, ZoneName, js,
+};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+/// Which ability-aura families exist anywhere on the board (`pumpAbilityPresence`).
+#[derive(Debug, Default, Clone, Copy)]
+pub(crate) struct AbilityPresence {
+    pub has_location_defense: bool,
+    pub has_targeted_ability: bool,
+    pub has_new_aura: bool,
+    pub has_ready_aura: bool,
+}
+
+impl Engine {
+    fn pending_flow(&self) -> Option<&str> {
+        self.state
+            .pending
+            .as_ref()
+            .and_then(|pending| pending.flow())
+    }
+
+    fn pending_kind_is(&self, kind: &str) -> bool {
+        self.state
+            .pending
+            .as_ref()
+            .is_some_and(|pending| serde_json::to_value(&pending.kind).is_ok_and(|v| v == kind))
+    }
+
+    fn any_initiated_conflict(&self) -> bool {
+        self.state.conflicts.iter().any(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated && !conflict.face_down
+        })
+    }
+
+    // ts: Engine.checkNeutralization
+    /// Only positive normal damage can neutralize; a card without it is left alone.
+    pub(crate) fn check_neutralization(&mut self, id: &str) -> EngineResult<()> {
+        let card = self
+            .state
+            .instances
+            .get(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
+        if card.medical_treatment.is_some() {
+            return unsupported("settleMedicalTreatment");
+        }
+        if card.normal_damage < 1 {
+            return Ok(());
+        }
+        if card.ignore_normal_damage_until_eot == Some(true)
+            || self.reader().action_grant_amount(
+                card,
+                crate::model::ActionGrantKind::IgnoreDamage,
+                None,
+            )? > 0
+        {
+            return Ok(());
+        }
+        if card.neutralized
+            || matches!(
+                card.zone,
+                ZoneName::Deck | ZoneName::Hand | ZoneName::Discard
+            )
+        {
+            return Ok(());
+        }
+        unsupported("neutralizationThreshold")
+    }
+
+    // ts: Engine.pumpAbilityPresence
+    pub(crate) fn pump_ability_presence(&self) -> EngineResult<AbilityPresence> {
+        let mut presence = AbilityPresence::default();
+        for source in self.state.instances.values() {
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let location = behavior.location.as_ref();
+            let agenda = behavior.agenda.as_ref();
+            let enhancement = behavior.enhancement.as_ref();
+            let group = behavior.group.as_ref();
+            let character = behavior.character.as_ref();
+            let fleet = behavior.fleet.as_ref();
+            presence.has_location_defense |= location
+                .is_some_and(|l| l.controlled_fleet_military_on_defense.is_some())
+                || agenda.is_some_and(|a| a.fleet_military_when_controller_targeted.is_some());
+            presence.has_targeted_ability |=
+                enhancement.is_some_and(|e| e.host_ability_when_faction_targeted.is_some());
+            presence.has_new_aura |= group.is_some_and(|g| {
+                g.counted_character_auras.is_some()
+                    || g.psi_per_mark_aura.is_some()
+                    || g.opposing_character_bonus_against_marked_supporter
+                        .is_some()
+            }) || enhancement
+                .is_some_and(|e| e.character_trait_aura.is_some());
+            presence.has_ready_aura |=
+                (matches!(source.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    && character.is_some_and(|c| c.ready_character_ability_aura.is_some()))
+                    || group.is_some_and(|g| {
+                        g.character_ability_auras
+                            .as_ref()
+                            .is_some_and(|auras| !auras.is_empty())
+                            || g.ability_aura.is_some()
+                    })
+                    || fleet.is_some_and(|f| f.ready_fleet_aura.is_some());
+        }
+        Ok(presence)
+    }
+
+    // ts: Engine.withDiscardBatch
+    /// Collect the discards `operation` makes and settle them together. A batch that discards
+    /// anything, or a board with discard-response sources, needs the discard service.
+    pub(crate) fn with_discard_batch<T>(
+        &mut self,
+        operation: impl FnOnce(&mut Self) -> EngineResult<T>,
+    ) -> EngineResult<T> {
+        if self.context.discard_batch.is_some() {
+            return operation(self);
+        }
+        if self.context.command_checkpoint.is_none() {
+            self.reconcile_discard_ledger()?;
+        }
+        for source in self.state.instances.values() {
+            if self
+                .behavior(source)?
+                .is_some_and(|behavior| behavior.discard_response.is_some())
+                && self.in_play(source)
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("discardService().sources");
+            }
+        }
+        self.context.discard_batch = Some(Vec::new());
+        let result = operation(self);
+        let ids = self.context.discard_batch.take().unwrap_or_default();
+        let result = result?;
+        if !ids.is_empty() {
+            return unsupported("settleDiscardBatch");
+        }
+        Ok(result)
+    }
+
+    // ts: DiscardResponses.process (discard-responses.ts)
+    /// Offer queued discard responses. Outside play the queue is dropped; a saved choice resumes.
+    pub(crate) fn discard_service_process(&mut self) -> EngineResult<bool> {
+        if self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some()
+            || self.state.attack_damage_batch.is_some()
+        {
+            return Ok(false);
+        }
+        if matches!(
+            self.pending_flow(),
+            Some("discard-response" | "venlesh-prevention")
+        ) {
+            return Ok(true);
+        }
+        if self
+            .state
+            .discard_responses
+            .as_ref()
+            .is_some_and(|queue| !queue.is_empty())
+        {
+            if self.state.status != crate::model::Status::Playing {
+                self.state.discard_responses = Some(Vec::new());
+            } else {
+                return unsupported("discard response offers");
+            }
+        }
+        if let Some(resume) = self.state.discard_response_resume.take() {
+            match resume.pending {
+                Some(pending) => {
+                    if matches!(
+                        pending.flow(),
+                        Some("discard" | "buy" | "action" | "aftermath")
+                    ) {
+                        return unsupported("discard response resume prompt");
+                    }
+                    self.prompt(pending);
+                }
+                None => {
+                    self.state.pending = None;
+                    self.state.active_seat = resume.active_seat;
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    /// The pump's guards before its loop: timing enhancements, settlement partners, promotion
+    /// discards, sanctuaries and while-rotated actions.
+    fn pump_preamble(&mut self) -> EngineResult<bool> {
+        // ts: Engine.observeWorldConflicts
+        let turn = self.state.turn;
+        if self
+            .state
+            .world_gone_mad
+            .iter()
+            .flatten()
+            .any(|entry| entry.settled != Some(true) && entry.due == turn)
+        {
+            return unsupported("observeWorldConflicts");
+        }
+        self.reconcile_continuity_cards()?;
+        self.reconcile_service_attachments()?;
+        // ts: Engine.reconcileTimingEnhancements / timingEnhancements
+        let timing = self.timing_enhancements_exist()?;
+        if timing {
+            return unsupported("reconcileTimingEnhancements");
+        }
+        // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
+        if self.prompt_settlement_partner()? {
+            return Ok(true);
+        }
+        for source in self.state.instances.values() {
+            let host_in_inner_circle = self
+                .state
+                .instances
+                .get(source.attached_to.as_deref().unwrap_or_default())
+                .is_some_and(|host| host.zone == ZoneName::InnerCircle);
+            if host_in_inner_circle
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.discard_on_host_promotion == Some(true))
+                })
+            {
+                return unsupported("removeInstance");
+            }
+        }
+        // ts: Engine.reconcileSanctuaries
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.sanctuary == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+                && source
+                    .attached_to
+                    .as_deref()
+                    .is_some_and(|host| !host.is_empty())
+            {
+                return unsupported("reconcileSanctuaries");
+            }
+        }
+        // ts: Engine.reconcileWhileRotatedActions
+        if self.state.source_actions.iter().flatten().any(|action| {
+            !action.canceled
+                && action.stopped != Some(true)
+                && (action.faction_attack_ward_race.is_some()
+                    || action.boost.as_ref().is_some_and(|boost| {
+                        boost.spec.while_rotated == Some(true) && boost.spec.assistant != Some(true)
+                    }))
+        }) {
+            return unsupported("reconcileWhileRotatedActions");
+        }
+        if self.state.status != crate::model::Status::Finished {
+            self.reconcile_provided_host_marks()?;
+            if self.prompt_overwhelmed()? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn timing_enhancements_exist(&self) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && self
+                    .behavior(source)?
+                    .is_some_and(|behavior| behavior.enhancement.is_some())
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.promptSettlementPartner
+    fn prompt_settlement_partner(&mut self) -> EngineResult<bool> {
+        if self.pending_flow() == Some("settlement-partner") || self.pending_kind_is("response") {
+            return Ok(false);
+        }
+        if self.any_initiated_conflict() {
+            return unsupported("promptSettlementPartner");
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.promptOverwhelmed
+    fn prompt_overwhelmed(&mut self) -> EngineResult<bool> {
+        if self.state.mobilization_initiation.is_some()
+            || self.state.continuity_anytime_resume.is_some()
+            || self.state.continuity_rule_choice.is_some()
+        {
+            return Ok(false);
+        }
+        if self.any_initiated_conflict() {
+            return unsupported("promptOverwhelmed");
+        }
+        Ok(false)
+    }
+
+    /// One pass of the pump loop up to the pending-choice check. `Ok(true)` stops the pump.
+    fn pump_pass(&mut self) -> EngineResult<bool> {
+        if self.prompt_overwhelmed()? || self.prompt_settlement_partner()? {
+            return Ok(true);
+        }
+        // ts: Engine.promptCorpsSponsorIncome
+        if self
+            .state
+            .corps_sponsor_income
+            .as_ref()
+            .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptCorpsSponsorIncome");
+        }
+        if let Some(resume) = self.state.corps_sponsor_income_resume.take() {
+            self.state.pending = resume.pending;
+        }
+        for card in self.state.instances.values_mut() {
+            if !card.neutralized && card.location_character_healing_generation.is_some() {
+                card.location_character_healing_generation = None;
+                card.location_healing_grants = None;
+            }
+        }
+        // ts: promptConsumed, promptConditionPayment, promptFleetCopyReturn
+        if self.pending_flow() != Some("consumed-choice")
+            && self
+                .state
+                .consumed_choices
+                .as_ref()
+                .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptConsumed");
+        }
+        if self.pending_flow() != Some("condition-choice")
+            && self
+                .state
+                .condition_payments
+                .as_ref()
+                .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptConditionPayment");
+        }
+        if self.state.fleet_copy_return.is_some() {
+            if self.pending_flow() == Some("fleet-copy-return") {
+                return Ok(true);
+            }
+        } else if self
+            .state
+            .fleet_copy_allowances
+            .as_ref()
+            .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptFleetCopyReturn");
+        }
+        // ts: Engine.reconcileDiplomaticRatings
+        if self
+            .state
+            .relations
+            .iter()
+            .any(|r| r.rating_bonus.is_some_and(|b| b != 0))
+            || self
+                .state
+                .factions
+                .iter()
+                .any(|f| f.diplomatic_rating_bonus.is_some_and(|b| b != 0))
+        {
+            return unsupported("reconcileDiplomaticRatings");
+        }
+        if self.state.group_ready_queue.is_some() && self.state.pending.is_none() {
+            return unsupported("continueGroupReadying");
+        }
+        let continuing = self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some();
+        // ts: Engine.promptResolutionService
+        if !continuing
+            && self.state.attack_damage_batch.is_none()
+            && self.pending_flow() != Some("resolution-service")
+            && self.state.phase == PhaseName::Resolution
+        {
+            return unsupported("promptResolutionService");
+        }
+        // ts: Engine.promptInfluenceLossResponse
+        if !continuing {
+            if self.pending_flow() == Some("influence-loss-response") {
+                return Ok(true);
+            }
+            if self
+                .state
+                .influence_loss_responses
+                .as_ref()
+                .is_some_and(|q| !q.is_empty())
+                || self.state.influence_loss_resume.is_some()
+            {
+                return unsupported("promptInfluenceLossResponse");
+            }
+        }
+        // ts: Engine.promptVerdictTension
+        let turn = self.state.turn;
+        if self.pending_flow() != Some("conflict-declaration-tension")
+            && self.state.conflicts.iter().any(|c| {
+                c.status == ConflictStateStatus::Initiated
+                    && c.initiated_turn == Some(turn)
+                    && c.verdict_tension_offered != Some(true)
+            })
+        {
+            return unsupported("promptVerdictTension");
+        }
+        self.pump_board_reconciles()?;
+        if matches!(
+            self.pending_flow(),
+            Some("elder-location-rotate" | "conquest-response")
+        ) {
+            return unsupported("autoOption");
+        }
+        // ts: Engine.promptConquestResponse
+        if self.state.conflicts.iter().any(|c| {
+            !c.face_down
+                && c.status == ConflictStateStatus::Initiated
+                && c.target_location_id.is_some()
+        }) || self
+            .state
+            .conquest_responses
+            .as_ref()
+            .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptConquestResponse");
+        }
+        if let Some(resume) = self.state.conquest_response_resume.take() {
+            self.state.pending = resume.pending;
+        }
+        if self.state.attack_damage_batch.is_none() && !continuing {
+            // ts: promptCharacterSearch, promptPromotionReaction, promptCharacterReaction
+            if self.state.character_search_resume.is_some()
+                || self.state.promotion_reaction_resume.is_some()
+                || self.state.character_reaction_resume.is_some()
+            {
+                return Ok(true);
+            }
+            if self
+                .state
+                .character_searches
+                .as_ref()
+                .is_some_and(|q| !q.is_empty())
+                || self
+                    .state
+                    .promotion_reactions
+                    .as_ref()
+                    .is_some_and(|q| !q.is_empty())
+                || self
+                    .state
+                    .character_reactions
+                    .as_ref()
+                    .is_some_and(|q| !q.is_empty())
+            {
+                return unsupported("character search or reaction prompts");
+            }
+        }
+        // ts: promptZathrasReturn, promptJupharDraw, promptZathrasEntryTransfer, promptEntryMarkPurge
+        if (self.pending_flow() != Some("zathras-replacement-return")
+            && self
+                .state
+                .zathras_replacement_returns
+                .as_ref()
+                .is_some_and(|q| !q.is_empty()))
+            || (self.pending_flow() != Some("juphar-draw")
+                && self
+                    .state
+                    .juphar_draws
+                    .as_ref()
+                    .is_some_and(|q| !q.is_empty()))
+            || (self.pending_flow() != Some("zathras-entry-transfer")
+                && self
+                    .state
+                    .zathras_entry_transfers
+                    .as_ref()
+                    .is_some_and(|q| !q.is_empty()))
+            || (self.pending_flow() != Some("entry-mark-purge")
+                && self
+                    .state
+                    .entry_mark_purges
+                    .as_ref()
+                    .is_some_and(|q| !q.is_empty()))
+        {
+            return unsupported("Zathras, Juphar and entry mark prompts");
+        }
+        self.record_babylon_milestone()?;
+        self.pump_rating_reconciles()?;
+        self.pump_discard_reconciles()?;
+        Ok(false)
+    }
+
+    /// `reconcileFleetAttackMarks`, `reconcileMarkBoundCharacters`, `reconcileSpecialistDemotions`
+    /// and `observeMarkedCardPlays`.
+    fn pump_board_reconciles(&mut self) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            let behavior = self.behavior(source)?;
+            let attack_mark = behavior.as_ref().is_some_and(|b| {
+                b.aftermath
+                    .as_ref()
+                    .is_some_and(|a| a.attack_mark.is_some())
+            });
+            if attack_mark && self.in_play(source) && source.aftermath_control.is_some() {
+                return unsupported("reconcileFleetAttackMarks");
+            }
+        }
+        self.with_discard_batch(|engine| {
+            for source in engine.state.instances.values() {
+                if engine.in_play(source)
+                    && engine.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.condition_character.is_some())
+                    })
+                    && !engine.host_text_blanked(source)?
+                {
+                    return unsupported("reconcileMarkBoundCharacters");
+                }
+            }
+            Ok(())
+        })?;
+        for source in self.state.instances.values() {
+            if source.zone == ZoneName::InnerCircle
+                && faction(&self.state, &source.controller_seat)?
+                    .ambassador_instance_id
+                    .as_deref()
+                    != Some(source.id.as_str())
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.demote_above_unrest_one == Some(true))
+                })
+                && faction(&self.state, &source.controller_seat)?.unrest > 1
+            {
+                return unsupported("reconcileSpecialistDemotions");
+            }
+        }
+        // ts: Engine.observeMarkedCardPlays (only unseen records change anything)
+        if self.pending_flow() != Some("elder-location-rotate")
+            && (!self.state.event_plays.is_empty()
+                || !self.state.aftermath_plays.is_empty()
+                || self
+                    .state
+                    .special_card_play_history
+                    .as_ref()
+                    .is_some_and(|h| !h.is_empty())
+                || self
+                    .state
+                    .sponsored_card_history
+                    .as_ref()
+                    .is_some_and(|h| !h.is_empty())
+                || self
+                    .state
+                    .conflicts
+                    .iter()
+                    .any(|c| c.status != ConflictStateStatus::Declared))
+        {
+            return unsupported("observeMarkedCardPlays");
+        }
+        Ok(())
+    }
+
+    /// The rating and policy reconciles in the middle of the pump loop.
+    fn pump_rating_reconciles(&mut self) -> EngineResult<()> {
+        // ts: Engine.reconcileDrakhEnhancementCustody
+        for source in self.state.instances.values() {
+            if !self.in_play(source) {
+                continue;
+            }
+            let definition = self.def(source)?;
+            let reference = definition
+                .behavior_refs_by_ruleset
+                .get(&self.state.manifest.ruleset_id)
+                .map(String::as_str);
+            if get_behavior(reference)?.is_some_and(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.drakh_sponsorship_only == Some(true))
+            }) && !faction(&self.state, &source.controller_seat)?.drakh
+            {
+                return unsupported("reconcileDrakhEnhancementCustody");
+            }
+        }
+        // ts: Engine.reconcileAmbassadorCharacterRequirements
+        self.with_discard_batch(|engine| {
+            for card in engine.state.instances.values() {
+                if engine.behavior(card)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.require_ambassador_race_in_play.is_some())
+                }) && engine.in_play(card)
+                    && !engine.host_text_blanked(card)?
+                {
+                    return unsupported("reconcileAmbassadorCharacterRequirements");
+                }
+            }
+            Ok(())
+        })?;
+        // ts: Engine.reconcileReplacementTreatments
+        for source in self.state.instances.values() {
+            let pending = source
+                .effect_counters
+                .as_ref()
+                .and_then(|counters| counters.get("factionMarkTreatmentPending"))
+                == Some(&source.entry_generation);
+            if pending
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.entry_purge_faction_mark.is_some())
+                })
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("reconcileReplacementTreatments");
+            }
+        }
+        // ts: Engine.reconcileOngoingPromotions
+        if self
+            .state
+            .instances
+            .values()
+            .any(|card| card.ongoing_promotion.is_some())
+        {
+            return unsupported("reconcileOngoingPromotions");
+        }
+        // ts: Engine.reconcileResolutionPsiDeparture
+        if self.state.phase == PhaseName::Resolution {
+            return unsupported("reconcileResolutionPsiDeparture");
+        }
+        // ts: Engine.reconcileFleetLeaderEligibility (ledFleetIds is empty without leaders)
+        if self.state.instances.values().any(|leader| {
+            matches!(leader.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && (leader.leader_of.is_some()
+                    || leader
+                        .additional_leader_of
+                        .as_ref()
+                        .is_some_and(|ids| !ids.is_empty()))
+        }) {
+            return unsupported("reconcileFleetLeaderEligibility");
+        }
+        // ts: Engine.reconcileAgendaPolicies
+        let seats: Vec<String> = super::helpers::active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        for seat in seats {
+            let seat = faction(&self.state, &seat)?;
+            if self
+                .active_agenda(seat)?
+                .is_some_and(|agenda| agenda.discard_psi_corps == Some(true))
+            {
+                return unsupported("reconcileAgendaPolicies");
+            }
+        }
+        self.reconcile_direct_rating()?;
+        // ts: Engine.reconcileParticipantBonuses, unforced and forced
+        let policies = self.active_participant_policies().iter().any(|policy| {
+            serde_json::to_value(policy.kind).is_ok_and(|kind| {
+                matches!(
+                    kind.as_str(),
+                    Some("leadership-risk" | "racial-fleet-bonus" | "abyss")
+                )
+            })
+        });
+        if policies {
+            self.check_in_play_neutralization()?;
+        }
+        let mut force = self.state.zathras_effects.iter().flatten().any(|effect| {
+            serde_json::to_value(effect.kind).is_ok_and(|kind| kind == "restore-text")
+        });
+        if !force {
+            for source in self.state.instances.values() {
+                if self.behavior(source)?.is_some_and(|b| {
+                    b.group
+                        .as_ref()
+                        .is_some_and(|g| g.family_zathras == Some(true))
+                }) {
+                    force = true;
+                    break;
+                }
+            }
+        }
+        if force {
+            self.check_in_play_neutralization()?;
+        }
+        Ok(())
+    }
+
+    fn check_in_play_neutralization(&mut self) -> EngineResult<()> {
+        let ids: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| self.in_play(card))
+            .map(|card| card.id.clone())
+            .collect();
+        for id in ids {
+            self.check_neutralization(&id)?;
+        }
+        Ok(())
+    }
+
+    /// The board discard checks and allowance reconciles at the end of the pump loop.
+    fn pump_discard_reconciles(&mut self) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            if !self.in_play(source) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let enhancement = behavior.enhancement.as_ref();
+            let aftermath = behavior.aftermath.as_ref();
+            let character = behavior.character.as_ref();
+            let fleet = behavior.fleet.as_ref();
+            let group = behavior.group.as_ref();
+            let triggers = enhancement.is_some_and(|e| {
+                e.discard_if_faction_marks.is_some()
+                    || e.vorlon_proxy == Some(true)
+                    || e.mage_policy.is_some()
+                    || e.discard_when_host_inner_circle == Some(true)
+                    || e.discard_at_unrest_at_most.is_some()
+                    || e.host_diplomacy_per_council_no.is_some()
+                    || e.discard_unless_host_mark.is_some()
+                    || e.discard_at_target_unrest_at_most.is_some()
+                    || e.block_fleet_repair.is_some()
+            }) || aftermath.is_some_and(|a| a.discard_without_host_mark.is_some())
+                || character.is_some_and(|c| {
+                    c.discard_while_named_in_play.is_some()
+                        || c.discard_if_shadow_war_or_controller_marks == Some(true)
+                })
+                || fleet.is_some_and(|f| {
+                    f.discard_unless_isa_member == Some(true)
+                        || f.discard_below_babylon_influence.is_some()
+                })
+                || group.is_some_and(|g| {
+                    g.discard_if_controller_has_character_trait.is_some()
+                        || g.discard_if_controller_has_mark.is_some()
+                })
+                || source.council_penalty_active == Some(true)
+                || (source.converted_card_type.is_some()
+                    && !source.face_down
+                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly))
+                || (source.neutralized
+                    && behavior
+                        .location
+                        .as_ref()
+                        .is_some_and(|l| l.remove_when_neutralized == Some(true)));
+            if triggers && !self.host_text_blanked(source)? {
+                return unsupported("pump board discard checks");
+            }
+        }
+        // ts: Engine.reconcileConditionalEnhancements, its sub-reconciles
+        for card in self.state.instances.values() {
+            if card.response_recalled.is_some() || card.response_kulan_lease.is_some() {
+                return unsupported("reconcileResponseRecalled / reconcileResponseCharacters");
+            }
+            if self.in_play(card)
+                && card.converted_card_type
+                    == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
+                && !card.face_down
+            {
+                return unsupported("lateConflictConverted");
+            }
+            if self.in_play(card) && !card.face_down {
+                let kind = self.ongoing_kind(card)?;
+                if matches!(
+                    kind,
+                    Some(OngoingCardPolicy::Lochley | OngoingCardPolicy::Ceo)
+                ) && !self.host_text_blanked(card)?
+                {
+                    return unsupported("reconcileOngoingCharacters");
+                }
+                if self.behavior(card)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.captured_homeworld_income.is_some())
+                }) {
+                    return unsupported("pressureSources");
+                }
+            }
+        }
+        // ts: Engine.reconcileSourceAllowances
+        let turn = self.state.turn;
+        if self.state.factions.iter().any(|seat| {
+            seat.scheduled_influence
+                .iter()
+                .flatten()
+                .any(|grant| js::truthy_str(grant.source_id.as_deref()) && grant.turn == turn)
+        }) {
+            return unsupported("reconcileSourceAllowances");
+        }
+        for source in self.state.instances.values() {
+            if !self.in_play(source) {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let kind = self.continuity_kind(source)?;
+            let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
+            let agenda_face_up = source.zone == ZoneName::Agenda && !source.face_down;
+            let provides = (agenda_face_up && kind == Some(ContinuityCardPolicy::PeopleFirst))
+                || kind == Some(ContinuityCardPolicy::Legacy)
+                || (source.converted_card_type
+                    == Some(crate::model::EnhancementOrContingencyOrAftermath::Enhancement)
+                    && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Monopoly))
+                || enhancement.is_some_and(|e| {
+                    e.additional_influence_per_turn.is_some()
+                        || e.additional_influence_per_rating.is_some()
+                        || (e.beginning_rating_allowance.is_some()
+                            && source.converted_card_type
+                                == Some(
+                                    crate::model::EnhancementOrContingencyOrAftermath::Enhancement,
+                                ))
+                })
+                || behavior.as_ref().is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.additional_influence_per_war_pair.is_some())
+                        || b.group
+                            .as_ref()
+                            .is_some_and(|g| g.additional_influence_per_character_trait.is_some())
+                        || (agenda_face_up
+                            && b.agenda
+                                .as_ref()
+                                .is_some_and(|a| a.species_inner_circle_allowance.is_some()))
+                });
+            if provides {
+                return unsupported("reconcileSourceAllowances");
+            }
+        }
+        self.agenda_victory_home_allowances()?;
+        if self
+            .state
+            .action_controls
+            .iter()
+            .flatten()
+            .any(|control| control.turn == turn)
+        {
+            return unsupported("action controls");
+        }
+        if self.state.instances.values().any(|source| {
+            source
+                .sustained_ability
+                .as_ref()
+                .is_some_and(|ability| ability.spec.while_rotated == Some(true))
+        }) {
+            return unsupported("stopSustainedAbility");
+        }
+        // Live-count bonuses and ability auras can change after any action.
+        let presence = self.pump_ability_presence()?;
+        let penalised = self
+            .state
+            .character_penalties
+            .iter()
+            .flatten()
+            .any(|penalty| penalty.turn == turn);
+        let mut live = Vec::new();
+        for card in self.state.instances.values() {
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            if penalised
+                || presence.has_new_aura
+                || presence.has_targeted_ability
+                || presence.has_ready_aura
+                || self.live_count_rechecks(card, presence.has_location_defense)?
+            {
+                live.push(card.id.clone());
+            }
+        }
+        for id in live {
+            self.check_neutralization(&id)?;
+        }
+        Ok(())
+    }
+
+    /// The per-card half of the pump's live-count condition: a behavior whose ability or
+    /// military depends on the board, or a fleet under a location defense aura.
+    fn live_count_rechecks(
+        &self,
+        card: &crate::model::CardInstance,
+        location_defense: bool,
+    ) -> EngineResult<bool> {
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        let nonempty = |list: Option<usize>| list.is_some_and(|length| length > 0);
+        let number = |value: Option<js::JsNumber>| value.is_some_and(|n| js::truthy_number(n.0));
+        if location_defense && self.def(card)?.primary_type == crate::model::CardType::Fleet {
+            return Ok(true);
+        }
+        Ok(character.is_some_and(|c| {
+            c.double_ability_while.is_some()
+                || c.double_abilities_when_target_participant == Some(true)
+                || nonempty(c.self_counted_bonuses.as_ref().map(Vec::len))
+                || number(c.psi_while_foreign_emperor_targeted)
+                || nonempty(c.ambassador_trait_bonuses.as_ref().map(Vec::len))
+                || nonempty(c.counted_ability_modifiers.as_ref().map(Vec::len))
+                || c.ability_per_babylon_influence.is_some()
+                || c.abilities_per_babylon_influence.is_some()
+                || c.ability_per_inner_circle.is_some()
+                || c.ability_per_marks_in_play.is_some()
+        }) || fleet.is_some_and(|f| {
+            f.military_if_named_in_play.is_some()
+                || f.military_while_led_by_mark.is_some()
+                || number(f.military_for_babylon_outcome)
+                || number(f.military_per_isa_member)
+        }))
+    }
+
+    /// The tail of a pump pass: Rangers transfers, mandatory opposition, trait benefits, paid
+    /// deck offers, retaliation, draw rotation, tension discards and discard responses.
+    fn pump_tail(&mut self) -> EngineResult<bool> {
+        let members = self.active_isa_members();
+        if self.state.isa_fleet_transfer.is_none()
+            && self.state.damage_command_continuation.is_none()
+            && self.state.discard_command_continuation.is_none()
+        {
+            for fleet in self.state.instances.values() {
+                if self.in_play(fleet)
+                    && self.def(fleet)?.primary_type == crate::model::CardType::Fleet
+                    && !members.contains(&fleet.controller_seat)
+                {
+                    return unsupported("promptRangersTransfer");
+                }
+            }
+        }
+        if self.state.mandatory_fleet_opposition.is_none()
+            && self.state.isa_fleet_transfer.is_none()
+            && self.state.damage_command_continuation.is_none()
+            && self.state.discard_command_continuation.is_none()
+            && self.state.attack_damage_batch.is_none()
+        {
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.fleet
+                            .as_ref()
+                            .is_some_and(|f| f.must_oppose_military_location == Some(true))
+                    })
+                    && !self.host_text_blanked(source)?
+                {
+                    return unsupported("promptMandatoryFleetOpposition");
+                }
+            }
+        }
+        if self
+            .state
+            .trait_benefits
+            .as_ref()
+            .is_some_and(|q| !q.is_empty())
+            && self.pending_flow() != Some("trait-benefit")
+        {
+            return unsupported("promptTraitBenefit");
+        }
+        if self.state.pending.is_none() && self.state.inspection_queue.is_some() {
+            return unsupported("promptPaidDeckOffer");
+        }
+        if self.pending_flow() != Some("entry-retaliation")
+            && !self
+                .entry_policies(crate::model::ConflictEntryPoliciesKind::Retaliation)
+                .is_empty()
+            && self
+                .state
+                .attack_history
+                .as_ref()
+                .is_some_and(|h| !h.is_empty())
+        {
+            return unsupported("promptEntryRetaliation");
+        }
+        let draw_offer = self.state.phase == PhaseName::Draw
+            && self.state.draw_rotation_resume.is_none()
+            && self
+                .state
+                .pending
+                .as_ref()
+                .is_none_or(|pending| matches!(pending.flow(), Some("discard" | "buy")));
+        if draw_offer {
+            return unsupported("promptDrawRotationOffer");
+        }
+        if self.pending_flow() != Some("pressure-hand-discard")
+            && self
+                .state
+                .tension_discards
+                .as_ref()
+                .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptTensionDiscard");
+        }
+        if self.discard_service_process()? {
+            return Ok(true);
+        }
+        if let Some(pending) = self.state.pending.as_ref() {
+            // `const auto = this.autoOption(pending); if (!auto) return;`
+            if self.auto_option(pending)?.is_none() {
+                return Ok(true);
+            }
+            return unsupported("resolveOption: an automatic choice");
+        }
+        if !self.state.resume_stack.is_empty() {
+            return unsupported("resumeStack");
+        }
+        if self.state.lab == Some(true)
+            && self.state.lab_installed == Some(true)
+            && self.state.lab_booted != Some(true)
+            && self.state.status == crate::model::Status::Playing
+            && self.state.phase == PhaseName::Action
+            && self.state.response_queue.is_empty()
+        {
+            return unsupported("promptAction");
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.autoOption
+    /// The option the engine picks for a choice with only one meaningful answer, or `None` when
+    /// the seat must answer. `replacementPlanningActor` is set only inside planning reads, never
+    /// while a command runs here. Outside play both anytime-action lists are empty;
+    /// in play they are not translated yet.
+    pub(crate) fn auto_option(
+        &self,
+        choice: &crate::model::PendingChoice,
+    ) -> EngineResult<Option<String>> {
+        let flow = choice.flow();
+        let decline_optional = self
+            .state
+            .preferences
+            .get(&choice.chooser_seat)
+            .is_some_and(|preferences| preferences.auto_decline_optional);
+        if flow == Some("card-play-negation") {
+            return Ok(decline_optional.then(|| "decline".to_owned()));
+        }
+        if self.state.status == crate::model::Status::Playing {
+            return unsupported("powerRestrictionActions");
+        }
+        if matches!(
+            flow,
+            Some(
+                "hand-inspection"
+                    | "discard-response"
+                    | "venlesh-prevention"
+                    | "strength-participation"
+                    | "officer-exchange-lead"
+            )
+        ) {
+            return Ok(None);
+        }
+        if !choice.optional && choice.min == 1 && choice.options.len() == 1 {
+            return Ok(choice.options.first().map(|option| option.id.clone()));
+        }
+        if decline_optional && flow == Some("tualakh-ability") {
+            return Ok(choice.options.first().map(|option| option.id.clone()));
+        }
+        // Carrier Group transfer, damage protection and Babylon 4 rebuilds are meaningful.
+        if matches!(
+            flow,
+            Some("transfer-squadrons" | "damage-protection" | "damage-command-protection")
+        ) || flow.is_some_and(|flow| flow.starts_with("babylon4-"))
+        {
+            return Ok(None);
+        }
+        if choice.optional && decline_optional {
+            let decline = choice.options.iter().find(|option| {
+                ["decline", "pass", "none", "keep", "sustain:none"].contains(&option.id.as_str())
+            });
+            if let Some(decline) = decline
+                && !choice
+                    .options
+                    .iter()
+                    .any(|option| option.id.starts_with("reveal:"))
+            {
+                return Ok(Some(decline.id.clone()));
+            }
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.pump
+    pub(crate) fn pump(&mut self) -> EngineResult<()> {
+        if self.pump_preamble()? {
+            return Ok(());
+        }
+        for _ in 0..5000 {
+            if self.state.status == crate::model::Status::Finished {
+                return Ok(());
+            }
+            if self.pump_pass()? || self.pump_tail()? {
+                return Ok(());
+            }
+        }
+        Err(EngineError::Rejected(
+            "Execution guard stopped an unbounded rules loop.".to_owned(),
+        ))
+    }
+}

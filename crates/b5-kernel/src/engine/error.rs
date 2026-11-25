@@ -3,6 +3,7 @@
 //! [`EngineError::Unsupported`]: it fails loudly, and the harness counts it apart from
 //! divergences. The control-flow classes of `apply` join this type when `apply` is translated.
 
+use crate::model::ArrayIndexKey;
 use std::{error::Error, fmt};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -13,6 +14,9 @@ pub enum EngineError {
     Unsupported(&'static str),
     /// Content (catalog or rule pack) that the typed model cannot read.
     InvalidContent(String),
+    /// A value TypeScript would store that the typed model cannot hold: a fraction in a field the
+    /// census typed `i64`, or an array-index key in a record.
+    Unrepresentable(String),
 }
 
 pub type EngineResult<T> = Result<T, EngineError>;
@@ -23,7 +27,14 @@ impl fmt::Display for EngineError {
             Self::Rejected(message) => formatter.write_str(message),
             Self::Unsupported(path) => write!(formatter, "not translated yet: {path}"),
             Self::InvalidContent(reason) => write!(formatter, "invalid content: {reason}"),
+            Self::Unrepresentable(reason) => write!(formatter, "not representable: {reason}"),
         }
+    }
+}
+
+impl From<ArrayIndexKey> for EngineError {
+    fn from(error: ArrayIndexKey) -> Self {
+        Self::Unrepresentable(error.to_string())
     }
 }
 
