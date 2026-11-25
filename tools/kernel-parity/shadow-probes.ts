@@ -31,6 +31,27 @@ const catalog = (engine: Engine) => (engine as unknown as { deps: { catalog: Map
 
 const AGENDA_ROUND_POLICIES = ["chosen", "forging", "mobilization", "seeds", "seizing"];
 
+type EventEngine = {
+  def(card: CardInstance): CardDefinition;
+  identityAllows(definition: CardDefinition, seat?: string): boolean;
+  playDefinitionAllowed(definition: CardDefinition, seat?: string): boolean;
+  roundDefinitionAllowed(seat: string, definition: CardDefinition): boolean;
+  targetsFor(actor: string, target: string): CardInstance[];
+  copiedEventPayment(): { source: CardInstance; copy: unknown } | undefined;
+  finalPaymentHooks(): { currentActor?: string };
+};
+const events = (engine: Engine) => engine as unknown as EventEngine;
+// Every card in a hand with its controller, the event cards among them, and the event cards
+// with each target an event quote names: none, every seat's ambassador and a missing ID.
+const handCards = (engine: Engine) => Object.values(engine.state.instances).filter(card => card.zone === "hand");
+const handEvents = (engine: Engine) => handCards(engine).filter(card => catalog(engine).get(card.definitionId)?.primaryType === "event");
+const eventsWithController = (engine: Engine) => handEvents(engine).map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]);
+const eventTargets = (engine: Engine) => [null, ...engine.state.factions.flatMap(seat => seat.ambassadorInstanceId ? [seat.ambassadorInstanceId] : [])];
+const TARGET_KINDS = [
+  "none", "faction", "conflict", "any-in-play", "character", "enhancement", "fleet", "character-or-fleet", "controlled-character",
+  "supporting-character", "location", "group", "outside", "discard-event", "discard-character", "reversible-event",
+];
+
 export const PROBES: readonly ProbeSpec[] = [
   { method: "activeAgenda", calls: seats },
   { method: "activeIsaMembers", calls: () => [[]] },
@@ -130,6 +151,67 @@ export const PROBES: readonly ProbeSpec[] = [
     // Each seat judging each card as if it controlled it in play.
     method: "roundControlAllowed",
     calls: engine => engine.state.factions.flatMap(seat => cards(engine).map(([card]) => [same(seat.seatId), card])),
+  },
+  // Event play legality and event costs (engine/events.rs, event_costs.rs, payments.rs).
+  {
+    method: "cardEntryApplication",
+    calls: engine => handCards(engine).flatMap(card => eventTargets(engine).map(target => [same(card.controllerSeat), { ts: card, rust: card.id }, same(target)])),
+  },
+  { method: "copiedApplicationCapacity", calls: engine => engine.state.factions.flatMap(seat => [0, 5, 100].map(ordinary => [{ ts: seat, rust: seat.seatId }, same(ordinary)])) },
+  {
+    method: "copiedEventPayment", calls: () => [[]],
+    run: engine => { const active = events(engine).copiedEventPayment(); return active ? { source: active.source.id, copy: active.copy } : null; },
+  },
+  { method: "eventActionLegal", calls: eventsWithController },
+  {
+    method: "eventEffectTextCost",
+    calls: engine => handEvents(engine).flatMap(card => eventTargets(engine).map(target => [{ ts: card, rust: card.id }, same(target), same(card.controllerSeat)])),
+  },
+  { method: "eventGlobalCostSurcharge", calls: () => [[]] },
+  {
+    // Each seat against every card in play and conflict, as an event of each kind would target it.
+    method: "eventHostProtected",
+    calls: engine => engine.state.factions.flatMap(seat => [...Object.values(engine.state.instances).filter(card => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda").map(card => card.id), ...engine.state.conflicts.map(c => c.id), null]
+      .flatMap(target => ["any-in-play", "character", "conflict", "faction"].map(kind => [same(seat.seatId), same(target), same(kind)]))),
+  },
+  {
+    method: "eventInfluenceCost",
+    calls: engine => handEvents(engine).flatMap(card => eventTargets(engine).map(target => [same(card.controllerSeat), { ts: card, rust: card.id }, same(target)])),
+  },
+  {
+    method: "eventInfluenceCostBeforeAid",
+    calls: engine => handEvents(engine).flatMap(card => eventTargets(engine).map(target => [same(card.controllerSeat), { ts: card, rust: card.id }, same(target)])),
+  },
+  { method: "eventPlayLegal", calls: eventsWithController },
+  { method: "eventPlayLegalWithBudgetQuote", calls: eventsWithController },
+  {
+    method: "finalPaymentHooks", calls: () => [[]],
+    run: engine => ({ currentActor: events(engine).finalPaymentHooks().currentActor }),
+  },
+  {
+    // The cards in hand under their controller, and with no seat.
+    method: "identityAllows",
+    calls: engine => handCards(engine).flatMap(card => [card.controllerSeat, null].map(seat => [{ ts: card, rust: card.id }, same(seat)])),
+    run: (engine, card: CardInstance, seat: string | null) => events(engine).identityAllows(events(engine).def(card), seat ?? undefined),
+  },
+  { method: "paymentSpendable", calls: seats },
+  {
+    method: "playDefinitionAllowed",
+    calls: engine => handCards(engine).flatMap(card => [card.controllerSeat, null].map(seat => [{ ts: card, rust: card.id }, same(seat)])),
+    run: (engine, card: CardInstance, seat: string | null) => events(engine).playDefinitionAllowed(events(engine).def(card), seat ?? undefined),
+  },
+  { method: "responseEventLegal", calls: eventsWithController },
+  {
+    method: "roundDefinitionAllowed",
+    calls: engine => handCards(engine).map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]),
+    run: (engine, seat: string, card: CardInstance) => events(engine).roundDefinitionAllowed(seat, events(engine).def(card)),
+  },
+  { method: "roundEventLegal", calls: eventsWithController },
+  { method: "roundPlayAllowed", calls: eventsWithController },
+  {
+    method: "targetsFor",
+    calls: engine => engine.state.factions.flatMap(seat => TARGET_KINDS.map(kind => [same(seat.seatId), same(kind)])),
+    run: (engine, actor: string, kind: string) => events(engine).targetsFor(actor, kind).map(card => card.id),
   },
   { method: "takeOverBlocks", calls: cards },
   { method: "stats.shadowWarThreshold", calls: () => [[]], run: engine => shadowWarThreshold(engine.state, catalog(engine)) },

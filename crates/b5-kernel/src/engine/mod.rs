@@ -16,7 +16,10 @@ mod continuity;
 mod continuity_reconcile;
 mod definitions;
 pub mod error;
+mod event_costs;
+mod events;
 mod helpers;
+mod payments;
 mod post_dispatch;
 pub mod probe;
 mod pump;
@@ -30,7 +33,11 @@ mod zones;
 
 use crate::model::MatchState;
 use content::Content;
-use std::sync::Arc;
+use std::{
+    cell::{Cell, RefCell},
+    collections::HashMap,
+    sync::Arc,
+};
 
 /// The engine: the typed match state, the shared read-only content and the command context. A
 /// what-if engine is a clone; the content is shared.
@@ -58,6 +65,54 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.
     pub(crate) discard_batch: Option<Vec<String>>,
+    /// ts: Engine.eventPaymentSource: the event whose influence is being paid.
+    pub(crate) event_payment_source: Option<EventPaymentSource>,
+    /// ts: Engine.nativeCharacterActor: the native character action being paid for.
+    pub(crate) native_character_actor: Option<NativeCharacterActor>,
+    /// ts: Engine.characterPaymentContext: the character action whose chips may pay.
+    pub(crate) character_payment_context: Option<CharacterPaymentContext>,
+    /// ts: Engine.paymentReservations: influence held back per seat while a payment is planned.
+    pub(crate) payment_reservations: Option<HashMap<String, f64>>,
+    /// ts: Engine.eventCostApplicationOnly: an event cost quoted without its global surcharges.
+    /// Set for the duration of one quote (`eventApplicationCost`), so a cell under `&self`.
+    pub(crate) event_cost_application_only: Cell<bool>,
+    /// ts: Engine.loyaltySponsorTarget: the card a loyalty sponsorship is replacing.
+    pub(crate) loyalty_sponsor_target: Option<IdGeneration>,
+    /// ts: Engine.entryPromotionHeartIdentity: the identity a Heart promotion is entering.
+    pub(crate) entry_promotion_heart_identity: Option<String>,
+    /// ts: Engine.aidQuotedFees: the aid entry fee last quoted per `actor:definition`. TypeScript
+    /// keeps it for the engine's lifetime and writes it from quotes, so a cell under `&self`.
+    pub(crate) aid_quoted_fees: RefCell<HashMap<String, f64>>,
+}
+
+/// ts: the type of `Engine.eventPaymentSource`.
+#[derive(Debug, Clone)]
+pub(crate) struct EventPaymentSource {
+    pub(crate) id: String,
+    pub(crate) generation: i64,
+    pub(crate) target_id: Option<String>,
+}
+
+/// ts: NativeCharacterActor (foreign-character-actions.ts), with the fields read so far.
+#[derive(Debug, Clone)]
+pub(crate) struct NativeCharacterActor {
+    pub(crate) actor: String,
+}
+
+/// ts: CharacterPaymentContext (final-payments.ts).
+#[derive(Debug, Clone)]
+pub(crate) struct CharacterPaymentContext {
+    pub(crate) actor: String,
+    pub(crate) card_id: String,
+    pub(crate) generation: i64,
+    pub(crate) key: String,
+}
+
+/// ts: an `{ id, generation }` engine field.
+#[derive(Debug, Clone)]
+pub(crate) struct IdGeneration {
+    pub(crate) id: String,
+    pub(crate) generation: i64,
 }
 
 /// ts: the type of `Engine.executingCommand`, with the fields translated methods read so far

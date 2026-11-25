@@ -31,6 +31,7 @@ for (const name of readdirSync(join(out, "commands")).filter(entry => entry.ends
       const entry = probes.get(row.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0, nonTrivial: 0, examples: [] };
       for (const key of ["calls", "nonTrivial", "match", "diverged", "unsupported", "rustError", "tsError"]) entry[key] += row[key] ?? 0;
       if (row.example && entry.examples.length < 3) entry.examples.push(`${row.file}: ${row.example}`);
+      for (const [path, count] of Object.entries(row.unsupportedPaths ?? {})) (entry.unsupportedPaths ??= {})[path] = (entry.unsupportedPaths[path] ?? 0) + count;
       probes.set(row.method, entry);
     }
     else if (row.type === "census") {

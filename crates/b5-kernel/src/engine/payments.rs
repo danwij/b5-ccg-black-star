@@ -1,0 +1,295 @@
+//! What a seat can spend: `paymentSpendable` and the reads under it (`final-payments.ts`'s
+//! `paymentCapacity`, `stats.ts`'s `spendable`, and the copied-event application capacity).
+//!
+//! `finalPaymentHooks` builds closures in TypeScript. Its data fields are [`PaymentHooks`]; its
+//! `live` and `kind` closures are the methods [`Engine::payment_hook_live`] and
+//! [`Engine::payment_hook_kind`]. The `applies`, `choose` and `discard` closures are read only by
+//! the character chip discount and by `payWithPolicy`, which are not translated yet.
+
+use super::{
+    CharacterPaymentContext, Engine,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+};
+use crate::model::{
+    BehaviorFinalPaymentKind, CardInstance, CardInstanceCopiedApplication, FactionState, PhaseName,
+    js,
+};
+
+// ts: restrictedRestored (stats.ts)
+/// Restored influence still reserved for promotion and repair, bounded by what is unapplied.
+pub(crate) fn restricted_restored(entry: &FactionState) -> f64 {
+    let unapplied = (entry.influence_rating - entry.applied_influence).max(0);
+    let reserved: i64 = entry
+        .restricted_restorations
+        .iter()
+        .flatten()
+        .map(|grant| grant.remaining)
+        .sum();
+    // Safe integers convert to f64 exactly.
+    unapplied.min(reserved) as f64
+}
+
+// ts: availableOrdinary (stats.ts)
+pub(crate) fn available_ordinary(entry: &FactionState) -> f64 {
+    js::max(
+        0.0,
+        (entry.influence_rating - entry.applied_influence) as f64 - restricted_restored(entry),
+    )
+}
+
+// ts: spendable (stats.ts)
+/// Ordinary and temporary influence plus an active reaction quote, capped by a Balance limit.
+pub(crate) fn spendable(entry: &FactionState) -> f64 {
+    let quote = entry
+        .reaction_budget_quote
+        .as_ref()
+        .filter(|quote| quote.active)
+        .map_or(0.0, |quote| quote.amount.0);
+    let limit = entry
+        .continuity_application
+        .as_ref()
+        .and_then(|application| {
+            application
+                .limit
+                .map(|limit| (limit - application.applied).max(0) as f64)
+        })
+        .unwrap_or(f64::INFINITY);
+    js::min(
+        available_ordinary(entry) + entry.temporary_influence as f64 + quote,
+        limit,
+    )
+}
+
+/// ts: the data fields of `PaymentHooks` (final-payments.ts) that `finalPaymentHooks` fills.
+#[derive(Debug, Clone)]
+pub(crate) struct PaymentHooks {
+    pub(crate) current_actor: Option<String>,
+}
+
+/// ts: the `{ source, copy }` that `Engine.copiedEventPayment` answers.
+pub(crate) struct CopiedEventPayment<'a> {
+    pub(crate) source: &'a CardInstance,
+    pub(crate) copy: &'a CardInstanceCopiedApplication,
+}
+
+impl Engine {
+    /// `state.factions.includes(seat)`: the seat is one of this state's objects, not a copy.
+    fn holds_seat(&self, seat: &FactionState) -> bool {
+        self.state
+            .factions
+            .iter()
+            .any(|entry| std::ptr::eq(entry, seat))
+    }
+
+    // ts: Engine.finalPaymentHooks
+    /// The acting seat is the action opportunity's, else the paying event's controller, else the
+    /// native character action's actor, else the command's.
+    pub(crate) fn final_payment_hooks(&self) -> PaymentHooks {
+        let event_controller = self
+            .context
+            .event_payment_source
+            .as_ref()
+            .and_then(|source| {
+                self.state
+                    .instances
+                    .get(&source.id)
+                    .map(|card| card.controller_seat.clone())
+            });
+        let current_actor = self
+            .state
+            .action_opportunity_seat
+            .clone()
+            .or(event_controller)
+            .or_else(|| {
+                self.context
+                    .native_character_actor
+                    .as_ref()
+                    .map(|native| native.actor.clone())
+            })
+            .or_else(|| {
+                self.context
+                    .executing_command
+                    .as_ref()
+                    .map(|command| command.actor.clone())
+            });
+        PaymentHooks { current_actor }
+    }
+
+    // ts: Engine.finalPaymentHooks, its `live` closure
+    pub(crate) fn payment_hook_live(&self, card: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(card) && !card.face_down && !self.host_text_blanked(card)?)
+    }
+
+    // ts: Engine.finalPaymentHooks, its `kind` closure
+    pub(crate) fn payment_hook_kind(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<Option<BehaviorFinalPaymentKind>> {
+        let definition = self.def(card)?;
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        Ok(get_behavior(reference)?.and_then(|behavior| behavior.final_payment_kind))
+    }
+
+    // ts: character (final-payments.ts)
+    /// The paying character of the context while it keeps its entry generation.
+    fn payment_character(
+        &self,
+        context: Option<&CharacterPaymentContext>,
+    ) -> Option<&CardInstance> {
+        let context = context?;
+        self.state
+            .instances
+            .get(&context.card_id)
+            .filter(|card| card.entry_generation == context.generation)
+    }
+
+    // ts: corporation (final-payments.ts)
+    /// During actions, the actor's first live corporation payment source, in instance order.
+    fn payment_corporation(
+        &self,
+        actor: &str,
+        context: Option<&CharacterPaymentContext>,
+    ) -> EngineResult<Option<&CardInstance>> {
+        let host = self.payment_character(context);
+        if self.state.phase != PhaseName::Action {
+            return Ok(None);
+        }
+        for card in self.state.instances.values() {
+            if card.controller_seat != actor
+                || self.payment_hook_kind(card)? != Some(BehaviorFinalPaymentKind::Corporation)
+                || !self.payment_hook_live(card)?
+            {
+                continue;
+            }
+            if host.is_some() {
+                // `hooks.applies(c, host)`: the character payment context is set only while a
+                // character action pays, which the port does not run yet.
+                return Err(EngineError::Unsupported(
+                    "paymentCapacity: corporation applies",
+                ));
+            }
+            return Ok(Some(card));
+        }
+        Ok(None)
+    }
+
+    // ts: paymentCapacity (final-payments.ts), without `development`
+    /// A seat's spendable influence, plus its character chips and, with an active corporation
+    /// during its own action, every other active seat's spendable influence.
+    pub(crate) fn payment_capacity(
+        &self,
+        seat: &FactionState,
+        hooks: &PaymentHooks,
+        context: Option<&CharacterPaymentContext>,
+    ) -> EngineResult<f64> {
+        if !self.holds_seat(seat) {
+            return Ok(spendable(seat));
+        }
+        let mut total = spendable(seat);
+        if let Some(context) = context.filter(|context| context.actor == seat.seat_id) {
+            let row = self
+                .state
+                .character_payments
+                .iter()
+                .flatten()
+                .find(|row| row.key == context.key);
+            match row {
+                Some(row) => total += row.remaining as f64,
+                // `chips` reads `hooks.applies`, untranslated with the character payment context.
+                None => return Err(EngineError::Unsupported("paymentCapacity: chips")),
+            }
+        }
+        let acting = hooks
+            .current_actor
+            .as_deref()
+            .is_none_or(|actor| !js::truthy_str(Some(actor)) || actor == seat.seat_id);
+        if acting && self.payment_corporation(&seat.seat_id, context)?.is_some() {
+            for other in &self.state.factions {
+                if other.seat_id != seat.seat_id && !other.eliminated {
+                    total += spendable(other);
+                }
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.copiedEventPayment
+    /// The paying event's copied application, while both keep the generation of the payment.
+    pub(crate) fn copied_event_payment(&self) -> Option<CopiedEventPayment<'_>> {
+        let context = self.context.event_payment_source.as_ref()?;
+        let source = self.state.instances.get(&context.id)?;
+        let copy = source.copied_application.as_ref()?;
+        if source.entry_generation != context.generation
+            || copy.generation != source.entry_generation
+        {
+            return None;
+        }
+        Some(CopiedEventPayment { source, copy })
+    }
+
+    // ts: Engine.copiedApplicationCapacity
+    /// While a copied event pays, its actor spends the copy's remaining amount plus the entry
+    /// costs, once the ordinary capacity covers the unpaid premium and those costs.
+    pub(crate) fn copied_application_capacity(
+        &self,
+        seat: &FactionState,
+        ordinary: f64,
+    ) -> EngineResult<f64> {
+        let Some(active) = self.copied_event_payment() else {
+            return Ok(ordinary);
+        };
+        if active.copy.actor != seat.seat_id || !self.holds_seat(seat) {
+            return Ok(ordinary);
+        }
+        let target = self
+            .context
+            .event_payment_source
+            .as_ref()
+            .and_then(|source| source.target_id.as_deref());
+        let entry = self.card_entry_application(&seat.seat_id, active.source, target)?;
+        let copy = active.copy;
+        let premium = if copy.premium_paid.unwrap_or(false) {
+            0
+        } else if copy.kind == crate::model::CoincidenceOrPremonition::Coincidence {
+            copy.amount + 3
+        } else {
+            0
+        };
+        let premium = premium as f64;
+        let actual_required = match copy.funding.as_ref() {
+            Some(funding) => js::max(0.0, premium - funding.remaining.0),
+            None => premium,
+        };
+        if ordinary < actual_required + entry {
+            return Ok(0.0);
+        }
+        Ok(copy.remaining.unwrap_or(copy.amount) as f64 + entry)
+    }
+
+    // ts: Engine.paymentSpendable
+    /// The seat's payment capacity less the influence reserved for it in this command.
+    pub(crate) fn payment_spendable(&self, seat: &FactionState) -> EngineResult<f64> {
+        let hooks = self.final_payment_hooks();
+        let capacity = self.payment_capacity(
+            seat,
+            &hooks,
+            self.context.character_payment_context.as_ref(),
+        )?;
+        let capacity = self.copied_application_capacity(seat, capacity)?;
+        let reserved = if !self.holds_seat(seat) {
+            0.0
+        } else {
+            self.context
+                .payment_reservations
+                .as_ref()
+                .and_then(|reservations| reservations.get(&seat.seat_id))
+                .copied()
+                .unwrap_or(0.0)
+        };
+        Ok(js::max(0.0, capacity - reserved))
+    }
+}

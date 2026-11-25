@@ -200,7 +200,7 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
-  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; example?: string };
+  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; example?: string; unsupportedPaths?: Record<string, number> };
   const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
@@ -382,6 +382,8 @@ if (setting) {
       // A path Rust has not translated yet is coverage, not a divergence.
       if (rust?.unsupported) {
         totals.unsupported += 1;
+        const path = rust.error ?? "unknown";
+        (totals.unsupportedPaths ??= {})[path] = (totals.unsupportedPaths[path] ?? 0) + 1;
         return;
       }
       if (!rust?.ok) {

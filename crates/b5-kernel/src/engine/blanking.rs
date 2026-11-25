@@ -595,7 +595,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: cardIrrevocable (stats.ts)
-    fn card_irrevocable(&self, card: &'a CardInstance) -> EngineResult<bool> {
+    pub(crate) fn card_irrevocable(&self, card: &'a CardInstance) -> EngineResult<bool> {
         if !in_zone(card, IN_PLAY) || card.face_down {
             return Ok(false);
         }
