@@ -11,6 +11,7 @@
 - Use `freezeComputerRun` for match evaluation runtimes. New snapshots reuse content-keyed, read-only trees in `.b5-runtime-store`; each result directory retains a source reference and the full frozen manifest. Never edit a frozen runtime, shared dependency tree, or a source junction. Make candidate changes only in an editable validation workspace.
 - Keep `.b5-runtime-store` with any results that reference it. To make a portable independent runtime, use `node tools/import/src/freeze-computer-run.mjs --export <run>/source <fresh-export-directory>`. Never delete shared snapshots while retained results reference them.
 - Keep profiles, timings, memory samples, seeds, configuration, replay data, and result summaries in each run's own directory. Sharing runtime files does not authorize pruning this evidence. Run `test:batch` / `test:validate` inside validation workspaces to reverify shared dependencies before the gate.
+- Free disk space only through the cleanup protocol in `docs/experiment-storage-cleanup.md` (`npm run experiments:cleanup:plan`, review, then apply chosen classes). It removes regenerable caches, installs, identical asset copies, stale workspace copies and unreferenced store snapshots, never evidence.
 
 ## Rust Safety Rules
 
