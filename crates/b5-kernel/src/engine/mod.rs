@@ -5,6 +5,7 @@
 //! conventions are in the crate README under "Structural engine conventions". Translated read-only
 //! methods are checked against TypeScript by the shadow harness's query probes (see [`probe`]).
 
+mod abilities;
 mod agenda;
 mod agenda_rounds;
 mod behavior;
@@ -17,6 +18,7 @@ mod continuity_reconcile;
 mod definitions;
 pub mod error;
 mod helpers;
+mod marks;
 mod post_dispatch;
 pub mod probe;
 mod pump;
@@ -25,6 +27,7 @@ mod random;
 mod ratings;
 mod setup;
 mod shadow_war;
+mod stat_reads;
 mod traits;
 mod zones;
 

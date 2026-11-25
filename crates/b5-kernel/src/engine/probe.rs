@@ -8,7 +8,7 @@
 //! the methods both sides know.
 
 use super::{Engine, error::EngineError};
-use crate::model::{CardInstance, FactionState};
+use crate::model::{CardDefinition, CardInstance, FactionState, JsNumber};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{error::Error, fmt};
@@ -22,6 +22,7 @@ pub const METHODS: &[&str] = &[
     "agendaRoundObserve",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
+    "ambassadorAbility",
     "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
@@ -67,11 +68,18 @@ pub const METHODS: &[&str] = &[
     "recordBabylonMilestone",
     "roundControlAllowed",
     "setDeckOrder",
+    "stats.baseAbility",
     "stats.cardTextBlanked",
+    "stats.characterMarkCount",
+    "stats.currentAbility",
     "stats.declarationBlanks",
+    "stats.effectiveInfluenceRating",
     "stats.effectiveLoyalties",
+    "stats.effectivePrintedAbility",
     "stats.effectiveTraits",
+    "stats.factionMarkCount",
     "stats.hostEffectSources",
+    "stats.preDamageAbility",
     "stats.shadowWarThreshold",
     "stats.tableEnhancements",
     "takeOverBlocks",
@@ -169,6 +177,20 @@ impl<'a> Arguments<'a> {
             .iter()
             .find(|seat| seat.seat_id == id)
             .ok_or_else(|| self.error(index, format!("no seat {id}")))
+    }
+
+    /// A card and its catalog definition (`catalog.get(card.definitionId)!`).
+    fn card_definition(
+        &self,
+        index: usize,
+    ) -> Result<(&'a CardInstance, &'a CardDefinition), ProbeError> {
+        let card = self.card(index)?;
+        let definition = self
+            .engine
+            .content
+            .definition(&card.definition_id)
+            .ok_or_else(|| self.error(index, format!("no definition {}", card.definition_id)))?;
+        Ok((card, definition))
     }
 
     fn parsed<T: DeserializeOwned>(&self, index: usize) -> Result<T, ProbeError> {
@@ -328,6 +350,57 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                     arguments.error(0, format!("no definition {}", card.definition_id))
                 })?;
             json(engine.reader().effective_traits(card, definition)?)
+        }
+        "ambassadorAbility" => json(JsNumber(
+            engine.ambassador_ability(arguments.seat(0)?, arguments.parsed(1)?)?,
+        )),
+        "stats.baseAbility" => {
+            let (card, definition) = arguments.card_definition(0)?;
+            json(JsNumber(engine.reader().base_ability(
+                card,
+                definition,
+                arguments.parsed(1)?,
+            )?))
+        }
+        "stats.characterMarkCount" => json(JsNumber(
+            engine
+                .reader()
+                .character_mark_count(arguments.card(0)?, arguments.parsed(1)?)?,
+        )),
+        "stats.currentAbility" => {
+            let (card, definition) = arguments.card_definition(0)?;
+            json(JsNumber(engine.reader().current_ability(
+                card,
+                definition,
+                arguments.parsed(1)?,
+            )?))
+        }
+        "stats.effectiveInfluenceRating" => json(JsNumber(
+            engine
+                .reader()
+                .effective_influence_rating(arguments.seat(0)?)?,
+        )),
+        "stats.effectivePrintedAbility" => {
+            let (card, definition) = arguments.card_definition(0)?;
+            json(JsNumber(engine.reader().effective_printed_ability(
+                card,
+                definition,
+                arguments.parsed(1)?,
+            )?))
+        }
+        "stats.factionMarkCount" => json(JsNumber(
+            engine
+                .reader()
+                .faction_mark_count(arguments.seat(0)?, arguments.parsed(1)?)?,
+        )),
+        "stats.preDamageAbility" => {
+            let (card, definition) = arguments.card_definition(0)?;
+            json(JsNumber(engine.reader().pre_damage_ability(
+                card,
+                definition,
+                arguments.parsed(1)?,
+                &[],
+            )?))
         }
         "stats.hostEffectSources" => {
             let sources = engine.reader().host_effect_sources(arguments.card(0)?)?;

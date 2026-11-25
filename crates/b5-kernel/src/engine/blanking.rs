@@ -56,7 +56,7 @@ pub(crate) struct Reader<'a> {
     guards: Rc<Guards>,
 }
 
-type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
+pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
 
 pub(crate) fn in_zone(card: &CardInstance, zones: &[ZoneName]) -> bool {
     zones.contains(&card.zone)
@@ -166,7 +166,7 @@ impl Engine {
 
 impl<'a> Reader<'a> {
     /// The same read with another effect recipient (`withEffectRecipient`), sharing the guards.
-    fn with_recipient(&self, recipient: Option<&'a CardInstance>) -> Reader<'a> {
+    pub(crate) fn with_recipient(&self, recipient: Option<&'a CardInstance>) -> Reader<'a> {
         Reader {
             recipient,
             ..self.clone()
@@ -642,6 +642,22 @@ impl<'a> Reader<'a> {
             .collect()
     }
 
+    // ts: attachedCards (stats.ts)
+    pub(crate) fn attached_cards(&self, host_id: &str) -> Vec<&'a CardInstance> {
+        self.blanking_attachments(HostKey::Id(host_id))
+    }
+
+    /// A reader of another state object (`{ ...state, instances }`): TypeScript keys its read
+    /// context by the state, so the copy starts with no recipient and fresh recursion guards.
+    pub(crate) fn detached(state: &'a MatchState, content: &'a Content) -> Reader<'a> {
+        Reader {
+            state,
+            content,
+            recipient: None,
+            guards: Rc::default(),
+        }
+    }
+
     // ts: effectAttachments (stats.ts)
     pub(crate) fn effect_attachments(
         &self,
@@ -658,7 +674,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: hostEffectApplies (stats.ts)
-    fn host_effect_applies(
+    pub(crate) fn host_effect_applies(
         &self,
         source: &'a CardInstance,
         host: &'a CardInstance,
@@ -996,7 +1012,7 @@ impl<'a> Reader<'a> {
 
     // ts: cardEffectApplies (card-effect-applicability.ts), with the context blanking passes
     /// Recipient immunity does not blank its sources for other recipients.
-    fn card_effect_applies(
+    pub(crate) fn card_effect_applies(
         &self,
         source: &'a CardInstance,
         recipient: &'a CardInstance,
@@ -1093,6 +1109,30 @@ impl<'a> Reader<'a> {
         source: &'a CardInstance,
         text_active: Option<TextActive<'_, 'a>>,
     ) -> EngineResult<Vec<&'a str>> {
+        self.faction_enhancement_seats_with(source, text_active, Identity::OrDefinitionId, None)
+    }
+
+    /// `factionEnhancementSeats` with the stat readers' context: text active while not blanked
+    /// (for the current recipient) and `effectiveCatalogDefinition(...)!.identityKey`.
+    pub(crate) fn strict_faction_enhancement_seats(
+        &self,
+        source: &'a CardInstance,
+    ) -> EngineResult<Vec<&'a str>> {
+        let text_active =
+            |entry: &'a CardInstance| -> EngineResult<bool> { Ok(!self.card_text_blanked(entry)?) };
+        self.faction_enhancement_seats_with(source, Some(&text_active), Identity::Strict, None)
+    }
+
+    // ts: factionEnhancementSeats (faction-enhancement-targets.ts)
+    /// R1 enhancement targeting: the defense-treaty beneficiaries, the ISA relay members, or the
+    /// enhanced seat (else `default_target`) unless a relayed copy already reaches it.
+    pub(crate) fn faction_enhancement_seats_with(
+        &self,
+        source: &'a CardInstance,
+        text_active: Option<TextActive<'_, 'a>>,
+        identity: Identity,
+        default_target: Option<DefaultTarget<'_, 'a>>,
+    ) -> EngineResult<Vec<&'a str>> {
         let state = self.state;
         if !in_zone(source, IN_PLAY) {
             return Ok(Vec::new());
@@ -1118,22 +1158,26 @@ impl<'a> Reader<'a> {
         if source.isa_enhancement_relay.is_some() {
             return self.relay_seats(source, text_active);
         }
-        let Some(target) = source
-            .enhanced_faction_seat
-            .as_deref()
-            .filter(|seat| !seat.is_empty())
-        else {
+        // `source.enhancedFactionSeat ?? context.defaultTarget?.(source)`
+        let target = match source.enhanced_faction_seat.as_deref() {
+            Some(seat) => Some(seat),
+            None => match default_target {
+                Some(default) => default(source)?,
+                None => None,
+            },
+        };
+        let Some(target) = target.filter(|seat| !seat.is_empty()) else {
             return Ok(Vec::new());
         };
         if !live(target) {
             return Ok(Vec::new());
         }
-        let identity = self.identity_of(source)?;
+        let own = self.identity_with(source, identity)?;
         for other in state.instances.values() {
             if other.id == source.id || other.isa_enhancement_relay.is_none() {
                 continue;
             }
-            if self.identity_of(other)? == identity
+            if self.identity_with(other, identity)? == own
                 && self.relay_seats(other, text_active)?.contains(&target)
             {
                 return Ok(Vec::new());
@@ -1144,6 +1188,18 @@ impl<'a> Reader<'a> {
 
     /// The identity `cardEffectApplies` gives `factionEnhancementSeats`: the effective identity
     /// key, or the definition ID without a definition.
+    fn identity_with(&self, card: &'a CardInstance, identity: Identity) -> EngineResult<String> {
+        match identity {
+            Identity::OrDefinitionId => self.identity_of(card),
+            Identity::Strict => self
+                .effective_catalog_definition(card)?
+                .map(|definition| definition.identity_key.clone())
+                .ok_or(super::error::EngineError::Unsupported(
+                    "factionEnhancementSeats: a card without a catalog definition",
+                )),
+        }
+    }
+
     fn identity_of(&self, card: &'a CardInstance) -> EngineResult<String> {
         Ok(self.effective_catalog_definition(card)?.map_or_else(
             || card.definition_id.clone(),
@@ -1192,6 +1248,18 @@ impl<'a> Reader<'a> {
             .collect())
     }
 }
+
+/// How `factionEnhancementSeats` identifies a card: `?.identityKey ?? definitionId`, or
+/// `!.identityKey` (a TypeError without a definition).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Identity {
+    OrDefinitionId,
+    Strict,
+}
+
+/// `context.defaultTarget`: the seat an untargeted enhancement applies to, if any.
+pub(crate) type DefaultTarget<'r, 'a> =
+    &'r dyn Fn(&'a CardInstance) -> EngineResult<Option<&'a str>>;
 
 /// An array length compared with a JavaScript number.
 fn js_length(length: usize) -> i64 {

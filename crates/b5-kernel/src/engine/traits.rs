@@ -16,7 +16,7 @@ use crate::model::{CardDefinition, CardInstance, CardType, ZoneName};
 
 /// JavaScript's `\s` and `String.prototype.trim` set: Unicode White_Space without U+0085, plus
 /// U+FEFF.
-fn js_whitespace(c: char) -> bool {
+pub(crate) fn js_whitespace(c: char) -> bool {
     (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
 }
 
@@ -114,7 +114,7 @@ pub(crate) fn normalized_character_roles(
 }
 
 // ts: babylon5Fleet (stats.ts)
-fn babylon5_fleet(definition: &CardDefinition) -> bool {
+pub(crate) fn babylon5_fleet(definition: &CardDefinition) -> bool {
     definition.primary_type == CardType::Fleet
         && (definition.printed_race.as_deref() == Some("Babylon 5")
             || definition
@@ -153,7 +153,7 @@ impl<'a> Reader<'a> {
 
     // ts: presidentialClark (stats.ts)
     /// `definition` is already the effective definition; applying the copy rule again is idempotent.
-    fn presidential_clark(
+    pub(crate) fn presidential_clark(
         &self,
         card: &CardInstance,
         definition: &CardDefinition,
