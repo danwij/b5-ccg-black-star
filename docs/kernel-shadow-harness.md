@@ -41,7 +41,7 @@ A full run with every check takes 40–50 minutes on an otherwise idle machine. 
 
 Use it with test paths that reach the code being translated. `summary.md` then opens with **"Quick run (sampled): not gate evidence"**, and `summary.json` has `"mode": "quick"` plus the settings each file ran with.
 
-A gate run uses the defaults, all checks, over the whole suite. Run it once after the branches are merged, not once per branch. Run one heavy shadow run at a time: on 2026-11-25 three concurrent full runs on a 20-thread machine held the CPU at 100%, each ran for hours instead of under one, and tests with wall-clock budgets failed.
+A gate run uses the defaults, all checks, over the whole suite. Run it seldom: after a large chunk of work lands (a merged batch of branches, a step's exit), not after each feature. Fix whatever it finds before starting the next chunk. Run one heavy shadow run at a time: on 2026-11-25 three concurrent full runs on a 20-thread machine held the CPU at 100%, each ran for hours instead of under one, and tests with wall-clock budgets failed.
 
 When the variable is unset, `vitest.config.ts` adds no setup file and the suite runs as before. With it set, the test timeout rises to 10 minutes. Shadowing slows every `apply`, so tests with wall-clock budgets can fail under the harness and pass without it: planner tests that hit `PlanningDeadlineExceeded`, and tests that set their own timeout. In the 2026-11-24 full run these were 17 tests in `turn-planning-agent`, `turn-planning-progression`, `benchmark-computer-workers`, `card-weight-matches` and `tune-computer-weights`; all pass unshadowed. A full run takes about an hour.
 

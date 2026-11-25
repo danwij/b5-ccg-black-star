@@ -311,7 +311,12 @@ This phase is the critical path; everything after it parallelizes.
    - follow the crate's safety rules (no `unsafe`, no `.unwrap()`, errors propagated with `?`) and the pilot's conventions;
    - land with its coverage delta (commands unlocked, or query probes passing), and must not introduce any new `diverged` result;
    - not run more than one unit ahead of verification. Code that no command or probe exercises yet is listed in the coverage report as unverified.
-6. **Retire the board-gated `resident_*` modules.** Keep them as an alternate path only until the translated engine passes the 46 resident scenarios. After that, delete them and keep the reusable modules listed in section 2. The 46 scenarios remain as end-to-end regression tests.
+6. **Test cadence (adopted 2026-11-25).**
+   - When a feature or unit is finished, run a quick shadow run (`B5_KERNEL_SHADOW_QUICK=1`) on the test files that reach its code, plus its Rust unit tests. Choose the files from the method footprints of the latest full run, not by guesswork.
+   - Run the full gate run (all checks, whole suite) much more seldom: after a large chunk lands, such as a merged batch of stream branches or a step's exit. Fix what it finds before the next chunk.
+   - Run one heavy shadow run at a time. On 2026-11-25, three concurrent full runs held 20 threads at 100% for hours and caused wall-clock test failures.
+   - See `docs/kernel-shadow-harness.md`, "Quick runs and gate runs".
+7. **Retire the board-gated `resident_*` modules.** Keep them as an alternate path only until the translated engine passes the 46 resident scenarios. After that, delete them and keep the reusable modules listed in section 2. The 46 scenarios remain as end-to-end regression tests.
 
 **Exit gate:** all 384 flows are translated, the round-trip gate still passes, and no command in the fixture suite returns `needs-gameplay`.
 
