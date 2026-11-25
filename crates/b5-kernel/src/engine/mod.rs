@@ -16,12 +16,14 @@ pub mod content;
 mod continuity;
 mod continuity_reconcile;
 mod definitions;
+mod effect_scope;
 pub mod error;
 mod event_costs;
 mod events;
 mod helpers;
 mod marks;
 mod payments;
+mod play_fees;
 mod post_dispatch;
 pub mod probe;
 mod pump;
@@ -30,6 +32,12 @@ mod random;
 mod ratings;
 mod setup;
 mod shadow_war;
+mod sponsor_costs;
+mod sponsor_discounts;
+mod sponsor_legality;
+mod sponsor_marks;
+mod sponsor_permission;
+mod sponsor_sources;
 mod stat_reads;
 mod traits;
 mod zones;
@@ -86,6 +94,12 @@ pub(crate) struct CommandContext {
     /// ts: Engine.aidQuotedFees: the aid entry fee last quoted per `actor:definition`. TypeScript
     /// keeps it for the engine's lifetime and writes it from quotes, so a cell under `&self`.
     pub(crate) aid_quoted_fees: RefCell<HashMap<String, f64>>,
+    /// ts: Engine.nativeCharacterSelection: the one character a native action may use.
+    pub(crate) native_character_selection: Option<IdGeneration>,
+    /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
+    pub(crate) recording_event_effects: bool,
+    /// ts: Engine.agendaRoundForgingPricing: a Forging round price is being compared.
+    pub(crate) agenda_round_forging_pricing: bool,
 }
 
 /// ts: the type of `Engine.eventPaymentSource`.

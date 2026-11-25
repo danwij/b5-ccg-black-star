@@ -349,21 +349,6 @@ impl Engine {
         Ok(self.state.phase == PhaseName::Action && self.state.substep != "mercenary")
     }
 
-    // ts: Engine.responseKind
-    fn response_kind(&self, card: &CardInstance) -> EngineResult<Option<ResponseCardPolicy>> {
-        Ok(self.behavior(card)?.and_then(|b| {
-            b.character
-                .as_ref()
-                .and_then(|x| x.response_policy)
-                .or_else(|| b.fleet.as_ref().and_then(|x| x.response_policy))
-                .or_else(|| b.enhancement.as_ref().and_then(|x| x.response_policy))
-                .or_else(|| b.agenda.as_ref().and_then(|x| x.response_policy))
-                .or_else(|| b.aftermath.as_ref().and_then(|x| x.response_policy))
-                .or_else(|| b.event.as_ref().and_then(|x| x.response_policy))
-                .or_else(|| b.contingency.as_ref().and_then(|x| x.response_policy))
-        }))
-    }
-
     // ts: Engine.responsePrioritiesPayers
     fn response_priorities_payers(
         &self,
@@ -426,7 +411,7 @@ impl Engine {
         actor: &str,
         source: &CardInstance,
     ) -> EngineResult<bool> {
-        match self.response_kind(source)? {
+        match self.response_kind(Some(source))? {
             Some(ResponseCardPolicy::Priorities) => {
                 Ok(self.response_priorities_payers(actor, source)? > 0)
             }
@@ -760,12 +745,16 @@ impl Engine {
             }
         }
         let shadow_or_coup = |engine: &Self| -> EngineResult<bool> {
-            Ok(engine.definition_played_mark(definition, MarkName::Shadow)?
-                || definition.id == "owner:1732")
+            Ok(
+                engine.definition_played_mark(Some(definition), MarkName::Shadow)?
+                    || definition.id == "owner:1732",
+            )
         };
         let vorlon = |engine: &Self| -> EngineResult<bool> {
-            Ok(engine.definition_played_mark(definition, MarkName::Vorlon)?
-                || definition.printed_vorlon_requirement.unwrap_or(0) > 0)
+            Ok(
+                engine.definition_played_mark(Some(definition), MarkName::Vorlon)?
+                    || definition.printed_vorlon_requirement.unwrap_or(0) > 0,
+            )
         };
         if !self
             .active_turn_rules(TurnRuleKind::BanShadowPlays)
@@ -819,7 +808,10 @@ impl Engine {
     }
 
     // ts: Engine.racialHomeworldRace
-    fn racial_homeworld_race(&self, card: &CardInstance) -> EngineResult<Option<String>> {
+    pub(crate) fn racial_homeworld_race(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<Option<String>> {
         if let Some(race) = card.racial_homeworld_race.as_ref() {
             return Ok(Some(race.clone()));
         }

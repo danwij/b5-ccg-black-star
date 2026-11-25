@@ -233,6 +233,10 @@ describe("query probes", () => {
       if (spec.method.includes(".")) {
         expect(spec.method, "helper probes are named <module>.<function>").toMatch(/^[a-z-]+\.[A-Za-z]+$/);
         expect(spec.run, `${spec.method} needs run`).toBeTypeOf("function");
+      } else if (spec.variantOf) {
+        // A variant names the engine method it calls and says how.
+        expect(spec.run, `${spec.method} needs run`).toBeTypeOf("function");
+        expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.variantOf], spec.variantOf).toBe("function");
       } else expect(typeof (Engine.prototype as unknown as Record<string, unknown>)[spec.method], spec.method).toBe("function");
     }
   });

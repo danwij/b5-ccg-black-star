@@ -98,16 +98,6 @@ impl Engine {
         )
     }
 
-    // ts: Engine.factionMarkTotal
-    /// `factionMarkCount` (stats.ts) is not translated yet.
-    pub(crate) fn faction_mark_total(
-        &self,
-        _seat: &FactionState,
-        _mark: MarkName,
-    ) -> EngineResult<f64> {
-        Err(EngineError::Unsupported("factionMarkTotal"))
-    }
-
     // ts: Engine.isCurrentZathrasCharacter
     fn is_current_zathras_character(&self, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
@@ -247,86 +237,10 @@ impl Engine {
         Ok(length(rules) * faction(&self.state, actor)?.unrest as f64)
     }
 
-    // ts: Engine.definitionPlayedMark
-    /// A mark requirement to play the definition, including a mandatory purge-to-play
-    /// (R2:p108:e1 and p64:e9). A definition ID is looked up in the printed catalog.
-    pub(crate) fn definition_played_mark(
-        &self,
-        definition: &CardDefinition,
-        mark: MarkName,
-    ) -> EngineResult<bool> {
-        let behavior = self.definition_behavior(definition)?;
-        let Some(behavior) = behavior else {
-            return Ok(false);
-        };
-        if behavior
-            .event
-            .as_ref()
-            .and_then(|event| event.purge_mark_cost)
-            == Some(mark)
-        {
-            return Ok(true);
-        }
-        if behavior
-            .played_mark_requirements
-            .as_ref()
-            .is_some_and(|marks| marks.contains(&mark))
-            || behavior
-                .agenda
-                .as_ref()
-                .and_then(|agenda| agenda.require_mark)
-                == Some(mark)
-        {
-            return Ok(true);
-        }
-        let gates = [
-            behavior
-                .event
-                .as_ref()
-                .and_then(|b| b.require_faction_marks.as_ref()),
-            behavior
-                .conflict
-                .as_ref()
-                .and_then(|b| b.require_faction_marks.as_ref()),
-            behavior
-                .character
-                .as_ref()
-                .and_then(|b| b.sponsor_marks_required.as_ref()),
-            behavior
-                .fleet
-                .as_ref()
-                .and_then(|b| b.sponsor_marks_required.as_ref()),
-            behavior
-                .group
-                .as_ref()
-                .and_then(|b| b.sponsor_marks_required.as_ref()),
-            behavior
-                .enhancement
-                .as_ref()
-                .and_then(|b| b.sponsor_marks_required.as_ref()),
-            behavior
-                .aftermath
-                .as_ref()
-                .and_then(|b| b.require_faction_marks.as_ref()),
-            behavior
-                .location
-                .as_ref()
-                .and_then(|b| b.sponsor_marks_required.as_ref()),
-            behavior
-                .location
-                .as_ref()
-                .and_then(|b| b.sponsor_min_marks_in_play.as_ref()),
-        ];
-        Ok(gates
-            .into_iter()
-            .flatten()
-            .any(|gate| gate.mark == mark && gate.amount > 0))
-    }
-
     /// `definitionPlayedMark(definitionId, mark)` with a definition ID: the printed catalog entry.
     pub(crate) fn definition_id_played_mark(&self, id: &str, mark: MarkName) -> EngineResult<bool> {
         match self.content.definition(id) {
-            Some(definition) => self.definition_played_mark(definition, mark),
+            Some(definition) => self.definition_played_mark(Some(definition), mark),
             None => Ok(false),
         }
     }
@@ -505,7 +419,7 @@ impl Engine {
     }
 
     // ts: Engine.markRequiredPlayDiscount
-    fn mark_required_play_discount(
+    pub(crate) fn mark_required_play_discount(
         &self,
         seat: &FactionState,
         definition: &CardDefinition,
@@ -514,7 +428,7 @@ impl Engine {
         {
             return Ok(0.0);
         }
-        let requires = self.definition_played_mark(definition, MarkName::Shadow)?
+        let requires = self.definition_played_mark(Some(definition), MarkName::Shadow)?
             || definition.id == "owner:1732";
         let provides = definition.marks_granted.shadow.unwrap_or(0) > 0
             || definition.printed_marks.shadow.unwrap_or(0) > 0;
@@ -560,7 +474,7 @@ impl Engine {
     }
 
     // ts: Engine.ancientTargetDiscount
-    fn ancient_target_discount(
+    pub(crate) fn ancient_target_discount(
         &self,
         definition: &CardDefinition,
         target_id: Option<&str>,
@@ -585,8 +499,8 @@ impl Engine {
             return Ok(0.0);
         };
         let seat = faction(&self.state, &seat_id)?;
-        let shadow = self.definition_played_mark(definition, MarkName::Shadow)?;
-        let vorlon = self.definition_played_mark(definition, MarkName::Vorlon)?;
+        let shadow = self.definition_played_mark(Some(definition), MarkName::Shadow)?;
+        let vorlon = self.definition_played_mark(Some(definition), MarkName::Vorlon)?;
         let sources = self
             .continuity_sources(ContinuityCardPolicy::Ancient, false)?
             .len();
@@ -608,7 +522,7 @@ impl Engine {
     }
 
     // ts: Engine.aidActive
-    fn aid_active(&self, actor: &str) -> EngineResult<bool> {
+    pub(crate) fn aid_active(&self, actor: &str) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let granted = self
             .active_turn_rules(TurnRuleKind::TemporaryAid)

@@ -8,7 +8,7 @@
 //! the methods both sides know.
 
 use super::{Engine, error::EngineError};
-use crate::model::{CardDefinition, CardInstance, FactionState, JsNumber};
+use crate::model::{CardDefinition, CardInstance, FactionState, JsNumber, SponsorOrPromote};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{error::Error, fmt};
@@ -22,10 +22,16 @@ pub const METHODS: &[&str] = &[
     "agendaRoundObserve",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
+    "alternatePricingPlans",
     "ambassadorAbility",
+    "ancientSponsorshipAvailable",
+    "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
+    "calculateSponsorCost",
+    "canSponsor",
+    "canSponsorRequirements",
     "cardEntryApplication",
     "checkShadowWarThreshold",
     "chrysalisWaiver",
@@ -35,6 +41,7 @@ pub const METHODS: &[&str] = &[
     "copiedEventPayment",
     "def",
     "effectiveBabylonInfluence",
+    "enhancementSponsorLegal",
     "entryPolicies",
     "eventActionLegal",
     "eventEffectTextCost",
@@ -44,6 +51,9 @@ pub const METHODS: &[&str] = &[
     "eventInfluenceCostBeforeAid",
     "eventPlayLegal",
     "eventPlayLegalWithBudgetQuote",
+    "factionCostDelta",
+    "factionMarkTotal",
+    "factionMaySponsor",
     "finalPaymentHooks",
     "forgetDeckOrder",
     "hasActivePreeminence",
@@ -51,6 +61,7 @@ pub const METHODS: &[&str] = &[
     "identityAllows",
     "inPlay",
     "leadersWorldTheoAllowed",
+    "legalSponsors",
     "log",
     "loyalTo",
     "name",
@@ -58,6 +69,7 @@ pub const METHODS: &[&str] = &[
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
+    "optionalSponsorSavings",
     "paymentSpendable",
     "permanentElder",
     "playDefinitionAllowed",
@@ -87,6 +99,12 @@ pub const METHODS: &[&str] = &[
     "roundEventLegal",
     "roundPlayAllowed",
     "setDeckOrder",
+    "sponsorAffordable",
+    "sponsorBaseCost",
+    "sponsorCost",
+    "sponsorInstanceCost",
+    "sponsorPayable",
+    "sponsorshipSponsors",
     "stats.baseAbility",
     "stats.cardTextBlanked",
     "stats.characterMarkCount",
@@ -103,6 +121,7 @@ pub const METHODS: &[&str] = &[
     "stats.tableEnhancements",
     "takeOverBlocks",
     "targetsFor",
+    "vorlonDreamPotential",
 ];
 
 #[derive(Debug)]
@@ -245,6 +264,93 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         engine,
     };
     match method {
+        "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
+        "ancientSponsorshipAvailable" => {
+            json(engine.ancient_sponsorship_available(arguments.seat(0)?, arguments.card(1)?)?)
+        }
+        "appliedSponsorshipDiscount" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.applied_sponsorship_discount(
+                arguments.seat(0)?,
+                &definition,
+                None,
+                None,
+                false,
+            )?))
+        }
+        "calculateSponsorCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.calculate_sponsor_cost(
+                arguments.seat(0)?,
+                &definition,
+                None,
+                None,
+                0.0,
+                false,
+            )?)
+        }
+        "canSponsor" => {
+            json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, false)?)
+        }
+        "canSponsorRequirements" => {
+            json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, true)?)
+        }
+        "enhancementSponsorLegal" => {
+            json(engine.enhancement_sponsor_legal(arguments.card(1)?, arguments.card(2)?)?)
+        }
+        "factionCostDelta" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.faction_cost_delta(
+                arguments.seat(0)?,
+                &definition,
+                false,
+                None,
+                None,
+            )?))
+        }
+        "optionalSponsorSavings" => json(JsNumber(engine.optional_sponsor_savings(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            SponsorOrPromote::Sponsor,
+        )?)),
+        "sponsorAffordable" => json(engine.sponsor_affordable(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            arguments.card(2)?,
+            None,
+        )?),
+        "sponsorBaseCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.sponsor_base_cost(arguments.seat(0)?, &definition, None, None, false)?)
+        }
+        "sponsorCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.sponsor_cost(arguments.seat(0)?, &definition, None, None, 0.0)?)
+        }
+        "sponsorInstanceCost" => json(engine.sponsor_instance_cost(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            None,
+            None,
+            0.0,
+        )?),
+        "sponsorPayable" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.sponsor_payable(
+                arguments.seat(0)?,
+                &definition,
+                5.0,
+            )?))
+        }
+        "sponsorshipSponsors" => {
+            let sources = engine.sponsorship_sponsors(arguments.seat(0)?, arguments.card(1)?)?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
+        "vorlonDreamPotential" => json(JsNumber(engine.vorlon_dream_potential(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            SponsorOrPromote::Sponsor,
+        )?)),
         "activeIsaMembers" => json(engine.active_isa_members()),
         "activeAgenda" => json(engine.active_agenda(arguments.seat(0)?)?.as_deref()),
         "activeParticipantPolicies" => json(engine.active_participant_policies()),
@@ -344,7 +450,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
         "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
+        "factionMarkTotal" => json(JsNumber(
+            engine.faction_mark_total(arguments.seat(0)?, arguments.parsed(1)?)?,
+        )),
+        "factionMaySponsor" => {
+            json(engine.faction_may_sponsor(arguments.seat(0)?, arguments.card(1)?)?)
+        }
         "inPlay" => json(engine.in_play(arguments.card(0)?)),
+        "legalSponsors" => {
+            let action: Option<String> = arguments.parsed(1)?;
+            let sources = engine.legal_sponsors(arguments.seat(0)?, action.as_deref())?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
         "name" => json(engine.name(arguments.text(0)?)),
         "permanentElder" => json(engine.permanent_elder(arguments.parsed(0)?)),
         "politicalRace" => json(engine.political_race(arguments.seat(0)?)),
@@ -433,16 +550,24 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "cardEntryApplication" => {
             let target: Option<String> = arguments.parsed(2)?;
-            json(engine.card_entry_application(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+            json(engine.card_entry_application(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                target.as_deref(),
+            )?)
         }
         "copiedApplicationCapacity" => {
             let ordinary: f64 = arguments.parsed(1)?;
             json(engine.copied_application_capacity(arguments.seat(0)?, ordinary)?)
         }
-        "copiedEventPayment" => json(engine.copied_event_payment().map(|active| {
-            serde_json::json!({ "source": active.source.id, "copy": active.copy })
-        })),
-        "eventActionLegal" => json(engine.event_action_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "copiedEventPayment" => {
+            json(engine.copied_event_payment().map(
+                |active| serde_json::json!({ "source": active.source.id, "copy": active.copy }),
+            ))
+        }
+        "eventActionLegal" => {
+            json(engine.event_action_legal(arguments.text(0)?, arguments.card(1)?)?)
+        }
         "eventEffectTextCost" => {
             let target: Option<String> = arguments.parsed(1)?;
             let source = arguments.card(0)?;
@@ -452,20 +577,33 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "eventHostProtected" => {
             let target: Option<String> = arguments.parsed(1)?;
             let kind: Option<String> = arguments.parsed(2)?;
-            json(engine.event_host_protected(arguments.text(0)?, target.as_deref(), kind.as_deref(), None)?)
+            json(engine.event_host_protected(
+                arguments.text(0)?,
+                target.as_deref(),
+                kind.as_deref(),
+                None,
+            )?)
         }
         "eventInfluenceCost" => {
             let target: Option<String> = arguments.parsed(2)?;
-            json(engine.event_influence_cost(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+            json(engine.event_influence_cost(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                target.as_deref(),
+            )?)
         }
         "eventInfluenceCostBeforeAid" => {
             let target: Option<String> = arguments.parsed(2)?;
-            json(engine.event_influence_cost_before_aid(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+            json(engine.event_influence_cost_before_aid(
+                arguments.text(0)?,
+                arguments.card(1)?,
+                target.as_deref(),
+            )?)
         }
         "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
-        "eventPlayLegalWithBudgetQuote" => {
-            json(engine.event_play_legal_with_budget_quote(arguments.text(0)?, arguments.card(1)?)?)
-        }
+        "eventPlayLegalWithBudgetQuote" => json(
+            engine.event_play_legal_with_budget_quote(arguments.text(0)?, arguments.card(1)?)?,
+        ),
         "finalPaymentHooks" => {
             // An unset field is missing, as TypeScript's `undefined`.
             let hooks = engine.final_payment_hooks();
@@ -482,17 +620,32 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
         "playDefinitionAllowed" => {
             let seat: Option<String> = arguments.parsed(1)?;
-            json(engine.play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?)
+            json(
+                engine
+                    .play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?,
+            )
         }
-        "responseEventLegal" => json(engine.response_event_legal(arguments.text(0)?, arguments.card(1)?)?),
-        "roundDefinitionAllowed" => {
-            json(engine.round_definition_allowed(arguments.text(0)?, &*engine.def(arguments.card(1)?)?)?)
+        "responseEventLegal" => {
+            json(engine.response_event_legal(arguments.text(0)?, arguments.card(1)?)?)
         }
-        "roundEventLegal" => json(engine.round_event_legal(arguments.text(0)?, arguments.card(1)?)?),
-        "roundPlayAllowed" => json(engine.round_play_allowed(arguments.text(0)?, arguments.card(1)?)?),
+        "roundDefinitionAllowed" => json(
+            engine
+                .round_definition_allowed(arguments.text(0)?, &*engine.def(arguments.card(1)?)?)?,
+        ),
+        "roundEventLegal" => {
+            json(engine.round_event_legal(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "roundPlayAllowed" => {
+            json(engine.round_play_allowed(arguments.text(0)?, arguments.card(1)?)?)
+        }
         "targetsFor" => {
             let targets = engine.targets_for(arguments.text(0)?, arguments.text(1)?)?;
-            json(targets.iter().map(|card| card.id.as_str()).collect::<Vec<_>>())
+            json(
+                targets
+                    .iter()
+                    .map(|card| card.id.as_str())
+                    .collect::<Vec<_>>(),
+            )
         }
         other => Err(ProbeError::UnknownMethod(other.to_owned())),
     }

@@ -1041,7 +1041,7 @@ impl<'a> Reader<'a> {
         if ability == AbilityName::Leadership
             && definition.primary_type == CardType::Character
             && active(card)
-            && self.has_character_trait(card, &definition, "Ranger")?
+            && self.has_character_trait(Some(card), &definition, "Ranger")?
         {
             for policy in self.active_agenda_policies(&card.controller_seat)? {
                 value = js::max(
@@ -1724,7 +1724,7 @@ impl<'a> Reader<'a> {
             for (_, effect) in self.table_enhancements()? {
                 if let Some(aura) = effect.character_trait_aura.as_ref()
                     && aura.abilities.contains(&ability)
-                    && self.has_character_trait(card, definition, &aura.r#trait)?
+                    && self.has_character_trait(Some(card), definition, &aura.r#trait)?
                 {
                     total += aura.amount.0;
                 }
@@ -1899,7 +1899,7 @@ impl<'a> Reader<'a> {
                 if target_definition.primary_type == CardType::Character
                     && active(target)
                     && same_entry(conflict.target_card_generation, target)
-                    && !self.has_character_trait(target, &target_definition, "Psi Corps")?
+                    && !self.has_character_trait(Some(target), &target_definition, "Psi Corps")?
                     && self.pre_damage_ability(
                         target,
                         &target_definition,
@@ -1993,7 +1993,7 @@ impl<'a> Reader<'a> {
                     };
                     let ambassador_definition = self.definition_of(ambassador)?;
                     if self.has_character_trait(
-                        ambassador,
+                        Some(ambassador),
                         &ambassador_definition,
                         &bonus.r#trait,
                     )? {
@@ -2022,7 +2022,11 @@ impl<'a> Reader<'a> {
                             && target_definition.primary_type == CardType::Character
                             && active(target)
                             && self.card_loyal_to(target, &target_definition, Some("Centauri"))?
-                            && self.has_character_trait(target, &target_definition, "Emperor")?
+                            && self.has_character_trait(
+                                Some(target),
+                                &target_definition,
+                                "Emperor",
+                            )?
                         {
                             targeted = true;
                             break;
@@ -2072,7 +2076,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(member, &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2101,7 +2105,7 @@ impl<'a> Reader<'a> {
                 if let Some(traits) = member.traits.as_ref() {
                     let mut any = false;
                     for r#trait in traits {
-                        if self.has_character_trait(card, definition, r#trait)? {
+                        if self.has_character_trait(Some(card), definition, r#trait)? {
                             any = true;
                             break;
                         }
@@ -2144,7 +2148,7 @@ impl<'a> Reader<'a> {
         for bonus in own_trait_bonuses {
             if bonus.ability == ability
                 && !self.card_text_blanked(card)?
-                && self.has_character_trait(card, definition, &bonus.r#trait)?
+                && self.has_character_trait(Some(card), definition, &bonus.r#trait)?
                 && !(blocks && bonus.amount.0 > 0.0)
             {
                 total += bonus.amount.0;
@@ -2183,7 +2187,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(member, &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2232,7 +2236,7 @@ impl<'a> Reader<'a> {
                         .r#trait
                         .as_deref()
                         .filter(|r#trait| !r#trait.is_empty())
-                        && !self.has_character_trait(member, &member_definition, r#trait)?
+                        && !self.has_character_trait(Some(member), &member_definition, r#trait)?
                     {
                         continue;
                     }
@@ -2339,7 +2343,7 @@ impl<'a> Reader<'a> {
                     });
                 if let Some(aura) = aura.filter(|aura| aura.ability == ability)
                     && !self.card_text_blanked(source)?
-                    && !self.has_character_trait(card, definition, &aura.exclude_trait)?
+                    && !self.has_character_trait(Some(card), definition, &aura.exclude_trait)?
                 {
                     total += aura.amount.0;
                 }
@@ -2464,7 +2468,7 @@ impl<'a> Reader<'a> {
                         if let Some(needs) = aura.traits_any.as_ref() {
                             let mut any = false;
                             for need in needs {
-                                if self.has_character_trait(card, definition, need)? {
+                                if self.has_character_trait(Some(card), definition, need)? {
                                     any = true;
                                     break;
                                 }
@@ -2538,7 +2542,7 @@ impl<'a> Reader<'a> {
                             0.0
                         };
                         let ambassador = if self.has_character_trait(
-                            card,
+                            Some(card),
                             definition,
                             &psi_aura.ambassador_trait,
                         )? {
@@ -2557,7 +2561,7 @@ impl<'a> Reader<'a> {
                             .recipient_trait
                             .as_deref()
                             .filter(|r#trait| !r#trait.is_empty())
-                            && !self.has_character_trait(card, definition, r#trait)?
+                            && !self.has_character_trait(Some(card), definition, r#trait)?
                         {
                             continue;
                         }
@@ -2577,7 +2581,7 @@ impl<'a> Reader<'a> {
                             }
                             let member_definition = self.definition_of(member)?;
                             if self.has_character_trait(
-                                member,
+                                Some(member),
                                 &member_definition,
                                 &aura.count_trait,
                             )? {
@@ -3003,8 +3007,8 @@ impl<'a> Reader<'a> {
                 .any(|policy| abyss(&policy))
             && is_character
             && !checking_has(checking, &abyss_guard)
-            && (self.has_character_trait(card, definition, "Nightwatch")?
-                || self.has_character_trait(card, definition, "Psi Corps")?)
+            && (self.has_character_trait(Some(card), definition, "Nightwatch")?
+                || self.has_character_trait(Some(card), definition, "Psi Corps")?)
             && state.conflicts.iter().any(|conflict| {
                 live_conflict(conflict)
                     && conflict.commitments.iter().any(|entry| {
@@ -3040,7 +3044,11 @@ impl<'a> Reader<'a> {
                             continue;
                         }
                         let member_definition = self.definition_of(member)?;
-                        if self.has_character_trait(member, &member_definition, "Nightwatch")? {
+                        if self.has_character_trait(
+                            Some(member),
+                            &member_definition,
+                            "Nightwatch",
+                        )? {
                             count += 1;
                         }
                     }
@@ -3113,7 +3121,7 @@ impl<'a> Reader<'a> {
                         && self
                             .strict_faction_enhancement_seats(source)?
                             .contains(&card.controller_seat.as_str())
-                        && self.has_character_trait(card, definition, &bonus.r#trait)?
+                        && self.has_character_trait(Some(card), definition, &bonus.r#trait)?
                     {
                         total +=
                             bonus.amount.0 + self.character_mark_count(card, bonus.per_mark)?;
@@ -3193,7 +3201,7 @@ impl<'a> Reader<'a> {
         if !blocks && total > 0.0 && is_character && active(card) {
             for policy in self.active_agenda_policies(&card.controller_seat)? {
                 if let Some(bonus) = policy.character_trait_nonzero_bonus.as_ref()
-                    && self.has_character_trait(card, definition, &bonus.r#trait)?
+                    && self.has_character_trait(Some(card), definition, &bonus.r#trait)?
                 {
                     total += bonus.amount.0;
                 }
@@ -3441,7 +3449,7 @@ impl<'a> Reader<'a> {
         if !blocks
             && is_character
             && active(card)
-            && self.has_character_trait(card, definition, "Ranger")?
+            && self.has_character_trait(Some(card), definition, "Ranger")?
         {
             let mut eyes = false;
             for seat in &state.factions {
@@ -3676,7 +3684,7 @@ impl<'a> Reader<'a> {
                     continue;
                 }
                 let member_definition = self.definition_of(member)?;
-                if self.has_character_trait(member, &member_definition, counted_trait)? {
+                if self.has_character_trait(Some(member), &member_definition, counted_trait)? {
                     count += 1;
                 }
             }

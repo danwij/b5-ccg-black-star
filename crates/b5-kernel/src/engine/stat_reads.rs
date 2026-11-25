@@ -11,6 +11,7 @@ use super::{
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::action_active,
+    traits::normalized_character_roles,
 };
 use crate::model::{
     AbilityWhileBonus, Behavior, BehaviorIsaAftermathPolicy, CardDefinition, CardInstance,
@@ -433,15 +434,20 @@ impl<'a> Reader<'a> {
     }
 
     // ts: hasCharacterTrait (stats.ts)
-    /// R2 Oversight Committee, 30 Nov 1999: Senator Young qualifies by his title.
+    /// R2 Oversight Committee, 30 Nov 1999: Senator Young qualifies by his title. Without a card,
+    /// the definition's printed and normalized traits are read.
     pub(crate) fn has_character_trait(
         &self,
-        card: &'a CardInstance,
+        card: Option<&'a CardInstance>,
         definition: &CardDefinition,
         r#trait: &str,
     ) -> EngineResult<bool> {
-        let definition = self.effective_instance_definition(card, definition)?;
-        let character = match card.converted_card_type {
+        let definition = match card {
+            Some(card) => self.effective_instance_definition(card, definition)?,
+            None => Cow::Borrowed(definition),
+        };
+        // `convertedCardType` is never "character", so a converted card is not a character.
+        let character = match card.and_then(|card| card.converted_card_type) {
             Some(_) => false,
             None => definition.primary_type == CardType::Character,
         };
@@ -465,14 +471,24 @@ impl<'a> Reader<'a> {
                 return Ok(true);
             }
         }
-        let traits = self.effective_traits(card, &definition)?;
+        let traits = match card {
+            Some(card) => self.effective_traits(card, &definition)?,
+            None => {
+                let bold: Vec<&str> = definition.bold_traits.iter().map(String::as_str).collect();
+                let mut all = definition.bold_traits.clone();
+                all.extend(definition.normalized_traits.iter().flatten().cloned());
+                all.extend(normalized_character_roles(
+                    definition.primary_type,
+                    definition.printed_race.as_deref(),
+                    &bold,
+                ));
+                all
+            }
+        };
+        let suppressed: &[String] = card.map_or(&[], |card| card.suppressed_bold_traits.as_slice());
         Ok(traits.iter().any(|text| {
             let text = text.to_lowercase();
-            !card
-                .suppressed_bold_traits
-                .iter()
-                .any(|suppressed| suppressed.to_lowercase() == text)
-                && text.contains(&lower)
+            !suppressed.iter().any(|entry| entry.to_lowercase() == text) && text.contains(&lower)
         }))
     }
 

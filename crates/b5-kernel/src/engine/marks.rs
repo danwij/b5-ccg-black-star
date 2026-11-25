@@ -45,7 +45,7 @@ enum AttachedScan {
 impl<'a> Reader<'a> {
     // ts: sheridanMarkCount (mark-reinterpretation.ts)
     /// Anna reinterprets possessed marks; she never purges or grants actual marks.
-    fn sheridan_mark_count(
+    pub(crate) fn sheridan_mark_count(
         &self,
         card: &'a CardInstance,
         mark: MarkName,
@@ -602,7 +602,7 @@ impl<'a> Reader<'a> {
             Some(own)
                 if own.mark == mark
                     && !self.card_text_blanked(host)?
-                    && self.has_character_trait(host, &definition, &own.r#trait)? =>
+                    && self.has_character_trait(Some(host), &definition, &own.r#trait)? =>
             {
                 own.amount.0
             }
@@ -634,7 +634,7 @@ impl<'a> Reader<'a> {
                     && active(card)
                 {
                     let card_definition = self.definition_of(card)?;
-                    if self.has_character_trait(card, &card_definition, &counted.r#trait)? {
+                    if self.has_character_trait(Some(card), &card_definition, &counted.r#trait)? {
                         count += 1;
                     }
                 }
@@ -874,7 +874,7 @@ impl<'a> Reader<'a> {
             let mut qualifies = named;
             if !qualifies && let Some(traits) = rule.traits.as_ref() {
                 for r#trait in traits {
-                    if self.has_character_trait(card, definition, r#trait)? {
+                    if self.has_character_trait(Some(card), definition, r#trait)? {
                         qualifies = true;
                         break;
                     }
