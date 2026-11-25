@@ -1135,7 +1135,7 @@ impl Engine {
 
     // ts: Engine.ordinaryEventTargets
     /// Only its empty case is translated: without `targetsFor` candidates every filter is empty.
-    fn ordinary_event_targets(
+    pub(crate) fn ordinary_event_targets(
         &self,
         actor: &str,
         event: &EventBehavior,
@@ -1938,7 +1938,7 @@ impl Engine {
     }
 
     // ts: Engine.eventCharacterTargetLegal
-    fn event_character_target_legal(
+    pub(crate) fn event_character_target_legal(
         &self,
         event: &EventBehavior,
         target: &CardInstance,

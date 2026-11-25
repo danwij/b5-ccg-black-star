@@ -15,6 +15,7 @@ use std::{error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
+    "actionOptions",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
@@ -379,6 +380,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "pump" => mutate(engine, Engine::pump),
         "calculateInitiative" => mutate(engine, Engine::calculate_initiative),
         "completeVerdictReveal" => mutate(engine, Engine::complete_verdict_reveal),
+        // Runs on a copy, as TypeScript's does: it refreshes engine fields outside the state.
+        "actionOptions" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| copy.action_options(seat))
+        }
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
         "reactionReconcile" => mutate(engine, Engine::reaction_reconcile),
         "reconcileAttachedMarkPurges" => mutate(engine, Engine::reconcile_attached_mark_purges),

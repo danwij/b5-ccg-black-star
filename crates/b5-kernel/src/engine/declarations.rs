@@ -553,7 +553,7 @@ impl Engine {
 
     // ts: Engine.feintDuty
     /// Only whether a live duty exists; with one, the decline check is not translated yet.
-    fn feint_duty_exists(&self, actor: &str) -> bool {
+    pub(crate) fn feint_duty_exists(&self, actor: &str) -> bool {
         self.state.feint_duties.iter().flatten().any(|duty| {
             let card = self.state.instances.get(&duty.card_id);
             duty.actor == actor

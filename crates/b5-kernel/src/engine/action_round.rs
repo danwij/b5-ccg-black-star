@@ -121,7 +121,7 @@ impl Engine {
             .cloned()
             .ok_or(EngineError::Invariant("promptAction: no seat"))?;
         self.state.action_opportunity_seat = Some(seat_id.clone());
-        self.state.active_seat = Some(seat_id);
+        self.state.active_seat = Some(seat_id.clone());
         // actionDutySources marks the duty offered.
         if self.any_in_play_behavior(|behavior| {
             behavior
@@ -131,6 +131,6 @@ impl Engine {
         })? {
             return unsupported("actionDutySources");
         }
-        unsupported("actionOptions")
+        self.offer_action(&seat_id)
     }
 }

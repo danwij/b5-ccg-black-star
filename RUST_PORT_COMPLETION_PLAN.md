@@ -135,7 +135,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 
 **Next step:** commit the step 6 completion, then start phase 2. The gameplay spine comes first, and its first milestone is the match-starting opening selection, which enters `resolveOptionNative` through the `declare` flow. The read path (`stats.ts`, query methods, `project()` in the structural tree) can run in parallel. Re-estimate from the coverage slope once the spine lands (section 5).
 
-**Phase 2 gameplay spine, milestone 1 (match start), in progress (2026-11-25):**
+**Phase 2 gameplay spine, milestone 1 (match start), done (2026-11-25):**
 
 - **What a match start runs.** The footprints of the 44,937 match-starting opening selections (gate run `.b5-experiments/shadow-20261125/gate-merged`) show the path:
   1. `freezeAndStart` and `calculateInitiative`;
@@ -143,18 +143,18 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. the automatic "decline" through `pump` → `autoOption` → `resolveOption` → `resolveOptionNative`'s `declare` flow → `resolveDeclareWithBudgetQuote`;
   4. `revealConflicts` and `completeVerdictReveal`;
   5. `promptAction` → `actionOptions`, which builds every action preview.
-- **Translated so far** (`engine/match_start.rs`, `declarations.rs`, `anytime.rs`, `action_round.rs`, plus the automatic-choice step in `pump.rs`): steps 1 to 4 and `promptAction` up to `actionOptions`.
-  - Each declaration family, anytime-payment list and action-start prompt is a sound guard: it gives "nothing" only when a necessary condition of the TypeScript predicate fails (they are pure), and `Unsupported` otherwise.
+- **Translated** (`engine/match_start.rs`, `declarations.rs`, `anytime.rs`, `action_round.rs`, `action_options.rs`, `action_previews.rs`, plus the automatic-choice step in `pump.rs`): all five steps, including `promptAction` with its options and the action prompt.
+  - Each declaration family, anytime-payment list, action-start prompt and action option family is a sound guard: it gives "nothing" only when a necessary condition of the TypeScript predicate fails (they are pure), and `Unsupported` otherwise.
+  - The options a starting board offers are translated in full: pass, sponsorship (with its quotes), event plays, contingency placement, building influence, agenda reveal and mercenary bids. Every option preview returns early unless the card is one of a few named mechanisms, which are guarded.
   - Opening hands rarely hold a playable conflict card (63 of 44,937 starts reach the card checks), so card conflict offers are guarded too.
   - `planningReadyBoundary`, `timeJumpForecastStop`, `opportunityDeclarationBoundary` and `muddyQuote` are set only in planning and quote sandboxes, so their early returns are omitted.
 - **Iteration.** `.b5-experiments/spine-20261125/iterate.sh <run>` builds the probe addon and runs the structural shadow on four `phase4` files with 441 match starts. It prints the frontier: the untranslated path each start command reaches.
-  - All 441 now pass every step above and stop at `actionOptions`, with 0 divergences.
-  - The setup gate still holds: 2,205 of 2,205.
-- **Mutator probes** for `calculateInitiative`, `promptConflict` and `completeVerdictReveal` (`probes1`, five files, probing every command):
-  - `calculateInitiative` matched 2,355 of 2,355 calls, each changing the state;
-  - `promptConflict` matched 1,278, and the other 1,077 reached a guard;
-  - 0 divergences.
-- **Remaining for the milestone:** `actionOptions` (`actionOptionsUncached` → `collectActionOptions` and its previews). About 217 untranslated methods of 293k characters are entered by nearly every start command, an upper bound, since many return at their first guard. That is about 1.7 stream-days at the step 6 rate. Commands verify only once a start command completes, so translate the previews with sound guards first and widen them by frontier counts.
+- **Result** (run `spine7`): all 441 match starts match, with 0 divergences and 0 Rust errors; the setup gate holds at 2,205 of 2,205. A sample of every twelfth fixture file (run `wide1`, 46 files, 1,609 tests): 1,287 of 1,289 starts match, the other 2 stop at `canDeclarePsiInspection`; setup 6,628 of 6,628; 0 divergences.
+- **Probes.** `calculateInitiative`, `promptConflict`, `completeVerdictReveal` and `actionOptions` are probed. `actionOptions` runs on a copy of the engine for every seat in an Action Round, so it also checks the guards on gameplay states:
+  - `probe6` (two files, probing every command): 1,571 calls matched, 225 reached a guard, 0 diverged, and no probe of the 111 methods diverged;
+  - `wide1` (probing every tenth command): 879 matched, 553 reached a guard, 0 diverged.
+- **Not carried yet.** `nativeCharacterOffers` and `nativeNonCharacterOffers`, which `actionOptions` records on the engine outside the match state, are read only when a later gameplay command validates its performer. The gameplay spine must add them.
+- **Remaining for later gameplay work:** the action option guards that gameplay states hit most in `wide1`: `drakhBatchActions` (first-action conflicts), `lateConflictMachineActions`, `foreignFleetActions`, `canPromote` and the activation options. Several are stricter than they need to be (any initiated conflict, any opposing fleet) and can be narrowed first.
 
 Step 1 implemented this design:
 
