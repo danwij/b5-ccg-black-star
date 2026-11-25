@@ -17,8 +17,8 @@
 //                       before callers, cycles grouped
 // --only limits the packets written (the index and pilot list are always complete).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join, relative, resolve } from "node:path";
 import { root, ts } from "./ts-types.mjs";
 
 const args = process.argv.slice(2);
@@ -31,6 +31,9 @@ const option = name => {
 };
 const out = resolve(option("--out") ?? join(root, "tools/kernel-parity/out/method-packets"));
 const only = option("--only")?.split(",").map(name => name.trim()).filter(Boolean);
+// --order <file> also writes <file basename>.md: the methods listed in <file> (one per line), callees
+// before callers, marking those the Rust engine already names in a `// ts: Engine.<method>` locator.
+const orderFile = option("--order");
 
 const enginePath = join(root, "packages/engine-kernel/src/engine.ts");
 const engineText = readFileSync(enginePath, "utf8");
@@ -299,10 +302,10 @@ const packet = entry => {
   return `${header.join("\n")}${body}\n`;
 };
 
-// Pilot order: Tarjan's strongly connected components over callee edges inside the pilot. Tarjan
+// Callee-first order of a method set: Tarjan's strongly connected components over callee edges inside the pilot. Tarjan
 // emits a component after every component it reaches, so callees come before their callers.
-const pilotOrder = () => {
-  const nodes = [...pilot].filter(name => methods.has(name)).sort();
+const calleeFirstComponents = set => {
+  const nodes = [...set].filter(name => methods.has(name)).sort();
   const index = new Map(), low = new Map(), stack = [], onStack = new Set(), components = [];
   let counter = 0;
   for (const start of nodes) {
@@ -312,7 +315,7 @@ const pilotOrder = () => {
     while (work.length) {
       const frame = work[work.length - 1];
       const [node, at] = frame;
-      const targets = methods.get(node).callees.filter(name => pilot.has(name));
+      const targets = methods.get(node).callees.filter(name => set.has(name));
       if (at < targets.length) {
         frame[1] += 1;
         const next = targets[at];
@@ -391,7 +394,7 @@ writeFileSync(join(out, "index.md"), [
   "",
 ].join("\n"));
 
-const components = pilotOrder();
+const components = calleeFirstComponents(pilot);
 writeFileSync(join(out, "pilot.md"), [
   "# Pilot translation order",
   "",
@@ -407,6 +410,36 @@ writeFileSync(join(out, "pilot.md"), [
   ])),
   "",
 ].join("\n"));
+
+if (orderFile) {
+  const set = new Set(readFileSync(orderFile, "utf8").split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+  const unknown = [...set].filter(name => !methods.has(name));
+  if (unknown.length) throw new Error(`Unknown engine methods in ${orderFile}: ${unknown.join(", ")}`);
+  const engineDir = join(root, "crates/b5-kernel/src/engine");
+  const translated = new Set();
+  for (const file of readdirSync(engineDir).filter(name => name.endsWith(".rs"))) {
+    for (const match of readFileSync(join(engineDir, file), "utf8").matchAll(/\/\/ ts: Engine\.([A-Za-z0-9_]+)/g)) translated.add(match[1]);
+  }
+  const ordered = calleeFirstComponents(set);
+  const name = basename(orderFile).replace(/\.[^.]*$/, "");
+  writeFileSync(join(out, `${name}.md`), [
+    `# Translation order: ${name}`,
+    "",
+    provenance,
+    "",
+    `The ${set.size} methods listed in \`${relative(root, orderFile).replace(/\\/g, "/")}\`, callees before callers. Methods in one row call each other and are translated together. "Rust" lists the row's methods that already have a \`// ts:\` locator.`,
+    "",
+    table(["#", "Methods", "Characters", "Callees in set", "Rust"], ordered.map((component, index) => [
+      String(index + 1),
+      component.map(link).join(", "),
+      String(component.reduce((sum, member) => sum + methods.get(member).characters, 0)),
+      String(new Set(component.flatMap(member => methods.get(member).callees.filter(callee => set.has(callee) && !component.includes(callee)))).size),
+      component.filter(member => translated.has(member)).join(", "),
+    ])),
+    "",
+  ].join("\n"));
+  console.log(`order of ${set.size} methods in ${ordered.length} groups -> ${name}.md`);
+}
 
 const dispatchers = all.filter(entry => entry.branches);
 console.log(`${dispatchers.length} flow dispatchers (${dispatchers.map(entry => `${entry.name}: ${entry.branches.length}`).join(", ")})`);

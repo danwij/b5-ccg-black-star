@@ -53,6 +53,42 @@ impl PendingChoice {
     }
 }
 
+impl PublicCardMarks {
+    /// `marks[mark]`: the value stored for one mark, if any.
+    pub fn get(&self, mark: MarkName) -> Option<i64> {
+        match mark {
+            MarkName::Conspiracy => self.conspiracy,
+            MarkName::Destiny => self.destiny,
+            MarkName::Doom => self.doom,
+            MarkName::Strife => self.strife,
+            MarkName::Shadow => self.shadow,
+            MarkName::Vorlon => self.vorlon,
+        }
+    }
+}
+
+impl PublicCardAbilities {
+    /// `abilities[ability]`: the value stored for one ability, if any.
+    pub fn get(&self, ability: AbilityName) -> Option<i64> {
+        match ability {
+            AbilityName::Diplomacy => self.diplomacy,
+            AbilityName::Intrigue => self.intrigue,
+            AbilityName::Military => self.military,
+            AbilityName::Psi => self.psi,
+            AbilityName::Leadership => self.leadership,
+        }
+    }
+}
+
+/// `ABILITIES` in `stats.ts`, in its order.
+pub const ABILITIES: [AbilityName; 5] = [
+    AbilityName::Diplomacy,
+    AbilityName::Intrigue,
+    AbilityName::Psi,
+    AbilityName::Military,
+    AbilityName::Leadership,
+];
+
 impl MatchState {
     /// Read a checkpoint as produced by the TypeScript `Engine.snapshot()`.
     pub fn from_value(value: Value) -> Result<Self, serde_json::Error> {
