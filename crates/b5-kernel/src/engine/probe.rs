@@ -26,16 +26,29 @@ pub const METHODS: &[&str] = &[
     "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
+    "cardEntryApplication",
     "checkShadowWarThreshold",
     "chrysalisWaiver",
     "continuityKind",
     "continuitySources",
+    "copiedApplicationCapacity",
+    "copiedEventPayment",
     "def",
     "effectiveBabylonInfluence",
     "entryPolicies",
+    "eventActionLegal",
+    "eventEffectTextCost",
+    "eventGlobalCostSurcharge",
+    "eventHostProtected",
+    "eventInfluenceCost",
+    "eventInfluenceCostBeforeAid",
+    "eventPlayLegal",
+    "eventPlayLegalWithBudgetQuote",
+    "finalPaymentHooks",
     "forgetDeckOrder",
     "hasActivePreeminence",
     "hostTextBlanked",
+    "identityAllows",
     "inPlay",
     "leadersWorldTheoAllowed",
     "log",
@@ -45,7 +58,9 @@ pub const METHODS: &[&str] = &[
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
+    "paymentSpendable",
     "permanentElder",
+    "playDefinitionAllowed",
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
@@ -66,7 +81,11 @@ pub const METHODS: &[&str] = &[
     "reconcileRootControl",
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
+    "responseEventLegal",
     "roundControlAllowed",
+    "roundDefinitionAllowed",
+    "roundEventLegal",
+    "roundPlayAllowed",
     "setDeckOrder",
     "stats.baseAbility",
     "stats.cardTextBlanked",
@@ -83,6 +102,7 @@ pub const METHODS: &[&str] = &[
     "stats.shadowWarThreshold",
     "stats.tableEnhancements",
     "takeOverBlocks",
+    "targetsFor",
 ];
 
 #[derive(Debug)]
@@ -410,6 +430,69 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                     .map(|card| card.id.as_str())
                     .collect::<Vec<_>>(),
             )
+        }
+        "cardEntryApplication" => {
+            let target: Option<String> = arguments.parsed(2)?;
+            json(engine.card_entry_application(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+        }
+        "copiedApplicationCapacity" => {
+            let ordinary: f64 = arguments.parsed(1)?;
+            json(engine.copied_application_capacity(arguments.seat(0)?, ordinary)?)
+        }
+        "copiedEventPayment" => json(engine.copied_event_payment().map(|active| {
+            serde_json::json!({ "source": active.source.id, "copy": active.copy })
+        })),
+        "eventActionLegal" => json(engine.event_action_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "eventEffectTextCost" => {
+            let target: Option<String> = arguments.parsed(1)?;
+            let source = arguments.card(0)?;
+            json(engine.event_effect_text_cost(source, target.as_deref(), arguments.text(2)?)?)
+        }
+        "eventGlobalCostSurcharge" => json(engine.event_global_cost_surcharge()),
+        "eventHostProtected" => {
+            let target: Option<String> = arguments.parsed(1)?;
+            let kind: Option<String> = arguments.parsed(2)?;
+            json(engine.event_host_protected(arguments.text(0)?, target.as_deref(), kind.as_deref(), None)?)
+        }
+        "eventInfluenceCost" => {
+            let target: Option<String> = arguments.parsed(2)?;
+            json(engine.event_influence_cost(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+        }
+        "eventInfluenceCostBeforeAid" => {
+            let target: Option<String> = arguments.parsed(2)?;
+            json(engine.event_influence_cost_before_aid(arguments.text(0)?, arguments.card(1)?, target.as_deref())?)
+        }
+        "eventPlayLegal" => json(engine.event_play_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "eventPlayLegalWithBudgetQuote" => {
+            json(engine.event_play_legal_with_budget_quote(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "finalPaymentHooks" => {
+            // An unset field is missing, as TypeScript's `undefined`.
+            let hooks = engine.final_payment_hooks();
+            let mut fields = serde_json::Map::new();
+            if let Some(actor) = hooks.current_actor {
+                fields.insert("currentActor".to_owned(), Value::from(actor));
+            }
+            json(Value::Object(fields))
+        }
+        "identityAllows" => {
+            let seat: Option<String> = arguments.parsed(1)?;
+            json(engine.identity_allows(&*engine.def(arguments.card(0)?)?, seat.as_deref())?)
+        }
+        "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
+        "playDefinitionAllowed" => {
+            let seat: Option<String> = arguments.parsed(1)?;
+            json(engine.play_definition_allowed(&*engine.def(arguments.card(0)?)?, seat.as_deref())?)
+        }
+        "responseEventLegal" => json(engine.response_event_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "roundDefinitionAllowed" => {
+            json(engine.round_definition_allowed(arguments.text(0)?, &*engine.def(arguments.card(1)?)?)?)
+        }
+        "roundEventLegal" => json(engine.round_event_legal(arguments.text(0)?, arguments.card(1)?)?),
+        "roundPlayAllowed" => json(engine.round_play_allowed(arguments.text(0)?, arguments.card(1)?)?),
+        "targetsFor" => {
+            let targets = engine.targets_for(arguments.text(0)?, arguments.text(1)?)?;
+            json(targets.iter().map(|card| card.id.as_str()).collect::<Vec<_>>())
         }
         other => Err(ProbeError::UnknownMethod(other.to_owned())),
     }

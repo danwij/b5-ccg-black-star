@@ -31,7 +31,7 @@ pub(crate) fn reconcile_restricted_influence(entry: &mut FactionState) {
 }
 
 /// `/G['’]Quan/i`.
-fn names_g_quan(text: &str) -> bool {
+pub(crate) fn names_g_quan(text: &str) -> bool {
     let lower = text.to_lowercase();
     lower.contains("g'quan") || lower.contains("g\u{2019}quan")
 }
