@@ -8,7 +8,7 @@
 //! the methods both sides know.
 
 use super::{Engine, error::EngineError};
-use crate::model::{CardInstance, FactionState};
+use crate::model::{CardInstance, FactionState, JsNumber, SponsorOrPromote};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{error::Error, fmt};
@@ -22,21 +22,32 @@ pub const METHODS: &[&str] = &[
     "agendaRoundObserve",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
+    "alternatePricingPlans",
+    "ancientSponsorshipAvailable",
+    "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
     "behavior",
     "bluffRevealBanned",
+    "calculateSponsorCost",
+    "canSponsor",
+    "canSponsorRequirements",
     "checkShadowWarThreshold",
     "chrysalisWaiver",
     "continuityKind",
     "continuitySources",
     "def",
     "effectiveBabylonInfluence",
+    "enhancementSponsorLegal",
     "entryPolicies",
+    "factionCostDelta",
+    "factionMarkTotal",
+    "factionMaySponsor",
     "forgetDeckOrder",
     "hasActivePreeminence",
     "hostTextBlanked",
     "inPlay",
     "leadersWorldTheoAllowed",
+    "legalSponsors",
     "log",
     "loyalTo",
     "name",
@@ -44,6 +55,7 @@ pub const METHODS: &[&str] = &[
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
+    "optionalSponsorSavings",
     "permanentElder",
     "politicalRace",
     "politicsMaximumUnrest",
@@ -67,6 +79,12 @@ pub const METHODS: &[&str] = &[
     "recordBabylonMilestone",
     "roundControlAllowed",
     "setDeckOrder",
+    "sponsorAffordable",
+    "sponsorBaseCost",
+    "sponsorCost",
+    "sponsorInstanceCost",
+    "sponsorPayable",
+    "sponsorshipSponsors",
     "stats.cardTextBlanked",
     "stats.declarationBlanks",
     "stats.effectiveLoyalties",
@@ -75,6 +93,7 @@ pub const METHODS: &[&str] = &[
     "stats.shadowWarThreshold",
     "stats.tableEnhancements",
     "takeOverBlocks",
+    "vorlonDreamPotential",
 ];
 
 #[derive(Debug)]
@@ -203,6 +222,93 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         engine,
     };
     match method {
+        "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
+        "ancientSponsorshipAvailable" => {
+            json(engine.ancient_sponsorship_available(arguments.seat(0)?, arguments.card(1)?)?)
+        }
+        "appliedSponsorshipDiscount" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.applied_sponsorship_discount(
+                arguments.seat(0)?,
+                &definition,
+                None,
+                None,
+                false,
+            )?))
+        }
+        "calculateSponsorCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.calculate_sponsor_cost(
+                arguments.seat(0)?,
+                &definition,
+                None,
+                None,
+                0.0,
+                false,
+            )?)
+        }
+        "canSponsor" => {
+            json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, false)?)
+        }
+        "canSponsorRequirements" => {
+            json(engine.can_sponsor(arguments.seat(0)?, arguments.card(1)?, false, true)?)
+        }
+        "enhancementSponsorLegal" => {
+            json(engine.enhancement_sponsor_legal(arguments.card(1)?, arguments.card(2)?)?)
+        }
+        "factionCostDelta" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.faction_cost_delta(
+                arguments.seat(0)?,
+                &definition,
+                false,
+                None,
+                None,
+            )?))
+        }
+        "optionalSponsorSavings" => json(JsNumber(engine.optional_sponsor_savings(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            SponsorOrPromote::Sponsor,
+        )?)),
+        "sponsorAffordable" => json(engine.sponsor_affordable(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            arguments.card(2)?,
+            None,
+        )?),
+        "sponsorBaseCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.sponsor_base_cost(arguments.seat(0)?, &definition, None, None, false)?)
+        }
+        "sponsorCost" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(engine.sponsor_cost(arguments.seat(0)?, &definition, None, None, 0.0)?)
+        }
+        "sponsorInstanceCost" => json(engine.sponsor_instance_cost(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            None,
+            None,
+            0.0,
+        )?),
+        "sponsorPayable" => {
+            let definition = engine.def(arguments.card(1)?)?;
+            json(JsNumber(engine.sponsor_payable(
+                arguments.seat(0)?,
+                &definition,
+                5.0,
+            )?))
+        }
+        "sponsorshipSponsors" => {
+            let sources = engine.sponsorship_sponsors(arguments.seat(0)?, arguments.card(1)?)?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
+        "vorlonDreamPotential" => json(JsNumber(engine.vorlon_dream_potential(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            SponsorOrPromote::Sponsor,
+        )?)),
         "activeIsaMembers" => json(engine.active_isa_members()),
         "activeAgenda" => json(engine.active_agenda(arguments.seat(0)?)?.as_deref()),
         "activeParticipantPolicies" => json(engine.active_participant_policies()),
@@ -302,7 +408,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "leadersWorldTheoAllowed" => json(engine.leaders_world_theo_allowed(arguments.card(0)?)?),
         "def" => json(engine.def(arguments.card(0)?)?.as_ref()),
         "entryPolicies" => json(engine.entry_policies(arguments.parsed(0)?)),
+        "factionMarkTotal" => json(JsNumber(
+            engine.faction_mark_total(arguments.seat(0)?, arguments.parsed(1)?)?,
+        )),
+        "factionMaySponsor" => {
+            json(engine.faction_may_sponsor(arguments.seat(0)?, arguments.card(1)?)?)
+        }
         "inPlay" => json(engine.in_play(arguments.card(0)?)),
+        "legalSponsors" => {
+            let action: Option<String> = arguments.parsed(1)?;
+            let sources = engine.legal_sponsors(arguments.seat(0)?, action.as_deref())?;
+            json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
+        }
         "name" => json(engine.name(arguments.text(0)?)),
         "permanentElder" => json(engine.permanent_elder(arguments.parsed(0)?)),
         "politicalRace" => json(engine.political_race(arguments.seat(0)?)),

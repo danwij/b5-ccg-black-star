@@ -15,8 +15,10 @@ pub mod content;
 mod continuity;
 mod continuity_reconcile;
 mod definitions;
+mod effect_scope;
 pub mod error;
 mod helpers;
+mod play_fees;
 mod post_dispatch;
 pub mod probe;
 mod pump;
@@ -25,6 +27,12 @@ mod random;
 mod ratings;
 mod setup;
 mod shadow_war;
+mod sponsor_costs;
+mod sponsor_discounts;
+mod sponsor_legality;
+mod sponsor_marks;
+mod sponsor_permission;
+mod sponsor_sources;
 mod traits;
 mod zones;
 
@@ -58,6 +66,24 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.
     pub(crate) discard_batch: Option<Vec<String>>,
+    /// ts: Engine.nativeCharacterSelection: the one character a native action may use.
+    pub(crate) native_character_selection: Option<NativeCharacterRef>,
+    /// ts: Engine.nativeCharacterActor: the character performing a native action (its entry; the
+    /// kind and conflict join when a method that sets it is translated).
+    pub(crate) native_character_actor: Option<NativeCharacterRef>,
+    /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
+    pub(crate) recording_event_effects: bool,
+    /// ts: Engine.eventCostApplicationOnly: an event cost is quoted without play surcharges.
+    pub(crate) event_cost_application_only: bool,
+    /// ts: Engine.agendaRoundForgingPricing: a Forging round price is being compared.
+    pub(crate) agenda_round_forging_pricing: bool,
+}
+
+/// ts: the `{ id, generation }` entry of `Engine.nativeCharacterSelection`.
+#[derive(Debug, Clone)]
+pub(crate) struct NativeCharacterRef {
+    pub(crate) id: String,
+    pub(crate) generation: i64,
 }
 
 /// ts: the type of `Engine.executingCommand`, with the fields translated methods read so far

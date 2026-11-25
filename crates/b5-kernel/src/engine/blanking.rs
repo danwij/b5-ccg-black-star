@@ -56,14 +56,15 @@ pub(crate) struct Reader<'a> {
     guards: Rc<Guards>,
 }
 
-type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
+pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
 
 pub(crate) fn in_zone(card: &CardInstance, zones: &[ZoneName]) -> bool {
     zones.contains(&card.zone)
 }
 
 pub(crate) const ACTIVE: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle];
-const IN_PLAY: &[ZoneName] = &[ZoneName::Support, ZoneName::InnerCircle, ZoneName::Agenda];
+pub(crate) const IN_PLAY: &[ZoneName] =
+    &[ZoneName::Support, ZoneName::InnerCircle, ZoneName::Agenda];
 
 // ts: rumorEnhancement (stats.ts)
 /// A Rumor Mongers card is an enhancement, not a second character body or text provider.
@@ -134,7 +135,7 @@ pub(crate) fn isa_member_seats(state: &MatchState) -> Vec<&str> {
 }
 
 /// `[...new Set(values)]`: first occurrences, in order.
-fn unique<'v>(values: impl IntoIterator<Item = &'v String>) -> Vec<&'v String> {
+pub(crate) fn unique<'v>(values: impl IntoIterator<Item = &'v String>) -> Vec<&'v String> {
     let mut seen: Vec<&String> = Vec::new();
     for value in values {
         if !seen.contains(&value) {
@@ -1088,7 +1089,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: factionEnhancementSeats (faction-enhancement-targets.ts), with no default target
-    fn faction_enhancement_seats(
+    pub(crate) fn faction_enhancement_seats(
         &self,
         source: &'a CardInstance,
         text_active: Option<TextActive<'_, 'a>>,
@@ -1144,7 +1145,7 @@ impl<'a> Reader<'a> {
 
     /// The identity `cardEffectApplies` gives `factionEnhancementSeats`: the effective identity
     /// key, or the definition ID without a definition.
-    fn identity_of(&self, card: &'a CardInstance) -> EngineResult<String> {
+    pub(crate) fn identity_of(&self, card: &'a CardInstance) -> EngineResult<String> {
         Ok(self.effective_catalog_definition(card)?.map_or_else(
             || card.definition_id.clone(),
             |definition| definition.identity_key.clone(),
@@ -1153,7 +1154,7 @@ impl<'a> Reader<'a> {
 
     // ts: relaySeats (faction-enhancement-targets.ts)
     /// Live ISA members, while the relay sits on its generation-bound host whose text is active.
-    fn relay_seats(
+    pub(crate) fn relay_seats(
         &self,
         source: &'a CardInstance,
         text_active: Option<TextActive<'_, 'a>>,

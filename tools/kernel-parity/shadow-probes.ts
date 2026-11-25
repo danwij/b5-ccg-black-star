@@ -26,15 +26,59 @@ const same = (value: unknown): ProbeArgument => ({ ts: value, rust: value });
 const cards = (engine: Engine) => Object.values(engine.state.instances).map(card => [{ ts: card, rust: card.id }]);
 const seatIds = (engine: Engine) => engine.state.factions.map(seat => [same(seat.seatId)]);
 const seats = (engine: Engine) => engine.state.factions.map(seat => [{ ts: seat, rust: seat.seatId }]);
+const handCards = (engine: Engine) => Object.values(engine.state.instances).filter(card => card.zone === "hand").map(card => [{ ts: card, rust: card.id }]);
+// Each hand card with its owner, the pairs sponsorship prompts quote.
+const ownHand = (engine: Engine): ProbeArgument[][] => Object.values(engine.state.instances).filter(card => card.zone === "hand")
+  .flatMap(card => engine.state.factions.filter(seat => seat.seatId === card.ownerSeat).map(seat => [{ ts: seat, rust: seat.seatId }, { ts: card, rust: card.id }]));
+type Private = Record<string, (...args: unknown[]) => unknown> & { def(card: CardInstance): CardDefinition };
+const internal = (engine: Engine) => engine as unknown as Private;
+const costed = (method: string): ProbeSpec => ({
+  method, calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine)[method]!(seat, internal(engine).def(card)),
+});
+const onCard = (method: string): ProbeSpec => ({
+  method, calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine)[method]!(seat, card),
+});
+const bySource = (engine: Engine): ProbeArgument[][] => ownHand(engine).flatMap(([seat, card]) =>
+  (internal(engine).legalSponsors!(seat!.ts, "sponsor") as CardInstance[]).map(source => [seat!, card!, { ts: source, rust: source.id }]));
 const each = (...values: unknown[]) => () => values.map(value => [same(value)]);
 const catalog = (engine: Engine) => (engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog;
 
+const MARKS = ["conspiracy", "destiny", "doom", "strife", "shadow", "vorlon"];
 const AGENDA_ROUND_POLICIES = ["chosen", "forging", "mobilization", "seeds", "seizing"];
 
 export const PROBES: readonly ProbeSpec[] = [
   { method: "activeAgenda", calls: seats },
   { method: "activeIsaMembers", calls: () => [[]] },
   { method: "activeParticipantPolicies", calls: () => [[]] },
+  // Sponsorship costs and legality, for each hand card with its owner.
+  {
+    // Rust answers each plan's card as its ID.
+    method: "alternatePricingPlans", calls: seatIds,
+    run: (engine: Engine, seatId: string) => (internal(engine).alternatePricingPlans!(seatId) as Array<{ card: CardInstance }>)
+      .map(plan => ({ ...plan, card: plan.card.id })),
+  },
+  costed("factionCostDelta"),
+  costed("sponsorBaseCost"),
+  costed("calculateSponsorCost"),
+  costed("sponsorCost"),
+  costed("appliedSponsorshipDiscount"),
+  onCard("sponsorInstanceCost"),
+  onCard("canSponsor"),
+  onCard("ancientSponsorshipAvailable"),
+  { method: "sponsorPayable", calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).sponsorPayable!(seat, internal(engine).def(card), 5) },
+  { method: "canSponsorRequirements", calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).canSponsor!(seat, card, false, true) },
+  { method: "sponsorshipSponsors", calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => (internal(engine).sponsorshipSponsors!(seat, card) as CardInstance[]).map(source => source.id) },
+  { method: "optionalSponsorSavings", calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).optionalSponsorSavings!(seat, card, "sponsor") },
+  { method: "vorlonDreamPotential", calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).vorlonDreamPotential!(seat, card, "sponsor") },
+  {
+    // Each hand card against each source that may sponsor, with the source's legality and affordability.
+    method: "enhancementSponsorLegal", calls: bySource,
+    run: (engine: Engine, _seat: unknown, card: CardInstance, source: CardInstance) => internal(engine).enhancementSponsorLegal!(card, source),
+  },
+  {
+    method: "sponsorAffordable", calls: bySource,
+    run: (engine: Engine, seat: unknown, card: CardInstance, source: CardInstance) => internal(engine).sponsorAffordable!(seat, card, source),
+  },
   // Mutators: each runs on a copy of the engine in both languages.
   { method: "agendaRoundObserve", calls: () => [[]], mutates: true },
   { method: "agendaVictoryHomeAllowances", calls: () => [[]], mutates: true },
@@ -105,6 +149,15 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "def", calls: cards },
   { method: "effectiveBabylonInfluence", calls: () => [[]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
+  {
+    method: "factionMarkTotal",
+    calls: engine => engine.state.factions.flatMap(seat => MARKS.map(mark => [{ ts: seat, rust: seat.seatId }, same(mark)])),
+  },
+  {
+    // Each seat judging each card in a hand.
+    method: "factionMaySponsor",
+    calls: engine => engine.state.factions.flatMap(seat => handCards(engine).map(([card]) => [{ ts: seat, rust: seat.seatId }, card])),
+  },
   { method: "hasActivePreeminence", calls: cards },
   { method: "hostTextBlanked", calls: cards },
   { method: "inPlay", calls: cards },
@@ -113,6 +166,15 @@ export const PROBES: readonly ProbeSpec[] = [
     // The races an agenda round names, a race no card has, and null (which matches a null loyalty).
     method: "loyalTo",
     calls: engine => cards(engine).flatMap(([card]) => ["Centauri", "Human", "Minbari", "Narn", "Shadow", null].map(race => [card, same(race)])),
+  },
+  {
+    // Every seat, for any action and for each sponsorship action; Rust answers with the cards' IDs.
+    method: "legalSponsors",
+    calls: engine => engine.state.factions.flatMap(seat => [undefined, "sponsor", "promote", "build"]
+      .map(action => [{ ts: seat, rust: seat.seatId }, { ts: action, rust: action ?? null }])),
+    run: (engine, seat: unknown, action: string | undefined) => (engine as unknown as {
+      legalSponsors(seat: unknown, action?: string): CardInstance[];
+    }).legalSponsors(seat, action).map(card => card.id),
   },
   { method: "name", calls: engine => [...seatIds(engine), [same("no-such-seat")]] },
   {

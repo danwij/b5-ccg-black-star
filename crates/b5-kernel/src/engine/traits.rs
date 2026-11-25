@@ -133,7 +133,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: activeRangers (stats.ts), outside a read scope
-    fn active_rangers(&self) -> EngineResult<bool> {
+    pub(crate) fn active_rangers(&self) -> EngineResult<bool> {
         for source in self.active_cards() {
             if source.face_down {
                 continue;
