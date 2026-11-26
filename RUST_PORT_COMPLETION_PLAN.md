@@ -165,12 +165,12 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - Action Round commands: 6,832, of which 3,818 match, 3,009 are not translated and 5 are Rust errors; 0 divergences, and every match projects as in TypeScript;
   - `setPreference` 3,788 match, 9 not translated;
   - `pass` 27 match of 213;
-  - other `submitChoice` answers 3 match of 2,815;
+  - other `submitChoice` answers 3 match of 2,812, and 10 `monitoredDeal` commands are not translated;
   - the four `phase4` iteration files of milestone 1 contain **no** `pass` answers, so the milestone's pass criterion is not met on them in any meaningful sense, and is not met on the wider files.
 - **Probes.** In run `run4` (8 files, every third command) `canHeal`, `highestBid`, `observeMarkedCardPlays`, `actionOptions`, `completeVerdictReveal` and `pump` had 0 divergences. Five tests in that run timed out because the machine slept mid-run.
 - **Run limits.** The 5 Rust errors are `play` commands in `phase4-war-deck-completion-five`, whose test-built definitions carry a `cardTypes` field the typed content refuses. Six planner tests (`turn-planning-agent`, `public-action-sandbox`) fail while gameplay commands are compared and pass with `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0`: the added work exceeds their time budgets. A full gate must settle both before it can pass.
 - **Frontier of `pass`** (186 commands): `participationOptions` 28, conflicts to resolve 20, Thirdspace eliminations 18, `promptConquestResponse` 16, the auto-answered discard 14, `canPromote` 14, `reconcileWhileRotatedActions` 13, `monitoredObserveNative` 12, `reconcileTimingEnhancements` 10, `canIsaAmbassadorRepair` 10, activation options 6, a neutralized supporting card at Draw 6, other 19.
-- **Frontier of other answers** (2,812 not matched): attacks stop at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 879; `canPromote` 270; `withNativeCharacterActor` 180; activation options 166; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 62; other 112 (including the 5 Rust errors).
+- **Frontier of other answers** (2,809 not matched): attacks stop at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 879; `canPromote` 270; `withNativeCharacterActor` 180; activation options 166; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 62; other 109 (including the 5 Rust errors).
 - **Remaining:** `participationOptions` and conflict resolution (the main part of the pass path), the Draw, buy and Ready chain behind the discard prompt, the mercenary action, then `withNativeCharacterActor` and the other action answers, led by attack, sponsor and play.
 
 Step 1 implemented this design:
