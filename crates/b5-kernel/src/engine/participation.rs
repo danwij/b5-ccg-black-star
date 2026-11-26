@@ -1,0 +1,1368 @@
+//! Participation: `participationOptions`, `canParticipate` and the ability-use checks they need
+//! (gameplay spine, milestone 3).
+//!
+//! The general path is translated: a character, fleet or location joining an ordinary conflict by
+//! its own or an alternate ability, with the printed restrictions of characters and fleets, the
+//! conflict's printed trait and race restrictions, attached aftermath restrictions and rotation
+//! rules. Card-specific mechanisms stay sound guards: each returns `Unsupported` whenever a source
+//! of that mechanism is present at all, which is stricter than TypeScript, never looser.
+//!
+//! The TypeScript engine's `participationGrant` is set only inside flows the port has not reached,
+//! so it is absent here, and the read-scope caches only memoize, so these translations compute
+//! directly.
+
+use super::{
+    Engine,
+    blanking::unstuck_placeholder,
+    error::{EngineError, EngineResult},
+    helpers::{action_active, faction},
+    sponsor_sources::AftermathFlag,
+    stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
+};
+use crate::model::{
+    AbilityName, ActionGrantKind, Behavior, CardInstance, CardType, CommitmentRole,
+    ConflictBehavior, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
+    EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
+    ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
+};
+use serde_json::{Value, json};
+use std::borrow::Cow;
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        Err(EngineError::Unsupported(path))
+    } else {
+        Ok(())
+    }
+}
+
+fn truthy(flag: Option<bool>) -> bool {
+    flag.unwrap_or(false)
+}
+
+fn filled<T>(list: &Option<Vec<T>>) -> bool {
+    list.as_ref().is_some_and(|entries| !entries.is_empty())
+}
+
+// ts: ABILITIES (stats.ts)
+pub(crate) const ABILITIES: [AbilityName; 5] = [
+    AbilityName::Diplomacy,
+    AbilityName::Intrigue,
+    AbilityName::Psi,
+    AbilityName::Military,
+    AbilityName::Leadership,
+];
+
+pub(crate) fn ability_text(ability: AbilityName) -> &'static str {
+    match ability {
+        AbilityName::Diplomacy => "diplomacy",
+        AbilityName::Intrigue => "intrigue",
+        AbilityName::Psi => "psi",
+        AbilityName::Military => "military",
+        AbilityName::Leadership => "leadership",
+    }
+}
+
+fn ability_named(text: &str) -> Option<AbilityName> {
+    ABILITIES
+        .into_iter()
+        .find(|ability| ability_text(*ability) == text)
+}
+
+pub(crate) fn role_text(role: SupportOrOppose) -> &'static str {
+    match role {
+        SupportOrOppose::Support => "support",
+        SupportOrOppose::Oppose => "oppose",
+    }
+}
+
+/// A JavaScript number as the JSON the state holds: integers without a fraction.
+pub(crate) fn number(value: f64) -> EngineResult<Value> {
+    if value.fract() == 0.0 && value.abs() < 9_007_199_254_740_992.0 {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "an integral value inside the safe-integer range converts exactly"
+        )]
+        let integer = value as i64;
+        return Ok(Value::from(integer));
+    }
+    serde_json::Number::from_f64(value)
+        .map(Value::Number)
+        .ok_or_else(|| EngineError::Unrepresentable("a participation number".to_owned()))
+}
+
+/// `participationAbility`'s answer: the ability used, what it counts as, and whether it is halved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Chosen {
+    source: AbilityName,
+    counts_as: AbilityName,
+    half: bool,
+}
+
+impl Chosen {
+    fn plain(ability: AbilityName) -> Self {
+        Self {
+            source: ability,
+            counts_as: ability,
+            half: false,
+        }
+    }
+}
+
+// ts: getBehavior(conflict.behaviorId)
+pub(crate) fn printed_conflict(
+    conflict: &ConflictState,
+) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    super::content::get_behavior(Some(&conflict.behavior_id))
+}
+
+pub(crate) fn conflict_part<'b>(
+    behavior: &'b Option<Cow<'static, Behavior>>,
+) -> Option<&'b ConflictBehavior> {
+    behavior.as_ref().and_then(|b| b.conflict.as_ref())
+}
+
+impl Engine {
+    /// The state and conflict mechanisms the participation path does not translate. Each one
+    /// leaves TypeScript's answer unchanged when its list is empty.
+    fn participation_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+        let state = &self.state;
+        guard(
+            state
+                .participation_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.turn == state.turn),
+            "participation: participation effects",
+        )?;
+        guard(
+            !self.active_participant_policies().is_empty(),
+            "participation: participant policies",
+        )?;
+        guard(
+            filled(&state.conflict_policies),
+            "participation: conflict policies",
+        )?;
+        guard(
+            filled(&state.ongoing_admissions)
+                || filled(&state.kemmer_admissions)
+                || filled(&state.ability_admissions),
+            "participation: admissions",
+        )?;
+        guard(
+            filled(&conflict.modifiers),
+            "participation: conflict modifiers",
+        )?;
+        guard(
+            filled(&state.abandoned_sources),
+            "participation: abandoned sources",
+        )?;
+        guard(
+            !self.foreign_character_frames().is_empty(),
+            "participation: foreign character frames",
+        )?;
+        guard(
+            !self
+                .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
+                .is_empty(),
+            "participation: Master Manipulation",
+        )?;
+        let behavior = printed_conflict(conflict)?;
+        if let Some(rule) = conflict_part(&behavior) {
+            guard(
+                rule.faction_service.is_some()
+                    || truthy(rule.psi_attack_sustain)
+                    || truthy(rule.limited_strike)
+                    || truthy(rule.racial_fleet_skirmish)
+                    || rule.multilateral_outcome.is_some()
+                    || truthy(rule.original_race_characters_only)
+                    || rule.participant_any_traits.is_some()
+                    || truthy(rule.pawn_conflict)
+                    || truthy(rule.single_highest_participation)
+                    || rule.highest_trait_participation.is_some()
+                    || rule.targeted_resolution.is_some()
+                    || truthy(rule.babylon_excalibur_military_support)
+                    || truthy(rule.choose_alternate_participation)
+                    || rule.search_outcome.is_some()
+                    || rule.civic_outcome.is_some()
+                    || rule.continuity_policy.is_some(),
+                "participation: special conflict",
+            )?;
+        }
+        for card in state.instances.values() {
+            if !self.in_play(card) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(card)? else {
+                continue;
+            };
+            let enhancement = behavior.enhancement.as_ref().is_some_and(|e| {
+                e.participant_cap_at_unrest.is_some()
+                    || truthy(e.forbid_opposed_elder_support)
+                    || e.host_participation.is_some()
+                    || e.host_cannot_oppose_controller_at_margin.is_some()
+                    || e.half_psi_opposition_for_character_target.is_some()
+                    || truthy(e.lift_home_defense_restriction)
+                    || e.continuity_policy.is_some()
+                    || e.attachment_policy == Some(EnhancementBehaviorAttachmentPolicy::Quarantine)
+            });
+            guard(enhancement, "participation: an enhancement mechanism")?;
+            guard(
+                behavior.aftermath.as_ref().is_some_and(|a| {
+                    truthy(a.learned_participation)
+                        || a.host_participation.is_some()
+                        || a.recovery_constraint.is_some()
+                }),
+                "participation: an aftermath mechanism",
+            )?;
+            guard(
+                behavior
+                    .fleet
+                    .as_ref()
+                    .is_some_and(|f| f.united_fleet.is_some()),
+                "participation: a united fleet",
+            )?;
+            guard(
+                behavior.character.as_ref().is_some_and(|c| {
+                    truthy(c.block_narn_fleet_leaders)
+                        || c.leaders_world_character.is_some()
+                        || truthy(c.participation_avoid_psi_corps)
+                        || truthy(c.snapshot_half_psi)
+                }),
+                "participation: a character mechanism",
+            )?;
+            guard(
+                self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
+                "participation: Irrelevant",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.participationOptions, with labels
+    /// The participation offers of one initiated conflict, each with its performing card.
+    pub(crate) fn participation_options(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+    ) -> EngineResult<Vec<(Value, String)>> {
+        let mut options = Vec::new();
+        if conflict.status != ConflictStateStatus::Initiated {
+            return Ok(options);
+        }
+        let turn = self.state.turn;
+        for card in self.character_action_sources(actor, None)? {
+            if !matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support)
+                || self.character_action_rotated(card)?
+                || card.neutralized
+                || card.neutralized_at_turn == Some(turn)
+            {
+                continue;
+            }
+            for role in [SupportOrOppose::Support, SupportOrOppose::Oppose] {
+                if role == SupportOrOppose::Oppose && conflict.multi_side {
+                    continue;
+                }
+                if !self.can_participate(card, conflict, role, actor)? {
+                    continue;
+                }
+                let mut option = serde_json::Map::new();
+                option.insert(
+                    "id".to_owned(),
+                    json!(format!("{}:{}:{}", role_text(role), card.id, conflict.id)),
+                );
+                option.insert("conflictId".to_owned(), json!(conflict.id));
+                let concealed = self
+                    .state
+                    .instances
+                    .values()
+                    .any(|other| other.face_down && self.in_play(other));
+                if !concealed {
+                    let strength =
+                        self.eligible_public_participation_strength(card, conflict, role)?;
+                    option.insert("participationStrength".to_owned(), number(strength)?);
+                }
+                option.insert(
+                    "label".to_owned(),
+                    json!(self.participation_label(card, conflict, role)?),
+                );
+                options.push((Value::Object(option), card.id.clone()));
+            }
+        }
+        Ok(options)
+    }
+
+    // ts: Engine.canParticipate, without an override ability
+    pub(crate) fn can_participate(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+    ) -> EngineResult<bool> {
+        self.character_quote_guard()?;
+        if !self.messiah_action_allowed(
+            card,
+            NativeCharacterActionKind::Participate,
+            Some(&conflict.id),
+        )? {
+            return Ok(false);
+        }
+        self.participation_offer_for_recipient(card, conflict, role, rotation_payer)
+    }
+
+    // ts: Engine.participationOfferForRecipient
+    fn participation_offer_for_recipient(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+    ) -> EngineResult<bool> {
+        if unstuck_placeholder(Some(card)) {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        if card.reaction_oppose_only.iter().flatten().any(|grant| {
+            grant.turn == turn
+                && (role != SupportOrOppose::Oppose || grant.conflict_id != conflict.id)
+        }) {
+            return Ok(false);
+        }
+        self.participation_scope_guard(conflict)?;
+        if self.response_participation_blocked(card, conflict, role)? {
+            return Ok(false);
+        }
+        guard(
+            self.behavior(card)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.recovery_service.is_some())
+            }),
+            "participation: N'Grath",
+        )?;
+        if role == SupportOrOppose::Oppose
+            && self
+                .state
+                .favor_obligations
+                .iter()
+                .flatten()
+                .any(|grant| {
+                    grant.recipient == card.controller_seat
+                        && grant.conflict_id.as_deref() == Some(conflict.id.as_str())
+                })
+        {
+            return Ok(false);
+        }
+        if role == SupportOrOppose::Support
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && let Some(behavior) = self.conflict_behavior_for(conflict, card)?
+            && let Some(rule) = behavior.conflict.as_ref()
+            && let Some(needed) = rule.support_only_trait.as_deref().filter(|t| !t.is_empty())
+        {
+            let character_only = truthy(rule.support_only_characters)
+                && self.def(card)?.primary_type != CardType::Character;
+            let needed = needed.to_lowercase();
+            if character_only
+                || !self.effective_bold_traits(card)?.iter().any(|t| {
+                    t.strip_suffix('.').unwrap_or(t).to_lowercase() == needed
+                })
+            {
+                return Ok(false);
+            }
+        }
+        if role == SupportOrOppose::Oppose && conflict.multi_side {
+            return Ok(false);
+        }
+        if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+            || conflict.status != ConflictStateStatus::Initiated
+        {
+            return Ok(false);
+        }
+        if self.character_action_rotated(card)?
+            || card.neutralized
+            || card.neutralized_at_turn == Some(turn)
+        {
+            return Ok(false);
+        }
+        self.calculate_participation(card, conflict, role, rotation_payer)
+    }
+
+    // ts: Engine.responseParticipationBlocked
+    fn response_participation_blocked(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<bool> {
+        if self.def(card)?.primary_type != CardType::Fleet {
+            return Ok(false);
+        }
+        if truthy(conflict.response_tactical_error) && role == SupportOrOppose::Oppose {
+            return Ok(true);
+        }
+        if !truthy(conflict.response_confrontation) {
+            return Ok(false);
+        }
+        let other = match role {
+            SupportOrOppose::Support => CommitmentRole::Oppose,
+            SupportOrOppose::Oppose => CommitmentRole::Support,
+        };
+        for entry in conflict.commitments.iter().filter(|e| e.role == other) {
+            if let Some(fleet) = self.state.instances.get(&entry.instance_id)
+                && self.def(fleet)?.primary_type == CardType::Fleet
+                && self.in_play(fleet)
+                && !fleet.neutralized
+                && entry
+                    .entry_generation
+                    .is_none_or(|generation| fleet.entry_generation == generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.conflictBehaviorFor
+    /// The conflict's behavior, unless its source card's effects do not apply to `recipient`.
+    pub(crate) fn conflict_behavior_for(
+        &self,
+        conflict: &ConflictState,
+        recipient: &CardInstance,
+    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+        let source_id = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
+            Some(id) => Some(id),
+            None => conflict
+                .generated_source
+                .as_ref()
+                .and_then(|source| source.entry.as_ref())
+                .map(|entry| entry.id.as_str()),
+        };
+        if let Some(source) = source_id.and_then(|id| self.state.instances.get(id))
+            && !self.effect_source_applies(source, recipient, Some(&conflict.initiator_seat), &[])?
+        {
+            return Ok(None);
+        }
+        printed_conflict(conflict)
+    }
+
+    // ts: Engine.calculateParticipation, without an override ability
+    fn calculate_participation(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        rotation_payer: &str,
+    ) -> EngineResult<bool> {
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
+        let rule = conflict_part(&conflict_behavior);
+        let needed_mark = rule
+            .and_then(|r| r.require_faction_marks.as_ref())
+            .map(|marks| marks.mark);
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        if !blanked && let Some(marks) = character.and_then(|c| c.participation_marks.as_ref()) {
+            let elder = match needed_mark {
+                Some(MarkName::Shadow) => Some(ShadowOrVorlon::Shadow),
+                Some(MarkName::Vorlon) => Some(ShadowOrVorlon::Vorlon),
+                _ => None,
+            };
+            let refused = if truthy(marks.either) {
+                elder.is_none()
+            } else {
+                let own = match role {
+                    SupportOrOppose::Support => marks.support,
+                    SupportOrOppose::Oppose => marks.oppose,
+                };
+                // `marks[role] !== need`: an absent mark equals only an absent requirement.
+                match own {
+                    Some(own) => elder != Some(own),
+                    None => needed_mark.is_some(),
+                }
+            };
+            if refused {
+                return Ok(false);
+            }
+        }
+        let declared = !truthy(conflict.declaration_blanked_at_reveal);
+        if role == SupportOrOppose::Oppose
+            && declared
+            && rule.is_some_and(|r| truthy(r.oppose_only_target_race))
+            && !self.loyal_to(card, conflict.target_race.as_deref())?
+        {
+            return Ok(false);
+        }
+        if self.action_banned(card, role_text(role))?
+            || !self.participation_text_allows(card, conflict)?
+            || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
+        {
+            return Ok(false);
+        }
+        let definition = self.def(card)?;
+        if definition.primary_type == CardType::Fleet {
+            for leader in leaders_for_fleet(&self.state, &card.id) {
+                guard(
+                    leader.controller_seat != card.controller_seat,
+                    "participation: a foreign fleet leader",
+                )?;
+            }
+        }
+        if !blanked {
+            let support = role == SupportOrOppose::Support;
+            if let Some(fleet) = fleet {
+                if !support
+                    && let Some(mark) = fleet.oppose_military_mark
+                    && needed_mark != Some(mark)
+                {
+                    return Ok(false);
+                }
+                guard(
+                    support && fleet.support_military_mark.is_some(),
+                    "markedFleetSupport",
+                )?;
+                if !support && truthy(fleet.rotation_only_attack_repair_or_marked_support) {
+                    return Ok(false);
+                }
+                if support && truthy(fleet.cannot_support) {
+                    return Ok(false);
+                }
+                if support && self.state.shadow_war && truthy(fleet.cannot_support_during_shadow_war)
+                {
+                    return Ok(false);
+                }
+                guard(
+                    support && truthy(fleet.cannot_support_or_attack_influence_loss),
+                    "conflictCanLoseInfluence",
+                )?;
+            }
+            if support
+                && conflict.initiator_seat == card.controller_seat
+                && character
+                    .is_some_and(|c| truthy(c.support_own_conflict_requires_prior_character))
+                && !self.has_prior_participant(card, conflict, None, CardType::Character)?
+            {
+                return Ok(false);
+            }
+            if fleet.is_some_and(|f| truthy(f.participation_requires_prior_fleet_same_role))
+                && !self.has_prior_participant(card, conflict, Some(role), CardType::Fleet)?
+            {
+                return Ok(false);
+            }
+        }
+        let rotate_cost = self.host_rotate_influence_cost(card)?;
+        if rotate_cost > 0.0
+            && self.payment_spendable(faction(&self.state, rotation_payer)?)? < rotate_cost
+        {
+            return Ok(false);
+        }
+        if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotParticipate)? {
+            return Ok(false);
+        }
+        if conflict.initiator_seat == card.controller_seat
+            && self.host_has_aftermath_flag(
+                card,
+                AftermathFlag::HostCannotParticipateInControllerInitiated,
+            )?
+        {
+            return Ok(false);
+        }
+        if let Some(needed) = rule
+            .and_then(|r| r.participation_require_bold_trait.as_deref())
+            .filter(|t| !t.is_empty())
+        {
+            let needed = needed.to_lowercase();
+            if !self
+                .effective_bold_traits(card)?
+                .iter()
+                .any(|t| t.to_lowercase().contains(&needed))
+            {
+                return Ok(false);
+            }
+        }
+        if rule.is_some_and(|r| truthy(r.participation_require_actor_race_fleets)) {
+            if definition.primary_type != CardType::Fleet {
+                return Ok(false);
+            }
+            let race = &faction(&self.state, &conflict.initiator_seat)?.race;
+            if definition.printed_race.as_deref() != Some(race.as_str()) {
+                return Ok(false);
+            }
+        }
+        if !blanked && fleet.is_some_and(|f| truthy(f.home_defense_only)) {
+            let at_war = fleet.is_some_and(|f| truthy(f.home_defense_unless_at_war))
+                && self.at_war(&card.controller_seat);
+            if !at_war
+                && !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+            {
+                return Ok(false);
+            }
+        }
+        if definition.primary_type == CardType::Fleet && self.warleader_ready_lock_blocks(card)? {
+            return Ok(false);
+        }
+        if definition.primary_type == CardType::Fleet
+            && conflict.initiator_seat == card.controller_seat
+            && let Some(leader) = self.state.instances.values().find(|entry| {
+                led_fleet_ids(&self.state, entry).contains(&card.id.as_str())
+            })
+            && self.host_has_aftermath_flag(
+                leader,
+                AftermathFlag::HostLedFleetsBlockedInControllerInitiated,
+            )?
+        {
+            return Ok(false);
+        }
+        if definition.primary_type == CardType::Character && conflict.r#type == "military" {
+            // Characters have no Military; they may join only via an alternate ability.
+            let mut alternates = conflict.alternate_participation_abilities.clone();
+            if role == SupportOrOppose::Oppose {
+                alternates.extend(self.opposition_abilities(conflict)?);
+            }
+            let half_military = !blanked
+                && character
+                    .and_then(|c| c.use_half_ability_as.as_ref())
+                    .is_some_and(|h| h.r#as.contains(&AbilityName::Military));
+            if self
+                .contextual_participation_options(card, conflict, role)?
+                .is_empty()
+                && !alternates.iter().any(|a| *a != AbilityName::Military)
+                && !half_military
+                && self.conversion_sources(card, AbilityName::Military)?.is_empty()
+                && !(role == SupportOrOppose::Oppose
+                    && !blanked
+                    && character.is_some_and(|c| truthy(c.opposing_military_with_psi)))
+            {
+                return Ok(false);
+            }
+        }
+        if definition.primary_type == CardType::Location {
+            if role == SupportOrOppose::Support {
+                return Ok(false);
+            }
+            let own_only = behavior.as_ref().is_some_and(|b| {
+                b.location
+                    .as_ref()
+                    .is_some_and(|l| truthy(l.oppose_controller_faction_or_cards))
+            });
+            if own_only {
+                if !conflict_targets_controller(&self.state, conflict, &card.controller_seat) {
+                    return Ok(false);
+                }
+            } else if conflict.target_location_id.as_deref() != Some(card.id.as_str()) {
+                return Ok(false);
+            }
+        }
+        if !self
+            .contextual_participation_options(card, conflict, role)?
+            .is_empty()
+        {
+            return Ok(true);
+        }
+        let chosen = self.participation_ability(card, conflict, role)?;
+        if !self.ability_use_allowed(card, chosen.source, role, conflict, chosen.counts_as)? {
+            return Ok(false);
+        }
+        Ok(self.participation_ability_value(card, conflict, role, chosen.source)? > 0.0)
+    }
+
+    /// Whether another committed card of `kind` (in `role`, when given) is already in the
+    /// conflict. TypeScript counts a fleet only while it is in play, and a character whenever its
+    /// instance exists.
+    fn has_prior_participant(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: Option<SupportOrOppose>,
+        kind: CardType,
+    ) -> EngineResult<bool> {
+        for entry in &conflict.commitments {
+            if entry.instance_id == card.id {
+                continue;
+            }
+            let wanted = match role {
+                Some(SupportOrOppose::Support) => entry.role == CommitmentRole::Support,
+                Some(SupportOrOppose::Oppose) => entry.role == CommitmentRole::Oppose,
+                None => true,
+            };
+            if wanted
+                && let Some(other) = self.state.instances.get(&entry.instance_id)
+                && (kind != CardType::Fleet
+                    || matches!(other.zone, ZoneName::Support | ZoneName::InnerCircle))
+                && self.def(other)?.primary_type == kind
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.warleaderReadyLockBlocks
+    fn warleader_ready_lock_blocks(&self, fleet: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(fleet)?;
+        for other in super::helpers::controlled(&self.state.instances, &fleet.controller_seat) {
+            if other.id == fleet.id
+                || other.rotated
+                || other.neutralized
+                || !matches!(other.zone, ZoneName::Support | ZoneName::InnerCircle)
+            {
+                continue;
+            }
+            let Some(behavior) = self.behavior(other)? else {
+                continue;
+            };
+            if let Some(lock) = behavior
+                .fleet
+                .as_ref()
+                .and_then(|f| f.while_ready_blocks_other_racial_fleets.as_ref())
+                && definition.printed_race.as_deref() == Some(lock.race.as_str())
+                && !lock.except_names.contains(&definition.name)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.canRotateCard, for the cost of joining a conflict
+    fn can_rotate_to_join(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        actor: &str,
+    ) -> EngineResult<bool> {
+        if !self.messiah_rotation_allowed(card)? {
+            return Ok(false);
+        }
+        guard(
+            self.context.native_character_actor.is_some(),
+            "nativeCharacterActor",
+        )?;
+        if !self.messiah_action_allowed(
+            card,
+            NativeCharacterActionKind::Participate,
+            Some(&conflict.id),
+        )? {
+            return Ok(false);
+        }
+        // ts: Engine.rotationAllowedForRecipient
+        if unstuck_placeholder(Some(card)) {
+            return Ok(false);
+        }
+        let definition = self.def(card)?;
+        guard(
+            definition.primary_type == CardType::Fleet && actor != card.controller_seat,
+            "lateConflictTyrant",
+        )?;
+        if self
+            .state
+            .immediate_action_burst
+            .as_ref()
+            .is_some_and(|burst| {
+                burst
+                    .blocked
+                    .iter()
+                    .any(|e| e.id == card.id && e.generation == card.entry_generation)
+            })
+        {
+            return Ok(false);
+        }
+        let behavior = self.behavior(card)?;
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        let only = fleet.is_some_and(|f| truthy(f.rotation_only_attack_repair_or_marked_support));
+        let priority = fleet.is_some_and(|f| truthy(f.marked_support_priority));
+        if (only || priority) && !self.host_text_blanked(card)? {
+            if only {
+                guard(role == SupportOrOppose::Support, "markedFleetSupport")?;
+                return Ok(false);
+            }
+            guard(role != SupportOrOppose::Support, "markedFleetDuty")?;
+        }
+        if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)? {
+            return Ok(false);
+        }
+        if definition.primary_type != CardType::Location || card.controller_seat != actor {
+            return Ok(true);
+        }
+        let unrest = faction(&self.state, actor)?.unrest;
+        for source in self.state.instances.values() {
+            let threshold = self.behavior(source)?.and_then(|b| {
+                b.enhancement
+                    .as_ref()
+                    .and_then(|e| e.forbid_own_location_rotation_at_unrest)
+            });
+            if let Some(threshold) = threshold
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && (unrest as f64) >= f64::from(threshold)
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.participationTextAllows
+    /// `joiningAsLeader` matters only to guarded mechanisms (skirmishes and Narn fleet leaders),
+    /// so it is not a parameter.
+    pub(crate) fn participation_text_allows(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        self.participation_scope_guard(conflict)?;
+        guard(
+            self.response_kind(Some(card))? == Some(ResponseCardPolicy::Lorien),
+            "responseLorienParticipation",
+        )?;
+        let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
+        let rule = conflict_part(&conflict_behavior);
+        let mut restricted = vec![card];
+        restricted.extend(
+            leaders_for_fleet(&self.state, &card.id)
+                .into_iter()
+                .filter(|leader| !leader.neutralized),
+        );
+        let elder_requirement = matches!(
+            rule.and_then(|r| r.require_faction_marks.as_ref())
+                .map(|m| m.mark),
+            Some(MarkName::Shadow | MarkName::Vorlon)
+        );
+        if !elder_requirement {
+            for member in &restricted {
+                if !self.host_text_blanked(member)?
+                    && self.behavior(member)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| {
+                            c.participation_marks
+                                .as_ref()
+                                .is_some_and(|m| truthy(m.either))
+                        })
+                    })
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        if conflict.r#type == "military"
+            && !self
+                .active_turn_rules(TurnRuleKind::MilitaryElderFleetsOnly)
+                .is_empty()
+        {
+            return Err(EngineError::Unsupported("military-elder-fleets-only"));
+        }
+        let declared = !truthy(conflict.declaration_blanked_at_reveal);
+        if declared && rule.is_some_and(|r| truthy(r.participation_require_initiator_race)) {
+            let race = faction(&self.state, &conflict.initiator_seat)?.race.clone();
+            for member in &restricted {
+                if !self.loyal_to(member, Some(&race))? {
+                    return Ok(false);
+                }
+            }
+        }
+        let turn = self.state.turn;
+        for participant in &restricted {
+            guard(
+                participant
+                    .participation_guards
+                    .iter()
+                    .flatten()
+                    .any(|g| g.turn == turn),
+                "participation: participation guards",
+            )?;
+        }
+        for participant in &restricted {
+            if self.behavior(participant)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| truthy(c.participation_requires_own_or_targeted_conflict))
+            }) && !self.host_text_blanked(participant)?
+                && conflict.initiator_seat != participant.controller_seat
+                && !conflict_targets_controller(
+                    &self.state,
+                    conflict,
+                    &participant.controller_seat,
+                )
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.oppositionAbilities, outside a pawn conflict
+    fn opposition_abilities(&self, conflict: &ConflictState) -> EngineResult<Vec<AbilityName>> {
+        let mut abilities: Vec<AbilityName> = Vec::new();
+        let granted = self
+            .state
+            .action_grants
+            .iter()
+            .flatten()
+            .filter(|grant| {
+                grant.kind == ActionGrantKind::OppositionAbility
+                    && grant.target_id == conflict.id
+                    && grant.turn == self.state.turn
+                    && action_active(&self.state, Some(grant.action_id.as_str()))
+            })
+            .filter_map(|grant| grant.ability);
+        for ability in conflict
+            .alternate_opposition_abilities
+            .iter()
+            .flatten()
+            .copied()
+            .chain(granted)
+        {
+            if !abilities.contains(&ability) {
+                abilities.push(ability);
+            }
+        }
+        Ok(abilities)
+    }
+
+    // ts: Engine.conversionSources
+    fn conversion_sources(
+        &self,
+        card: &CardInstance,
+        effective: AbilityName,
+    ) -> EngineResult<Vec<AbilityName>> {
+        let granted = card
+            .ability_conversions
+            .iter()
+            .flatten()
+            .filter(|grant| {
+                grant.until_turn >= self.state.turn
+                    && action_active(&self.state, grant.card_action_id.as_deref())
+            })
+            .map(|grant| (grant.source, grant.r#as, grant.when_trait.clone()));
+        let behavior = self.behavior(card)?;
+        let inherent: Vec<_> = if self.host_text_blanked(card)? {
+            Vec::new()
+        } else {
+            behavior
+                .as_ref()
+                .and_then(|b| b.character.as_ref())
+                .and_then(|c| c.ability_conversions.as_ref())
+                .into_iter()
+                .flatten()
+                .map(|grant| (grant.source, grant.r#as, grant.when_trait.clone()))
+                .collect()
+        };
+        let definition = self.def(card)?;
+        let mut sources = Vec::new();
+        for (source, counts_as, when_trait) in granted.chain(inherent) {
+            if counts_as != effective {
+                continue;
+            }
+            if let Some(needed) = when_trait.filter(|t| !t.is_empty())
+                && !self.has_character_trait(Some(card), &definition, &needed)?
+            {
+                continue;
+            }
+            if !sources.contains(&source) {
+                sources.push(source);
+            }
+        }
+        Ok(sources)
+    }
+
+    // ts: Engine.fleetMilitaryParticipationPermission
+    fn fleet_military_participation_permission(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let is_fleet = definition.primary_type == CardType::Fleet;
+        if is_fleet && definition.name == "Expeditionary Fleet" && conflict.r#type == "diplomacy" {
+            let agenda = self.active_agenda(faction(&self.state, &card.controller_seat)?)?;
+            if agenda.is_some_and(|a| truthy(a.force_majeure)) {
+                return Ok(true);
+            }
+        }
+        if !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| {
+                b.fleet.as_ref().is_some_and(|f| {
+                    f.participation_using_military
+                        .iter()
+                        .flatten()
+                        .any(|t| *t == conflict.r#type)
+                })
+            })
+        {
+            return Ok(true);
+        }
+        if !is_fleet {
+            return Ok(false);
+        }
+        for leader in self.state.instances.values() {
+            if led_fleet_ids(&self.state, leader).contains(&card.id.as_str())
+                && leader.controller_seat == card.controller_seat
+                && self.in_play(leader)
+                && !leader.neutralized
+                && !self.host_text_blanked(leader)?
+                && self.behavior(leader)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.led_fleet_participation_using_military
+                            .iter()
+                            .flatten()
+                            .any(|t| *t == conflict.r#type)
+                    })
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.participationAbilityValue
+    fn participation_ability_value(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        ability: AbilityName,
+    ) -> EngineResult<f64> {
+        let ambassador = faction(&self.state, &card.controller_seat)?
+            .ambassador_instance_id
+            .as_deref()
+            == Some(card.id.as_str());
+        if role != SupportOrOppose::Oppose
+            || !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+            || !ambassador
+            || conflict
+                .commitments
+                .iter()
+                .any(|c| c.instance_id == card.id && c.role == CommitmentRole::Oppose)
+        {
+            let definition = self.def(card)?;
+            return self.reader().current_ability(card, &definition, ability);
+        }
+        // The value the ambassador would have once opposing.
+        let mut preview = self.clone();
+        let commitment = super::helpers::literal(json!({
+            "instanceId": card.id,
+            "entryGeneration": card.entry_generation,
+            "role": "oppose",
+            "sideSeat": card.controller_seat,
+            "seatId": card.controller_seat,
+            "sourceAbility": ability_text(ability),
+            "asAbility": ability_text(ability),
+        }))?;
+        preview
+            .state
+            .conflicts
+            .iter_mut()
+            .find(|c| c.id == conflict.id)
+            .ok_or(EngineError::Unsupported("participation: a detached conflict"))?
+            .commitments
+            .push(commitment);
+        let previewed = preview
+            .state
+            .instances
+            .get(&card.id)
+            .ok_or(EngineError::Unsupported("participation: a missing card"))?;
+        let definition = preview.def(previewed)?;
+        preview
+            .reader()
+            .current_ability(previewed, &definition, ability)
+    }
+
+    // ts: Engine.abilityUseAllowed, for a participant
+    pub(crate) fn ability_use_allowed(
+        &self,
+        card: &CardInstance,
+        source: AbilityName,
+        role: SupportOrOppose,
+        conflict: &ConflictState,
+        effective: AbilityName,
+    ) -> EngineResult<bool> {
+        let generation = card.entry_generation;
+        if card.converted_card_type.is_some()
+            && (card
+                .entry_promotion_rumor
+                .as_ref()
+                .is_some_and(|r| r.generation == generation)
+                || card
+                    .leaders_world_hive
+                    .as_ref()
+                    .is_some_and(|h| h.generation == generation))
+        {
+            guard(true, "participation: a converted character")?;
+        }
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let printed = printed_conflict(conflict)?;
+        let rule = conflict_part(&printed);
+        if !blanked
+            && character.is_some_and(|c| {
+                c.participation_marks
+                    .as_ref()
+                    .is_some_and(|m| truthy(m.either))
+            })
+            && !matches!(
+                rule.and_then(|r| r.require_faction_marks.as_ref())
+                    .map(|m| m.mark),
+                Some(MarkName::Shadow | MarkName::Vorlon)
+            )
+        {
+            return Ok(false);
+        }
+        if conflict
+            .chosen_participation_abilities
+            .as_ref()
+            .is_some_and(|chosen| !chosen.contains(&effective))
+        {
+            return Ok(false);
+        }
+        if self.participation_ability_banned()? {
+            return Ok(false);
+        }
+        let Some(restriction) = character
+            .filter(|_| !blanked)
+            .and_then(|c| c.ability_use_only_to_oppose.as_ref())
+        else {
+            return Ok(true);
+        };
+        Ok(
+            (source != restriction.ability && effective != restriction.ability)
+                || (role == SupportOrOppose::Oppose
+                    && conflict.r#type == restriction.conflict_type),
+        )
+    }
+
+    /// `participationAbilityBanned`: bans are participation effects, which the scope guard
+    /// refuses, so a scoped state bans nothing.
+    fn participation_ability_banned(&self) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .participation_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.turn == turn),
+            "participation: participation effects",
+        )?;
+        Ok(false)
+    }
+
+    // ts: Engine.participationAbility
+    fn participation_ability(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Chosen> {
+        let fallback = ability_named(&conflict.r#type).unwrap_or(AbilityName::Diplomacy);
+        let available = |ability: AbilityName| -> EngineResult<bool> {
+            Ok(
+                self.ability_use_allowed(card, ability, role, conflict, ability)?
+                    && self.participation_ability_value(card, conflict, role, ability)? > 0.0,
+            )
+        };
+        let argument = |name: &str| {
+            self.state
+                .current_args
+                .get(name)
+                .and_then(Value::as_str)
+                .filter(|text| !text.is_empty())
+        };
+        let requested_text = argument("sourceAbility");
+        let requested = requested_text.and_then(ability_named);
+        // `!requested || requested === x` reads the raw argument.
+        let unrequested = requested_text.is_none();
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let psi_opposition = !blanked
+            && character.is_some_and(|c| truthy(c.opposing_military_with_psi));
+        if role == SupportOrOppose::Oppose
+            && fallback == AbilityName::Military
+            && psi_opposition
+            && (unrequested || requested == Some(AbilityName::Psi))
+            && available(AbilityName::Psi)?
+        {
+            return Ok(Chosen::plain(AbilityName::Psi));
+        }
+        let mut converted = None;
+        for source in self.conversion_sources(card, fallback)? {
+            if (unrequested || requested == Some(source))
+                && available(source)?
+                && self.ability_use_allowed(card, source, role, conflict, fallback)?
+            {
+                converted = Some(source);
+                break;
+            }
+        }
+        if let Some(source) = converted
+            && (requested == Some(source) || !available(fallback)?)
+        {
+            return Ok(Chosen {
+                source,
+                counts_as: fallback,
+                half: false,
+            });
+        }
+        if self.fleet_military_participation_permission(card, conflict)?
+            && (unrequested || requested == Some(AbilityName::Military))
+        {
+            return Ok(Chosen::plain(AbilityName::Military));
+        }
+        let half = character
+            .filter(|_| !blanked)
+            .and_then(|c| c.use_half_ability_as.as_ref());
+        let half_applies = half.filter(|h| h.r#as.contains(&fallback));
+        let halved_opposition = |ability: AbilityName| {
+            role == SupportOrOppose::Oppose
+                && conflict
+                    .half_alternate_opposition_abilities
+                    .iter()
+                    .flatten()
+                    .any(|a| *a == ability)
+        };
+        if let Some(requested) = requested {
+            let opposition = self.opposition_abilities(conflict)?;
+            let from_half = half_applies.is_some_and(|h| h.source == requested);
+            if requested == fallback
+                || conflict.alternate_participation_abilities.contains(&requested)
+                || (role == SupportOrOppose::Oppose && opposition.contains(&requested))
+                || from_half
+            {
+                let counts_as = if from_half {
+                    fallback
+                } else {
+                    argument("asAbility")
+                        .and_then(ability_named)
+                        .unwrap_or(requested)
+                };
+                return Ok(Chosen {
+                    source: requested,
+                    counts_as,
+                    half: from_half || halved_opposition(requested),
+                });
+            }
+        }
+        if available(fallback)? {
+            return Ok(Chosen::plain(fallback));
+        }
+        if let Some(half) = half_applies
+            && available(half.source)?
+        {
+            return Ok(Chosen {
+                source: half.source,
+                counts_as: fallback,
+                half: true,
+            });
+        }
+        let mut alternates = conflict.alternate_participation_abilities.clone();
+        if role == SupportOrOppose::Oppose {
+            alternates.extend(self.opposition_abilities(conflict)?);
+        }
+        for alternate in alternates {
+            if available(alternate)? {
+                return Ok(Chosen {
+                    source: alternate,
+                    counts_as: alternate,
+                    half: halved_opposition(alternate),
+                });
+            }
+        }
+        Ok(Chosen::plain(fallback))
+    }
+
+    // ts: Engine.contextualParticipationOptions
+    /// Outside the guarded mechanisms, only a psi opposer of a military conflict offers a choice.
+    fn contextual_participation_options(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Vec<Chosen>> {
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        guard(
+            role == SupportOrOppose::Support
+                && !blanked
+                && behavior.as_ref().is_some_and(|b| {
+                    b.fleet
+                        .as_ref()
+                        .is_some_and(|f| truthy(f.any_player_support_lower_tension))
+                }),
+            "conflictCanLowerTensions",
+        )?;
+        if role != SupportOrOppose::Oppose
+            || conflict.r#type != "military"
+            || blanked
+            || !behavior.as_ref().is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| truthy(c.opposing_military_with_psi))
+            })
+        {
+            return Ok(Vec::new());
+        }
+        let mut options = Vec::new();
+        if self.participation_ability_value(card, conflict, role, AbilityName::Psi)? > 0.0 {
+            options.push(Chosen::plain(AbilityName::Psi));
+        }
+        let mut alternates = conflict.alternate_participation_abilities.clone();
+        alternates.extend(self.opposition_abilities(conflict)?);
+        for source in alternates {
+            if source == AbilityName::Psi
+                || self.participation_ability_value(card, conflict, role, source)? <= 0.0
+            {
+                continue;
+            }
+            options.push(Chosen {
+                source,
+                counts_as: source,
+                half: conflict
+                    .half_alternate_opposition_abilities
+                    .iter()
+                    .flatten()
+                    .any(|a| *a == source),
+            });
+        }
+        for source in self.conversion_sources(card, AbilityName::Military)? {
+            if self.participation_ability_value(card, conflict, role, source)? > 0.0 {
+                options.push(Chosen {
+                    source,
+                    counts_as: AbilityName::Military,
+                    half: false,
+                });
+            }
+        }
+        let mut allowed: Vec<Chosen> = Vec::new();
+        for option in options {
+            if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && !allowed.contains(&option)
+            {
+                allowed.push(option);
+            }
+        }
+        Ok(allowed)
+    }
+
+    // ts: Engine.eligiblePublicParticipationStrength
+    fn eligible_public_participation_strength(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<f64> {
+        let mut candidates = self.contextual_participation_options(card, conflict, role)?;
+        if candidates.is_empty() {
+            candidates.push(self.participation_ability(card, conflict, role)?);
+        }
+        let mut best: f64 = 0.0;
+        for option in candidates {
+            let value = self.participation_ability_value(card, conflict, role, option.source)?
+                / if option.half { 2.0 } else { 1.0 };
+            best = crate::model::js::max(best, value);
+        }
+        Ok(best)
+    }
+}

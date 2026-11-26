@@ -7,8 +7,10 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
-use super::{Engine, error::EngineError};
-use crate::model::{CardDefinition, CardInstance, FactionState, JsNumber, SponsorOrPromote};
+use super::{Engine, error::EngineError, participation};
+use crate::model::{
+    CardDefinition, CardInstance, ConflictState, FactionState, JsNumber, SponsorOrPromote,
+};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::{error::Error, fmt};
@@ -33,12 +35,14 @@ pub const METHODS: &[&str] = &[
     "calculateInitiative",
     "calculateSponsorCost",
     "canHeal",
+    "canParticipate",
     "canSponsor",
     "canSponsorRequirements",
     "cardEntryApplication",
     "checkShadowWarThreshold",
     "chrysalisWaiver",
     "completeVerdictReveal",
+    "conflictStrength",
     "continuityKind",
     "continuitySources",
     "copiedApplicationCapacity",
@@ -76,6 +80,7 @@ pub const METHODS: &[&str] = &[
     "omenPrimeDirectProviders",
     "ongoingKind",
     "optionalSponsorSavings",
+    "participationOptions",
     "paymentSpendable",
     "permanentElder",
     "playDefinitionAllowed",
@@ -216,6 +221,16 @@ impl<'a> Arguments<'a> {
             .ok_or_else(|| self.error(index, format!("no instance {id}")))
     }
 
+    fn conflict(&self, index: usize) -> Result<&'a ConflictState, ProbeError> {
+        let id = self.text(index)?;
+        self.engine
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| conflict.id == id)
+            .ok_or_else(|| self.error(index, format!("no conflict {id}")))
+    }
+
     fn seat(&self, index: usize) -> Result<&'a FactionState, ProbeError> {
         let id = self.text(index)?;
         self.engine
@@ -273,6 +288,29 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
     };
     match method {
         "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
+        "canParticipate" => {
+            let card = arguments.card(0)?;
+            json(engine.can_participate(
+                card,
+                arguments.conflict(1)?,
+                arguments.parsed(2)?,
+                &card.controller_seat,
+            )?)
+        }
+        "conflictStrength" => {
+            let (support, opposition) = engine.conflict_strength(arguments.conflict(0)?)?;
+            Ok(serde_json::json!({
+                "support": participation::number(support)?,
+                "opposition": participation::number(opposition)?,
+            }))
+        }
+        "participationOptions" => json(
+            engine
+                .participation_options(arguments.text(0)?, arguments.conflict(1)?)?
+                .into_iter()
+                .map(|(option, _)| option)
+                .collect::<Vec<_>>(),
+        ),
         "ancientSponsorshipAvailable" => {
             json(engine.ancient_sponsorship_available(arguments.seat(0)?, arguments.card(1)?)?)
         }

@@ -15,7 +15,8 @@ use super::{
     sponsor_costs::Price,
 };
 use crate::model::{
-    ActivatedBehavior, Behavior, CardInstance, CardType, ConflictBehaviorLateConflictKind,
+    ActivatedBehavior, Behavior, CardInstance, CardType, CommitmentRole,
+    ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictStateOrigin,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, JsNumber, NativeCharacterActionKind,
@@ -117,6 +118,7 @@ struct Performer {
     option: String,
     id: String,
     kind: NativeCharacterActionKind,
+    conflict_id: Option<String>,
 }
 
 /// The collected options with the event cards that need an opportunity preview.
@@ -151,7 +153,7 @@ impl Engine {
     }
 
     /// Whether any card in play has a behavior satisfying `test`.
-    fn any_live_behavior(
+    pub(crate) fn any_live_behavior(
         &self,
         test: impl Fn(&CardInstance, &Behavior) -> bool,
     ) -> EngineResult<bool> {
@@ -167,6 +169,50 @@ impl Engine {
             .conflicts
             .iter()
             .any(|conflict| conflict.status == ConflictStateStatus::Initiated)
+    }
+
+    /// The participation offers of each initiated conflict. `attackTargets` is a guard: an attack
+    /// needs another participant that is not a leader.
+    fn initiated_conflict_options(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            for (option, id) in self.participation_options(actor, conflict)? {
+                let card = self
+                    .state
+                    .instances
+                    .get(&id)
+                    .ok_or(EngineError::Invariant("participationOptions: a card"))?;
+                self.character_action_offer(
+                    collected,
+                    card,
+                    option,
+                    NativeCharacterActionKind::Participate,
+                    Some(&conflict.id),
+                )?;
+            }
+            let attacker_ready = self.character_action_sources(actor, None)?.iter().any(|card| {
+                matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support)
+                    && !card.neutralized
+                    && card.neutralized_at_turn != Some(self.state.turn)
+            });
+            let target_present = conflict.commitments.iter().any(|entry| {
+                entry.role != CommitmentRole::Leader
+                    && self.state.instances.get(&entry.instance_id).is_some_and(|target| {
+                        matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                            && !target.neutralized
+                            && (target.controller_seat != actor
+                                || target.uncontrolled_global == Some(true))
+                    })
+            });
+            guard(attacker_ready && target_present, "attackTargets")?;
+        }
+        Ok(())
     }
 
     // ts: Engine.boggedDown
@@ -220,7 +266,7 @@ impl Engine {
     /// `withCharacterActionQuote` sets the payment context of a character action, which changes
     /// what `paymentSpendable` answers only through character chips, final-payment cards or a
     /// recorded character payment. Without those, quoting is the plain evaluation.
-    fn character_quote_guard(&self) -> EngineResult<()> {
+    pub(crate) fn character_quote_guard(&self) -> EngineResult<()> {
         guard(
             self.state
                 .character_payments
@@ -244,6 +290,7 @@ impl Engine {
         card: &CardInstance,
         option: Value,
         kind: NativeCharacterActionKind,
+        conflict_id: Option<&str>,
     ) -> EngineResult<()> {
         let character = match card.converted_card_type {
             Some(_) => false,
@@ -254,6 +301,7 @@ impl Engine {
                 option: option_id(&option).to_owned(),
                 id: card.id.clone(),
                 kind,
+                conflict_id: conflict_id.map(str::to_owned),
             });
         }
         collected.options.push(option);
@@ -274,9 +322,11 @@ impl Engine {
             // The last registration of an option wins, as in TypeScript's map.
             let performer = collected.performers.iter().rev().find(|p| p.option == id);
             let allowed = match performer
-                .and_then(|p| self.state.instances.get(&p.id).map(|card| (card, p.kind)))
+                .and_then(|p| self.state.instances.get(&p.id).map(|card| (card, p)))
             {
-                Some((card, kind)) => self.messiah_action_allowed(card, kind, None)?,
+                Some((card, p)) => {
+                    self.messiah_action_allowed(card, p.kind, p.conflict_id.as_deref())?
+                }
                 None => true,
             };
             if allowed {
@@ -309,7 +359,7 @@ impl Engine {
                     id: performer.id.clone(),
                     generation: card.entry_generation,
                     kind: performer.kind,
-                    conflict_id: None,
+                    conflict_id: performer.conflict_id.clone(),
                     payment_key: None,
                 },
             );
@@ -426,8 +476,7 @@ impl Engine {
         self.character_action_options(actor, &mut collected)?;
         self.attachment_and_replacement_guards(actor)?;
         self.attack_and_assist_guards(actor)?;
-        // participationOptions and attackTargets need an initiated conflict.
-        guard(self.has_initiated_conflict(), "participationOptions")?;
+        self.initiated_conflict_options(actor, &mut collected)?;
         self.mercenary_bid_options(seat, &mut collected)?;
         self.agenda_options(actor, seat, &mut collected)?;
         self.activation_guards(actor)?;
@@ -1377,6 +1426,7 @@ impl Engine {
                 builder,
                 option,
                 NativeCharacterActionKind::Build,
+                None,
             )?;
         }
         Ok(())
@@ -1448,7 +1498,13 @@ impl Engine {
             "recoveryChoices": [preview],
             "label": format!("Heal {}{cost}.", self.def(card)?.name),
         });
-        self.character_action_offer(collected, card, option, NativeCharacterActionKind::Heal)
+        self.character_action_offer(
+            collected,
+            card,
+            option,
+            NativeCharacterActionKind::Heal,
+            None,
+        )
     }
 
     // ts: Engine.healingInfluenceCost

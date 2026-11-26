@@ -31,6 +31,7 @@ mod helpers;
 mod marked_plays;
 mod marks;
 mod match_start;
+mod participation;
 mod payments;
 mod play_fees;
 mod post_dispatch;
@@ -48,6 +49,7 @@ mod sponsor_marks;
 mod sponsor_permission;
 mod sponsor_sources;
 mod stat_reads;
+mod strength;
 mod traits;
 mod zones;
 

@@ -139,6 +139,21 @@ export const PROBES: readonly ProbeSpec[] = [
   // The Action Round answers (gameplay spine, milestone 2).
   { method: "canHeal", calls: cards },
   { method: "highestBid", calls: () => [[]] },
+  // Participation and the strength its labels report, for each conflict in play.
+  {
+    method: "participationOptions",
+    calls: engine => engine.state.conflicts.flatMap(conflict => engine.state.factions.map(seat => [same(seat.seatId), { ts: conflict, rust: conflict.id }])),
+  },
+  {
+    method: "canParticipate",
+    calls: engine => engine.state.conflicts.flatMap(conflict => Object.values(engine.state.instances)
+      .filter(card => card.zone === "support" || card.zone === "innerCircle")
+      .flatMap(card => ["support", "oppose"].map(role => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(role)]))),
+  },
+  { method: "conflictStrength", calls: engine => engine.state.conflicts.map(conflict => [{ ts: conflict, rust: conflict.id }]), run: (engine: Engine, conflict: unknown) => {
+    const totals = internal(engine).conflictStrength!(conflict) as { support: number; opposition: number };
+    return { support: totals.support, opposition: totals.opposition };
+  } },
   { method: "observeMarkedCardPlays", calls: () => [[]], mutates: true },
   // On a copy: actionOptions refreshes engine fields outside the state. Asked of every seat in an Action Round.
   { method: "actionOptions", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [] },
