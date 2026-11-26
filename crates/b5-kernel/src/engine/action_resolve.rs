@@ -6,10 +6,10 @@
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    ActionChancesValue, ConflictStateStatus, OngoingCardPolicy, PhaseName,
+    ActionChancesValue, ConflictStateStatus, OngoingCardPolicy, PhaseName, js,
     PremonitionReplaysResumeStack, PremonitionReplaysResumeStackType, Status, TurnRuleKind,
 };
 use serde_json::{Map, Value, json};
@@ -415,23 +415,48 @@ impl Engine {
         self.prompt_action(false)
     }
 
+    // ts: Engine.recurringThirdspaceEliminations
+    /// Only a faction below Thirdspace's token count is eliminated, which is not translated yet.
+    pub(crate) fn recurring_thirdspace_guard(&self) -> EngineResult<()> {
+        let mut threshold = 0.0;
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.face_down
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior.conflict.as_ref().is_some_and(|conflict| {
+                        serde_json::to_value(conflict.recurring_kind)
+                            .is_ok_and(|value| value == "thirdspace")
+                    })
+                })
+            {
+                let tokens = card
+                    .effect_counters
+                    .as_ref()
+                    .and_then(|counters| counters.get("thirdspace-tokens"))
+                    .map_or(0, |tokens| *tokens);
+                threshold = js::max(threshold, tokens as f64);
+            }
+        }
+        if threshold == 0.0 {
+            return Ok(());
+        }
+        for seat in active_factions(&self.state) {
+            guard(
+                self.reader().effective_influence_rating(seat)? < threshold,
+                "recurringEliminate",
+            )?;
+        }
+        Ok(())
+    }
+
     /// The Thirdspace eliminations and Trade Windfall gains `afterAction` makes first.
     fn after_action_sources_guard(&self) -> EngineResult<()> {
+        self.recurring_thirdspace_guard()?;
         let mut monopoly = false;
         for card in self.state.instances.values() {
             if !self.in_play(card) {
                 continue;
             }
-            guard(
-                !card.face_down
-                    && self.behavior(card)?.is_some_and(|behavior| {
-                        behavior.conflict.as_ref().is_some_and(|conflict| {
-                            serde_json::to_value(conflict.recurring_kind)
-                                .is_ok_and(|value| value == "thirdspace")
-                        })
-                    }),
-                "recurringThirdspaceEliminations",
-            )?;
             monopoly |= self.ongoing_kind(card)? == Some(OngoingCardPolicy::Monopoly);
         }
         guard(

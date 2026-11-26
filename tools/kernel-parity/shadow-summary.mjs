@@ -166,6 +166,7 @@ const summary = {
   },
   structuralGameplay: {
     commands: gameplayStructural.length,
+    plannerSandboxSkipped: commands.filter(row => row.plannerSandbox).length,
     outcomes: count(gameplayStructural, "structural"),
     byGroup: Object.fromEntries([...new Set(gameplayStructural.map(row => `${row.flow ?? "-"} ${row.kind} ${row.option ?? "-"}`))].sort()
       .map(group => [group, count(gameplayStructural.filter(row => `${row.flow ?? "-"} ${row.kind} ${row.option ?? "-"}` === group), "structural")])),
@@ -256,6 +257,8 @@ const markdown = [
       table(["Flow, kind, option", "Match", "Not translated yet", "Diverged", "Rust error"], Object.entries(summary.structuralGameplay.byGroup).map(([group, outcomes]) => [
         `\`${group}\``, String(outcomes.match ?? 0), String(outcomes.unsupported ?? 0), String(outcomes.diverged ?? 0), String(outcomes["rust-error"] ?? 0),
       ])),
+      "",
+      `${summary.structuralGameplay.plannerSandboxSkipped} selected commands from planner sandbox engines were not compared.`,
       "",
       `Outcomes: ${JSON.stringify(summary.structuralGameplay.outcomes)}. Seat projections of the matched states: ${JSON.stringify(summary.structuralGameplay.projections)}.`,
       ...(summary.structuralGameplay.topUnsupported.length ? ["", table(["Not translated yet (flow option: path)", "Commands"], summary.structuralGameplay.topUnsupported.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),

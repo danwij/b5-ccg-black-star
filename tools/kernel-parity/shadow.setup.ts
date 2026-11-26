@@ -101,6 +101,8 @@ type Row = {
   structuralMs?: number;
   /** The kind of option a choice answered: the first option ID up to its first colon. */
   option?: string;
+  /** A planner sandbox command the gameplay comparison left out. */
+  plannerSandbox?: true;
   /** Seat projections of the structural engine's state against TypeScript's, when it matched. */
   structuralProjection?: "match" | "diverged" | "rust-error";
   structuralProjectionDetail?: string;
@@ -137,6 +139,9 @@ if (setting) {
   // Gameplay commands that also run on the structural engine: "action" (default) for those
   // answering an Action Round prompt, "all", or "0" for none.
   const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action");
+  // The computer players' hypothetical worlds. They run under wall-clock budgets, which the
+  // structural comparison would exhaust, so their gameplay commands are counted and not compared.
+  const PLANNER_SANDBOXES = new Set(["turn-planning", "public-simulation", "public-state-analysis"]);
   // The rule pack as loaded, which is what the Rust content holds; tests that edit it in place
   // are detected before probes and structural runs (about 1 ms per check).
   const rulePackText = JSON.stringify(BEHAVIORS);
@@ -183,6 +188,17 @@ if (setting) {
    * content (about 3 MB of JSON), which catches a definition edited in place
    * (`catalog.get(id).printedRace = …`); probes and the structural engine ask for it.
    */
+  // Fields some tests add to the definitions they build. `CardDefinition` does not declare them and
+  // no engine code reads them, while the typed Rust content refuses unknown fields, so they are
+  // left out of the catalog Rust registers. TypeScript keeps its own definitions.
+  const TEST_ONLY_DEFINITION_FIELDS = ["cardTypes"];
+  const catalogText = (catalog: Map<string, unknown>): string => JSON.stringify(Object.fromEntries(
+    [...catalog].map(([id, definition]) => {
+      const fields = definition as Record<string, unknown>;
+      if (!TEST_ONLY_DEFINITION_FIELDS.some(field => field in fields)) return [id, definition];
+      return [id, Object.fromEntries(Object.entries(fields).filter(([field]) => !TEST_ONLY_DEFINITION_FIELDS.includes(field)))];
+    }),
+  ));
   const catalogFor = (engine: Engine, deep = false): CatalogEntry | undefined => {
     const catalog = (engine as unknown as { deps?: { catalog?: Map<string, unknown> } }).deps?.catalog;
     if (!(catalog instanceof Map)) return undefined;
@@ -192,10 +208,10 @@ if (setting) {
       let index = 0, unchanged = true;
       for (const definition of catalog.values()) if (definition !== known.definitions[index++]) { unchanged = false; break; }
       if (unchanged && !deep) return known;
-      if (unchanged && (text = JSON.stringify(Object.fromEntries(catalog))) === known.text) return known;
+      if (unchanged && (text = catalogText(catalog)) === known.text) return known;
     }
     // The same normalization as captureFixture: insertion-ordered lookup, locale-sorted deck order.
-    text ??= JSON.stringify(Object.fromEntries(catalog));
+    text ??= catalogText(catalog);
     const payload = `{"eventCatalog":${text},"deckCatalogOrder":${JSON.stringify([...catalog.keys()].sort((a, b) => a.localeCompare(b)))},"completeCatalog":true}`;
     const key = createHash("sha256").update(payload).digest("hex").slice(0, 24);
     const found = call(JSON.stringify({ op: "find-catalog", key }));
@@ -596,8 +612,10 @@ if (setting) {
     // their first command stay under the strict gate.
     if (reload === "edited" || replaced.length) session.edited = true;
     const footprint = footprinting ? { methods: new Set<number>(), ops: new Set<string>() } : undefined;
-    const gameplayStructured = status !== "setup" && structural
+    const gameplaySelected = status !== "setup" && structural
       && (structuralGameplay === "all" || (structuralGameplay === "action" && flow === "action"));
+    const plannerSandbox = gameplaySelected && PLANNER_SANDBOXES.has(String(this.state.matchId));
+    const gameplayStructured = gameplaySelected && !plannerSandbox;
     const offersBefore = status === "setup" || gameplayStructured ? offersOf(this) : undefined;
     // The option answered, for grouping what the structural engine cannot do yet.
     const optionIds = command.args.optionIds;
@@ -627,6 +645,7 @@ if (setting) {
       test, engine: session.id, sequence: session.sequence, kind: command.kind, status, flow, category, reload,
       tsOk: result.ok, tsError: result.ok ? undefined : result.error?.code, verdict: "match", tsMs, option,
     };
+    if (plannerSandbox) row.plannerSandbox = true;
     if (footprint) {
       row.footprint = footprintOf(footprint.methods);
       if (footprint.ops.size) row.ops = [...footprint.ops];

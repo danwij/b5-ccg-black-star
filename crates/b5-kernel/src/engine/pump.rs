@@ -224,8 +224,7 @@ impl Engine {
         self.reconcile_continuity_cards()?;
         self.reconcile_service_attachments()?;
         // ts: Engine.reconcileTimingEnhancements / timingEnhancements
-        let timing = self.timing_enhancements_exist()?;
-        if timing {
+        if self.timing_enhancement_acts()? {
             return unsupported("reconcileTimingEnhancements");
         }
         // ts: Engine.promptMissingTimingDesignation (no timing enhancement: false)
@@ -269,17 +268,7 @@ impl Engine {
                 return unsupported("reconcileSanctuaries");
             }
         }
-        // ts: Engine.reconcileWhileRotatedActions
-        if self.state.source_actions.iter().flatten().any(|action| {
-            !action.canceled
-                && action.stopped != Some(true)
-                && (action.faction_attack_ward_race.is_some()
-                    || action.boost.as_ref().is_some_and(|boost| {
-                        boost.spec.while_rotated == Some(true) && boost.spec.assistant != Some(true)
-                    }))
-        }) {
-            return unsupported("reconcileWhileRotatedActions");
-        }
+        self.reconcile_while_rotated_actions()?;
         if self.state.status != crate::model::Status::Finished {
             self.reconcile_provided_host_marks()?;
             if self.prompt_overwhelmed()? {
@@ -289,16 +278,132 @@ impl Engine {
         Ok(false)
     }
 
-    fn timing_enhancements_exist(&self) -> EngineResult<bool> {
-        for source in self.state.instances.values() {
-            if self.in_play(source)
-                && !source.face_down
-                && !source.neutralized
-                && self
-                    .behavior(source)?
-                    .is_some_and(|behavior| behavior.enhancement.is_some())
-                && !self.host_text_blanked(source)?
+    // ts: Engine.reconcileWhileRotatedActions
+    /// Stop the lasting actions whose source left, changed entry, readied or was blanked.
+    fn reconcile_while_rotated_actions(&mut self) -> EngineResult<()> {
+        let mut stopped = Vec::new();
+        for (index, action) in self.state.source_actions.iter().flatten().enumerate() {
+            let boost = action.boost.as_ref();
+            let rotating = boost.is_some_and(|boost| {
+                boost.spec.while_rotated == Some(true) && boost.spec.assistant != Some(true)
+            });
+            if action.canceled
+                || action.stopped == Some(true)
+                || !(action.faction_attack_ward_race.is_some() || rotating)
             {
+                continue;
+            }
+            let source = self.state.instances.get(&action.source_id);
+            let pacification = boost.is_some_and(|boost| boost.spec.pacification.is_some());
+            let ends = match source {
+                None => true,
+                Some(source) => {
+                    source.entry_generation != action.generation
+                        || !self.in_play(source)
+                        || (action.faction_attack_ward_race.is_some()
+                            || !action.preserved)
+                            && (!source.rotated
+                                || source.rotation_sequence != action.rotation_sequence)
+                        || self.host_text_blanked(source)? && !pacification
+                }
+            };
+            if ends {
+                stopped.push((
+                    index,
+                    action.source_id.clone(),
+                    boost.map(|boost| boost.id.clone()),
+                ));
+            }
+        }
+        for (index, source_id, boost_id) in stopped {
+            if let Some(action) = self
+                .state
+                .source_actions
+                .as_mut()
+                .and_then(|actions| actions.get_mut(index))
+            {
+                action.stopped = Some(true);
+            }
+            if let Some(source) = self.state.instances.get_mut(&source_id)
+                && source.sustained_ability.as_ref().map(|ability| ability.id.clone()) == boost_id
+            {
+                source.sustained_ability = None;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptConquestResponse
+    /// Mark each new threat to a targeted location. A face-down threat contingency attached to
+    /// that location, or a queued response, is not translated yet.
+    fn conquest_threats(&mut self) -> EngineResult<()> {
+        let mut threats = Vec::new();
+        for (index, conflict) in self.state.conflicts.iter().enumerate() {
+            let Some(location_id) = conflict.target_location_id.as_ref().filter(|id| !id.is_empty())
+            else {
+                continue;
+            };
+            if conflict.face_down
+                || conflict.status != ConflictStateStatus::Initiated
+                || conflict.conquest_threat_key.as_ref() == Some(location_id)
+            {
+                continue;
+            }
+            for source in self.state.instances.values() {
+                if source.face_down
+                    && source.attached_to.as_ref() == Some(location_id)
+                    && self.in_play(source)
+                    && self.behavior(source)?.is_some_and(|behavior| {
+                        behavior.contingency.as_ref().is_some_and(|contingency| {
+                            serde_json::to_value(contingency.trigger)
+                                .is_ok_and(|trigger| trigger == "hostConquestThreat")
+                        })
+                    })
+                {
+                    return unsupported("queueConquestResponse");
+                }
+            }
+            threats.push((index, location_id.clone()));
+        }
+        for (index, key) in threats {
+            super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?
+                .conquest_threat_key = Some(key);
+        }
+        if self
+            .state
+            .conquest_responses
+            .as_ref()
+            .is_some_and(|q| !q.is_empty())
+        {
+            return unsupported("promptConquestResponse");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.timingEnhancements
+    /// Whether a face-up enhancement in play can be asked for a designation or be removed by its
+    /// timing rule: Calling the Shots, propaganda, underground resistance, "corporations go on"
+    /// and a personal crusade.
+    fn timing_enhancement_acts(&self) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.face_down || source.neutralized {
+                continue;
+            }
+            let acts = self
+                .behavior(source)?
+                .and_then(|behavior| {
+                    behavior.enhancement.as_ref().map(|e| {
+                        e.calling_shots == Some(true)
+                            && !js::truthy_str(source.enhanced_faction_seat.as_deref())
+                            && source.isa_enhancement_relay.is_none()
+                            || e.propaganda == Some(true)
+                            || e.underground_resistance == Some(true)
+                            || e.corporations_go_on == Some(true)
+                            || e.personal_crusade == Some(true)
+                    })
+                })
+                .unwrap_or(false);
+            if acts && !self.host_text_blanked(source)? {
                 return Ok(true);
             }
         }
@@ -456,19 +561,7 @@ impl Engine {
         ) {
             return unsupported("autoOption");
         }
-        // ts: Engine.promptConquestResponse
-        if self.state.conflicts.iter().any(|c| {
-            !c.face_down
-                && c.status == ConflictStateStatus::Initiated
-                && c.target_location_id.is_some()
-        }) || self
-            .state
-            .conquest_responses
-            .as_ref()
-            .is_some_and(|q| !q.is_empty())
-        {
-            return unsupported("promptConquestResponse");
-        }
+        self.conquest_threats()?;
         if let Some(resume) = self.state.conquest_response_resume.take() {
             self.state.pending = resume.pending;
         }

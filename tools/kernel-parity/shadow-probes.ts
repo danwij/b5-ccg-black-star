@@ -191,7 +191,11 @@ export const PROBES: readonly ProbeSpec[] = [
       continuitySources(kind: string, includeBlanked: boolean): CardInstance[];
     }).continuitySources(kind, includeBlanked).map(card => card.id),
   },
-  { method: "def", calls: cards },
+  // Without the undeclared field some tests add, which the registered Rust catalog leaves out.
+  { method: "def", calls: cards, run: (engine: Engine, card: CardInstance) => {
+    const { cardTypes: _testOnly, ...definition } = internal(engine).def(card) as CardDefinition & { cardTypes?: unknown };
+    return definition;
+  } },
   { method: "effectiveBabylonInfluence", calls: () => [[]] },
   { method: "entryPolicies", calls: each("gravity", "retaliation", "intervention", "sortie") },
   {
