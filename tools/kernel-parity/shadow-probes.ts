@@ -187,16 +187,20 @@ export const PROBES: readonly ProbeSpec[] = [
     && engine.state.conflicts.some(conflict => conflict.status === "initiated") ? [[]] : [],
     run: (copy: Engine) => { copy.state.pending = null; return internal(copy).beginResolution!(); } },
   // The same with every declared conflict forced to succeed or fail, which reaches the rewards and
-  // penalties that the fixtures' own boards rarely do.
+  // penalties that the fixtures' own boards rarely do. The "-bare" outcomes also take the
+  // aftermaths out of the hands, so a playable one does not stop the flow before it is compared.
   { method: "beginResolutionForced", variantOf: "beginResolution", mutates: true,
     calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
-      && engine.state.conflicts.some(conflict => conflict.status === "initiated") ? [[same("win")], [same("lose")]] : [],
+      && engine.state.conflicts.some(conflict => conflict.status === "initiated")
+      ? ["win", "lose", "win-bare", "lose-bare"].map(outcome => [same(outcome)]) : [],
     run: (copy: Engine, outcome: string) => {
       copy.state.pending = null;
       for (const conflict of copy.state.conflicts) if (conflict.status === "initiated") {
-        if (outcome === "win") conflict.initiationAutomaticSupport = 100;
+        if (outcome.startsWith("win")) conflict.initiationAutomaticSupport = 100;
         else conflict.automaticOpposition = 100;
       }
+      if (outcome.endsWith("-bare")) for (const card of Object.values(copy.state.instances))
+        if (card.zone === "hand" && internal(copy).def(card).primaryType === "aftermath") card.zone = "outside";
       return internal(copy).beginResolution!();
     } },
   { method: "reactionReconcile", calls: () => [[]], mutates: true },

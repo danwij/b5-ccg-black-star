@@ -9,8 +9,8 @@
 
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
-    CardDefinition, CardInstance, ConflictState, ConflictStateStatus, FactionState, JsNumber,
-    SponsorOrPromote,
+    CardDefinition, CardInstance, CardType, ConflictState, ConflictStateStatus, FactionState,
+    JsNumber, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -481,9 +481,29 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
         "beginResolutionForced" => {
-            let win = arguments.text(0)? == "win";
+            let outcome = arguments.text(0)?;
+            let win = outcome.starts_with("win");
+            let bare = outcome.ends_with("-bare");
             mutate(engine, |copy| {
                 copy.state.pending = None;
+                if bare {
+                    let mut aftermaths = Vec::new();
+                    for card in copy.state.instances.values() {
+                        if card.zone == ZoneName::Hand
+                            && copy.def(card)?.primary_type == CardType::Aftermath
+                        {
+                            aftermaths.push(card.id.clone());
+                        }
+                    }
+                    for id in aftermaths {
+                        let card = copy
+                            .state
+                            .instances
+                            .get_mut(&id)
+                            .ok_or(EngineError::Invariant("a hand card is missing"))?;
+                        card.zone = ZoneName::Outside;
+                    }
+                }
                 for conflict in &mut copy.state.conflicts {
                     if conflict.status == ConflictStateStatus::Initiated {
                         if win {
