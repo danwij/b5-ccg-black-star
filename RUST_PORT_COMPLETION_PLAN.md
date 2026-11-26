@@ -241,6 +241,25 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Unverified:** a planet win whose target is gone, the Shadow-mark opposition, `convertConflict` to a target other than the faction, its skip conditions and duplicate refusal, were not reached in a traced run of those three files. No run is known to have used a half ability in an alternate-participation conflict, and no full gate ran.
 - **Next:** the aftermath round (`aftermathLegal` and the aftermath answers), then `removeInstance`, which the recurring wins and losses need.
 
+**Phase 2 gameplay spine, milestone 7 (aftermath round and cards leaving play), done (2026-11-26):**
+
+- **Aftermath round** (`engine/aftermath.rs`): `aftermathLegal` with its budget-quote chain, the aftermath prompt with the playable cards it offers, the pass answer, `advanceAftermathRound`, `cleanupCurrent`, `cleanupConflict` and `factionConflictSupport`. The `aftermath` branch of `resolveOptionNative` is translated for the pass answer. **Playing an aftermath is not translated** (`resolveAftermath: playing an aftermath`), and a targeted card stops at `aftermathTargets` inside `aftermathLegal`.
+- **Cards leaving play** (`engine/removal.rs`, `zones.rs`): `removeInstance` (attached cards, mark grants, linked locations, remembered controllers), the leaving-play branch of `moveZone`, `removeDiscardOrderEntry` and `settleDiscardBatch` for one card per owner. Agenda removal and the protections and reactions on leaving play are guards; several simultaneous discards of one owner need the ordering choice (`promptDiscardOrder`).
+- **Wired in:** the recurring planet win and Plague loss, the second copy of an ISA aftermath, the four continuity removals, and the Draw cleanup's delayed and neutralized-supporting-card discards. `checkNeutralization` computes the threshold and stops only when a card would be neutralized (`markNeutralized`). The removals in `reconcileRootControl`, the recovery services and discard-on-promotion are still guards.
+- **Harness.** `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` now takes a list of prompt flows and defaults to `action,aftermath`.
+- **Result** (`.b5-experiments/spine7-20261126/wide1`, the same 54 files and 2,118 tests; one planner test, `public-action-sandbox` "uses the native follow-up…", failed under the load of the run and passes with its file alone, run `sandbox1`):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - Action Round and aftermath commands compared: 6,993, of which 3,898 match and 3,095 are not translated; 0 divergences;
+  - `pass` 90 of 195 (was 67); `setPreference` 3,796 of 3,797; other `submitChoice` Action Round answers 3, as before; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers (new): 9 of 248 match; the other 239 play an aftermath.
+- **`pass` frontier** (105 commands): the aftermath answers, `aftermathLegal`, `removeInstance`, `neutralizationThreshold` and the neutralized supporting card are gone. Now: the discard prompt 30, `attackTargets` 14, `actionOpportunityPreview` 14, `monitoredObserveNative` 12, `promptDiscardOrder` 8, activation options 6, `outsideAttackAbility: fleets` 4, `markNeutralized` 3, Nanotech Plague victory 3, other 11.
+- **Probes** `removeInstance` (6,150 calls, all match), `aftermathLegal` (22 of 29) and `beginResolutionRound` (the whole Resolution flow with every aftermath passed; 423 of 579) are new; the rest reach a guard, none diverged. Deliberate errors (a kept entry generation, kept commitments, a negated legality answer) were each reported as divergences (`mutation1`).
+- **Unverified:** no traced run shows that the Draw cleanup discards, the non-neutralizing threshold path, the ISA duplicate discard, the Plague loss, the continuity president and cyborg removals, the linked-location discard, mark-grant release or a canceled conflict's cleanup were reached. No full gate ran.
+- **Proposed next parts:**
+  1. Playing aftermaths: `aftermathTargets`, the target and settlement prompts, costs, the aftermath ops and `finishAftermathPlay`.
+  2. The Draw round's discard answers and the discard-order choice (38 of the 105 passes).
+  3. `attackTargets`, `actionOpportunityPreview` and monitored deals.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
