@@ -301,6 +301,11 @@ export class TablePreviewScreen {
     this.cancelDrag();
     this.clearDestinations();
     this.choiceSubmissionPanel?.dispose();this.choiceSubmissionPanel=null;this.choiceSubmissionRefs=null;this.choiceSubmissionPrompt="";
+    // Dialogue-only faces have no table material to evict when a page changes.
+    for (const { id } of this.live?.presentation.faces ?? []) {
+      if (live.presentation.publicCards.has(id) || this.faceTextures.has(id)) continue;
+      this.faces.delete(id); this.faceCanvases.delete(id); this.faceUrls.delete(id); this.cachedFaces.delete(id);
+    }
     this.live = live;
     const token = ++this.liveUpdateToken;
     this.dismissHover();
@@ -490,7 +495,11 @@ export class TablePreviewScreen {
     const status = this.statusWidgetRect();
     if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
-    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}:${Boolean(prompt.attention)}` : "";
+    const inspectionFacesReady = [
+      ...(prompt?.inspectionCards ?? []).map(card => card.viewRef),
+      ...(prompt?.actions ?? []).flatMap(action => action.showFace && action.viewRef ? [action.viewRef] : []),
+    ].map(ref => this.faceCanvases.has(ref));
+    const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}:${Boolean(prompt.attention)}:${inspectionFacesReady}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
     this.turnPromptKey = key;
     if (this.dialogueHover) this.releaseHover();
@@ -557,6 +566,20 @@ export class TablePreviewScreen {
     note.text = prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
     note.top = `${page.noteTop}px`; note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
+    const inspectionCards = prompt.inspectionCards ?? [];
+    const cardLeft = (rect.w - inspectionCards.length * (page.cardWidth + 8) + 8) / 2;
+    inspectionCards.forEach((card, index) => {
+      const id = `turn-prompt:review:${card.viewRef}`;
+      const button = this.makeButton(id, card.name);
+      button.widthInPixels = page.cardWidth; button.heightInPixels = page.cardHeight;
+      button.leftInPixels = cardLeft + index * (page.cardWidth + 8); button.topInPixels = page.cardTop;
+      button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      button.paddingTop = "0px"; button.paddingBottom = "0px";
+      if (button.textBlock) button.textBlock.textWrapping = true;
+      this.addPromptFace(button, card.viewRef);
+      panel.addControl(button); this.turnPromptButtons.set(id, button);
+      this.promptPreviewRefs.set(id, card.viewRef);
+    });
     page.actions.forEach((action, index) => {
       const id = `legal:${action.id}`;
       const button = this.makeButton(id, action.label, action.selected);
@@ -566,6 +589,10 @@ export class TablePreviewScreen {
       button.left = `${12 + index % columns * (width + 8)}px`;
       button.top = `${page.top + Math.floor(index / columns) * page.rowHeight}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       if (button.textBlock) button.textBlock.textWrapping = true;
+      if (action.showFace && action.viewRef) {
+        if (button.textBlock) button.textBlock.paddingLeftInPixels = page.faceWidth + 16;
+        this.addPromptFace(button, action.viewRef, { w: page.faceWidth, h: page.faceHeight });
+      }
       panel.addControl(button); this.turnPromptButtons.set(id, button);
       if (action.viewRef) this.promptPreviewRefs.set(id, action.viewRef);
     });
@@ -586,6 +613,21 @@ export class TablePreviewScreen {
       button.isEnabled = enabled; panel.addControl(button);
       if (enabled) this.turnPromptButtons.set(id, button);
     }
+  }
+
+  private addPromptFace(button: Button, viewRef: string, size?: { w: number; h: number }): void {
+    const face = this.faceCanvases.get(viewRef);
+    if (!face) return;
+    const url = this.faceUrls.get(viewRef) ?? face.toDataURL("image/png");
+    this.faceUrls.set(viewRef, url);
+    const image = new GuiImage(`${button.name}:face`, url);
+    image.stretch = GuiImage.STRETCH_UNIFORM;
+    image.isHitTestVisible = false;
+    if (size) {
+      image.widthInPixels = size.w; image.heightInPixels = size.h;
+      image.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; image.leftInPixels = 8;
+    }
+    button.addControl(image);
   }
 
   refreshChrome(): void { this.syncLiveControls(); }
@@ -1288,9 +1330,9 @@ export class TablePreviewScreen {
       return [
         ...(this.sideAttachments?.isVisible && this.sideAttachmentRef ? [{ id: "preview:attachments", label: this.sideAttachments.textBlock?.text ?? "View attached cards", disabled: false }] : []),
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
-        ...[...this.turnPromptButtons.keys()].filter(id => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
-          .map(id => ({ id, label: id === "turn-prompt:show" ? this.live!.turnPrompt?.label ?? "Decision pending" : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}`
-            : id.endsWith(":next") ? "More answers" : "Previous answers", disabled: false })),
+        ...[...this.turnPromptButtons].filter(([id]) => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
+          .map(([id, button]) => ({ id, label: id.startsWith("turn-prompt:review:") ? `Inspect ${button.textBlock?.text}`
+            : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}` : button.textBlock?.text ?? "Decision pending", disabled: false })),
         ...(this.live.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") && !this.discardBrowserSeat && !this.state?.inspectingId
           ? [{ id: "turn-prompt:hide", label: "Hide decision prompt", disabled: false }] : []),
         ...(this.chromeLayout().compact ? [
@@ -1401,6 +1443,11 @@ export class TablePreviewScreen {
     if (id === "turn-prompt:inspect") {
       const source = this.live?.turnPrompt?.source;
       if (source) this.live!.onAction(`inspect:${source.viewRef}`);
+      return;
+    }
+    if (id.startsWith("turn-prompt:review:")) {
+      const ref = this.promptPreviewRefs.get(id);
+      if (ref && this.turnPromptButtons.has(id)) this.live?.onInspectCard?.(ref);
       return;
     }
     if (id === "turn-prompt:next" || id === "turn-prompt:previous") {
@@ -1526,6 +1573,7 @@ export class TablePreviewScreen {
         }
       }
       this.faceUrls.clear();
+      if (this.live?.turnPrompt?.inspectionCards || this.live?.turnPrompt?.actions.some(action => action.showFace)) this.turnPromptKey = "";
       const hovered = this.state?.cards.find((card) => card.instanceId === this.hoverId);
       if (hovered && this.sidePreview?.isVisible) this.showSidePreview(hovered);
       if (hovered) this.requestInspectionFace(hovered);

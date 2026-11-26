@@ -891,7 +891,8 @@ async function refresh(): Promise<void> {
         if (focusedAction === close.dataset.actionId) close.focus();
       }
     }
-    for (const card of [...session.observation.cards.filter(card => (card.zone === "hand" || card.zone === "deck") && !card.hidden), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
+    const inspectionRefs = choiceObservation.pending?.youAreChooser ? choiceObservation.pending.decision?.inspectionCardRefs : undefined;
+    for (const card of [...session.observation.cards.filter(card => !card.hidden && (inspectionRefs ? inspectionRefs.includes(card.viewRef) : card.zone === "hand" || card.zone === "deck")), ...(session.observation.pending?.decision?.kind === "hand-discard" ? session.observation.hand : [])]) {
       const inspect = document.createElement("button"); inspect.textContent = "Inspect " + card.name;
       inspect.addEventListener("click", () => inspectMatchCard(card.viewRef));
       a11y.append(inspect);
