@@ -13,8 +13,9 @@ use super::{
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
-    ConflictState, ConflictStateRecurringKind, ConflictStateStatus, MarkName, OngoingCardPolicy, PhaseName,
-    ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
+    ConflictState, ConflictStateRecurringKind, ConflictStateStatus,
+    EnhancementOrContingencyOrAftermath, MarkName, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
+    SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
 
@@ -73,11 +74,7 @@ impl Engine {
                 truthy(rule.support_babylon_half)
                     || truthy(rule.death_of_kosh)
                     || rule.cosmic_outcome.is_some()
-                    || rule.continuity_policy.is_some()
-                    || rule
-                        .require_faction_marks
-                        .as_ref()
-                        .is_some_and(|m| m.mark == MarkName::Shadow && m.amount > 0),
+                    || rule.continuity_policy.is_some(),
                 "conflictStrength: a special conflict",
             )?;
         }
@@ -249,6 +246,38 @@ impl Engine {
         Ok(count)
     }
 
+    /// A conflict that requires Shadow marks is opposed by each aftermath that opposes such
+    /// conflicts, for the Vorlon and Babylon 5 influence together.
+    fn shadow_mark_opposition(&self, conflict: &ConflictState) -> EngineResult<f64> {
+        let printed = printed_conflict(conflict)?;
+        let requires_shadow = conflict_part(&printed)
+            .and_then(|rule| rule.require_faction_marks.as_ref())
+            .is_some_and(|marks| marks.mark == MarkName::Shadow && marks.amount > 0);
+        if !requires_shadow {
+            return Ok(0.0);
+        }
+        let mut aftermaths = 0.0;
+        for source in self.state.instances.values() {
+            if source.converted_card_type == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| truthy(a.shadow_mark_conflict_opposition))
+                })
+            {
+                aftermaths += 1.0;
+            }
+        }
+        if aftermaths == 0.0 {
+            return Ok(0.0);
+        }
+        Ok(aftermaths
+            * (self.state.vorlon_influence as f64 + self.effective_babylon_influence()?.0))
+    }
+
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
@@ -299,6 +328,7 @@ impl Engine {
                 .reader()
                 .current_ability(host, &definition, AbilityName::Military)?;
         }
+        opposition += self.shadow_mark_opposition(conflict)?;
         if let Some(host) = conflict
             .target_card_id
             .as_deref()

@@ -182,7 +182,6 @@ impl Engine {
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
                     || truthy(rule.babylon_excalibur_military_support)
-                    || truthy(rule.choose_alternate_participation)
                     || rule.search_outcome.is_some()
                     || rule.civic_outcome.is_some()
                     || rule.continuity_policy.is_some(),
@@ -1118,6 +1117,27 @@ impl Engine {
         {
             return Ok(false);
         }
+        // An untyped conflict that chooses its abilities allows only the listed ones.
+        if conflict.r#type == "untyped"
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && let Some(rule) = rule
+            && truthy(rule.choose_alternate_participation)
+            && !truthy(rule.pawn_conflict)
+            && let Some(listed) = rule
+                .allow_alternate_participation
+                .as_ref()
+                .filter(|listed| !listed.is_empty())
+        {
+            let opposing = role == SupportOrOppose::Oppose
+                && rule
+                    .allow_alternate_opposition
+                    .iter()
+                    .flatten()
+                    .any(|ability| *ability == effective);
+            if !listed.contains(&effective) && !opposing {
+                return Ok(false);
+            }
+        }
         if self.participation_ability_banned()? {
             return Ok(false);
         }
@@ -1293,6 +1313,15 @@ impl Engine {
                 }),
             "conflictCanLowerTensions",
         )?;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && self
+                .conflict_behavior_for(conflict, card)?
+                .as_deref()
+                .and_then(|behavior| behavior.conflict.as_ref())
+                .is_some_and(|rule| truthy(rule.choose_alternate_participation))
+        {
+            return self.alternate_participation_choices(card, conflict, role);
+        }
         if role != SupportOrOppose::Oppose
             || conflict.r#type != "military"
             || blanked
@@ -1338,6 +1367,98 @@ impl Engine {
         let mut allowed: Vec<Chosen> = Vec::new();
         for option in options {
             if self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+                && !allowed.contains(&option)
+            {
+                allowed.push(option);
+            }
+        }
+        Ok(allowed)
+    }
+
+    /// The `chooseAlternateParticipation` branch of `contextualParticipationOptions`, with
+    /// `halfParticipationOptions`. Attached participation abilities are none here: the scope
+    /// guard refuses every card that grants one.
+    fn alternate_participation_choices(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Vec<Chosen>> {
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        guard(
+            !blanked && character.is_some_and(|c| truthy(c.snapshot_half_psi)),
+            "contextualParticipationOptions: a snapshot half Psi",
+        )?;
+        // An untyped conflict has no ability of its own.
+        let fallback = ability_named(&conflict.r#type);
+        let opposition = if role == SupportOrOppose::Oppose {
+            self.opposition_abilities(conflict)?
+        } else {
+            Vec::new()
+        };
+        let halved = |ability: AbilityName| {
+            conflict
+                .half_alternate_opposition_abilities
+                .iter()
+                .flatten()
+                .any(|a| *a == ability)
+        };
+        let mut shared: Vec<AbilityName> = fallback.into_iter().collect();
+        shared.extend(conflict.alternate_participation_abilities.iter().copied());
+        let mut options: Vec<Chosen> = shared.iter().copied().map(Chosen::plain).collect();
+        options.extend(opposition.iter().map(|&source| Chosen {
+            source,
+            counts_as: source,
+            half: halved(source),
+        }));
+        if let Some(fallback) = fallback {
+            for source in self.conversion_sources(card, fallback)? {
+                options.push(Chosen {
+                    source,
+                    counts_as: fallback,
+                    half: false,
+                });
+            }
+        }
+        if let Some(half) = character
+            .filter(|_| !blanked)
+            .and_then(|c| c.use_half_ability_as.as_ref())
+            && self.participation_ability_value(card, conflict, role, half.source)? > 0.0
+        {
+            let mut seen: Vec<AbilityName> = Vec::new();
+            for &counts_as in shared.iter().chain(opposition.iter()) {
+                if seen.contains(&counts_as) {
+                    continue;
+                }
+                seen.push(counts_as);
+                if half.r#as.contains(&counts_as)
+                    && self.ability_use_allowed(card, half.source, role, conflict, counts_as)?
+                {
+                    options.push(Chosen {
+                        source: half.source,
+                        counts_as,
+                        half: true,
+                    });
+                }
+            }
+        }
+        if role == SupportOrOppose::Oppose
+            && fallback == Some(AbilityName::Military)
+            && !blanked
+            && character.is_some_and(|c| truthy(c.opposing_military_with_psi))
+        {
+            options.push(Chosen::plain(AbilityName::Psi));
+        }
+        let definition = self.def(card)?;
+        let mut allowed: Vec<Chosen> = Vec::new();
+        for option in options {
+            if self
+                .reader()
+                .current_ability(card, &definition, option.source)?
+                > 0.0
+                && self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
                 && !allowed.contains(&option)
             {
                 allowed.push(option);

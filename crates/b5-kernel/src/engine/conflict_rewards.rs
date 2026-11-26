@@ -36,13 +36,10 @@ fn positive(amount: Option<JsNumber>) -> Option<f64> {
 /// The named guard for a reward op that is not translated.
 fn reward_op_path(op: &str) -> &'static str {
     match op {
-        "convertConflict" => "applyOps: convertConflict",
-        "becomeIsaGlobalAftermath" => "applyOps: becomeIsaGlobalAftermath",
         "continuityCard" => "applyOps: continuityCard",
         "discardTarget" => "applyOps: discardTarget",
         "drawCards" => "applyOps: drawCards",
         "transferInfluenceFromTarget" => "applyOps: transferInfluenceFromTarget",
-        "timeJumpWin" => "applyOps: timeJumpWin",
         "returnConflictToHand" => "applyOps: returnConflictToHand",
         "cosmicConflict" => "applyOps: cosmicConflict",
         "conditionConflict" => "applyOps: conditionConflict",
@@ -129,6 +126,7 @@ impl Engine {
 
     // ts: Engine.applyConflictCardRewards
     pub(crate) fn apply_conflict_card_rewards(&mut self, id: &str) -> EngineResult<()> {
+        self.recurring_rewards(id)?;
         self.conflict_reward_guards(id)?;
         self.record_conflict_turn_obligations(id)?;
         self.character_outcome_reward_guard(id)?;
@@ -162,7 +160,6 @@ impl Engine {
             rule.is_some_and(|r| r.late_conflict_kind.is_some()),
             "lateConflictRewards",
         )?;
-        guard(conflict.recurring_kind.is_some(), "recurringRewards")?;
         if let Some(rule) = rule {
             guard(
                 rule.continuity_policy.is_some(),
@@ -649,12 +646,6 @@ impl Engine {
         ops: &[EffectOp],
         targets: &[String],
     ) -> EngineResult<()> {
-        guard(
-            targets
-                .iter()
-                .any(|target| self.state.instances.contains_key(target)),
-            "applyOps: card targets",
-        )?;
         let source = self
             .state
             .instances
@@ -665,14 +656,62 @@ impl Engine {
             "applyOps: a group source",
         )?;
         faction(&self.state, actor)?;
+        let card_targets: Vec<&str> = targets
+            .iter()
+            .map(String::as_str)
+            .filter(|target| self.state.instances.contains_key(*target))
+            .collect();
         for op in ops {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
+            // Only an op that ignores its card targets runs with one, and only when the effect
+            // applies to each of them.
+            if !card_targets.is_empty() {
+                guard(
+                    !value
+                        .get("op")
+                        .is_some_and(|kind| kind == "convertConflict" || kind == "timeJumpWin"),
+                    "applyOps: card targets",
+                )?;
+                self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
             self.apply_reward_op(actor, source_id, &value, targets)?;
             self.check_shadow_war_threshold()?;
         }
         self.record_babylon_milestone()
+    }
+
+    /// `applyOps` drops the card targets an effect does not apply to; a refusal is not
+    /// translated.
+    fn card_targets_accept(
+        &self,
+        actor: &str,
+        source_id: &str,
+        card_targets: &[&str],
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let source = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?;
+        let seats: Vec<&str> = targets
+            .iter()
+            .filter_map(|target| target.strip_prefix("seat:"))
+            .collect();
+        for target in card_targets {
+            let card = self
+                .state
+                .instances
+                .get(*target)
+                .ok_or(EngineError::Invariant("an effect target is missing"))?;
+            guard(
+                !self.effect_source_applies(source, card, Some(actor), &seats)?,
+                "applyOps: a protected target",
+            )?;
+        }
+        Ok(())
     }
 
     fn apply_reward_op(
@@ -695,6 +734,9 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "becomeIsaGlobalAftermath" => self.become_isa_global_aftermath(source_id),
+            "convertConflict" => self.convert_conflict(actor, source_id, op),
+            "timeJumpWin" => self.time_jump_win(actor, source_id),
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
             "loseInfluence" => {
                 let victim = if who == Some("actor") || targets.is_empty() {
@@ -1068,7 +1110,7 @@ impl Engine {
 
     // ts: Engine.loseRating
     /// The rating lost, for a loss attributed to the rewarding conflict.
-    fn lose_rating(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
+    pub(crate) fn lose_rating(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
         guard(
             amount > 0.0
                 && self
@@ -1094,16 +1136,7 @@ impl Engine {
         if lost > 0 {
             self.queue_influence_loss_guard(seat)?;
         }
-        guard(
-            self.any_in_play(|card, behavior| {
-                !card.face_down
-                    && behavior.conflict.as_ref().is_some_and(|c| {
-                        c.recurring_kind
-                            == Some(crate::model::ConflictStateRecurringKind::Thirdspace)
-                    })
-            })?,
-            "recurringThirdspaceEliminations",
-        )?;
+        self.recurring_thirdspace_guard()?;
         if lost > 0
             && let Some(conflict_id) = conflict_id
         {
@@ -1180,7 +1213,7 @@ impl Engine {
 
     // ts: Engine.recordBenefit
     /// `partial` holds the operation's fields other than its ID, reversibility and contexts.
-    fn record_benefit(&mut self, partial: Value) -> EngineResult<()> {
+    pub(crate) fn record_benefit(&mut self, partial: Value) -> EngineResult<()> {
         let Value::Object(partial) = partial else {
             return Err(EngineError::Unrepresentable(
                 "recordBenefit: the record is not an object".to_owned(),

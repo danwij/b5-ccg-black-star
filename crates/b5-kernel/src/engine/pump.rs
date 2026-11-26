@@ -53,6 +53,19 @@ impl Engine {
         })
     }
 
+    /// `lateConflictKind(card)` is set: the card's printed conflict is a legitimacy or tyranny.
+    fn late_conflict_kind(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        Ok(get_behavior(reference)?
+            .as_ref()
+            .and_then(|behavior| behavior.conflict.as_ref())
+            .is_some_and(|conflict| conflict.late_conflict_kind.is_some()))
+    }
+
     // ts: Engine.checkNeutralization
     /// Only positive normal damage can neutralize; a card without it is left alone.
     pub(crate) fn check_neutralization(&mut self, id: &str) -> EngineResult<()> {
@@ -600,12 +613,23 @@ impl Engine {
         let continuing = self.state.damage_command_continuation.is_some()
             || self.state.discard_command_continuation.is_some();
         // ts: Engine.promptResolutionService
+        // Only a face-up refusal or reparations source in play can prompt or record anything.
         if !continuing
             && self.state.attack_damage_batch.is_none()
             && self.pending_flow() != Some("resolution-service")
             && self.state.phase == PhaseName::Resolution
         {
-            return unsupported("promptResolutionService");
+            for source in self.state.instances.values() {
+                let serves = self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.aftermath.as_ref().is_some_and(|aftermath| {
+                        serde_json::to_value(aftermath.recovery_service)
+                            .is_ok_and(|kind| kind == "refusal" || kind == "reparations")
+                    })
+                });
+                if serves && self.in_play(source) && !source.face_down {
+                    return unsupported("promptResolutionService");
+                }
+            }
         }
         // ts: Engine.promptInfluenceLossResponse
         if !continuing {
@@ -878,8 +902,22 @@ impl Engine {
             return unsupported("reconcileOngoingPromotions");
         }
         // ts: Engine.reconcileResolutionPsiDeparture
+        // Only a character that leaves at its resting Psi is discarded here.
         if self.state.phase == PhaseName::Resolution {
-            return unsupported("reconcileResolutionPsiDeparture");
+            self.with_discard_batch(|engine| {
+                for source in engine.state.instances.values() {
+                    let departs = engine.behavior(source)?.is_some_and(|behavior| {
+                        behavior
+                            .character
+                            .as_ref()
+                            .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
+                    });
+                    if departs && engine.in_play(source) && !engine.host_text_blanked(source)? {
+                        return unsupported("reconcileResolutionPsiDeparture");
+                    }
+                }
+                Ok(())
+            })?;
         }
         self.fleet_leader_eligibility_guard()?;
         // ts: Engine.reconcileAgendaPolicies
@@ -1002,6 +1040,7 @@ impl Engine {
                 && card.converted_card_type
                     == Some(crate::model::EnhancementOrContingencyOrAftermath::Aftermath)
                 && !card.face_down
+                && self.late_conflict_kind(card)?
             {
                 return unsupported("lateConflictConverted");
             }

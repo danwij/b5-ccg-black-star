@@ -44,6 +44,8 @@ mod pump;
 mod queries;
 mod random;
 mod ratings;
+mod recurring;
+mod reward_conversion;
 mod setup;
 mod shadow_war;
 mod sponsor_costs;
