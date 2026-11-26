@@ -156,6 +156,23 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Not carried yet.** `nativeCharacterOffers` and `nativeNonCharacterOffers`, which `actionOptions` records on the engine outside the match state, are read only when a later gameplay command validates its performer. The gameplay spine must add them.
 - **Remaining for later gameplay work:** the action option guards that gameplay states hit most in `wide1`: `drakhBatchActions` (first-action conflicts), `lateConflictMachineActions`, `foreignFleetActions`, `canPromote` and the activation options. Several are stricter than they need to be (any initiated conflict, any opposing fleet) and can be narrowed first.
 
+**Phase 2 gameplay spine, milestone 2 (Action Round answers), partly done (2026-11-26):**
+
+- **Harness.** Gameplay commands answering an Action Round prompt now run on the structural engine (`B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY`, default `action`), reported by flow, kind and option, apart from the setup gate. TypeScript's performer records (`nativeCharacterOffers`, `nativeNonCharacterOffers`) travel with the before-state and are compared afterwards; Rust keeps them in `Engine::offers`, empty again after a rolled-back command.
+- **Translated** (`engine/action_resolve.rs`, `action_end.rs`, `marked_plays.rs`): `submitChoice` and named commands through `resolveAction` for `pass`; chance bookkeeping, `queueChaos`, the resume stack, `afterAction` and the next seat's prompt; `endAction` and a Resolution round with no conflicts into the Draw round's first discard prompt. Along that path also `observeMarkedCardPlays`, `promptVerdictTension`, the settlement-partner and Overwhelmed checks, `canHeal` with the heal option and its preview, and narrower Rangers, fleet-leader, first-action, Great Machine and repair guards.
+- **Result** (`.b5-experiments/spine2-20261126/wide1`: the 46-file milestone 1 sample and eight more files, 54 files, 2,118 tests):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, the other 26 at guards that predate this milestone;
+  - Action Round commands: 6,832, of which 3,818 match, 3,009 are not translated and 5 are Rust errors; 0 divergences, and every match projects as in TypeScript;
+  - `setPreference` 3,788 match, 9 not translated;
+  - `pass` 27 match of 213;
+  - other `submitChoice` answers 3 match of 2,815;
+  - the four `phase4` iteration files of milestone 1 contain **no** `pass` answers, so the milestone's pass criterion is not met on them in any meaningful sense, and is not met on the wider files.
+- **Probes.** In run `run4` (8 files, every third command) `canHeal`, `highestBid`, `observeMarkedCardPlays`, `actionOptions`, `completeVerdictReveal` and `pump` had 0 divergences. Five tests in that run timed out because the machine slept mid-run.
+- **Run limits.** The 5 Rust errors are `play` commands in `phase4-war-deck-completion-five`, whose test-built definitions carry a `cardTypes` field the typed content refuses. Six planner tests (`turn-planning-agent`, `public-action-sandbox`) fail while gameplay commands are compared and pass with `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0`: the added work exceeds their time budgets. A full gate must settle both before it can pass.
+- **Frontier of `pass`** (186 commands): `participationOptions` 28, conflicts to resolve 20, Thirdspace eliminations 18, `promptConquestResponse` 16, the auto-answered discard 14, `canPromote` 14, `reconcileWhileRotatedActions` 13, `monitoredObserveNative` 12, `reconcileTimingEnhancements` 10, `canIsaAmbassadorRepair` 10, activation options 6, a neutralized supporting card at Draw 6, other 19.
+- **Frontier of other answers** (2,812 not matched): attacks stop at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 879; `canPromote` 270; `withNativeCharacterActor` 180; activation options 166; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 62; other 112 (including the 5 Rust errors).
+- **Remaining:** `participationOptions` and conflict resolution (the main part of the pass path), the Draw, buy and Ready chain behind the discard prompt, the mercenary action, then `withNativeCharacterActor` and the other action answers, led by attack, sponsor and play.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
