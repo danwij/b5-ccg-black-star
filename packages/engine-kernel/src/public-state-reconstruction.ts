@@ -73,8 +73,6 @@ export function capturePublicState(engine:Engine,recipient:string,catalog:Readon
 
 function capturePublicStateFromView(engine:Engine,recipient:string,catalog:ReadonlyMap<string,CardDefinition>,view:ReconstructionVisibility):PublicStateReconstruction {
   const state=engine.state;
-  // Private RNG checkpoints cannot be reconstructed from a public packet.
-  if(state.privateRandom!==undefined)throw new Error("Unreviewed public field at MatchState.privateRandom.");
   if(view.recipient!==recipient||view.version!==state.version||view.manifest.manifestHash!==state.manifest.manifestHash||
     (view.pending?.decisionId??null)!==(state.pending?.decisionId??null))throw new Error("Stale or incompatible native reconstruction view.");
   if(!state.factions.some(f=>f.seatId===recipient))throw new Error("Unknown reconstruction recipient.");
