@@ -330,6 +330,32 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. Playing aftermaths.
   4. `attackTargets`, `actionOpportunityPreview`, monitored deals and `legalFactionEnhancementTargets`.
 
+**Phase 2 gameplay spine, milestone 11 (participation in special conflicts, faction pairs and the motive prompt), done (2026-11-26):**
+
+- **Special conflicts** (`engine/participation.rs`): the three kinds the sample reached. Search conflicts, with the raid's one supporting fleet using Military; the racial fleet skirmish (`skirmishRoleAllowed`, `skirmishCardAllowed`, and the fleet-leader case of `participationTextAllows`); and continuity conflicts, with the onslaught's home-defense exception and the ISA president's admission (`mobilizationPresident`). `conflictStrength` accepts continuity conflicts outside the Resolution round, except `destroy-babylon` and `maintain`.
+- **Faction pairs** (`engine/declare_choices.rs`): `factionPairChoices` with the war, ending-a-war and non-aggression rules, the offer check, the prompt and its answer.
+- **Motive payment** (same file): `motivePayments` and the prompt. Mark totals are read only for a plainly marked Techno-mage; attachments, bestowed marks and Fate Awaits are guards.
+- **Still guarded:** the other special conflicts (faction services, civic outcomes, multilateral, pawn, limited strike, sustained psi attack, targeted resolution, highest-trait and single-participant rules, original race, Babylon Excalibur), participation by every card mechanism listed in milestone 3, and continuity conflicts in the Resolution round.
+- **Not translated:** the motive payment's answer, which needs the `purgeMark` effect. A lone payment is answered automatically, so the 7 motive declarations in the sample now stop there instead of at the declaration.
+- **Harness.** `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` now also covers `faction-pair-conflict-target`. The `probe.rs` test module moved to the end of the file, which clears a `cargo clippy --all-targets` warning.
+- **Result** (`.b5-experiments/spine-20261125/spine11-20261126/wide2`, the same 54 files and 2,118 tests; one planner test, `public-action-sandbox` "uses the native follow-up…", failed under the load of the run and passes with its file alone, run `sandbox1`. The first wide run, `wide1`, failed it and four `turn-planning-agent` tests):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 4,160 match (was 4,141) and 3,214 are not translated; 0 divergences;
+  - `pass` 114 of 195, as before; `setPreference` 3,796 of 3,797; other Action Round answers 3, as before; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, discard 9 of 9, buy 5 of 5, discard-order 31 matched, all as before;
+  - `declare` prompt answers: 165 of 270 (was 161): `setPreference` 44 of 44, card declarations 117 of 212 (was 113), war 2 of 3, decline 2 of 5, printed 0 of 3, plague repeat 0 of 3;
+  - target answers: faction 15 of 19 (was 0), location 8 of 10, race 4 of 10, war 1 of 1. No faction-pair answer is in the sample; two matched on the diplomatic-state files (run `probe3`).
+- **Why the gain is small:** most declarations that used to stop at the special conflict now go on to the next untranslated step, mainly `actionOpportunityPreview`.
+- **Frontier** of declaration and target answers (117): `actionOpportunityPreview` 69, `legalFactionEnhancementTargets` 10, the motive payment's answer 7, time jump 7, payments in the Action round 5, printed 3, plague repeat 3, feint duties, foreign character actions, activation options, stored bluff cards and outpost tension 2 each, others 1 each. `participation: special conflict` and the faction-pair prompt are gone.
+- **Frontier** of `pass` (81, unchanged): `actionOpportunityPreview` 16, `attackTargets` 14, `monitoredObserveNative` 12, `legalFactionEnhancementTargets` 10, activation options 6, `outsideAttackAbility: fleets` 4, `eventAdditionalTargetLegal` 4, Nanotech Plague victory 3, `markNeutralized` 3, others 9.
+- **Probes** `factionPairChoices` (every pair behavior and seat), `motivePayments` and `participationTextAllows` (as a card and as a leader) are new. Probing every command on six files (`probe3`, 198 tests) and every tenth on the 54: no divergences. Planted errors were reported for the pair war requirement, the motive mark threshold (`mutation1`), the skirmish's race rule and, through command divergences, the raid's fleet option (`mutation2`). The sources were restored and checked by hash.
+- **Unverified:** a planted error in the skirmish's one-fleet-a-side cap was **not** reported (`mutation1`), because no probed state had a skirmish fleet already committed. No run is known to have reached the fleet-leader skirmish case, the onslaught exception, an ISA president actually ignoring race, a civil war with three members, a non-aggression pair against an existing treaty, or the motive guards. `motivePayments` gave a non-empty answer in few states (11 of 4,037 on the 54 files). No full gate ran.
+- **Proposed next parts:**
+  1. `actionOpportunityPreview`, now the largest block (85 of the 198 declaration, target and pass stops). It needs lead and activate resolution on a what-if state.
+  2. `legalFactionEnhancementTargets` (20), then the `purgeMark` effect with the motive answer (7) and time jump (7).
+  3. Printed declarations (which need `rotateCard`) and the plague repeat.
+  4. Playing aftermaths and `attackTargets`.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
