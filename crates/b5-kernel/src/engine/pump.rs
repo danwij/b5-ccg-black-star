@@ -380,6 +380,75 @@ impl Engine {
         Ok(())
     }
 
+    /// The pump's "while rotated" check: stop a sustained ability whose source readied (without
+    /// a preserved boost), was neutralized or left play.
+    fn end_sustained_abilities(&mut self) -> EngineResult<()> {
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(source) = self.state.instances.get(&id) else {
+                continue;
+            };
+            let Some(ability) = source.sustained_ability.as_ref() else {
+                continue;
+            };
+            if ability.spec.while_rotated != Some(true) {
+                continue;
+            }
+            let preserved = self.state.source_actions.iter().flatten().any(|action| {
+                action.boost.as_ref().is_some_and(|boost| boost.id == ability.id)
+                    && action.preserved
+                    && !action.canceled
+            });
+            if source.neutralized && source.leaders_world_theo.is_some() {
+                return unsupported("leadersWorldTheoSustained");
+            }
+            if !source.rotated && !preserved || source.neutralized || !self.in_play(source) {
+                self.stop_sustained_ability(&id)?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.stopSustainedAbility
+    fn stop_sustained_ability(&mut self, source_id: &str) -> EngineResult<()> {
+        let boost = self
+            .state
+            .instances
+            .get(source_id)
+            .and_then(|source| source.sustained_ability.as_ref())
+            .map(|ability| ability.id.clone());
+        let record = self
+            .state
+            .source_actions
+            .iter_mut()
+            .flatten()
+            .find(|action| action.boost.as_ref().map(|b| &b.id) == boost.as_ref());
+        let mut canceled = false;
+        if let Some(record) = record {
+            canceled = record.canceled;
+            if !record.canceled {
+                record.stopped = Some(true);
+            }
+        }
+        if let Some(boost) = boost.filter(|id| !id.is_empty())
+            && !canceled
+        {
+            for target in self.state.instances.values_mut() {
+                target
+                    .continuous
+                    .retain(|modifier| modifier.sustain_action_id.as_ref() != Some(&boost));
+            }
+        }
+        if let Some(source) = self.state.instances.get_mut(source_id) {
+            source.sustained_ability = None;
+        }
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            self.check_neutralization(&id)?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.timingEnhancements
     /// Whether a face-up enhancement in play can be asked for a designation or be removed by its
     /// timing rule: Calling the Shots, propaganda, underground resistance, "corporations go on"
@@ -1012,14 +1081,7 @@ impl Engine {
         {
             return unsupported("action controls");
         }
-        if self.state.instances.values().any(|source| {
-            source
-                .sustained_ability
-                .as_ref()
-                .is_some_and(|ability| ability.spec.while_rotated == Some(true))
-        }) {
-            return unsupported("stopSustainedAbility");
-        }
+        self.end_sustained_abilities()?;
         // Live-count bonuses and ability auras can change after any action.
         let presence = self.pump_ability_presence()?;
         let penalised = self

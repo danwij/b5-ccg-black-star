@@ -688,6 +688,36 @@ impl Engine {
         Ok(())
     }
 
+    /// Leading needs one of the seat's supporting fleets, or another seat's under an officer
+    /// exchange; Alyt needs an Alyt enhancement on the character and any fleet.
+    fn leading_guard(&self, actor: &str, character: &CardInstance) -> EngineResult<()> {
+        let exchange = self
+            .state
+            .relations
+            .iter()
+            .any(|relation| relation.kind == "officer-exchange");
+        let mut alyt = false;
+        for source in self.state.instances.values() {
+            alyt |= source.attached_to.as_deref() == Some(character.id.as_str())
+                && self.behaves(source, |b| {
+                    b.enhancement.as_ref().is_some_and(|e| e.alyt == Some(true))
+                })?;
+        }
+        for fleet in self.state.instances.values() {
+            if !self.in_play(fleet) || fleet.neutralized {
+                continue;
+            }
+            let own = fleet.controller_seat == actor && fleet.zone == ZoneName::Support;
+            if !(own || exchange || alyt) {
+                continue;
+            }
+            let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet
+                || self.continuity_kind(fleet)? == Some(ContinuityCardPolicy::Syria);
+            guard(fleet_type, "fleetLeaderAllowed")?;
+        }
+        Ok(())
+    }
+
     /// `freeRepairSources` and `canRepair`: repairs need a damaged, unrotated, standing fleet or
     /// location; a free repair also needs a Drakh fleet and a ready repairer.
     fn repair_guard(&self, card: &CardInstance) -> EngineResult<()> {
@@ -975,11 +1005,21 @@ impl Engine {
                 .any(|grant| grant.seat_id == actor && grant.turn == self.state.turn),
             "abilityActionPlans",
         )?;
-        // canIsaAmbassadorRepair needs the Isa.
-        guard(
-            self.state.isa.exists && self.state.isa.members.iter().any(|seat| seat == actor),
-            "canIsaAmbassadorRepair",
-        )?;
+        // canIsaAmbassadorRepair needs the Isa and a damaged fleet the ambassador can repair.
+        if self.state.isa.exists && self.state.isa.members.iter().any(|seat| seat == actor) {
+            for card in self.state.instances.values() {
+                guard(
+                    self.in_play(card)
+                        && card.normal_damage > 0
+                        && self.behaves(card, |b| {
+                            b.fleet
+                                .as_ref()
+                                .is_some_and(|f| f.isa_ambassador_repair.is_some())
+                        })?,
+                    "canIsaAmbassadorRepair",
+                )?;
+            }
+        }
         // recoveryActionLegal
         guard(
             self.any_behavior(|card, behavior| {
@@ -1538,15 +1578,7 @@ impl Engine {
             {
                 continue;
             }
-            // Alyt and leading both need a fleet.
-            for fleet in self.state.instances.values() {
-                if !self.in_play(fleet) || fleet.neutralized {
-                    continue;
-                }
-                let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet
-                    || self.continuity_kind(fleet)? == Some(ContinuityCardPolicy::Syria);
-                guard(fleet_type, "fleetLeaderAllowed")?;
-            }
+            self.leading_guard(actor, card)?;
         }
         // seat-oppose
         guard(
