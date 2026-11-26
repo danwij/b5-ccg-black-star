@@ -28,6 +28,61 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it("pages illustrated follow-up choices while keeping their exact labels and commands", () => {
+    const input = observation();
+    const inspected = Array.from({ length: 10 }, (_, index) => ({ viewRef: `card-${index}`, name: "Duplicate", hidden: false }));
+    const options = [{ id: "decline", label: "Leave the deck in its original order" },
+      ...inspected.map((card, index) => ({ id: card.viewRef, label: `Duplicate (original position ${index + 1})` }))];
+    input.legalActions = options.map(option => ({ ...option, explanation: "" }));
+    input.pending = { decisionId: "ordering", chooserSeat: "you", youAreChooser: true, publicPrompt: "Ordering cards",
+      decision: { decisionId: "ordering", chooserSeat: "you", kind: "list", optional: false, prompt: "Choose the next card", min: 1, max: 1, options,
+        inspectionChoices: inspected.map(card => ({ optionId: card.viewRef, card: card as SeatObservation["cards"][number] })) } };
+    const f = setup(390, 700);
+    const prompt = turnActionPrompt(input)!;
+    f.live.turnPrompt = prompt;
+    Object.assign(f.live, { boardChoiceActions: options.map(option => ({ ...option, id: `legal:${option.id}`, disabled: false })) });
+    f.sync();
+    const buttons = Reflect.get(f.view, "turnPromptButtons");
+    expect(buttons.get("legal:decline").textBlock.paddingLeftInPixels).toBe(0);
+    expect(buttons.get("legal:card-0").textBlock.paddingLeftInPixels).toBeGreaterThan(0);
+    const board = { x: 0, y: 0, w: 390, h: 648 };
+    const first = turnPromptPage(prompt, board);
+    const paged = Array.from({ length: first.pages }, (_, index) => turnPromptPage(prompt, board, index).actions).flat();
+    expect(paged.map(({ id, label }) => ({ id, label }))).toEqual(options);
+    expect(first.buttonHeight).toBeGreaterThan(first.faceHeight);
+    f.view.perform("legal:card-0");
+    expect(f.onAction).toHaveBeenCalledWith("legal:card-0");
+    f.view.perform("turn-prompt:next");
+    expect(buttons.has("legal:card-0")).toBe(false);
+  });
+
+  it.each([[1280, 800], [390, 700]])("keeps review cards and page controls reachable at %sx%s", (width, height) => {
+    const f = setup(width, height);
+    const onInspectCard = vi.fn();
+    const review = { key: "review", question: "Review the shown hand (page 2 of 3). Tap a card to inspect it.",
+      source: { viewRef: "scan", name: "Telepathic Scan" },
+      actions: [{id: "page:0", label: "Previous cards"}, {id: "page:2", label: "Next cards"}, {id: "done", label: "Finished reviewing"}],
+      inspectionCards: [{viewRef: "a", name: "First"}, {viewRef: "b", name: "Second"}, {viewRef: "c", name: "Third"}] };
+    Object.assign(f.live, { onInspectCard, boardChoiceActions: review.actions.map(action => ({ ...action, id: `legal:${action.id}`, disabled: false })) });
+    f.live.turnPrompt = review;
+    f.sync();
+    const buttons = Reflect.get(f.view, "turnPromptButtons");
+    const tile = buttons.get("turn-prompt:review:b");
+    const next = buttons.get("legal:page:2");
+    expect(tile.topInPixels + tile.heightInPixels).toBeLessThan(next.topInPixels);
+    expect(f.view.getActions()).toContainEqual({ id: "turn-prompt:review:b", label: "Inspect Second", disabled: false });
+    tile.onPointerClickObservable.notifyObservers(undefined);
+    expect(onInspectCard).toHaveBeenCalledWith("b");
+    expect(f.onAction).not.toHaveBeenCalled();
+    f.view.perform("legal:page:2");
+    expect(f.onAction).toHaveBeenCalledWith("legal:page:2");
+    f.live.turnPrompt = { ...review, contentKey: "new-page", inspectionCards: [{viewRef: "d", name: "Fourth"}] };
+    f.sync();
+    expect(buttons.has("turn-prompt:review:b")).toBe(false);
+    f.view.perform("turn-prompt:review:b");
+    expect(onInspectCard).toHaveBeenCalledTimes(1);
+  });
+
   it("pulses the collapsed local action control in gold and stops on expansion or another player's turn", () => {
     const f = setup();
     f.live.turnPrompt = {key:"attention",compact:true,startCollapsed:true,attention:true,label:"Your action",actions:[{id:"pass",label:"Pass"}]};

@@ -106,7 +106,8 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   // the two displayed boards. Make its face available without adding a table mesh.
   if (observation.pending?.youAreChooser) {
     const source = observation.pending.decision?.sourceCard;
-    const choices = [source, ...(observation.legalActions ?? []).map(action => decisionChoiceCard(observation, action.id))];
+    const inspectionCards = observation.pending.decision?.inspectionCardRefs?.map(ref => visible.get(ref)) ?? [];
+    const choices = [source, ...inspectionCards, ...(observation.legalActions ?? []).map(action => decisionChoiceCard(observation, action.id))];
     for (const card of choices) {
       if (!card || card.hidden || publicCards.has(card.viewRef)) continue;
       publicCards.set(card.viewRef, card);

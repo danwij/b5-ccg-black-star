@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MatchSession } from "./match-session";
+import { turnActionPrompt } from "./turn-action-prompt";
 import { HUMAN, NARN, must } from "../../../packages/rules-fixtures/src/helpers";
 import { declareInspection, finishReview, inspectionTable, scoreMargin } from "../../../packages/rules-fixtures/src/inspection-conflicts-fixtures";
 
@@ -14,6 +15,7 @@ describe("Inspection conflict client choice", () => {
     const session = new MatchSession();
     session.lobby = { matchId: table.engine.state.matchId } as NonNullable<MatchSession["lobby"]>;
     session.observation = table.engine.project(HUMAN);
+    expect(turnActionPrompt(session.observation)?.actions.find(action => action.id === shown!.id)).toMatchObject({ viewRef: shown!.id, showFace: true });
     session["send"] = (message) => {
       if (message.type !== "submitCommand") throw new Error("Expected a semantic command.");
       must(table.engine.apply(HUMAN, message.command));

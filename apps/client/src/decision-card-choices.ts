@@ -5,6 +5,8 @@ import { actionReferencesCard } from "./card-actions";
 export function decisionChoiceCard(observation: SeatObservation, actionId: string): PublicCard | undefined {
   const id = actionId.replace(/^local:selection:toggle:/, "");
   const decision = observation.pending?.decision;
+  const inspected = observation.pending?.youAreChooser && decision?.inspectionChoices?.find(choice => choice.optionId === id)?.card;
+  if (inspected && !inspected.hidden) return inspected;
   const cards = [...new Map([...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : []),
     ...(decision?.sourceCard ? [decision.sourceCard] : [])].map(card => [card.viewRef, card])).values()].filter(card => !card.hidden);
