@@ -209,6 +209,22 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Frontier of other answers** (about 2,740 not matched): other `resolveActionNative` actions 960; attacks at `ongoingConsent` 951; activation options 269; `withNativeCharacterActor` 164; `outsideAttackAbility: fleets` 99; `enhancementAttachmentLegal` 77; `assistantTargets` 56; `attackTargets` 36; other under 30 each.
 - **Not done:** the auto-answered discard needs the Draw and buy chain (`requiredDraw`, `offerBuy`), and `monitoredObserveNative` needs the monitored-deal engine. Neither is cheap.
 
+**Phase 2 gameplay spine, milestone 5 (plain conflict scoring, part 1 of the split), done (2026-11-26):**
+
+- **Resolution flow** (`engine/conflict_scoring.rs`): the conflict queue (`conflictResolutionOrder` without ordering effects), `resolveNextConflict` with the checks before scoring, `scoreConflict` for a two-sided conflict that is not a war, the status and log, the checks of `continueResolvedConflict`, `openAftermath` and the first aftermath prompt.
+- **Strength:** `conflictStrength` and `contribution` also run in the Resolution round; the Resolution-only mechanisms are guards.
+- **Rewards** (`engine/conflict_rewards.rs`): `applyConflictCardRewards`, `applyOps` for `gainInfluence`, `loseInfluence`, `gainBabylonInfluence`, `loseBabylonInfluence`, `adjustUnrest` and `powerBonus`, and `gainInfluence`, `loseRating`, `recordBenefit` and `setUnrest` under them.
+- **Guarded, by name:** wars, multi-side conflicts, special conflicts, the other reward ops, aftermaths that could be played, and every other card mechanism on the path.
+- **Not translated:** `cleanupConflict`. It runs after the aftermath round (part 2) or for a canceled conflict, so no Action Round answer reaches it otherwise.
+- **Result** (`.b5-experiments/spine5-20261126/wide3`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - Action Round commands compared: 6,745, of which 3,855 match and 2,890 are not translated; 0 divergences;
+  - `pass` 56 of 195, **as before**; `setPreference` 3,796 of 3,797; other `submitChoice` answers 3; `monitoredDeal` 0 of 10.
+- **`pass` frontier** (139 commands): `scoreConflict` is gone. Its 40 commands now stop at `recurringRewards` 11, `becomeIsaGlobalAftermath` 10, a special conflict in strength 9, card targets of a reward 4, `convertConflict` 3 and `promptResolutionService` 3. None of the sample's resolved conflicts is plain, which is why no new pass matches. The other 99: special conflicts 15 (participation 9, strength 6), the auto-answered discard 14, `attackTargets` 14, `monitoredObserveNative` 12, `actionOpportunityPreview` 11, a neutralized supporting card at Draw 8, other 25.
+- **Probes** `beginResolution` runs the whole flow from any Action Round with a declared conflict, and `beginResolutionForced` does so with every conflict forced to succeed or fail (the harness's mutator probes can now take `run`). On the sample: 131 and 263 calls match, 64 and 127 reach a guard, 0 diverged. The probes found one divergence, now fixed: `openAftermath` opens a discard batch, which refreshes the discard ledger outside a command. The other batches on the path do the same.
+- **Unverified:** the probes reached won and lost outcomes, influence and Babylon 5 influence rewards and penalties, and the aftermath prompt with only the pass option. No run is known to have reached the `powerBonus` or `adjustUnrest` rewards, the printed per-margin and next-turn effects, the Psi-support failure, or the Resolution-only strength bonuses.
+- **Next:** part 2 (aftermaths: the aftermath prompt's answers, `cleanupCurrent`, `cleanupConflict` and the resolution end), then the special conflicts by sample frequency, recurring and ISA global aftermaths first.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
