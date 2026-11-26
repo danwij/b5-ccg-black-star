@@ -225,6 +225,22 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Unverified:** the probes reached won and lost outcomes, influence and Babylon 5 influence rewards and penalties, and the aftermath prompt with only the pass option. No run is known to have reached the `powerBonus` or `adjustUnrest` rewards, the printed per-margin and next-turn effects, the Psi-support failure, or the Resolution-only strength bonuses.
 - **Next:** part 2 (aftermaths: the aftermath prompt's answers, `cleanupCurrent`, `cleanupConflict` and the resolution end), then the special conflicts by sample frequency, recurring and ISA global aftermaths first.
 
+**Phase 2 gameplay spine, milestone 6 (special conflicts, first slice), done (2026-11-26):**
+
+- **Recurring** (`engine/recurring.rs`): `recurringRewards` for a failed planet or location destruction (the quarter loss), a planet win whose target is gone, and a Thirdspace win (rating losses, tokens, `recurringSchedule`). The Thirdspace check in `loseRating` now stops only when a faction would be eliminated.
+- **Reward cards** (`engine/reward_conversion.rs`): `becomeIsaGlobalAftermath`, `convertConflict` and `timeJumpWin`. `applyOps` accepts card targets for the two ops that ignore them.
+- **Special conflicts:** `chooseAlternateParticipation` in participation (Thirdspace, with the untyped ability filter and half abilities), and the Shadow-mark conflict opposition in strength.
+- **Narrowed guards:** `promptResolutionService` and `reconcileResolutionPsiDeparture` stop only with a source that could act, and `lateConflictConverted` only for a converted legitimacy or tyranny conflict.
+- **Guarded, by name:** `removeInstance` (a destroyed planet or location, a failed Nanotech Plague, a second copy of an ISA aftermath), `recurringRewards: a Nanotech Plague victory`, `recurringEliminate`, `convertConflict`'s target conversions, empathy counters, expulsion immunity and location hosts, and the other special participation texts.
+- **Result** (`.b5-experiments/spine6-20261126/wide1`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - Action Round commands compared: 6,745, of which 3,866 match and 2,879 are not translated; 0 divergences;
+  - `pass` 67 of 195 (was 56); `setPreference` 3,796 of 3,797; other `submitChoice` answers 3; `monitoredDeal` 0 of 10.
+- **`pass` frontier** (128 commands): `resolveOptionNative: aftermath` 16, `aftermathLegal` 14, `actionOpportunityPreview` 14, `attackTargets` 14, the auto-answered discard 14, `monitoredObserveNative` 12, `removeInstance` 11, a neutralized supporting card at Draw 8, activation options 6, `outsideAttackAbility: fleets` 4, Nanotech Plague victory 3, `neutralizationThreshold` 3, `recurringEliminate` 2, `eventAdditionalTargetLegal` 2, special participation 1, other 4. The former special-conflict strength stops are gone, and most recurring, ISA and conversion passes now reach the aftermath round.
+- **Probes.** `beginResolutionForced` has two more outcomes, `win-bare` and `lose-bare`, which take the aftermaths out of the hands so that a playable one does not stop the flow. On the recurring, ISA and faction-aura files, probing every command (`probe2`): forced resolution 252 match, 180 reach a guard; `beginResolution` 42 and 66; `participationOptions` 354 of 354; `canParticipate` 1,528 of 1,528; `conflictStrength` 167 of 177; 0 diverged. Deliberate errors in the quarter loss, the Thirdspace tokens, the ISA flag, the conversion margin and the Time Jump grant were each reported as divergences (`mutation1` to `mutation3`).
+- **Unverified:** a planet win whose target is gone, the Shadow-mark opposition, `convertConflict` to a target other than the faction, its skip conditions and duplicate refusal, and half abilities in an alternate-participation conflict were not reached by any run.
+- **Next:** the aftermath round (`aftermathLegal` and the aftermath answers), then `removeInstance`, which the recurring wins and losses need.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
