@@ -436,7 +436,8 @@ if (setting) {
         if (call.mutates) {
           // A mutator runs on its own copy, so the engine under test keeps its state.
           const copy = engineCopy(engine, stateText);
-          const result = (copy as unknown as Record<string, (...args: unknown[]) => unknown>)[call.method](...call.ts);
+          const result = call.run ? call.run(copy, ...(call.ts as never[]))
+            : (copy as unknown as Record<string, (...args: unknown[]) => unknown>)[call.method](...call.ts);
           const after = JSON.stringify(copy.snapshot());
           expected = { result: JSON.parse(JSON.stringify(result) ?? "null"), state: JSON.parse(after) };
           if (after !== stateText) totals.nonTrivial += 1;

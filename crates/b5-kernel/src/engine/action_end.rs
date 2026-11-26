@@ -1,5 +1,5 @@
 //! The end of the Action Round (gameplay spine, milestone 2): `endAction`, a Resolution round
-//! with no conflicts and the start of the Draw round up to the first discard prompt. Card-specific
+//! up to the conflict queue and the start of the Draw round up to the first discard prompt. Card-specific
 //! steps are guarded as elsewhere in the spine: each is refused whenever a card or a queued entry
 //! that could make TypeScript act is present.
 
@@ -9,9 +9,8 @@ use super::{
     helpers::active_factions,
 };
 use crate::model::{
-    AgendaBehaviorFactionService, Behavior, CardInstance, ConflictBehaviorResolutionPackage,
-    ConflictState, ConflictStateStatus, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
-    JsRecord, OngoingCardPolicy, PhaseName, ProlongedTalksStage, TurnRuleKind, ZoneName,
+    Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
+    JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -153,8 +152,7 @@ impl Engine {
     }
 
     // ts: Engine.beginResolution
-    /// With conflicts to resolve the round is not translated yet.
-    fn begin_resolution(&mut self) -> EngineResult<()> {
+    pub(crate) fn begin_resolution(&mut self) -> EngineResult<()> {
         guard(
             self.state.phase == PhaseName::Action
                 && !self.active_turn_rules(TurnRuleKind::FinalAction).is_empty(),
@@ -196,7 +194,6 @@ impl Engine {
             }),
             "bindFavorObligations",
         )?;
-        self.conflict_resolution_guard()?;
         guard(
             !self
                 .active_turn_rules(TurnRuleKind::LiquidationResolution)
@@ -216,243 +213,11 @@ impl Engine {
                 .is_some_and(|c| c.resolution_discard_at_resting_psi.is_some())
         })?;
         "order".clone_into(&mut self.state.substep);
-        self.state.resolution_queue = Vec::new();
-        self.state.cursor = 0;
-        self.resolve_next_conflict()
-    }
-
-    /// Conflict resolution is not translated past the checks before `scoreConflict`. With a
-    /// conflict to resolve, this names the first untranslated step TypeScript would reach for the
-    /// first conflict in resolution order, as `beginResolution` and `resolveNextConflict` run
-    /// them. It changes nothing: the command is refused either way.
-    fn conflict_resolution_guard(&self) -> EngineResult<()> {
-        let pending: Vec<&ConflictState> = self
-            .state
-            .conflicts
-            .iter()
-            .filter(|conflict| {
-                matches!(
-                    conflict.status,
-                    ConflictStateStatus::Initiated | ConflictStateStatus::Canceled
-                )
-            })
-            .collect();
-        if pending.is_empty() {
-            return Ok(());
-        }
-        for conflict in &pending {
-            let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
-            guard(
-                conflict.target_conflict_id.is_some()
-                    && behavior.is_some_and(|b| {
-                        b.conflict
-                            .as_ref()
-                            .is_some_and(|c| c.continuity_policy.is_some())
-                    }),
-                "mobilizationStartResolution",
-            )?;
-        }
-        guard(
-            pending
-                .iter()
-                .any(|conflict| conflict.status == ConflictStateStatus::Canceled),
-            "cleanupConflict: a canceled conflict",
-        )?;
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .conflict_order_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "conflictResolutionOrder: an ordering effect",
-        )?;
-        // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
-        let initiative = self.turn_order();
-        let first = pending.into_iter().min_by_key(|conflict| {
-            let group = if conflict.resolve_first {
-                0
-            } else if conflict.resolve_last.unwrap_or(false) {
-                2
-            } else {
-                1
-            };
-            let rank = initiative
-                .iter()
-                .position(|seat| *seat == conflict.initiator_seat)
-                .unwrap_or(initiative.len());
-            (group, rank, conflict.declaration_order)
-        });
-        let Some(conflict) = first else {
-            return Ok(());
-        };
-        self.pre_score_guard(conflict)?;
-        unsupported("scoreConflict")
-    }
-
-    /// The prompts and effects `resolveNextConflict` runs before it scores `conflict`.
-    fn pre_score_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
-        for other in &self.state.conflicts {
-            let behavior = super::content::get_behavior(Some(&other.behavior_id))?;
-            guard(
-                behavior.is_some_and(|b| {
-                    b.conflict.as_ref().is_some_and(|c| {
-                        c.resolution_package
-                            == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
-                    })
-                }),
-                "setResolutionContext: Complete Support",
-            )?;
-        }
-        guard(
-            self.state.homunculus_gains.iter().flatten().any(|grant| {
-                grant.turn == self.state.turn && grant.conflict_id == conflict.id
-            }),
-            "applyHomunculusSupport",
-        )?;
-        for entry in &conflict.commitments {
-            let optional = match self.state.instances.get(&entry.instance_id) {
-                Some(fleet) => self.behavior(fleet)?.is_some_and(|b| {
-                    b.fleet.as_ref().is_some_and(|f| {
-                        f.resolution_support
-                            .as_ref()
-                            .is_some_and(|support| support.optional.unwrap_or(false))
-                    })
-                }),
-                None => false,
-            };
-            guard(optional, "offerFleetResolutionSupport")?;
-        }
-        self.refuse_in_play("promptEyeResolution", |_, behavior| {
-            behavior
-                .agenda
-                .as_ref()
-                .is_some_and(|a| a.faction_service == Some(AgendaBehaviorFactionService::Eye))
-        })?;
-        self.refuse_in_play("promptResolutionCharacterOpposition", |_, behavior| {
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| c.resolution_opposition_per_location.unwrap_or(false))
-        })?;
-        if !conflict.pre_score_contingencies_done.unwrap_or(false) {
-            self.refuse_in_play(
-                "resolveNextConflict: a contingency before scoring",
-                |card, behavior| card.face_down && behavior.contingency.is_some(),
-            )?;
-        }
-        guard(
-            self.state.prolonged_talks.iter().flatten().any(|record| {
-                record.conflict_id == conflict.id
-                    && record.revoked != Some(true)
-                    && record.stage == ProlongedTalksStage::Waiting
-            }),
-            "postponeProlongedConflict",
-        )?;
-        self.refuse_in_play("promptIncomeVeto", |_, behavior| {
-            behavior
-                .aftermath
-                .as_ref()
-                .is_some_and(|a| a.conflict_income_veto.unwrap_or(false))
-        })?;
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card) && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Galen),
-                "promptGalenBoost",
-            )?;
-        }
-        let behavior = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        guard(
-            behavior.is_some_and(|b| {
-                b.conflict
-                    .as_ref()
-                    .is_some_and(|c| c.continuity_policy == Some(ContinuityCardPolicy::Subtle))
-            }),
-            "politicsSubtleBeforeScore",
-        )
-    }
-
-    // ts: Engine.resolveNextConflict
-    /// The empty queue: the end of the Resolution round.
-    fn resolve_next_conflict(&mut self) -> EngineResult<()> {
-        guard(
-            self.state.pending.is_none()
-                && self
-                    .state
-                    .holo_payment_queue
-                    .as_ref()
-                    .is_some_and(|queue| !queue.is_empty()),
-            "promptQueuedHolo",
-        )?;
-        self.refuse_in_play("promptRetainedValensWar", |card, behavior| {
-            !card.face_down
-                && !card.neutralized
-                && behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.valens_war == Some(true))
-        })?;
-        guard(
-            self.state.resolving_conflict_id.is_some(),
-            "setResolutionContext: a resolved conflict",
-        )?;
-        self.refuse_in_play("resolveNextConflict: resolution end damage", |_, behavior| {
-            behavior
-                .aftermath
-                .as_ref()
-                .is_some_and(|a| a.resolution_end_damage.is_some())
-        })?;
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .resolution_discards
-                .iter()
-                .flatten()
-                .any(|entry| entry.done != Some(true) && entry.turn == turn),
-            "resolveNextConflict: resolution discards",
-        )?;
-        guard(
-            self.state
-                .edgars_consequences
-                .iter()
-                .flatten()
-                .any(|entry| entry.done != Some(true) && entry.turn == turn),
-            "resolveNextConflict: Edgars consequences",
-        )?;
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::Thomas, false)?
-                .is_empty(),
-            "reactionThomasEnd",
-        )?;
-        guard(
-            self.state
-                .reaction_predictions
-                .iter()
-                .flatten()
-                .any(|entry| entry.settled != Some(true) && entry.turn == turn),
-            "reactionResolutionEnd: predictions",
-        )?;
-        guard(
-            self.state
-                .exposed_deadlines
-                .iter()
-                .flatten()
-                .any(|due| due.done != Some(true) && due.due_turn <= turn),
-            "applyExposedDeadlines",
-        )?;
-        guard(
-            self.state
-                .instances
-                .values()
-                .any(|card| card.consultant_deployment.is_some()),
-            "returnDeployedConsultants",
-        )?;
-        self.begin_draw()
+        self.queue_conflicts()
     }
 
     // ts: Engine.beginDraw
-    fn begin_draw(&mut self) -> EngineResult<()> {
+    pub(crate) fn begin_draw(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         if self.state.phase == PhaseName::Resolution
             && self.state.resolution_search_turn != Some(turn)

@@ -11,6 +11,7 @@ use super::{
     stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
+    ConflictStateStrengthAdjustments,
     AbilityName, CardInstance, CardType, CommitmentRole, ConflictState, ConflictStateStatus,
     ContinuityCardPolicy, EnhancementBehavior, EnhancementBehaviorConflictControl,
     EnhancementOrContingencyOrAftermath, OngoingCardPolicy, SupportOrOppose, ZoneName, js,
@@ -594,13 +595,28 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.activeStrengthAdjustments
     /// The support and opposition the conflict's live adjustments add.
     pub(crate) fn strength_adjustment_totals(
         &self,
         conflict: &ConflictState,
     ) -> EngineResult<(f64, f64)> {
         let (mut support, mut opposition) = (0.0, 0.0);
+        for (effect, amount) in self.active_strength_adjustments(conflict)? {
+            match effect.role {
+                SupportOrOppose::Support => support += amount,
+                SupportOrOppose::Oppose => opposition += amount,
+            }
+        }
+        Ok((support, opposition))
+    }
+
+    // ts: Engine.activeStrengthAdjustments
+    /// The conflict's live adjustments, each with its current amount.
+    pub(crate) fn active_strength_adjustments<'c>(
+        &self,
+        conflict: &'c ConflictState,
+    ) -> EngineResult<Vec<(&'c ConflictStateStrengthAdjustments, f64)>> {
+        let mut live = Vec::new();
         for effect in conflict.strength_adjustments.iter().flatten() {
             if effect.turn.is_some_and(|turn| turn != self.state.turn)
                 || !action_active(&self.state, effect.card_action_id.as_deref())
@@ -636,11 +652,8 @@ impl Engine {
                     _ => effect.amount as f64,
                 }
             };
-            match effect.role {
-                SupportOrOppose::Support => support += amount,
-                SupportOrOppose::Oppose => opposition += amount,
-            }
+            live.push((effect, amount));
         }
-        Ok((support, opposition))
+        Ok(live)
     }
 }

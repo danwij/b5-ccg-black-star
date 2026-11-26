@@ -20,7 +20,7 @@ export type ProbeSpec = {
   calls: (engine: Engine) => ProbeArgument[][];
   /** For module helpers: how TypeScript computes the result from the engine and the `ts` arguments. */
   run?: (engine: Engine, ...args: never[]) => unknown;
-  /** The method changes state: both sides run it on a copy and compare the result and the state. */
+  /** The method changes state: both sides run it on a copy and compare the result and the state. `run` gets the copy. */
   mutates?: true;
   /**
    * A variant probe: another way of calling this engine method (other arguments or flags), under
@@ -181,6 +181,24 @@ export const PROBES: readonly ProbeSpec[] = [
   // On a copy: actionOptions refreshes engine fields outside the state. Asked of every seat in an Action Round.
   { method: "actionOptions", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [] },
   { method: "promptConflict", calls: () => [[]], mutates: true },
+  // The whole Resolution flow, from any Action Round with a declared conflict. The Action Round
+  // prompt is cleared first, as answering it would: with a prompt left, scoring stops early.
+  { method: "beginResolution", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
+    && engine.state.conflicts.some(conflict => conflict.status === "initiated") ? [[]] : [],
+    run: (copy: Engine) => { copy.state.pending = null; return internal(copy).beginResolution!(); } },
+  // The same with every declared conflict forced to succeed or fail, which reaches the rewards and
+  // penalties that the fixtures' own boards rarely do.
+  { method: "beginResolutionForced", variantOf: "beginResolution", mutates: true,
+    calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
+      && engine.state.conflicts.some(conflict => conflict.status === "initiated") ? [[same("win")], [same("lose")]] : [],
+    run: (copy: Engine, outcome: string) => {
+      copy.state.pending = null;
+      for (const conflict of copy.state.conflicts) if (conflict.status === "initiated") {
+        if (outcome === "win") conflict.initiationAutomaticSupport = 100;
+        else conflict.automaticOpposition = 100;
+      }
+      return internal(copy).beginResolution!();
+    } },
   { method: "reactionReconcile", calls: () => [[]], mutates: true },
   { method: "reconcileAttachedMarkPurges", calls: () => [[]], mutates: true },
   { method: "reconcileContinuityCards", calls: () => [[]], mutates: true },

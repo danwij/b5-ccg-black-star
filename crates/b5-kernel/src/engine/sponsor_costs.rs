@@ -241,7 +241,7 @@ impl Engine {
     }
 
     // ts: continuityCultureCount (stats.ts)
-    fn continuity_culture_count(&self, entry: &FactionState) -> EngineResult<f64> {
+    pub(crate) fn continuity_culture_count(&self, entry: &FactionState) -> EngineResult<f64> {
         let cards = self
             .reader()
             .continuity_cards(crate::model::ContinuityCardPolicy::Culture)?;

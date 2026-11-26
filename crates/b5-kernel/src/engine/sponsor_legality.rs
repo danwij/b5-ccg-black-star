@@ -640,7 +640,7 @@ impl Engine {
     }
 
     // ts: Engine.responseSources
-    fn response_sources(&self, kind: ResponseCardPolicy) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn response_sources(&self, kind: ResponseCardPolicy) -> EngineResult<Vec<&CardInstance>> {
         let mut result = Vec::new();
         for card in self.state.instances.values() {
             if self.in_play(card)
@@ -708,7 +708,7 @@ impl Engine {
     }
 
     // ts: Engine.ongoingSources
-    fn ongoing_sources(&self, kind: OngoingCardPolicy) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn ongoing_sources(&self, kind: OngoingCardPolicy) -> EngineResult<Vec<&CardInstance>> {
         let mut result = Vec::new();
         for source in self.state.instances.values() {
             if self.in_play(source)

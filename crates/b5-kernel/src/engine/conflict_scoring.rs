@@ -1,0 +1,1291 @@
+//! Plain conflict scoring (gameplay spine, milestone 5): `resolveNextConflict` for the queued
+//! conflicts, `scoreConflict` for a two-sided conflict that is not a war, the checks of
+//! `continueResolvedConflict` and the first prompt of the aftermath round. Card mechanisms,
+//! special conflicts and playable aftermaths are sound guards.
+
+use super::{
+    Engine,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::{action_active, literal, safe_integer},
+};
+use crate::model::{
+    AbilityName, AgendaBehaviorFactionService, CardType, Commitment, CommitmentRole,
+    ConflictBehaviorResolutionPackage, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
+    JsRecord, OngoingCardPolicy, ProlongedTalksStage, ResponseCardPolicy, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn truthy(flag: Option<bool>) -> bool {
+    flag.unwrap_or(false)
+}
+
+/// Add `amount` to a seat's total, keeping the order in which seats first appear.
+fn add_total(totals: &mut Vec<(String, f64)>, seat: &str, amount: f64) {
+    match totals.iter_mut().find(|(name, _)| name == seat) {
+        Some((_, total)) => *total += amount,
+        None => totals.push((seat.to_owned(), amount)),
+    }
+}
+
+fn seat_record(totals: Vec<(String, f64)>) -> EngineResult<JsRecord<i64>> {
+    let mut record = JsRecord::new();
+    for (seat, total) in totals {
+        record.insert(seat, safe_integer(total, "a seat's contribution")?)?;
+    }
+    Ok(record)
+}
+
+impl Engine {
+    // ts: Engine.beginResolution, from the resolution order on
+    /// Queue the initiated conflicts in resolution order and resolve the first.
+    pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
+        guard(
+            self.state
+                .conflicts
+                .iter()
+                .any(|conflict| conflict.status == ConflictStateStatus::Canceled),
+            "cleanupConflict: a canceled conflict",
+        )?;
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .conflict_order_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.turn == turn),
+            "conflictResolutionOrder: an ordering effect",
+        )?;
+        for conflict in &self.state.conflicts {
+            guard(
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.target_conflict_id.is_some()
+                    && get_behavior(Some(&conflict.behavior_id))?
+                        .as_ref()
+                        .and_then(|b| b.conflict.as_ref())
+                        .is_some_and(|c| c.continuity_policy.is_some()),
+                "mobilizationStartResolution",
+            )?;
+        }
+        // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
+        let initiative = self.turn_order();
+        let mut ordinary: Vec<&ConflictState> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| conflict.status == ConflictStateStatus::Initiated)
+            .collect();
+        ordinary.sort_by_key(|conflict| {
+            let rank = initiative
+                .iter()
+                .position(|seat| *seat == conflict.initiator_seat)
+                .unwrap_or(initiative.len());
+            (rank, conflict.declaration_order)
+        });
+        let group = |conflict: &ConflictState| {
+            if conflict.resolve_first {
+                0
+            } else if truthy(conflict.resolve_last) {
+                2
+            } else {
+                1
+            }
+        };
+        ordinary.sort_by_key(|conflict| group(conflict));
+        let queue = ordinary
+            .into_iter()
+            .map(|conflict| conflict.id.clone())
+            .collect();
+        self.state.resolution_queue = queue;
+        self.state.cursor = 0;
+        self.resolve_next_conflict()
+    }
+
+    // ts: Engine.resolveNextConflict
+    pub(crate) fn resolve_next_conflict(&mut self) -> EngineResult<()> {
+        guard(
+            self.state.pending.is_none()
+                && self
+                    .state
+                    .holo_payment_queue
+                    .as_ref()
+                    .is_some_and(|queue| !queue.is_empty()),
+            "promptQueuedHolo",
+        )?;
+        guard(
+            self.any_in_play(|card, behavior| {
+                !card.face_down
+                    && !card.neutralized
+                    && behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.valens_war == Some(true))
+            })?,
+            "promptRetainedValensWar",
+        )?;
+        let cursor = usize::try_from(self.state.cursor)
+            .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+        let Some(id) = self.state.resolution_queue.get(cursor).cloned() else {
+            return self.finish_resolution_round();
+        };
+        let live =
+            self.state.conflicts.iter().any(|conflict| {
+                conflict.id == id && conflict.status != ConflictStateStatus::Canceled
+            });
+        if !live {
+            self.state.cursor += 1;
+            return self.resolve_next_conflict();
+        }
+        self.set_resolution_context(Some(&id))?;
+        self.pre_score_checks(&id)?;
+        self.score_conflict(&id)?;
+        let conflict = self.conflict(&id)?;
+        let untyped = conflict.r#type == "untyped";
+        let physical = conflict
+            .card_instance_id
+            .as_deref()
+            .and_then(|card| self.state.instances.get(card));
+        // Only an untyped conflict's subject names its card.
+        let name = match physical {
+            Some(card) if !card.face_down => self.def(card)?.name.clone(),
+            _ if untyped => return unsupported("generatedConflictCard"),
+            _ => String::new(),
+        };
+        let turn = self.state.turn;
+        let conflict = self.conflict_mut(&id)?;
+        conflict.status = ConflictStateStatus::Resolved;
+        conflict.resolved_turn = Some(turn);
+        let subject = if untyped {
+            if name.is_empty() {
+                "Conflict".to_owned()
+            } else {
+                format!("Conflict {name}")
+            }
+        } else {
+            format!("{} conflict", conflict.r#type)
+        };
+        let verdict = if truthy(conflict.won) {
+            "succeeds"
+        } else {
+            "fails"
+        };
+        self.log("public", &format!("{subject} {verdict}."), None)?;
+        if self.state.pending.is_some()
+            || self
+                .state
+                .free_character_entries
+                .iter()
+                .flatten()
+                .any(|entry| entry.after_conflict_id.as_deref() == Some(id.as_str()))
+        {
+            return Ok(());
+        }
+        self.continue_resolved_conflict(&id)
+    }
+
+    // ts: Engine.setResolutionContext
+    fn set_resolution_context(&mut self, id: Option<&str>) -> EngineResult<()> {
+        for reference in [self.state.resolving_conflict_id.as_deref(), id] {
+            for conflict in &self.state.conflicts {
+                if Some(conflict.id.as_str()) != reference {
+                    continue;
+                }
+                guard(
+                    get_behavior(Some(&conflict.behavior_id))?
+                        .as_ref()
+                        .and_then(|b| b.conflict.as_ref())
+                        .is_some_and(|c| {
+                            c.resolution_package
+                                == Some(ConflictBehaviorResolutionPackage::CompleteSupport)
+                        }),
+                    "setResolutionContext: Complete Support",
+                )?;
+            }
+        }
+        self.state.resolving_conflict_id = id.map(str::to_owned);
+        Ok(())
+    }
+
+    /// The prompts and effects `resolveNextConflict` runs before it scores a conflict.
+    fn pre_score_checks(&mut self, id: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .homunculus_gains
+                .iter()
+                .flatten()
+                .any(|grant| grant.turn == turn && grant.conflict_id == id),
+            "applyHomunculusSupport",
+        )?;
+        for entry in &self.conflict(id)?.commitments {
+            let optional = match self.state.instances.get(&entry.instance_id) {
+                Some(fleet) => self.behavior(fleet)?.is_some_and(|b| {
+                    b.fleet.as_ref().is_some_and(|f| {
+                        f.resolution_support
+                            .as_ref()
+                            .is_some_and(|support| truthy(support.optional))
+                    })
+                }),
+                None => false,
+            };
+            guard(optional, "offerFleetResolutionSupport")?;
+        }
+        guard(
+            self.any_in_play(|_, behavior| {
+                behavior
+                    .agenda
+                    .as_ref()
+                    .is_some_and(|a| a.faction_service == Some(AgendaBehaviorFactionService::Eye))
+            })?,
+            "promptEyeResolution",
+        )?;
+        guard(
+            self.any_in_play(|_, behavior| {
+                behavior.character.as_ref().is_some_and(|c| {
+                    truthy(c.resolution_opposition_per_location)
+                        || c.resolution_opposition_for_own_character.is_some()
+                })
+            })?,
+            "promptResolutionCharacterOpposition",
+        )?;
+        if !truthy(self.conflict(id)?.pre_score_contingencies_done) {
+            guard(
+                self.any_in_play(|card, behavior| {
+                    card.face_down && behavior.contingency.is_some()
+                })?,
+                "resolveNextConflict: a contingency before scoring",
+            )?;
+            self.conflict_mut(id)?.pre_score_contingencies_done = Some(true);
+        }
+        guard(
+            self.state.prolonged_talks.iter().flatten().any(|record| {
+                record.conflict_id == id
+                    && !truthy(record.revoked)
+                    && record.stage == ProlongedTalksStage::Waiting
+            }),
+            "postponeProlongedConflict",
+        )?;
+        guard(
+            self.any_in_play(|_, behavior| {
+                behavior
+                    .aftermath
+                    .as_ref()
+                    .is_some_and(|a| truthy(a.conflict_income_veto))
+            })?,
+            "promptIncomeVeto",
+        )?;
+        for card in self.state.instances.values() {
+            guard(
+                self.in_play(card) && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Galen),
+                "promptGalenBoost",
+            )?;
+        }
+        guard(
+            self.printed_conflict_is(id, |c| {
+                c.continuity_policy == Some(ContinuityCardPolicy::Subtle)
+            })?,
+            "politicsSubtleBeforeScore",
+        )
+    }
+
+    // ts: Engine.scoreConflict
+    /// A two-sided conflict that is not a war.
+    pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
+        self.score_entry_guards(id)?;
+        self.record_own_psi_use(id)?;
+        guard(
+            self.state.monitored_deals.is_some(),
+            "monitoredSupportCheckpoint",
+        )?;
+        let supporters = self.conflict_supporter_count(self.conflict(id)?)?;
+        let support_by_seat = self.support_providers(self.conflict(id)?)?;
+        let opposition_by_seat = self.opposition_providers(self.conflict(id)?)?;
+        let marked = self.marked_participants(self.conflict(id)?)?;
+        {
+            let conflict = self.conflict_mut(id)?;
+            conflict.supporting_participant_count = Some(supporters);
+            conflict.resolved_support_by_seat = Some(support_by_seat);
+            conflict.resolved_opposition_by_seat = Some(opposition_by_seat);
+            conflict.marked_participants_at_resolution = Some(marked);
+        }
+        guard(
+            self.conflict(id)?.multi_side,
+            "scoreConflict: multiple sides",
+        )?;
+        let conflict = self.conflict(id)?;
+        let (support, opposition) = self.conflict_strength(conflict)?;
+        let opposing = self.conflict_opposing_participants(conflict)?;
+        let whole_support = safe_integer(support, "conflict support")?;
+        let whole_opposition = safe_integer(opposition, "conflict opposition")?;
+        {
+            let conflict = self.conflict_mut(id)?;
+            conflict.support = whole_support;
+            conflict.opposition = whole_opposition;
+        }
+        // TypeScript measures the providers again after storing the totals.
+        let opposition_by_seat = self.opposition_providers(self.conflict(id)?)?;
+        let support_by_seat = self.support_providers(self.conflict(id)?)?;
+        self.conflict_mut(id)?.resolved_opposition_by_seat = Some(opposition_by_seat);
+        self.conflict_mut(id)?.resolved_support_by_seat = Some(support_by_seat);
+        let contested = self.conflict_is_contested(self.conflict(id)?, opposing)?;
+        let conflict = self.conflict_mut(id)?;
+        conflict.contested = Some(contested);
+        guard(conflict.war, "scoreConflict: a war")?;
+        let won = support > opposition;
+        let margin = support - opposition;
+        let threshold_met = won
+            && conflict
+                .reward_margin
+                .is_none_or(|needed| margin >= needed as f64);
+        conflict.won = Some(won);
+        conflict.reward_threshold_met = Some(threshold_met);
+        self.score_outcome_rules(id)?;
+        self.record_agenda_conflict_outcomes(id)?;
+        self.settlement_obligation_guards(id)?;
+        self.apply_conflict_card_rewards(id)?;
+        self.after_reward_guards(id)?;
+        self.apply_outcome_unrest(id)
+    }
+
+    /// `omenZogResolution` and `reconcileEyesOpposition`.
+    fn score_entry_guards(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        guard(
+            !conflict.multi_side && self.face_down_continuity(ContinuityCardPolicy::Zog)?,
+            "omenZogResolution",
+        )?;
+        guard(
+            !truthy(conflict.declaration_blanked_at_reveal)
+                && self.printed_conflict_is(id, |c| {
+                    serde_json::to_value(c.condition_conflict).is_ok_and(|v| v == "eyes")
+                })?,
+            "reconcileEyesOpposition",
+        )
+    }
+
+    /// Record on each commitment whether its participant used its own Psi.
+    fn record_own_psi_use(&mut self, id: &str) -> EngineResult<()> {
+        let sustained = self.state.instances.values().any(|source| {
+            source
+                .sustained_ability
+                .as_ref()
+                .is_some_and(|boost| truthy(boost.spec.target_half_psi))
+        });
+        let mut used = Vec::new();
+        for (index, entry) in self.conflict(id)?.commitments.iter().enumerate() {
+            let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            let value = match entry.used_own_psi {
+                Some(value) => value,
+                None => {
+                    // ts: Engine.participatedUsingPsi, without a Resolution Psi substitution
+                    let psi = entry.role != CommitmentRole::Leader
+                        && entry.source_ability == AbilityName::Psi;
+                    if !psi {
+                        guard(
+                            sustained
+                                || card.continuous.iter().any(|modifier| {
+                                    modifier.family.as_deref() == Some("elder-half-psi")
+                                }),
+                            "participatedUsingPsi: an elder or sustained Psi grant",
+                        )?;
+                    }
+                    psi
+                }
+            };
+            used.push((index, value));
+        }
+        let conflict = self.conflict_mut(id)?;
+        for (index, value) in used {
+            if let Some(entry) = conflict.commitments.get_mut(index) {
+                entry.used_own_psi = Some(value);
+            }
+        }
+        Ok(())
+    }
+
+    // ts: conflictSupporterCount (stats.ts)
+    fn conflict_supporter_count(&self, conflict: &ConflictState) -> EngineResult<i64> {
+        let live = |entry: &Commitment| {
+            self.state
+                .instances
+                .get(&entry.instance_id)
+                .is_some_and(|card| {
+                    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                        && entry
+                            .entry_generation
+                            .is_none_or(|generation| generation == card.entry_generation)
+                })
+        };
+        let mut supporters: Vec<&str> = Vec::new();
+        for entry in &conflict.commitments {
+            if !live(entry) || !action_active(&self.state, entry.card_action_id.as_deref()) {
+                continue;
+            }
+            let leads = entry.role == CommitmentRole::Leader
+                && conflict.commitments.iter().any(|fleet| {
+                    let led = entry.leading_fleet_id.as_deref().or_else(|| {
+                        self.state
+                            .instances
+                            .get(&entry.instance_id)
+                            .and_then(|card| card.leader_of.as_deref())
+                    });
+                    fleet.role == CommitmentRole::Support
+                        && live(fleet)
+                        && led == Some(fleet.instance_id.as_str())
+                });
+            if (entry.role == CommitmentRole::Support || leads)
+                && !supporters.contains(&entry.instance_id.as_str())
+            {
+                supporters.push(&entry.instance_id);
+            }
+        }
+        super::helpers::length_i64(supporters.len(), "the supporting participants")
+    }
+
+    // ts: Engine.supportProviders, for support
+    fn support_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
+        let mut totals = Vec::new();
+        for entry in conflict
+            .commitments
+            .iter()
+            .chain(conflict.supplied_strength.iter().flatten())
+        {
+            if entry.role == CommitmentRole::Support {
+                let amount = self.contribution(entry, conflict)?;
+                add_total(&mut totals, &entry.seat_id, amount);
+            }
+        }
+        self.add_adjustment_providers(
+            conflict,
+            crate::model::SupportOrOppose::Support,
+            &mut totals,
+        )?;
+        if let Some(amount) = conflict
+            .initiation_automatic_support
+            .filter(|amount| *amount != 0)
+        {
+            add_total(&mut totals, &conflict.initiator_seat, amount as f64);
+        }
+        seat_record(totals)
+    }
+
+    // ts: Engine.oppositionProviders
+    fn opposition_providers(&self, conflict: &ConflictState) -> EngineResult<JsRecord<i64>> {
+        let mut totals = Vec::new();
+        for entry in conflict
+            .commitments
+            .iter()
+            .chain(conflict.supplied_strength.iter().flatten())
+        {
+            let foreign = matches!(entry.role, CommitmentRole::Support | CommitmentRole::Attack)
+                && entry.seat_id != conflict.initiator_seat
+                && entry.side_seat != conflict.initiator_seat;
+            if entry.role == CommitmentRole::Oppose || foreign {
+                let amount = self.contribution(entry, conflict)?;
+                add_total(&mut totals, &entry.seat_id, amount);
+            }
+        }
+        self.add_adjustment_providers(
+            conflict,
+            crate::model::SupportOrOppose::Oppose,
+            &mut totals,
+        )?;
+        seat_record(totals)
+    }
+
+    /// The live strength adjustments of one side, credited to the seat that made each.
+    fn add_adjustment_providers(
+        &self,
+        conflict: &ConflictState,
+        role: crate::model::SupportOrOppose,
+        totals: &mut Vec<(String, f64)>,
+    ) -> EngineResult<()> {
+        for (effect, amount) in self.active_strength_adjustments(conflict)? {
+            if effect.role != role {
+                continue;
+            }
+            let seat = self
+                .state
+                .operations
+                .iter()
+                .find(|operation| {
+                    operation.rule_effect_id.as_deref() == Some(effect.id.as_str())
+                        && !operation.reversed
+                })
+                .map(|operation| operation.seat_id.as_str())
+                .or_else(|| {
+                    self.state
+                        .instances
+                        .get(&effect.source_instance_id)
+                        .map(|source| source.controller_seat.as_str())
+                });
+            if let Some(seat) = seat.filter(|seat| !seat.is_empty()) {
+                add_total(totals, seat, amount);
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resolutionParticipantEntries
+    fn resolution_participant_entries<'c>(
+        &self,
+        conflict: &'c ConflictState,
+    ) -> Vec<&'c Commitment> {
+        conflict
+            .commitments
+            .iter()
+            .filter(|entry| {
+                let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                    return false;
+                };
+                if !self.in_play(card)
+                    || entry
+                        .entry_generation
+                        .is_some_and(|generation| generation != card.entry_generation)
+                    || !action_active(&self.state, entry.card_action_id.as_deref())
+                {
+                    return false;
+                }
+                if entry.role != CommitmentRole::Leader {
+                    return true;
+                }
+                let led = super::stat_reads::led_fleet_ids(&self.state, card);
+                match entry
+                    .leading_fleet_id
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                {
+                    Some(fleet) => led.contains(&fleet),
+                    None => led.iter().any(|fleet| {
+                        conflict.commitments.iter().any(|other| {
+                            other.instance_id == *fleet && other.role != CommitmentRole::Leader
+                        })
+                    }),
+                }
+            })
+            .collect()
+    }
+
+    /// The `markedParticipantsAtResolution` record of `scoreConflict`.
+    fn marked_participants(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<Vec<crate::model::ConflictStateMarkedParticipantsAtResolution>> {
+        let mut marked = Vec::new();
+        for entry in self.resolution_participant_entries(conflict) {
+            let role = match entry.role {
+                CommitmentRole::Support => "support",
+                CommitmentRole::Oppose => "oppose",
+                CommitmentRole::Attack | CommitmentRole::Leader | CommitmentRole::Participant => {
+                    continue;
+                }
+            };
+            let card = self
+                .state
+                .instances
+                .get(&entry.instance_id)
+                .ok_or(EngineError::Invariant("a participant is missing"))?;
+            if self.def(card)?.primary_type != CardType::Character {
+                continue;
+            }
+            let reader = self.reader();
+            let destiny = reader.character_mark_count(card, crate::model::MarkName::Destiny)?;
+            let doom = reader.character_mark_count(card, crate::model::MarkName::Doom)?;
+            marked.push(literal(json!({
+                "seatId": entry.seat_id,
+                "role": role,
+                "destiny": safe_integer(destiny, "destiny marks")?,
+                "doom": safe_integer(doom, "doom marks")?,
+            }))?);
+        }
+        Ok(marked)
+    }
+
+    // ts: Engine.conflictIsContested, with no duel modifier (guarded in strength)
+    fn conflict_is_contested(
+        &self,
+        conflict: &ConflictState,
+        opposing_participants: usize,
+    ) -> EngineResult<bool> {
+        if conflict.strength_adjustments.iter().flatten().any(|entry| {
+            truthy(entry.contests) && action_active(&self.state, entry.card_action_id.as_deref())
+        }) || opposing_participants > 0
+        {
+            return Ok(true);
+        }
+        for commitment in &conflict.commitments {
+            let attacking = truthy(commitment.attacked_during_conflict)
+                || (commitment.role == CommitmentRole::Attack
+                    && commitment.seat_id != conflict.initiator_seat);
+            if attacking && self.commitment_contests(commitment)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The council, Psi-support and search rules that can overturn a plain outcome.
+    fn score_outcome_rules(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let blanked = truthy(conflict.declaration_blanked_at_reveal);
+        guard(
+            !blanked
+                && self.printed_conflict_is(id, |c| {
+                    serde_json::to_value(c.council_policy).is_ok_and(|v| v == "expelled")
+                })?,
+            "scoreConflict: an expulsion",
+        )?;
+        guard(
+            !blanked
+                && self.printed_conflict_is(id, |c| {
+                    serde_json::to_value(c.search_outcome).is_ok_and(|v| v == "raid")
+                })?,
+            "scoreConflict: a raid",
+        )?;
+        let card = conflict
+            .card_instance_id
+            .as_deref()
+            .and_then(|card| self.state.instances.get(card));
+        let needs_psi = match card {
+            Some(card) => self.behavior(card)?.is_some_and(|b| {
+                b.conflict
+                    .as_ref()
+                    .is_some_and(|c| truthy(c.fail_unless_initiator_supported_with_psi))
+            }),
+            None => false,
+        };
+        let Some(card) = card.filter(|_| needs_psi) else {
+            return Ok(());
+        };
+        let name = self.def(card)?.name.clone();
+        for commitment in &conflict.commitments {
+            if commitment.role != CommitmentRole::Support
+                || (commitment.seat_id != conflict.initiator_seat
+                    && commitment.side_seat != conflict.initiator_seat)
+            {
+                continue;
+            }
+            let Some(supporter) = self.state.instances.get(&commitment.instance_id) else {
+                continue;
+            };
+            let definition = self.def(supporter)?;
+            if definition.primary_type == CardType::Character
+                && self
+                    .reader()
+                    .current_ability(supporter, &definition, AbilityName::Psi)?
+                    > 0.0
+            {
+                return Ok(());
+            }
+        }
+        let conflict = self.conflict_mut(id)?;
+        conflict.won = Some(false);
+        conflict.reward_threshold_met = Some(false);
+        self.log("public", &format!("{name} fails (no Psi support)."), None)
+    }
+
+    // ts: Engine.recordAgendaConflictOutcomes
+    fn record_agenda_conflict_outcomes(&mut self, id: &str) -> EngineResult<()> {
+        for kind in [
+            ResponseCardPolicy::Ivanova,
+            ResponseCardPolicy::PowerSupreme,
+        ] {
+            guard(
+                !self.response_sources(kind)?.is_empty(),
+                "recordAgendaConflictOutcomes: a response card",
+            )?;
+        }
+        guard(
+            self.any_in_play(|_, behavior| {
+                behavior
+                    .aftermath
+                    .as_ref()
+                    .is_some_and(|a| truthy(a.promotion_buyout))
+            })?,
+            "recordAgendaConflictOutcomes: a promotion buyout",
+        )?;
+        let key = format!("outcome:{id}");
+        for agenda in self.state.instances.values() {
+            if agenda.zone != ZoneName::Agenda || agenda.face_down {
+                continue;
+            }
+            let counts = self.behavior(agenda)?.is_some_and(|behavior| {
+                behavior.agenda.as_ref().is_some_and(|policy| {
+                    policy.psi_win_counter.is_some()
+                        || truthy(policy.opposition_loss_permanent_power)
+                        || truthy(policy.foment_discord)
+                })
+            });
+            let recorded = agenda
+                .effect_counters
+                .as_ref()
+                .and_then(|counters| counters.get(&key))
+                .is_some_and(|count| *count != 0);
+            guard(
+                counts && !recorded && !self.host_text_blanked(agenda)?,
+                "recordAgendaConflictOutcomes: an agenda counter",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The penalties and policies settled before the rewards, and the winner's agenda mark.
+    fn settlement_obligation_guards(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .council_conflict_penalties
+                .iter()
+                .flatten()
+                .any(|penalty| {
+                    penalty.conflict_id == id && penalty.turn == turn && !truthy(penalty.settled)
+                }),
+            "settleCouncilConflictPenalties",
+        )?;
+        guard(
+            !self.active_participant_policies().is_empty(),
+            "settleLeadershipRisk",
+        )?;
+        let won = truthy(conflict.won);
+        if won {
+            for card in self.state.instances.values() {
+                if card.zone == ZoneName::Agenda
+                    && card.controller_seat == conflict.initiator_seat
+                    && !card.face_down
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.agenda
+                            .as_ref()
+                            .is_some_and(|a| a.initiated_win_ambassador_mark.is_some())
+                    })
+                    && !self.host_text_blanked(card)?
+                {
+                    return unsupported("scoreConflict: an agenda win mark");
+                }
+            }
+        }
+        guard(
+            won && conflict.discard_source_on_win.is_some(),
+            "scoreConflict: discarding the source",
+        )?;
+        guard(
+            !truthy(conflict.declaration_blanked_at_reveal)
+                && conflict.target_faction_seat.is_some()
+                && self.printed_conflict_is(id, |c| truthy(c.racial_fleet_skirmish))?,
+            "scoreConflict: a fleet skirmish",
+        )
+    }
+
+    /// `recordEnhancementConflictWin`, `discardAftermathsOnHostFactionWin` and
+    /// `discardEnhancementsOnConflictLoss`.
+    fn after_reward_guards(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let initiator = conflict.initiator_seat.as_str();
+        if conflict.won == Some(true) && conflict.status != ConflictStateStatus::Canceled {
+            for source in self.state.instances.values() {
+                let counts = self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.conflict_win_counter.is_some())
+                });
+                guard(
+                    counts
+                        && self.in_play(source)
+                        && self
+                            .faction_enhancement_targets(source)?
+                            .iter()
+                            .any(|seat| seat == initiator),
+                    "recordEnhancementConflictWin",
+                )?;
+            }
+        }
+        for card in self.state.instances.values() {
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            let discards = self.behavior(card)?.is_some_and(|b| {
+                b.aftermath.as_ref().is_some_and(|a| {
+                    if truthy(conflict.won) {
+                        a.discard_when_host_faction_wins_conflict_type.is_some()
+                    } else {
+                        a.discard_when_host_faction_loses_conflict_type.is_some()
+                    }
+                })
+            });
+            let hosted = card
+                .attached_to
+                .as_deref()
+                .and_then(|host| self.state.instances.get(host))
+                .is_some_and(|host| host.controller_seat == initiator);
+            guard(discards && hosted, "discardAftermathsOnHostFactionWin")?;
+        }
+        guard(
+            conflict.won == Some(false)
+                && conflict.status != ConflictStateStatus::Canceled
+                && self.any_enhancement_on(initiator, |card, behavior| {
+                    !card.face_down
+                        && behavior
+                            .enhancement
+                            .as_ref()
+                            .is_some_and(|e| truthy(e.discard_when_target_loses_conflict))
+                })?,
+            "discardEnhancementsOnConflictLoss",
+        )
+    }
+
+    // ts: Engine.applyOutcomeUnrest
+    fn apply_outcome_unrest(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        if truthy(conflict.unrest_outcome_applied)
+            || conflict.status == ConflictStateStatus::Canceled
+            || conflict.won.is_none()
+        {
+            return Ok(());
+        }
+        let initiator = conflict.initiator_seat.clone();
+        self.conflict_mut(id)?.unrest_outcome_applied = Some(true);
+        guard(
+            self.any_enhancement_on(&initiator, |_, behavior| {
+                behavior
+                    .enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.unrest_on_target_conflict_outcome.is_some())
+            })?,
+            "applyOutcomeUnrest",
+        )
+    }
+
+    // ts: Engine.continueResolvedConflict
+    pub(crate) fn continue_resolved_conflict(&mut self, id: &str) -> EngineResult<()> {
+        self.post_score_prompt_guards(id)?;
+        self.capture_timing_offers(id)?;
+        self.post_score_outcome_guards(id)?;
+        if !truthy(self.conflict(id)?.contingency_responses_done) {
+            let card = self.conflict(id)?.card_instance_id.clone();
+            self.conflict_mut(id)?.contingency_responses_done = Some(true);
+            for source in self.state.instances.values() {
+                if !source.face_down || !self.in_play(source) {
+                    continue;
+                }
+                let reacts = self.behavior(source)?.is_some_and(|b| {
+                    b.contingency
+                        .as_ref()
+                        .is_some_and(|c| c.resolution_reaction.is_some())
+                });
+                guard(
+                    reacts || (card.is_some() && source.attached_to == card),
+                    "openResponses: hostConflictResolved",
+                )?;
+            }
+        }
+        guard(
+            self.conflict(id)?.selected_filter.is_none()
+                && self.state.instances.values().any(|card| {
+                    card.definition_id == "fixture.aftermath.destined"
+                        && card.zone == ZoneName::Hand
+                }),
+            "continueResolvedConflict: an aftermath filter",
+        )?;
+        self.leaders_world_roam_guard(id)?;
+        self.open_aftermath(id)
+    }
+
+    /// The prompts between scoring and `promptTimingResolution`.
+    fn post_score_prompt_guards(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let won = truthy(conflict.won);
+        let blanked = truthy(conflict.declaration_blanked_at_reveal);
+        let turn = self.state.turn;
+        guard(
+            won && !truthy(conflict.service_outcome_done)
+                && self.printed_conflict_is(id, |c| c.faction_service.is_some())?,
+            "promptFavorReward",
+        )?;
+        guard(
+            won && self.state.homunculus_gains.iter().flatten().any(|grant| {
+                grant.turn == turn && grant.conflict_id == id && !truthy(grant.return_done)
+            }),
+            "promptHomunculusReturn",
+        )?;
+        // ts: Engine.applyHyachThreshold
+        if !truthy(conflict.hyach_checked) {
+            guard(
+                self.any_in_play(|_, behavior| {
+                    behavior.character.as_ref().is_some_and(|c| {
+                        serde_json::to_value(c.character_policy).is_ok_and(|v| v == "hyach")
+                    })
+                })?,
+                "applyHyachThreshold",
+            )?;
+            self.conflict_mut(id)?.hyach_checked = Some(true);
+        }
+        let conflict = self.conflict(id)?;
+        let has_card = conflict
+            .card_instance_id
+            .as_deref()
+            .is_some_and(|card| self.state.instances.contains_key(card));
+        guard(
+            has_card
+                && !blanked
+                && !truthy(conflict.conference_done)
+                && self.printed_conflict_is(id, |c| c.conference.is_some())?,
+            "beginConferenceOutcome",
+        )?;
+        guard(
+            has_card
+                && won
+                && !blanked
+                && !truthy(conflict.search_outcome_done)
+                && self.printed_conflict_is(id, |c| c.search_outcome.is_some())?,
+            "beginSearchOutcome",
+        )?;
+        guard(
+            !truthy(conflict.civic_reward_done)
+                && !blanked
+                && self.printed_conflict_is(id, |c| c.civic_outcome.is_some())?,
+            "promptCivicCounterpart",
+        )?;
+        guard(
+            won && !blanked
+                && !truthy(conflict.settlement_done)
+                && self.printed_conflict_is(id, |c| c.settlement.is_some())?,
+            "beginSettlementResolution",
+        )
+    }
+
+    /// The first half of `promptTimingResolution`: the offers it captures once. A card that
+    /// could make an offer is not translated.
+    fn capture_timing_offers(&mut self, id: &str) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.face_down || source.neutralized {
+                continue;
+            }
+            let offers = self.behavior(source)?.is_some_and(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| truthy(e.incentives) || truthy(e.personal_crusade))
+            });
+            guard(offers, "promptTimingResolution")?;
+        }
+        self.conflict_mut(id)?.timing_enhancement_offers_captured = Some(true);
+        Ok(())
+    }
+
+    /// The prompts and marks between `promptTimingResolution` and the contingency responses.
+    fn post_score_outcome_guards(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let won = truthy(conflict.won);
+        let blanked = truthy(conflict.declaration_blanked_at_reveal);
+        for card in self.state.instances.values() {
+            if !won || !self.in_play(card) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(card)? else {
+                continue;
+            };
+            let initiators = card.controller_seat == conflict.initiator_seat;
+            guard(
+                initiators
+                    && behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| truthy(a.rose_killer)),
+                "promptRoseKillers",
+            )?;
+            guard(
+                initiators
+                    && behavior
+                        .character
+                        .as_ref()
+                        .is_some_and(|c| truthy(c.destiny_on_babylon4_win)),
+                "promptNugMark",
+            )?;
+            guard(
+                initiators && self.ongoing_kind(card)? == Some(OngoingCardPolicy::MasterAll),
+                "recordOngoingMasterWin",
+            )?;
+        }
+        guard(
+            won && !blanked
+                && !truthy(conflict.targeted_reward_done)
+                && self.printed_conflict_is(id, |c| c.targeted_resolution.is_some())?,
+            "promptTargetedResolution",
+        )?;
+        guard(
+            !blanked
+                && !truthy(conflict.ranked_resolution_done)
+                && self.printed_conflict_is(id, |c| c.ranked_resolution.is_some())?,
+            "beginRankedResolution",
+        )?;
+        guard(
+            !blanked
+                && !truthy(conflict.verdict_done)
+                && self.printed_conflict_is(id, |c| c.verdict.is_some())?,
+            "promptConflictVerdict",
+        )?;
+        guard(
+            !blanked
+                && !truthy(conflict.participant_tension_offered)
+                && self.printed_conflict_is(id, |c| truthy(c.participant_tension_offer))?,
+            "promptParticipantTensions",
+        )
+    }
+
+    /// `leadersWorldPromptRoam`: only a roaming location of the winner prompts.
+    fn leaders_world_roam_guard(&self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        guard(
+            truthy(conflict.won)
+                && self.any_in_play(|card, behavior| {
+                    card.controller_seat == conflict.initiator_seat
+                        && behavior
+                            .location
+                            .as_ref()
+                            .is_some_and(|l| l.leaders_world_roam.is_some())
+                })?,
+            "leadersWorldPromptRoam",
+        )
+    }
+
+    // ts: Engine.openAftermath
+    fn open_aftermath(&mut self, id: &str) -> EngineResult<()> {
+        guard(
+            !self
+                .continuity_sources(ContinuityCardPolicy::RangerLennier, false)?
+                .is_empty(),
+            "continuityResolutionOpportunity",
+        )?;
+        guard(
+            self.state
+                .holo_payment_queue
+                .as_ref()
+                .is_some_and(|queue| !queue.is_empty()),
+            "promptQueuedHolo",
+        )?;
+        let conflict = self.conflict(id)?;
+        if truthy(conflict.won) {
+            guard(
+                self.any_in_play(|card, behavior| {
+                    card.controller_seat != conflict.initiator_seat
+                        && !card.face_down
+                        && behavior
+                            .agenda
+                            .as_ref()
+                            .is_some_and(|a| truthy(a.homeworld_reward_when_more_support))
+                })?,
+                "promptAltruismReward",
+            )?;
+        }
+        self.homeworld_bonus_offers(id)?;
+        // `promptAccommodationReward`, `promptAllowTension` and `promptDuelReturn`
+        guard(
+            self.conflict(id)?
+                .modifiers
+                .as_ref()
+                .is_some_and(|modifiers| !modifiers.is_empty()),
+            "openAftermath: conflict modifiers",
+        )?;
+        // ts: Engine.discardAftermathsFlaggedForNextRound; a flagged card is not translated.
+        self.with_discard_batch(|engine| {
+            guard(
+                engine
+                    .state
+                    .instances
+                    .values()
+                    .any(|card| truthy(card.discard_at_next_aftermath_open)),
+                "discardAftermathsFlaggedForNextRound",
+            )
+        })?;
+        "aftermath".clone_into(&mut self.state.substep);
+        self.state.aftermath_marks = Vec::new();
+        self.state.cursor = 0;
+        self.prompt_aftermath()
+    }
+
+    /// `promptHomeworldBonus`: each gain of the conflict records the cards that could add to it.
+    /// A card with conflict income is not translated, so every record is empty.
+    fn homeworld_bonus_offers(&mut self, id: &str) -> EngineResult<()> {
+        let printed_only = !truthy(self.conflict(id)?.declaration_blanked_at_reveal)
+            && self.printed_conflict_is(id, |c| truthy(c.printed_influence_only))?;
+        if printed_only {
+            return Ok(());
+        }
+        for seat in self.turn_order() {
+            let mut gains = Vec::new();
+            for (index, gain) in self.state.operations.iter().enumerate() {
+                let kind = serde_json::to_value(gain.kind).unwrap_or(Value::Null);
+                if kind != "gainInfluence"
+                    || gain.conflict_id.as_deref() != Some(id)
+                    || gain.seat_id != seat
+                    || gain.amount <= 0
+                    || gain.reversed
+                    || truthy(gain.homeworld_bonus)
+                    || gain.aftermath_play_id.is_some()
+                {
+                    continue;
+                }
+                gains.push(index);
+            }
+            if gains.is_empty() {
+                continue;
+            }
+            guard(
+                self.any_in_play(|card, behavior| {
+                    card.controller_seat == seat
+                        && !card.rotated
+                        && !card.neutralized
+                        && (behavior
+                            .enhancement
+                            .as_ref()
+                            .is_some_and(|e| truthy(e.captured_homeworld_income))
+                            || behavior
+                                .location
+                                .as_ref()
+                                .is_some_and(|l| l.rotate_for_conflict_influence_bonus.is_some()))
+                })?,
+                "promptHomeworldBonus: conflict income",
+            )?;
+            for index in gains {
+                if let Some(gain) = self.state.operations.get_mut(index) {
+                    gain.homeworld_candidates.get_or_insert_with(Vec::new);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptAftermath
+    /// The first aftermath prompt, when no seat could have more than the pass option.
+    fn prompt_aftermath(&mut self) -> EngineResult<()> {
+        let seats = self.turn_order();
+        let seat_id = seats
+            .first()
+            .ok_or(EngineError::Invariant("no seat takes the aftermath"))?
+            .clone();
+        guard(
+            self.any_in_play(|card, behavior| {
+                card.controller_seat == seat_id
+                    && !card.face_down
+                    && !card.neutralized
+                    && behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.valens_war == Some(true))
+            })?,
+            "promptAftermath: Valen's War",
+        )?;
+        for card in self.hand(&seat_id)? {
+            // `aftermathLegal` needs an aftermath behavior, whatever the card's printed type.
+            guard(
+                self.behavior(card)?.is_some_and(|b| b.aftermath.is_some()),
+                "aftermathLegal",
+            )?;
+            let enters = self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.aftermath_entry.is_some())
+                    || b.character
+                        .as_ref()
+                        .is_some_and(|c| c.aftermath_entry.is_some())
+            });
+            guard(enters, "fleetAftermathEntryLegal")?;
+            guard(
+                self.response_kind(Some(card))? == Some(ResponseCardPolicy::Kulan),
+                "responseKulanAftermath",
+            )?;
+        }
+        let partial = json!({
+            "chooserSeat": seat_id,
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play an aftermath or pass.",
+            "publicPrompt": format!("{} may play an aftermath.", self.name(&seat_id)),
+            "options": [{ "id": "pass", "label": "Pass aftermath" }],
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("aftermath"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// The end of the Resolution round, after the last queued conflict.
+    fn finish_resolution_round(&mut self) -> EngineResult<()> {
+        self.set_resolution_context(None)?;
+        // The end damage and the resolution discards each settle as one discard batch.
+        self.with_discard_batch(|engine| {
+            guard(
+                engine.any_in_play(|_, behavior| {
+                    behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.resolution_end_damage.is_some())
+                })?,
+                "resolveNextConflict: resolution end damage",
+            )
+        })?;
+        let turn = self.state.turn;
+        self.with_discard_batch(|engine| {
+            guard(
+                engine
+                    .state
+                    .resolution_discards
+                    .iter()
+                    .flatten()
+                    .any(|entry| !truthy(entry.done) && entry.turn == turn),
+                "resolveNextConflict: resolution discards",
+            )
+        })?;
+        guard(
+            self.state
+                .edgars_consequences
+                .iter()
+                .flatten()
+                .any(|entry| !truthy(entry.done) && entry.turn == turn),
+            "resolveNextConflict: Edgars consequences",
+        )?;
+        guard(
+            !self
+                .continuity_sources(ContinuityCardPolicy::Thomas, false)?
+                .is_empty(),
+            "reactionThomasEnd",
+        )?;
+        guard(
+            self.state
+                .reaction_predictions
+                .iter()
+                .flatten()
+                .any(|entry| !truthy(entry.settled) && entry.turn == turn),
+            "reactionResolutionEnd: predictions",
+        )?;
+        guard(
+            self.state
+                .exposed_deadlines
+                .iter()
+                .flatten()
+                .any(|due| !truthy(due.done) && due.due_turn <= turn),
+            "applyExposedDeadlines",
+        )?;
+        guard(
+            self.state
+                .instances
+                .values()
+                .any(|card| card.consultant_deployment.is_some()),
+            "returnDeployedConsultants",
+        )?;
+        self.begin_draw()
+    }
+}

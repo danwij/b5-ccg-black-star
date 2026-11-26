@@ -1,9 +1,8 @@
-//! Conflict strength in the Action round and the participation labels that report it (gameplay
-//! spine, milestone 3).
+//! Conflict strength and the participation labels that report it (gameplay spine, milestones 3
+//! and 5).
 //!
-//! `conflictStrength` and `contribution` are translated for the Action round, where the
-//! Resolution-only terms are zero by their own phase tests. The Resolution round itself and the
-//! card mechanisms that change strength are sound guards.
+//! `conflictStrength` and `contribution` are translated for the Action round and, for plain
+//! conflicts, the Resolution round. The card mechanisms that change strength are sound guards.
 
 use super::{
     Engine,
@@ -14,8 +13,8 @@ use super::{
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
-    ConflictState, ConflictStateRecurringKind, ConflictStateStatus, MarkName, PhaseName,
-    ShadowOrVorlon, SupportOrOppose, ZoneName,
+    ConflictState, ConflictStateRecurringKind, ConflictStateStatus, MarkName, OngoingCardPolicy, PhaseName,
+    ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
 
@@ -46,10 +45,9 @@ impl Engine {
     /// State, conflict and board mechanisms that change strength and are not translated.
     fn strength_scope_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
         let state = &self.state;
-        guard(
-            state.phase == PhaseName::Resolution,
-            "conflictStrength: the Resolution round",
-        )?;
+        if state.phase == PhaseName::Resolution {
+            self.resolution_strength_guard(conflict)?;
+        }
         guard(
             state
                 .participation_effects
@@ -143,6 +141,114 @@ impl Engine {
         Ok(())
     }
 
+    /// The mechanisms that only change strength in the Resolution round.
+    fn resolution_strength_guard(&self, conflict: &ConflictState) -> EngineResult<()> {
+        guard(
+            !conflict.multi_side
+                && self
+                    .active_turn_rules(TurnRuleKind::GrowingDistrust)
+                    .iter()
+                    .any(|rule| rule.conflict_id.as_deref() == Some(conflict.id.as_str())),
+            "distrustOpposition",
+        )?;
+        guard(
+            filled(&conflict.modifiers),
+            "conflictStrength: conflict modifiers",
+        )?;
+        guard(
+            filled(&conflict.politics_double),
+            "conflictStrength: a doubled character",
+        )?;
+        guard(
+            !self.active_participant_policies().is_empty(),
+            "conflictStrength: participant policies",
+        )?;
+        guard(
+            conflict.agenda_victory_war_vote.is_some(),
+            "conflictStrength: a war vote",
+        )?;
+        guard(
+            conflict
+                .commitments
+                .iter()
+                .any(|entry| truthy(entry.highest_trait_ability)),
+            "conflictStrength: a highest trait ability",
+        )?;
+        let printed = printed_conflict(conflict)?;
+        if let Some(rule) = conflict_part(&printed) {
+            guard(
+                rule.late_conflict_kind.is_some()
+                    || truthy(rule.double_racial_diplomacy_at_resolution)
+                    || rule.civic_outcome.is_some()
+                    || rule.resolution_package.is_some()
+                    || rule.ranked_resolution.is_some()
+                    || rule.participant_resolution_cap.is_some(),
+                "conflictStrength: a conflict's resolution text",
+            )?;
+        }
+        for card in self.state.instances.values() {
+            if !self.in_play(card) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(card)? else {
+                continue;
+            };
+            guard(
+                !conflict.multi_side
+                    && card.zone == ZoneName::Agenda
+                    && !card.face_down
+                    && behavior
+                        .agenda
+                        .as_ref()
+                        .is_some_and(|a| truthy(a.foment_discord)),
+                "unrestOpposition: Foment Discord",
+            )?;
+            guard(
+                conflict.r#type == "intrigue"
+                    && behavior
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|e| truthy(e.underground_resistance)),
+                "conflictStrength: underground resistance",
+            )?;
+            guard(
+                self.ongoing_kind(card)? == Some(OngoingCardPolicy::Manifest),
+                "ongoingManifestSupport",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.commitmentContests, with no momentum modifier (guarded)
+    pub(crate) fn commitment_contests(&self, commitment: &Commitment) -> EngineResult<bool> {
+        if filled(&commitment.contest_suppressed_by) {
+            return Ok(false);
+        }
+        let Some(card) = self.state.instances.get(&commitment.instance_id) else {
+            return Ok(true);
+        };
+        Ok(self.host_text_blanked(card)?
+            || !self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| truthy(f.does_not_contest))
+            }))
+    }
+
+    /// The `opposingParticipants` count of `conflictStrength`.
+    pub(crate) fn conflict_opposing_participants(
+        &self,
+        conflict: &ConflictState,
+    ) -> EngineResult<usize> {
+        let mut count = 0;
+        for commitment in &conflict.commitments {
+            if commitment.role == CommitmentRole::Oppose && self.commitment_contests(commitment)? {
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+
     // ts: Engine.conflictStrength
     /// The support and opposition totals.
     pub(crate) fn conflict_strength(&self, conflict: &ConflictState) -> EngineResult<(f64, f64)> {
@@ -153,7 +259,20 @@ impl Engine {
         let (adjusted_support, adjusted_opposition) = self.strength_adjustment_totals(conflict)?;
         support += adjusted_support;
         opposition += adjusted_opposition;
+        let resolution = self.state.phase == PhaseName::Resolution;
         for source in self.state.instances.values() {
+            if resolution
+                && let Some(automatic) = self.behavior(source)?.and_then(|b| {
+                    b.character
+                        .as_ref()
+                        .and_then(|c| c.automatic_opposition_to_controller_target)
+                })
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && conflict_targets_controller(&self.state, conflict, &source.controller_seat)
+            {
+                opposition += automatic.0;
+            }
             let Some(effect) = self.behavior(source)?.and_then(|b| {
                 b.group
                     .as_ref()
@@ -249,8 +368,8 @@ impl Engine {
     }
 
     // ts: Engine.contribution
-    /// In the Action round.
-    fn contribution(&self, commitment: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
+    /// The Resolution-only terms apply by the phase, as in TypeScript.
+    pub(crate) fn contribution(&self, commitment: &Commitment, conflict: &ConflictState) -> EngineResult<f64> {
         if !matches!(
             commitment.role,
             CommitmentRole::Support | CommitmentRole::Oppose
@@ -319,6 +438,9 @@ impl Engine {
                 }
             }
         }
+        if self.state.phase == PhaseName::Resolution {
+            value = self.resolution_contribution(commitment, conflict, card, value)?;
+        }
         let character = definition.primary_type == CardType::Character;
         if character {
             let turn = self.state.turn as f64;
@@ -341,6 +463,77 @@ impl Engine {
                 .and_then(|a| a.foreign_character_support)
         {
             value += bonus.0;
+        }
+        Ok(value)
+    }
+
+    /// The doublings and bonuses `contribution` adds only in the Resolution round, applied in
+    /// TypeScript's order to the value after the half contribution.
+    fn resolution_contribution(
+        &self,
+        commitment: &Commitment,
+        conflict: &ConflictState,
+        card: &CardInstance,
+        mut value: f64,
+    ) -> EngineResult<f64> {
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let opposing = commitment.role == CommitmentRole::Oppose;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        if !blanked
+            && opposing
+            && character
+                .and_then(|c| c.double_opposition_when_controller_targeted.as_ref())
+                .is_some_and(|ability| {
+                    serde_json::to_value(ability).is_ok_and(|v| v == conflict.r#type.as_str())
+                })
+            && conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+        {
+            value *= 2.0;
+        }
+        if card.resolution_double {
+            value *= 2.0;
+        }
+        guard(
+            !blanked
+                && character.is_some_and(|c| {
+                    c.double_contribution_while_supporting_trait_at_resolution
+                        .is_some()
+                }),
+            "conflictStrength: a trait doubling",
+        )?;
+        if conflict.status == ConflictStateStatus::Canceled {
+            return Ok(value);
+        }
+        if opposing
+            && card
+                .fleet_mode
+                .is_some_and(|mode| serde_json::to_value(mode).is_ok_and(|v| v == "opposition"))
+            && !blanked
+            && fleet.is_some_and(|f| truthy(f.sponsor_mode_choice))
+            && conflict_targets_controller(&self.state, conflict, &card.controller_seat)
+        {
+            value += 4.0;
+        }
+        guard(
+            commitment.role == CommitmentRole::Support
+                && !blanked
+                && fleet.is_some_and(|f| {
+                    f.resolution_support
+                        .as_ref()
+                        .is_some_and(|support| !truthy(support.optional))
+                }),
+            "conflictStrength: fleet resolution support",
+        )?;
+        if commitment.role == CommitmentRole::Support {
+            value += conflict
+                .fleet_resolution_bonuses
+                .iter()
+                .flatten()
+                .filter(|bonus| bonus.id == card.id && bonus.generation == card.entry_generation)
+                .map(|bonus| bonus.amount as f64)
+                .sum::<f64>();
         }
         Ok(value)
     }

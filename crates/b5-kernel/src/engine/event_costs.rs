@@ -863,7 +863,7 @@ impl Engine {
     }
 
     // ts: Engine.targetSeat
-    fn target_seat(&self, targets: &[&str], actor: &str) -> String {
+    pub(crate) fn target_seat(&self, targets: &[&str], actor: &str) -> String {
         let raw = targets.first().copied().unwrap_or("");
         if let Some(seat) = raw.strip_prefix("seat:") {
             return seat.to_owned();

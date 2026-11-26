@@ -20,6 +20,8 @@ mod bookkeeping;
 mod command;
 pub mod content;
 mod continuity;
+mod conflict_rewards;
+mod conflict_scoring;
 mod continuity_reconcile;
 mod declarations;
 mod definitions;
@@ -139,6 +141,8 @@ pub(crate) struct CommandContext {
     pub(crate) aid_quoted_fees: RefCell<HashMap<String, f64>>,
     /// ts: Engine.nativeCharacterSelection: the one character a native action may use.
     pub(crate) native_character_selection: Option<IdGeneration>,
+    /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
+    pub(crate) conflict_reward_context_id: Option<String>,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: Engine.agendaRoundForgingPricing: a Forging round price is being compared.

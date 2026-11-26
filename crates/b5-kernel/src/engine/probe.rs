@@ -9,7 +9,8 @@
 
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
-    CardDefinition, CardInstance, ConflictState, FactionState, JsNumber, SponsorOrPromote,
+    CardDefinition, CardInstance, ConflictState, ConflictStateStatus, FactionState, JsNumber,
+    SponsorOrPromote,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -32,6 +33,8 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
+    "beginResolution",
+    "beginResolutionForced",
     "behavior",
     "bluffRevealBanned",
     "calculateInitiative",
@@ -477,6 +480,27 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             mutate(engine, |copy| copy.action_options(seat))
         }
         "promptConflict" => mutate(engine, Engine::prompt_conflict),
+        "beginResolutionForced" => {
+            let win = arguments.text(0)? == "win";
+            mutate(engine, |copy| {
+                copy.state.pending = None;
+                for conflict in &mut copy.state.conflicts {
+                    if conflict.status == ConflictStateStatus::Initiated {
+                        if win {
+                            conflict.initiation_automatic_support = Some(100);
+                        } else {
+                            conflict.automatic_opposition = 100;
+                        }
+                    }
+                }
+                copy.begin_resolution()
+            })
+        }
+        // As answering the Action Round prompt would, the pending choice is cleared first.
+        "beginResolution" => mutate(engine, |copy| {
+            copy.state.pending = None;
+            copy.begin_resolution()
+        }),
         "reactionReconcile" => mutate(engine, Engine::reaction_reconcile),
         "reconcileAttachedMarkPurges" => mutate(engine, Engine::reconcile_attached_mark_purges),
         "reconcileContinuityCards" => mutate(engine, Engine::reconcile_continuity_cards),
