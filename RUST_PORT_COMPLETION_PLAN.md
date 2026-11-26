@@ -281,6 +281,31 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. Playing aftermaths.
   3. `attackTargets`, `actionOpportunityPreview` and monitored deals.
 
+**Phase 2 gameplay spine, milestone 9 (victory check, end of turn and Ready round), done (2026-11-26):**
+
+- **Victory** (`engine/victory.rs`): `checkVictory`, `currentVictoryCandidates` and `powerOf`. Guarded: `withContinuityVictory`, Come Join Us, Secret Masters, Force Majeure, the search-home agenda, the response victories, a mobilization upkeep and an end-of-turn event return.
+- **End of turn** (`engine/turn_end.rs`): `expireEndOfTurn`. Guarded: the duties and card effects that act at a turn's end (reverse benefits, delayed damage, sustained modifiers, control returning, neutralizing effects and others, each only when a record or card that could act is present).
+- **Ready round** (`engine/ready.rs`): `beginReady` through readying, Ready benefits and `leaveReady` into `promptConflict`. Guarded: sustain decisions (any rotated card with an action that might be sustained), flagship transfers, ready costs and healing, and the Ready-round card mechanisms.
+- **Harness.** `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` now defaults to `action,aftermath,discard,buy,forfeit-pick,discard-command-order,declare`. The probe list `METHODS` had drifted out of the sorted order its unit test requires; it is sorted again.
+- **Result** (`.b5-experiments/spine9-20261126/wide2`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - gameplay commands compared: 7,334, of which 4,019 match and 3,315 are not translated; 0 divergences (without the new flow, run `wide1`: 7,064 and 3,967);
+  - `pass` 114 of 195 (was 97 of 194); `setPreference` 3,796 of 3,797; other Action Round answers 3, as before; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, as before;
+  - discard answers 9 of 9; buy answers 5 of 5 (was 3); discard-order answers 31 of 57 (was 22); no forfeit-pick answers;
+  - `declare` prompt answers after the first turn (new): 52 of 270 match: `setPreference` 44 of 44, `decline` 1 of 5, declarations 7 of 221. The rest stop at `resolveDeclare: a declaration` 214, `revealConflicts` 2 and another declaration by the previous seat 2.
+- **Frontiers.** The end of the discard round is gone from all of them.
+  - `pass` (81 commands): `actionOpportunityPreview` 15, `attackTargets` 14, `monitoredObserveNative` 12, `legalFactionEnhancementTargets` 10, activation options 6, `outsideAttackAbility: fleets` 4, `eventAdditionalTargetLegal` 4, Nanotech Plague victory 3, `markNeutralized` 3, other 10.
+  - Discard-order (26): an untranslated flow of the replayed command 10, playing an aftermath 6, an action other than pass 4, `offerElderLocationRotate` 2, other 4.
+- **Probes** `stats.powerOf`, `currentVictoryCandidates` and `checkVictory` (the whole turn end from any playing state, also with one faction raised high enough to win) are new. On the 54 files: `powerOf` 4,039 of 4,039, `currentVictoryCandidates` 965 of 966, `checkVictory` 1,886 of 1,932 (the rest reach guards, 26 of them the sustain guard); no probe diverged. Traced runs show probes reaching a won match (`victorypath1`) and turn ends that ready rotated cards and open the next Conflict Round (`readied1`). Deliberate errors in the power total and the Ready-round count were each reported as divergences (`mutation1`), and the source was restored.
+- **Harness load.** The planner tests that timed out in milestone 8's wide run passed in both wide runs here, so the harness was not changed for them. The sandbox exclusion covers only the structural gameplay comparison: planner sandbox engines still get probes and the resident comparison.
+- **Unverified:** no run is known to have reached the agenda, elder-race, homeworld or Babylon 5 victories, most agenda power rules, or most individual expiries and Ready-round counters (promotion lapses, borrowed or temporary cards, scheduled influence activating, Psi growth). The planted victory-log error was not reported by itself, only through the other two. No full gate ran.
+- **Proposed next parts:**
+  1. Conflict declarations (`resolveDeclare`), which now block almost every turn after the first.
+  2. Playing aftermaths.
+  3. `attackTargets`, `actionOpportunityPreview`, monitored deals and `legalFactionEnhancementTargets`.
+  4. Sustain decisions in the Ready round.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
