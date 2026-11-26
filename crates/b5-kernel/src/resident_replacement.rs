@@ -497,8 +497,6 @@ impl ResidentMatch {
                 }
             }
         }
-        // The TypeScript public-state reconstruction currently rejects privateRandom.
-        let public_quote = self.snapshot.get("privateRandom").is_none();
         let actor_seat = self.snapshot["factions"]
             .as_array()?
             .iter()
@@ -559,9 +557,9 @@ impl ResidentMatch {
                     "influenceCost":cost,"fullyModeled":false,"discountedDefinitionIds":[],
                     "lostLeadership":usize::from(departed_leader.is_some()),"lostCommitments":0
                 });
-                if public_quote && cost > personal_budget {
+                if cost > personal_budget {
                     replacement["plans"] = json!([]);
-                } else if public_quote {
+                } else {
                     replacement["fullyModeled"] = true.into();
                     let mut power = Vec::new();
                     let mut abilities = Vec::new();

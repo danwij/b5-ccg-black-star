@@ -40,6 +40,19 @@ describe("public rule-state reconstruction",()=>{
   const stale={...before.binding,version:before.binding.version+1};
   expect(()=>reconstructPublicState(before,stale,catalog.values())).toThrow("Stale");
  });
+ it("builds a planning packet independently of the live match's private random stream",()=>{
+  const engine=startAction(),catalog=engine["deps"].catalog;
+  const before=engine.observeWithPlanningState(HUMAN);
+  for(const [key,counter] of [["a".repeat(64),18],["b".repeat(64),39]] as const){
+   const privateRandom={algorithm:"hmac-sha256-counter-v1" as const,key,counter};
+   engine.state.privateRandom=privateRandom;
+   const {observation,planningState}=engine.observeWithPlanningState(HUMAN);
+   expect({observation,planningState}).toEqual(before);
+   expect(planningState.world).not.toHaveProperty("privateRandom");
+   expect(reconstructPublicState(planningState,planningState.binding,catalog.values()).engine.state.privateRandom).toBeUndefined();
+   expect(engine.state.privateRandom).toEqual({algorithm:"hmac-sha256-counter-v1",key,counter});
+  }
+ });
  it("retains Drakh permanent grants and income receipts while omitting private attack continuations",()=>{
   const engine=startAction(),catalog=engine["deps"].catalog,host=cards(engine.state,HUMAN,"fixture.human.ambassador")[0],c=conflictFor(engine,host.id);
   engine.state.pawnPermissions=[{id:"pawn-1",actor:HUMAN,targetId:host.id,generation:host.entryGeneration}];
