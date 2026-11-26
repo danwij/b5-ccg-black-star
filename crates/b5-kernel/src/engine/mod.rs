@@ -47,6 +47,7 @@ mod pump;
 mod queries;
 mod random;
 mod ratings;
+mod ready;
 mod recurring;
 mod removal;
 mod reward_conversion;
@@ -61,6 +62,8 @@ mod sponsor_sources;
 mod stat_reads;
 mod strength;
 mod traits;
+mod turn_end;
+mod victory;
 mod zones;
 
 use crate::model::MatchState;

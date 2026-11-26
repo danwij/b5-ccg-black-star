@@ -1,0 +1,663 @@
+//! The end-of-turn sequence (gameplay spine, milestone 9): `expireEndOfTurn`, which settles and
+//! removes everything that lasted this turn. Card duties that act at the end of a turn are guarded:
+//! each is refused whenever a record or card that could make TypeScript act is present.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{faction, safe_integer},
+};
+use crate::model::{
+    ActionGrantKind, CardType, ConflictModifierKind, ContinuousModUntil, OngoingCardPolicy,
+    OperationKind, ZoneName,
+};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn in_play_zone(zone: ZoneName) -> bool {
+    matches!(zone, ZoneName::Support | ZoneName::InnerCircle)
+}
+
+impl Engine {
+    fn card_ids(&self) -> Vec<String> {
+        self.state.instances.keys().cloned().collect()
+    }
+
+    fn card_of(&mut self, id: &str) -> EngineResult<&mut crate::model::CardInstance> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    // ts: Engine.expireEndOfTurn
+    pub(crate) fn expire_end_of_turn(&mut self) -> EngineResult<()> {
+        self.end_turn_duty_guards()?;
+        self.expire_ongoing_cards()?;
+        self.expire_promotions()?;
+        self.conflict_cost_modifier_guard()?;
+        self.expire_temporary_babylon();
+        self.peace_income_guard()?;
+        self.discard_enhancement_rule_guard()?;
+        self.expire_turn_ledgers()?;
+        self.expire_cards()?;
+        self.expire_turn_records()
+    }
+
+    /// `settleWorldGoneMad`, `settleDoomedReturns` and `continuityEndTurn`, which act only on a
+    /// duty due this turn.
+    fn end_turn_duty_guards(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .world_gone_mad
+                .iter()
+                .flatten()
+                .any(|duty| duty.settled != Some(true) && duty.due == turn),
+            "settleWorldGoneMad",
+        )?;
+        guard(
+            self.state.doomed_returns.iter().flatten().any(|row| {
+                row.done != Some(true) && row.canceled != Some(true) && row.turn.0 == turn as f64
+            }),
+            "settleDoomedReturns",
+        )?;
+        guard(
+            self.state.instances.values().any(|card| {
+                card.continuity_return
+                    .as_ref()
+                    .is_some_and(|lease| lease.turn.0 == turn as f64)
+            }),
+            "continuityEndTurn",
+        )
+    }
+
+    // ts: Engine.expireOngoingCards
+    fn expire_ongoing_cards(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .ongoing_kosh
+                .iter()
+                .flatten()
+                .any(|grant| grant.turn == turn),
+            "expireOngoingCards: a Kosh purge",
+        )?;
+        if let Some(grants) = self.state.ongoing_kosh.as_mut() {
+            grants.retain(|grant| grant.turn > turn);
+        }
+        let unmaintained: Vec<String> = self
+            .ongoing_sources(OngoingCardPolicy::Worth)?
+            .iter()
+            .filter(|source| {
+                source
+                    .effect_counters
+                    .as_ref()
+                    .and_then(|counters| counters.get("worthMaintained"))
+                    != Some(&turn)
+            })
+            .map(|source| source.id.clone())
+            .collect();
+        for id in unmaintained {
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        if let Some(entries) = self.state.ongoing_admissions.as_mut() {
+            entries.retain(|entry| entry.turn > turn);
+        }
+        self.state.ongoing_consents = None;
+        self.state.ongoing_galen_offers = None;
+        if let Some(records) = self.state.ongoing_major_victories.as_mut() {
+            records.retain(|record| record.turn > turn);
+        }
+        if let Some(records) = self.state.ongoing_sponsor_bans.as_mut() {
+            records.retain(|record| record.turn > turn);
+        }
+        Ok(())
+    }
+
+    /// A promotion that lapses this turn returns its character to Support.
+    fn expire_promotions(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn as f64;
+        let count = self.state.promotion_expiries.as_ref().map_or(0, Vec::len);
+        for index in 0..count {
+            let Some(expiry) = self
+                .state
+                .promotion_expiries
+                .as_ref()
+                .and_then(|list| list.get(index))
+            else {
+                continue;
+            };
+            if expiry.canceled == Some(true) || expiry.turn.0 != turn {
+                continue;
+            }
+            let (target, generation) = (expiry.target_id.clone(), expiry.generation.0);
+            let lapses = self.state.instances.get(&target).is_some_and(|card| {
+                card.entry_generation as f64 == generation
+                    && card.zone == ZoneName::InnerCircle
+                    && !self.state.factions.iter().any(|seat| {
+                        seat.ambassador_instance_id.as_deref() == Some(card.id.as_str())
+                    })
+            });
+            if lapses {
+                self.move_zone(&target, ZoneName::Support)?;
+            }
+            if let Some(expiry) = self
+                .state
+                .promotion_expiries
+                .as_mut()
+                .and_then(|list| list.get_mut(index))
+            {
+                expiry.canceled = Some(true);
+            }
+        }
+        Ok(())
+    }
+
+    /// "At Any Cost" removes a character it paid with.
+    fn conflict_cost_modifier_guard(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for conflict in &self.state.conflicts {
+            for modifier in conflict.modifiers.iter().flatten() {
+                if modifier.canceled == Some(true)
+                    || modifier.turn != turn
+                    || modifier.kind != ConflictModifierKind::Cost
+                {
+                    continue;
+                }
+                let Some(recipient) = modifier.recipient.as_ref() else {
+                    continue;
+                };
+                guard(
+                    self.state.instances.get(&recipient.id).is_some_and(|card| {
+                        card.entry_generation == recipient.generation && self.in_play(card)
+                    }),
+                    "expireEndOfTurn: a cost modifier's removal",
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Temporary Babylon 5 influence from an elder race ends.
+    fn expire_temporary_babylon(&mut self) {
+        let turn = self.state.turn;
+        let mut influence = self.state.babylon5_influence;
+        for operation in &mut self.state.operations {
+            if operation.kind == OperationKind::BabylonInfluence
+                && operation.temporary_elder == Some(true)
+                && operation.effect_turn == Some(turn)
+                && !operation.reversed
+            {
+                influence = (influence - operation.amount).max(0);
+                operation.temporary_elder = Some(false);
+            }
+        }
+        self.state.babylon5_influence = influence;
+    }
+
+    /// A "peace" enhancement pays its Babylon 5 income at the end of the turn.
+    fn peace_income_guard(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for source in self.state.instances.values() {
+            if !self.in_play(source)
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.peace_babylon_income == Some(true))
+                })
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            guard(
+                self.def(source)?.primary_type == CardType::Enhancement
+                    && source
+                        .effect_counters
+                        .as_ref()
+                        .and_then(|counters| counters.get("peace-income-turn"))
+                        != Some(&turn),
+                "expireEndOfTurn: peace income",
+            )?;
+        }
+        Ok(())
+    }
+
+    fn discard_enhancement_rule_guard(&self) -> EngineResult<()> {
+        for rule in self.active_turn_rules(crate::model::TurnRuleKind::DiscardEnhancementEot) {
+            let target = self
+                .state
+                .instances
+                .get(rule.target_id.as_deref().unwrap_or(""));
+            let source = self.state.instances.get(&rule.source_id);
+            guard(
+                source.is_some()
+                    && target.is_some_and(|target| {
+                        self.in_play(target)
+                            && Some(target.entry_generation) == rule.target_generation
+                    }),
+                "expireEndOfTurn: discard-enhancement-eot",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Elder influence, delayed power and damage, penalties, ability grants and the factions'
+    /// scheduled influence.
+    fn expire_turn_ledgers(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let turn_number = turn as f64;
+        let expiring: Vec<(crate::model::ShadowOrVorlon, i64)> = self
+            .state
+            .temporary_elder_influence
+            .iter()
+            .flatten()
+            .filter(|entry| entry.turn <= turn)
+            .map(|entry| (entry.elder, entry.amount))
+            .collect();
+        for (elder, amount) in expiring {
+            let influence = match elder {
+                crate::model::ShadowOrVorlon::Shadow => &mut self.state.shadow_influence,
+                crate::model::ShadowOrVorlon::Vorlon => &mut self.state.vorlon_influence,
+            };
+            *influence = (*influence - amount).max(0);
+        }
+        if let Some(entries) = self.state.temporary_elder_influence.as_mut() {
+            entries.retain(|entry| entry.turn > turn);
+        }
+        let mut bonuses = self.state.delayed_power_bonuses.take().unwrap_or_default();
+        let due: Vec<(String, i64)> = bonuses
+            .iter()
+            .filter(|entry| entry.turn <= turn)
+            .map(|entry| (entry.actor.clone(), entry.amount))
+            .collect();
+        bonuses.retain(|entry| entry.turn > turn);
+        self.state.delayed_power_bonuses = Some(bonuses);
+        for (actor, amount) in due {
+            let seat = self
+                .state
+                .factions
+                .iter_mut()
+                .find(|seat| seat.seat_id == actor)
+                .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
+            seat.power_bonus += amount;
+        }
+        let mut uses = self.state.host_boost_uses.take().unwrap_or_default();
+        uses.retain(|used| used.turn > turn);
+        self.state.host_boost_uses = Some(uses);
+        let mut damage = self
+            .state
+            .delayed_character_damage
+            .take()
+            .unwrap_or_default();
+        for entry in &damage {
+            guard(
+                entry.turn.0 == turn_number
+                    && self.state.instances.get(&entry.id).is_some_and(|host| {
+                        host.entry_generation as f64 == entry.generation.0 && self.in_play(host)
+                    }),
+                "expireEndOfTurn: delayed character damage",
+            )?;
+        }
+        damage.retain(|entry| entry.turn.0 > turn_number);
+        self.state.delayed_character_damage = Some(damage);
+        if let Some(penalties) = self.state.character_penalties.as_mut() {
+            penalties.retain(|penalty| penalty.turn.0 > turn_number);
+        }
+        for card in self.state.instances.values_mut() {
+            if let Some(until) = card.ability_zero_until_turn.as_mut() {
+                for value in [
+                    &mut until.diplomacy,
+                    &mut until.intrigue,
+                    &mut until.military,
+                    &mut until.psi,
+                    &mut until.leadership,
+                ] {
+                    if value.is_some_and(|last| last <= turn) {
+                        *value = None;
+                    }
+                }
+            }
+        }
+        if let Some(grants) = self.state.granted_ability_actions.as_mut() {
+            grants.retain(|grant| grant.turn > turn);
+        }
+        guard(
+            self.state.operations.iter().any(|operation| {
+                operation.kind == OperationKind::PrintedAbility
+                    && operation.effect_turn == Some(turn)
+                    && !operation.reversed
+            }),
+            "expireEndOfTurn: reverseBenefit",
+        )?;
+        for seat in &mut self.state.factions {
+            if let Some(bans) = seat.build_influence_bans.as_mut() {
+                bans.retain(|ban| ban.turn.0 > turn_number);
+            }
+            let mut grants = seat.scheduled_influence.take().unwrap_or_default();
+            let ends = |grant: &crate::model::FactionStateScheduledInfluence| {
+                grant.end_turn.map_or(grant.turn as f64, |end| end.0)
+            };
+            let ending: i64 = grants
+                .iter()
+                .filter(|grant| {
+                    ends(grant) == turn_number
+                        && grant.activated == Some(true)
+                        && grant.suspended != Some(true)
+                        && grant.purpose.is_none()
+                })
+                .map(|grant| grant.remaining.unwrap_or(grant.amount))
+                .sum();
+            seat.temporary_influence = (seat.temporary_influence - ending).max(0);
+            grants.retain(|grant| ends(grant) > turn_number);
+            seat.scheduled_influence = Some(grants);
+        }
+        Ok(())
+    }
+
+    /// Cards whose normal damage was held off only by a bonus that is ending.
+    fn cards_losing_a_bonus(&self) -> EngineResult<Vec<String>> {
+        let mut losing = Vec::new();
+        for card in self.state.instances.values() {
+            if card.normal_damage > 0
+                && (card.ignore_normal_damage_until_eot == Some(true)
+                    || self.reader().action_grant_amount(
+                        card,
+                        ActionGrantKind::IgnoreDamage,
+                        None,
+                    )? > 0
+                    || card.continuous.iter().any(|modifier| {
+                        modifier.until == ContinuousModUntil::EndOfTurn && modifier.amount > 0
+                    }))
+            {
+                losing.push(card.id.clone());
+            }
+        }
+        Ok(losing)
+    }
+
+    /// Per-card expiries, with the cards lost to them, then the neutralization checks of those
+    /// whose bonus ended.
+    fn expire_cards(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let losing = self.cards_losing_a_bonus()?;
+        self.expire_action_grants()?;
+        if let Some(bans) = self.state.action_bans.as_mut() {
+            bans.retain(|ban| ban.turn > turn);
+        }
+        if let Some(entries) = self.state.participation_history.as_mut() {
+            entries.retain(|entry| entry.turn > turn);
+        }
+        for seat in &mut self.state.factions {
+            if let Some(grants) = seat.typed_sponsorship_discounts.as_mut() {
+                grants.retain(|grant| grant.turn > turn);
+            }
+            if let Some(grants) = seat.sponsor_action_grants.as_mut() {
+                grants.retain(|grant| grant.turn > turn);
+            }
+            if let Some(grants) = seat.assistant_discounts.as_mut() {
+                grants.retain(|grant| grant.turn > turn);
+            }
+        }
+        for card in self.state.instances.values_mut() {
+            if let Some(guards) = card.participation_guards.as_mut() {
+                guards.retain(|entry| entry.turn > turn);
+            }
+        }
+        self.with_discard_batch(Self::expire_card_effects)?;
+        for id in losing {
+            if self
+                .state
+                .instances
+                .get(&id)
+                .is_some_and(|card| in_play_zone(card.zone))
+            {
+                self.check_neutralization(&id)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Action grants end, except a sustained Strife suppression, which is not translated.
+    fn expire_action_grants(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for grant in self.state.action_grants.iter().flatten() {
+            if grant.turn > turn || grant.kind != ActionGrantKind::SuppressStrife {
+                continue;
+            }
+            let action = self
+                .state
+                .source_actions
+                .iter()
+                .flatten()
+                .find(|action| action.id == grant.action_id);
+            guard(
+                action.is_some_and(|action| {
+                    action.boost.is_some() && self.state.instances.get(&action.source_id).is_some()
+                }),
+                "expireEndOfTurn: a sustained Strife suppression",
+            )?;
+        }
+        if let Some(grants) = self.state.action_grants.as_mut() {
+            grants.retain(|grant| grant.turn > turn);
+        }
+        Ok(())
+    }
+
+    fn expire_card_effects(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let mut borrowed = self
+            .state
+            .borrowed_discard_characters
+            .take()
+            .unwrap_or_default();
+        let ending: Vec<(String, i64)> = borrowed
+            .iter()
+            .filter(|entry| entry.turn <= turn)
+            .map(|entry| (entry.instance_id.clone(), entry.generation))
+            .collect();
+        borrowed.retain(|entry| entry.turn > turn);
+        self.state.borrowed_discard_characters = Some(borrowed);
+        for (id, generation) in ending {
+            if self
+                .state
+                .instances
+                .get(&id)
+                .is_some_and(|card| card.entry_generation == generation && self.in_play(card))
+            {
+                self.remove_instance(&id, ZoneName::Discard)?;
+            }
+        }
+        for id in self.card_ids() {
+            self.expire_one_card(&id, turn)?;
+        }
+        Ok(())
+    }
+
+    fn expire_one_card(&mut self, id: &str, turn: i64) -> EngineResult<()> {
+        let card = self.card_of(id)?;
+        // A sustained boost's modifier lasts only while the boost can be sustained.
+        let sustained = card.continuous.iter().any(|modifier| {
+            modifier.until == ContinuousModUntil::EndOfTurn
+                && modifier
+                    .sustain_action_id
+                    .as_deref()
+                    .is_some_and(|action| !action.is_empty())
+        });
+        if sustained {
+            let sources: Vec<String> = card
+                .continuous
+                .iter()
+                .filter(|modifier| modifier.until == ContinuousModUntil::EndOfTurn)
+                .map(|modifier| modifier.source_id.clone())
+                .collect();
+            guard(
+                sources
+                    .iter()
+                    .any(|source| self.state.instances.get(source).is_some()),
+                "expireEndOfTurn: a sustained modifier",
+            )?;
+        }
+        let card = self.card_of(id)?;
+        card.continuous
+            .retain(|modifier| modifier.until != ContinuousModUntil::EndOfTurn);
+        if card
+            .granted_special_attack
+            .as_ref()
+            .is_some_and(|attack| attack.until_turn <= turn)
+        {
+            card.granted_special_attack = None;
+        }
+        card.resolution_double = false;
+        let mut restrictions = card.combat_restrictions.take().unwrap_or_default();
+        restrictions.retain(|effect| effect.until_turn > turn);
+        card.combat_restrictions = Some(restrictions);
+        let mut suppressions = card.text_suppressions.take().unwrap_or_default();
+        suppressions.retain(|effect| effect.turn > turn);
+        card.text_suppressions = Some(suppressions);
+        let mut marks = card.temporary_mark_grants.take().unwrap_or_default();
+        marks.retain(|grant| grant.turn > turn);
+        card.temporary_mark_grants = Some(marks);
+        card.cannot_be_attacked_until_eot = Some(false);
+        card.half_damage_when_attacked_until_eot = Some(false);
+        card.half_damage_ability_filter_until_eot = Some(None);
+        card.attack_damage_resist_until_eot = Some(0);
+        card.attack_outgoing_bonus_until_eot = Some(0);
+        card.ignore_normal_damage_until_eot = Some(false);
+        card.normal_damage_removed_this_turn = Some(0);
+        if card.dust_started_zero_psi {
+            card.zeroed = true;
+            card.dust_started_zero_psi = false;
+        }
+        guard(card.dust_neutralize_at_eot, "markNeutralized")?;
+        if card.discard_at_end_of_turn_number == Some(Some(turn)) && in_play_zone(card.zone) {
+            let host = card.attached_to.clone();
+            self.remove_instance(id, ZoneName::Discard)?;
+            let card = self.card_of(id)?;
+            card.face_down = false;
+            card.discard_at_end_of_turn_number = Some(None);
+            if let Some(host) = host.filter(|host| !host.is_empty())
+                && let Some(host) = self.state.instances.get_mut(&host)
+                && host.cannot_heal_until_turn == Some(Some(turn))
+            {
+                host.cannot_heal_until_turn = Some(None);
+            }
+        }
+        let card = self.card_of(id)?;
+        if card.temporary_until_end_of_turn && in_play_zone(card.zone) {
+            self.remove_instance(id, ZoneName::Discard)?;
+            let card = self.card_of(id)?;
+            card.temporary_until_end_of_turn = false;
+            card.face_down = false;
+        }
+        let card = self.card_of(id)?;
+        guard(
+            card.control_until_eot_prior_seat.is_some(),
+            "transferControl",
+        )?;
+        if card.suppression_cleared_until_eot {
+            card.suppression_cleared_until_eot = false;
+            let card = self
+                .state
+                .instances
+                .get(id)
+                .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
+            guard(
+                self.def(card)?.primary_type == CardType::Location
+                    && card
+                        .captured_from_seat
+                        .as_deref()
+                        .is_some_and(|seat| !seat.is_empty()),
+                "expireEndOfTurn: a captured location's suppression",
+            )?;
+        }
+        let card = self.card_of(id)?;
+        if card.suppressed_until_turn == Some(turn) {
+            card.suppressed = false;
+            card.suppressed_until_turn = None;
+        }
+        Ok(())
+    }
+
+    /// The remaining turn-scoped lists, and the grants that settle at the end of a turn.
+    fn expire_turn_records(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        if let Some(list) = self.state.condition_rules.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        if let Some(list) = self.state.ability_admissions.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        if let Some(list) = self.state.kemmer_admissions.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        if let Some(list) = self.state.trap_attacks.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        let mut rules = self.state.turn_rules.take().unwrap_or_default();
+        rules.retain(|effect| effect.end_turn > turn);
+        self.state.turn_rules = Some(rules);
+        let mut policies = self.state.conflict_policies.take().unwrap_or_default();
+        policies.retain(|effect| effect.end_turn > turn);
+        self.state.conflict_policies = Some(policies);
+        if let Some(list) = self.state.conflict_order_effects.as_mut() {
+            list.retain(|effect| effect.turn > turn);
+        }
+        if let Some(list) = self.state.declaration_source_uses.as_mut() {
+            list.retain(|used| used.turn > turn);
+        }
+        guard(
+            self.state.factions.iter().any(|seat| {
+                seat.scheduled_influence
+                    .iter()
+                    .flatten()
+                    .any(|grant| grant.neutralizations_at_end_turn == Some(turn))
+            }),
+            "neutralizedEconomyCount",
+        )?;
+        if let Some(list) = self.state.neutralization_history.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        if let Some(list) = self.state.visitor_discounts.as_mut() {
+            list.retain(|entry| entry.turn > turn);
+        }
+        let mut rated = Vec::new();
+        for (index, seat) in self.state.factions.iter().enumerate() {
+            for (position, grant) in seat.scheduled_influence.iter().flatten().enumerate() {
+                if grant.rating_at_end_turn != Some(turn) {
+                    continue;
+                }
+                let from = match grant
+                    .rating_from_seat
+                    .as_deref()
+                    .filter(|from| !from.is_empty())
+                {
+                    Some(from) => faction(&self.state, from)?,
+                    None => seat,
+                };
+                let rating = self.reader().effective_influence_rating(from)?;
+                let divisor = grant.rating_divisor.map_or(1.0, |divisor| divisor as f64);
+                rated.push((index, position, (rating / divisor).ceil()));
+            }
+        }
+        for (index, position, amount) in rated {
+            let amount = safe_integer(amount, "scheduledInfluence.amount")?;
+            let grant = self
+                .state
+                .factions
+                .get_mut(index)
+                .and_then(|seat| seat.scheduled_influence.as_mut())
+                .and_then(|grants| grants.get_mut(position))
+                .ok_or(EngineError::Invariant("a rated grant vanished"))?;
+            grant.amount = amount;
+            grant.rating_at_end_turn = None;
+        }
+        Ok(())
+    }
+}

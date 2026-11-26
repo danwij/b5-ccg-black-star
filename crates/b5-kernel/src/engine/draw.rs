@@ -1,6 +1,6 @@
 //! The Draw Round (gameplay spine, milestone 8): the discard prompt and its answers, the required
 //! draw, the buy offer and its answers, and the next seat. The end of the discard round (victory
-//! check, end of turn and the Ready round) is not translated. Card mechanisms are guarded as
+//! check, end of turn and the Ready round) is in `victory.rs`, `turn_end.rs` and `ready.rs`. Card mechanisms are guarded as
 //! elsewhere in the spine: each is refused whenever a card or a queued entry that could make
 //! TypeScript act is present.
 
@@ -91,12 +91,12 @@ impl Engine {
         Ok(())
     }
 
-    /// `promptDiscard` after the last seat: a rotation offer, an upkeep payment, then the victory
-    /// check that ends the turn. None of those is translated.
+    /// `promptDiscard` after the last seat: a rotation offer or upkeep payment (guarded), then the
+    /// victory check that ends the turn.
     fn end_discard_round(&mut self) -> EngineResult<()> {
         self.draw_rotation_offer_guard()?;
         self.enhancement_upkeep_guard()?;
-        unsupported("promptDiscard: checkVictory at the end of the discard round")
+        self.check_victory()
     }
 
     /// `promptDrawRotationOffer`: only a queued offer of this turn prompts.

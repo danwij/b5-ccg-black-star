@@ -459,7 +459,7 @@ impl Engine {
     }
 
     // ts: Engine.stopSustainedAbility
-    fn stop_sustained_ability(&mut self, source_id: &str) -> EngineResult<()> {
+    pub(crate) fn stop_sustained_ability(&mut self, source_id: &str) -> EngineResult<()> {
         let boost = self
             .state
             .instances

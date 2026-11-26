@@ -554,7 +554,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: activeGroupSuppressions (stats.ts), as a non-empty test
-    fn has_active_group_suppression(&self, card: &CardInstance) -> bool {
+    pub(crate) fn has_active_group_suppression(&self, card: &CardInstance) -> bool {
         let rotation = card.rotation_sequence.unwrap_or(0);
         card.group_suppressions.iter().flatten().any(|effect| {
             card.rotated

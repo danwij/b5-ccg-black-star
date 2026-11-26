@@ -1,0 +1,1437 @@
+//! The victory check at the end of a turn (gameplay spine, milestone 9): `checkVictory`, the
+//! eligibility rules of `currentVictoryCandidates` and the `powerOf` read behind them. Card
+//! victories and upkeeps that are not translated are guarded: each is refused whenever a card or
+//! record that could make TypeScript act is present.
+
+use super::{
+    Engine,
+    blanking::Reader,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction},
+    sponsor_costs::tension_key,
+};
+use crate::model::{
+    AbilityName, AgendaBehaviorAgendaRoundPolicy, AgendaBehaviorElderPower, CardDefinition,
+    CardInstance, CardType, ConflictBehaviorLateConflictKind, ConflictStateStatus,
+    ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath,
+    FactionState, MarkName, OngoingCardPolicy, OngoingVictoryCheckpoint, PhaseName,
+    ResponseCardPolicy, Status, TargetOrGlobal, TurnRuleKind, ZoneName, js,
+};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn in_play_zone(card: &CardInstance) -> bool {
+    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+}
+
+fn board_zone(card: &CardInstance) -> bool {
+    matches!(
+        card.zone,
+        ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+    )
+}
+
+fn counter(card: &CardInstance, key: &str) -> i64 {
+    card.effect_counters
+        .as_ref()
+        .and_then(|counters| counters.get(key))
+        .copied()
+        .unwrap_or(0)
+}
+
+/// JavaScript `left > right`; false when either side is NaN.
+fn exceeds(left: f64, right: f64) -> bool {
+    left > right
+}
+
+/// JavaScript `left >= right`; false when either side is NaN.
+fn reaches(left: f64, right: f64) -> bool {
+    left >= right
+}
+
+fn positive_or_negative(value: f64) -> bool {
+    value != 0.0 && !value.is_nan()
+}
+
+impl<'a> Reader<'a> {
+    // ts: factionTension (stats.ts)
+    fn faction_tension(&self, from: &FactionState, to: &FactionState) -> f64 {
+        let state = self.state;
+        let same = from.race == to.race;
+        let side = |seat: &FactionState| {
+            if same || state.civil_war_races.contains(&seat.race) {
+                seat.faction_id.clone()
+            } else {
+                seat.race.clone()
+            }
+        };
+        state
+            .tensions
+            .get(&tension_key(&side(from), &side(to)))
+            .or_else(|| state.tensions.get(&tension_key(&from.race, &to.race)))
+            .map_or(2.0, |tension| *tension as f64)
+    }
+
+    // ts: tensionRaceCount (stats.ts)
+    fn tension_race_count(&self, seat: &FactionState, mutual: bool) -> f64 {
+        let mut races: Vec<&str> = Vec::new();
+        for other in &self.state.factions {
+            if !other.eliminated
+                && other.seat_id != seat.seat_id
+                && self.faction_tension(other, seat) == 1.0
+                && (!mutual || self.faction_tension(seat, other) == 1.0)
+                && !races.contains(&other.race.as_str())
+            {
+                races.push(&other.race);
+            }
+        }
+        races.len() as f64
+    }
+
+    // ts: agendaPowerAllowed (stats.ts)
+    fn agenda_power_allowed(
+        &self,
+        seat_id: &str,
+        definition: &CardDefinition,
+    ) -> EngineResult<bool> {
+        let Some(race) = definition
+            .printed_race
+            .as_deref()
+            .filter(|race| !race.is_empty())
+        else {
+            return Ok(true);
+        };
+        if race == "Neutral" || race == "None" {
+            return Ok(true);
+        }
+        for card in controlled(&self.state.instances, seat_id) {
+            if in_play_zone(card)
+                && !self.card_text_blanked(card)?
+                && self.card_behavior(card)?.is_some_and(|behavior| {
+                    behavior
+                        .character
+                        .as_ref()
+                        .is_some_and(|c| c.forbid_racial_agenda_power == Some(true))
+                })
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// `(convertedCardType ?? definition.primaryType) === type`, for a type no conversion makes.
+    fn unconverted_of(&self, card: &'a CardInstance, kind: CardType) -> EngineResult<bool> {
+        if card.converted_card_type.is_some() {
+            return Ok(false);
+        }
+        Ok(self
+            .effective_catalog_definition(card)?
+            .is_some_and(|definition| definition.primary_type == kind))
+    }
+
+    // ts: powerOf (stats.ts)
+    /// A faction's power: its effective influence rating with permanent bonuses, agenda and card
+    /// power and penalties. "Come Join Us" copied agenda power is not translated.
+    pub(crate) fn power_of(
+        &self,
+        entry: &'a FactionState,
+        omit_leader_match: bool,
+    ) -> EngineResult<f64> {
+        let state = self.state;
+        let seat_id = entry.seat_id.as_str();
+        let rating = self.effective_influence_rating(entry)?;
+        let mut bound = false;
+        for binding in state.influence_only_agenda_bindings.iter().flatten() {
+            if binding.seat_id == entry.seat_id
+                && state
+                    .instances
+                    .get(&binding.agenda_id)
+                    .is_some_and(|agenda| {
+                        agenda.zone == ZoneName::Agenda
+                            && agenda.entry_generation as f64 == binding.generation.0
+                    })
+            {
+                bound = true;
+            }
+        }
+        let mut restricted = false;
+        for (source, effect) in self.table_enhancements()? {
+            restricted = match effect.influence_only_power {
+                Some(TargetOrGlobal::Global) => true,
+                Some(TargetOrGlobal::Target) => {
+                    let text_active = |card: &'a CardInstance| -> EngineResult<bool> {
+                        Ok(!self.card_text_blanked(card)?)
+                    };
+                    self.faction_enhancement_seats(source, Some(&text_active))?
+                        .contains(&seat_id)
+                }
+                None => false,
+            };
+            if restricted {
+                break;
+            }
+        }
+        if (bound || restricted)
+            && !self
+                .active_agenda_policies(seat_id)?
+                .iter()
+                .any(|agenda| agenda.ignore_influence_only_power == Some(true))
+        {
+            return Ok(rating);
+        }
+
+        let mut penalty = 0.0;
+        for source in self.active_stat_sources() {
+            if !in_play_zone(source) || self.card_text_blanked(source)? {
+                continue;
+            }
+            let Some(behavior) = self.card_behavior(source)? else {
+                continue;
+            };
+            if behavior
+                .enhancement
+                .as_ref()
+                .is_some_and(|e| e.global_power_penalty_unrest_minus_one == Some(true))
+            {
+                penalty += entry.unrest as f64 - 1.0;
+            }
+            let Some(effect) = behavior
+                .character
+                .as_ref()
+                .and_then(|c| c.race_power_penalty_per_faction_marks.as_ref())
+                .filter(|effect| effect.race == entry.race)
+            else {
+                continue;
+            };
+            let count: f64 = controlled(&state.instances, seat_id)
+                .filter(|card| board_zone(card))
+                .map(|card| card.marks.get(effect.mark).unwrap_or(0) as f64)
+                .sum();
+            penalty += (count / effect.per.0).floor();
+        }
+
+        let agenda_power = self.agenda_power(entry, rating, omit_leader_match)?;
+
+        for source in state.instances.values() {
+            if source.zone == ZoneName::Agenda
+                && !source.face_down
+                && !source.neutralized
+                && source.controller_seat == seat_id
+                && !self.card_text_blanked(source)?
+                && self.card_behavior(source)?.is_some_and(|b| {
+                    b.agenda
+                        .as_ref()
+                        .is_some_and(|a| a.come_join_us == Some(true))
+                })
+            {
+                return unsupported("powerOf: Come Join Us");
+            }
+        }
+
+        let mut tyranny = 0.0;
+        for source in state.instances.values() {
+            if source.controller_seat == seat_id
+                && source.converted_card_type
+                    == Some(EnhancementOrContingencyOrAftermath::Aftermath)
+                && in_play_zone(source)
+                && !source.face_down
+                && !self.card_text_blanked(source)?
+                && self.card_behavior(source)?.is_some_and(|behavior| {
+                    behavior.conflict.as_ref().is_some_and(|c| {
+                        c.late_conflict_kind == Some(ConflictBehaviorLateConflictKind::Tyranny)
+                    })
+                })
+            {
+                tyranny += 1.0;
+            }
+        }
+        if tyranny != 0.0 {
+            tyranny *= state
+                .isa
+                .members
+                .iter()
+                .filter(|id| {
+                    state
+                        .factions
+                        .iter()
+                        .any(|seat| &seat.seat_id == *id && !seat.eliminated)
+                })
+                .count() as f64;
+        }
+
+        let mut enhancement_power = 0.0;
+        for (source, effect) in self.table_enhancements()? {
+            if source.controller_seat != seat_id {
+                continue;
+            }
+            let primary = self
+                .effective_catalog_definition(source)?
+                .map(|definition| definition.primary_type);
+            if primary != Some(CardType::Conflict)
+                || source.converted_card_type
+                    == Some(EnhancementOrContingencyOrAftermath::Enhancement)
+            {
+                enhancement_power += effect.power_while_in_play.map_or(0.0, |power| power.0);
+            }
+        }
+
+        let mut excluded = 0.0;
+        for gain in entry.permanent_agenda_power.iter().flatten() {
+            let Some(raw) = self.content.definition(&gain.definition_id) else {
+                continue;
+            };
+            let mut definition = raw.clone();
+            if let Some(printed_race) = gain.printed_race.as_ref() {
+                definition.printed_race.clone_from(printed_race);
+            }
+            if !self.agenda_power_allowed(seat_id, &definition)? {
+                excluded += gain.amount.0;
+            }
+        }
+
+        let mut mutual = 0.0;
+        for card in controlled(&state.instances, seat_id) {
+            if in_play_zone(card)
+                && !self.card_text_blanked(card)?
+                && self.card_behavior(card)?.is_some_and(|behavior| {
+                    behavior
+                        .character
+                        .as_ref()
+                        .is_some_and(|c| c.power_per_mutual_one_race == Some(true))
+                })
+            {
+                mutual += 1.0;
+            }
+        }
+        let character_power = mutual * self.tension_race_count(entry, true);
+
+        // `composePower`; "Heavy Fleet" caps apply only inside `withContinuityVictory`.
+        let banked =
+            entry.power_bonus as f64 - excluded + enhancement_power + character_power + tyranny;
+        Ok(rating + banked + agenda_power - penalty)
+    }
+
+    /// The agenda loop of `powerOf`.
+    fn agenda_power(
+        &self,
+        entry: &'a FactionState,
+        rating: f64,
+        omit_leader_match: bool,
+    ) -> EngineResult<f64> {
+        let state = self.state;
+        let seat_id = entry.seat_id.as_str();
+        let mut total = 0.0;
+        for source in self.active_stat_sources() {
+            if source.controller_seat != seat_id
+                || source.zone != ZoneName::Agenda
+                || source.face_down
+                || source.neutralized
+                || self.card_text_blanked(source)?
+            {
+                continue;
+            }
+            let definition = self.effective_catalog_definition(source)?;
+            let agenda = self
+                .card_behavior(source)?
+                .and_then(|behavior| behavior.into_owned().agenda);
+            let babylon_allowed = !self.table_enhancements()?.iter().any(|(source, effect)| {
+                effect.response_policy == Some(ResponseCardPolicy::Hope)
+                    && counter(source, "hopeActive") != 0
+            });
+            let mut power = 0.0;
+            if let Some(agenda) = agenda.as_ref() {
+                let continuity = agenda.continuity_policy;
+                let babylon = || -> EngineResult<f64> { Ok(self.effective_babylon_influence()?.0) };
+                if let Some(per) = agenda.power_per_babylon_influence
+                    && positive_or_negative(per.0)
+                    && babylon_allowed
+                {
+                    power += (babylon()? / per.0).floor();
+                }
+                if agenda.agenda_round_policy == Some(AgendaBehaviorAgendaRoundPolicy::Forging) {
+                    power += source
+                        .agenda_round_data
+                        .as_ref()
+                        .and_then(|data| data.races.as_ref())
+                        .map_or(0, Vec::len) as f64;
+                }
+                if continuity == Some(ContinuityCardPolicy::Feast) {
+                    power += source.chaos as f64;
+                }
+                if agenda.response_policy == Some(ResponseCardPolicy::PowerSupreme) {
+                    power += counter(source, "power") as f64;
+                }
+                if agenda.ongoing_policy == Some(OngoingCardPolicy::Manifest) {
+                    for card in controlled(&state.instances, seat_id) {
+                        if card.uncontrolled_global != Some(true)
+                            && in_play_zone(card)
+                            && let Some(definition) = self.effective_catalog_definition(card)?
+                            && definition.primary_type == CardType::Location
+                            && !self.card_loyal_to(card, &definition, Some(&entry.race))?
+                        {
+                            power += 1.0;
+                        }
+                    }
+                }
+                if agenda.power_from_same_race_influence_gap == Some(true)
+                    && !state.civil_war_races.contains(&entry.race)
+                {
+                    let mut highest: Option<f64> = None;
+                    for other in &state.factions {
+                        if !other.eliminated
+                            && other.seat_id != entry.seat_id
+                            && other.race == entry.race
+                        {
+                            let value = self.effective_influence_rating(other)?;
+                            highest = Some(highest.map_or(value, |best| js::max(best, value)));
+                        }
+                    }
+                    if let Some(highest) = highest {
+                        power += rating - highest;
+                    }
+                }
+                if let Some(within) = agenda.power_match_leader_within
+                    && positive_or_negative(within.0)
+                    && !omit_leader_match
+                {
+                    let own = self.power_of(entry, true)?;
+                    let mut leader = own;
+                    for other in &state.factions {
+                        if !other.eliminated && other.seat_id != entry.seat_id {
+                            leader = js::max(leader, self.power_of(other, true)?);
+                        }
+                    }
+                    let gap = leader - own;
+                    if gap > 0.0 && gap <= within.0 {
+                        power += gap;
+                    }
+                }
+                for mark in agenda.power_from_faction_marks.iter().flatten() {
+                    power += self.faction_mark_count(entry, *mark)?;
+                }
+                if let Some(numbers) = agenda.safety_in_numbers.as_ref() {
+                    let mut members = 0.0;
+                    for card in controlled(&state.instances, seat_id) {
+                        if card.zone == ZoneName::InnerCircle
+                            && self.unconverted_of(card, CardType::Character)?
+                            && let Some(definition) = self.effective_catalog_definition(card)?
+                            && self.card_loyal_to(card, &definition, Some("Non-Aligned"))?
+                            && self.has_character_trait(
+                                Some(card),
+                                &definition,
+                                &numbers.ambassador_trait,
+                            )?
+                        {
+                            members += 1.0;
+                        }
+                    }
+                    power += f64::floor(members / 2.0);
+                }
+                if agenda.power_per_incoming_one_race == Some(true) {
+                    power += self.tension_race_count(entry, false);
+                }
+                if agenda.power_per_alliance == Some(true) {
+                    let mut alliances: Vec<&str> = Vec::new();
+                    for relation in &state.relations {
+                        if relation.kind == "alliance"
+                            && relation.parties.iter().any(|party| party == seat_id)
+                            && self.diplomatic_state_active(relation)
+                        {
+                            let id = relation
+                                .treaty
+                                .as_ref()
+                                .map_or(relation.id.as_str(), |treaty| treaty.id.as_str());
+                            if !alliances.contains(&id) {
+                                alliances.push(id);
+                            }
+                        }
+                    }
+                    power += alliances.len() as f64;
+                }
+                if continuity == Some(ContinuityCardPolicy::Colony) {
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card)
+                            && self
+                                .effective_catalog_definition(card)?
+                                .is_some_and(|d| d.primary_type == CardType::Location)
+                            && card
+                                .sponsored_by_seat
+                                .as_deref()
+                                .is_some_and(|sponsor| sponsor != seat_id)
+                        {
+                            power += 1.0;
+                        }
+                    }
+                }
+                if continuity == Some(ContinuityCardPolicy::Maintain) {
+                    power += counter(source, "peace") as f64;
+                }
+                if continuity == Some(ContinuityCardPolicy::Gather) {
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card)
+                            && !super::blanking::rumor_enhancement(card)
+                            && self.card_behavior(card)?.is_some_and(|behavior| {
+                                behavior.character.as_ref().is_some_and(|c| {
+                                    c.disaffected_sponsor_race
+                                        .as_deref()
+                                        .is_some_and(|race| !race.is_empty())
+                                })
+                            })
+                        {
+                            power += 1.0;
+                        }
+                    }
+                }
+                if continuity == Some(ContinuityCardPolicy::HigherCalling) {
+                    let mut marks = 0.0;
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card) && self.unconverted_of(card, CardType::Character)? {
+                            marks += self.character_mark_count(card, MarkName::Destiny)?;
+                        }
+                    }
+                    power += f64::floor(marks / 2.0);
+                }
+                if let Some(rule) = agenda.power_per_faction_mark.as_ref() {
+                    power += (self.faction_mark_count(entry, rule.mark)? / rule.per.0).floor();
+                }
+                if let Some(per) = agenda.power_per_foreign_lost_aftermath
+                    && positive_or_negative(per.0)
+                {
+                    power += (self.foreign_lost_aftermaths(seat_id)? / per.0).floor();
+                }
+                if agenda.power_from_highest_own_tension == Some(true) {
+                    let race = format!("{}->", entry.race);
+                    let own = format!("{}->", entry.faction_id);
+                    let mut highest = 0.0;
+                    for (key, value) in state.tensions.iter() {
+                        if key.starts_with(&race) || key.starts_with(&own) {
+                            highest = js::max(highest, *value as f64);
+                        }
+                    }
+                    power += highest;
+                }
+                if let Some(toward) = agenda
+                    .power_from_tension_toward
+                    .as_deref()
+                    .filter(|toward| !toward.is_empty())
+                {
+                    power += state
+                        .tensions
+                        .get(&tension_key(&entry.race, toward))
+                        .map_or(2.0, |tension| *tension as f64);
+                }
+                let shadow = state.shadow_influence as f64;
+                let vorlon = state.vorlon_influence as f64;
+                match agenda.elder_power {
+                    Some(AgendaBehaviorElderPower::ShadowMinusVorlon) => power += shadow - vorlon,
+                    Some(AgendaBehaviorElderPower::VorlonMinusShadow) => power += vorlon - shadow,
+                    Some(AgendaBehaviorElderPower::BabylonMinusAverage) if babylon_allowed => {
+                        power += babylon()? - ((shadow + vorlon) / 2.0).ceil();
+                    }
+                    Some(AgendaBehaviorElderPower::LowerMinusHalfHigher) => {
+                        power += js::min(shadow, vorlon) - (js::max(shadow, vorlon) / 2.0).ceil();
+                    }
+                    Some(AgendaBehaviorElderPower::BabylonMinusAverage) | None => {}
+                }
+                if babylon_allowed
+                    && agenda.babylon_power_after_prewar_twenty == Some(true)
+                    && (state.babylon_reached_twenty_before_shadow_war == Some(true)
+                        || (!state.shadow_war
+                            && state.shadow_war_has_begun != Some(true)
+                            && !state.shadow_vorlon_influence_locked
+                            && babylon()? >= 20.0))
+                {
+                    power += babylon()?;
+                }
+                if let Some(ready) = agenda.power_per_ready_inner_circle_trait.as_ref() {
+                    let mut members = 0.0;
+                    for card in controlled(&state.instances, seat_id) {
+                        if card.zone == ZoneName::InnerCircle
+                            && !card.rotated
+                            && !card.neutralized
+                            && let Some(definition) = self.effective_catalog_definition(card)?
+                            && self.has_character_trait(Some(card), &definition, &ready.r#trait)?
+                        {
+                            members += 1.0;
+                        }
+                    }
+                    power += f64::floor(members / ready.per.0);
+                }
+                if let Some(total_rule) = agenda
+                    .power_per_ready_character_ability_total
+                    .as_ref()
+                    .filter(|rule| rule.per.0 > 0.0)
+                {
+                    let mut amount = 0.0;
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card)
+                            && !card.rotated
+                            && !card.neutralized
+                            && self.unconverted_of(card, CardType::Character)?
+                            && let Some(definition) = self.effective_catalog_definition(card)?
+                        {
+                            amount +=
+                                self.current_ability(card, &definition, total_rule.ability)?;
+                        }
+                    }
+                    power += (amount / total_rule.per.0).floor();
+                }
+                if let Some(mark) = agenda.power_per_character_with_mark {
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card)
+                            && self.unconverted_of(card, CardType::Character)?
+                            && self.character_mark_count(card, mark)? > 0.0
+                        {
+                            power += 1.0;
+                        }
+                    }
+                }
+                if agenda.power_per_inner_circle_race == Some(true) {
+                    let mut races: Vec<String> = Vec::new();
+                    for card in controlled(&state.instances, seat_id) {
+                        if card.zone == ZoneName::InnerCircle
+                            && self.unconverted_of(card, CardType::Character)?
+                            && let Some(definition) = self.effective_catalog_definition(card)?
+                        {
+                            let race = self
+                                .effective_race(card, &definition)?
+                                .unwrap_or_else(|| "Neutral".to_owned());
+                            if !races.contains(&race) {
+                                races.push(race);
+                            }
+                        }
+                    }
+                    power += races.len() as f64;
+                }
+                if let Some(above) = agenda.power_per_ready_fleet_unmodified_above {
+                    for card in controlled(&state.instances, seat_id) {
+                        if in_play_zone(card)
+                            && !card.rotated
+                            && !card.neutralized
+                            && self.effective_catalog_definition(card)?.is_some_and(|d| {
+                                d.primary_type == CardType::Fleet
+                                    && d.printed_abilities.military.unwrap_or(0) as f64 > above.0
+                            })
+                        {
+                            power += 1.0;
+                        }
+                    }
+                }
+                if let Some(threshold) = agenda.power_per_ready_character_ability_threshold
+                    && positive_or_negative(threshold.0)
+                {
+                    for card in controlled(&state.instances, seat_id) {
+                        if !in_play_zone(card)
+                            || card.rotated
+                            || card.neutralized
+                            || !self.unconverted_of(card, CardType::Character)?
+                        {
+                            continue;
+                        }
+                        let Some(definition) = self.effective_catalog_definition(card)? else {
+                            continue;
+                        };
+                        for ability in [
+                            AbilityName::Diplomacy,
+                            AbilityName::Intrigue,
+                            AbilityName::Psi,
+                            AbilityName::Leadership,
+                        ] {
+                            if self.current_ability(card, &definition, ability)? >= threshold.0 {
+                                power += 1.0;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            let policies = self.table_enhancements()?;
+            let mut duplicate = false;
+            if policies
+                .iter()
+                .any(|(_, effect)| effect.suppress_duplicate_agenda_power == Some(true))
+            {
+                let identity = definition.as_ref().map(|d| d.identity_key.clone());
+                let mut copies = 0;
+                for other in self.active_stat_sources() {
+                    if other.zone == ZoneName::Agenda
+                        && !other.face_down
+                        && self
+                            .effective_catalog_definition(other)?
+                            .map(|d| d.identity_key.clone())
+                            == identity
+                    {
+                        copies += 1;
+                    }
+                }
+                duplicate = copies > 1;
+            }
+            let mut suppressed = false;
+            for modifier in self.active_stat_sources() {
+                if modifier.attached_to.as_deref() == Some(source.id.as_str())
+                    && modifier.zone == ZoneName::Support
+                    && !modifier.face_down
+                    && !modifier.neutralized
+                    && !self.card_text_blanked(modifier)?
+                    && self.card_behavior(modifier)?.is_some_and(|behavior| {
+                        behavior
+                            .aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.suppress_host_agenda_power == Some(true))
+                    })
+                {
+                    suppressed = true;
+                    break;
+                }
+            }
+            let forbidden = match definition.as_ref() {
+                Some(definition) => !self.agenda_power_allowed(seat_id, definition)?,
+                None => false,
+            };
+            if duplicate || suppressed || forbidden {
+                continue;
+            }
+            let halves = policies
+                .iter()
+                .filter(|(modifier, effect)| {
+                    effect.halve_host_agenda_power == Some(true)
+                        && modifier.attached_to.as_deref() == Some(source.id.as_str())
+                })
+                .count();
+            if let Some(inertia) = source.continuity_inertia.as_ref()
+                && inertia.generation.0 == source.entry_generation as f64
+                && self
+                    .continuity_cards(ContinuityCardPolicy::Inertia)?
+                    .iter()
+                    .any(|card| {
+                        inertia.sources.iter().any(|saved| {
+                            saved.id == card.id && saved.generation == card.entry_generation
+                        })
+                    })
+            {
+                power = js::min(power, inertia.limit.0);
+            }
+            let halves = i32::try_from(halves)
+                .map_err(|_| EngineError::Invariant("too many halving effects"))?;
+            total += (power / 2f64.powi(halves)).ceil();
+        }
+        Ok(total)
+    }
+
+    /// Aftermaths of subtype "lost" that this seat does not own the target of.
+    fn foreign_lost_aftermaths(&self, seat_id: &str) -> EngineResult<f64> {
+        let state = self.state;
+        let mut count = 0.0;
+        for card in self.active_stat_sources() {
+            let Some(definition) = self.effective_catalog_definition(card)? else {
+                continue;
+            };
+            let aftermath = match card.converted_card_type {
+                Some(kind) => kind == EnhancementOrContingencyOrAftermath::Aftermath,
+                None => definition.primary_type == CardType::Aftermath,
+            };
+            let lost = card
+                .converted_subtypes
+                .as_ref()
+                .unwrap_or(&definition.subtypes)
+                .iter()
+                .any(|kind| kind.to_lowercase() == "lost");
+            if !board_zone(card) || !aftermath || !lost {
+                continue;
+            }
+            let host = card
+                .attached_to
+                .as_deref()
+                .and_then(|id| state.instances.get(id));
+            let target = match host.filter(|host| board_zone(host)) {
+                Some(host) => Some(host.controller_seat.as_str()),
+                None => card.enhanced_faction_seat.as_deref(),
+            };
+            if target.is_some_and(|target| {
+                !target.is_empty()
+                    && target != seat_id
+                    && state
+                        .factions
+                        .iter()
+                        .any(|seat| seat.seat_id == target && !seat.eliminated)
+            }) {
+                count += 1.0;
+            }
+        }
+        Ok(count)
+    }
+}
+
+impl Engine {
+    pub(crate) fn power_of(&self, seat: &FactionState) -> EngineResult<f64> {
+        self.reader().power_of(seat, false)
+    }
+
+    // ts: Engine.victoryCheckBlockedUncached
+    fn victory_check_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
+        if !self
+            .active_turn_rules(TurnRuleKind::NoVictoryChecks)
+            .is_empty()
+        {
+            return Ok(true);
+        }
+        let mut required = false;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.requires_conflict_win_to_check_victory == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+                && self
+                    .faction_enhancement_targets(source)?
+                    .contains(&seat.seat_id)
+            {
+                required = true;
+                break;
+            }
+        }
+        Ok(required
+            && !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Resolved
+                    && conflict.initiator_seat == seat.seat_id
+                    && conflict.won == Some(true)
+            }))
+    }
+
+    // ts: Engine.standardVictoryBlockedUncached
+    fn standard_victory_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
+        for source in controlled(&self.state.instances, &seat.seat_id) {
+            if source.zone == ZoneName::Agenda
+                && !source.face_down
+                && self
+                    .behavior(source)?
+                    .is_some_and(|b| b.agenda.as_ref().is_some_and(|a| a.major))
+            {
+                return Ok(true);
+            }
+        }
+        for source in controlled(&self.state.instances, &seat.seat_id) {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.blocks_standard_victory == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| {
+                        e.blocks_standard_victory_at_unrest
+                            .is_some_and(|unrest| seat.unrest as f64 >= unrest.0)
+                    })
+                })
+                && !self.host_text_blanked(source)?
+                && self
+                    .faction_enhancement_targets(source)?
+                    .contains(&seat.seat_id)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.allFactionHomeworlds
+    fn all_faction_homeworlds(&self, actor: &str) -> EngineResult<bool> {
+        let mut races = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && self.is_homeworld(card)? {
+                races.push(self.racial_homeworld_race(card)?);
+            }
+        }
+        Ok(races.len() >= 3
+            && self
+                .state
+                .factions
+                .iter()
+                .all(|seat| races.iter().any(|race| race.as_ref() == Some(&seat.race))))
+    }
+
+    // ts: Engine.preeminenceVictory
+    fn preeminence_victory(&self, actor: &str) -> EngineResult<bool> {
+        let seat = faction(&self.state, actor)?;
+        let Some(agenda) = controlled(&self.state.instances, actor)
+            .find(|card| card.zone == ZoneName::Agenda && !card.face_down)
+        else {
+            return Ok(false);
+        };
+        let mut attached = false;
+        // ts: Engine.liveHostEnhancements
+        for source in self.reader().attached_cards(&agenda.id) {
+            if source.attached_to.as_deref() == Some(agenda.id.as_str())
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| {
+                        e.attachment_policy
+                            == Some(EnhancementBehaviorAttachmentPolicy::Preeminence)
+                    })
+                })
+            {
+                attached = true;
+                break;
+            }
+        }
+        if !attached {
+            return Ok(false);
+        }
+        let mut highest = js::max(
+            self.state.shadow_influence as f64,
+            self.state.vorlon_influence as f64,
+        );
+        for other in active_factions(&self.state) {
+            if other.seat_id != actor {
+                highest = js::max(highest, self.reader().effective_influence_rating(other)?);
+            }
+        }
+        Ok(self.reader().effective_influence_rating(seat)? > highest)
+    }
+
+    // ts: Engine.currentVictoryCandidates
+    pub(crate) fn current_victory_candidates(&self) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
+        if self
+            .continuity_sources(ContinuityCardPolicy::Heavy, false)?
+            .iter()
+            .any(|card| counter(card, "heavyActive") == 1)
+        {
+            return unsupported("withContinuityVictory");
+        }
+        let state = &self.state;
+        let active: Vec<&FactionState> = active_factions(state).collect();
+        let mut winners: Vec<OngoingVictoryCheckpoint> = Vec::new();
+        for record in state.ongoing_major_victories.iter().flatten() {
+            if record.turn != state.turn {
+                continue;
+            }
+            for seat in &active {
+                if seat.seat_id == record.actor && !self.victory_check_blocked(seat)? {
+                    winners.push(winner(&record.actor, "agenda"));
+                    break;
+                }
+            }
+        }
+        // ts: Engine.leadersWorldBurnSources
+        for source in state.instances.values() {
+            if source.zone != ZoneName::Agenda
+                || source.face_down
+                || self.host_text_blanked(source)?
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.agenda
+                        .as_ref()
+                        .is_some_and(|a| a.leaders_world_burn == Some(true))
+                })
+                || counter(source, "burn") < 5
+            {
+                continue;
+            }
+            for seat in &active {
+                if seat.seat_id == source.controller_seat && !self.victory_check_blocked(seat)? {
+                    winners.push(winner(&source.controller_seat, "major-burn"));
+                    break;
+                }
+            }
+        }
+        let power_supreme: Vec<String> = self
+            .response_sources(ResponseCardPolicy::PowerSupreme)?
+            .iter()
+            .map(|card| card.controller_seat.clone())
+            .collect();
+        let ignore_rules = self.active_turn_rules(TurnRuleKind::IgnorePlayerPower);
+        let ignored = |actor: &str, target: &str| {
+            ignore_rules.iter().any(|effect| {
+                effect.actor_seat.as_deref() == Some(actor)
+                    && effect.target_seat.as_deref() == Some(target)
+            }) || (actor != target && power_supreme.iter().any(|seat| seat == target))
+        };
+        let rivals = |seat: &FactionState| -> Vec<&FactionState> {
+            active
+                .iter()
+                .filter(|other| {
+                    other.seat_id != seat.seat_id && !ignored(&seat.seat_id, &other.seat_id)
+                })
+                .copied()
+                .collect()
+        };
+        let power = |seat: &FactionState| self.power_of(seat);
+        let majority_margin = state.manifest.major_margin as f64;
+        for &seat in &active {
+            if state.shadow_war
+                || !seat.standard_victory_eligible
+                || self.victory_check_blocked(seat)?
+                || ignored(&seat.seat_id, &seat.seat_id)
+            {
+                continue;
+            }
+            let own = power(seat)?;
+            let mut thresholds = Vec::new();
+            for card in controlled(&state.instances, &seat.seat_id) {
+                if self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                    && let Some(values) = self.behavior(card)?.and_then(|b| {
+                        b.character
+                            .as_ref()
+                            .and_then(|c| c.victory_thresholds.as_ref())
+                            .map(|t| (t.standard.0, t.major.0, t.margin.0))
+                    })
+                {
+                    thresholds.push(values);
+                }
+            }
+            let reduction = seat.threshold_reduction as f64;
+            let minimum = thresholds
+                .iter()
+                .map(|values| values.0)
+                .reduce(js::min)
+                .unwrap_or(state.manifest.victory_power as f64 - reduction);
+            let mut ahead = true;
+            for other in rivals(seat) {
+                if !exceeds(own, power(other)? - reduction) {
+                    ahead = false;
+                    break;
+                }
+            }
+            if own >= minimum && ahead {
+                let mut major = false;
+                if thresholds.is_empty() {
+                    major = true;
+                    for other in rivals(seat) {
+                        if !reaches(own, power(other)? + majority_margin) {
+                            major = false;
+                            break;
+                        }
+                    }
+                } else {
+                    'thresholds: for (_, needed, margin) in &thresholds {
+                        if own >= *needed {
+                            for other in rivals(seat) {
+                                if !reaches(own, power(other)? + margin) {
+                                    continue 'thresholds;
+                                }
+                            }
+                            major = true;
+                            break;
+                        }
+                    }
+                }
+                if major || !self.standard_victory_blocked(seat)? {
+                    winners.push(winner(
+                        &seat.seat_id,
+                        if major { "major-margin" } else { "standard" },
+                    ));
+                }
+            }
+        }
+        let babylon = self.effective_babylon_influence()?.0;
+        if babylon >= 20.0 && !state.shadow_war {
+            for &seat in &active {
+                if ignored(&seat.seat_id, &seat.seat_id) {
+                    continue;
+                }
+                let own = power(seat)?;
+                let mut ahead = true;
+                for other in rivals(seat) {
+                    if !exceeds(own, power(other)?) {
+                        ahead = false;
+                        break;
+                    }
+                }
+                if ahead
+                    && seat.standard_victory_eligible
+                    && !self.victory_check_blocked(seat)?
+                    && !self.standard_victory_blocked(seat)?
+                    && !winners.iter().any(|w| w.seat_id == seat.seat_id)
+                {
+                    winners.push(winner(&seat.seat_id, "babylon-5"));
+                }
+            }
+        }
+        self.agenda_major_victories(&active, &mut winners, &ignored)?;
+        self.elder_race_victory(&active, &mut winners)?;
+        for candidate in self.agenda_victory_candidates(&active)? {
+            match winners.iter_mut().find(|w| w.seat_id == candidate.seat_id) {
+                None => winners.push(candidate),
+                Some(prior) => {
+                    if candidate.method.starts_with("major") {
+                        prior.method = candidate.method;
+                    }
+                }
+            }
+        }
+        // ts: Engine.responseVictories
+        if !self
+            .response_sources(ResponseCardPolicy::PowerSupreme)?
+            .is_empty()
+            || !self
+                .response_sources(ResponseCardPolicy::StealB4)?
+                .is_empty()
+        {
+            return unsupported("responseVictories");
+        }
+        for entry in &mut winners {
+            if entry.method != "standard" && entry.method != "babylon-5" {
+                continue;
+            }
+            for source in controlled(&state.instances, &entry.seat_id) {
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.standard_victory_becomes_major == Some(true))
+                    })
+                {
+                    entry.method = "major-emperor".to_owned();
+                    break;
+                }
+            }
+        }
+        Ok(winners)
+    }
+
+    /// The per-seat agenda victories of `currentVictoryCandidates`.
+    fn agenda_major_victories(
+        &self,
+        active: &[&FactionState],
+        winners: &mut Vec<OngoingVictoryCheckpoint>,
+        ignored: &dyn Fn(&str, &str) -> bool,
+    ) -> EngineResult<()> {
+        let state = &self.state;
+        for &seat in active {
+            if self.victory_check_blocked(seat)? {
+                continue;
+            }
+            let id = seat.seat_id.as_str();
+            if self.preeminence_victory(id)? {
+                set_method(winners, id, "agenda");
+            }
+            let agenda = self.active_agenda(seat)?;
+            if agenda
+                .as_ref()
+                .is_some_and(|a| a.victory_all_faction_homeworlds == Some(true))
+                && self.all_faction_homeworlds(id)?
+            {
+                set_method(winners, id, "major-homeworlds");
+            }
+            if agenda
+                .as_ref()
+                .is_some_and(|a| a.secret_masters == Some(true))
+            {
+                return unsupported("secretMastersVictory");
+            }
+            if agenda
+                .as_ref()
+                .is_some_and(|a| a.victory_unique_highest_power == Some(true))
+                && !ignored(id, id)
+            {
+                let own = self.power_of(seat)?;
+                let mut ahead = true;
+                for &other in active {
+                    if other.seat_id != id
+                        && !ignored(id, &other.seat_id)
+                        && !exceeds(own, self.power_of(other)?)
+                    {
+                        ahead = false;
+                        break;
+                    }
+                }
+                if ahead {
+                    set_method(winners, id, "major-transcendence");
+                }
+            }
+            let source =
+                controlled(&state.instances, id).find(|card| card.zone == ZoneName::Agenda);
+            let source = match source {
+                Some(card) if !card.face_down && !self.host_text_blanked(card)? => Some(card),
+                _ => None,
+            };
+            let policy = match source {
+                Some(card) => self.behavior(card)?.and_then(|b| b.agenda.clone()),
+                None => None,
+            };
+            let mut special = None;
+            if let Some(policy) = policy.as_ref() {
+                if policy.continuity_policy == Some(ContinuityCardPolicy::Nexus)
+                    && self.power_of(seat)? >= 15.0
+                {
+                    let own = self.power_of(seat)?;
+                    let mut all = true;
+                    for &other in active {
+                        if other.seat_id != id
+                            && !(exceeds(own, self.power_of(other)?)
+                                && self.faction_mark_total(other, MarkName::Destiny)? == 0.0)
+                        {
+                            all = false;
+                            break;
+                        }
+                    }
+                    if all {
+                        special = Some("major-nexus");
+                    }
+                }
+                if special.is_none() {
+                    if policy.force_majeure == Some(true)
+                        && state.conflicts.iter().any(|conflict| {
+                            conflict.war
+                                && conflict.won == Some(true)
+                                && conflict.initiator_seat == id
+                                && conflict.initiated_turn == Some(state.turn)
+                        })
+                    {
+                        return unsupported("forceMajeureVictory");
+                    }
+                    if policy.foment_discord == Some(true)
+                        && seat.unrest == 1
+                        && self.power_of(seat)? >= 15.0
+                        && active
+                            .iter()
+                            .all(|other| other.seat_id == id || other.unrest == 5)
+                    {
+                        special = Some("major-discord");
+                    }
+                }
+            }
+            if let Some(special) = special {
+                set_method(winners, id, special);
+            }
+            if let Some(mark) = agenda
+                .as_ref()
+                .and_then(|a| a.victory_all_faction_mark_and_highest_influence)
+            {
+                let mut all = true;
+                for &other in active {
+                    if !exceeds(self.faction_mark_total(other, mark)?, 0.0) {
+                        all = false;
+                        break;
+                    }
+                }
+                if all {
+                    let own = self.reader().effective_influence_rating(seat)?;
+                    for &other in active {
+                        if other.seat_id != id
+                            && !exceeds(own, self.reader().effective_influence_rating(other)?)
+                        {
+                            all = false;
+                            break;
+                        }
+                    }
+                }
+                if all {
+                    set_method(winners, id, "agenda");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The elder-mark threshold victory of `currentVictoryCandidates`.
+    fn elder_race_victory(
+        &self,
+        active: &[&FactionState],
+        winners: &mut Vec<OngoingVictoryCheckpoint>,
+    ) -> EngineResult<()> {
+        let mut threshold = f64::INFINITY;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+                && let Some(value) = self.behavior(source)?.and_then(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .and_then(|e| e.elder_mark_victory_threshold)
+                })
+            {
+                threshold = js::min(threshold, value.0);
+            }
+        }
+        let shadow = self.permanent_elder(crate::model::ShadowOrVorlon::Shadow);
+        let vorlon = self.permanent_elder(crate::model::ShadowOrVorlon::Vorlon);
+        if !(reaches(shadow.max(vorlon) as f64, threshold) && shadow != vorlon) {
+            return Ok(());
+        }
+        let mark = if shadow > vorlon {
+            MarkName::Shadow
+        } else {
+            MarkName::Vorlon
+        };
+        let mut totals = Vec::with_capacity(active.len());
+        for &seat in active {
+            totals.push((seat, self.faction_mark_total(seat, mark)?));
+        }
+        let Some(maximum) = totals.iter().map(|(_, total)| *total).reduce(js::max) else {
+            return Ok(());
+        };
+        let leaders: Vec<&FactionState> = totals
+            .iter()
+            .filter(|(_, total)| *total == maximum)
+            .map(|(seat, _)| *seat)
+            .collect();
+        if let [leader] = leaders.as_slice()
+            && !self.victory_check_blocked(leader)?
+        {
+            set_method(winners, &leader.seat_id, "major-elder-races");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.agendaVictoryCandidates
+    fn agenda_victory_candidates(
+        &self,
+        active: &[&FactionState],
+    ) -> EngineResult<Vec<OngoingVictoryCheckpoint>> {
+        let state = &self.state;
+        let mut found = Vec::new();
+        for &seat in active {
+            if self.victory_check_blocked(seat)? {
+                continue;
+            }
+            // ts: Engine.agendaVictorySources, kind "search-home"
+            for source in state.instances.values() {
+                if source.zone == ZoneName::Agenda
+                    && !source.face_down
+                    && !source.neutralized
+                    && source.controller_seat == seat.seat_id
+                    && !self.host_text_blanked(source)?
+                    && self.continuity_kind(source)? == Some(ContinuityCardPolicy::SearchHome)
+                {
+                    return unsupported("agendaVictoryCandidates: search-home");
+                }
+            }
+            if !state.shadow_war
+                && seat.standard_victory_eligible
+                && !self.standard_victory_blocked(seat)?
+                && state.conflicts.iter().any(|conflict| {
+                    conflict.status == ConflictStateStatus::Resolved
+                        && conflict.won == Some(true)
+                        && conflict
+                            .agenda_victory_win
+                            .as_ref()
+                            .is_some_and(|win| win.actor == seat.seat_id && win.turn == state.turn)
+                })
+            {
+                let own = self.power_of(seat)?;
+                let mut ahead = true;
+                for &other in active {
+                    if other.seat_id != seat.seat_id && !exceeds(own, self.power_of(other)?) {
+                        ahead = false;
+                        break;
+                    }
+                }
+                if ahead {
+                    found.push(winner(&seat.seat_id, "standard-onslaught"));
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    // ts: Engine.checkVictory
+    /// The end of a turn: eliminations, the Shadow War, the victory check, the end-of-turn
+    /// expiries, then either the finished match or the next turn's Ready round.
+    pub(crate) fn check_victory(&mut self) -> EngineResult<()> {
+        // ts: Engine.recurringThirdspaceEliminations
+        self.recurring_thirdspace_guard()?;
+        if self.state.status == Status::Finished {
+            return Ok(());
+        }
+        // ts: Engine.offerEndTurnEventReturns
+        let turn = self.state.turn;
+        if self
+            .state
+            .end_turn_event_returns
+            .iter()
+            .flatten()
+            .any(|item| !item.resolved && item.canceled != Some(true) && item.turn == turn)
+        {
+            return unsupported("offerEndTurnEventReturns");
+        }
+        self.check_shadow_war_threshold()?;
+        let winners = match self.state.ongoing_victory_checkpoint.as_ref() {
+            Some(saved) => saved.clone(),
+            None => self.current_victory_candidates()?,
+        };
+        self.prompt_ongoing_upkeep()?;
+        self.state.ongoing_victory_checkpoint = None;
+        self.expire_end_of_turn()?;
+        if !winners.is_empty() {
+            let summary = winners
+                .iter()
+                .map(|entry| format!("{} ({})", self.name(&entry.seat_id), entry.method))
+                .collect::<Vec<_>>()
+                .join(", ");
+            self.state.winners = winners;
+            self.state.status = Status::Finished;
+            self.state.phase = PhaseName::Finished;
+            self.state.pending = None;
+            return self.log("public", &format!("Victory: {summary}."), None);
+        }
+        self.state.turn += 1;
+        self.begin_ready()
+    }
+
+    // ts: Engine.promptOngoingUpkeep
+    /// A mobilization upkeep with tokens is not translated; one without marks itself paid.
+    fn prompt_ongoing_upkeep(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let sources: Vec<String> = self
+            .ongoing_sources(OngoingCardPolicy::Gear)?
+            .iter()
+            .map(|source| source.id.clone())
+            .collect();
+        for id in sources {
+            let source = self
+                .state
+                .instances
+                .get_mut(&id)
+                .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
+            if counter(source, "gearPaid") == turn
+                && source
+                    .effect_counters
+                    .as_ref()
+                    .is_some_and(|c| c.get("gearPaid").is_some())
+            {
+                continue;
+            }
+            if counter(source, "mobilization") != 0 {
+                return unsupported("promptOngoingUpkeep: gear upkeep");
+            }
+            source
+                .effect_counters
+                .get_or_insert_with(crate::model::JsRecord::new)
+                .insert("gearPaid".to_owned(), turn)?;
+        }
+        Ok(())
+    }
+}
+
+fn winner(seat_id: &str, method: &str) -> OngoingVictoryCheckpoint {
+    OngoingVictoryCheckpoint {
+        seat_id: seat_id.to_owned(),
+        method: method.to_owned(),
+    }
+}
+
+/// Give the seat's existing victory this method, or add it.
+fn set_method(winners: &mut Vec<OngoingVictoryCheckpoint>, seat_id: &str, method: &str) {
+    match winners.iter_mut().find(|w| w.seat_id == seat_id) {
+        Some(existing) => existing.method = method.to_owned(),
+        None => winners.push(winner(seat_id, method)),
+    }
+}

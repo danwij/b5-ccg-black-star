@@ -10,7 +10,7 @@ import type { CardDefinition } from "@b5/rules-api";
 import type { CardInstance } from "../../packages/engine-kernel/src/model";
 import {
   baseAbility, cardTextBlanked, characterMarkCount, currentAbility, declarationBlanks, effectiveInfluenceRating, effectiveLoyalties,
-  effectivePrintedAbility, effectiveTraits, factionMarkCount, hostEffectSources, preDamageAbility, shadowWarThreshold, tableEnhancements,
+  effectivePrintedAbility, effectiveTraits, factionMarkCount, hostEffectSources, powerOf, preDamageAbility, shadowWarThreshold, tableEnhancements,
 } from "../../packages/engine-kernel/src/stats";
 import type { AbilityName, MarkName } from "@b5/rules-api";
 
@@ -276,6 +276,18 @@ export const PROBES: readonly ProbeSpec[] = [
         else if (flow === "forfeit-pick") internal(copy).finishForfeitPick!(actor, options[0]!.id);
         else { copy.state.pending = pending; break; }
       }
+    } },
+  { method: "stats.powerOf", calls: seats,
+    run: (engine, seat: Engine["state"]["factions"][number]) => powerOf(seat, engine.state, catalog(engine)) },
+  { method: "currentVictoryCandidates", calls: engine => engine.state.status === "playing" ? [[]] : [] },
+  // The end of a turn from any state: the victory check, the end-of-turn expiries and the Ready
+  // round up to the next declaration. "win" first raises one faction high enough to win.
+  { method: "checkVictory", mutates: true,
+    calls: engine => engine.state.status === "playing" ? [[same("as-is")], [same("win")]] : [],
+    run: (copy: Engine, mode: string) => {
+      copy.state.pending = null;
+      if (mode === "win") copy.state.factions[0]!.influenceRating = 40;
+      return internal(copy).checkVictory!();
     } },
   { method: "reconcileProvidedHostMarks", calls: () => [[]], mutates: true },
   { method: "reconcileRecoveryConstraints", calls: () => [[]], mutates: true },

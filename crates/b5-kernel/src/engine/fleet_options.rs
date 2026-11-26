@@ -95,7 +95,7 @@ impl Engine {
     }
 
     // ts: Engine.activeHostEnhancements
-    fn active_host_enhancements(
+    pub(crate) fn active_host_enhancements(
         &self,
         host: &CardInstance,
     ) -> EngineResult<Vec<EnhancementBehavior>> {
@@ -349,7 +349,7 @@ impl Engine {
     }
 
     // ts: Engine.hostBlocksAbilityIncreases
-    fn host_blocks_ability_increases(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn host_blocks_ability_increases(&self, card: &CardInstance) -> EngineResult<bool> {
         for attached in self.state.instances.values() {
             if attached.attached_to.as_deref() != Some(card.id.as_str())
                 || attached.neutralized

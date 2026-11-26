@@ -1,0 +1,1212 @@
+//! The Ready Round (gameplay spine, milestone 9): `beginReady` through the readying of cards to
+//! the next turn's first Conflict declaration. Sustain decisions, flagship transfers, Ready
+//! healing choices and card duties of the round are guarded: each is refused whenever a card or
+//! record that could make TypeScript act or prompt is present.
+
+use super::{
+    Engine,
+    action_options::activated_of,
+    error::{EngineError, EngineResult},
+    helpers::{controlled, faction, safe_integer},
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{
+    AbilityName, AftermathBehaviorRecoveryConstraint, CardInstance, CardInstanceBeginningTurnPsi,
+    CardType, ConflictStateStatus, ContinuityCardPolicy, DeferredPoliticalRulesKind,
+    EnhancementOrContingencyOrAftermath, FactionStateBeginningTurnRating, JsRecord, PhaseName,
+    ReadyOrEndReady, ResponseCardPolicy, ZoneName,
+};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn in_play_zone(zone: ZoneName) -> bool {
+    matches!(zone, ZoneName::Support | ZoneName::InnerCircle)
+}
+
+fn counter(card: &CardInstance, key: &str) -> Option<i64> {
+    card.effect_counters.as_ref()?.get(key).copied()
+}
+
+/// The Flagship transfer windows of one Ready Round, in order.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TransferTiming {
+    ReadyStart,
+    Ready,
+    EndReady,
+}
+
+impl Engine {
+    fn ready_card_mut(&mut self, id: &str) -> EngineResult<&mut CardInstance> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    fn ready_card(&self, id: &str) -> EngineResult<&CardInstance> {
+        self.state
+            .instances
+            .get(id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
+    }
+
+    fn instance_ids(&self) -> Vec<String> {
+        self.state.instances.keys().cloned().collect()
+    }
+
+    // ts: Engine.reactionReadySkip
+    fn reaction_ready_skip(&self, actor: &str) -> bool {
+        let turn = self.state.turn;
+        self.state.factions.iter().any(|seat| {
+            seat.seat_id == actor
+                && seat
+                    .reaction_ready_skips
+                    .iter()
+                    .flatten()
+                    .any(|skipped| *skipped == turn)
+        })
+    }
+
+    // ts: Engine.reactionCardReadySkip
+    fn reaction_card_ready_skip(&self, card: &CardInstance) -> bool {
+        card.uncontrolled_global != Some(true) && self.reaction_ready_skip(&card.controller_seat)
+    }
+
+    // ts: Engine.beginReady
+    /// The start of a turn's Ready Round.
+    pub(crate) fn begin_ready(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .loyalty_contests
+                .iter()
+                .flatten()
+                .any(|contest| contest.settled != Some(true) && contest.due_turn < turn),
+            "settleLoyaltyContests",
+        )?;
+        if let Some(list) = self.state.group_service_targets.as_mut() {
+            list.retain(|entry| entry.turn >= turn);
+        }
+        if let Some(list) = self.state.mercenary_service_uses.as_mut() {
+            list.retain(|entry| entry.turn >= turn);
+        }
+        if let Some(list) = self.state.homunculus_gains.as_mut() {
+            list.retain(|entry| entry.turn >= turn);
+        }
+        if let Some(list) = self.state.shadow_war_bans.as_mut() {
+            list.retain(|banned| banned.0 >= turn as f64);
+        }
+        self.record_beginning_turn_values()?;
+        // ts: Engine.reconcileDiplomaticRatings
+        guard(
+            self.state
+                .relations
+                .iter()
+                .any(|relation| relation.rating_bonus.is_some_and(|bonus| bonus != 0))
+                || self
+                    .state
+                    .factions
+                    .iter()
+                    .any(|seat| seat.diplomatic_rating_bonus.is_some_and(|bonus| bonus != 0)),
+            "reconcileDiplomaticRatings",
+        )?;
+        self.state.phase = PhaseName::Ready;
+        self.ready_opening_guards()?;
+        self.check_penalized_characters()?;
+        self.refresh_scheduled_influence()?;
+        guard(
+            self.state
+                .deferred_political_rules
+                .iter()
+                .flatten()
+                .any(|rule| {
+                    rule.kind == DeferredPoliticalRulesKind::SkipReady
+                        && rule.settled != Some(true)
+                        && rule.turn == turn
+                }),
+            "skipPoliticalReadyRound",
+        )?;
+        self.continuity_ready()?;
+        let skipping: Vec<bool> = self
+            .state
+            .factions
+            .iter()
+            .map(|seat| self.reaction_ready_skip(&seat.seat_id))
+            .collect();
+        for (seat, skip) in self.state.factions.iter_mut().zip(skipping) {
+            if !skip {
+                seat.applied_influence = 0;
+                seat.restricted_restorations = Some(Vec::new());
+            }
+        }
+        // ts: Engine.reactionReadyPayments
+        guard(
+            self.state.reaction_dues.iter().flatten().any(|due| {
+                due.turn.0 == turn as f64
+                    && due.settled != Some(true)
+                    && !self.reaction_ready_skip(&due.actor)
+            }),
+            "reactionReadyPayments",
+        )?;
+        self.state.ready_resources_open = Some(true);
+        self.state.substep = "sustain".to_owned();
+        let seats = self.seat_ids();
+        self.prompt_flagship_transfers(TransferTiming::ReadyStart, &seats)
+    }
+
+    fn seat_ids(&self) -> Vec<String> {
+        self.state
+            .factions
+            .iter()
+            .map(|seat| seat.seat_id.clone())
+            .collect()
+    }
+
+    /// Each character's starting Psi and each faction's starting influence rating.
+    fn record_beginning_turn_values(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for id in self.instance_ids() {
+            let card = self.ready_card(&id)?;
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character
+                || (card.face_down && !card.neutralized)
+                || card
+                    .beginning_turn_psi
+                    .as_ref()
+                    .is_some_and(|saved| saved.turn == turn)
+            {
+                continue;
+            }
+            let value = self
+                .reader()
+                .current_ability(card, &definition, AbilityName::Psi)?;
+            let value = safe_integer(value, "beginningTurnPsi.value")?;
+            let generation = card.entry_generation;
+            self.ready_card_mut(&id)?.beginning_turn_psi = Some(CardInstanceBeginningTurnPsi {
+                turn,
+                generation,
+                value,
+            });
+        }
+        for index in 0..self.state.factions.len() {
+            let Some(seat) = self.state.factions.get(index) else {
+                continue;
+            };
+            if seat
+                .beginning_turn_rating
+                .as_ref()
+                .is_some_and(|saved| saved.turn == turn)
+            {
+                continue;
+            }
+            let rating = self.reader().effective_influence_rating(seat)?;
+            let rating = safe_integer(rating, "beginningTurnRating.rating")?;
+            if let Some(seat) = self.state.factions.get_mut(index) {
+                seat.beginning_turn_rating = Some(FactionStateBeginningTurnRating { turn, rating });
+            }
+        }
+        Ok(())
+    }
+
+    /// `reconcileResponseRecalled`, `responseLorienReady` and `applyBeginningTurnMarkFloors`.
+    fn ready_opening_guards(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .instances
+                .values()
+                .any(|card| card.response_recalled.is_some()),
+            "reconcileResponseRecalled",
+        )?;
+        for source in self.response_sources(ResponseCardPolicy::Lorien)? {
+            guard(
+                !self.reaction_card_ready_skip(source)
+                    && counter(source, "lorienReady") != Some(turn),
+                "responseLorienReady",
+            )?;
+        }
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement.as_ref().is_some_and(|e| {
+                        e.begin_turn_unrest_per_combined_elder_marks
+                            .is_some_and(|divisor| divisor.0 != 0.0)
+                    })
+                })
+                && !self.host_text_blanked(source)?
+            {
+                guard(
+                    counter(source, "markFloorTurn") != Some(turn),
+                    "applyBeginningTurnMarkFloors",
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    fn check_penalized_characters(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn as f64;
+        if !self
+            .state
+            .character_penalties
+            .iter()
+            .flatten()
+            .any(|penalty| penalty.turn.0 == turn)
+        {
+            return Ok(());
+        }
+        for id in self.instance_ids() {
+            let card = self.ready_card(&id)?;
+            if self.in_play(card) && self.def(card)?.primary_type == CardType::Character {
+                self.check_neutralization(&id)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Returning scheduled influence is restored, and influence due this turn activates.
+    fn refresh_scheduled_influence(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let turn_number = turn as f64;
+        for seat in &mut self.state.factions {
+            let mut restored = 0;
+            for grant in seat.scheduled_influence.iter_mut().flatten() {
+                if grant.activated == Some(true)
+                    && grant.source_id.as_deref().is_none_or(str::is_empty)
+                    && grant.turn < turn
+                    && grant.end_turn.map_or(grant.turn as f64, |end| end.0) >= turn_number
+                {
+                    if grant.purpose.is_none() {
+                        restored += grant.amount - grant.remaining.unwrap_or(grant.amount);
+                    }
+                    grant.remaining = Some(grant.amount);
+                }
+            }
+            seat.temporary_influence += restored;
+        }
+        for index in 0..self.state.factions.len() {
+            let count = self
+                .state
+                .factions
+                .get(index)
+                .and_then(|seat| seat.scheduled_influence.as_ref())
+                .map_or(0, Vec::len);
+            for position in 0..count {
+                let Some(seat) = self.state.factions.get(index) else {
+                    continue;
+                };
+                let Some(grant) = seat
+                    .scheduled_influence
+                    .as_ref()
+                    .and_then(|grants| grants.get(position))
+                else {
+                    continue;
+                };
+                if grant.turn != turn || grant.activated == Some(true) {
+                    continue;
+                }
+                let marked = match grant.mark_at_activation {
+                    Some(mark) => Some(safe_integer(
+                        self.faction_mark_total(seat, mark)?,
+                        "scheduledInfluence.amount",
+                    )?),
+                    None => None,
+                };
+                let Some(seat) = self.state.factions.get_mut(index) else {
+                    continue;
+                };
+                let Some(grant) = seat
+                    .scheduled_influence
+                    .as_mut()
+                    .and_then(|grants| grants.get_mut(position))
+                else {
+                    continue;
+                };
+                if let Some(amount) = marked {
+                    grant.amount = amount;
+                }
+                let amount = grant.amount;
+                let general = grant.purpose.is_none();
+                grant.remaining = Some(amount);
+                grant.activated = Some(true);
+                if general {
+                    seat.temporary_influence += amount;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.continuityReady
+    fn continuity_ready(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        // ts: Engine.mobilizationReady
+        for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {
+            guard(
+                !self.reaction_card_ready_skip(source)
+                    && counter(source, "cyborgReady") != Some(turn),
+                "mobilizationReady",
+            )?;
+        }
+        for id in self.instance_ids() {
+            let card = self.ready_card(&id)?;
+            if self.reaction_card_ready_skip(card) {
+                continue;
+            }
+            let aging = card.continuity_inertia.as_ref().is_some_and(|age| {
+                age.generation.0 == card.entry_generation as f64
+                    && card.zone == ZoneName::Agenda
+                    && age.ready_turn.0 != turn as f64
+            });
+            if aging && let Some(age) = self.ready_card_mut(&id)?.continuity_inertia.as_mut() {
+                age.limit.0 += 1.0;
+                age.ready_turn.0 = turn as f64;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptFlagshipTransfers
+    /// Moving a transferable enhancement is not translated: a seat that has one with another card
+    /// to move it to stops here.
+    fn prompt_flagship_transfers(
+        &mut self,
+        timing: TransferTiming,
+        seats: &[String],
+    ) -> EngineResult<()> {
+        for actor in seats {
+            if self.reaction_ready_skip(actor) {
+                continue;
+            }
+            self.flagship_transfer_guard(timing, actor)?;
+        }
+        match timing {
+            TransferTiming::ReadyStart => self.apply_ready_effects(),
+            TransferTiming::Ready => self.continue_ready_sustain(),
+            TransferTiming::EndReady => self.prompt_ordered_discard_end_ready(),
+        }
+    }
+
+    fn flagship_transfer_guard(&self, timing: TransferTiming, actor: &str) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for source in controlled(&self.state.instances, actor) {
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let Some(enhancement) = behavior.enhancement.as_ref() else {
+                continue;
+            };
+            if enhancement.league_spokesbeing == Some(true)
+                && (timing != TransferTiming::EndReady
+                    || counter(source, "leagueMoveTurn") == Some(turn))
+            {
+                continue;
+            }
+            let Some(permission) = enhancement.flagship_transfer else {
+                continue;
+            };
+            if (timing != TransferTiming::EndReady && permission != ReadyOrEndReady::Ready)
+                || !self.in_play(source)
+                || source.neutralized
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let Some(host) = source
+                .attached_to
+                .as_deref()
+                .and_then(|host| self.state.instances.get(host))
+                .filter(|host| self.in_play(host))
+            else {
+                continue;
+            };
+            guard(
+                controlled(&self.state.instances, actor).any(|other| other.id != host.id),
+                "promptFlagshipTransfers: a transferable enhancement",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyReadyEffects
+    fn apply_ready_effects(&mut self) -> EngineResult<()> {
+        self.ready_control_guard()?;
+        self.ready_counters()?;
+        for source in self.state.instances.values() {
+            if self.reaction_card_ready_skip(source) {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            if in_play_zone(source.zone)
+                && !source.neutralized
+                && source.normal_damage > 0
+                && behavior
+                    .fleet
+                    .as_ref()
+                    .and_then(|fleet| fleet.ready_damage_if_damaged)
+                    .is_some_and(|damage| damage.0 > 0.0)
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("applyReadyEffects: ready damage");
+            }
+            if behavior
+                .group
+                .as_ref()
+                .is_some_and(|g| g.ready_damage_other_race_with_base_psi.is_some())
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("groupReadyDamage");
+            }
+            if behavior
+                .location
+                .as_ref()
+                .is_some_and(|l| l.ready_elder_influence.is_some())
+                && self.in_play(source)
+                && !source.face_down
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && counter(source, "readyElder") != Some(self.state.ready_rounds)
+            {
+                return unsupported("applyReadyEffects: grantElderInfluence");
+            }
+        }
+        self.state.ready_rounds += 1;
+        self.reset_ready_turn_state();
+        let seats = self.seat_ids();
+        self.prompt_flagship_transfers(TransferTiming::Ready, &seats)
+    }
+
+    // ts: Engine.applyReadyControlEffects
+    /// Control passing to the highest influence rating is not translated.
+    fn ready_control_guard(&self) -> EngineResult<()> {
+        let rounds = self.state.ready_rounds;
+        for source in self.state.instances.values() {
+            if self.reaction_card_ready_skip(source)
+                || !self.in_play(source)
+                || counter(source, "readyControl") == Some(rounds)
+            {
+                continue;
+            }
+            guard(
+                self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.ready_control_to_highest_influence == Some(true))
+                }),
+                "applyReadyControlEffects",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Cards that grow Psi, and enhancements that count on their host, once per Ready Round.
+    fn ready_counters(&mut self) -> EngineResult<()> {
+        let rounds = self.state.ready_rounds;
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let growth = self
+                .behavior(source)?
+                .and_then(|b| b.character.as_ref().and_then(|c| c.ready_psi_growth))
+                .map_or(0.0, |growth| growth.0);
+            if self.reaction_card_ready_skip(source)
+                || growth == 0.0
+                || !self.in_play(source)
+                || source.ready_counter_round == Some(rounds)
+            {
+                continue;
+            }
+            let grows =
+                !self.host_text_blanked(source)? && !self.host_blocks_ability_increases(source)?;
+            let growth = safe_integer(growth, "effectCounters.readyPsi")?;
+            let source = self.ready_card_mut(&id)?;
+            source.ready_counter_round = Some(rounds);
+            if grows {
+                let total = counter(source, "readyPsi").unwrap_or(0) + growth;
+                source
+                    .effect_counters
+                    .get_or_insert_with(JsRecord::new)
+                    .insert("readyPsi".to_owned(), total)?;
+            }
+        }
+        for id in self.instance_ids() {
+            let source = self.ready_card(&id)?;
+            let name = self.behavior(source)?.and_then(|b| {
+                b.enhancement
+                    .as_ref()
+                    .and_then(|e| e.ready_host_counter.as_ref())
+                    .map(|spec| spec.name.clone())
+            });
+            let Some(name) = name else {
+                continue;
+            };
+            let host = source.attached_to.clone().filter(|host| !host.is_empty());
+            if self.reaction_card_ready_skip(source)
+                || source.converted_card_type
+                    != Some(EnhancementOrContingencyOrAftermath::Enhancement)
+                || !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || source.ready_counter_round == Some(rounds)
+            {
+                continue;
+            }
+            let Some(host) = host.filter(|host| {
+                self.state
+                    .instances
+                    .get(host)
+                    .is_some_and(|host| self.in_play(host))
+            }) else {
+                continue;
+            };
+            let target = self.ready_card_mut(&host)?;
+            let total = counter(target, &name).unwrap_or(0) + 1;
+            target
+                .effect_counters
+                .get_or_insert_with(JsRecord::new)
+                .insert(name, total)?;
+            self.ready_card_mut(&id)?.ready_counter_round = Some(rounds);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resetReadyTurnState
+    fn reset_ready_turn_state(&mut self) {
+        let turn = self.state.turn;
+        for seat in &mut self.state.factions {
+            seat.conflict_declared = false;
+            seat.extra_card_conflict_used = Some(false);
+            seat.extra_card_conflicts_used = Some(0);
+            seat.heal_rotations = Vec::new();
+            seat.mercenary_bids = JsRecord::new();
+        }
+        self.state.conflicts.retain(|conflict| {
+            matches!(
+                conflict.status,
+                ConflictStateStatus::Initiated
+                    | ConflictStateStatus::Resolved
+                    | ConflictStateStatus::Postponed
+            )
+        });
+        if self
+            .state
+            .forbid_sustain_until_turn
+            .is_some_and(|until| turn > until)
+        {
+            self.state.forbid_sustain_until_turn = None;
+        }
+        if self
+            .state
+            .forbid_events_until_turn
+            .is_some_and(|until| turn > until)
+        {
+            self.state.forbid_events_until_turn = None;
+        }
+        let number = turn as f64;
+        if self
+            .state
+            .forbid_character_sponsor_until_turn
+            .is_some_and(|until| number > until.0)
+        {
+            self.state.forbid_character_sponsor_until_turn = None;
+        }
+        if self
+            .state
+            .cannot_attack_until_turn
+            .is_some_and(|until| number > until.0)
+        {
+            self.state.cannot_attack_until_turn = None;
+        }
+        if self
+            .state
+            .only_initiator_may_declare_until_turn
+            .is_some_and(|until| number > until.0)
+        {
+            self.state.only_initiator_may_declare_until_turn = None;
+            self.state.only_initiator_may_declare_seat = None;
+        }
+    }
+
+    fn sustain_forbidden(&self) -> bool {
+        self.state
+            .forbid_sustain_until_turn
+            .is_some_and(|until| self.state.turn <= until)
+    }
+
+    // ts: Engine.continueReadySustain
+    /// Sustain decisions are not translated: any rotated card with an action that might be
+    /// sustained stops here.
+    fn continue_ready_sustain(&mut self) -> EngineResult<()> {
+        if self.sustain_forbidden() {
+            return self.finish_ready(false);
+        }
+        for card in self.state.instances.values() {
+            if self.reaction_card_ready_skip(card) || !card.rotated {
+                continue;
+            }
+            guard(
+                (card.sustain_leadership
+                    && !card.neutralized
+                    && self.in_play(card)
+                    && !led_fleet_ids(&self.state, card).is_empty())
+                    || card.sustained_ability.is_some()
+                    || card.changeling_net.is_some()
+                    || self.state.source_actions.iter().flatten().any(|action| {
+                        action.source_id == card.id
+                            && action.generation == card.entry_generation
+                            && ((action.boost.is_some()
+                                && !action.canceled
+                                && action.stopped != Some(true))
+                                || action.martial_law.is_some())
+                    }),
+                "continueReadySustain: an action that might be sustained",
+            )?;
+        }
+        self.finish_ready(true)
+    }
+
+    // ts: Engine.finishReady
+    /// Nothing is kept: sustain choices are guarded before this point. `kept_actions` is false
+    /// where TypeScript passes no action set (sustaining is forbidden).
+    fn finish_ready(&mut self, kept_actions: bool) -> EngineResult<()> {
+        let turn = self.state.turn;
+        self.finish_ready_guards()?;
+        if kept_actions {
+            let stopped: Vec<usize> = self
+                .state
+                .source_actions
+                .iter()
+                .flatten()
+                .enumerate()
+                .filter(|(_, action)| {
+                    !self
+                        .state
+                        .instances
+                        .get(&action.source_id)
+                        .is_some_and(|source| self.reaction_card_ready_skip(source))
+                        && (action.boost.is_some()
+                            || action
+                                .leading_fleet_id
+                                .as_deref()
+                                .is_some_and(|fleet| !fleet.is_empty())
+                            || action.martial_law.is_some()
+                            || action.key == "copy-entry:changeling")
+                })
+                .map(|(index, _)| index)
+                .collect();
+            for index in stopped {
+                if let Some(action) = self
+                    .state
+                    .source_actions
+                    .as_mut()
+                    .and_then(|actions| actions.get_mut(index))
+                {
+                    action.stopped = Some(true);
+                }
+            }
+        }
+        if self.state.ready_resources_open != Some(true) {
+            let skipping: Vec<bool> = self
+                .state
+                .factions
+                .iter()
+                .map(|seat| self.reaction_ready_skip(&seat.seat_id))
+                .collect();
+            for (seat, skip) in self.state.factions.iter_mut().zip(skipping) {
+                if !skip {
+                    seat.applied_influence = 0;
+                    seat.restricted_restorations = Some(Vec::new());
+                }
+            }
+        }
+        self.collect_ready_payments(ReadyOrEndReady::Ready)?;
+        for id in self.instance_ids() {
+            self.ready_one_card(&id, turn)?;
+        }
+        guard(
+            self.state
+                .instances
+                .values()
+                .any(|card| card.sustained_ability.is_some()),
+            "finishReady: a sustained ability",
+        )?;
+        self.ready_healing_guard()?;
+        for id in self.instance_ids() {
+            self.check_neutralization(&id)?;
+        }
+        self.ready_control_guard()?;
+        self.begin_ready_healing()
+    }
+
+    /// A led fleet that would be neutralized keeps its leader rotated, and some cards charge to
+    /// ready; neither is translated.
+    fn finish_ready_guards(&self) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            if source.rotated
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.cannot_ready_if_led_fleet_would_neutralize == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                return unsupported("ledFleetWouldNeutralizeOnReady");
+            }
+            if source.rotated && self.in_play(source) && !source.neutralized {
+                guard(
+                    self.reader().has_active_group_suppression(source),
+                    "promptReadyRoundFees: group suppression",
+                )?;
+                for attached in self.reader().attached_cards(&source.id) {
+                    guard(
+                        self.behavior(attached)?.is_some_and(|b| {
+                            b.enhancement
+                                .as_ref()
+                                .is_some_and(|e| e.host_ready_round_cost.is_some())
+                                || b.aftermath.as_ref().is_some_and(|a| {
+                                    a.recovery_constraint
+                                        == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                                })
+                        }),
+                        "promptReadyRoundFees",
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.collectReadyPayments
+    fn collect_ready_payments(&mut self, timing: ReadyOrEndReady) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let payments = self.state.ready_payments.take().unwrap_or_default();
+        let due = |payment: &crate::model::ReadyPayments| {
+            payment.turn == turn && payment.timing == timing
+        };
+        for payment in payments.iter().filter(|payment| due(payment)) {
+            let recipient = faction(&self.state, &payment.seat_id)?;
+            guard(
+                !recipient.eliminated && !self.reaction_ready_skip(&recipient.seat_id),
+                "collectReadyPayments",
+            )?;
+        }
+        self.state.ready_payments = Some(
+            payments
+                .into_iter()
+                .filter(|payment| !due(payment) && payment.turn >= turn)
+                .collect(),
+        );
+        Ok(())
+    }
+
+    /// The per-card step of `finishReady`: end what is not kept, then ready the card.
+    fn ready_one_card(&mut self, id: &str, turn: i64) -> EngineResult<()> {
+        let card = self.ready_card(id)?;
+        if self.reaction_card_ready_skip(card) {
+            return Ok(());
+        }
+        if card.sustained_ability.is_some() {
+            self.stop_sustained_ability(id)?;
+        }
+        let generation = self.ready_card(id)?.entry_generation;
+        for action in self.state.source_actions.iter_mut().flatten() {
+            if action.source_id == id
+                && action.generation == generation
+                && (action.boost.is_some()
+                    || action
+                        .leading_fleet_id
+                        .as_deref()
+                        .is_some_and(|fleet| !fleet.is_empty()))
+            {
+                action.stopped = Some(true);
+            }
+        }
+        let card = self.ready_card_mut(id)?;
+        card.leader_of = None;
+        card.additional_leader_of = None;
+        let card = self.ready_card(id)?;
+        let skips_ready = card
+            .ready_skips
+            .iter()
+            .flatten()
+            .any(|skip| skip.generation == card.entry_generation && skip.turn == turn);
+        if card.rotated && !card.neutralized && !skips_ready && !self.host_readying_blocked(card)? {
+            self.ready_cost_guard(card)?;
+            self.ready_card_mut(id)?.rotated = false;
+        }
+        let card = self.ready_card_mut(id)?;
+        let generation = card.entry_generation;
+        if let Some(skips) = card.ready_skips.as_mut() {
+            skips.retain(|skip| skip.turn > turn && skip.generation == generation);
+        }
+        card.sustain_leadership = false;
+        Ok(())
+    }
+
+    // ts: Engine.hostReadyingBlocked
+    fn host_readying_blocked(&self, host: &CardInstance) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        if host
+            .event_ready_locks
+            .iter()
+            .flatten()
+            .any(|lock| lock.generation == host.entry_generation && lock.until_turn >= turn)
+        {
+            return Ok(true);
+        }
+        guard(
+            self.state.source_actions.iter().flatten().any(|action| {
+                action.boost.as_ref().is_some_and(|boost| {
+                    boost.spec.ready_lock == Some(true)
+                        && boost.targets.iter().any(|target| {
+                            target.id == host.id && target.generation == host.entry_generation
+                        })
+                })
+            }) || self.state.instances.values().any(|source| {
+                source
+                    .sustained_ability
+                    .as_ref()
+                    .is_some_and(|boost| boost.spec.ready_lock == Some(true))
+            }),
+            "hostReadyingBlocked: a ready lock",
+        )?;
+        let mut attached_cannot = false;
+        // ts: Engine.liveHostEnhancements
+        for source in self.reader().attached_cards(&host.id) {
+            if source.attached_to.as_deref() != Some(host.id.as_str())
+                || !self.in_play(source)
+                || source.neutralized
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            if behavior.aftermath.as_ref().is_some_and(|a| {
+                a.recovery_constraint == Some(AftermathBehaviorRecoveryConstraint::Incantation)
+            }) {
+                return Ok(true);
+            }
+            attached_cannot |= behavior
+                .enhancement
+                .as_ref()
+                .is_some_and(|e| e.host_cannot_ready == Some(true));
+        }
+        for source in self.state.instances.values() {
+            guard(
+                source.aftermath_control.is_some()
+                    && source.attached_to.as_deref() == Some(host.id.as_str())
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.walkabout == Some(true))
+                    }),
+                "walkaboutRestriction",
+            )?;
+        }
+        guard(
+            !self.host_text_blanked(host)?
+                && self.behavior(host)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.cannot_ready_if_led_fleet_would_neutralize == Some(true))
+                }),
+            "ledFleetWouldNeutralizeOnReady",
+        )?;
+        Ok(attached_cannot)
+    }
+
+    // ts: Engine.hostReadyInfluenceCost
+    /// A card that must pay to ready, or is discarded for doing so, is not translated.
+    fn ready_cost_guard(&self, card: &CardInstance) -> EngineResult<()> {
+        guard(
+            self.reader().has_active_group_suppression(card),
+            "hostReadyInfluenceCost: group suppression",
+        )?;
+        for attached in self.reader().attached_cards(&card.id) {
+            if attached.attached_to.as_deref() != Some(card.id.as_str()) {
+                continue;
+            }
+            guard(
+                self.behavior(attached)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| {
+                        a.host_ready_influence_cost.is_some()
+                            || a.recovery_constraint
+                                == Some(AftermathBehaviorRecoveryConstraint::Fame)
+                            || a.host_ready_double_printed_cost_and_discard == Some(true)
+                    }) || b
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.host_ready_round_cost.is_some())
+                }),
+                "finishReady: a ready cost",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Healing that readying cards receive is not translated.
+    fn ready_healing_guard(&self) -> EngineResult<()> {
+        for card in self.state.instances.values() {
+            if card.neutralized
+                || self.reaction_card_ready_skip(card)
+                || !in_play_zone(card.zone)
+                || card.normal_damage <= 0
+            {
+                continue;
+            }
+            let own = if self.host_text_blanked(card)? {
+                0.0
+            } else {
+                self.behavior(card)?
+                    .and_then(|b| {
+                        b.fleet
+                            .as_ref()
+                            .and_then(|f| f.ready_heal)
+                            .or_else(|| b.character.as_ref().and_then(|c| c.ready_heal))
+                            .or_else(|| b.location.as_ref().and_then(|l| l.ready_heal))
+                    })
+                    .map_or(0.0, |heal| heal.0)
+            };
+            let attached: f64 = self
+                .active_host_enhancements(card)?
+                .iter()
+                .map(|e| e.host_ready_heal.map_or(0.0, |heal| heal.0))
+                .sum();
+            guard(own + attached > 0.0, "finishReady: ready healing")?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.beginReadyHealing
+    /// A source of Ready healing that chooses an amount is not translated.
+    fn begin_ready_healing(&mut self) -> EngineResult<()> {
+        let rounds = self.state.ready_rounds;
+        for source in self.state.instances.values() {
+            if self.reaction_card_ready_skip(source)
+                || !self.in_play(source)
+                || source.ready_healing_round == Some(rounds)
+            {
+                continue;
+            }
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let own = behavior
+                .character
+                .as_ref()
+                .is_some_and(|c| c.ready_healing.is_some());
+            if !own
+                && !behavior
+                    .aftermath
+                    .as_ref()
+                    .is_some_and(|a| a.ready_healing.is_some())
+            {
+                continue;
+            }
+            let target = if own {
+                Some(source.id.as_str())
+            } else {
+                source.attached_to.as_deref()
+            };
+            guard(
+                !self.host_text_blanked(source)?
+                    && target
+                        .and_then(|target| self.state.instances.get(target))
+                        .is_some_and(|target| self.in_play(target)),
+                "promptReadyHealing",
+            )?;
+        }
+        self.state.ready_healing_queue = None;
+        self.finish_ready_benefits()
+    }
+
+    // ts: Engine.finishReadyBenefits
+    fn finish_ready_benefits(&mut self) -> EngineResult<()> {
+        self.apocalypse_ready_guard()?;
+        let mut gains: Vec<(String, i64)> = Vec::new();
+        for card in self.state.instances.values() {
+            if !in_play_zone(card.zone) || card.neutralized {
+                continue;
+            }
+            let extra = self
+                .behavior(card)?
+                .and_then(|b| b.character.as_ref().and_then(|c| c.extra_apply_per_turn))
+                .map_or(0.0, |extra| extra.0);
+            if extra > 0.0 {
+                gains.push((
+                    card.controller_seat.clone(),
+                    safe_integer(extra, "temporaryInfluence")?,
+                ));
+            }
+        }
+        for card in self.state.instances.values() {
+            if card.neutralized || !in_play_zone(card.zone) {
+                continue;
+            }
+            let per_location = self
+                .behavior(card)?
+                .and_then(|b| {
+                    b.aftermath
+                        .as_ref()
+                        .and_then(|a| a.host_extra_apply_per_loyal_location)
+                })
+                .map_or(0.0, |per| per.0);
+            let Some(host) = card
+                .attached_to
+                .as_deref()
+                .filter(|_| per_location != 0.0)
+                .and_then(|host| self.state.instances.get(host))
+            else {
+                continue;
+            };
+            let seat = faction(&self.state, &host.controller_seat)?;
+            let mut loyal = 0.0;
+            for location in self.state.instances.values() {
+                if location.controller_seat == seat.seat_id
+                    && in_play_zone(location.zone)
+                    && self.def(location)?.primary_type == CardType::Location
+                    && self.loyal_to(location, Some(&seat.race))?
+                {
+                    loyal += 1.0;
+                }
+            }
+            if loyal > 0.0 {
+                gains.push((
+                    seat.seat_id.clone(),
+                    safe_integer(per_location * loyal, "temporaryInfluence")?,
+                ));
+            }
+        }
+        for (seat_id, amount) in gains {
+            let seat = self
+                .state
+                .factions
+                .iter_mut()
+                .find(|seat| seat.seat_id == seat_id)
+                .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))?;
+            seat.temporary_influence += amount;
+        }
+        self.calculate_initiative()?;
+        self.end_ready_mark_payment_guard()?;
+        self.collect_ready_payments(ReadyOrEndReady::EndReady)?;
+        let seats = self.seat_ids();
+        self.prompt_flagship_transfers(TransferTiming::EndReady, &seats)
+    }
+
+    // ts: Engine.apocalypseReady
+    fn apocalypse_ready_guard(&self) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Ready {
+            return Ok(());
+        }
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.face_down
+                && !card.rotated
+                && !card.neutralized
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.apocalypse_box == Some(true))
+                })
+                && !self.reaction_card_ready_skip(card)
+            {
+                return unsupported("apocalypseReady");
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.applyEndReadyMarkPayments
+    fn end_ready_mark_payment_guard(&self) -> EngineResult<()> {
+        let rounds = self.state.ready_rounds;
+        for source in self.state.instances.values() {
+            if self.behavior(source)?.is_some_and(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.end_ready_apply_per_faction_mark.is_some())
+            }) && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && counter(source, "markPaymentReady") != Some(rounds)
+            {
+                return unsupported("applyEndReadyMarkPayments");
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptOrderedDiscardEndReady
+    /// Blue Narn's end-of-Ready payment is not translated while a source of it is in play.
+    fn prompt_ordered_discard_end_ready(&mut self) -> EngineResult<()> {
+        for card in self.state.instances.values() {
+            if self.reaction_card_ready_skip(card) || !self.in_play(card) {
+                continue;
+            }
+            guard(
+                self.behavior(card)?.is_some_and(|b| {
+                    activated_of(&b).is_some_and(|a| a.end_ready_influence_cost.is_some())
+                }),
+                "promptOrderedDiscardEndReady",
+            )?;
+        }
+        self.leave_ready()
+    }
+
+    // ts: Engine.leaveReady
+    /// Agenda qualification at the end of the Ready Round is guarded; otherwise the Conflict
+    /// Round opens.
+    fn leave_ready(&mut self) -> EngineResult<()> {
+        self.agenda_qualification_guard()?;
+        self.state.phase = PhaseName::Conflict;
+        self.state.ready_resources_open = None;
+        self.state.substep = "declare".to_owned();
+        self.state.cursor = 0;
+        self.state.pass_marks = Vec::new();
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.promptAgendaQualification
+    fn agenda_qualification_guard(&self) -> EngineResult<()> {
+        let rounds = self.state.ready_rounds;
+        for source in self.state.instances.values() {
+            let Some(behavior) = self.behavior(source)? else {
+                continue;
+            };
+            let Some(enhancement) = behavior.enhancement.as_ref() else {
+                continue;
+            };
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            let host = source
+                .attached_to
+                .as_deref()
+                .and_then(|host| self.state.instances.get(host));
+            guard(
+                enhancement.agenda_unrest_upkeep == Some(true)
+                    && source.agenda_qualification_ready_round.map(|r| r.0) != Some(rounds as f64)
+                    && host.is_some_and(|host| {
+                        host.zone == ZoneName::Agenda && !self.reaction_card_ready_skip(host)
+                    }),
+                "promptAgendaQualification: Dissent",
+            )?;
+            guard(
+                enhancement.check_agenda_sponsor_at_end_ready == Some(true) && !source.face_down,
+                "promptAgendaQualification: agenda sponsors",
+            )?;
+        }
+        Ok(())
+    }
+}

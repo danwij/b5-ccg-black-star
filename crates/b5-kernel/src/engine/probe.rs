@@ -20,23 +20,23 @@ use std::{error::Error, fmt};
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "actionOptions",
-    "aftermathLegal",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
+    "aftermathLegal",
     "agendaRoundControlAllowed",
     "agendaRoundObserve",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
     "alternatePricingPlans",
     "alytLegal",
-    "beginResolutionRound",
     "ambassadorAbility",
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
     "beginResolution",
     "beginResolutionForced",
+    "beginResolutionRound",
     "behavior",
     "bluffRevealBanned",
     "calculateInitiative",
@@ -50,6 +50,7 @@ pub const METHODS: &[&str] = &[
     "cardEntryApplication",
     "chainOfCommandBlocksLead",
     "checkShadowWarThreshold",
+    "checkVictory",
     "chrysalisWaiver",
     "completeVerdictReveal",
     "conflictStrength",
@@ -57,8 +58,12 @@ pub const METHODS: &[&str] = &[
     "continuitySources",
     "copiedApplicationCapacity",
     "copiedEventPayment",
+    "currentVictoryCandidates",
     "def",
     "defenseTreatyAuthority",
+    "discardHand",
+    "drawRound",
+    "drawsForbidden",
     "effectiveBabylonInfluence",
     "enhancementSponsorLegal",
     "entryPolicies",
@@ -77,7 +82,9 @@ pub const METHODS: &[&str] = &[
     "fleetHasLeaderSpace",
     "fleetLeaderAdmissionAllowed",
     "fleetLeaderAllowed",
+    "forfeitsFreeDraw",
     "forgetDeckOrder",
+    "freeDrawCounts",
     "hasActivePreeminence",
     "highestBid",
     "hostTextBlanked",
@@ -94,14 +101,9 @@ pub const METHODS: &[&str] = &[
     "omenPrimeDirectProviders",
     "ongoingKind",
     "optionalSponsorSavings",
+    "paidDrawCost",
     "participationOptions",
     "paymentSpendable",
-    "drawsForbidden",
-    "forfeitsFreeDraw",
-    "freeDrawCounts",
-    "paidDrawCost",
-    "discardHand",
-    "drawRound",
     "permanentElder",
     "playDefinitionAllowed",
     "politicalRace",
@@ -152,6 +154,7 @@ pub const METHODS: &[&str] = &[
     "stats.effectiveTraits",
     "stats.factionMarkCount",
     "stats.hostEffectSources",
+    "stats.powerOf",
     "stats.preDamageAbility",
     "stats.shadowWarThreshold",
     "stats.tableEnhancements",
@@ -824,6 +827,18 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_discard_hand(seat))
         }
+        "checkVictory" => {
+            let win = arguments.text(0)? == "win";
+            mutate(engine, |copy| {
+                copy.state.pending = None;
+                if win && let Some(seat) = copy.state.factions.first_mut() {
+                    seat.influence_rating = 40;
+                }
+                copy.check_victory()
+            })
+        }
+        "currentVictoryCandidates" => json(engine.current_victory_candidates()?),
+        "stats.powerOf" => json(JsNumber(engine.power_of(arguments.seat(0)?)?)),
         "drawRound" => {
             let discard = arguments.text(0)? == "discard";
             mutate(engine, |copy| copy.probe_draw_round(discard))
