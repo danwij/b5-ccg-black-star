@@ -175,6 +175,25 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Frontier of other answers** (2,740 not matched): attacks at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 873; `canPromote` 269; activation options 166; `withNativeCharacterActor` 161; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 34; other 94.
 - **Where it stalled.** The narrow guards are mostly used up: each one cleared now exposes the next blocker of the same command, and only 23 passes finish. What remains needs whole subsystems, in this order: participation options (`canParticipate` and the ability-use checks), conflict resolution (strength, outcomes, rewards, damage, aftermaths), the Draw, buy and Ready chain behind the discard prompt, and monitored deals. Then the mercenary action and the other action answers.
 
+**Phase 2 gameplay spine, milestone 3 (participation and conflict resolution), participation done, resolution not translated (2026-11-26):**
+
+- **Participation options** (`engine/participation.rs`): `participationOptions` with `canParticipate`, the participation restrictions, ability selection and ability use, rotation for joining, and the offers' strengths and labels. `engine/strength.rs` translates `conflictStrength` and `contribution` for the Action round. Card mechanisms on that path are sound guards (`participation: ...`, `conflictStrength: ...`). Performer records now carry `conflictId`. `attackTargets` is a guard: it needs another participant that is not a leader.
+- **Resolution** (`engine/action_end.rs`): only the checks before `scoreConflict` (resolution order and the prompts before scoring), read-only. A pass with a conflict to resolve stops at a named step.
+- **Why it stopped.** `scoreConflict` and `continueResolvedConflict` reach 1,459 methods, 1,225 of them untranslated (about 2 MB of packed TypeScript). That is not one milestone.
+- **Result** (`.b5-experiments/spine3-20261126/wide1`, the same 54 files and 2,118 tests as milestone 2's `wide2`):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - Action Round commands compared: 6,745, of which 3,837 match and 2,908 are not translated; 0 divergences;
+  - `pass` 38 of 195 (was 23); `setPreference` 3,796 of 3,797; other `submitChoice` answers 3; `monitoredDeal` 0 of 10;
+  - no new command flows are prompted along the translated pass path.
+- **Probes** `canParticipate`, `participationOptions` and `conflictStrength` are new; no divergences.
+- **Frontier of `pass`** (157 commands): `scoreConflict` 40, `canPromote` 14, the auto-answered discard 14, `foreignFleetActions` 13, `monitoredObserveNative` 12, strength adjustments 10, `fleetLeaderAllowed` 9, a neutralized supporting card at Draw 8, special conflicts 11 (participation 7, strength 4), `attackTargets` 7, activation options 6, `removeInstance` 4, other 9.
+- **Proposed split of the rest:**
+  1. Scoring a plain conflict: `scoreConflict`'s ordinary path with Resolution-round strength and contribution, outcome, influence rewards and `cleanupConflict`, with every card mechanism guarded.
+  2. Aftermaths: `continueResolvedConflict`, the aftermath round and the resolution end into Draw.
+  3. Special conflicts by sample frequency (recurring conflicts first: they are most of the 40).
+  4. Separately, the cheaper pass blockers: `canPromote`, `foreignFleetActions`, `fleetLeaderAllowed` and strength adjustments.
+  - `canPromote` also blocks 270 other action answers, so part 4 may be worth doing first.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
