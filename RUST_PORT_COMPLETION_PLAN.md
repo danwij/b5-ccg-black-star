@@ -194,6 +194,21 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   4. Separately, the cheaper pass blockers: `canPromote`, `foreignFleetActions`, `fleetLeaderAllowed` and strength adjustments.
   - `canPromote` also blocks 270 other action answers, so part 4 may be worth doing first.
 
+**Phase 2 gameplay spine, milestone 4 (cheaper blockers, part 4 of the split), done (2026-11-26):**
+
+- **Promotion** (`engine/promotion.rs`): `canPromote` with `promotionCost`, the restrictions and permissions, the sponsor quote, the "Promote …" options and both promotion branches of `alternatePricingPlans`. `paymentCapacity` takes `development`, and a quoted character without an attached chip no longer stops. New guards: a character credit row on the quoted sponsor, and a fleet that could rotate to discount the promotion (`promotionFleetCandidates`).
+- **Leading** (`engine/fleet_options.rs`): the Alyt and lead options with `fleetLeaderAllowed`, `fleetLeaderAdmissionAllowed`, leader space, chain of command, officer exchange and the leader's development preview. Where lead options exist and no card in play is face down, the command stops at `actionOpportunityPreview`, which is not translated.
+- **Foreign fleets:** `foreignFleetActions` gives nothing unless a defense treaty or mutual defense could apply; those two cases are guards.
+- **Strength:** `activeStrengthAdjustments` is translated; a live Legacy adjustment is a guard (`continuityWonOnCards`).
+- **Result** (`.b5-experiments/spine4-20261126/wide1`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - Action Round commands compared: 6,745, of which 3,855 match and 2,890 are not translated; 0 divergences;
+  - `pass` 56 of 195 (was 38); `setPreference` 3,796 of 3,797; other `submitChoice` answers 3, as before; `monitoredDeal` 0 of 10.
+- **Probes** `canPromote`, `canPromoteRequirements`, `promotionCost`, `promotionRestriction`, `promotionPermission`, `fleetLeaderAllowed`, `fleetLeaderAdmissionAllowed`, `fleetHasLeaderSpace`, `alytLegal`, `chainOfCommandBlocksLead`, `abilityDevelopmentPreview` and `defenseTreatyAuthority` are new; no divergences. In the sample and the two targeted runs (`probe1`, `probe2`) `alytLegal`, `chainOfCommandBlocksLead` and `defenseTreatyAuthority` answered only their negative case, and `alternatePricingPlans` never returned a plan, so those positive paths (including the new promotion plans) are unverified.
+- **Frontier of `pass`** (139 commands): `scoreConflict` 40, the auto-answered discard 14, `attackTargets` 14, `monitoredObserveNative` 12, `actionOpportunityPreview` 11, special conflicts 15 (participation 9, strength 6), a neutralized supporting card at Draw 8, activation options 6, `outsideAttackAbility: fleets` 4, `removeInstance` 4, other 11.
+- **Frontier of other answers** (about 2,740 not matched): other `resolveActionNative` actions 960; attacks at `ongoingConsent` 951; activation options 269; `withNativeCharacterActor` 164; `outsideAttackAbility: fleets` 99; `enhancementAttachmentLegal` 77; `assistantTargets` 56; `attackTargets` 36; other under 30 each.
+- **Not done:** the auto-answered discard needs the Draw and buy chain (`requiredDraw`, `offerBuy`), and `monitoredObserveNative` needs the monitored-deal engine. Neither is cheap.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
