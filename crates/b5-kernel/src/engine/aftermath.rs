@@ -1,0 +1,1306 @@
+//! The aftermath round (gameplay spine, milestone 7): `aftermathLegal`, the aftermath prompt and
+//! its pass answer, the advance to the next seat, and `cleanupCurrent` with `cleanupConflict`.
+//! Card mechanisms and the paths behind a played aftermath are sound guards: each is refused at
+//! the point TypeScript would call it.
+
+use super::{
+    Engine,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction},
+};
+use crate::model::{
+    AftermathBehavior, CardType, CommitmentRole, ConflictPolicyKind, ConflictState,
+    ConflictStateStatus, ContinuityCardPolicy, MarkName, OperationRecord, PhaseName,
+    ResponseCardPolicy, TurnRuleKind, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn truthy(flag: Option<bool>) -> bool {
+    flag.unwrap_or(false)
+}
+
+/// The serialized name of a unit enum, for comparisons TypeScript makes between strings.
+fn spelled<T: serde::Serialize>(value: &T) -> Option<String> {
+    match serde_json::to_value(value) {
+        Ok(Value::String(text)) => Some(text),
+        _ => None,
+    }
+}
+
+fn text_is(value: &Option<String>) -> Option<&str> {
+    value.as_deref().filter(|text| !text.is_empty())
+}
+
+impl Engine {
+    // ts: Engine.currentResolving, outside an aftermath play
+    pub(crate) fn current_resolving(&self) -> EngineResult<Option<&ConflictState>> {
+        let id = match self.state.resolving_conflict_id.as_deref() {
+            Some(id) => Some(id),
+            None => {
+                let cursor = usize::try_from(self.state.cursor)
+                    .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+                let last = self.state.resolution_queue.len().saturating_sub(1);
+                self.state
+                    .resolution_queue
+                    .get(cursor.min(last))
+                    .map(String::as_str)
+            }
+        };
+        Ok(self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| Some(conflict.id.as_str()) == id))
+    }
+
+    // ts: Engine.promptAftermath
+    pub(crate) fn prompt_aftermath(&mut self) -> EngineResult<()> {
+        let seats = self.turn_order();
+        if seats
+            .iter()
+            .all(|seat| self.state.aftermath_marks.contains(seat))
+            && self.state.aftermath_marks.len() == seats.len()
+        {
+            return self.cleanup_current();
+        }
+        let cursor = usize::try_from(self.state.cursor)
+            .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+        let seat_id = cursor
+            .checked_rem(seats.len())
+            .and_then(|index| seats.get(index))
+            .ok_or(EngineError::Invariant("no seat takes the aftermath"))?
+            .clone();
+        let conflict = self
+            .current_resolving()?
+            .map(|conflict| conflict.id.clone());
+        // ts: Engine.valensWarSources
+        guard(
+            self.state.phase == PhaseName::Resolution
+                && self.any_in_play(|card, behavior| {
+                    card.controller_seat == seat_id
+                        && !card.face_down
+                        && !card.neutralized
+                        && behavior
+                            .aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.valens_war == Some(true))
+                })?,
+            "promptAftermath: Valen's War",
+        )?;
+        let mut options = vec![json!({ "id": "pass", "label": "Pass aftermath" })];
+        if let Some(conflict) = conflict {
+            let hand: Vec<String> = self
+                .hand(&seat_id)?
+                .iter()
+                .map(|card| card.id.clone())
+                .collect();
+            for card in hand {
+                self.kulan_entry_guard(&seat_id, &card, &conflict)?;
+                self.fleet_aftermath_entry_guard(&seat_id, &card, &conflict)?;
+                if self.aftermath_legal(&seat_id, &card, &conflict)? {
+                    self.aftermath_preview_guards(&card)?;
+                    let name = self.def(self.aftermath_card(&card)?)?.name.clone();
+                    options.push(json!({
+                        "id": format!("aftermath:{card}"),
+                        "label": format!("Play {name}"),
+                    }));
+                }
+            }
+        }
+        let partial = json!({
+            "chooserSeat": seat_id,
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Play an aftermath or pass.",
+            "publicPrompt": format!("{} may play an aftermath.", self.name(&seat_id)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("aftermath"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    fn aftermath_card(&self, id: &str) -> EngineResult<&crate::model::CardInstance> {
+        self.state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Invariant("an aftermath card is missing"))
+    }
+
+    // ts: Engine.responseKulanAftermath; a card it could admit is not translated.
+    fn kulan_entry_guard(&self, actor: &str, card: &str, conflict: &str) -> EngineResult<()> {
+        let source = self.aftermath_card(card)?;
+        let conflict = self.conflict(conflict)?;
+        guard(
+            source.zone == ZoneName::Hand
+                && self.zone_seat(source) == actor
+                && self.response_kind(Some(source))? == Some(ResponseCardPolicy::Kulan)
+                && conflict.won == Some(true)
+                && conflict.initiator_seat == actor,
+            "responseKulanAftermath",
+        )
+    }
+
+    // ts: Engine.fleetAftermathEntryLegal; a card it could admit is not translated.
+    fn fleet_aftermath_entry_guard(
+        &self,
+        actor: &str,
+        card: &str,
+        conflict: &str,
+    ) -> EngineResult<()> {
+        let card = self.aftermath_card(card)?;
+        let conflict = self.conflict(conflict)?;
+        let enters = self.behavior(card)?.is_some_and(|b| {
+            b.fleet
+                .as_ref()
+                .is_some_and(|f| f.aftermath_entry.is_some())
+                || b.character
+                    .as_ref()
+                    .is_some_and(|c| c.aftermath_entry.is_some())
+        });
+        guard(
+            enters
+                && self.zone_seat(card) == actor
+                && card.zone == ZoneName::Hand
+                && conflict.status == ConflictStateStatus::Resolved
+                && conflict.won == Some(true)
+                && conflict.initiator_seat == actor,
+            "fleetAftermathEntryLegal",
+        )
+    }
+
+    /// The previews a playable aftermath's option carries: each is empty unless its card is one
+    /// it measures.
+    fn aftermath_preview_guards(&self, card: &str) -> EngineResult<()> {
+        let card = self.aftermath_card(card)?;
+        let Some(behavior) = self.behavior(card)? else {
+            return Ok(());
+        };
+        let change = behavior
+            .aftermath
+            .as_ref()
+            .is_some_and(|a| a.resolution_change.is_some());
+        let extra_draw = behavior.aftermath.as_ref().is_some_and(|a| {
+            a.optional_free_draw_count
+                .is_some_and(|count| crate::model::js::truthy_number(count.0))
+        });
+        let measured = [
+            "aftermath.loss-of-face",
+            "aftermath.what-were-you-thinking",
+            "aftermath.twisting-the-knife",
+            "aftermath.part-lead-1",
+            "aftermath.part-int-1",
+            "aftermath.part-dip-1",
+            "aftermath.part-psi-2",
+            "aftermath.part-assistant-dip-2",
+            "aftermath.the-long-night",
+            "aftermath.vorlons-ascendent",
+            "aftermath.amb-int-dip-1",
+            "aftermath.amb-int-2",
+            "aftermath.debt-of-gratitude",
+            "aftermath.approval-of-the-grey",
+            "aftermath.be-seeing-you",
+            "enhancement.badge-gloves",
+        ]
+        .contains(&behavior.id.as_str());
+        // ts: Engine.publicDevelopmentQuoteSafe
+        let safe = !self
+            .state
+            .instances
+            .values()
+            .any(|other| other.face_down && self.in_play(other));
+        guard(safe && change, "resolutionAftermathPreview")?;
+        guard(safe && measured, "an aftermath option preview")?;
+        guard(safe && extra_draw, "freeDrawCounts")
+    }
+
+    // ts: Engine.aftermathLegal
+    pub(crate) fn aftermath_legal(
+        &self,
+        seat_id: &str,
+        card_id: &str,
+        conflict_id: &str,
+    ) -> EngineResult<bool> {
+        let card = self.state.instances.get(card_id);
+        if let Some(card) = card {
+            guard(
+                !self.reaction_card_budget_is_zero(card)?,
+                "withReactionBudget",
+            )?;
+        }
+        self.aftermath_legal_with_budget_quote(seat_id, card, conflict_id)
+    }
+
+    // ts: Engine.activeConflictPolicies
+    fn live_conflict_policies(
+        &self,
+        kind: ConflictPolicyKind,
+    ) -> impl Iterator<Item = &crate::model::ConflictPolicyEffect> {
+        let turn = self.state.turn;
+        self.state
+            .conflict_policies
+            .iter()
+            .flatten()
+            .filter(move |effect| {
+                effect.kind == kind && effect.start_turn <= turn && effect.end_turn >= turn
+            })
+    }
+
+    // ts: Engine.aftermathProtected
+    fn aftermath_protected(&self, seat: &str) -> bool {
+        self.live_conflict_policies(ConflictPolicyKind::ProtectAftermath)
+            .any(|effect| effect.seat_id == seat)
+    }
+
+    // ts: Engine.aftermathNameBanned
+    fn aftermath_name_banned(&self, name: &str, seat: &str) -> bool {
+        !name.is_empty()
+            && self
+                .state
+                .aftermath_negation_bans
+                .iter()
+                .flatten()
+                .any(|ban| ban.name == name && ban.seat == seat && ban.turn == self.state.turn)
+    }
+
+    /// Whether a mark requirement holds for the seat.
+    fn marks_suffice(&self, seat: &str, mark: MarkName, needed: f64) -> EngineResult<bool> {
+        Ok(self.faction_mark_total(faction(&self.state, seat)?, mark)? >= needed)
+    }
+
+    // ts: Engine.aftermathLegalWithBudgetQuote
+    fn aftermath_legal_with_budget_quote(
+        &self,
+        seat_id: &str,
+        card: Option<&crate::model::CardInstance>,
+        conflict_id: &str,
+    ) -> EngineResult<bool> {
+        let seat = faction(&self.state, seat_id)?;
+        if self.payment_spendable(seat)? < self.agenda_round_fee(seat_id)? {
+            return Ok(false);
+        }
+        if let Some(card) = card {
+            let definition = self.def(card)?;
+            if self.payment_spendable(seat)? < self.aid_entry_fee(seat_id, &definition, None)? {
+                return Ok(false);
+            }
+        }
+        let conflict = self.conflict(conflict_id)?;
+        // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
+        guard(
+            conflict
+                .aftermath_outcome
+                .as_ref()
+                .is_some_and(|outcome| outcome.margin.is_some()),
+            "aftermathConflictContext",
+        )?;
+        let Some(card) = card else {
+            return Ok(false);
+        };
+        if card.zone != ZoneName::Hand || self.zone_seat(card) != seat_id {
+            return Ok(false);
+        }
+        let definition = self.def(card)?;
+        if text_is(&conflict.late_conflict_root_id).is_some() && definition.name == "Further Gains"
+        {
+            return Ok(false);
+        }
+        let participant = definition
+            .subtypes
+            .iter()
+            .any(|subtype| subtype.to_ascii_lowercase().contains("participant"));
+        if conflict
+            .recurring_kind
+            .is_some_and(|kind| spelled(&kind).as_deref() == Some("plague"))
+            || truthy(conflict.recurring_independent) && !participant
+        {
+            return Ok(false);
+        }
+        let lost = card
+            .converted_subtypes
+            .as_ref()
+            .unwrap_or(&definition.subtypes)
+            .iter()
+            .any(|subtype| subtype.to_lowercase().contains("lost"));
+        if lost && conflict.aftermath_outcome.is_some() {
+            return Ok(false);
+        }
+        if lost
+            && self
+                .live_conflict_policies(ConflictPolicyKind::ForbidLostAftermaths)
+                .any(|policy| policy.conflict_id.as_deref() == Some(conflict.id.as_str()))
+        {
+            return Ok(false);
+        }
+        // ts: Engine.justinBlocksAftermath
+        if lost {
+            for source in controlled(&self.state.instances, &conflict.initiator_seat) {
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| truthy(c.forbid_lost_aftermaths_on_own_conflicts))
+                    })
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        let rule = self.behavior(card)?;
+        let behavior = rule.as_ref().and_then(|rule| rule.aftermath.as_ref());
+        if let Some(behavior) = behavior
+            && !self.aftermath_conditions(seat_id, behavior, conflict)?
+        {
+            return Ok(false);
+        }
+        let Some(behavior) = behavior else {
+            return Ok(false);
+        };
+        if truthy(behavior.conflict_conversion_only)
+            || conflict.status == ConflictStateStatus::Canceled
+            || conflict.won.is_none()
+            || !self.play_definition_allowed(&definition, Some(seat_id))?
+        {
+            return Ok(false);
+        }
+        guard(
+            behavior.resolution_change.is_some(),
+            "aftermathLegal: a resolution change",
+        )?;
+        let won = conflict.won == Some(true);
+        if let Some(margin) = behavior.won_margin_at_least {
+            let rival = if conflict.multi_side {
+                conflict
+                    .sides
+                    .iter()
+                    .filter(|(side, _)| side.as_str() != conflict.initiator_seat)
+                    .fold(conflict.opposition, |most, (_, value)| most.max(*value))
+            } else {
+                conflict.opposition
+            };
+            if ((conflict.support - rival) as f64) < margin.0 {
+                return Ok(false);
+            }
+        }
+        let targeted = behavior
+            .target
+            .as_ref()
+            .is_some_and(|target| spelled(target).as_deref() != Some("none"));
+        if !targeted && self.aftermath_name_banned(&definition.name, seat_id) {
+            return Ok(false);
+        }
+        if let Some(settlement) = &behavior.casualty_settlement {
+            let kind = spelled(settlement);
+            if kind.as_deref() == Some("renowned") && conflict.support - conflict.opposition < 5 {
+                return Ok(false);
+            }
+            return unsupported("aftermathLegal: a casualty settlement");
+        }
+        guard(
+            truthy(behavior.war_surrender),
+            "aftermathLegal: a war surrender",
+        )?;
+        guard(
+            behavior.benefit_settlement.is_some(),
+            "aftermathLegal: a benefit settlement",
+        )?;
+        if truthy(behavior.once_per_turn_global) {
+            let id = rule.as_ref().map(|rule| rule.id.clone());
+            for play in &self.state.aftermath_plays {
+                if play.turn == Some(self.state.turn)
+                    && self.played_behavior_id(&play.definition_id)? == id
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        guard(
+            truthy(behavior.require_both_elder_mark_plays),
+            "playedMarkThisTurn",
+        )?;
+        if let Some(required) = text_is(&behavior.require_event_during_conflict) {
+            let mut found = false;
+            for play in &self.state.event_plays {
+                if !play.reversed
+                    && play.turn == Some(self.state.turn)
+                    && play
+                        .conflict_ids
+                        .as_ref()
+                        .is_some_and(|ids| ids.contains(&conflict.id))
+                    && self.played_behavior_id(&play.definition_id)?.as_deref() == Some(required)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                return Ok(false);
+            }
+        }
+        if let Some(name) = text_is(&behavior.require_conflict_named_influence_gain) {
+            let Some(printed) = text_is(&conflict.card_instance_id) else {
+                return Ok(false);
+            };
+            if self.def(self.aftermath_card(printed)?)?.name != name
+                || !self.state.operations.iter().any(|op| {
+                    let kind = spelled(&op.kind);
+                    op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                        && !op.reversed
+                        && op.amount > 0
+                        && (kind.as_deref() == Some("babylonInfluence")
+                            || kind.as_deref() == Some("gainInfluence") && op.seat_id == seat_id)
+                })
+            {
+                return Ok(false);
+            }
+        }
+        guard(behavior.settlement.is_some(), "settlementLegal")?;
+        if let Some(recovery) = &behavior.recovery {
+            match spelled(recovery).as_deref() {
+                Some("enhancements") => return unsupported("crystalParticipant"),
+                Some("loyal-character")
+                    if conflict.initiator_seat != seat_id
+                        || text_is(&conflict.target_faction_seat).is_some()
+                        || text_is(&conflict.target_card_id).is_some()
+                        || text_is(&conflict.target_location_id).is_some()
+                        || text_is(&conflict.target_race).is_some()
+                        || self.state.operations.iter().any(|op| {
+                            op.conflict_id.as_deref() == Some(conflict.id.as_str())
+                                && text_is(&op.aftermath_play_id).is_none()
+                                && op.seat_id == seat_id
+                                && !op.reversed
+                                && op.amount > 0
+                                && matches!(
+                                    spelled(&op.kind).as_deref(),
+                                    Some("gainInfluence" | "powerBonus")
+                                )
+                        }) =>
+                {
+                    return Ok(false);
+                }
+                _ => {}
+            }
+        }
+        guard(behavior.attack_mark.is_some(), "attackMarkChoices")?;
+        guard(
+            truthy(behavior.hidden_agent) && conflict.initiator_seat == seat_id,
+            "hiddenAgentParticipants",
+        )?;
+        if let Some(margin) = behavior.failed_margin_at_least {
+            let rival = if conflict.multi_side {
+                conflict
+                    .sides
+                    .iter()
+                    .filter(|(side, _)| side.as_str() != conflict.initiator_seat)
+                    .fold(0, |most, (_, value)| most.max(*value))
+            } else {
+                conflict.opposition
+            };
+            if conflict.won != Some(false) || ((rival - conflict.support) as f64) < margin.0 {
+                return Ok(false);
+            }
+        }
+        if self.aftermath_protected(seat_id)
+            && !targeted
+            && !behavior
+                .ops
+                .iter()
+                .any(|op| op.op() == "offerDiscardedConflict")
+        {
+            return Ok(false);
+        }
+        guard(targeted, "aftermathTargets")?;
+        if matches!(
+            spelled(&definition.identity_class).as_deref(),
+            Some("unique" | "limited")
+        ) && !self.identity_allows(&definition, None)?
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.faction_aftermath) {
+            for other in self.state.instances.values() {
+                if self.in_play(other)
+                    && self
+                        .faction_enhancement_targets(other)?
+                        .iter()
+                        .any(|seat| seat == seat_id)
+                    && self.def(other)?.identity_key == definition.identity_key
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        if let Some(required) = &behavior.require_conflict_traits_any {
+            let traits = match &conflict.initiating_card_traits {
+                Some(traits) => traits.clone(),
+                None => match text_is(&conflict.card_instance_id)
+                    .and_then(|printed| self.state.instances.get(printed))
+                {
+                    Some(printed) => self.effective_bold_traits(printed)?,
+                    None => Vec::new(),
+                },
+            };
+            if !required.iter().any(|wanted| {
+                let wanted = wanted.to_lowercase();
+                traits.iter().any(|t| t.to_lowercase().contains(&wanted))
+            }) {
+                return Ok(false);
+            }
+        }
+        if truthy(behavior.require_opposing_character_neutralized)
+            && !conflict
+                .neutralized_character_entries
+                .iter()
+                .flatten()
+                .any(|neutralized| {
+                    conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == neutralized.id
+                            && entry.role == CommitmentRole::Oppose
+                            && entry
+                                .entry_generation
+                                .is_none_or(|g| g == neutralized.generation)
+                    })
+                })
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.require_opposable) && conflict.multi_side {
+            return Ok(false);
+        }
+        guard(
+            truthy(behavior.require_babylon4_conflict),
+            "conflictIsBabylon4",
+        )?;
+        guard(
+            behavior.combat_search_policy.is_some()
+                && text_is(&conflict.card_instance_id).is_some(),
+            "combatSearchRanger",
+        )?;
+        if truthy(behavior.require_shadow_war_and_no_elder_marks)
+            && (!self.state.shadow_war
+                || self.faction_mark_total(seat, MarkName::Shadow)? > 0.0
+                || self.faction_mark_total(seat, MarkName::Vorlon)? > 0.0)
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.require_own_multiple_neutralized_in_conflict)
+            && !conflict
+                .neutralized_character_entries
+                .iter()
+                .flatten()
+                .any(|entry| entry.seat_id == seat_id && entry.multiple)
+        {
+            return Ok(false);
+        }
+        let surcharge = self.shadow_card_surcharge(seat, &definition)?
+            - self.mark_required_play_discount(seat, &definition)?;
+        if self.payment_spendable(seat)? < surcharge.max(0.0) {
+            return Ok(false);
+        }
+        if !self.aftermath_outcome_matches(seat_id, behavior, conflict, won)? {
+            return Ok(false);
+        }
+        self.aftermath_remaining_requirements(seat_id, card, behavior, conflict)
+    }
+
+    /// The requirements `aftermathLegal` reads before it asks whether the card can be played.
+    fn aftermath_conditions(
+        &self,
+        seat_id: &str,
+        behavior: &AftermathBehavior,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let policy = behavior.continuity_policy;
+        guard(
+            policy == Some(ContinuityCardPolicy::TakingSides),
+            "politicsSideOptions",
+        )?;
+        guard(
+            policy == Some(ContinuityCardPolicy::Culture),
+            "continuityCultureEligible",
+        )?;
+        if policy == Some(ContinuityCardPolicy::Stops)
+            && (text_is(&conflict.card_instance_id).is_none()
+                || self
+                    .state
+                    .continuity_stops_played
+                    .iter()
+                    .flatten()
+                    .any(|seat| seat == seat_id))
+        {
+            return Ok(false);
+        }
+        if policy == Some(ContinuityCardPolicy::Carnage)
+            && self.state.conflicts.iter().any(|other| {
+                other.id != conflict.id && other.status == ConflictStateStatus::Initiated
+            })
+        {
+            return Ok(false);
+        }
+        if behavior.response_policy == Some(ResponseCardPolicy::FirstOne) {
+            let mut others = 0.0;
+            let seats: Vec<&str> = active_factions(&self.state)
+                .map(|entry| entry.seat_id.as_str())
+                .filter(|seat| *seat != seat_id)
+                .collect();
+            for seat in seats {
+                others +=
+                    self.faction_mark_total(faction(&self.state, seat)?, MarkName::Destiny)?;
+            }
+            if !self.marks_suffice(seat_id, MarkName::Destiny, f64::max(2.0, others))? {
+                return Ok(false);
+            }
+        }
+        guard(
+            behavior.response_policy == Some(ResponseCardPolicy::Toast),
+            "responseToastSeats",
+        )?;
+        let condition = behavior.condition_aftermath.as_ref().and_then(spelled);
+        match condition.as_deref() {
+            Some("quest") => {
+                let named = conflict.initiator_seat == seat_id
+                    && conflict.won == Some(true)
+                    && match text_is(&conflict.card_instance_id) {
+                        Some(printed) => {
+                            self.def(self.aftermath_card(printed)?)?.name == "Well of Forever"
+                        }
+                        None => false,
+                    };
+                if !named {
+                    return Ok(false);
+                }
+                for wanted in ["Galen", "Isabelle"] {
+                    let mut found = false;
+                    for card in controlled(&self.state.instances, seat_id) {
+                        if card.zone == ZoneName::InnerCircle && self.def(card)?.name == wanted {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if !found {
+                        return Ok(false);
+                    }
+                }
+            }
+            Some("universal") => {
+                let turn = self.state.turn;
+                let gains: i64 = self
+                    .state
+                    .operations
+                    .iter()
+                    .filter(|op: &&OperationRecord| {
+                        spelled(&op.kind).as_deref() == Some("gainInfluence")
+                            && op.seat_id == conflict.initiator_seat
+                            && op.effect_turn == Some(turn)
+                            && !op.reversed
+                    })
+                    .map(|op| op.amount)
+                    .sum();
+                if gains < 3 {
+                    return Ok(false);
+                }
+            }
+            Some("consumed") => {
+                let initiator = faction(&self.state, &conflict.initiator_seat)?;
+                if self.faction_mark_total(initiator, MarkName::Shadow)? < 5.0
+                    || self.reader().effective_influence_rating(initiator)?
+                        >= self.state.shadow_influence as f64
+                {
+                    return Ok(false);
+                }
+            }
+            _ => {}
+        }
+        guard(
+            truthy(behavior.cultural_connections),
+            "culturalConnectionRaces",
+        )?;
+        guard(truthy(behavior.valens_war), "babylon4Victories")?;
+        if truthy(behavior.friendless_forgotten) {
+            let entries = self.resolution_participant_entries(conflict);
+            if !active_factions(&self.state)
+                .filter(|seat| seat.seat_id != conflict.initiator_seat)
+                .all(|seat| {
+                    entries.iter().any(|entry| {
+                        entry.seat_id == seat.seat_id && entry.role == CommitmentRole::Oppose
+                    })
+                })
+            {
+                return Ok(false);
+            }
+        }
+        if truthy(behavior.sanctuary) && conflict.target_faction_seat.as_deref() != Some(seat_id) {
+            return Ok(false);
+        }
+        if let Some(race) = text_is(&behavior.require_actor_race)
+            && faction(&self.state, seat_id)?.race != race
+        {
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
+    // ts: getBehavior(this.deps.catalog.get(play.definitionId)?.behaviorRefsByRuleset[…])?.id
+    fn played_behavior_id(&self, definition_id: &str) -> EngineResult<Option<String>> {
+        let Some(definition) = self.content.definition(definition_id) else {
+            return Ok(None);
+        };
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        Ok(get_behavior(reference)?.map(|behavior| behavior.id.clone()))
+    }
+
+    /// The outcome filters of `aftermathLegal`: the won or lost conflict the card follows.
+    fn aftermath_outcome_matches(
+        &self,
+        seat_id: &str,
+        behavior: &AftermathBehavior,
+        conflict: &ConflictState,
+        won: bool,
+    ) -> EngineResult<bool> {
+        let rules = self.state.phase == PhaseName::Resolution
+            && !self
+                .active_turn_rules(TurnRuleKind::IgnoreAftermathOutcome)
+                .is_empty();
+        let ignore_outcome = rules || {
+            // ts: Engine.damagedAftermathOverride
+            let expected = if behavior.use_selected_filter {
+                conflict.selected_filter.as_ref().map(|filter| filter.won)
+            } else {
+                behavior
+                    .outcomes_by_type
+                    .iter()
+                    .flatten()
+                    .find(|option| option.r#type == conflict.r#type)
+                    .and_then(|option| option.won)
+                    .or(behavior.needs_won)
+            };
+            if won && expected == Some(false) {
+                for source in self.state.instances.values() {
+                    guard(
+                        self.in_play(source)
+                            && !source.neutralized
+                            && self.behavior(source)?.is_some_and(|b| {
+                                b.enhancement
+                                    .as_ref()
+                                    .is_some_and(|e| truthy(e.lost_aftermath_at_max_unrest))
+                            }),
+                        "damagedAftermathOverride",
+                    )?;
+                }
+            }
+            false
+        };
+        if behavior.use_selected_filter {
+            let Some(filter) = &conflict.selected_filter else {
+                return Ok(false);
+            };
+            if spelled(&filter.r#type).as_deref() != Some(conflict.r#type.as_str())
+                || (!ignore_outcome && won != filter.won)
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(options) = &behavior.outcomes_by_type
+            && !options.iter().any(|option| {
+                option.r#type == conflict.r#type
+                    && (ignore_outcome || option.won.is_none_or(|expected| expected == won))
+            })
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.unity_tokens) && conflict.initiator_seat != seat_id {
+            return Ok(false);
+        }
+        if !ignore_outcome
+            && behavior.needs_won.is_some_and(|expected| expected != won)
+            && !behavior.use_selected_filter
+        {
+            return Ok(false);
+        }
+        if !behavior.use_selected_filter
+            && behavior.needs_won == Some(true)
+            && conflict.initiator_seat != seat_id
+            && !truthy(behavior.any_player_may_play)
+            && !behavior.needs_participant
+            && !truthy(behavior.require_initiator_gained_influence_from_conflict)
+        {
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
+    /// The participation, location, influence and mark requirements `aftermathLegal` ends with.
+    fn aftermath_remaining_requirements(
+        &self,
+        seat_id: &str,
+        card: &crate::model::CardInstance,
+        behavior: &AftermathBehavior,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if behavior.needs_participant && !truthy(behavior.any_player_may_play) {
+            let mut mine = conflict
+                .commitments
+                .iter()
+                .filter(|entry| entry.seat_id == seat_id)
+                .peekable();
+            if mine.peek().is_none()
+                || behavior.needs_supported
+                    && !mine.any(|entry| entry.role == CommitmentRole::Support)
+            {
+                return Ok(false);
+            }
+        }
+        if truthy(behavior.require_own_non_neutralized_participant_fleet) {
+            guard(true, "participantFleets")?;
+        }
+        if truthy(behavior.require_location_captured_this_conflict)
+            && conflict.locations_captured_ids.is_empty()
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.require_location_captured_or_neutralized_this_conflict)
+            && conflict.locations_captured_ids.is_empty()
+            && conflict.locations_neutralized_ids.is_empty()
+        {
+            return Ok(false);
+        }
+        if let Some(need) = &behavior.require_faction_marks
+            && !self.entry_mark_requirement_met(seat_id, need, None)?
+        {
+            return Ok(false);
+        }
+        guard(
+            truthy(behavior.require_more_support_than_initiator),
+            "factionConflictSupport",
+        )?;
+        if truthy(behavior.require_war) && !conflict.war {
+            return Ok(false);
+        }
+        let delayed = get_behavior(Some(&conflict.behavior_id))?.is_some_and(|b| {
+            b.conflict
+                .as_ref()
+                .and_then(|c| c.settlement.as_ref())
+                .and_then(spelled)
+                .as_deref()
+                == Some("delay")
+        });
+        if delayed
+            && !truthy(conflict.declaration_blanked_at_reveal)
+            && (!behavior.conflict_types.is_empty()
+                || behavior.use_selected_filter
+                || behavior
+                    .outcomes_by_type
+                    .as_ref()
+                    .is_some_and(|options| !options.is_empty()))
+        {
+            return Ok(false);
+        }
+        if !behavior.conflict_types.is_empty()
+            && !behavior.conflict_types.contains(&conflict.r#type)
+        {
+            return Ok(false);
+        }
+        if let Some(mark) = behavior.require_conflict_participant_has_mark
+            && !conflict.commitments.iter().any(|entry| {
+                self.state
+                    .instances
+                    .get(&entry.instance_id)
+                    .is_some_and(|card| card.marks.get(mark).unwrap_or(0) > 0)
+            })
+        {
+            return Ok(false);
+        }
+        let gained = |test: &dyn Fn(&str) -> bool| {
+            self.state.operations.iter().any(|entry| {
+                spelled(&entry.kind).as_deref() == Some("gainInfluence")
+                    && !entry.reversed
+                    && entry.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && test(&entry.seat_id)
+            })
+        };
+        let initiator = conflict.initiator_seat.as_str();
+        if truthy(behavior.require_non_initiator_gained_influence_from_conflict)
+            && !gained(&|seat| seat != initiator)
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.require_initiator_gained_influence_from_conflict)
+            && !gained(&|seat| seat == initiator)
+        {
+            return Ok(false);
+        }
+        if truthy(behavior.require_conflict_target_lost_influence) {
+            let target = conflict
+                .target_faction_seat
+                .as_deref()
+                .or_else(|| {
+                    text_is(&conflict.target_card_id)
+                        .and_then(|id| self.state.instances.get(id))
+                        .map(|card| card.controller_seat.as_str())
+                })
+                .filter(|seat| !seat.is_empty());
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if !self.state.operations.iter().any(|entry| {
+                spelled(&entry.kind).as_deref() == Some("loseInfluence")
+                    && !entry.reversed
+                    && entry.conflict_id.as_deref() == Some(conflict.id.as_str())
+                    && entry.seat_id == target
+            }) {
+                return Ok(false);
+            }
+        }
+        guard(
+            truthy(behavior.require_initiator_played_sv_mark_card_this_turn),
+            "initiatorPlayedSvMarkCardThisTurn",
+        )?;
+        // A card with a target stopped at `aftermathTargets` above, so only the checks of
+        // untargeted cards remain.
+        guard(
+            truthy(behavior.collar_gun) || truthy(behavior.target_all_controlled_characters),
+            "aftermathTargets",
+        )?;
+        if behavior
+            .ops
+            .iter()
+            .any(|op| op.op() == "initiatorPowerBonusRotatingMedia")
+        {
+            let mut media = false;
+            for other in controlled(&self.state.instances, seat_id) {
+                if matches!(other.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    && !other.rotated
+                    && !other.neutralized
+                    && self.def(other)?.primary_type == CardType::Character
+                    && self
+                        .effective_bold_traits(other)?
+                        .iter()
+                        .any(|t| t.to_lowercase().contains("media"))
+                {
+                    media = true;
+                    break;
+                }
+            }
+            if !media {
+                return Ok(false);
+            }
+        }
+        if truthy(behavior.require_actor_psi_corps)
+            && !faction(&self.state, seat_id)?
+                .designations
+                .iter()
+                .any(|designation| spelled(designation).as_deref() == Some("psi-corps"))
+        {
+            return Ok(false);
+        }
+        if let Some(need) = &behavior.require_actor_faction_marks
+            && !self.entry_mark_requirement_met(seat_id, need, None)?
+        {
+            return Ok(false);
+        }
+        guard(
+            truthy(behavior.require_conflict_is_babylon4),
+            "conflictIsBabylon4",
+        )?;
+        let key = format!("{}:{}", card.definition_id, conflict.id);
+        Ok(!(behavior.immediate
+            && !truthy(behavior.immediate_per_target)
+            && conflict.immediate_aftermaths.contains(&key)))
+    }
+
+    // ts: Engine.resolveAftermath, with resolveAftermathWithBudgetQuote
+    /// The pass answer of the aftermath round. A played aftermath is not translated.
+    pub(crate) fn resolve_aftermath(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let quoted = option
+            .strip_prefix("aftermath:")
+            .and_then(|id| self.state.instances.get(id));
+        if let Some(card) = quoted {
+            guard(
+                !self.reaction_card_budget_is_zero(card)?,
+                "withReactionBudget",
+            )?;
+        }
+        guard(
+            option.starts_with("valens-war:"),
+            "resolveAftermath: Valen's War",
+        )?;
+        guard(
+            option.starts_with("aftermath:"),
+            "resolveAftermath: playing an aftermath",
+        )?;
+        let conflict = self.current_resolving()?.is_some();
+        if option == "pass" {
+            if !self.state.aftermath_marks.iter().any(|seat| seat == actor) {
+                self.state.aftermath_marks.push(actor.to_owned());
+            }
+            return self.advance_aftermath_round();
+        }
+        if !conflict {
+            return self.advance_aftermath_round();
+        }
+        guard(
+            option.starts_with("kulan-aftermath:") || option.starts_with("fleet-aftermath:"),
+            "resolveAftermath: a card entering after the conflict",
+        )?;
+        unsupported("resolveAftermath: playing an aftermath")
+    }
+
+    // ts: Engine.advanceAftermathRound
+    pub(crate) fn advance_aftermath_round(&mut self) -> EngineResult<()> {
+        guard(
+            self.state.combat_search_valen.is_some(),
+            "combatSearchAdvanceAftermath",
+        )?;
+        guard(
+            self.state
+                .omen_inevitable
+                .as_ref()
+                .is_some_and(|queue| !queue.is_empty()),
+            "omenAdvanceAftermath",
+        )?;
+        for card in self.state.instances.values_mut() {
+            card.shadow_play = None;
+            card.vorlon_play = None;
+        }
+        // `replacementPlanningActor` is set only inside planning reads.
+        let seats = self.turn_order();
+        if seats
+            .iter()
+            .all(|seat| self.state.aftermath_marks.contains(seat))
+        {
+            return self.cleanup_current();
+        }
+        let count = super::helpers::length_i64(seats.len(), "the seats")?;
+        self.state.cursor = (self.state.cursor + 1)
+            .checked_rem(count)
+            .ok_or(EngineError::Invariant("no seat takes the aftermath"))?;
+        self.prompt_aftermath()
+    }
+
+    // ts: Engine.cleanupCurrent
+    pub(crate) fn cleanup_current(&mut self) -> EngineResult<()> {
+        let conflict = self
+            .current_resolving()?
+            .map(|conflict| conflict.id.clone());
+        if let Some(id) = &conflict {
+            self.cleanup_conflict(id)?;
+        }
+        let position = conflict.as_ref().and_then(|id| {
+            self.state
+                .resolution_queue
+                .iter()
+                .position(|entry| entry == id)
+        });
+        self.state.cursor = match position {
+            Some(index) => super::helpers::length_i64(index, "the resolution queue")? + 1,
+            None => 0,
+        };
+        self.resolve_next_conflict()
+    }
+
+    // ts: Engine.cleanupConflict
+    pub(crate) fn cleanup_conflict(&mut self, id: &str) -> EngineResult<()> {
+        if spelled(&self.conflict(id)?.status).as_deref() == Some("postponed") {
+            return Ok(());
+        }
+        self.learn_from_conflict_guard(id)?;
+        let card = self.conflict(id)?.card_instance_id.clone();
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self.aftermath_card(&source_id)?;
+            if !source.face_down
+                || !self.in_play(source)
+                || source.attached_to != card
+                || !self.behavior(source)?.is_some_and(|b| {
+                    b.contingency
+                        .as_ref()
+                        .is_some_and(|c| c.resolution_outcome.is_some())
+                })
+            {
+                continue;
+            }
+            let bound = match &source.conflict_contingency_id {
+                Some(bound) => bound == id,
+                None => !self.state.conflicts.iter().any(|other| {
+                    other.id != id
+                        && other.card_instance_id == card
+                        && matches!(
+                            other.status,
+                            ConflictStateStatus::Initiated | ConflictStateStatus::Declared
+                        )
+                }),
+            };
+            if !bound {
+                continue;
+            }
+            self.remove_instance(&source_id, ZoneName::Discard)?;
+            let source = self
+                .state
+                .instances
+                .get_mut(&source_id)
+                .ok_or(EngineError::Invariant("a contingency is missing"))?;
+            source.face_down = false;
+            source.attached_to = None;
+        }
+        if let Some(card) = card.filter(|card| self.state.instances.contains_key(card)) {
+            self.discard_conflict_card(id, &card)?;
+        }
+        let conflict = self.conflict(id)?;
+        let entries = match &conflict.fleet_support_entries {
+            Some(_) => None,
+            None => {
+                let mut entries = Vec::new();
+                for entry in &conflict.commitments {
+                    if entry.role != CommitmentRole::Support {
+                        continue;
+                    }
+                    let Some(card) = self.state.instances.get(&entry.instance_id) else {
+                        continue;
+                    };
+                    if self.def(card)?.primary_type == CardType::Fleet {
+                        entries.push(crate::model::IdGeneration {
+                            id: entry.instance_id.clone(),
+                            generation: card.entry_generation,
+                        });
+                    }
+                }
+                Some(entries)
+            }
+        };
+        let conflict = self.conflict_mut(id)?;
+        if let Some(entries) = entries {
+            conflict.fleet_support_entries = Some(entries);
+        }
+        conflict.commitments = Vec::new();
+        conflict.immediate_aftermaths = Vec::new();
+        Ok(())
+    }
+
+    // ts: Engine.learnFromConflict; a Fast Learner that could learn is not translated.
+    fn learn_from_conflict_guard(&self, id: &str) -> EngineResult<()> {
+        if self.conflict(id)?.status != ConflictStateStatus::Resolved {
+            return Ok(());
+        }
+        for source in self.state.instances.values() {
+            guard(
+                self.in_play(source)
+                    && text_is(&source.attached_to).is_some()
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.enhancement
+                            .as_ref()
+                            .is_some_and(|e| truthy(e.fast_learner))
+                    }),
+                "learnFromConflict",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The conflict card's part of `cleanupConflict`: R1 v1.3b, Resolution step 3 discards an
+    /// ordinary conflict card after the aftermaths.
+    fn discard_conflict_card(&mut self, id: &str, card_id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let card = self.aftermath_card(card_id)?;
+        // ts: Engine.recurringKeep
+        let kept = conflict
+            .recurring_kind
+            .is_some_and(|kind| spelled(&kind).as_deref() != Some("plague"))
+            && conflict.won == Some(true)
+            && self
+                .state
+                .recurring_conflicts
+                .iter()
+                .flatten()
+                .any(|record| record.prior_conflict_id == conflict.id && !truthy(record.done));
+        let ordinary = card.zone == ZoneName::Support
+            && self.def(card)?.primary_type == CardType::Conflict
+            && card.converted_card_type.is_none()
+            && text_is(&card.enhanced_faction_seat).is_none()
+            && text_is(&card.attached_to).is_none()
+            && !kept;
+        // ts: Engine.lateConflictPending; a late conflict pair is not translated.
+        guard(
+            ordinary && text_is(&conflict.late_conflict_root_id).is_some(),
+            "lateConflictPending",
+        )?;
+        if ordinary {
+            self.discard_face_up(card_id)?;
+        }
+        let card = self.aftermath_card(card_id)?;
+        if card.zone == ZoneName::Support
+            && text_is(&card.enhanced_faction_seat).is_none()
+            && self.behavior(card)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| {
+                    e.activated
+                        .as_ref()
+                        .is_some_and(|a| a.require_faction_enhancement.is_some())
+                })
+            })
+        {
+            self.discard_face_up(card_id)?;
+        }
+        let card = self.aftermath_card(card_id)?;
+        if self.in_play(card)
+            && card.converted_card_type.is_none()
+            && self.behavior(card)?.is_some_and(|b| {
+                b.conflict.as_ref().is_some_and(|c| {
+                    truthy(c.discard_unless_converted)
+                        || c.on_win
+                            .iter()
+                            .flatten()
+                            .any(|op| op.op() == "convertConflict")
+                })
+            })
+        {
+            self.discard_face_up(card_id)?;
+        }
+        // Crusade or Undermine Trust may already have returned the card to hand; Shadow Symbiont,
+        // Forced Impairment and Supplement Security leave it in play as an enhancement.
+        let card = self.aftermath_card(card_id)?;
+        if !matches!(
+            card.zone,
+            ZoneName::Discard
+                | ZoneName::Removed
+                | ZoneName::Hand
+                | ZoneName::Support
+                | ZoneName::Agenda
+                | ZoneName::InnerCircle
+        ) {
+            self.move_zone(card_id, ZoneName::Discard)?;
+            self.face_up(card_id)?;
+        }
+        Ok(())
+    }
+
+    fn discard_face_up(&mut self, id: &str) -> EngineResult<()> {
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.face_up(id)
+    }
+
+    fn face_up(&mut self, id: &str) -> EngineResult<()> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("a conflict card is missing"))?
+            .face_down = false;
+        Ok(())
+    }
+}

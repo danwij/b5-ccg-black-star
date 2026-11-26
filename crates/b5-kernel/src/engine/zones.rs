@@ -4,16 +4,64 @@
 use super::{
     Engine,
     blanking::unstuck_placeholder,
+    content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{at_mut, faction, length_i64, safe_integer},
     random::random_shuffle,
     setup::CommandError,
 };
 use crate::model::{
-    CardType, CharacterBehaviorCharacterPolicy, CharacterBehaviorRoundCharacter,
-    EnhancementBehaviorMagePolicy, FactionStateRoundGambler, ZoneName, js,
+    CardInstance, CardType, CharacterBehaviorCharacterPolicy, CharacterBehaviorRoundCharacter,
+    ConflictStateStatus, EnhancementBehaviorMagePolicy, FactionStateRoundGambler, JsRecord,
+    OngoingCardPolicy, ZoneName, js,
 };
 use serde_json::Value;
+
+/// A list names the same card twice.
+fn repeats(ids: &[String]) -> bool {
+    ids.iter()
+        .enumerate()
+        .any(|(index, id)| ids.iter().take(index).any(|earlier| earlier == id))
+}
+
+/// The fields `moveZone` removes from a card that leaves a play zone.
+fn clear_in_play_state(card: &mut CardInstance) {
+    card.cyborg_damage = None;
+    card.cyborg_reconstruction = None;
+    card.fast_transport = None;
+    card.shadowwatch_support = None;
+    card.demonstrative_victims = None;
+    card.oqm_payment = None;
+    card.master_race_permission = None;
+    card.universal_ability = None;
+    card.protected_character = None;
+    card.named_event = None;
+    card.racial_homeworld_race = None;
+    if card.converted_card_type.is_some() {
+        card.uncontrolled_global = None;
+    }
+    card.active_isa_aftermath_policy = None;
+    card.converted_card_type = None;
+    card.converted_subtypes = None;
+    card.conversion_margin = None;
+    card.council_penalty_active = None;
+    card.discard_on_draw_turn = None;
+    card.draw_penalty_turn = None;
+    card.aftermath_control = None;
+    card.action_start_payment_turn = None;
+    card.action_duty_paid = None;
+    card.action_duty_offered = None;
+    card.ability_zero_until_turn = None;
+    card.agenda_qualification_ready_round = None;
+    card.draw_upkeep_turn = None;
+    card.ready_counter_round = None;
+    card.ready_healing_round = None;
+    card.resolution_damage_turn = None;
+    card.effect_counters = None;
+    card.replacement_treatment_pending = None;
+    card.medical_selection = None;
+    card.medical_treatment = None;
+}
 
 const PLAY_ZONES: [ZoneName; 3] = [ZoneName::Support, ZoneName::InnerCircle, ZoneName::Agenda];
 
@@ -58,14 +106,14 @@ impl Engine {
         Ok(false)
     }
 
-    fn instance_ref(&self, id: &str) -> EngineResult<&crate::model::CardInstance> {
+    fn instance_ref(&self, id: &str) -> EngineResult<&CardInstance> {
         self.state
             .instances
             .get(id)
             .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))
     }
 
-    fn instance_mut_ref(&mut self, id: &str) -> EngineResult<&mut crate::model::CardInstance> {
+    fn instance_mut_ref(&mut self, id: &str) -> EngineResult<&mut CardInstance> {
         self.state
             .instances
             .get_mut(id)
@@ -73,8 +121,8 @@ impl Engine {
     }
 
     // ts: Engine.moveZone
-    /// Move a card, clearing what belongs to its old zone. Branches that need a card leaving
-    /// play, a discard, or a gameplay helper not translated yet return `Unsupported`.
+    /// Move a card, clearing what belongs to its old zone. Branches that need a gameplay helper
+    /// not translated yet return `Unsupported`.
     pub(crate) fn move_zone(&mut self, id: &str, zone: ZoneName) -> EngineResult<()> {
         if !self.effect_application_allows(id)? {
             return Ok(());
@@ -121,13 +169,18 @@ impl Engine {
             }
         }
         let card = self.instance_ref(id)?;
-        let was_in_play = self.in_play(card);
-        let leaving_play = was_in_play && !in_play_zone(zone);
+        let leaving_play = self.in_play(card) && !in_play_zone(zone);
         if leaving_play {
-            return Err(EngineError::Unsupported("moveZone: a card leaving play"));
+            self.leaving_play_guards(id, zone)?;
         }
-        let from = card.zone;
+        let from = self.instance_ref(id)?.zone;
+        if zone == ZoneName::Discard && from != ZoneName::Discard {
+            self.discard_origin_guard(id)?;
+        }
         let card = self.instance_mut_ref(id)?;
+        if leaving_play {
+            card.valarius_faction = None;
+        }
         if !in_play_zone(zone) {
             card.reaction_entry_applications = None;
             card.aid_entry_paid = None;
@@ -141,9 +194,6 @@ impl Engine {
         }
         if from != zone && (from == ZoneName::Deck || zone == ZoneName::Deck) {
             self.forget_deck_order(&custody_seat);
-        }
-        if zone == ZoneName::Discard && from != ZoneName::Discard {
-            return Err(EngineError::Unsupported("discardService().origin"));
         }
         if zone == ZoneName::InnerCircle && from != zone {
             if self.take_over_blocks(id)? {
@@ -165,9 +215,11 @@ impl Engine {
         }
         let card = self.instance_mut_ref(id)?;
         if from != zone {
-            // `zone === "discard"` was handled above, so the card is not being discarded.
-            card.discarded_from_play = None;
+            card.discarded_from_play = (zone == ZoneName::Discard).then_some(in_play_zone(from));
             card.alternate_price = None;
+        }
+        if leaving_play {
+            card.sponsorship_investment = None;
         }
         if from != zone
             && matches!(from, ZoneName::Support | ZoneName::InnerCircle)
@@ -183,6 +235,12 @@ impl Engine {
         if from == ZoneName::Hand && zone != ZoneName::Hand {
             card.sponsorship_faction_destination = None;
         }
+        if in_play_zone(from) && !in_play_zone(zone) {
+            clear_in_play_state(card);
+        }
+        if leaving_play && self.loyal_sponsor_chaos(id)? {
+            self.instance_mut_ref(id)?.chaos = 0;
+        }
         if self.context.command_checkpoint.is_none() && self.context.discard_batch.is_none() {
             self.reconcile_discard_ledger()?;
         }
@@ -190,7 +248,12 @@ impl Engine {
             return Ok(());
         }
         if from == ZoneName::Discard {
-            return Err(EngineError::Unsupported("removeDiscardOrderEntry"));
+            for item in self.state.end_turn_event_returns.iter_mut().flatten() {
+                if item.source_id == id && !item.resolved {
+                    item.canceled = Some(true);
+                }
+            }
+            self.remove_discard_order_entry(id)?;
         }
         let card = self.instance_mut_ref(id)?;
         card.zone = zone;
@@ -205,6 +268,315 @@ impl Engine {
         });
         if rating || sponsored {
             self.reconcile_direct_rating()?;
+        }
+        if zone == ZoneName::Discard {
+            let card = self.instance_mut_ref(id)?;
+            card.face_down = false;
+            card.controller_seat = card.owner_seat.clone();
+            match self.context.discard_batch.as_mut() {
+                Some(batch) => batch.push(id.to_owned()),
+                None => self.settle_discard_batch(&[id.to_owned()])?,
+            }
+        }
+        if leaving_play {
+            self.clear_copy_state(id)?;
+        }
+        Ok(())
+    }
+
+    /// The reactions of a card leaving play that come before its state is cleared. Each is a
+    /// guard that holds whenever TypeScript could act.
+    fn leaving_play_guards(&self, id: &str, zone: ZoneName) -> EngineResult<()> {
+        let card = self.instance_ref(id)?;
+        let refuse = |condition: bool, path: &'static str| {
+            if condition {
+                Err(EngineError::Unsupported(path))
+            } else {
+                Ok(())
+            }
+        };
+        // ts: Engine.monitoredEntryExit
+        refuse(
+            self.state.monitored_deals.is_some()
+                && (self.context.event_payment_source.is_some()
+                    || self.context.native_character_actor.is_some()),
+            "monitoredEntryExit",
+        )?;
+        let location = match card.converted_card_type {
+            Some(_) => false,
+            None => self.def(card)?.primary_type == CardType::Location,
+        };
+        if matches!(zone, ZoneName::Discard | ZoneName::Removed)
+            && location
+            && card.uncontrolled_global != Some(true)
+        {
+            // ts: Engine.leadersWorldBurnSources
+            for source in self.state.instances.values() {
+                refuse(
+                    source.zone == ZoneName::Agenda
+                        && !source.face_down
+                        && source.controller_seat != card.controller_seat
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.agenda
+                                .as_ref()
+                                .is_some_and(|a| a.leaders_world_burn == Some(true))
+                        }),
+                    "leadersWorldBurnSources",
+                )?;
+            }
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.target_card_id.as_deref() == Some(id) {
+                refuse(
+                    get_behavior(Some(&conflict.behavior_id))?
+                        .as_ref()
+                        .and_then(|b| b.conflict.as_ref())
+                        .is_some_and(|c| c.pawn_conflict == Some(true)),
+                    "oppositionAbilities",
+                )?;
+            }
+            refuse(
+                matches!(
+                    conflict.status,
+                    ConflictStateStatus::Initiated | ConflictStateStatus::Declared
+                ) && conflict
+                    .first_rotated_supporter
+                    .as_ref()
+                    .is_some_and(|s| s.id == id && s.generation == card.entry_generation),
+                "restingAbility",
+            )?;
+        }
+        refuse(
+            card.provided_host_marks_state.is_some() || card.provided_ambassador_marks.is_some(),
+            "reconcileProvidedHostMarks",
+        )?;
+        refuse(
+            self.ongoing_kind(card)? == Some(OngoingCardPolicy::Galen),
+            "galenStored",
+        )?;
+        refuse(
+            card.retained_deck_entry.is_some(),
+            "releaseRetainedDeckEntry",
+        )?;
+        refuse(
+            card.ongoing_promotion.is_some(),
+            "reconcileOngoingPromotions",
+        )
+    }
+
+    /// The card's printed enhancement gets chaos from another loyal sponsor (read from the
+    /// printed behavior, not the converted one).
+    fn loyal_sponsor_chaos(&self, id: &str) -> EngineResult<bool> {
+        let definition = self.def(self.instance_ref(id)?)?;
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        Ok(get_behavior(reference)?
+            .as_ref()
+            .and_then(|behavior| behavior.enhancement.as_ref())
+            .and_then(|e| e.chaos_on_other_loyal_sponsor)
+            .is_some_and(|chaos| js::truthy_number(chaos.0)))
+    }
+
+    /// `discardService().origin`: without a discard-response source no card has an origin.
+    fn discard_origin_guard(&self, id: &str) -> EngineResult<()> {
+        if !self.in_play(self.instance_ref(id)?) {
+            return Ok(());
+        }
+        for source in self.state.instances.values() {
+            if self
+                .behavior(source)?
+                .is_some_and(|behavior| behavior.discard_response.is_some())
+                && self.in_play(source)
+                && !source.face_down
+                && !self.host_text_blanked(source)?
+            {
+                return Err(EngineError::Unsupported("discardService().origin"));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: removeDiscardOrderEntry (discard-order.ts)
+    fn remove_discard_order_entry(&mut self, id: &str) -> EngineResult<()> {
+        let owner = self.instance_ref(id)?.owner_seat.clone();
+        let pile = self.checked_discard_pile(&owner, &[])?;
+        let unknown: Vec<String> = self
+            .state
+            .discard_unknown
+            .as_ref()
+            .and_then(|unknown| unknown.get(&owner))
+            .cloned()
+            .unwrap_or_default();
+        let unlisted = unknown.iter().any(|entry| entry == id);
+        if !unlisted && !pile.iter().any(|entry| entry == id) {
+            return Err(EngineError::Rejected(
+                "That card has no discard-order entry.".to_owned(),
+            ));
+        }
+        self.state
+            .discard_order
+            .get_or_insert_with(JsRecord::new)
+            .insert(
+                owner.clone(),
+                pile.into_iter().filter(|entry| entry != id).collect(),
+            )?;
+        if unlisted {
+            self.state
+                .discard_unknown
+                .get_or_insert_with(JsRecord::new)
+                .insert(
+                    owner,
+                    unknown.into_iter().filter(|entry| entry != id).collect(),
+                )?;
+        }
+        Ok(())
+    }
+
+    // ts: checkedPile (discard-order.ts), with a legacy unordered tail allowed
+    fn checked_discard_pile(&self, owner: &str, incoming: &[String]) -> EngineResult<Vec<String>> {
+        let rejected = |message: &str| Err(EngineError::Rejected(message.to_owned()));
+        let pile: Vec<String> = self
+            .state
+            .discard_order
+            .as_ref()
+            .and_then(|order| order.get(owner))
+            .cloned()
+            .unwrap_or_default();
+        if repeats(&pile) {
+            return rejected("Duplicate discard-order entry.");
+        }
+        for id in &pile {
+            if !self.state.instances.get(id).is_some_and(|card| {
+                card.zone == ZoneName::Discard && card.owner_seat == owner && !incoming.contains(id)
+            }) {
+                return rejected("Discard order does not match the current owner and zone.");
+            }
+        }
+        let actual: Vec<&String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| {
+                card.zone == ZoneName::Discard
+                    && card.owner_seat == owner
+                    && !incoming.contains(&card.id)
+            })
+            .map(|card| &card.id)
+            .collect();
+        let unknown: &[String] = self
+            .state
+            .discard_unknown
+            .as_ref()
+            .and_then(|unknown| unknown.get(owner))
+            .map_or(&[], Vec::as_slice);
+        if repeats(unknown)
+            || unknown
+                .iter()
+                .any(|id| pile.contains(id) || !actual.contains(&id))
+        {
+            return rejected("Invalid legacy discard tail.");
+        }
+        if actual.len() != pile.len() + unknown.len()
+            || actual
+                .iter()
+                .any(|id| !pile.contains(id) && !unknown.contains(id))
+        {
+            return rejected(
+                "Discard history is unavailable; do not infer order from instance enumeration.",
+            );
+        }
+        Ok(pile)
+    }
+
+    // ts: Engine.settleDiscardBatch
+    /// Order the cards that entered discard piles. Several cards of one owner need the owner's
+    /// ordering choice during a command, which is not translated.
+    pub(crate) fn settle_discard_batch(&mut self, ids: &[String]) -> EngineResult<()> {
+        if ids.is_empty() {
+            return Ok(());
+        }
+        // ts: prepareDiscardOrder (discard-order.ts)
+        if repeats(ids) {
+            return Err(EngineError::Rejected(
+                "A discard batch repeats a card.".to_owned(),
+            ));
+        }
+        let mut owners: Vec<(String, Vec<String>)> = Vec::new();
+        for id in ids {
+            let card = self.instance_ref(id)?;
+            if card.zone != ZoneName::Discard {
+                return Err(EngineError::Rejected(
+                    "Ordering requires a card in its discard pile.".to_owned(),
+                ));
+            }
+            match owners.iter_mut().find(|(owner, _)| *owner == card.owner_seat) {
+                Some((_, cards)) => cards.push(id.clone()),
+                None => owners.push((card.owner_seat.clone(), vec![id.clone()])),
+            }
+        }
+        let mut batch = Vec::with_capacity(owners.len());
+        for (owner, cards) in owners {
+            let previous = self.checked_discard_pile(&owner, &cards)?;
+            batch.push((owner, cards, previous));
+        }
+        // Outside a command no chooser is authenticated, so the order stays unknown.
+        let administrative = self.context.command_checkpoint.is_none()
+            || self.context.executing_command.is_none();
+        for (owner, cards, previous) in batch {
+            if cards.len() > 1 {
+                if !administrative {
+                    return Err(EngineError::Unsupported("promptDiscardOrder"));
+                }
+                let mut unknown = self
+                    .state
+                    .discard_unknown
+                    .as_ref()
+                    .and_then(|unknown| unknown.get(&owner))
+                    .cloned()
+                    .unwrap_or_default();
+                unknown.extend(cards);
+                self.state
+                    .discard_unknown
+                    .get_or_insert_with(JsRecord::new)
+                    .insert(owner, unknown)?;
+                continue;
+            }
+            // ts: finishDiscardOrder (discard-order.ts), for one card
+            let mut next = cards;
+            next.extend(previous);
+            self.state
+                .discard_order
+                .get_or_insert_with(JsRecord::new)
+                .insert(owner, next)?;
+        }
+        // `discardService().enqueue` records nothing without a discard origin.
+        Ok(())
+    }
+
+    /// What `moveZone` removes from a card that left play, and the copies it granted.
+    fn clear_copy_state(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance_mut_ref(id)?;
+        card.copied_card = None;
+        card.drone_fleet_plan = None;
+        card.shadow_of_shadow_selected_source = None;
+        card.shadow_of_shadow_admission = None;
+        card.changeling_net = None;
+        let copies: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|target| {
+                target.copied_card.as_ref().is_some_and(|copy| {
+                    serde_json::to_value(copy.scope).is_ok_and(|scope| scope == "text")
+                        && copy.granting_source.as_ref().is_some_and(|g| g.id == id)
+                })
+            })
+            .map(|target| target.id.clone())
+            .collect();
+        for target in copies {
+            self.instance_mut_ref(&target)?.copied_card = None;
         }
         Ok(())
     }

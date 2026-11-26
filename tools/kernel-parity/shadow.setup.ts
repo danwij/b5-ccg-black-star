@@ -138,7 +138,7 @@ if (setting) {
   const structuralEvery = every("STRUCTURAL_EVERY", 1, 20);
   // Gameplay commands that also run on the structural engine: "action" (default) for those
   // answering an Action Round prompt, "all", or "0" for none.
-  const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action");
+  const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action,aftermath");
   // The computer players' hypothetical worlds. They run under wall-clock budgets, which the
   // structural comparison would exhaust, so their gameplay commands are counted and not compared.
   const PLANNER_SANDBOXES = new Set(["turn-planning", "public-simulation", "public-state-analysis"]);
@@ -614,7 +614,7 @@ if (setting) {
     if (reload === "edited" || replaced.length) session.edited = true;
     const footprint = footprinting ? { methods: new Set<number>(), ops: new Set<string>() } : undefined;
     const gameplaySelected = status !== "setup" && structural
-      && (structuralGameplay === "all" || (structuralGameplay === "action" && flow === "action"));
+      && (structuralGameplay === "all" || structuralGameplay.split(",").includes(flow ?? ""));
     const plannerSandbox = gameplaySelected && PLANNER_SANDBOXES.has(String(this.state.matchId));
     const gameplayStructured = gameplaySelected && !plannerSandbox;
     const offersBefore = status === "setup" || gameplayStructured ? offersOf(this) : undefined;

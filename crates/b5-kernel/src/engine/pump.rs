@@ -140,8 +140,8 @@ impl Engine {
     }
 
     // ts: Engine.withDiscardBatch
-    /// Collect the discards `operation` makes and settle them together. A batch that discards
-    /// anything, or a board with discard-response sources, needs the discard service.
+    /// Collect the discards `operation` makes and settle them together. A board with
+    /// discard-response sources needs the discard service.
     pub(crate) fn with_discard_batch<T>(
         &mut self,
         operation: impl FnOnce(&mut Self) -> EngineResult<T>,
@@ -167,9 +167,7 @@ impl Engine {
         let result = operation(self);
         let ids = self.context.discard_batch.take().unwrap_or_default();
         let result = result?;
-        if !ids.is_empty() {
-            return unsupported("settleDiscardBatch");
-        }
+        self.settle_discard_batch(&ids)?;
         Ok(result)
     }
 

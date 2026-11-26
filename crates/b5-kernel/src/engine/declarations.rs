@@ -635,14 +635,16 @@ impl Engine {
         option_ids: &[String],
     ) -> EngineResult<()> {
         let flow = pending.flow();
-        if !matches!(flow, Some("declare" | "crusade-pile" | "action")) {
+        if !matches!(
+            flow,
+            Some("declare" | "crusade-pile" | "action" | "aftermath")
+        ) {
             return unsupported(match flow {
                 Some("discard") => "resolveOptionNative: discard",
                 Some("mercenary-action") => "resolveOptionNative: mercenary-action",
                 Some("response") => "resolveOptionNative: response",
                 Some("conflict-declaration-tension") => "resolveOptionNative: declaration tension",
                 Some("sponsor-pick") => "resolveOptionNative: sponsor-pick",
-                Some("aftermath") => "resolveOptionNative: aftermath",
                 Some("chaos") => "resolveOptionNative: chaos",
                 _ => "resolveOptionNative: an untranslated flow",
             });
@@ -660,6 +662,9 @@ impl Engine {
                 return unsupported("ongoingConsent");
             }
             return self.resolve_action(actor, &option);
+        }
+        if flow == Some("aftermath") {
+            return self.resolve_aftermath(actor, &option);
         }
         self.resolve_declare(actor, &option)
     }

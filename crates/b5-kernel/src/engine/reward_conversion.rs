@@ -22,7 +22,7 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
 impl Engine {
     // ts: Engine.applyOps, the becomeIsaGlobalAftermath op
     /// Keep the source in play as an uncontrolled global aftermath. A second copy of an active
-    /// ISA aftermath is discarded instead, which needs `removeInstance`.
+    /// ISA aftermath is discarded instead.
     pub(crate) fn become_isa_global_aftermath(&mut self, source_id: &str) -> EngineResult<()> {
         let source = self.reward_source(source_id)?;
         if !self
@@ -34,14 +34,19 @@ impl Engine {
             ));
         }
         let identity = self.def(source)?.identity_key.clone();
+        let mut duplicate = false;
         for other in self.state.instances.values() {
-            guard(
-                other.id != source_id
-                    && self.in_play(other)
-                    && other.active_isa_aftermath_policy == Some(true)
-                    && self.def(other)?.identity_key == identity,
-                "removeInstance",
-            )?;
+            if other.id != source_id
+                && self.in_play(other)
+                && other.active_isa_aftermath_policy == Some(true)
+                && self.def(other)?.identity_key == identity
+            {
+                duplicate = true;
+                break;
+            }
+        }
+        if duplicate {
+            return self.remove_instance(source_id, ZoneName::Discard);
         }
         self.move_zone(source_id, ZoneName::Support)?;
         let source = self.reward_source_mut(source_id)?;

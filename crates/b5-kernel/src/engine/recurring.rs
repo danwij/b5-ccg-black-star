@@ -1,13 +1,13 @@
 //! Recurring conflict rewards (gameplay spine, milestone 6): `recurringRewards` and
-//! `recurringSchedule`. A planet or location destruction needs `removeInstance`, a Nanotech
-//! Plague needs its victims or that removal, and an elimination is guarded: those stop by name.
+//! `recurringSchedule`. A Nanotech Plague victory and an elimination are guarded: they stop
+//! by name.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{active_factions, literal},
 };
-use crate::model::{ConflictStateRecurringKind, ConflictStateStatus};
+use crate::model::{ConflictStateRecurringKind, ConflictStateStatus, ZoneName};
 use serde_json::json;
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
@@ -44,12 +44,17 @@ impl Engine {
                     let target = conflict
                         .target_location_id
                         .as_deref()
-                        .and_then(|target| self.state.instances.get(target));
-                    if let Some(target) = target
-                        && self.in_play(target)
-                        && Some(target.entry_generation) == conflict.target_location_generation
-                    {
-                        return unsupported("removeInstance");
+                        .and_then(|target| self.state.instances.get(target))
+                        .filter(|target| {
+                            self.in_play(target)
+                                && Some(target.entry_generation)
+                                    == conflict.target_location_generation
+                        })
+                        .map(|target| target.id.clone());
+                    if let Some(target) = target {
+                        self.with_conflict_benefit(id, |engine| {
+                            engine.remove_instance(&target, ZoneName::Removed)
+                        })?;
                     }
                     self.recurring_schedule(id)?;
                 } else {
@@ -104,11 +109,10 @@ impl Engine {
                 }
             }
             ConflictStateRecurringKind::Plague => {
-                return unsupported(if won {
-                    "recurringRewards: a Nanotech Plague victory"
-                } else {
-                    "removeInstance"
-                });
+                if won {
+                    return unsupported("recurringRewards: a Nanotech Plague victory");
+                }
+                self.remove_instance(&source_id, ZoneName::Removed)?;
             }
         }
         self.conflict_mut(id)?.recurring_reward_done = Some(true);

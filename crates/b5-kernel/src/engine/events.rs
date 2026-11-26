@@ -1067,7 +1067,7 @@ impl Engine {
     // ts: Engine.reactionCardBudget
     /// A shadow-requirement card's reaction budget from Morden sources. The budget's mark total
     /// (`factionMarkTotal`) is not translated; without Morden sources it is never read.
-    fn reaction_card_budget_is_zero(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn reaction_card_budget_is_zero(&self, card: &CardInstance) -> EngineResult<bool> {
         if !self.definition_id_played_mark(&card.definition_id, MarkName::Shadow)? {
             return Ok(true);
         }

@@ -264,7 +264,7 @@ const markdown = [
       ...(summary.structuralGameplay.topUnsupported.length ? ["", table(["Not translated yet (flow option: path)", "Commands"], summary.structuralGameplay.topUnsupported.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
       ...(summary.structuralGameplay.topFailures.length ? ["", table(["Failure", "Commands"], summary.structuralGameplay.topFailures.map(([group, value]) => [`\`${group.replace(/\|/g, "\\|")}\``, String(value)]))] : []),
     ].join("\n")
-    : "Not run. Action Round answers run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0.",
+    : "Not run. Action Round and aftermath answers run on the structural engine unless B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0.",
   "",
   "## Array-index object keys",
   "",

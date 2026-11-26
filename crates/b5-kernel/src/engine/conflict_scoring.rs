@@ -14,7 +14,7 @@ use crate::model::{
     ConflictBehaviorResolutionPackage, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     JsRecord, OngoingCardPolicy, ProlongedTalksStage, ResponseCardPolicy, ZoneName,
 };
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -48,13 +48,6 @@ impl Engine {
     // ts: Engine.beginResolution, from the resolution order on
     /// Queue the initiated conflicts in resolution order and resolve the first.
     pub(crate) fn queue_conflicts(&mut self) -> EngineResult<()> {
-        guard(
-            self.state
-                .conflicts
-                .iter()
-                .any(|conflict| conflict.status == ConflictStateStatus::Canceled),
-            "cleanupConflict: a canceled conflict",
-        )?;
         let turn = self.state.turn;
         guard(
             self.state
@@ -75,6 +68,13 @@ impl Engine {
                 "mobilizationStartResolution",
             )?;
         }
+        let canceled: Vec<String> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| conflict.status == ConflictStateStatus::Canceled)
+            .map(|conflict| conflict.id.clone())
+            .collect();
         // ts: conflictResolutionOrder (conflict-order.ts), without an ordering effect
         let initiative = self.turn_order();
         let mut ordinary: Vec<&ConflictState> = self
@@ -104,6 +104,9 @@ impl Engine {
             .into_iter()
             .map(|conflict| conflict.id.clone())
             .collect();
+        for id in canceled {
+            self.cleanup_conflict(&id)?;
+        }
         self.state.resolution_queue = queue;
         self.state.cursor = 0;
         self.resolve_next_conflict()
@@ -537,7 +540,7 @@ impl Engine {
     }
 
     // ts: Engine.resolutionParticipantEntries
-    fn resolution_participant_entries<'c>(
+    pub(crate) fn resolution_participant_entries<'c>(
         &self,
         conflict: &'c ConflictState,
     ) -> Vec<&'c Commitment> {
@@ -1161,64 +1164,6 @@ impl Engine {
                 }
             }
         }
-        Ok(())
-    }
-
-    // ts: Engine.promptAftermath
-    /// The first aftermath prompt, when no seat could have more than the pass option.
-    fn prompt_aftermath(&mut self) -> EngineResult<()> {
-        let seats = self.turn_order();
-        let seat_id = seats
-            .first()
-            .ok_or(EngineError::Invariant("no seat takes the aftermath"))?
-            .clone();
-        guard(
-            self.any_in_play(|card, behavior| {
-                card.controller_seat == seat_id
-                    && !card.face_down
-                    && !card.neutralized
-                    && behavior
-                        .aftermath
-                        .as_ref()
-                        .is_some_and(|a| a.valens_war == Some(true))
-            })?,
-            "promptAftermath: Valen's War",
-        )?;
-        for card in self.hand(&seat_id)? {
-            // `aftermathLegal` needs an aftermath behavior, whatever the card's printed type.
-            guard(
-                self.behavior(card)?.is_some_and(|b| b.aftermath.is_some()),
-                "aftermathLegal",
-            )?;
-            let enters = self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.aftermath_entry.is_some())
-                    || b.character
-                        .as_ref()
-                        .is_some_and(|c| c.aftermath_entry.is_some())
-            });
-            guard(enters, "fleetAftermathEntryLegal")?;
-            guard(
-                self.response_kind(Some(card))? == Some(ResponseCardPolicy::Kulan),
-                "responseKulanAftermath",
-            )?;
-        }
-        let partial = json!({
-            "chooserSeat": seat_id,
-            "kind": "aftermath",
-            "optional": false,
-            "visibility": "public",
-            "prompt": "Play an aftermath or pass.",
-            "publicPrompt": format!("{} may play an aftermath.", self.name(&seat_id)),
-            "options": [{ "id": "pass", "label": "Pass aftermath" }],
-            "min": 1,
-            "max": 1,
-        });
-        let mut resume = Map::new();
-        resume.insert("flow".to_owned(), Value::from("aftermath"));
-        let choice = self.choice(partial, resume)?;
-        self.prompt(choice);
         Ok(())
     }
 
