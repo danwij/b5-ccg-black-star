@@ -203,6 +203,41 @@ export const PROBES: readonly ProbeSpec[] = [
         if (card.zone === "hand" && internal(copy).def(card).primaryType === "aftermath") card.zone = "outside";
       return internal(copy).beginResolution!();
     } },
+  // The Resolution flow with every aftermath prompt passed, which reaches the cleanup of each
+  // conflict and the end of the round.
+  { method: "beginResolutionRound", variantOf: "beginResolution", mutates: true,
+    calls: engine => engine.state.phase === "action" && engine.state.status === "playing"
+      && engine.state.conflicts.some(conflict => conflict.status === "initiated")
+      ? ["as-is", "win", "lose"].map(outcome => [same(outcome)]) : [],
+    run: (copy: Engine, outcome: string) => {
+      copy.state.pending = null;
+      for (const conflict of copy.state.conflicts) if (conflict.status === "initiated") {
+        if (outcome === "win") conflict.initiationAutomaticSupport = 100;
+        else if (outcome === "lose") conflict.automaticOpposition = 100;
+      }
+      internal(copy).beginResolution!();
+      for (let step = 0; step < 40; step++) {
+        const pending = copy.state.pending;
+        if (pending?.resume.flow !== "aftermath") break;
+        const actor = pending.chooserSeat;
+        copy.state.pending = null;
+        internal(copy).resolveAftermath!(actor, "pass");
+      }
+    } },
+  // Every scored conflict against every aftermath in hand, for its owner.
+  { method: "aftermathLegal",
+    calls: engine => engine.state.conflicts.filter(conflict => conflict.won !== null).flatMap(conflict =>
+      Object.values(engine.state.instances)
+        .filter(card => card.zone === "hand" && internal(engine).def(card).primaryType === "aftermath")
+        .map(card => [same(card.ownerSeat), { ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }])) },
+  // A few cards in play, discarded and removed from the game.
+  { method: "removeInstance", mutates: true,
+    calls: engine => {
+      const inPlay = Object.values(engine.state.instances).filter(card => card.zone === "support" || card.zone === "innerCircle");
+      const picked = inPlay.filter((_, index) => index % Math.max(1, Math.floor(inPlay.length / 5)) === 0).slice(0, 6);
+      return picked.flatMap(card => ["discard", "removed"].map(zone => [same(card.id), same(zone)]));
+    },
+    run: (copy: Engine, id: string, zone: string) => internal(copy).removeInstance!(copy.state.instances[id]!, zone) },
   { method: "reactionReconcile", calls: () => [[]], mutates: true },
   { method: "reconcileAttachedMarkPurges", calls: () => [[]], mutates: true },
   { method: "reconcileContinuityCards", calls: () => [[]], mutates: true },

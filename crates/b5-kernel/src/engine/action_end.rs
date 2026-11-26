@@ -329,13 +329,14 @@ impl Engine {
             seats: Vec::new(),
         });
         "cleanup".clone_into(&mut self.state.substep);
-        self.draw_cleanup_guard()?;
+        self.with_discard_batch(Self::draw_cleanup)?;
         self.state.cursor = 0;
         self.prompt_discard()
     }
 
-    /// The Draw cleanup: random discards, delayed discards and neutralized supporting cards.
-    fn draw_cleanup_guard(&self) -> EngineResult<()> {
+    /// The Draw cleanup: delayed discards and neutralized supporting cards. A random discard is
+    /// not translated.
+    fn draw_cleanup(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         self.refuse_in_play("searchReactionFinishDrawStart: random discards", |card, behavior| {
             card.zone != ZoneName::InnerCircle
@@ -344,19 +345,69 @@ impl Engine {
                     c.random_discard_at_draw_unless_inner_circle == Some(true)
                 })
         })?;
-        for card in self.state.instances.values() {
-            if !self.in_play(card) {
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let card = self
+                .state
+                .instances
+                .get(&id)
+                .ok_or(EngineError::Invariant("a drawn card is missing"))?;
+            if self.in_play(card) && card.discard_on_draw_turn.is_some_and(|due| due <= turn) {
+                self.discard_at_draw(&id)?;
                 continue;
             }
+            if !card.neutralized || card.zone != ZoneName::Support {
+                continue;
+            }
+            // ts: Engine.luxuryHealing; a healing service is not translated.
             guard(
-                card.discard_on_draw_turn.is_some_and(|due| due <= turn),
-                "searchReactionFinishDrawStart: delayed discards",
+                self.state.instances.values().any(|source| {
+                    source
+                        .recovery_data
+                        .as_ref()
+                        .is_some_and(|data| data.goal.as_deref() == Some("healing"))
+                }),
+                "luxuryHealing",
             )?;
-            guard(
-                card.neutralized && card.zone == ZoneName::Support,
-                "searchReactionFinishDrawStart: a neutralized supporting card",
+            // ts: Engine.organelleMode(card, "inner")
+            let organelle = self.state.organelle_healing.iter().flatten().any(|grant| {
+                grant.id == card.id
+                    && grant.generation == card.entry_generation
+                    && grant.turn == turn
+                    && named(grant.mode, "inner")
+            });
+            let kept = self.behavior(card)?.is_some_and(|behavior| {
+                behavior
+                    .character
+                    .as_ref()
+                    .is_some_and(|c| c.cannot_discard_while_neutralized == Some(true))
+            });
+            if organelle || kept {
+                continue;
+            }
+            self.discard_at_draw(&id)?;
+            let card = self
+                .state
+                .instances
+                .get(&id)
+                .ok_or(EngineError::Invariant("a drawn card is missing"))?;
+            let name = self.def(card)?.name.clone();
+            self.log(
+                "public",
+                &format!("{name} is discarded from the supporting row."),
+                None,
             )?;
         }
+        Ok(())
+    }
+
+    fn discard_at_draw(&mut self, id: &str) -> EngineResult<()> {
+        self.remove_instance(id, ZoneName::Discard)?;
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("a drawn card is missing"))?
+            .face_down = false;
         Ok(())
     }
 

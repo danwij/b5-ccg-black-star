@@ -887,10 +887,12 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            truthy(behavior.require_more_support_than_initiator),
-            "factionConflictSupport",
-        )?;
+        if truthy(behavior.require_more_support_than_initiator)
+            && self.faction_conflict_support(conflict, seat_id)?
+                <= self.faction_conflict_support(conflict, &conflict.initiator_seat)?
+        {
+            return Ok(false);
+        }
         if truthy(behavior.require_war) && !conflict.war {
             return Ok(false);
         }
@@ -1024,6 +1026,22 @@ impl Engine {
         Ok(!(behavior.immediate
             && !truthy(behavior.immediate_per_target)
             && conflict.immediate_aftermaths.contains(&key)))
+    }
+
+    // ts: Engine.factionConflictSupport
+    /// Total support contribution from one seat toward a conflict.
+    fn faction_conflict_support(&self, conflict: &ConflictState, seat: &str) -> EngineResult<f64> {
+        let mut total = 0.0;
+        for commitment in conflict
+            .commitments
+            .iter()
+            .chain(conflict.supplied_strength.iter().flatten())
+        {
+            if commitment.seat_id == seat && commitment.role == CommitmentRole::Support {
+                total += self.contribution(commitment, conflict)?;
+            }
+        }
+        Ok(total)
     }
 
     // ts: Engine.resolveAftermath, with resolveAftermathWithBudgetQuote

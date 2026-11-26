@@ -147,6 +147,8 @@ pub(crate) struct CommandContext {
     pub(crate) native_character_selection: Option<IdGeneration>,
     /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
     pub(crate) conflict_reward_context_id: Option<String>,
+    /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
+    pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
     /// ts: Engine.agendaRoundForgingPricing: a Forging round price is being compared.

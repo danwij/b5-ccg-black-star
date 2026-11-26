@@ -20,6 +20,7 @@ use std::{error::Error, fmt};
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "actionOptions",
+    "aftermathLegal",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
@@ -29,6 +30,7 @@ pub const METHODS: &[&str] = &[
     "agendaVictoryHomeAllowances",
     "alternatePricingPlans",
     "alytLegal",
+    "beginResolutionRound",
     "ambassadorAbility",
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
@@ -120,6 +122,7 @@ pub const METHODS: &[&str] = &[
     "reconcileRootControl",
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
+    "removeInstance",
     "responseEventLegal",
     "roundControlAllowed",
     "roundDefinitionAllowed",
@@ -515,6 +518,44 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                 }
                 copy.begin_resolution()
             })
+        }
+        // The Resolution flow with every aftermath prompt passed, forced as above or as it is.
+        "beginResolutionRound" => {
+            let outcome = arguments.text(0)?;
+            mutate(engine, |copy| {
+                copy.state.pending = None;
+                for conflict in &mut copy.state.conflicts {
+                    if conflict.status == ConflictStateStatus::Initiated {
+                        if outcome == "win" {
+                            conflict.initiation_automatic_support = Some(100);
+                        } else if outcome == "lose" {
+                            conflict.automatic_opposition = 100;
+                        }
+                    }
+                }
+                copy.begin_resolution()?;
+                for _ in 0..40 {
+                    let Some(pending) = &copy.state.pending else {
+                        break;
+                    };
+                    if pending.flow() != Some("aftermath") {
+                        break;
+                    }
+                    let actor = pending.chooser_seat.clone();
+                    copy.state.pending = None;
+                    copy.resolve_aftermath(&actor, "pass")?;
+                }
+                Ok(())
+            })
+        }
+        "aftermathLegal" => json(engine.aftermath_legal(
+            arguments.text(0)?,
+            arguments.text(1)?,
+            arguments.text(2)?,
+        )?),
+        "removeInstance" => {
+            let (card, zone) = (arguments.text(0)?, arguments.parsed(1)?);
+            mutate(engine, |copy| copy.remove_instance(card, zone))
         }
         // As answering the Action Round prompt would, the pending choice is cleared first.
         "beginResolution" => mutate(engine, |copy| {

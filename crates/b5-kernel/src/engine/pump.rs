@@ -97,7 +97,45 @@ impl Engine {
         {
             return Ok(());
         }
-        unsupported("neutralizationThreshold")
+        let threshold = self.neutralization_threshold(card)?;
+        if (card.normal_damage as f64) < threshold {
+            return Ok(());
+        }
+        unsupported("markNeutralized")
+    }
+
+    // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
+    fn neutralization_threshold(&self, card: &CardInstance) -> EngineResult<f64> {
+        let base = self.def(card)?;
+        let reader = self.reader();
+        // ts: greatestPreDamage (stats.ts)
+        let definition = reader.effective_instance_definition(card, &base)?;
+        let mut threshold: f64 = 0.0;
+        for ability in [
+            AbilityName::Diplomacy,
+            AbilityName::Intrigue,
+            AbilityName::Psi,
+            AbilityName::Military,
+            AbilityName::Leadership,
+        ] {
+            threshold =
+                js::max(threshold, reader.pre_damage_ability(card, &definition, ability, &[])?);
+        }
+        for source in reader.attached_cards(&card.id) {
+            if !self.in_play(source) || source.neutralized || self.host_text_blanked(source)? {
+                continue;
+            }
+            threshold -= self
+                .behavior(source)?
+                .and_then(|behavior| behavior.aftermath.as_ref()?.host_neutralization_reduction)
+                .map_or(0.0, |reduction| reduction.0);
+            if let Some(development) = &source.aftermath_development
+                && development.host_generation.0 == card.entry_generation as f64
+            {
+                threshold -= development.threshold_reduction.map_or(0.0, |n| n.0);
+            }
+        }
+        Ok(js::max(0.0, threshold))
     }
 
     // ts: Engine.pumpAbilityPresence

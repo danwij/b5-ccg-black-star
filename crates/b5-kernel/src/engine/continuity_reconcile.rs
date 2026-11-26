@@ -466,7 +466,13 @@ impl Engine {
         self.reconcile_martial_law()?;
         self.reaction_reconcile()?;
         self.politics_reconcile()?;
-        for source in self.continuity_sources(ContinuityCardPolicy::IsaPresident, false)? {
+        let presidents: Vec<String> = self
+            .continuity_sources(ContinuityCardPolicy::IsaPresident, false)?
+            .iter()
+            .map(|source| source.id.clone())
+            .collect();
+        for id in presidents {
+            let source = self.instance(&id)?;
             let Some(host_id) = source.attached_to.as_deref().filter(|id| !id.is_empty()) else {
                 continue;
             };
@@ -480,16 +486,24 @@ impl Engine {
                 .iter()
                 .any(|seat| seat == controller)
             {
-                return Err(EngineError::Unsupported("removeInstance"));
+                self.remove_instance(&id, ZoneName::Discard)?;
             }
         }
-        for source in self.continuity_sources(ContinuityCardPolicy::Cyborg, false)? {
+        let cyborgs: Vec<String> = self
+            .continuity_sources(ContinuityCardPolicy::Cyborg, false)?
+            .iter()
+            .map(|source| source.id.clone())
+            .collect();
+        for id in cyborgs {
             let host = self
-                .state
-                .instances
-                .get(source.attached_to.as_deref().unwrap_or_default());
-            if host.is_some_and(|host| self.in_play(host) && host.neutralized) {
-                return Err(EngineError::Unsupported("removeInstance"));
+                .instance(&id)?
+                .attached_to
+                .clone()
+                .and_then(|host| self.state.instances.get(&host))
+                .filter(|host| self.in_play(host) && host.neutralized)
+                .map(|host| host.id.clone());
+            if let Some(host) = host {
+                self.remove_instance(&host, ZoneName::Removed)?;
             }
         }
         self.refresh_continuity_applications()?;
@@ -561,12 +575,17 @@ impl Engine {
                             .is_some_and(|host| host.neutralized)
                     })
             {
-                return Err(EngineError::Unsupported("removeInstance"));
+                self.remove_instance(id, ZoneName::Discard)?;
             }
+            let card = self.instance(id)?;
+            let kind = self.continuity_kind(card)?;
             if kind == Some(ContinuityCardPolicy::Heavy) && self.in_play(card) {
                 let was = counter(card, "heavyWar");
                 if was == Some(0) && self.state.shadow_war && !self.host_text_blanked(card)? {
-                    return Err(EngineError::Unsupported("removeInstance"));
+                    self.context.continuity_discard_heavy = true;
+                    let removed = self.remove_instance(id, ZoneName::Discard);
+                    self.context.continuity_discard_heavy = false;
+                    removed?;
                 }
                 let war = i64::from(self.state.shadow_war);
                 set_counter(self.instance_mut_by_id(id)?, "heavyWar", war)?;

@@ -118,13 +118,14 @@ impl Engine {
         guard(card.zone == ZoneName::Agenda, "removeInstance: an agenda")?;
         self.remember_character_controllers()?;
         let card = self.removal_card(id)?;
-        guard(
-            discard
-                && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)
-                && self.in_play(card)
-                && !self.host_text_blanked(card)?,
-            "removeInstance: a heavy card",
-        )?;
+        if discard
+            && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Heavy)
+            && self.in_play(card)
+            && !self.host_text_blanked(card)?
+            && !self.context.continuity_discard_heavy
+        {
+            return Ok(());
+        }
         // ts: Engine.agendaGroupProtected
         if discard && self.def(card)?.primary_type == CardType::Group && self.in_play(card) {
             let traits = self.effective_bold_traits(card)?;
