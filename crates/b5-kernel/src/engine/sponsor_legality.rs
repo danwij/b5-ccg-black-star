@@ -699,7 +699,7 @@ impl Engine {
     }
 
     // ts: Engine.lateConflictSanctioned
-    fn late_conflict_sanctioned(&self, actor: &str) -> bool {
+    pub(crate) fn late_conflict_sanctioned(&self, actor: &str) -> bool {
         self.state
             .late_conflict_sanctions
             .iter()

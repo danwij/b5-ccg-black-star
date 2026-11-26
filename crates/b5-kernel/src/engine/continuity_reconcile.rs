@@ -102,7 +102,7 @@ impl<'a> Reader<'a> {
 }
 
 impl Engine {
-    fn instance(&self, id: &str) -> EngineResult<&CardInstance> {
+    pub(crate) fn instance(&self, id: &str) -> EngineResult<&CardInstance> {
         self.state
             .instances
             .get(id)

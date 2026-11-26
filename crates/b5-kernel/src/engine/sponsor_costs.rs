@@ -1167,7 +1167,7 @@ impl Engine {
     }
 
     // ts: Engine.copyEntryShadowSources
-    fn copy_entry_shadow_sources(
+    pub(crate) fn copy_entry_shadow_sources(
         &self,
         actor: &str,
         card: &CardInstance,

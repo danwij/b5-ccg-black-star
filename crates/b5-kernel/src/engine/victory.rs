@@ -57,7 +57,7 @@ fn positive_or_negative(value: f64) -> bool {
 
 impl<'a> Reader<'a> {
     // ts: factionTension (stats.ts)
-    fn faction_tension(&self, from: &FactionState, to: &FactionState) -> f64 {
+    pub(crate) fn faction_tension(&self, from: &FactionState, to: &FactionState) -> f64 {
         let state = self.state;
         let same = from.race == to.race;
         let side = |seat: &FactionState| {

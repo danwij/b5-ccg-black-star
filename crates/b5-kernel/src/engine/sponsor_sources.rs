@@ -18,16 +18,13 @@ use crate::model::{
 
 /// A host aftermath flag `hostHasAftermathFlag` reads, by its TypeScript key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[expect(
-    clippy::enum_variant_names,
-    reason = "the variants are TypeScript's aftermath flag keys, which all name the host"
-)]
 pub(crate) enum AftermathFlag {
     HostCannotAct,
     HostCannotParticipate,
     HostCannotParticipateInControllerInitiated,
     HostLedFleetsBlockedInControllerInitiated,
     HostCannotPromote,
+    BlocksOtherPlayersAftermaths,
 }
 
 impl AftermathFlag {
@@ -35,6 +32,9 @@ impl AftermathFlag {
         match self {
             Self::HostCannotAct => aftermath.host_cannot_act.unwrap_or(false),
             Self::HostCannotPromote => aftermath.host_cannot_promote.unwrap_or(false),
+            Self::BlocksOtherPlayersAftermaths => {
+                aftermath.blocks_other_players_aftermaths.unwrap_or(false)
+            }
             Self::HostCannotParticipate => aftermath.host_cannot_participate.unwrap_or(false),
             Self::HostCannotParticipateInControllerInitiated => aftermath
                 .host_cannot_participate_in_controller_initiated

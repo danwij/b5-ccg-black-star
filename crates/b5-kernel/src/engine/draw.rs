@@ -798,7 +798,7 @@ impl Engine {
     // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence
     /// A seat applies its own influence outside the Action round, where neither corporate debts
     /// nor a corporation can take part. Returns TypeScript's error message.
-    fn pay_influence_outside_actions(
+    pub(crate) fn pay_influence_outside_actions(
         &mut self,
         actor: &str,
         amount: f64,

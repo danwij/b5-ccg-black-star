@@ -46,7 +46,7 @@ impl Engine {
     }
 
     /// The instance a mutator looked up by ID; it was collected from the same state.
-    fn instance_mut(&mut self, id: &str) -> EngineResult<&mut crate::model::CardInstance> {
+    pub(crate) fn instance_mut(&mut self, id: &str) -> EngineResult<&mut crate::model::CardInstance> {
         self.state
             .instances
             .get_mut(id)

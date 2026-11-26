@@ -48,6 +48,13 @@ const fleetCards = (engine: Engine) => boardCards(engine, "fleet");
 const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
   .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
+const conflictCards = (engine: Engine) => engine.state.status === "playing"
+  ? Object.values(engine.state.instances).filter(card => card.zone === "hand" && internal(engine).def(card).primaryType === "conflict")
+  : [];
+const declarationOptions = (engine: Engine) => {
+  const pending = engine.state.pending;
+  return pending?.resume.flow === "declare" ? pending.options.slice(0, 8).map(option => [same(pending.chooserSeat), same(option.id)]) : [];
+};
 const costed = (method: string): ProbeSpec => ({
   method, calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine)[method]!(seat, internal(engine).def(card)),
 });
@@ -282,12 +289,46 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "currentVictoryCandidates", calls: engine => engine.state.status === "playing" ? [[]] : [] },
   // The end of a turn from any state: the victory check, the end-of-turn expiries and the Ready
   // round up to the next declaration. "win" first raises one faction high enough to win.
+  // "win-clear" also empties the other ratings, so a victory (and its log) is certain.
   { method: "checkVictory", mutates: true,
-    calls: engine => engine.state.status === "playing" ? [[same("as-is")], [same("win")]] : [],
+    calls: engine => engine.state.status === "playing" ? [[same("as-is")], [same("win")], [same("win-clear")]] : [],
     run: (copy: Engine, mode: string) => {
       copy.state.pending = null;
-      if (mode === "win") copy.state.factions[0]!.influenceRating = 40;
+      if (mode === "win" || mode === "win-clear") copy.state.factions.forEach((seat, index) => {
+        if (index === 0) {
+          seat.influenceRating = 40;
+          if (mode === "win-clear") seat.standardVictoryEligible = true;
+        } else if (mode === "win-clear") seat.influenceRating = 0;
+      });
       return internal(copy).checkVictory!();
+    } },
+  // Conflict declarations: whether each conflict card in a hand may be offered, and its admission.
+  { method: "cardConflictOfferLegal", calls: engine => conflictCards(engine).map(card => [same(card.ownerSeat), { ts: card, rust: card.id }, same(false), same(false)]) },
+  { method: "conversionDeclarationAllowed", calls: engine => conflictCards(engine).map(card => [same(card.ownerSeat), { ts: card, rust: card.id }]) },
+  { method: "warConflictEnemySeats", calls: seatIds },
+  { method: "warTargetCosts", calls: seatIds },
+  // Every option of a declaration prompt, answered on a copy; "declareThrough" also answers the
+  // target and lets the other seats decline, which reveals the conflicts.
+  { method: "resolveDeclare", mutates: true, calls: declarationOptions,
+    run: (copy: Engine, actor: string, option: string) => { copy.state.pending = null; return internal(copy).resolveDeclare!(actor, option); } },
+  { method: "declareThrough", variantOf: "resolveDeclare", mutates: true, calls: declarationOptions,
+    run: (copy: Engine, actor: string, option: string) => {
+      copy.state.pending = null;
+      internal(copy).resolveDeclare!(actor, option);
+      for (let step = 0; step < 8; step++) {
+        const pending = copy.state.pending as Engine["state"]["pending"];
+        if (!pending) break;
+        const chooser = pending.chooserSeat, flow = String(pending.resume.flow ?? "");
+        if (flow === "declare") {
+          copy.state.pending = null;
+          internal(copy).resolveDeclare!(chooser, "decline");
+          continue;
+        }
+        const first = pending.options[0]?.id;
+        if (first === undefined || !flow.endsWith("-target")) break;
+        copy.state.pending = null;
+        internal(copy).resolveOptionNative!(chooser, pending, [first]);
+      }
     } },
   { method: "reconcileProvidedHostMarks", calls: () => [[]], mutates: true },
   { method: "reconcileRecoveryConstraints", calls: () => [[]], mutates: true },

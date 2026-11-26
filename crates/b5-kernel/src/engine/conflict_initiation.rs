@@ -1,0 +1,844 @@
+//! Declared conflicts coming into being and being revealed (gameplay spine, milestone 10):
+//! `addConflict`, `finalizeIsaDeclaration`, `revealConflicts`, `determineDeclarationConflict`
+//! and `applyInitiationSupport`.
+//!
+//! Card mechanisms that act at declaration or reveal are not translated: each returns
+//! `Unsupported` when a card or record that could act is present.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
+};
+use crate::model::{
+    CardInstance, ConflictBehaviorAutomaticOppositionFrom, ConflictBehaviorConference,
+    ConflictBehaviorConflictControl, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
+    PhaseName, TurnRuleKind, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+/// The `addConflict` partial fields that are copied into the conflict when present, in the order
+/// of TypeScript's object literal.
+const COPIED: [&str; 30] = [
+    "feintDutyId",
+    "lateConflictRootId",
+    "lateConflictSibling",
+    "alienTransfer",
+    "initiationTextCostPaid",
+    "agendaVictorySource",
+    "agendaRoundSeparateReveal",
+    "agendaRoundInitiationDone",
+    "civicTargets",
+    "pairTargets",
+    "warDefenderSeat",
+    "warTargetsRace",
+    "discardSourceOnWin",
+    "perpetualSource",
+    "deckInspectionReward",
+    "inspectionSourceId",
+    "origin",
+    "generatedByEvent",
+    "initiationOperations",
+    "recaptureSource",
+    "printedSource",
+    "generatedSource",
+    "elderTarget",
+    "resolveLast",
+    "serviceGoal",
+    "serviceAbility",
+    "serviceOutcomeDone",
+    "targetBeginningPsi",
+    "councilSpecies",
+    "initiationInfluenceCost",
+];
+
+/// The fields TypeScript's literal always takes from the partial.
+const REQUIRED: [&str; 10] = [
+    "initiatorSeat",
+    "type",
+    "cardInstanceId",
+    "behaviorId",
+    "faceDown",
+    "resolveFirst",
+    "rewardMargin",
+    "multiSide",
+    "war",
+    "automaticOpposition",
+];
+
+fn text<'v>(partial: &'v Map<String, Value>, key: &str) -> Option<&'v str> {
+    partial.get(key).and_then(Value::as_str)
+}
+
+fn flag(partial: &Map<String, Value>, key: &str) -> bool {
+    partial.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+impl Engine {
+    // ts: Engine.playShadowInfluence
+    /// A chosen influence substitution from a grant is not translated.
+    pub(crate) fn play_shadow_influence(&self, card: &CardInstance) -> EngineResult<f64> {
+        if let Some(selected) = card.shadow_play.as_ref()
+            && selected.generation == card.entry_generation
+            && selected.turn == self.state.turn
+            && self.def(card)?.primary_type != crate::model::CardType::Agenda
+        {
+            return unsupported("selectedLegacyInfluence");
+        }
+        Ok(self.state.shadow_influence as f64)
+    }
+
+    // ts: Engine.playVorlonInfluence
+    pub(crate) fn play_vorlon_influence(&self, card: &CardInstance) -> EngineResult<f64> {
+        if let Some(selected) = card.vorlon_play.as_ref()
+            && selected.generation == card.entry_generation
+            && selected.turn == self.state.turn
+            && self.def(card)?.primary_type != crate::model::CardType::Agenda
+        {
+            return unsupported("selectedLegacyInfluence");
+        }
+        Ok(self.state.vorlon_influence as f64)
+    }
+
+    // ts: Engine.finalizeIsaDeclaration
+    pub(crate) fn finalize_isa_declaration(&mut self, conflict_id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(conflict_id)?.clone();
+        let initiator = conflict.initiator_seat.as_str();
+        let target = conflict
+            .target_faction_seat
+            .as_deref()
+            .filter(|seat| !seat.is_empty());
+        if let Some(race) = conflict
+            .target_race
+            .as_deref()
+            .filter(|race| !race.is_empty())
+            && active_factions(&self.state).any(|f| {
+                (f.race == race || self.political_race(f) == race)
+                    && self.race_psi_ward(initiator, &f.seat_id)
+            })
+        {
+            return Err(EngineError::Rejected(
+                "This player cannot be targeted by your conflicts this turn.".to_owned(),
+            ));
+        }
+        let card_target = conflict
+            .target_card_id
+            .as_deref()
+            .or(conflict.target_location_id.as_deref());
+        if let Some(seat) = target
+            && (conflict.war || card_target.is_none_or(str::is_empty))
+            && self.race_psi_ward(initiator, seat)
+        {
+            return Err(EngineError::Rejected(
+                "This player cannot be targeted by your conflicts this turn.".to_owned(),
+            ));
+        }
+        if !self.response_military_allowed(
+            initiator,
+            &conflict.r#type,
+            &conflict.behavior_id,
+            target,
+            card_target,
+            true,
+        )? {
+            return Err(EngineError::Rejected(
+                "Grey Council Fleet permits Military declarations only against a war enemy."
+                    .to_owned(),
+            ));
+        }
+        if conflict.isa_declaration_checked == Some(true) {
+            return Ok(());
+        }
+        let mut restricted =
+            self.isa_declaration_restriction(initiator, &conflict.r#type, target, card_target)?;
+        if let Some((first, second)) = conflict.pair_targets.as_ref() {
+            for pair in [first, second] {
+                if restricted {
+                    break;
+                }
+                restricted = self.isa_declaration_restriction(
+                    initiator,
+                    &conflict.r#type,
+                    Some(pair),
+                    None,
+                )?;
+            }
+        }
+        if restricted {
+            return unsupported("isaOverrideSource");
+        }
+        self.conflict_mut(conflict_id)?.isa_declaration_checked = Some(true);
+        Ok(())
+    }
+
+    // ts: Engine.addConflict
+    /// A conflict added as initiated (recapture, generated and paired sources), a war's payment
+    /// and the Unexpected Activity bookkeeping are not translated.
+    pub(crate) fn add_conflict(&mut self, partial: &Map<String, Value>) -> EngineResult<String> {
+        let initiator = text(partial, "initiatorSeat")
+            .ok_or(EngineError::Invariant("a conflict without an initiator"))?
+            .to_owned();
+        let defender = text(partial, "warDefenderSeat").map(str::to_owned);
+        if defender.as_deref().is_some_and(|d| !d.is_empty())
+            && flag(partial, "warTargetsRace")
+            && self.corporate_protection(defender.as_deref().unwrap_or(""), true)?
+        {
+            return Err(EngineError::Rejected(
+                "Corporations Go On protects that target.".to_owned(),
+            ));
+        }
+        if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
+            return Err(EngineError::Rejected(
+                "No conflicts may be initiated this turn.".to_owned(),
+            ));
+        }
+        let war = flag(partial, "war");
+        let mut war_payment = 0.0;
+        if war {
+            war_payment = self.war_initiation_payment(
+                &initiator,
+                defender.as_deref(),
+                flag(partial, "warTargetsRace"),
+            )?;
+            if let Some(error) = self.pay_influence_outside_actions(&initiator, war_payment)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        let status = text(partial, "status").unwrap_or("declared").to_owned();
+        if status != "declared" {
+            return unsupported("addConflict: an initiated conflict");
+        }
+        if self.state.unexpected_declaration.is_some() {
+            return unsupported("addConflict: Unexpected Activity");
+        }
+        let behavior_id = text(partial, "behaviorId")
+            .ok_or(EngineError::Invariant("a conflict without a behavior"))?
+            .to_owned();
+        let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        if flag(partial, "lateConflictSibling") {
+            return unsupported("addConflict: a paired conflict");
+        }
+        let recurring = spec.and_then(|s| s.recurring_kind);
+        let card_id = text(partial, "cardInstanceId").map(str::to_owned);
+        let traits = match partial.get("initiatingCardTraits") {
+            Some(traits) if !traits.is_null() => traits.clone(),
+            _ => match card_id
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .and_then(|id| self.state.instances.get(id))
+            {
+                Some(card) => json!(self.effective_bold_traits(card)?),
+                None => json!([]),
+            },
+        };
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let id = format!("conflict-{serial}");
+        let mut conflict = Map::new();
+        for key in COPIED {
+            if let Some(value) = partial.get(key) {
+                conflict.insert(key.to_owned(), value.clone());
+            }
+        }
+        for key in REQUIRED {
+            if let Some(value) = partial.get(key) {
+                conflict.insert(key.to_owned(), value.clone());
+            }
+        }
+        if let Some(kind) = recurring {
+            conflict.insert(
+                "recurringKind".to_owned(),
+                serde_json::to_value(kind)
+                    .map_err(|_| EngineError::Invariant("a recurring kind"))?,
+            );
+        }
+        conflict.insert("initiatingCardTraits".to_owned(), traits);
+        conflict.insert("id".to_owned(), json!(id));
+        conflict.insert("commitments".to_owned(), json!([]));
+        conflict.insert("won".to_owned(), Value::Null);
+        conflict.insert("rewardThresholdMet".to_owned(), Value::Null);
+        conflict.insert("contested".to_owned(), Value::Null);
+        conflict.insert("support".to_owned(), json!(0));
+        conflict.insert("opposition".to_owned(), json!(0));
+        conflict.insert("sides".to_owned(), json!({}));
+        conflict.insert(
+            "declarationOrder".to_owned(),
+            json!(self.state.conflicts.len()),
+        );
+        conflict.insert("immediateAftermaths".to_owned(), json!([]));
+        conflict.insert("selectedFilter".to_owned(), Value::Null);
+        conflict.insert("status".to_owned(), json!(status));
+        conflict.insert("targetLocationId".to_owned(), Value::Null);
+        conflict.insert("targetFactionSeat".to_owned(), Value::Null);
+        conflict.insert("targetCardId".to_owned(), Value::Null);
+        for key in [
+            "alternateParticipationAbilities",
+            "alternateOppositionAbilities",
+            "halfAlternateOppositionAbilities",
+        ] {
+            conflict.insert(
+                key.to_owned(),
+                partial.get(key).cloned().unwrap_or_else(|| json!([])),
+            );
+        }
+        if recurring == Some(crate::model::ConflictStateRecurringKind::Thirdspace) {
+            for key in [
+                "chosenParticipationAbilities",
+                "alternateParticipationAbilities",
+                "alternateOppositionAbilities",
+            ] {
+                conflict.insert(key.to_owned(), json!(["intrigue", "military"]));
+            }
+        }
+        for key in [
+            "participantHalfDamageSeats",
+            "locationsCapturedIds",
+            "locationsNeutralizedIds",
+        ] {
+            conflict.insert(key.to_owned(), json!([]));
+        }
+        conflict.insert("revealedCardId".to_owned(), Value::Null);
+        conflict.insert("declaredTurn".to_owned(), json!(self.state.turn));
+        let monitored = match partial.get("monitoredInitiator") {
+            Some(value) if !value.is_null() => value.clone(),
+            _ => {
+                // No conditional effect or current source action exists while a seat declares,
+                // and foreign character frames act in the Action round only.
+                let voluntary = self.context.event_payment_source.is_some()
+                    || matches!(self.state.phase, PhaseName::Conflict | PhaseName::Action);
+                json!({
+                    "actor": initiator,
+                    "origin": if voluntary { "voluntary" } else { "mandatory" },
+                })
+            }
+        };
+        conflict.insert("monitoredInitiator".to_owned(), monitored);
+        conflict.insert(
+            "initiatedPhase".to_owned(),
+            match partial.get("initiatedPhase") {
+                Some(value) if !value.is_null() => value.clone(),
+                _ => serde_json::to_value(self.state.phase)
+                    .map_err(|_| EngineError::Invariant("a phase name"))?,
+            },
+        );
+        if let Some(value) = partial.get("initiatedTurn") {
+            conflict.insert("initiatedTurn".to_owned(), value.clone());
+        }
+        if !partial.contains_key("initiationInfluenceCost") {
+            conflict.insert(
+                "initiationInfluenceCost".to_owned(),
+                json!(safe_integer(war_payment, "initiationInfluenceCost")?),
+            );
+        }
+        if self
+            .state
+            .pending_declaration_source
+            .as_ref()
+            .is_some_and(|source| source.actor == initiator)
+            && let Some(source) = self.state.pending_declaration_source.take()
+        {
+            let record = literal(json!({
+                "actor": source.actor,
+                "key": source.key,
+                "turn": self.state.turn,
+            }))?;
+            self.state
+                .declaration_source_uses
+                .get_or_insert_with(Vec::new)
+                .push(record);
+        }
+        if spec.is_some_and(|s| s.once_per_player_game == Some(true)) {
+            let record = literal(json!({ "seatId": initiator, "behaviorId": behavior_id }))?;
+            self.state
+                .conflict_game_uses
+                .get_or_insert_with(Vec::new)
+                .push(record);
+        }
+        if let Some(duty_id) = text(partial, "feintDutyId")
+            && self
+                .state
+                .feint_duties
+                .iter()
+                .flatten()
+                .any(|d| d.id == duty_id)
+        {
+            return unsupported("addConflict: a feint duty");
+        }
+        let conflict: ConflictState = literal(Value::Object(conflict))?;
+        self.state.conflicts.push(conflict);
+        Ok(id)
+    }
+
+    // ts: Engine.warInitiationPayment
+    /// Agreed war costs from pair rules are not translated.
+    pub(crate) fn war_initiation_payment(
+        &self,
+        actor: &str,
+        target: Option<&str>,
+        _race_wide: bool,
+    ) -> EngineResult<f64> {
+        let seat = faction(&self.state, actor)?;
+        let mut base = 0.0;
+        if self.reader().effective_influence_rating(seat)? <= self.effective_babylon_influence()?.0
+        {
+            for source in self.state.instances.values() {
+                if self.in_play(source) && !source.face_down && !self.host_text_blanked(source)? {
+                    base += self.behavior(source)?.map_or(0.0, |b| {
+                        b.enhancement
+                            .as_ref()
+                            .and_then(|e| e.war_initiation_payment_unless_above_babylon)
+                            .map_or(0.0, |amount| amount.0)
+                    });
+                }
+            }
+        }
+        if target.is_some()
+            && self
+                .state
+                .pair_conflict_rules
+                .iter()
+                .flatten()
+                .any(|rule| rule.kind == crate::model::PairConflictRulesKind::WarCost)
+        {
+            return unsupported("warInitiationPayment: war costs");
+        }
+        Ok(base)
+    }
+
+    // ts: Engine.revealConflicts
+    pub(crate) fn reveal_conflicts(&mut self) -> EngineResult<()> {
+        let mut declared: Vec<(String, f64)> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| conflict.status == ConflictStateStatus::Declared)
+            .map(|conflict| (conflict.id.clone(), conflict.declaration_order as f64))
+            .collect();
+        declared.sort_by(|a, b| a.1.total_cmp(&b.1));
+        // R1 p12: reveal every declared card before any initiation effects run.
+        for (id, _) in &declared {
+            let conflict = self.conflict(id)?;
+            let initiator = conflict.initiator_seat.clone();
+            let separate = conflict.agenda_round_separate_reveal != Some(false);
+            if let Some(card_id) = conflict
+                .card_instance_id
+                .clone()
+                .filter(|card| !card.is_empty())
+            {
+                if separate {
+                    self.agenda_round_reveal(&card_id, &initiator)?;
+                }
+                self.copy_entry_shadow_pay(&initiator, &card_id)?;
+                self.instance_mut(&card_id)?.face_down = false;
+            }
+            self.conflict_mut(id)?.face_down = false;
+        }
+        for (id, _) in &declared {
+            let turn = self.state.turn;
+            let conflict = self.conflict_mut(id)?;
+            conflict.face_down = false;
+            conflict.status = ConflictStateStatus::Initiated;
+            conflict.initiated_turn = Some(turn);
+            self.determine_declaration_conflict(id)?;
+            self.apply_initiation_support(id)?;
+            let conflict = self.conflict(id)?;
+            let initiator = conflict.initiator_seat.clone();
+            let kind = conflict.r#type.clone();
+            if let Some(card_id) = conflict
+                .card_instance_id
+                .clone()
+                .filter(|card| !card.is_empty())
+            {
+                self.instance_mut(&card_id)?.face_down = false;
+            }
+            let message = format!("{} reveals a {kind} conflict.", self.name(&initiator));
+            self.log("public", &message, None)?;
+        }
+        for (id, _) in &declared {
+            let conflict = self.conflict(id)?;
+            let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
+            if conflict.declaration_blanked_at_reveal != Some(true)
+                && behavior.as_ref().is_some_and(|b| {
+                    b.conflict
+                        .as_ref()
+                        .is_some_and(|c| c.conference == Some(ConflictBehaviorConference::Bluff))
+                })
+            {
+                let target_id = conflict.target_card_id.clone().unwrap_or_default();
+                let generation = conflict.target_card_generation;
+                let turn = self.state.turn;
+                if let Some(target) = self.state.instances.get_mut(&target_id)
+                    && Some(target.entry_generation) == generation
+                {
+                    target.bluff_reveal_ban = Some(literal(json!({
+                        "turn": turn,
+                        "generation": target.entry_generation,
+                    }))?);
+                }
+            }
+        }
+        self.complete_verdict_reveal()
+    }
+
+    // ts: Engine.agendaRoundReveal
+    fn agenda_round_reveal(&mut self, card_id: &str, actor: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        if card.face_down && !self.recurring_free_reveal(card) {
+            let fee = self.agenda_round_fee(actor)?;
+            if let Some(error) = self.pay_influence_outside_actions(actor, fee)? {
+                return Err(EngineError::Rejected(error));
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.copyEntryShadowPay
+    /// A copied Shadow War permission source is not translated.
+    fn copy_entry_shadow_pay(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let admitted = card
+            .shadow_of_shadow_admission
+            .as_ref()
+            .is_some_and(|grant| {
+                grant.actor == actor
+                    && grant.generation == card.entry_generation
+                    && grant.turn == self.state.turn
+            });
+        if admitted {
+            return Ok(());
+        }
+        if !self.copy_entry_shadow_sources(actor, card)?.is_empty() {
+            return unsupported("copyEntryShadowPay");
+        }
+        let behavior = self.behavior(card)?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let needs_conflict_war = !self.state.shadow_war
+            && spec.is_some_and(|s| {
+                s.requires_shadow_war == Some(true)
+                    || s.condition_conflict
+                        == Some(crate::model::ConflictBehaviorConditionConflict::ForceBack)
+            });
+        let needs_war = behavior.as_ref().is_some_and(|b| {
+            let during = b
+                .character
+                .as_ref()
+                .is_some_and(|c| c.sponsor_during_shadow_war == Some(true))
+                || b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.sponsor_during_shadow_war == Some(true));
+            during && !self.state.shadow_war
+                || b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.sponsor_after_shadow_war_and_named_entry.is_some())
+        });
+        if needs_war || needs_conflict_war {
+            return unsupported("shadowWarSponsorAdmitted");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.determineDeclarationConflict
+    /// R2:p28:e7: declaration determines conflict effects at reveal, not resolution.
+    fn determine_declaration_conflict(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let Some(card_id) = conflict
+            .card_instance_id
+            .clone()
+            .filter(|card| !card.is_empty())
+        else {
+            return Ok(());
+        };
+        let behavior_id = conflict.behavior_id.clone();
+        let Some(card) = self.state.instances.get(&card_id) else {
+            return Ok(());
+        };
+        let generation = card.entry_generation;
+        let behavior = crate::engine::content::get_behavior(Some(&behavior_id))?;
+        let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        if rule.is_some_and(|r| r.late_conflict_kind.is_some() || r.dual_conflict_type.is_some()) {
+            return unsupported("determineDeclarationConflict: a late conflict");
+        }
+        let blanked = self.reader().declaration_blanks(card)?;
+        let card_behavior = self.behavior(card)?;
+        let effect = card_behavior.as_ref().and_then(|b| b.conflict.clone());
+        let shadow = self.play_shadow_influence(card)?;
+        let vorlon = self.play_vorlon_influence(card)?;
+        let conflict = self.conflict_mut(id)?;
+        conflict.declaration_source_generation = Some(generation);
+        conflict.declaration_blanked_at_reveal = Some(blanked);
+        let Some(effect) = effect else {
+            return Ok(());
+        };
+        if let Some(ability) = conflict.declared_ability {
+            conflict.r#type = serde_json::to_value(ability)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .ok_or(EngineError::Invariant("an ability name"))?;
+        }
+        conflict.resolve_first = effect.resolve_first;
+        conflict.resolve_last = effect.resolve_last;
+        conflict.reward_margin = effect
+            .reward_margin
+            .map(|margin| safe_integer(margin.0, "rewardMargin"))
+            .transpose()?;
+        conflict.multi_side = effect.multi_side;
+        // Numeric effects are determined at reveal too; the template's zero is only a default.
+        match effect.automatic_opposition_from {
+            Some(ConflictBehaviorAutomaticOppositionFrom::ShadowInfluence) => {
+                conflict.automatic_opposition = safe_integer(shadow, "automaticOpposition")?;
+            }
+            Some(ConflictBehaviorAutomaticOppositionFrom::MaxShadowVorlon) => {
+                conflict.automatic_opposition =
+                    safe_integer(crate::model::js::max(shadow, vorlon), "automaticOpposition")?;
+            }
+            _ => {
+                if effect
+                    .automatic_opposition_from_target_faction_marks
+                    .is_none()
+                    && effect.search_outcome
+                        != Some(crate::model::ConflictBehaviorSearchOutcome::Unrest)
+                {
+                    conflict.automatic_opposition =
+                        safe_integer(effect.automatic_opposition.0, "automaticOpposition")?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The `cosmic.initiationCost` branch of `applyInitiationSupport`: the initiator pays the
+    /// printed cost, or the conflict is canceled and its card discarded.
+    fn pay_initiation_text_cost(
+        &mut self,
+        id: &str,
+        spec: &crate::model::ConflictBehavior,
+        cost: f64,
+        card_id: &str,
+    ) -> EngineResult<()> {
+        if spec.cosmic_outcome == Some(crate::model::ConflictBehaviorCosmicOutcome::Coup) {
+            return unsupported("cosmicCoupTarget");
+        }
+        let initiator = self.conflict(id)?.initiator_seat.clone();
+        let seat = faction(&self.state, &initiator)?;
+        let ordinary_before = seat.applied_influence;
+        let temporary_before = seat.temporary_influence;
+        self.conflict_mut(id)?.initiation_text_cost_paid = Some(true);
+        if self
+            .pay_influence_outside_actions(&initiator, cost)?
+            .is_some()
+        {
+            self.conflict_mut(id)?.status = ConflictStateStatus::Canceled;
+            if self.state.instances.contains_key(card_id) {
+                self.move_zone(card_id, ZoneName::Discard)?;
+            }
+            return Ok(());
+        }
+        let paid = safe_integer(cost, "initiationCost")?;
+        let conflict = self.conflict_mut(id)?;
+        conflict.initiation_influence_cost =
+            Some(conflict.initiation_influence_cost.unwrap_or(0) + paid);
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let seat = faction(&self.state, &initiator)?;
+        let mut operation = json!({
+            "id": format!("op-{serial}"),
+            "kind": "effectTextApplication",
+            "seatId": seat.seat_id,
+            "amount": paid,
+            "ordinaryApplied": seat.applied_influence - ordinary_before,
+            "temporaryApplied": temporary_before - seat.temporary_influence,
+            "conflictId": id,
+            "reversible": false,
+            "reversed": false,
+        });
+        if self.state.instances.contains_key(card_id)
+            && let Some(map) = operation.as_object_mut()
+        {
+            map.insert("sourceInstanceId".to_owned(), json!(card_id));
+        }
+        let operation = literal(operation)?;
+        self.state.operations.push(operation);
+        Ok(())
+    }
+
+    // ts: Engine.applyInitiationSupport
+    /// Treaty opposition, initiation text, plague species, late raids, the virus, arrogance,
+    /// Death of Kosh, Force Majeure and taking sides are not translated.
+    fn apply_initiation_support(&mut self, id: &str) -> EngineResult<()> {
+        let conflict = self.conflict(id)?;
+        let behavior = crate::engine::content::get_behavior(Some(&conflict.behavior_id))?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let initiator = conflict.initiator_seat.clone();
+        let initiated = conflict.status == ConflictStateStatus::Initiated;
+        let card_id = conflict.card_instance_id.clone().unwrap_or_default();
+        let conflict_type = conflict.r#type.clone();
+        let blanked = conflict.declaration_blanked_at_reveal == Some(true);
+        let war = conflict.war;
+        if spec.is_some_and(|s| s.conflict_control == Some(ConflictBehaviorConflictControl::Treaty))
+            && conflict.target_faction_seat.is_some()
+        {
+            return unsupported("applyInitiationSupport: treaty opposition");
+        }
+        // ts: Engine.agendaRoundApplyInitiation
+        if conflict.agenda_round_initiation_done != Some(true) && initiated {
+            let ops_pending = conflict
+                .initiation_operations
+                .as_ref()
+                .is_some_and(|ops| !ops.is_empty());
+            if !(blanked || ops_pending)
+                && self.state.instances.contains_key(&card_id)
+                && let Some(effect) = spec
+            {
+                if effect.on_initiate_ambassador_marks.is_some()
+                    || effect.on_initiate_set_unrest.is_some()
+                {
+                    return unsupported("agendaRoundApplyInitiation");
+                }
+                self.conflict_mut(id)?
+                    .initiation_operations
+                    .get_or_insert_with(Vec::new);
+            }
+            self.conflict_mut(id)?.agenda_round_initiation_done = Some(true);
+        }
+        if spec
+            .is_some_and(|s| s.council_policy == Some(crate::model::EffectOpObject70Kind::Plague))
+        {
+            return unsupported("applyInitiationSupport: plague species");
+        }
+        if let Some(spec) = spec {
+            let raid = spec.late_conflict_kind
+                == Some(crate::model::ConflictBehaviorLateConflictKind::Raid);
+            if raid && conflict_type == "military" && !blanked {
+                return unsupported("applyInitiationSupport: a late raid");
+            }
+        }
+        if let Some(source) = self.state.instances.get(&card_id)
+            && source.search_magic_support.as_ref().is_some_and(|magic| {
+                magic.turn == self.state.turn && magic.generation == source.entry_generation
+            })
+        {
+            return unsupported("applyInitiationSupport: search magic");
+        }
+        if let Some(spec) = spec {
+            if spec.condition_conflict
+                == Some(crate::model::ConflictBehaviorConditionConflict::Virus)
+            {
+                return unsupported("applyInitiationSupport: the virus");
+            }
+            if let Some(cost) = spec
+                .initiation_cost
+                .filter(|cost| crate::model::js::truthy_number(cost.0))
+                && self.conflict(id)?.initiation_text_cost_paid != Some(true)
+            {
+                self.pay_initiation_text_cost(id, spec, cost.0, &card_id)?;
+                if self.conflict(id)?.status == ConflictStateStatus::Canceled {
+                    return Ok(());
+                }
+            }
+            if spec.cosmic_outcome == Some(crate::model::ConflictBehaviorCosmicOutcome::Arrogant)
+                && self.conflict(id)?.cosmic_ambassadors.is_none()
+            {
+                return unsupported("applyInitiationSupport: arrogant ambassadors");
+            }
+        }
+        if self.conflict(id)?.seasons_sources.is_none() {
+            let multi_side = self.conflict(id)?.multi_side;
+            let mut seasons = Vec::new();
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.enhancement.as_ref().is_some_and(|e| {
+                            e.attachment_policy
+                                == Some(crate::model::EnhancementBehaviorAttachmentPolicy::Seasons)
+                        })
+                    })
+                    && source.controller_seat != initiator
+                    && !multi_side
+                {
+                    seasons.push(json!({ "id": source.id, "generation": source.entry_generation }));
+                }
+            }
+            let seasons = literal(Value::Array(seasons))?;
+            self.conflict_mut(id)?.seasons_sources = Some(seasons);
+        }
+        if !blanked
+            && spec.is_some_and(|s| s.death_of_kosh == Some(true))
+            && self.conflict(id)?.targeted_initiation_done != Some(true)
+        {
+            return unsupported("applyInitiationSupport: Death of Kosh");
+        }
+        if war {
+            for source in controlled(&self.state.instances, &initiator) {
+                if source.zone == ZoneName::Agenda
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.agenda
+                            .as_ref()
+                            .is_some_and(|a| a.force_majeure == Some(true))
+                    })
+                {
+                    return unsupported("applyInitiationSupport: Force Majeure");
+                }
+            }
+        }
+        if initiated
+            && !blanked
+            && spec.is_some_and(|s| s.continuity_policy == Some(ContinuityCardPolicy::WarCrimes))
+            && self.conflict(id)?.agenda_victory_war_vote.is_none()
+        {
+            let vote = literal(json!({
+                "turn": self.state.turn, "called": false, "passed": false,
+            }))?;
+            self.conflict_mut(id)?.agenda_victory_war_vote = Some(vote);
+        }
+        if initiated && self.conflict(id)?.politics_initiated != Some(true) {
+            // ts: Engine.politicsMilitaryInitiated
+            if conflict_type == "military" {
+                for source in self.state.instances.values() {
+                    if self.continuity_kind(source)? == Some(ContinuityCardPolicy::TakingSides)
+                        && self.in_play(source)
+                    {
+                        return unsupported("politicsMilitaryInitiated");
+                    }
+                }
+            }
+            self.conflict_mut(id)?.politics_initiated = Some(true);
+        }
+        let conflict = self.conflict(id)?;
+        if conflict.initiation_automatic_support.is_some() {
+            return Ok(());
+        }
+        let magic = conflict.search_magic_support.map_or(0.0, |m| m.0);
+        let rules = self
+            .active_turn_rules(TurnRuleKind::AutomaticConflictSupport)
+            .iter()
+            .filter(|rule| rule.target_seat.as_deref() == Some(initiator.as_str()))
+            .count();
+        let mut bonus = 0.0;
+        for card in controlled(&self.state.instances, &initiator) {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !self.host_text_blanked(card)?
+                && let Some(behavior) = self.behavior(card)?
+                && let Some(support) = behavior
+                    .character
+                    .as_ref()
+                    .and_then(|c| c.on_initiate_automatic_support.as_ref())
+                && support.conflict_type == conflict_type
+            {
+                bonus += support.amount.0;
+            }
+        }
+        let total =
+            magic + 10.0 * super::helpers::length_i64(rules, "support rules")? as f64 + bonus;
+        let conflict = self.conflict_mut(id)?;
+        conflict.initiated_type = Some(conflict_type);
+        conflict.initiation_automatic_support =
+            Some(safe_integer(total, "initiationAutomaticSupport")?);
+        Ok(())
+    }
+}

@@ -47,6 +47,7 @@ pub const METHODS: &[&str] = &[
     "canPromoteRequirements",
     "canSponsor",
     "canSponsorRequirements",
+    "cardConflictOfferLegal",
     "cardEntryApplication",
     "chainOfCommandBlocksLead",
     "checkShadowWarThreshold",
@@ -56,9 +57,11 @@ pub const METHODS: &[&str] = &[
     "conflictStrength",
     "continuityKind",
     "continuitySources",
+    "conversionDeclarationAllowed",
     "copiedApplicationCapacity",
     "copiedEventPayment",
     "currentVictoryCandidates",
+    "declareThrough",
     "def",
     "defenseTreatyAuthority",
     "discardHand",
@@ -131,6 +134,7 @@ pub const METHODS: &[&str] = &[
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
     "removeInstance",
+    "resolveDeclare",
     "responseEventLegal",
     "roundControlAllowed",
     "roundDefinitionAllowed",
@@ -161,6 +165,8 @@ pub const METHODS: &[&str] = &[
     "takeOverBlocks",
     "targetsFor",
     "vorlonDreamPotential",
+    "warConflictEnemySeats",
+    "warTargetCosts",
 ];
 
 #[derive(Debug)]
@@ -828,14 +834,40 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             mutate(engine, |copy| copy.probe_discard_hand(seat))
         }
         "checkVictory" => {
-            let win = arguments.text(0)? == "win";
+            let mode = arguments.text(0)?;
             mutate(engine, |copy| {
                 copy.state.pending = None;
-                if win && let Some(seat) = copy.state.factions.first_mut() {
-                    seat.influence_rating = 40;
-                }
+                copy.probe_victory_setup(mode);
                 copy.check_victory()
             })
+        }
+        "cardConflictOfferLegal" => json(engine.card_conflict_offer_legal(
+            arguments.text(0)?,
+            arguments.card(1)?,
+            arguments.parsed(2)?,
+            arguments.parsed(3)?,
+        )?),
+        "conversionDeclarationAllowed" => {
+            json(engine.conversion_declaration_allowed(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "warConflictEnemySeats" => json(engine.war_conflict_enemy_seats(arguments.text(0)?)?),
+        "warTargetCosts" => json(
+            engine
+                .war_target_costs(arguments.text(0)?)?
+                .into_iter()
+                .map(JsNumber)
+                .collect::<Vec<_>>(),
+        ),
+        "resolveDeclare" => {
+            let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| {
+                copy.state.pending = None;
+                copy.resolve_declare(actor, option)
+            })
+        }
+        "declareThrough" => {
+            let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_declare_through(actor, option))
         }
         "currentVictoryCandidates" => json(engine.current_victory_candidates()?),
         "stats.powerOf" => json(JsNumber(engine.power_of(arguments.seat(0)?)?)),
@@ -897,6 +929,54 @@ mod tests {
 }
 
 impl Engine {
+    /// The `checkVictory` probe's boards: "win" raises the first faction high enough to win,
+    /// "win-clear" also empties every other rating, so that a victory is certain.
+    fn probe_victory_setup(&mut self, mode: &str) {
+        if mode != "win" && mode != "win-clear" {
+            return;
+        }
+        for (index, seat) in self.state.factions.iter_mut().enumerate() {
+            if index == 0 {
+                seat.influence_rating = 40;
+                if mode == "win-clear" {
+                    seat.standard_victory_eligible = true;
+                }
+            } else if mode == "win-clear" {
+                seat.influence_rating = 0;
+            }
+        }
+    }
+
+    /// The `declareThrough` probe: a declaration, its target answered with the first option, and
+    /// every later seat declining, which reveals the declared conflicts.
+    fn probe_declare_through(&mut self, actor: &str, option: &str) -> Result<(), EngineError> {
+        self.state.pending = None;
+        self.resolve_declare(actor, option)?;
+        for _ in 0..8 {
+            let Some(pending) = self.state.pending.clone() else {
+                break;
+            };
+            let chooser = pending.chooser_seat.clone();
+            if pending.flow() == Some("declare") {
+                self.state.pending = None;
+                self.resolve_declare(&chooser, "decline")?;
+                continue;
+            }
+            let Some(first) = pending.options.first().map(|choice| choice.id.clone()) else {
+                break;
+            };
+            if !pending
+                .flow()
+                .is_some_and(|flow| flow.ends_with("-target"))
+            {
+                break;
+            }
+            self.state.pending = None;
+            self.resolve_option_native(&chooser, &pending, &[first])?;
+        }
+        Ok(())
+    }
+
     /// The `discardHand` probe: a seat's whole hand discarded in one batch.
     fn probe_discard_hand(&mut self, seat: &str) -> Result<(), EngineError> {
         let ids: Vec<String> = self.hand(seat)?.iter().map(|card| card.id.clone()).collect();
