@@ -246,12 +246,27 @@ impl Engine {
         self.context.command_checkpoint = Some(Box::new(backup.clone()));
         self.context.executing_command = Some(ExecutingCommand {
             actor: actor.to_owned(),
+            command: command.clone(),
         });
+        self.context.replaying_command = None;
+        self.context.discard_answer_cursor = 0;
+        self.context.discard_batch_serial = 0;
         let outcome = self.run_command(actor, command);
         let result = match outcome {
             Ok(Ok(result)) => Ok(result),
             Ok(Err(error)) => self.fail(backup, command, &error.code, &error.message),
             Err(EngineError::Rejected(message)) => self.fail(backup, command, "illegal", &message),
+            // The control-flow exceptions: the scopes the throw left unwind, and `success()` runs.
+            Err(EngineError::Paused | EngineError::Settled) => {
+                let context = std::mem::take(&mut self.context);
+                self.context = super::CommandContext {
+                    executing_command: context.executing_command,
+                    command_checkpoint: context.command_checkpoint,
+                    aid_quoted_fees: context.aid_quoted_fees,
+                    ..super::CommandContext::default()
+                };
+                self.succeed(command)
+            }
             Err(error) => Err(error),
         };
         // `finally`: these scoped values never outlive the command.
@@ -261,6 +276,7 @@ impl Engine {
         self.context.command_checkpoint = None;
         self.context.executing_command = None;
         self.context.discard_batch = None;
+        self.context.replaying_command = None;
         result
     }
 

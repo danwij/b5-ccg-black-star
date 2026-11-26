@@ -96,6 +96,12 @@ pub const METHODS: &[&str] = &[
     "optionalSponsorSavings",
     "participationOptions",
     "paymentSpendable",
+    "drawsForbidden",
+    "forfeitsFreeDraw",
+    "freeDrawCounts",
+    "paidDrawCost",
+    "discardHand",
+    "drawRound",
     "permanentElder",
     "playDefinitionAllowed",
     "politicalRace",
@@ -807,6 +813,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             json(engine.identity_allows(&*engine.def(arguments.card(0)?)?, seat.as_deref())?)
         }
         "paymentSpendable" => json(engine.payment_spendable(arguments.seat(0)?)?),
+        "drawsForbidden" => json(engine.draws_forbidden(arguments.text(0)?)?),
+        "forfeitsFreeDraw" => json(engine.forfeits_free_draw(arguments.text(0)?)?),
+        "freeDrawCounts" => {
+            let (minimum, maximum) = engine.free_draw_counts(arguments.text(0)?)?;
+            Ok(serde_json::json!({ "minimum": minimum, "maximum": maximum }))
+        }
+        "paidDrawCost" => json(engine.paid_draw_cost(arguments.text(0)?)?),
+        "discardHand" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| copy.probe_discard_hand(seat))
+        }
+        "drawRound" => {
+            let discard = arguments.text(0)? == "discard";
+            mutate(engine, |copy| copy.probe_draw_round(discard))
+        }
         "playDefinitionAllowed" => {
             let seat: Option<String> = arguments.parsed(1)?;
             json(
@@ -857,5 +878,66 @@ mod tests {
         let mut sorted = METHODS.to_vec();
         sorted.sort_unstable();
         assert_eq!(sorted, METHODS, "keep METHODS sorted");
+    }
+}
+
+impl Engine {
+    /// The `discardHand` probe: a seat's whole hand discarded in one batch.
+    fn probe_discard_hand(&mut self, seat: &str) -> Result<(), EngineError> {
+        let ids: Vec<String> = self.hand(seat)?.iter().map(|card| card.id.clone()).collect();
+        self.with_discard_batch(|engine| {
+            for id in &ids {
+                engine.move_zone(id, ZoneName::Discard)?;
+            }
+            Ok(())
+        })
+    }
+
+    /// The `drawRound` probe: a Draw round from its first discard prompt, answered by every seat
+    /// but the last.
+    fn probe_draw_round(&mut self, discard: bool) -> Result<(), EngineError> {
+        self.state.pending = None;
+        self.state.phase = crate::model::PhaseName::Draw;
+        self.state.cursor = 0;
+        self.prompt_discard()?;
+        let seats = super::helpers::length_i64(self.turn_order().len(), "drawRound: seats")?;
+        for step in 0..12 {
+            if self.state.cursor >= seats - 1 {
+                break;
+            }
+            let Some(pending) = self.state.pending.take() else {
+                break;
+            };
+            let actor = pending.chooser_seat.clone();
+            match pending.flow() {
+                Some("discard") => {
+                    let option = pending
+                        .options
+                        .get(1)
+                        .filter(|_| discard && step % 2 == 0)
+                        .map_or("none", |option| option.id.as_str())
+                        .to_owned();
+                    self.finish_discard(&actor, &[option])?;
+                }
+                Some("buy") => {
+                    let buy = discard && pending.options.iter().any(|option| option.id == "buy");
+                    self.finish_buy(&actor, if buy { "buy" } else { "decline" })?;
+                }
+                Some("forfeit-pick") => {
+                    let option = pending
+                        .options
+                        .first()
+                        .ok_or(EngineError::Invariant("drawRound: no forfeit option"))?
+                        .id
+                        .clone();
+                    self.finish_forfeit_pick(&actor, &option)?;
+                }
+                _ => {
+                    self.state.pending = Some(pending);
+                    break;
+                }
+            }
+        }
+        Ok(())
     }
 }

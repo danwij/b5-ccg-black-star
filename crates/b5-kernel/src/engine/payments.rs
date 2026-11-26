@@ -12,8 +12,8 @@ use super::{
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    BehaviorFinalPaymentKind, CardInstance, CardInstanceCopiedApplication, FactionState, PhaseName,
-    js,
+    BehaviorFinalPaymentKind, CardInstance, CardInstanceCopiedApplication, FactionState, JsNumber,
+    PhaseName, js,
 };
 
 // ts: restrictedRestored (stats.ts)
@@ -59,6 +59,78 @@ pub(crate) fn spendable(entry: &FactionState) -> f64 {
         available_ordinary(entry) + entry.temporary_influence as f64 + quote,
         limit,
     )
+}
+
+// ts: applyInfluence (stats.ts)
+/// Apply a cost from ordinary influence first, then temporary influence, which also spends the
+/// active scheduled grants. Returns TypeScript's error message.
+pub(crate) fn apply_influence(
+    entry: &mut FactionState,
+    amount: f64,
+) -> EngineResult<Option<String>> {
+    if amount < 0.0 {
+        return Ok(Some("Influence costs cannot be negative.".to_owned()));
+    }
+    if amount == 0.0 {
+        return Ok(None);
+    }
+    let limit = if entry
+        .continuity_application
+        .as_ref()
+        .is_some_and(|application| application.limit.is_some())
+    {
+        spendable(entry)
+    } else {
+        f64::INFINITY
+    };
+    let planned = crate::influence_payment::plan_influence_payment(
+        amount,
+        available_ordinary(entry),
+        entry.temporary_influence as f64,
+        limit,
+        None,
+    );
+    let (ordinary, temporary) = match planned {
+        Ok(split) => split,
+        Err(rejection) => {
+            use crate::influence_payment::PaymentRejection;
+            let message = match rejection {
+                PaymentRejection::Balance => "Balance prevents this influence application.",
+                PaymentRejection::IncorrectTotal => "Payment does not match the cost.",
+                PaymentRejection::InsufficientInfluence => "Not enough influence.",
+            };
+            return Ok(Some(message.to_owned()));
+        }
+    };
+    let whole = |value: f64| {
+        JsNumber(value)
+            .to_safe_integer()
+            .ok_or_else(|| EngineError::Unrepresentable(format!("an influence payment {value}")))
+    };
+    let (ordinary, temporary, total) = (whole(ordinary)?, whole(temporary)?, whole(amount)?);
+    if let Some(application) = entry.continuity_application.as_mut() {
+        application.applied += total;
+    }
+    entry.applied_influence += ordinary;
+    entry.temporary_influence -= temporary;
+    let mut expiring = temporary;
+    for grant in entry.scheduled_influence.iter_mut().flatten() {
+        if grant.activated != Some(true)
+            || grant.suspended == Some(true)
+            || grant.purpose.is_some()
+            || expiring <= 0
+        {
+            continue;
+        }
+        let remaining = grant.remaining.unwrap_or(grant.amount);
+        let used = expiring.min(remaining);
+        grant.remaining = Some(remaining - used);
+        if let Some(spent) = grant.allowance_spent.as_mut() {
+            *spent += used;
+        }
+        expiring -= used;
+    }
+    Ok(None)
 }
 
 /// ts: the data fields of `PaymentHooks` (final-payments.ts) that `finalPaymentHooks` fills.

@@ -246,6 +246,37 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "reconcileDirectRating", calls: () => [[]], mutates: true },
   { method: "reconcileIsaFormation", calls: () => [[]], mutates: true },
   { method: "reconcileMartialLaw", calls: () => [[]], mutates: true },
+  { method: "drawsForbidden", calls: seatIds },
+  { method: "forfeitsFreeDraw", calls: seatIds },
+  { method: "freeDrawCounts", calls: seatIds },
+  { method: "paidDrawCost", calls: seatIds },
+  // Every card of a seat's hand discarded together, which the engine records without an ordering
+  // choice outside a command.
+  { method: "discardHand", variantOf: "moveZone", mutates: true, calls: engine => engine.state.status === "playing" ? seatIds(engine) : [],
+    run: (copy: Engine, seat: string) => internal(copy).withDiscardBatch!(() => {
+      for (const card of internal(copy).hand!(seat) as CardInstance[]) internal(copy).moveZone!(card, "discard");
+    }) },
+  // A Draw round from its first discard prompt, answered by every seat but the last (whose answers
+  // end the round): "discard" discards at every other prompt and buys, "pass" only moves on.
+  { method: "drawRound", variantOf: "promptDiscard", mutates: true,
+    calls: engine => engine.state.status === "playing" ? ["pass", "discard"].map(mode => [same(mode)]) : [],
+    run: (copy: Engine, mode: string) => {
+      copy.state.pending = null;
+      copy.state.phase = "draw";
+      copy.state.cursor = 0;
+      internal(copy).promptDiscard!();
+      const seatCount = (internal(copy).turnOrder!() as string[]).length;
+      for (let step = 0; step < 12; step++) {
+        const pending = copy.state.pending as Engine["state"]["pending"];
+        if (!pending || copy.state.cursor >= seatCount - 1) break;
+        const flow = pending.resume.flow, actor = pending.chooserSeat, options = pending.options;
+        copy.state.pending = null;
+        if (flow === "discard") internal(copy).finishDiscard!(actor, [mode === "discard" && step % 2 === 0 && options.length > 1 ? options[1]!.id : "none"], pending);
+        else if (flow === "buy") internal(copy).finishBuy!(actor, mode === "discard" && options.some(option => option.id === "buy") ? "buy" : "decline");
+        else if (flow === "forfeit-pick") internal(copy).finishForfeitPick!(actor, options[0]!.id);
+        else { copy.state.pending = pending; break; }
+      }
+    } },
   { method: "reconcileProvidedHostMarks", calls: () => [[]], mutates: true },
   { method: "reconcileRecoveryConstraints", calls: () => [[]], mutates: true },
   { method: "reconcileRootControl", calls: () => [[]], mutates: true },

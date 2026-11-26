@@ -12,7 +12,6 @@ use crate::model::{
     Behavior, CardInstance, ContinuityCardPolicy, DrawRoundStart, FreeDrawForfeits,
     JsRecord, OngoingCardPolicy, PhaseName, TurnRuleKind, ZoneName,
 };
-use serde_json::{Map, Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -408,68 +407,6 @@ impl Engine {
             .get_mut(id)
             .ok_or(EngineError::Invariant("a drawn card is missing"))?
             .face_down = false;
-        Ok(())
-    }
-
-    // ts: Engine.promptDiscard
-    /// The first discard prompt of the Draw round.
-    fn prompt_discard(&mut self) -> EngineResult<()> {
-        let turn = self.state.turn;
-        guard(
-            self.state
-                .apocalypse_purges
-                .iter()
-                .flatten()
-                .any(|obligation| obligation.done != Some(true) && obligation.turn == turn),
-            "apocalypseDrawPurges",
-        )?;
-        let seats = self.turn_order();
-        let cursor = usize::try_from(self.state.cursor)
-            .map_err(|_| EngineError::Invariant("cursor is negative"))?;
-        let Some(seat_id) = seats.get(cursor).cloned() else {
-            return unsupported("promptDiscard: the end of the discard round");
-        };
-        let mut options = vec![json!({ "id": "none", "label": "Done discarding" })];
-        for card in self.hand(&seat_id)? {
-            options.push(json!({
-                "id": format!("discard:{}", card.id),
-                "label": format!("Discard {}", self.def(card)?.name),
-            }));
-        }
-        let at_war = self.at_war(&seat_id);
-        guard(at_war, "surrenderOptions")?;
-        guard(
-            self.state
-                .relations
-                .iter()
-                .any(|relation| relation.kind == "neutrality" && relation.treaty.is_some()),
-            "neutralityCancelOptions",
-        )?;
-        self.refuse_in_play("drawServiceOptions", |_, behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|e| e.draw_rotation_cycle == Some(true))
-                || behavior
-                    .character
-                    .as_ref()
-                    .is_some_and(|c| c.draw_crusade_service_cost.is_some())
-        })?;
-        let partial = json!({
-            "chooserSeat": seat_id,
-            "kind": "discard",
-            "optional": true,
-            "visibility": "chooser",
-            "prompt": "Discard cards from hand, then choose Done discarding to continue to the draw step.",
-            "publicPrompt": format!("{} is choosing discards.", self.name(&seat_id)),
-            "options": options,
-            "min": 1,
-            "max": 1,
-        });
-        let mut resume = Map::new();
-        resume.insert("flow".to_owned(), Value::from("discard"));
-        let choice = self.choice(partial, resume)?;
-        self.prompt(choice);
         Ok(())
     }
 }

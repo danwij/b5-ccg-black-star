@@ -12,13 +12,14 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, CharacterBehaviorCharacterPolicy, CharacterBehaviorRoundCharacter,
-    ConflictStateStatus, EnhancementBehaviorMagePolicy, FactionStateRoundGambler, JsRecord,
+    ConflictStateStatus, DiscardOrderBatchOwners, DiscardOrderBatchOwnersCards,
+    EnhancementBehaviorMagePolicy, FactionStateRoundGambler, JsRecord,
     OngoingCardPolicy, ZoneName, js,
 };
 use serde_json::Value;
 
 /// A list names the same card twice.
-fn repeats(ids: &[String]) -> bool {
+pub(crate) fn repeats(ids: &[String]) -> bool {
     ids.iter()
         .enumerate()
         .any(|(index, id)| ids.iter().take(index).any(|earlier| earlier == id))
@@ -435,7 +436,7 @@ impl Engine {
     }
 
     // ts: checkedPile (discard-order.ts), with a legacy unordered tail allowed
-    fn checked_discard_pile(&self, owner: &str, incoming: &[String]) -> EngineResult<Vec<String>> {
+    pub(crate) fn checked_discard_pile(&self, owner: &str, incoming: &[String]) -> EngineResult<Vec<String>> {
         let rejected = |message: &str| Err(EngineError::Rejected(message.to_owned()));
         let pile: Vec<String> = self
             .state
@@ -492,7 +493,7 @@ impl Engine {
 
     // ts: Engine.settleDiscardBatch
     /// Order the cards that entered discard piles. Several cards of one owner need the owner's
-    /// ordering choice during a command, which is not translated.
+    /// ordering choice during a command.
     pub(crate) fn settle_discard_batch(&mut self, ids: &[String]) -> EngineResult<()> {
         if ids.is_empty() {
             return Ok(());
@@ -519,37 +520,42 @@ impl Engine {
         let mut batch = Vec::with_capacity(owners.len());
         for (owner, cards) in owners {
             let previous = self.checked_discard_pile(&owner, &cards)?;
-            batch.push((owner, cards, previous));
+            let mut references = Vec::with_capacity(cards.len());
+            for id in &cards {
+                references.push(DiscardOrderBatchOwnersCards {
+                    instance_id: id.clone(),
+                    generation: self.instance_ref(id)?.entry_generation,
+                });
+            }
+            batch.push(DiscardOrderBatchOwners {
+                owner_seat: owner,
+                previous_top_to_bottom: previous,
+                cards: references,
+            });
         }
         // Outside a command no chooser is authenticated, so the order stays unknown.
         let administrative = self.context.command_checkpoint.is_none()
             || self.context.executing_command.is_none();
-        for (owner, cards, previous) in batch {
-            if cards.len() > 1 {
-                if !administrative {
-                    return Err(EngineError::Unsupported("promptDiscardOrder"));
-                }
+        for owner in batch {
+            let cards = super::discard_order::batch_card_ids(&owner);
+            if administrative && cards.len() > 1 {
                 let mut unknown = self
                     .state
                     .discard_unknown
                     .as_ref()
-                    .and_then(|unknown| unknown.get(&owner))
+                    .and_then(|unknown| unknown.get(&owner.owner_seat))
                     .cloned()
                     .unwrap_or_default();
                 unknown.extend(cards);
                 self.state
                     .discard_unknown
                     .get_or_insert_with(JsRecord::new)
-                    .insert(owner, unknown)?;
-                continue;
+                    .insert(owner.owner_seat, unknown)?;
+            } else if cards.len() > 1 {
+                self.order_discard_batch(owner, ids)?;
+            } else {
+                self.finish_discard_order(&owner, &cards)?;
             }
-            // ts: finishDiscardOrder (discard-order.ts), for one card
-            let mut next = cards;
-            next.extend(previous);
-            self.state
-                .discard_order
-                .get_or_insert_with(JsRecord::new)
-                .insert(owner, next)?;
         }
         // `discardService().enqueue` records nothing without a discard origin.
         Ok(())

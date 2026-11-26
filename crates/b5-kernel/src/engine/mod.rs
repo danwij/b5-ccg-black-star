@@ -26,6 +26,8 @@ mod conflict_scoring;
 mod continuity_reconcile;
 mod declarations;
 mod definitions;
+mod discard_order;
+mod draw;
 mod effect_scope;
 pub mod error;
 mod event_costs;
@@ -125,6 +127,12 @@ pub(crate) struct CommandContext {
     pub(crate) unstuck_transition: bool,
     /// ts: Engine.discardBatch: discards collected to settle together.
     pub(crate) discard_batch: Option<Vec<String>>,
+    /// ts: Engine.replayingCommand: the paused command being replayed with its answers.
+    pub(crate) replaying_command: Option<Box<crate::model::DiscardCommandContinuation>>,
+    /// ts: Engine.discardAnswerCursor: the replayed discard orders used so far.
+    pub(crate) discard_answer_cursor: usize,
+    /// ts: Engine.discardBatchSerial: the multi-card discard batches seen in this command.
+    pub(crate) discard_batch_serial: i64,
     /// ts: Engine.eventPaymentSource: the event whose influence is being paid.
     pub(crate) event_payment_source: Option<EventPaymentSource>,
     /// ts: Engine.nativeCharacterActor: the native character action being paid for.
@@ -185,11 +193,11 @@ pub(crate) struct IdGeneration {
     pub(crate) generation: i64,
 }
 
-/// ts: the type of `Engine.executingCommand`, with the fields translated methods read so far
-/// (`command` joins when `apply` is translated).
+/// ts: the type of `Engine.executingCommand`.
 #[derive(Debug, Clone)]
 pub(crate) struct ExecutingCommand {
     pub(crate) actor: String,
+    pub(crate) command: crate::model::MatchCommand,
 }
 
 impl Engine {

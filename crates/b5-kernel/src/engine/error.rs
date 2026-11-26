@@ -20,6 +20,10 @@ pub enum EngineError {
     /// An index or lookup the engine established itself did not hold: a port bug, reported instead
     /// of a panic.
     Invariant(&'static str),
+    /// `RuleCommandPaused`: the command waits for a choice; `apply` records it as successful.
+    Paused,
+    /// `RuleCommandSettled`: a replayed command finished the work of the answering command.
+    Settled,
 }
 
 pub type EngineResult<T> = Result<T, EngineError>;
@@ -32,6 +36,8 @@ impl fmt::Display for EngineError {
             Self::InvalidContent(reason) => write!(formatter, "invalid content: {reason}"),
             Self::Unrepresentable(reason) => write!(formatter, "not representable: {reason}"),
             Self::Invariant(what) => write!(formatter, "engine invariant broken: {what}"),
+            Self::Paused => formatter.write_str("the command paused for a choice"),
+            Self::Settled => formatter.write_str("a replayed command settled the command"),
         }
     }
 }

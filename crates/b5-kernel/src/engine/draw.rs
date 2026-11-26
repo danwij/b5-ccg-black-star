@@ -1,0 +1,918 @@
+//! The Draw Round (gameplay spine, milestone 8): the discard prompt and its answers, the required
+//! draw, the buy offer and its answers, and the next seat. The end of the discard round (victory
+//! check, end of turn and the Ready round) is not translated. Card mechanisms are guarded as
+//! elsewhere in the spine: each is refused whenever a card or a queued entry that could make
+//! TypeScript act is present.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{controlled, faction, length_i64, literal},
+};
+use crate::model::{
+    DrawRecord, DrawRecordKind, DrawRecordPile, EnhancementBehaviorPaidDrawCost, JsNumber,
+    JsRecord, PaymentReceipts, PhaseName, TurnRuleKind, ZoneName, js,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+/// A number TypeScript stores in a field the model types `i64`.
+fn whole(value: f64) -> EngineResult<i64> {
+    JsNumber(value)
+        .to_safe_integer()
+        .ok_or_else(|| EngineError::Unrepresentable(format!("a draw number {value}")))
+}
+
+/// ts: the data of `DrawContext` that the translated draws set.
+#[derive(Clone, Copy)]
+pub(crate) struct DrawKind {
+    pub(crate) kind: DrawRecordKind,
+    pub(crate) influence_paid: Option<i64>,
+}
+
+impl Engine {
+    // ts: Engine.promptDiscard
+    /// The discard prompt of the seat at the cursor.
+    pub(crate) fn prompt_discard(&mut self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .apocalypse_purges
+                .iter()
+                .flatten()
+                .any(|obligation| obligation.done != Some(true) && obligation.turn == turn),
+            "apocalypseDrawPurges",
+        )?;
+        let seats = self.turn_order();
+        let cursor = usize::try_from(self.state.cursor)
+            .map_err(|_| EngineError::Invariant("cursor is negative"))?;
+        let Some(seat_id) = seats.get(cursor).cloned() else {
+            return self.end_discard_round();
+        };
+        let mut options = vec![json!({ "id": "none", "label": "Done discarding" })];
+        for card in self.hand(&seat_id)? {
+            options.push(json!({
+                "id": format!("discard:{}", card.id),
+                "label": format!("Discard {}", self.def(card)?.name),
+            }));
+        }
+        let at_war = self.at_war(&seat_id);
+        guard(at_war, "surrenderOptions")?;
+        guard(
+            self.state
+                .relations
+                .iter()
+                .any(|relation| relation.kind == "neutrality" && relation.treaty.is_some()),
+            "neutralityCancelOptions",
+        )?;
+        self.draw_service_options_guard()?;
+        let partial = json!({
+            "chooserSeat": seat_id,
+            "kind": "discard",
+            "optional": true,
+            "visibility": "chooser",
+            "prompt": "Discard cards from hand, then choose Done discarding to continue to the draw step.",
+            "publicPrompt": format!("{} is choosing discards.", self.name(&seat_id)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("discard"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// `promptDiscard` after the last seat: a rotation offer, an upkeep payment, then the victory
+    /// check that ends the turn. None of those is translated.
+    fn end_discard_round(&mut self) -> EngineResult<()> {
+        self.draw_rotation_offer_guard()?;
+        self.enhancement_upkeep_guard()?;
+        unsupported("promptDiscard: checkVictory at the end of the discard round")
+    }
+
+    /// `promptDrawRotationOffer`: only a queued offer of this turn prompts.
+    fn draw_rotation_offer_guard(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        guard(
+            self.state
+                .draw_rotation_offers
+                .iter()
+                .flatten()
+                .any(|offer| offer.turn == turn),
+            "promptDrawRotationOffer",
+        )
+    }
+
+    /// `promptEnhancementUpkeep`: only an unpaid upkeep enhancement prompts.
+    fn enhancement_upkeep_guard(&self) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for source in self.state.instances.values() {
+            if !self.in_play(source) || source.draw_upkeep_turn.map(|due| due.0) == Some(turn as f64) {
+                continue;
+            }
+            guard(
+                self.behavior(source)?.is_some_and(|behavior| {
+                    behavior.enhancement.as_ref().is_some_and(|e| {
+                        e.host_printed_cost_upkeep == Some(true)
+                            || e.isolationism == Some(true)
+                            || e.draw_upkeep_cost.is_some()
+                    })
+                }),
+                "promptEnhancementUpkeep",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// `drawServiceOptions` during the Draw round: a draw-cycle enhancement or a Crusade draw
+    /// service in play is not translated.
+    fn draw_service_options_guard(&self) -> EngineResult<()> {
+        if self.state.phase != PhaseName::Draw {
+            return Ok(());
+        }
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior
+                        .enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.draw_rotation_cycle == Some(true))
+                        || behavior
+                            .character
+                            .as_ref()
+                            .is_some_and(|c| c.draw_crusade_service_cost.is_some())
+                })
+            {
+                return unsupported("drawServiceOptions");
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.finishDiscard
+    /// A discard answer: put the card in the discard pile and offer another, or go on to the
+    /// required draw. A draw service, neutrality or surrender option is not translated (none is
+    /// offered by `prompt_discard`).
+    pub(crate) fn finish_discard(
+        &mut self,
+        actor: &str,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let option = option_ids.first().map_or("none", String::as_str);
+        guard(
+            option.starts_with("draw-cycle:") || option.starts_with("draw-crusade:"),
+            "resolveDrawService",
+        )?;
+        guard(
+            option.starts_with("cancel-neutrality:"),
+            "finishDiscard: cancel neutrality",
+        )?;
+        guard(
+            option.starts_with("surrender:"),
+            "applyUnconditionalSurrender",
+        )?;
+        self.with_discard_batch(|engine| {
+            for entry in option_ids {
+                let Some(id) = entry.strip_prefix("discard:") else {
+                    continue;
+                };
+                let legal = engine.state.instances.get(id).is_some_and(|card| {
+                    engine.zone_seat(card) == actor && card.zone == ZoneName::Hand
+                });
+                if !legal {
+                    return Err(EngineError::Rejected(
+                        "Choose a card currently in your hand.".to_owned(),
+                    ));
+                }
+                engine.move_zone(id, ZoneName::Discard)?;
+            }
+            Ok(())
+        })?;
+        // R1 Draw Round steps 2-3: finish all voluntary discards before the free draw.
+        if option.starts_with("discard:") {
+            self.prompt_discard()
+        } else {
+            self.required_draw(actor, None)
+        }
+    }
+
+    // ts: Engine.drawsForbidden
+    /// A draw ban from a conflict this seat initiated, or a `no-draws` rule, during the Draw
+    /// round. A ban from a conflict modifier needs its source's recipient scope: not translated.
+    pub(crate) fn draws_forbidden(&self, actor: &str) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Draw {
+            return Ok(false);
+        }
+        let turn = self.state.turn;
+        guard(
+            self.state.conflicts.iter().any(|conflict| {
+                conflict.initiator_seat == actor
+                    && conflict.modifiers.iter().flatten().any(|modifier| {
+                        modifier.canceled != Some(true)
+                            && modifier.turn == turn
+                            && modifier.draw_ban == Some(true)
+                    })
+            }),
+            "drawsForbidden: a conflict draw ban",
+        )?;
+        Ok(self
+            .active_turn_rules(TurnRuleKind::NoDraws)
+            .iter()
+            .any(|rule| rule.target_seat.as_deref() == Some(actor)))
+    }
+
+    // ts: Engine.forfeitsFreeDraw
+    pub(crate) fn forfeits_free_draw(&self, actor: &str) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        if self
+            .state
+            .free_draw_forfeits
+            .as_ref()
+            .is_some_and(|forfeits| {
+                forfeits.turn == turn && forfeits.seats.iter().any(|seat| seat == actor)
+            })
+        {
+            return Ok(true);
+        }
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|behavior| {
+                    behavior
+                        .aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.host_faction_discards_free_draws == Some(true))
+                })
+                && source
+                    .attached_to
+                    .as_deref()
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                    .is_some_and(|host| host.controller_seat == actor)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.freeDrawCounts
+    /// The fewest and most free cards the seat draws.
+    pub(crate) fn free_draw_counts(&self, actor: &str) -> EngineResult<(f64, f64)> {
+        let mut sources = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if self.in_play(card) && !self.host_text_blanked(card)? {
+                sources.push(card);
+            }
+        }
+        let mut minimum = 1.0;
+        for card in &sources {
+            let mandatory = self
+                .behavior(card)?
+                .and_then(|behavior| behavior.character.as_ref()?.mandatory_free_draw_count)
+                .map_or(1.0, |count| count.0);
+            minimum = js::max(minimum, mandatory);
+        }
+        let mut maximum = minimum;
+        for card in &sources {
+            let hosted = card
+                .attached_to
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                .and_then(|id| self.state.instances.get(id))
+                .is_some_and(|host| host.controller_seat == actor && self.in_play(host));
+            if hosted {
+                let optional = self
+                    .behavior(card)?
+                    .and_then(|behavior| behavior.aftermath.as_ref()?.optional_free_draw_count)
+                    .map_or(1.0, |count| count.0);
+                maximum = js::max(maximum, optional);
+            }
+        }
+        let turn = self.state.turn;
+        let mut additional = 0.0;
+        for card in &sources {
+            if !card.neutralized
+                && self.behavior(card)?.is_some_and(|behavior| {
+                    behavior
+                        .character
+                        .as_ref()
+                        .is_some_and(|c| c.optional_draw_if_supported == Some(true))
+                })
+                && self
+                    .state
+                    .participation_history
+                    .iter()
+                    .flatten()
+                    .any(|entry| {
+                        entry.source_id == card.id
+                            && entry.generation == card.entry_generation
+                            && entry.turn == turn
+                            && entry.supported == Some(true)
+                    })
+            {
+                additional += 1.0;
+            }
+        }
+        Ok((minimum, maximum + additional))
+    }
+
+    // ts: Engine.requiredDraw
+    /// The free draws of the Draw round, then the buy offer.
+    pub(crate) fn required_draw(
+        &mut self,
+        actor: &str,
+        remaining: Option<f64>,
+    ) -> EngineResult<()> {
+        if self.draws_forbidden(actor)? {
+            return self.offer_buy(actor);
+        }
+        if self.context.discard_batch.is_none() && self.forfeits_free_draw(actor)? {
+            return self.with_discard_batch(|engine| engine.required_draw(actor, remaining));
+        }
+        if self
+            .active_turn_rules(TurnRuleKind::NoFreeDraws)
+            .iter()
+            .any(|rule| rule.target_seat.as_deref() == Some(actor))
+        {
+            return self.offer_buy(actor);
+        }
+        let (minimum, maximum) = self.free_draw_counts(actor)?;
+        if remaining.is_none() && maximum > minimum {
+            // The question source of this prompt and its answer are not translated.
+            return unsupported("requiredDraw: choose the number of free draws");
+        }
+        let count = remaining.unwrap_or(minimum);
+        if count <= 0.0 {
+            return self.offer_buy(actor);
+        }
+        let turn = self.state.turn;
+        let first = !self.state.draw_history.iter().flatten().any(|draw| {
+            draw.seat_id == actor
+                && draw.turn == turn
+                && draw.phase == PhaseName::Draw
+                && draw.kind == DrawRecordKind::Free
+        });
+        let guessed_now = faction(&self.state, actor)?
+            .first_free_draw_declaration
+            .as_ref()
+            .is_some_and(|guess| guess.turn == turn);
+        if first && !guessed_now {
+            for card in controlled(&self.state.instances, actor) {
+                if self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                    && self.behavior(card)?.is_some_and(|behavior| {
+                        behavior
+                            .group
+                            .as_ref()
+                            .is_some_and(|g| g.first_free_draw_type_guess == Some(true))
+                    })
+                {
+                    return unsupported("requiredDraw: name a card type before drawing");
+                }
+            }
+        }
+        // The revealed-guess bonus belongs to the type naming above.
+        guard(first && guessed_now, "requiredDraw: a named card type")?;
+        let deck = self.deck(actor);
+        if deck.is_empty() {
+            return self.fail_draw(actor, count);
+        }
+        let drawn = self.draw_one(
+            actor,
+            &deck,
+            DrawKind {
+                kind: DrawRecordKind::Free,
+                influence_paid: None,
+            },
+        )?;
+        if !drawn {
+            return self.offer_buy(actor);
+        }
+        self.required_draw(actor, Some(count - 1.0))
+    }
+
+    /// `requiredDraw` with an empty deck: forfeit with no Inner Circle character to give up, or
+    /// choose the character to discard.
+    fn fail_draw(&mut self, actor: &str, remaining: f64) -> EngineResult<()> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.clone();
+        let sacrifices: Vec<(String, String)> = controlled(&self.state.instances, actor)
+            .filter(|card| {
+                card.zone == ZoneName::InnerCircle && Some(&card.id) != ambassador.as_ref()
+            })
+            .map(|card| Ok((card.id.clone(), self.def(card)?.name.clone())))
+            .collect::<EngineResult<_>>()?;
+        if sacrifices.is_empty() {
+            return unsupported("requiredDraw: deck-exhaustion forfeit");
+        }
+        let options: Vec<Value> = sacrifices
+            .iter()
+            .map(|(id, name)| json!({ "id": id, "label": name }))
+            .collect();
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "forfeit-pick",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Your deck is empty, so you could not draw. Discard an Inner Circle character other than your ambassador.",
+            "publicPrompt": format!("{} could not draw because their deck is empty and must discard an Inner Circle character other than their ambassador.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("forfeit-pick"));
+        resume.insert("remaining".to_owned(), Value::from(whole(remaining)?));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.deck
+    /// The seat's deck, top first. `replacementPlanningActor` is set only inside planning reads.
+    fn deck(&self, seat_id: &str) -> Vec<String> {
+        self.state
+            .deck_order
+            .get(seat_id)
+            .into_iter()
+            .flatten()
+            .filter(|id| {
+                self.state
+                    .instances
+                    .get(*id)
+                    .is_some_and(|card| card.zone == ZoneName::Deck)
+            })
+            .cloned()
+            .collect()
+    }
+
+    // ts: Engine.drawOne
+    /// Draw the top card of `deck` into the seat's hand. `false` means draws are forbidden.
+    pub(crate) fn draw_one(
+        &mut self,
+        actor: &str,
+        deck: &[String],
+        context: DrawKind,
+    ) -> EngineResult<bool> {
+        if self.draws_forbidden(actor)? {
+            return Ok(false);
+        }
+        // `markConflictIrreversible` marks the conflict whose rewards are applying, if any.
+        guard(
+            self.context.conflict_reward_context_id.is_some(),
+            "drawOne: inside a conflict reward",
+        )?;
+        let next = deck
+            .first()
+            .filter(|id| {
+                self.state.instances.get(*id).is_some_and(|card| {
+                    card.zone == ZoneName::Deck && self.zone_seat(card) == actor
+                })
+            })
+            .ok_or_else(|| {
+                EngineError::Rejected("There is no card to draw from that deck.".to_owned())
+            })?
+            .clone();
+        let observations = self.shifted_deck_observations(actor);
+        self.move_zone(&next, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self
+            .state
+            .instances
+            .get_mut(&next)
+            .ok_or(EngineError::Invariant("the drawn card is missing"))?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{next}-{serial}");
+        let rest: Vec<String> = deck.iter().skip(1).cloned().collect();
+        self.set_deck_order(actor, rest.clone())?;
+        for (index, id) in rest.iter().enumerate() {
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            self.state
+                .instances
+                .get_mut(id)
+                .ok_or(EngineError::Invariant("a deck card is missing"))?
+                .secret_key = format!("deck-{actor}-{index}-{serial}");
+        }
+        for (observer, positions) in observations {
+            self.remember_deck_positions(&observer, actor, &positions)?;
+        }
+        self.record_draw(actor, &next, context)?;
+        if context.kind == DrawRecordKind::Free
+            && self.state.phase == PhaseName::Draw
+            && self.forfeits_free_draw(actor)?
+        {
+            self.move_zone(&next, ZoneName::Discard)?;
+            self.state
+                .instances
+                .get_mut(&next)
+                .ok_or(EngineError::Invariant("the drawn card is missing"))?
+                .face_down = false;
+            let message = format!("{} discards the forfeited free draw.", self.name(actor));
+            self.log("public", &message, None)?;
+        }
+        Ok(true)
+    }
+
+    /// What each observer knows of `deck_seat`'s deck after its top card leaves.
+    fn shifted_deck_observations(&self, deck_seat: &str) -> Vec<(String, Vec<(i64, String)>)> {
+        self.state
+            .deck_observations
+            .iter()
+            .flat_map(|record| record.iter())
+            .map(|(observer, decks)| {
+                let positions = decks
+                    .get(deck_seat)
+                    .into_iter()
+                    .flatten()
+                    .filter(|known| known.position > 0)
+                    .map(|known| (known.position - 1, known.definition_id.clone()))
+                    .collect();
+                (observer.to_owned(), positions)
+            })
+            .collect()
+    }
+
+    // ts: Engine.rememberDeckPositions
+    fn remember_deck_positions(
+        &mut self,
+        actor: &str,
+        deck_seat: &str,
+        positions: &[(i64, String)],
+    ) -> EngineResult<()> {
+        if positions.is_empty() {
+            return Ok(());
+        }
+        let observers = self
+            .state
+            .deck_observations
+            .get_or_insert_with(JsRecord::new);
+        if !observers.contains_key(actor) {
+            observers.insert(actor.to_owned(), JsRecord::new())?;
+        }
+        let observed = observers
+            .get_mut(actor)
+            .ok_or(EngineError::Invariant("a deck observer is missing"))?;
+        let mut known: std::collections::BTreeMap<i64, String> = observed
+            .get(deck_seat)
+            .into_iter()
+            .flatten()
+            .map(|entry| (entry.position, entry.definition_id.clone()))
+            .collect();
+        known.extend(positions.iter().cloned());
+        let entries = known
+            .into_iter()
+            .map(|(position, definition_id)| {
+                literal(json!({
+                    "position": position,
+                    "definitionId": definition_id,
+                }))
+            })
+            .collect::<EngineResult<Vec<_>>>()?;
+        observed.insert(deck_seat.to_owned(), entries)?;
+        Ok(())
+    }
+
+    // ts: Engine.recordDraw
+    fn record_draw(&mut self, actor: &str, id: &str, context: DrawKind) -> EngineResult<()> {
+        let generation = self
+            .state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Invariant("the drawn card is missing"))?
+            .entry_generation;
+        let record = DrawRecord {
+            kind: context.kind,
+            influence_paid: context.influence_paid,
+            source_id: None,
+            source_generation: None,
+            seat_id: actor.to_owned(),
+            instance_id: id.to_owned(),
+            generation,
+            turn: self.state.turn,
+            phase: self.state.phase,
+            sequence: self.state.sequence,
+            pile: DrawRecordPile::Deck,
+        };
+        self.state
+            .draw_history
+            .get_or_insert_with(Vec::new)
+            .push(record);
+        // `roundDraw` acts only for a seat with a round gambler.
+        guard(
+            faction(&self.state, actor)?.round_gambler.is_some(),
+            "roundDraw",
+        )?;
+        // Information Overload discards the draws of the seats with the most cards.
+        let turn = self.state.turn;
+        if self.state.phase == PhaseName::Draw
+            && self
+                .state
+                .draw_round_start
+                .as_ref()
+                .is_some_and(|start| start.turn == turn)
+        {
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && self.behavior(source)?.is_some_and(|behavior| {
+                        behavior
+                            .enhancement
+                            .as_ref()
+                            .is_some_and(|e| e.information_overload == Some(true))
+                    })
+                {
+                    return unsupported("recordDraw: Information Overload");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.paidDrawCostUncached
+    /// What buying a card costs this seat.
+    pub(crate) fn paid_draw_cost(&self, actor: &str) -> EngineResult<f64> {
+        let unrest = faction(&self.state, actor)?.unrest;
+        let mut cost = 3.0;
+        for source in self.state.instances.values() {
+            if !self.in_play(source) {
+                continue;
+            }
+            let Some(effect) = self
+                .behavior(source)?
+                .and_then(|behavior| behavior.enhancement.as_ref()?.paid_draw_cost)
+            else {
+                continue;
+            };
+            if self.host_text_blanked(source)? {
+                continue;
+            }
+            match effect {
+                EnhancementBehaviorPaidDrawCost::UnrestMinusOne => cost += (unrest - 1) as f64,
+                EnhancementBehaviorPaidDrawCost::HandGroupsOfFour => {
+                    if self
+                        .faction_enhancement_targets(source)?
+                        .iter()
+                        .any(|seat| seat == actor)
+                    {
+                        let held = length_i64(self.hand(actor)?.len(), "paidDrawCost: hand")?;
+                        cost += js::floor(held as f64 / 4.0);
+                    }
+                }
+            }
+        }
+        let held = self.hand(actor)?.len();
+        let mut discounts = 0.0;
+        for rule in self.active_turn_rules(TurnRuleKind::CatchupDraw) {
+            if rule.actor_seat.as_deref() != Some(actor)
+                || rule.passed_seats.iter().any(|seat| seat == actor)
+            {
+                continue;
+            }
+            let target = rule.target_seat.as_deref().ok_or(EngineError::Unsupported(
+                "paidDrawCost: a catch-up without a target",
+            ))?;
+            if held < self.hand(target)?.len() {
+                discounts += 1.0;
+            }
+        }
+        cost -= discounts;
+        Ok(js::max(0.0, cost))
+    }
+
+    /// `offerBuy`'s closing of finished catch-up draws.
+    fn close_catchup_draws(&mut self, actor: &str) -> EngineResult<()> {
+        let held = self.hand(actor)?.len();
+        let mut finished = Vec::new();
+        for (index, rule) in self.state.turn_rules.iter().flatten().enumerate() {
+            if rule.kind != TurnRuleKind::CatchupDraw
+                || rule.actor_seat.as_deref() != Some(actor)
+                || rule.passed_seats.iter().any(|seat| seat == actor)
+                || !super::helpers::action_active(&self.state, rule.card_action_id.as_deref())
+                || rule.start_turn > self.state.turn
+                || rule.end_turn < self.state.turn
+            {
+                continue;
+            }
+            let target = rule.target_seat.as_deref().ok_or(EngineError::Unsupported(
+                "offerBuy: a catch-up without a target",
+            ))?;
+            if held >= self.hand(target)?.len() {
+                finished.push(index);
+            }
+        }
+        for (index, rule) in self.state.turn_rules.iter_mut().flatten().enumerate() {
+            if finished.contains(&index) {
+                rule.passed_seats.push(actor.to_owned());
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.offerBuy
+    pub(crate) fn offer_buy(&mut self, actor: &str) -> EngineResult<()> {
+        self.close_catchup_draws(actor)?;
+        self.draw_service_options_guard()?;
+        let forbidden = self.draws_forbidden(actor)?;
+        let can_buy = !forbidden
+            && !self.deck(actor).is_empty()
+            && self.payment_spendable(faction(&self.state, actor)?)?
+                >= self.paid_draw_cost(actor)?;
+        if !can_buy {
+            return self.next_draw_seat();
+        }
+        let cost = js::number_to_string(self.paid_draw_cost(actor)?);
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "buy",
+            "optional": true,
+            "visibility": "public",
+            "prompt": format!("Buy another card for {cost} influence, or decline."),
+            "publicPrompt": format!("{} may buy a card.", self.name(actor)),
+            "options": [
+                { "id": "decline", "label": "Decline" },
+                { "id": "buy", "label": format!("Apply {cost} influence and draw") },
+            ],
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("buy"));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishBuy
+    pub(crate) fn finish_buy(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        guard(
+            option.starts_with("draw-cycle:") || option.starts_with("draw-crusade:"),
+            "resolveDrawService",
+        )?;
+        if option != "buy" {
+            return self.next_draw_seat();
+        }
+        let cost = self.paid_draw_cost(actor)?;
+        if let Some(error) = self.pay_influence_outside_actions(actor, cost)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let deck = self.deck(actor);
+        if deck.is_empty() {
+            return Err(EngineError::Rejected("There is no card to buy.".to_owned()));
+        }
+        let paid = whole(cost)?;
+        self.draw_one(
+            actor,
+            &deck,
+            DrawKind {
+                kind: DrawRecordKind::Purchase,
+                influence_paid: Some(paid),
+            },
+        )?;
+        guard(
+            cost > 0.0
+                && self
+                    .active_turn_rules(TurnRuleKind::Relaxation)
+                    .iter()
+                    .any(|rule| {
+                        rule.target_seat.as_deref() == Some(actor)
+                            && rule.actor_seat.as_deref().is_some_and(|seat| {
+                                !seat.is_empty()
+                                    && !rule.passed_seats.iter().any(|passed| passed == seat)
+                            })
+                    }),
+            "continueDrawAwards",
+        )?;
+        self.offer_buy(actor)
+    }
+
+    // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence
+    /// A seat applies its own influence outside the Action round, where neither corporate debts
+    /// nor a corporation can take part. Returns TypeScript's error message.
+    fn pay_influence_outside_actions(
+        &mut self,
+        actor: &str,
+        amount: f64,
+    ) -> EngineResult<Option<String>> {
+        guard(
+            self.state.phase == PhaseName::Action,
+            "payInfluence: during the Action round",
+        )?;
+        guard(
+            self.context.character_payment_context.is_some()
+                || self.context.event_payment_source.is_some(),
+            "payInfluence: a character or event payment",
+        )?;
+        guard(
+            self.state
+                .instances
+                .values()
+                .any(|card| card.copied_application.is_some()),
+            "payInfluence: a copied application",
+        )?;
+        // Outside a command no payment policy applies and nothing is recorded.
+        if self.final_payment_hooks().current_actor.is_none() {
+            let seat = self
+                .state
+                .factions
+                .iter_mut()
+                .find(|entry| entry.seat_id == actor)
+                .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
+            return super::payments::apply_influence(seat, amount);
+        }
+        if !amount.is_finite() || amount < 0.0 {
+            return Ok(Some(
+                "Influence costs must be finite and nonnegative.".to_owned(),
+            ));
+        }
+        if amount == 0.0 {
+            return Ok(None);
+        }
+        let seat = self
+            .state
+            .factions
+            .iter_mut()
+            .find(|entry| entry.seat_id == actor)
+            .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {actor}")))?;
+        if super::payments::spendable(seat) < amount {
+            return Ok(Some(
+                "Not enough influence after the willing payments.".to_owned(),
+            ));
+        }
+        let before_applied = seat.applied_influence;
+        let before_temporary = seat.temporary_influence;
+        // Applying influence never changes the restricted restorations, so none of this payment
+        // is restricted influence.
+        if let Some(error) = super::payments::apply_influence(seat, amount)? {
+            return Ok(Some(error));
+        }
+        let ordinary = seat.applied_influence - before_applied;
+        let temporary = before_temporary - seat.temporary_influence;
+        let paid = whole(amount)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let receipt = PaymentReceipts {
+            id: format!("payment-{serial}"),
+            actor: actor.to_owned(),
+            payer: actor.to_owned(),
+            amount: paid,
+            ordinary,
+            temporary,
+            restricted: Vec::new(),
+            turn: self.state.turn,
+            sequence: self.state.sequence,
+            character_id: None,
+            character_generation: None,
+            action_key: None,
+            event_source_id: None,
+            event_source_generation: None,
+            discount: None,
+            refunded: false,
+        };
+        self.state
+            .payment_receipts
+            .get_or_insert_with(Vec::new)
+            .push(receipt);
+        Ok(None)
+    }
+
+    // ts: Engine.nextDrawSeat
+    pub(crate) fn next_draw_seat(&mut self) -> EngineResult<()> {
+        if self.state.pending.is_some() {
+            return Ok(());
+        }
+        self.state.cursor += 1;
+        self.prompt_discard()
+    }
+
+    // ts: Engine.finishForfeitPick
+    pub(crate) fn finish_forfeit_pick(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.clone();
+        let name = {
+            let card = self.state.instances.get(option).filter(|card| {
+                card.controller_seat == actor
+                    && card.zone == ZoneName::InnerCircle
+                    && Some(&card.id) != ambassador.as_ref()
+            });
+            let Some(card) = card else {
+                return Err(EngineError::Rejected(
+                    "Choose a current Inner Circle character other than the ambassador.".to_owned(),
+                ));
+            };
+            self.def(card)?.name.clone()
+        };
+        self.move_zone(option, ZoneName::Discard)?;
+        let message = format!("{} discards {name} for a failed draw.", self.name(actor));
+        self.log("public", &message, None)?;
+        self.next_draw_seat()
+    }
+}

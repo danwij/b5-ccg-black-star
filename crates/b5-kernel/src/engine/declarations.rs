@@ -624,7 +624,8 @@ impl Engine {
     }
 
     // ts: Engine.resolveOptionNative
-    /// The `declare`, `crusade-pile` and `action` flows are translated. Every flow test before
+    /// The `declare`, `crusade-pile`, `action`, `aftermath` and Draw Round flows are
+    /// translated. Every flow test before
     /// them is for another flow, and the three preamble calls that run for every flow
     /// (`finishCorporationRefusal`, `finishFinalEventChoice`, `ongoingConsent`) return `false`
     /// for them without effects, except `ongoingConsent` on an attack.
@@ -637,10 +638,18 @@ impl Engine {
         let flow = pending.flow();
         if !matches!(
             flow,
-            Some("declare" | "crusade-pile" | "action" | "aftermath")
+            Some(
+                "declare"
+                    | "crusade-pile"
+                    | "action"
+                    | "aftermath"
+                    | "discard"
+                    | "buy"
+                    | "forfeit-pick"
+                    | "discard-command-order"
+            )
         ) {
             return unsupported(match flow {
-                Some("discard") => "resolveOptionNative: discard",
                 Some("mercenary-action") => "resolveOptionNative: mercenary-action",
                 Some("response") => "resolveOptionNative: response",
                 Some("conflict-declaration-tension") => "resolveOptionNative: declaration tension",
@@ -656,7 +665,20 @@ impl Engine {
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
         }
+        if flow == Some("discard-command-order") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_discard_command_order(actor, pending, option);
+        }
+        if flow == Some("discard") {
+            return self.finish_discard(actor, option_ids);
+        }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("buy") {
+            return self.finish_buy(actor, &option);
+        }
+        if flow == Some("forfeit-pick") {
+            return self.finish_forfeit_pick(actor, &option);
+        }
         if flow == Some("action") {
             if option.starts_with("attack:") {
                 return unsupported("ongoingConsent");
