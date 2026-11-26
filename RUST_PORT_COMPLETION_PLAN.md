@@ -306,6 +306,30 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. `attackTargets`, `actionOpportunityPreview`, monitored deals and `legalFactionEnhancementTargets`.
   4. Sustain decisions in the Ready round.
 
+**Phase 2 gameplay spine, milestone 10 (conflict declarations: card and war), done (2026-11-26):**
+
+- **Declaration** (`engine/declare_card.rs`): `resolveDeclareWithBudgetQuote` for card (`declare:<cardId>`) and war (`declare-war`) declarations, with the admission checks, payments, unique use and requirements; the faction, character, location, race, any-in-play and bluff target prompts and their answers; `promptWarTarget` and `resolveWarTarget`.
+- **Offers** (`engine/declare_admission.rs`): `cardConflictOfferLegal`, `conversionDeclarationAllowed`, the agenda-round budget and the target gates, including `reviewedConflictTargetLegal`. `promptConflict` now builds the card and war options and returns to a seat that may declare again.
+- **Reveal** (`engine/conflict_initiation.rs`): `addConflict`, `finalizeIsaDeclaration`, `revealConflicts`, `determineDeclarationConflict`, `applyInitiationSupport` with printed initiation costs.
+- **Guarded, by name:** printed, plague-repeat, perpetual-war, recapture, inspection, deck, discard, table-agenda, First One, agenda-victory, alien, Magic Rock and team-player declarations; faction pairs, time jump, motive payments, fleet, agenda, discard-character, civic, multilateral and late-conflict targets; and the card mechanisms on the path.
+- **Harness.** `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` now also covers `faction-conflict-target`, `character-conflict-target`, `location-conflict-target`, `any-in-play-conflict-target`, `race-conflict-target`, `bluff-target` and `war-target`.
+- **Victory probe gap (milestone 9), closed.** Events were already compared; the `win` board only sometimes produced a winner. `checkVictory` now also runs `win-clear`, which empties the other ratings. A planted victory-log error was reported (`mutation1`).
+- **Result** (`.b5-experiments/spine10-20261126/wide1`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832 (was 1,806);
+  - gameplay commands compared: 7,374, of which 4,141 match and 3,233 are not translated; 0 divergences;
+  - `pass` 114 of 195, as before; `setPreference` 3,796 of 3,797; other Action Round answers 3, as before; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, as before; discard 9 of 9, buy 5 of 5, discard-order answers as before;
+  - `declare` prompt answers: 161 of 270 (was 52): `setPreference` 44 of 44, card declarations 113 of 212, war 2 of 3, decline 2 of 5, printed 0 of 3, plague repeat 0 of 3;
+  - target answers (new): location 8 of 10, race 4 of 10, war 1 of 1, faction 0 of 19. No character, any-in-play or bluff target was answered.
+- **Frontier of declaration and target answers:** `participation: special conflict` 52 (37 declarations, 15 faction targets), `actionOpportunityPreview` 31, `legalFactionEnhancementTargets` 10, motive payments 7, time jump 7, faction pairs 5, payments in the Action round 5, printed 3, plague repeat 3, feint duties, foreign character actions and others 2 or less. `resolveDeclare: a declaration` is gone.
+- **Probes** `cardConflictOfferLegal`, `conversionDeclarationAllowed`, `warConflictEnemySeats`, `warTargetCosts`, `resolveDeclare` (every offered option) and `declareThrough` (also the first target and every later decline, which reveals) are new. Probing every command on five files (`probe1`) and every tenth on the 54: no divergences. Planted errors in the declaration order and the war cost were each reported (`mutation1`, `mutation3`), and the source was restored.
+- **Unverified:** the character, any-in-play and bluff target answers only through probes at most; the war probes saw a war in few states; no run is known to have reached printed initiation costs, the unrest search opposition, Thirdspace or contest-president declarations, recurring location targets, a second card declaration, a declaration paid from the discard pile, or most rejection messages. No full gate ran.
+- **Proposed next parts:**
+  1. Participation in special conflicts, now the largest block after a declaration.
+  2. The remaining declaration steps by frequency: motive payments, time jump, faction pairs, then printed conflicts (which need `rotateCard` and conflicts added as initiated) and the plague repeat.
+  3. Playing aftermaths.
+  4. `attackTargets`, `actionOpportunityPreview`, monitored deals and `legalFactionEnhancementTargets`.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
