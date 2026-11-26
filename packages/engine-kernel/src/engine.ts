@@ -33542,8 +33542,15 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
 
   private projectionAccess(recipient:string,replay=false) {
     const you = recipient === "spectator" ? null : recipient;
-    const inspected = (card: CardInstance): boolean => this.state.pending?.resume.flow === "hand-inspection" && this.state.pending.chooserSeat === you &&
-      ((this.state.pending.resume.cards ?? []) as Array<{ id: string; key: string; generation: number }>).slice(Number(this.state.pending.resume.page ?? 0) * 3, Number(this.state.pending.resume.page ?? 0) * 3 + 3).some(entry => entry.id === card.id && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (this.state.pending?.resume.zone ?? "hand"));
+    const pending = this.state.pending;
+    const inspection = pending?.resume.flow === "hand-inspection" && pending.chooserSeat === you ? pending.resume : undefined;
+    const pageStart = Number(inspection?.page ?? 0) * 3;
+    const inspectionCardRefs = inspection && ((inspection.cards ?? []) as Array<{ id: string; key: string; generation: number }>)
+      .slice(pageStart, pageStart + 3).flatMap(entry => {
+        const card = this.state.instances[entry.id];
+        return card && entry.key === card.secretKey && entry.generation === card.entryGeneration && card.zone === (inspection.zone ?? "hand") ? [card.id] : [];
+      });
+    const inspected = (card: CardInstance): boolean => inspectionCardRefs?.includes(card.id) ?? false;
     const visible = (card: CardInstance): boolean => {
       if (replay) return true;
       if (card.zone === "outside" && card.responseRecalled?.generation===card.entryGeneration) return true;
@@ -33559,11 +33566,32 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     };
     const tableVisible=(card:CardInstance):boolean=>visible(card) && (replay || card.zone !== "hand" || inspected(card) || ((card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) && this.zoneSeat(card)!==you));
     const reveal=(card:CardInstance):boolean=>replay || (card.revealedHandKey===card.secretKey || card.publicDeclarationKey===card.secretKey) || inspected(card) || !card.faceDown || card.controllerSeat === you || card.neutralized;
-    return {you,inspected,visible,tableVisible,reveal};
+    return {you,inspected,visible,tableVisible,reveal,inspectionCardRefs};
   }
 
   private projectedHand(you:string|null):CardInstance[] {
     return you ? [...this.hand(you), ...Object.values(this.state.instances).filter(card=>this.zoneSeat(card)===you && card.zone==="submitted" && this.state.discardEventPlay?.eventId!==card.id)] : [];
+  }
+
+  private inspectionChoiceCards(pending: PendingChoice): Array<{ optionId: string; card: CardInstance }> {
+    const { flow, entries } = pending.resume;
+    let zone: unknown;
+    switch (flow) {
+      case "inspection-order": case "inspection-bottom": case "retain-top-entry": zone = "deck"; break;
+      case "inspected-hand-entry": case "inspection-keep-event": case "inspection-hand-top": zone = "hand"; break;
+      case "follow-discard": zone = pending.resume.zone; break;
+      case "conflict-verdict-choice":
+        if (pending.resume.mode === "deep-scan") zone = "hand";
+        if (pending.resume.mode === "no-surprises") zone = "support";
+        break;
+    }
+    if (pending.visibility !== "chooser" || (zone !== "hand" && zone !== "deck" && zone !== "support") || !Array.isArray(entries)) return [];
+    const inspected = new Map((entries as Array<{ id: string; key: string; generation: number }>).map(entry => [entry.id, entry]));
+    return pending.options.flatMap(({ id }) => {
+      const entry = inspected.get(id);
+      const card = entry && this.state.instances[id];
+      return card && card.zone === zone && card.secretKey === entry.key && card.entryGeneration === entry.generation ? [{ optionId: id, card }] : [];
+    });
   }
 
   /** Internal quiet-state authorization summary; never substitutes for a live decision view. */
@@ -33580,7 +33608,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
 
   private projectView(recipient: string, replay = false, includeDeckKnowledge=true, includeDecisions=true): SeatObservation {
-    const {you,inspected,visible,tableVisible,reveal}=this.projectionAccess(recipient,replay);
+    const {you,inspected,visible,tableVisible,reveal,inspectionCardRefs}=this.projectionAccess(recipient,replay);
     const protectionView=(card:CardInstance)=>{
       const ref=card.protectedCharacter;if(!ref)return undefined;
       const target=this.state.instances[ref.id];
@@ -33630,6 +33658,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     });
     const pending = this.state.pending;
     const chooser = pending?.chooserSeat === you;
+    const inspectionChoices = includeDecisions && pending && chooser ? this.inspectionChoiceCards(pending) : [];
     // Attach public context to the projected ballot without changing the saved decision.
     const voteConflictId = this.state.councilVoteEffect?.afterConflictId;
     const affirmationConflict = voteConflictId && pending?.visibility === "public"
@@ -33647,6 +33676,8 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
           kind: pending.kind,
           optional: pending.optional,
           prompt: chooser ? pending.prompt : publicPrompt ?? pending.publicPrompt,
+          ...(inspectionCardRefs ? { inspectionCardRefs } : {}),
+          ...(inspectionChoices.length ? { inspectionChoices: inspectionChoices.map(({ optionId, card }) => ({ optionId, card: toPublic(card, true) })) } : {}),
           ...(chooser ? (() => {
             const sourceId = pending.questionSourceId ?? this.cardQuestionSourceId(pending.resume);
             const source = sourceId ? this.state.instances[sourceId] : undefined;

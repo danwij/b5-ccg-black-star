@@ -505,6 +505,10 @@ export interface LegalDecisionDescription {
 
   /** Only identities already authorized by this chooser's completed inspection. */
   inspectedBottom?: { deckSeat: string; candidates: Array<{ optionId: string; definitionId: string }> };
+  /** Chooser-only card references for the current inspection page, in review order. */
+  inspectionCardRefs?: string[];
+  /** Chooser-only faces for legal card choices following a private inspection. */
+  inspectionChoices?: Array<{ optionId: string; card: PublicCard }>;
   protectionChoices?: ChoiceOption["protectionChoices"];
   inspectionConflict?: {sourceRef: string; influenceCost: number};
   freeDrawCount?: { minimum: number; maximum: number };

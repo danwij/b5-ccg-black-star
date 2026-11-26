@@ -216,8 +216,8 @@ export function layoutMatchTable(
   const centerY = Math.round((ownBoardY + opponentBoardY + cardH) / 2) - 24;
 
   const ownHand = placeRow(ownHandCards.slice(handPage * handCapacity, (handPage + 1) * handCapacity), handY, handCapacity, width, margin, cardW, cardH, phone);
-  // A live inspection shows those few revealed cards. A full archival deck has no pending choice, so the board stays in play.
-  const inspecting = Boolean(observation.pending?.youAreChooser && observation.pending.decision?.kind === "hand-inspection");
+  // Older observations show inspected cards on the board. New observations identify the cards for the review dialog.
+  const inspecting = decision?.kind === "hand-inspection" && !decision.inspectionCardRefs;
   const revealed = (seatId: string) => inspecting
     ? observation.cards.filter(card => card.ownerSeat === seatId && (card.zone === "hand" || card.zone === "deck") && !card.hidden)
     : [];

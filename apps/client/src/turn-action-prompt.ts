@@ -22,7 +22,8 @@ export interface TurnActionPrompt {
   label?: string;
   question?: string;
   source?: { viewRef: string; name: string };
-  actions: Array<{ id: string; label: string; viewRef?: string; selected?: boolean }>;
+  inspectionCards?: Array<{ viewRef: string; name: string }>;
+  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean }>;
   commit?: { id: string; label: string; disabled: boolean };
 }
 
@@ -42,15 +43,24 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
   const commit = selection ? { id: "local:selection:confirm", label: "Commit", disabled: !confirm } : undefined;
-  const actions = sortDecisionCardChoices(observation, observation.legalActions
+  const offered = observation.legalActions
     .filter(action => !commit || action.id !== commit.id)
     .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
       !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
-    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) })));
+    .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) }));
+  const inspectedChoices = pending?.youAreChooser ? decision?.inspectionChoices : undefined;
+  const actions = inspectedChoices?.length ? offered.map(action => {
+    const card = inspectedChoices.find(choice => choice.optionId === action.id)?.card;
+    return card && !card.hidden ? { ...action, viewRef: card.viewRef, showFace: true } : action;
+  }) : sortDecisionCardChoices(observation, offered);
   if (!actions.length) return null;
   const cards = [...(observation.cards ?? []), ...(observation.hand ?? []),
     ...(observation.conflicts ?? []).flatMap(conflict => conflict.tokenCard ? [conflict.tokenCard] : [])];
+  const inspectionCards = decision?.kind === "hand-inspection" ? decision.inspectionCardRefs?.flatMap(viewRef => {
+    const card = cards.find(card => card.viewRef === viewRef && !card.hidden);
+    return card ? [{ viewRef, name: card.name ?? "Card" }] : [];
+  }) : undefined;
   // A compact pending control keeps all answers available, including prices and declines.
   // Do not auto-answer even when only one legal option exists.
   const boardFirst = (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
@@ -60,9 +70,9 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
-    contentKey: JSON.stringify([source, question, actions, commit]), compact,
+    contentKey: JSON.stringify([source, question, actions, commit, inspectionCards]), compact,
     startCollapsed: routine || boardFirst, attention: routine,
-    label, source, question, actions, ...(commit ? { commit } : {}) };
+    label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
 }
 
 /** A slow gold pulse keeps the collapsed action control discoverable. */
@@ -80,12 +90,18 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
     ? Math.max(44, Math.ceil(question.length / Math.max(1, Math.floor((width - 24) / 8))) * 18 + 8) : 44;
   const sourceHeight = prompt.source ? Math.max(44, Math.ceil((prompt.source.name.length + 10) / Math.max(1, Math.floor((width - 48) / 9))) * 20 + 12) : 0;
   const noteTop = 44 + sourceHeight;
-  const top = noteTop + 4 + noteHeight;
+  const cardTop = noteTop + 4 + noteHeight;
+  const cardCount = prompt.inspectionCards?.length ?? 0;
+  const cardWidth = cardCount ? Math.max(1, Math.min(96, Math.floor((width - 24 - (cardCount - 1) * 8) / cardCount))) : 0;
+  const cardHeight = Math.round(cardWidth * 510 / 356);
+  const top = cardTop + (cardCount ? cardHeight + 8 : 0);
   // Long answers need the full panel width, with enough height for wrapped text.
-  const columns = prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
+  const faceWidth = prompt.actions.some(action => action.showFace) ? 56 : 0;
+  const faceHeight = Math.round(faceWidth * 510 / 356);
+  const columns = faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
   const buttonWidth = (width - 24 - (columns - 1) * 8) / columns;
-  const charactersPerLine = Math.max(1, Math.floor((buttonWidth - 24) / 9));
-  const lines = (label: string) => {
+  const lines = (label: string, face: boolean | undefined) => {
+    const charactersPerLine = Math.max(1, Math.floor((buttonWidth - 24 - (face ? faceWidth + 16 : 0)) / 9));
     let count = 1, used = 0;
     for (const word of label.split(/\s+/)) {
       if (used && used + 1 + word.length > charactersPerLine) { count++; used = 0; }
@@ -93,14 +109,14 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
     }
     return count;
   };
-  const buttonHeight = Math.max(60, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label) * 20 + 16));
+  const buttonHeight = Math.max(60, faceHeight + 16, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label, action.showFace) * 20 + 16));
   const rowHeight = buttonHeight + 4;
   const commitHeight = prompt.commit ? 48 : 0;
   const rows = Math.max(1, Math.floor((board.h - 24 - top - 44 - commitHeight) / rowHeight));
   const size = rows * columns;
   const pages = Math.ceil(prompt.actions.length / size);
   const page = Math.max(0, Math.min(requestedPage, pages - 1));
-  return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, top, columns, buttonHeight, rowHeight,
+  return { actions: prompt.actions.slice(page * size, (page + 1) * size), page, pages, noteHeight, noteTop, sourceHeight, cardTop, cardWidth, cardHeight, faceWidth, faceHeight, top, columns, buttonHeight, rowHeight,
     commitHeight, height: top + Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight + (pages > 1 ? 44 : 8) + commitHeight };
 }
 

@@ -4,9 +4,10 @@ import { matchResult } from "./match-result";
 import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
-import type { SeatObservation } from "@b5/rules-api";
+import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { ambassadorFaceForSeat, loadAmbassadorPortrait } from "./ambassador-portrait";
 import { composeCard } from "./card-view";
+import { decisionChoiceCard } from "./decision-card-choices";
 import { layoutDiscardBrowser, publicDiscardPile } from "./discard-pile";
 import { matchCardFace } from "./public-card-face";
 import { playerResources, playerResourceLayout } from "./player-resources";
@@ -453,7 +454,8 @@ export class TableScreen {
   private async previewPromptCard(ref: string, observation: SeatObservation, width: number, height: number, catalog: readonly OwnerCardFace[]): Promise<void> {
     this.clearPromptPreview();
     const token = this.dialoguePreviewToken;
-    const card = [...observation.cards, ...observation.hand, ...(observation.pending?.decision?.sourceCard ? [observation.pending.decision.sourceCard] : [])]
+    const inspected = observation.pending?.youAreChooser ? observation.pending.decision?.inspectionChoices?.map(choice => choice.card) ?? [] : [];
+    const card = [...observation.cards, ...observation.hand, ...inspected, ...(observation.pending?.decision?.sourceCard ? [observation.pending.decision.sourceCard] : [])]
       .find(card => card.viewRef === ref && !card.hidden);
     if (!card) return;
     const face = matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null);
@@ -505,6 +507,25 @@ export class TableScreen {
       style: { fill: "#c8d2c4", fontSize: 14, wordWrap: true, wordWrapWidth: rect.w - 24 } });
     note.position.set(rect.x + 12, rect.y + page.noteTop + 2); this.overlay.addChild(note);
     this.hits.push({ id: "turn-prompt:panel", ...rect, label: "Your decision", kind: "menu", band: "chrome" });
+    const inspectionCards = prompt.inspectionCards ?? [];
+    const cardLeft = (rect.w - inspectionCards.length * (page.cardWidth + 8) + 8) / 2;
+    const token = this.renderToken;
+    const drawFace = (card: PublicCard, x: number, y: number, w: number) => {
+      const face = matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null);
+      const tile = new Container();
+      tile.eventMode = "none"; tile.position.set(x, y); this.overlay.addChild(tile);
+      void composeCard(face, w, () => this.handlers.onRender?.()).then(node => {
+        if (token !== this.renderToken || !tile.parent) { node.destroy({ children: true }); return; }
+        tile.addChild(node); this.handlers.onRender?.();
+      });
+    };
+    inspectionCards.forEach(({ viewRef, name }, index) => {
+      const x = rect.x + cardLeft + index * (page.cardWidth + 8), y = rect.y + page.cardTop;
+      this.hits.push({ id: `turn-prompt:review:${viewRef}`, label: `Inspect ${name}`, viewRef, kind: "menu", band: "chrome",
+        x, y, w: page.cardWidth, h: page.cardHeight });
+      const card = observation.cards.find(card => card.viewRef === viewRef && !card.hidden);
+      if (card) drawFace(card, x, y, page.cardWidth);
+    });
     const columns = page.columns, buttonWidth = (rect.w - 24 - (columns - 1) * 8) / columns;
     const controls: Array<{id:string;label:string;x:number;y:number;w:number;h:number;kind:"menu"|"action";disabled?:boolean}> = [
       { id: "turn-prompt:hide", label: "×", x: rect.x + rect.w - 48, y: rect.y + 4, w: 44, h: 40, kind: "menu" as const },
@@ -523,21 +544,24 @@ export class TableScreen {
     for (const control of controls) {
       const appearance = decisionActionAppearance(control);
       if (!control.disabled) this.hits.push({ ...control, band: "chrome" });
-      const selected = prompt.actions.find(action => `action:${action.id}` === control.id)?.selected;
+      const action = page.actions.find(action => `action:${action.id}` === control.id);
+      const selected = action?.selected;
       const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(selected ? 0x355e44 : appearance.decline ? 0x38251e : 0x1a3348);
       if (appearance.decline) background.stroke({width: 2, color: 0xe8ad8a});
       this.overlay.addChild(background);
       if (control.disabled) background.alpha = 0.45;
-      const ref = control.id === "turn-prompt:inspect" ? prompt.source?.viewRef :
-        prompt.actions.find(action => `action:${action.id}` === control.id)?.viewRef;
+      const ref = control.id === "turn-prompt:inspect" ? prompt.source?.viewRef : action?.viewRef;
       if (ref) {
         background.eventMode = "static";
         background.on("pointerenter", () => { void this.previewPromptCard(ref, observation, width, height, catalog); });
         background.on("pointerleave", () => this.clearPromptPreview());
       }
+      const card = action?.showFace ? decisionChoiceCard(observation, action.id) : undefined;
+      if (card) drawFace(card, control.x + 8, control.y + (control.h - page.faceHeight) / 2, page.faceWidth);
+      const textInset = card ? page.faceWidth + 16 : 0;
       const text = new Text({ text: appearance.label,
-        style: { fill: selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 } });
-      text.anchor.set(0.5); text.position.set(control.x + control.w / 2, control.y + control.h / 2);
+        style: { fill: selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
+      text.anchor.set(0.5); text.position.set(control.x + (control.w + textInset) / 2, control.y + control.h / 2);
       text.eventMode = "none";
       this.overlay.addChild(text);
     }
@@ -666,6 +690,10 @@ export class TableScreen {
     if (!hit) return;
     if (hit.id === "turn-prompt:show") { this.showTurnPrompt(); return; }
     if (hit.id === "turn-prompt:inspect") { this.inspectPromptSource(); return; }
+    if (hit.id.startsWith("turn-prompt:review:") && hit.viewRef) {
+      (this.handlers.onInspectSource ?? this.handlers.onInspect)(hit.viewRef);
+      return;
+    }
     if (hit.id === "turn-prompt:next" || hit.id === "turn-prompt:previous") {
       this.turnPromptPageIndex = Math.max(0, this.turnPromptPageIndex + (hit.id.endsWith(":next") ? 1 : -1));
       this.viewChanged(); return;
