@@ -472,7 +472,7 @@ impl Engine {
         self.hand_options(actor, seat, &mut collected)?;
         self.promotion_options_guard(actor)?;
         self.build_options(seat, &mut collected)?;
-        self.support_promotion_guard(actor)?;
+        self.promotion_options(seat, &mut collected)?;
         self.character_action_options(actor, &mut collected)?;
         self.attachment_and_replacement_guards(actor)?;
         self.attack_and_assist_guards(actor)?;
@@ -1432,21 +1432,34 @@ impl Engine {
         Ok(())
     }
 
-    /// `canPromote` over the supporting characters: false when its first test fails.
-    fn support_promotion_guard(&self, actor: &str) -> EngineResult<()> {
-        for card in controlled(&self.state.instances, actor) {
-            if card.zone != ZoneName::Support || card.neutralized || card.rotated {
+    // ts: Engine.collectActionOptions, the promotions of supporting characters
+    fn promotion_options(
+        &self,
+        seat: &FactionState,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        for card in controlled(&self.state.instances, &seat.seat_id) {
+            if card.zone != ZoneName::Support {
                 continue;
             }
             let definition = self.def(card)?;
-            let character = definition.primary_type == CardType::Character
-                || self.response_kind(Some(card))? == Some(ResponseCardPolicy::GreyCouncil);
-            guard(
-                character
-                    && definition.printed_cost.is_some()
-                    && !definition.undefined_influence_cost.unwrap_or(false),
-                "canPromote",
-            )?;
+            if (definition.primary_type != CardType::Character
+                && self.response_kind(Some(card))? != Some(ResponseCardPolicy::GreyCouncil))
+                || !self.can_promote(seat, card, false)?
+            {
+                continue;
+            }
+            let cost = self.promotion_cost(seat, card, None)?;
+            // The label offers the optional fleet rotation when there is a candidate.
+            self.promotion_fleet_candidates_guard(&seat.seat_id, card)?;
+            collected.push(
+                format!("promote:{}", card.id),
+                format!(
+                    "Promote {} for {} influence.",
+                    definition.name,
+                    number_to_string(cost)
+                ),
+            );
         }
         Ok(())
     }

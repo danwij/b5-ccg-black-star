@@ -36,6 +36,8 @@ pub const METHODS: &[&str] = &[
     "calculateSponsorCost",
     "canHeal",
     "canParticipate",
+    "canPromote",
+    "canPromoteRequirements",
     "canSponsor",
     "canSponsorRequirements",
     "cardEntryApplication",
@@ -87,6 +89,9 @@ pub const METHODS: &[&str] = &[
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
+    "promotionCost",
+    "promotionPermission",
+    "promotionRestriction",
     "prompt",
     "promptConflict",
     "pump",
@@ -410,6 +415,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
         "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
+        "canPromote" => json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, false)?),
+        "canPromoteRequirements" => {
+            json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, true)?)
+        }
+        "promotionCost" => json(participation::number(engine.promotion_cost(
+            arguments.seat(0)?,
+            arguments.card(1)?,
+            None,
+        )?)?),
+        "promotionPermission" => json(engine.promotion_permission(arguments.card(0)?)?),
+        "promotionRestriction" => json(engine.promotion_restriction(arguments.card(0)?)?),
         "highestBid" => {
             let (seat_id, tie) = engine.highest_bid()?;
             json(serde_json::json!({ "seatId": seat_id, "tie": tie }))

@@ -37,6 +37,9 @@ const handCardArguments = (engine: Engine) => Object.values(engine.state.instanc
 // Each hand card with its owner, the pairs sponsorship prompts quote.
 const ownHand = (engine: Engine): ProbeArgument[][] => Object.values(engine.state.instances).filter(card => card.zone === "hand")
   .flatMap(card => engine.state.factions.filter(seat => seat.seatId === card.ownerSeat).map(seat => [{ ts: seat, rust: seat.seatId }, { ts: card, rust: card.id }]));
+// Each supporting card with its controller, the pairs promotion options quote.
+const ownSupport = (engine: Engine): ProbeArgument[][] => Object.values(engine.state.instances).filter(card => card.zone === "support")
+  .flatMap(card => engine.state.factions.filter(seat => seat.seatId === card.controllerSeat).map(seat => [{ ts: seat, rust: seat.seatId }, { ts: card, rust: card.id }]));
 type Private = Record<string, (...args: unknown[]) => unknown> & { def(card: CardInstance): CardDefinition };
 const internal = (engine: Engine) => engine as unknown as Private;
 const costed = (method: string): ProbeSpec => ({
@@ -138,6 +141,12 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "completeVerdictReveal", calls: () => [[]], mutates: true },
   // The Action Round answers (gameplay spine, milestone 2).
   { method: "canHeal", calls: cards },
+  // Promotion (gameplay spine, milestone 4), for each supporting card with its controller.
+  { method: "canPromote", calls: ownSupport },
+  { method: "canPromoteRequirements", variantOf: "canPromote", calls: ownSupport, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).canPromote!(seat, card, true) },
+  { method: "promotionCost", calls: ownSupport },
+  { method: "promotionPermission", calls: cards },
+  { method: "promotionRestriction", calls: cards },
   { method: "highestBid", calls: () => [[]] },
   // Participation and the strength its labels report, for each conflict in play.
   {

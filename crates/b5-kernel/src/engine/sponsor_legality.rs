@@ -15,7 +15,8 @@ use super::{
     sponsor_sources::is_zathras_family_card,
 };
 use crate::model::{
-    CardDefinition, CardInstance, CardInstanceAlternatePrice, CardInstancePremonitionStored,
+    CardDefinition, CardInstance, CardInstanceAlternatePrice,
+    CardInstanceAlternatePriceFixedPromotion, CardInstancePremonitionStored,
     CardInstanceSponsorActionMode, CardType, CasualtyAftermathKind,
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRecoveryService,
     CoincidenceOrPremonition, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
@@ -1149,7 +1150,7 @@ impl Engine {
     }
 
     // ts: Engine.isHomeworld
-    fn is_homeworld(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn is_homeworld(&self, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         Ok(definition.primary_type == CardType::Location
             && (self
@@ -1986,8 +1987,7 @@ impl Engine {
 
     // ts: Engine.alternatePricingPlans / alternatePricingPlansUncached
     /// The alternate prices a seat may use. Each candidate is judged on a copy of the engine with
-    /// the policy set on the card, as TypeScript sets and deletes it. Promotion candidates need
-    /// `canPromote`, which is not translated.
+    /// the policy set on the card, as TypeScript sets and deletes it.
     pub(crate) fn alternate_pricing_plans(
         &self,
         actor: &str,
@@ -2060,32 +2060,91 @@ impl Engine {
             }
         }
         let gather = self.mobilization_gather(actor)?;
-        for (_, race) in &sources {
+        for (source, race) in &sources {
             if !gather {
                 break;
             }
             for card in controlled(&self.state.instances, actor) {
-                if card.zone == ZoneName::Support
-                    && self.def(card)?.primary_type == CardType::Character
-                    && self.loyal_to(card, Some(race))?
-                    && card.alternate_price.is_none()
+                if card.zone != ZoneName::Support
+                    || self.def(card)?.primary_type != CardType::Character
+                    || !self.loyal_to(card, Some(race))?
+                    || card.alternate_price.is_some()
                 {
-                    return Err(EngineError::Unsupported("canPromote"));
+                    continue;
+                }
+                let policy =
+                    CardInstanceAlternatePrice::Disaffected(CardInstancePremonitionStored {
+                        generation: card.entry_generation,
+                        source_id: source.id.clone(),
+                        source_generation: source.entry_generation,
+                    });
+                if self.promotable_at(actor, &card.id, &policy)? {
+                    plans.push(AlternatePricingPlan {
+                        id: format!(
+                            "normal-race-promote:{}:{}:{}:{}",
+                            source.id, source.entry_generation, card.id, card.entry_generation
+                        ),
+                        label: format!(
+                            "Promote {} at normal racial cost via {}",
+                            self.def(card)?.name,
+                            self.def(source)?.name
+                        ),
+                        card: card.id.clone(),
+                        policy,
+                    });
                 }
             }
         }
         for card in controlled(&self.state.instances, &seat.seat_id) {
-            if card.zone == ZoneName::Support
-                && card.alternate_price.is_none()
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.fixed_promotion_with_psi_cop_ambassador.is_some())
-                })
-            {
-                return Err(EngineError::Unsupported("canPromote"));
+            if card.zone != ZoneName::Support || card.alternate_price.is_some() {
+                continue;
+            }
+            let Some(amount) = self.behavior(card)?.and_then(|b| {
+                b.character
+                    .as_ref()
+                    .and_then(|c| c.fixed_promotion_with_psi_cop_ambassador)
+            }) else {
+                continue;
+            };
+            let policy =
+                CardInstanceAlternatePrice::FixedPromotion(CardInstanceAlternatePriceFixedPromotion {
+                    generation: card.entry_generation,
+                });
+            if self.promotable_at(actor, &card.id, &policy)? {
+                plans.push(AlternatePricingPlan {
+                    id: format!("fixed-promote:{}:{}", card.id, card.entry_generation),
+                    label: format!(
+                        "Promote {} for exactly {} influence; no modifiers",
+                        self.def(card)?.name,
+                        js::number_to_string(amount.0)
+                    ),
+                    card: card.id.clone(),
+                    policy,
+                });
             }
         }
         Ok(plans)
+    }
+
+    /// `canPromote` with an alternate price set on the card, judged on a copy of the engine.
+    fn promotable_at(
+        &self,
+        actor: &str,
+        card_id: &str,
+        policy: &CardInstanceAlternatePrice,
+    ) -> EngineResult<bool> {
+        let mut trial = self.clone();
+        let held = trial
+            .state
+            .instances
+            .get_mut(card_id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing card {card_id}")))?;
+        held.alternate_price = Some(policy.clone());
+        let held = trial
+            .state
+            .instances
+            .get(card_id)
+            .ok_or_else(|| EngineError::Rejected(format!("Missing card {card_id}")))?;
+        trial.can_promote(faction(&trial.state, actor)?, held, false)
     }
 }

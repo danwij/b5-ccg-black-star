@@ -86,6 +86,20 @@ impl Engine {
     /// The acting seat is the action opportunity's, else the paying event's controller, else the
     /// native character action's actor, else the command's.
     pub(crate) fn final_payment_hooks(&self) -> PaymentHooks {
+        self.payment_hooks_with(
+            self.context
+                .native_character_actor
+                .as_ref()
+                .map(|native| native.actor.clone()),
+        )
+    }
+
+    /// The hooks while `withCharacterActionQuote` makes `actor` the native character actor.
+    pub(crate) fn final_payment_hooks_quoting(&self, actor: &str) -> PaymentHooks {
+        self.payment_hooks_with(Some(actor.to_owned()))
+    }
+
+    fn payment_hooks_with(&self, native_actor: Option<String>) -> PaymentHooks {
         let event_controller = self
             .context
             .event_payment_source
@@ -101,12 +115,7 @@ impl Engine {
             .action_opportunity_seat
             .clone()
             .or(event_controller)
-            .or_else(|| {
-                self.context
-                    .native_character_actor
-                    .as_ref()
-                    .map(|native| native.actor.clone())
-            })
+            .or(native_actor)
             .or_else(|| {
                 self.context
                     .executing_command
@@ -177,19 +186,28 @@ impl Engine {
         Ok(None)
     }
 
-    // ts: paymentCapacity (final-payments.ts), without `development`
+    // ts: paymentCapacity (final-payments.ts)
     /// A seat's spendable influence, plus its character chips and, with an active corporation
-    /// during its own action, every other active seat's spendable influence.
+    /// during its own action, every other active seat's spendable influence. `development` also
+    /// counts each of those seats' restored influence.
     pub(crate) fn payment_capacity(
         &self,
         seat: &FactionState,
         hooks: &PaymentHooks,
         context: Option<&CharacterPaymentContext>,
+        development: bool,
     ) -> EngineResult<f64> {
+        let raw = |entry: &FactionState| {
+            if development {
+                spendable(entry) + restricted_restored(entry)
+            } else {
+                spendable(entry)
+            }
+        };
         if !self.holds_seat(seat) {
-            return Ok(spendable(seat));
+            return Ok(raw(seat));
         }
-        let mut total = spendable(seat);
+        let mut total = raw(seat);
         if let Some(context) = context.filter(|context| context.actor == seat.seat_id) {
             let row = self
                 .state
@@ -199,8 +217,21 @@ impl Engine {
                 .find(|row| row.key == context.key);
             match row {
                 Some(row) => total += row.remaining as f64,
-                // `chips` reads `hooks.applies`, untranslated with the character payment context.
-                None => return Err(EngineError::Unsupported("paymentCapacity: chips")),
+                // `chips` reads `hooks.applies`, which is not translated; without a chip
+                // attached to the paying character there is nothing for it to judge.
+                None => {
+                    if let Some(host) = self.payment_character(Some(context)) {
+                        for card in self.state.instances.values() {
+                            if card.attached_to.as_deref() == Some(host.id.as_str())
+                                && self.payment_hook_kind(card)?
+                                    == Some(BehaviorFinalPaymentKind::Chip)
+                                && self.payment_hook_live(card)?
+                            {
+                                return Err(EngineError::Unsupported("paymentCapacity: chips"));
+                            }
+                        }
+                    }
+                }
             }
         }
         let acting = hooks
@@ -210,7 +241,7 @@ impl Engine {
         if acting && self.payment_corporation(&seat.seat_id, context)?.is_some() {
             for other in &self.state.factions {
                 if other.seat_id != seat.seat_id && !other.eliminated {
-                    total += spendable(other);
+                    total += raw(other);
                 }
             }
         }
@@ -278,18 +309,22 @@ impl Engine {
             seat,
             &hooks,
             self.context.character_payment_context.as_ref(),
+            false,
         )?;
         let capacity = self.copied_application_capacity(seat, capacity)?;
-        let reserved = if !self.holds_seat(seat) {
-            0.0
-        } else {
-            self.context
-                .payment_reservations
-                .as_ref()
-                .and_then(|reservations| reservations.get(&seat.seat_id))
-                .copied()
-                .unwrap_or(0.0)
-        };
-        Ok(js::max(0.0, capacity - reserved))
+        Ok(js::max(0.0, capacity - self.payment_reserved(seat)))
+    }
+
+    /// `this.state.factions.includes(seat) ? this.paymentReservations?.[seat.seatId] ?? 0 : 0`
+    pub(crate) fn payment_reserved(&self, seat: &FactionState) -> f64 {
+        if !self.holds_seat(seat) {
+            return 0.0;
+        }
+        self.context
+            .payment_reservations
+            .as_ref()
+            .and_then(|reservations| reservations.get(&seat.seat_id))
+            .copied()
+            .unwrap_or(0.0)
     }
 }

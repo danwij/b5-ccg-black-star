@@ -35,6 +35,7 @@ mod participation;
 mod payments;
 mod play_fees;
 mod post_dispatch;
+mod promotion;
 pub mod probe;
 mod pump;
 mod queries;

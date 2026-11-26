@@ -27,12 +27,14 @@ pub(crate) enum AftermathFlag {
     HostCannotParticipate,
     HostCannotParticipateInControllerInitiated,
     HostLedFleetsBlockedInControllerInitiated,
+    HostCannotPromote,
 }
 
 impl AftermathFlag {
     fn read(self, aftermath: &AftermathBehavior) -> bool {
         match self {
             Self::HostCannotAct => aftermath.host_cannot_act.unwrap_or(false),
+            Self::HostCannotPromote => aftermath.host_cannot_promote.unwrap_or(false),
             Self::HostCannotParticipate => aftermath.host_cannot_participate.unwrap_or(false),
             Self::HostCannotParticipateInControllerInitiated => aftermath
                 .host_cannot_participate_in_controller_initiated
