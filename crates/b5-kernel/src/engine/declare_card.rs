@@ -383,7 +383,8 @@ impl Engine {
                 s.search_outcome == Some(crate::model::ConflictBehaviorSearchOutcome::Motives)
             }) && !motive_paid
             {
-                return unsupported("resolveDeclare: a motive payment");
+                let source_id = id.to_owned();
+                return self.prompt_motive_payment(actor, &source_id);
             }
         }
         if option.starts_with("team-player:") {
@@ -730,7 +731,7 @@ impl Engine {
             return unsupported("resolveDeclare: force back");
         }
         if spec.pair_target.is_some() {
-            return unsupported("promptFactionPair");
+            return self.prompt_faction_pair(actor, partial, spec);
         }
         if matches!(
             spec.late_conflict_kind,

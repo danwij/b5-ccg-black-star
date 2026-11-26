@@ -4,8 +4,11 @@
 //! The general path is translated: a character, fleet or location joining an ordinary conflict by
 //! its own or an alternate ability, with the printed restrictions of characters and fleets, the
 //! conflict's printed trait and race restrictions, attached aftermath restrictions and rotation
-//! rules. Card-specific mechanisms stay sound guards: each returns `Unsupported` whenever a source
-//! of that mechanism is present at all, which is stricter than TypeScript, never looser.
+//! rules. Of the special conflicts, search conflicts, the racial fleet skirmish and continuity
+//! conflicts (other than a sustained psi attack) are translated, with the ISA president's
+//! admission (milestone 11). Other card-specific mechanisms stay sound guards: each returns
+//! `Unsupported` whenever a source of that mechanism is present at all, which is stricter than
+//! TypeScript, never looser.
 //!
 //! The TypeScript engine's `participationGrant` is set only inside flows the port has not reached,
 //! so it is absent here, and the read-scope caches only memoize, so these translations compute
@@ -20,8 +23,8 @@ use super::{
     stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, Behavior, CardInstance, CardType, CommitmentRole,
-    ConflictBehavior, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
+    AbilityName, ActionGrantKind, Behavior, CardInstance, CardType, Commitment, CommitmentRole,
+    ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
     ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
 };
@@ -173,7 +176,6 @@ impl Engine {
                 rule.faction_service.is_some()
                     || truthy(rule.psi_attack_sustain)
                     || truthy(rule.limited_strike)
-                    || truthy(rule.racial_fleet_skirmish)
                     || rule.multilateral_outcome.is_some()
                     || truthy(rule.original_race_characters_only)
                     || rule.participant_any_traits.is_some()
@@ -182,9 +184,7 @@ impl Engine {
                     || rule.highest_trait_participation.is_some()
                     || rule.targeted_resolution.is_some()
                     || truthy(rule.babylon_excalibur_military_support)
-                    || rule.search_outcome.is_some()
-                    || rule.civic_outcome.is_some()
-                    || rule.continuity_policy.is_some(),
+                    || rule.civic_outcome.is_some(),
                 "participation: special conflict",
             )?;
         }
@@ -202,7 +202,8 @@ impl Engine {
                     || e.host_cannot_oppose_controller_at_margin.is_some()
                     || e.half_psi_opposition_for_character_target.is_some()
                     || truthy(e.lift_home_defense_restriction)
-                    || e.continuity_policy.is_some()
+                    || e.continuity_policy
+                        .is_some_and(|p| p != ContinuityCardPolicy::IsaPresident)
                     || e.attachment_policy == Some(EnhancementBehaviorAttachmentPolicy::Quarantine)
             });
             guard(enhancement, "participation: an enhancement mechanism")?;
@@ -487,7 +488,15 @@ impl Engine {
             }
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
-        if role == SupportOrOppose::Oppose
+        let ignore_race = self.mobilization_president(card, conflict)?;
+        if declared
+            && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
+            && !self.skirmish_role_allowed(card, conflict, role)?
+        {
+            return Ok(false);
+        }
+        if !ignore_race
+            && role == SupportOrOppose::Oppose
             && declared
             && rule.is_some_and(|r| truthy(r.oppose_only_target_race))
             && !self.loyal_to(card, conflict.target_race.as_deref())?
@@ -495,7 +504,7 @@ impl Engine {
             return Ok(false);
         }
         if self.action_banned(card, role_text(role))?
-            || !self.participation_text_allows(card, conflict)?
+            || !self.participation_text_allows(card, conflict, false)?
             || !self.can_rotate_to_join(card, conflict, role, rotation_payer)?
         {
             return Ok(false);
@@ -586,14 +595,20 @@ impl Engine {
                 return Ok(false);
             }
             let race = &faction(&self.state, &conflict.initiator_seat)?.race;
-            if definition.printed_race.as_deref() != Some(race.as_str()) {
+            if !ignore_race && definition.printed_race.as_deref() != Some(race.as_str()) {
                 return Ok(false);
             }
         }
         if !blanked && fleet.is_some_and(|f| truthy(f.home_defense_only)) {
             let at_war = fleet.is_some_and(|f| truthy(f.home_defense_unless_at_war))
                 && self.at_war(&card.controller_seat);
+            let onslaught = card.controller_seat != conflict.initiator_seat
+                && declared
+                && rule.is_some_and(|r| {
+                    r.continuity_policy == Some(ContinuityCardPolicy::OnslaughtConflict)
+                });
             if !at_war
+                && !onslaught
                 && !conflict_targets_controller(&self.state, conflict, &card.controller_seat)
             {
                 return Ok(false);
@@ -804,13 +819,122 @@ impl Engine {
         Ok(true)
     }
 
+    // ts: Engine.mobilizationPresident
+    /// An ISA president's host ignores race and faction when the conflict involves a member.
+    fn mobilization_president(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        if !self
+            .active_host_enhancements(card)?
+            .iter()
+            .any(|e| e.continuity_policy == Some(ContinuityCardPolicy::IsaPresident))
+        {
+            return Ok(false);
+        }
+        let members = self.active_isa_members();
+        Ok(members.contains(&conflict.initiator_seat)
+            || self.state.factions.iter().any(|seat| {
+                members.contains(&seat.seat_id)
+                    && conflict_targets_controller(&self.state, conflict, &seat.seat_id)
+            }))
+    }
+
+    // ts: Engine.skirmishRoleAllowed
+    /// The racial fleet skirmish admits one fleet a side, of the initiator's or the target's
+    /// race. A participation grant and an `allow` conflict modifier are excluded by the scope
+    /// guard, so there is no exception.
+    fn skirmish_role_allowed(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<bool> {
+        let actor = card.controller_seat.as_str();
+        let seat = faction(&self.state, actor)?;
+        let Some(target) = conflict
+            .target_faction_seat
+            .as_deref()
+            .filter(|t| !t.is_empty())
+        else {
+            return Ok(false);
+        };
+        let support = role == SupportOrOppose::Support;
+        let required = if support {
+            conflict.initiator_seat.as_str()
+        } else {
+            target
+        };
+        if seat.race != faction(&self.state, required)?.race
+            || self.state.civil_war_races.contains(&seat.race) && actor != required
+        {
+            return Ok(false);
+        }
+        let other_role = if support {
+            CommitmentRole::Oppose
+        } else {
+            CommitmentRole::Support
+        };
+        let active: Vec<_> = conflict
+            .commitments
+            .iter()
+            .filter_map(|e| {
+                self.state
+                    .instances
+                    .get(&e.instance_id)
+                    .map(|member| (e, member))
+            })
+            .filter(|(e, member)| {
+                self.in_play(member)
+                    && e.entry_generation
+                        .is_none_or(|generation| generation == member.entry_generation)
+                    && e.role != CommitmentRole::Leader
+            })
+            .collect();
+        let initiating = |e: &Commitment| e.side_seat == conflict.initiator_seat;
+        if active.iter().any(|(e, _)| {
+            e.seat_id == actor
+                && (e.role == other_role
+                    || e.role == CommitmentRole::Attack && initiating(e) != support)
+        }) {
+            return Ok(false);
+        }
+        for (e, member) in &active {
+            if e.instance_id != card.id
+                && self.def(member)?.primary_type == CardType::Fleet
+                && (e.role == CommitmentRole::Support
+                    || e.role == CommitmentRole::Attack && initiating(e))
+                    == support
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.skirmishCardAllowed
+    fn skirmish_card_allowed(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        leader: bool,
+    ) -> EngineResult<bool> {
+        if leader {
+            return Ok(self.def(card)?.primary_type == CardType::Character);
+        }
+        Ok(self.def(card)?.primary_type == CardType::Fleet
+            && (self.skirmish_role_allowed(card, conflict, SupportOrOppose::Support)?
+                || self.skirmish_role_allowed(card, conflict, SupportOrOppose::Oppose)?))
+    }
+
     // ts: Engine.participationTextAllows
-    /// `joiningAsLeader` matters only to guarded mechanisms (skirmishes and Narn fleet leaders),
-    /// so it is not a parameter.
+    /// `joining_as_leader` also matters to Narn fleet leaders, which are guarded.
     pub(crate) fn participation_text_allows(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
+        joining_as_leader: bool,
     ) -> EngineResult<bool> {
         self.participation_scope_guard(conflict)?;
         guard(
@@ -819,6 +943,13 @@ impl Engine {
         )?;
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
         let rule = conflict_part(&conflict_behavior);
+        let ignore_race = self.mobilization_president(card, conflict)?;
+        if !truthy(conflict.declaration_blanked_at_reveal)
+            && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
+            && !self.skirmish_card_allowed(card, conflict, joining_as_leader)?
+        {
+            return Ok(false);
+        }
         let mut restricted = vec![card];
         restricted.extend(
             leaders_for_fleet(&self.state, &card.id)
@@ -853,7 +984,10 @@ impl Engine {
             return Err(EngineError::Unsupported("military-elder-fleets-only"));
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
-        if declared && rule.is_some_and(|r| truthy(r.participation_require_initiator_race)) {
+        if !ignore_race
+            && declared
+            && rule.is_some_and(|r| truthy(r.participation_require_initiator_race))
+        {
             let race = faction(&self.state, &conflict.initiator_seat)?.race.clone();
             for member in &restricted {
                 if !self.loyal_to(member, Some(&race))? {
@@ -1294,8 +1428,66 @@ impl Engine {
     }
 
     // ts: Engine.contextualParticipationOptions
-    /// Outside the guarded mechanisms, only a psi opposer of a military conflict offers a choice.
+    /// The ordinary choices, with the raid's own fleet using Military. The other additions come
+    /// from mechanisms the scope guard refuses.
     fn contextual_participation_options(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Vec<Chosen>> {
+        let mut options = self.ordinary_participation_options(card, conflict, role)?;
+        if self.raid_fleet_option(card, conflict, role)? {
+            options.push(Chosen::plain(AbilityName::Military));
+        }
+        Ok(options)
+    }
+
+    /// The initiator's one supporting fleet of a raid, using Military.
+    fn raid_fleet_option(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<bool> {
+        if truthy(conflict.declaration_blanked_at_reveal)
+            || role != SupportOrOppose::Support
+            || card.controller_seat != conflict.initiator_seat
+            || !self
+                .conflict_behavior_for(conflict, card)?
+                .as_deref()
+                .and_then(|behavior| behavior.conflict.as_ref())
+                .is_some_and(|rule| {
+                    rule.search_outcome == Some(ConflictBehaviorSearchOutcome::Raid)
+                })
+            || self.def(card)?.primary_type != CardType::Fleet
+        {
+            return Ok(false);
+        }
+        for entry in &conflict.commitments {
+            if entry.role == CommitmentRole::Support
+                && entry.seat_id == conflict.initiator_seat
+                && let Some(member) = self.state.instances.get(&entry.instance_id)
+                && self.def(member)?.primary_type == CardType::Fleet
+            {
+                return Ok(false);
+            }
+        }
+        Ok(
+            self.participation_ability_value(card, conflict, role, AbilityName::Military)? > 0.0
+                && self.ability_use_allowed(
+                    card,
+                    AbilityName::Military,
+                    role,
+                    conflict,
+                    AbilityName::Military,
+                )?,
+        )
+    }
+
+    // ts: Engine.ordinaryContextualParticipationOptions
+    /// Outside the guarded mechanisms, only a psi opposer of a military conflict offers a choice.
+    fn ordinary_participation_options(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

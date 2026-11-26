@@ -1,0 +1,537 @@
+//! Declarations that ask something first (gameplay spine, milestone 11): the two target factions
+//! of a pair conflict and the motive search's mark payment.
+
+use super::{
+    Engine,
+    blanking::{inactive_character_body, unstuck_placeholder},
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction, literal},
+    sponsor_costs::tension_key,
+};
+use crate::model::{
+    CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget, MarkName, PendingChoice,
+    Relations, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn rejected<T>(message: &str) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.to_owned()))
+}
+
+/// One legal motive payment: a Techno-mage and a mark that can be purged from them.
+pub(crate) struct MotivePayment {
+    holder: String,
+    generation: i64,
+    mark: &'static str,
+}
+
+impl Engine {
+    // ts: Engine.factionPairChoices
+    pub(crate) fn faction_pair_choices(
+        &self,
+        actor: &str,
+        spec: &ConflictBehavior,
+    ) -> EngineResult<Vec<(String, String)>> {
+        let Some(kind) = spec.pair_target else {
+            return Ok(Vec::new());
+        };
+        let non_aggression = kind == ConflictBehaviorPairTarget::NonAggression;
+        let seats: Vec<String> = active_factions(&self.state)
+            .map(|seat| seat.seat_id.clone())
+            .collect();
+        let mut pairs = Vec::new();
+        for (index, first) in seats.iter().enumerate() {
+            for second in seats.iter().skip(index + 1) {
+                let pair = [first.as_str(), second.as_str()];
+                if self.corporate_protection(first, non_aggression)?
+                    || self.corporate_protection(second, non_aggression)?
+                    || !self.faction_pair_legal(actor, pair, kind, spec)?
+                {
+                    continue;
+                }
+                pairs.push((first.clone(), second.clone()));
+            }
+        }
+        Ok(pairs)
+    }
+
+    /// The predicate of `factionPairChoices` after corporate protection.
+    fn faction_pair_legal(
+        &self,
+        actor: &str,
+        pair: [&str; 2],
+        kind: ConflictBehaviorPairTarget,
+        spec: &ConflictBehavior,
+    ) -> EngineResult<bool> {
+        if kind == ConflictBehaviorPairTarget::NonAggression {
+            return self.non_aggression_pair_legal(actor, pair);
+        }
+        if kind != ConflictBehaviorPairTarget::Any {
+            let mut at_war = false;
+            for relation in &self.state.relations {
+                if relation.kind == "war" && self.relation_matches_pair(relation, pair)? {
+                    at_war = true;
+                    break;
+                }
+            }
+            if !at_war {
+                return Ok(false);
+            }
+        }
+        if kind == ConflictBehaviorPairTarget::EndWar && !self.war_end_target_allowed(actor, pair)?
+        {
+            return Ok(false);
+        }
+        if spec.conflict_type == "military" {
+            for id in pair {
+                if self.blocked_military(actor, Some(id))? {
+                    return Ok(false);
+                }
+            }
+        }
+        for id in pair {
+            if !self.isa_declaration_allowed(actor, &spec.conflict_type, "", Some(id), None)?
+                || !self.targeted_mark_requirement_met(
+                    actor,
+                    spec.require_faction_marks.as_ref(),
+                    id,
+                    true,
+                )?
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.nonAggressionPairLegal
+    fn non_aggression_pair_legal(&self, actor: &str, pair: [&str; 2]) -> EngineResult<bool> {
+        let left = faction(&self.state, pair[0])?;
+        let right = faction(&self.state, pair[1])?;
+        if left.race == right.race {
+            return Ok(false);
+        }
+        let from = self.political_race(left);
+        let to = self.political_race(right);
+        let tension = |a: &str, b: &str| {
+            self.state
+                .tensions
+                .get(&tension_key(a, b))
+                .copied()
+                .unwrap_or(2)
+        };
+        if tension(&from, &to) > 2
+            || tension(&to, &from) > 2
+            || self.non_aggression_between_races(&left.race, &right.race)
+        {
+            return Ok(false);
+        }
+        for id in pair {
+            if !self.isa_declaration_allowed(actor, "diplomacy", "", Some(id), None)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    // ts: Engine.nonAggressionBetweenRaces
+    fn non_aggression_between_races(&self, left: &str, right: &str) -> bool {
+        if left == right {
+            return false;
+        }
+        let tension = |a: &str, b: &str| {
+            self.state
+                .tensions
+                .get(&tension_key(a, b))
+                .copied()
+                .unwrap_or(2)
+        };
+        if tension(left, right) >= 4 || tension(right, left) >= 4 {
+            return false;
+        }
+        self.state.relations.iter().any(|relation| {
+            relation.kind == "non-aggression"
+                && relation.treaty.as_ref().is_some_and(|treaty| {
+                    // ts: Engine.racePair
+                    treaty.races.len() == 2
+                        && treaty.races.iter().any(|race| race == left)
+                        && treaty.races.iter().any(|race| race == right)
+                })
+                && self.reader().diplomatic_state_active(relation)
+        })
+    }
+
+    // ts: Engine.relationMatchesPair
+    fn relation_matches_pair(
+        &self,
+        relation: &Relations,
+        pair: [&str; 2],
+    ) -> EngineResult<bool> {
+        let a = self.political_race(faction(&self.state, pair[0])?);
+        let b = self.political_race(faction(&self.state, pair[1])?);
+        for left in &relation.parties {
+            if self.political_race(faction(&self.state, left)?) != a {
+                continue;
+            }
+            for right in &relation.parties {
+                if right != left && self.political_race(faction(&self.state, right)?) == b {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.warEndTargetAllowed
+    /// In a civil war with three or more members, only the tensest pair may be reconciled.
+    fn war_end_target_allowed(&self, actor: &str, pair: [&str; 2]) -> EngineResult<bool> {
+        let race = &faction(&self.state, pair[0])?.race;
+        if *race != faction(&self.state, pair[1])?.race
+            || !self.state.civil_war_races.contains(race)
+        {
+            return Ok(true);
+        }
+        let members: Vec<&str> = active_factions(&self.state)
+            .filter(|seat| seat.race == *race)
+            .map(|seat| seat.seat_id.as_str())
+            .collect();
+        if members.len() <= 2 {
+            return Ok(true);
+        }
+        if members.contains(&actor) {
+            let Some(other) = pair
+                .into_iter()
+                .find(|id| *id != actor)
+                .filter(|_| pair.contains(&actor))
+            else {
+                return Ok(false);
+            };
+            let mut highest = f64::NEG_INFINITY;
+            for id in members.iter().filter(|id| **id != actor) {
+                highest = highest.max(self.tension_toward_seat(id, actor)?);
+            }
+            return Ok(self.tension_toward_seat(other, actor)? == highest);
+        }
+        let total = |a: &str, b: &str| -> EngineResult<f64> {
+            Ok(self.tension_toward_seat(a, b)? + self.tension_toward_seat(b, a)?)
+        };
+        let mut highest = f64::NEG_INFINITY;
+        for (index, a) in members.iter().enumerate() {
+            for b in members.iter().skip(index + 1) {
+                highest = highest.max(total(a, b)?);
+            }
+        }
+        Ok(total(pair[0], pair[1])? == highest)
+    }
+
+    // ts: Engine.promptFactionPair
+    pub(crate) fn prompt_faction_pair(
+        &mut self,
+        actor: &str,
+        partial: Map<String, Value>,
+        spec: &ConflictBehavior,
+    ) -> EngineResult<()> {
+        let pairs = self.faction_pair_choices(actor, spec)?;
+        if pairs.is_empty() {
+            return rejected("No legal faction pair.");
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for (first, second) in pairs {
+            let id = format!("pair:{first}|{second}");
+            let label = format!("{} and {}", self.name(&first), self.name(&second));
+            options.push(json!({ "id": id, "label": label }));
+            entries.insert(id, json!([first, second]));
+        }
+        let source = partial
+            .get("cardInstanceId")
+            .and_then(Value::as_str)
+            .filter(|id| !id.is_empty())
+            .and_then(|id| self.state.instances.get(id))
+            .map(|source| source.entry_generation);
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("faction-pair-conflict-target"));
+        resume.insert("partial".to_owned(), Value::Object(partial));
+        resume.insert("pairs".to_owned(), Value::Object(entries));
+        if let Some(generation) = source {
+            resume.insert("generation".to_owned(), json!(generation));
+        }
+        let choice = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose the two target factions.",
+            "publicPrompt": format!("{} is choosing a faction pair.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let choice = self.choice(choice, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the faction-pair-conflict-target flow
+    pub(crate) fn finish_faction_pair_target(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        const CHANGED: &str = "That faction pair is no longer legal.";
+        let Some(Value::Object(mut partial)) = pending.resume.get("partial").cloned() else {
+            return Err(EngineError::Invariant("a pair choice without its conflict"));
+        };
+        let behavior = super::content::get_behavior(
+            partial.get("behaviorId").and_then(Value::as_str),
+        )?;
+        let spec = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+        let generation = pending.resume.get("generation").and_then(Value::as_i64);
+        let source_live = partial
+            .get("cardInstanceId")
+            .and_then(Value::as_str)
+            .filter(|id| !id.is_empty())
+            .and_then(|id| self.state.instances.get(id))
+            .is_some_and(|source| {
+                source.zone == ZoneName::Support
+                    && source.controller_seat == actor
+                    && generation == Some(source.entry_generation)
+            });
+        let pair: Option<(String, String)> = pending
+            .resume
+            .get("pairs")
+            .and_then(|pairs| pairs.get(option))
+            .cloned()
+            .map(literal)
+            .transpose()?;
+        let (Some(spec), Some(pair)) = (spec.filter(|_| source_live), pair) else {
+            return rejected(CHANGED);
+        };
+        if !self.faction_pair_choices(actor, spec)?.contains(&pair) {
+            return rejected(CHANGED);
+        }
+        partial.insert("pairTargets".to_owned(), json!([pair.0, pair.1]));
+        self.add_conflict(&partial)?;
+        let message = format!(
+            "{} targets {} and {}.",
+            self.name(actor),
+            self.name(&pair.0),
+            self.name(&pair.1)
+        );
+        self.log("public", &message, None)?;
+        self.state.cursor += 1;
+        self.prompt_conflict()
+    }
+
+    // ts: Engine.purgeMarkBlocked
+    fn purge_mark_blocked(&self, mark: MarkName) -> EngineResult<bool> {
+        for card in self.state.instances.values() {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.block_purge_marks_while_in_play
+                            .iter()
+                            .flatten()
+                            .any(|blocked| *blocked == mark)
+                    })
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.purgeableMarkTotal, for a mark other than Doom
+    /// `Engine.markTotal` is read through `characterMarkCount`, which agrees with it only for a
+    /// character without attachments, bestowed or diverted marks, protected agenda marks or a
+    /// disagreeing blanking. Every other card is refused.
+    fn simple_purgeable_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        if unstuck_placeholder(Some(card)) {
+            return Ok(0.0);
+        }
+        if mark == MarkName::Vorlon
+            && self.in_play(card)
+            && self.behavior(card)?.is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| {
+                    c.leaders_world_character
+                        .as_ref()
+                        .and_then(super::sponsor_costs::js_name)
+                        .as_deref()
+                        == Some("kosh")
+                })
+            })
+        {
+            return Ok(0.0);
+        }
+        let seat = self
+            .state
+            .factions
+            .iter()
+            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()));
+        let mut plain = !inactive_character_body(card)
+            && card.purged_attached_marks.is_none()
+            && self.host_text_blanked(card)? == self.reader().card_text_blanked(card)?
+            && !self
+                .state
+                .instances
+                .values()
+                .any(|other| other.attached_to.as_deref() == Some(card.id.as_str()))
+            && !self.behavior(card)?.is_some_and(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.host_grants_printed_marks == Some(true))
+                    || b.aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.host_grants_printed_marks == Some(true))
+                    || b.symbolic_marks == Some(true)
+                    || b.group.as_ref().is_some_and(|g| {
+                        g.ambassador_grants_printed_marks == Some(true)
+                            || g.entry_character_marks.is_some()
+                    })
+            });
+        if let Some(seat) = seat {
+            for source in controlled(&self.state.instances, &seat.seat_id) {
+                plain &= !self.behavior(source)?.is_some_and(|b| {
+                    b.group
+                        .as_ref()
+                        .is_some_and(|g| g.ambassador_grants_printed_marks == Some(true))
+                        || b.agenda
+                            .as_ref()
+                            .is_some_and(|a| a.unpurgeable_ambassador_marks == Some(true))
+                });
+            }
+        }
+        if !plain {
+            return Err(EngineError::Unsupported("purgeableMarkTotal: a marked card"));
+        }
+        Ok(self.reader().character_mark_count(card, mark)?.max(0.0))
+    }
+
+    // ts: Engine.motivePayments
+    pub(crate) fn motive_payments(&self, actor: &str) -> EngineResult<Vec<MotivePayment>> {
+        for card in self.state.instances.values() {
+            // `requiredPurgeAmount` doubles for each Fate Awaits.
+            if self.in_play(card)
+                && !card.face_down
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.fate_awaits == Some(true))
+                })
+            {
+                return Err(EngineError::Unsupported("requiredPurgeAmount: Fate Awaits"));
+            }
+        }
+        let mut payments = Vec::new();
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            if definition.primary_type != CardType::Character
+                || !self.has_character_trait(Some(card), &definition, "Techno-mage")?
+            {
+                continue;
+            }
+            for (mark, name) in [
+                (MarkName::Destiny, "destiny"),
+                (MarkName::Conspiracy, "conspiracy"),
+                (MarkName::Strife, "strife"),
+                (MarkName::Shadow, "shadow"),
+                (MarkName::Vorlon, "vorlon"),
+            ] {
+                if !self.purge_mark_blocked(mark)?
+                    && self.simple_purgeable_total(card, mark)? >= 1.0
+                {
+                    payments.push(MotivePayment {
+                        holder: card.id.clone(),
+                        generation: card.entry_generation,
+                        mark: name,
+                    });
+                }
+            }
+        }
+        Ok(payments)
+    }
+
+    /// `motivePayments` as the TypeScript objects, for the probe.
+    pub(crate) fn probe_motive_payments(&self, actor: &str) -> EngineResult<Vec<Value>> {
+        Ok(self
+            .motive_payments(actor)?
+            .into_iter()
+            .map(|payment| {
+                json!({
+                    "id": json!([payment.holder, payment.generation, payment.mark]).to_string(),
+                    "holder": payment.holder,
+                    "generation": payment.generation,
+                    "mark": payment.mark,
+                })
+            })
+            .collect())
+    }
+
+    // ts: Engine.resolveDeclareWithBudgetQuote, the motive payment prompt
+    pub(crate) fn prompt_motive_payment(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let source = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("a motive source is missing"))?;
+        if !self.conversion_declaration_allowed(actor, source)? {
+            return rejected("A removable non-Doom Techno-mage mark is required.");
+        }
+        let generation = source.entry_generation;
+        let mut options = Vec::new();
+        let mut entries = Vec::new();
+        for payment in self.motive_payments(actor)? {
+            let id = serde_json::to_string(&json!([
+                payment.holder,
+                payment.generation,
+                payment.mark
+            ]))
+            .map_err(|error| {
+                EngineError::Unrepresentable(format!("a motive payment key: {error}"))
+            })?;
+            let holder = self
+                .state
+                .instances
+                .get(&payment.holder)
+                .ok_or(EngineError::Invariant("a motive holder is missing"))?;
+            let label = format!("{}: {}", self.def(holder)?.name, payment.mark);
+            options.push(json!({ "id": id, "label": label }));
+            entries.push(json!({
+                "id": id,
+                "holder": payment.holder,
+                "generation": payment.generation,
+                "mark": payment.mark,
+            }));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("motive-payment"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        resume.insert("entries".to_owned(), Value::Array(entries));
+        let choice = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Purge a non-Doom mark from a Techno-mage.",
+            "publicPrompt": format!("{} is paying an initiation cost.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let choice = self.choice(choice, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+}

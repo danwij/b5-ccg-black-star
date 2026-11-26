@@ -720,6 +720,7 @@ impl Engine {
                     | "race-conflict-target"
                     | "bluff-target"
                     | "war-target"
+                    | "faction-pair-conflict-target"
             )
         ) {
             return unsupported(match flow {
@@ -772,6 +773,9 @@ impl Engine {
         }
         if flow == Some("race-conflict-target") {
             return self.finish_race_conflict_target(actor, &option, pending);
+        }
+        if flow == Some("faction-pair-conflict-target") {
+            return self.finish_faction_pair_target(actor, &option, pending);
         }
         if flow == Some("bluff-target") {
             return self.finish_bluff_target(actor, &option, pending);

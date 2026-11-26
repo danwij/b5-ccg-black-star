@@ -27,6 +27,7 @@ mod conflict_initiation;
 mod continuity_reconcile;
 mod declare_admission;
 mod declare_card;
+mod declare_choices;
 mod declarations;
 mod definitions;
 mod discard_order;

@@ -13,7 +13,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
-    ConflictState, ConflictStateRecurringKind, ConflictStateStatus,
+    ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
     SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
@@ -74,7 +74,16 @@ impl Engine {
                 truthy(rule.support_babylon_half)
                     || truthy(rule.death_of_kosh)
                     || rule.cosmic_outcome.is_some()
-                    || rule.continuity_policy.is_some(),
+                    // Outside the Resolution round only these two continuity conflicts change
+                    // strength.
+                    || rule.continuity_policy.is_some_and(|p| {
+                        state.phase == PhaseName::Resolution
+                            || matches!(
+                                p,
+                                ContinuityCardPolicy::DestroyBabylon
+                                    | ContinuityCardPolicy::Maintain
+                            )
+                    }),
                 "conflictStrength: a special conflict",
             )?;
         }

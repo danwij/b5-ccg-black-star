@@ -13,6 +13,9 @@ import {
   effectivePrintedAbility, effectiveTraits, factionMarkCount, hostEffectSources, powerOf, preDamageAbility, shadowWarThreshold, tableEnhancements,
 } from "../../packages/engine-kernel/src/stats";
 import type { AbilityName, MarkName } from "@b5/rules-api";
+import { getBehavior } from "../../packages/card-behaviors/src";
+
+const PAIR_CONFLICTS = ["conflict.stop-hostilities", "conflict.severed-ties", "conflict.war-protesters", "conflict.peacekeeping", "conflict.non-aggression-pact"];
 
 export type ProbeArgument = { ts: unknown; rust: unknown };
 export type ProbeSpec = {
@@ -307,6 +310,16 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "conversionDeclarationAllowed", calls: engine => conflictCards(engine).map(card => [same(card.ownerSeat), { ts: card, rust: card.id }]) },
   { method: "warConflictEnemySeats", calls: seatIds },
   { method: "warTargetCosts", calls: seatIds },
+  // Special conflicts: pair targets of every pair behavior, the motive search's payments, and
+  // whether a conflict's text admits a card, as itself or as a fleet's leader.
+  { method: "factionPairChoices",
+    calls: engine => engine.state.status === "playing"
+      ? engine.state.factions.flatMap(seat => PAIR_CONFLICTS.map(id => [same(seat.seatId), same(id)])) : [],
+    run: (engine: Engine, actor: unknown, behaviorId: string) => internal(engine).factionPairChoices!(actor, getBehavior(behaviorId)!.conflict) },
+  { method: "motivePayments", calls: seatIds },
+  { method: "participationTextAllows", calls: engine => engine.state.conflicts.flatMap(conflict => Object.values(engine.state.instances)
+    .filter(card => card.zone === "support" || card.zone === "innerCircle")
+    .flatMap(card => [false, true].map(leader => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(leader)]))) },
   // Every option of a declaration prompt, answered on a copy; "declareThrough" also answers the
   // target and lets the other seats decline, which reveals the conflicts.
   { method: "resolveDeclare", mutates: true, calls: declarationOptions,

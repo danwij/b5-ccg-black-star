@@ -1254,8 +1254,9 @@ impl Engine {
             .is_some_and(|turn| *turn == self.state.turn);
         if spec.search_outcome == Some(crate::model::ConflictBehaviorSearchOutcome::Motives)
             && !motive_paid
+            && self.motive_payments(actor)?.is_empty()
         {
-            return unsupported("motivePayments");
+            return Ok(false);
         }
         if spec.civic_outcome.is_some_and(|civic| {
             matches!(
@@ -1485,8 +1486,8 @@ impl Engine {
         {
             return unsupported("multilateralCandidates");
         }
-        if spec.pair_target.is_some() {
-            return unsupported("factionPairChoices");
+        if spec.pair_target.is_some() && self.faction_pair_choices(seat_id, spec)?.is_empty() {
+            return Ok(false);
         }
         if spec.require_free_trade_between_isa_members == Some(true)
             && !self.isa_trade_admission()?

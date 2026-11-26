@@ -81,6 +81,7 @@ pub const METHODS: &[&str] = &[
     "factionCostDelta",
     "factionMarkTotal",
     "factionMaySponsor",
+    "factionPairChoices",
     "finalPaymentHooks",
     "fleetHasLeaderSpace",
     "fleetLeaderAdmissionAllowed",
@@ -97,6 +98,7 @@ pub const METHODS: &[&str] = &[
     "legalSponsors",
     "log",
     "loyalTo",
+    "motivePayments",
     "name",
     "observeContextualMarkGains",
     "observeMarkedCardPlays",
@@ -106,6 +108,7 @@ pub const METHODS: &[&str] = &[
     "optionalSponsorSavings",
     "paidDrawCost",
     "participationOptions",
+    "participationTextAllows",
     "paymentSpendable",
     "permanentElder",
     "playDefinitionAllowed",
@@ -858,6 +861,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                 .map(JsNumber)
                 .collect::<Vec<_>>(),
         ),
+        "factionPairChoices" => {
+            let behavior_id = arguments.text(1)?;
+            let behavior = super::content::get_behavior(Some(behavior_id))?;
+            let spec = behavior
+                .as_ref()
+                .and_then(|b| b.conflict.as_ref())
+                .ok_or_else(|| arguments.error(1, "not a conflict behavior"))?;
+            json(engine.faction_pair_choices(arguments.text(0)?, spec)?)
+        }
+        "motivePayments" => json(engine.probe_motive_payments(arguments.text(0)?)?),
+        "participationTextAllows" => json(engine.participation_text_allows(
+            arguments.card(0)?,
+            arguments.conflict(1)?,
+            arguments.parsed(2)?,
+        )?),
         "resolveDeclare" => {
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| {
@@ -905,26 +923,6 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             )
         }
         other => Err(ProbeError::UnknownMethod(other.to_owned())),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_listed_method_is_dispatched() {
-        // A method listed but not dispatched would fail every probe of it as unknown.
-        for method in METHODS {
-            let source = include_str!("probe.rs");
-            assert!(
-                source.contains(&format!("\"{method}\" =>")),
-                "{method} is listed but not dispatched"
-            );
-        }
-        let mut sorted = METHODS.to_vec();
-        sorted.sort_unstable();
-        assert_eq!(sorted, METHODS, "keep METHODS sorted");
     }
 }
 
@@ -1034,5 +1032,25 @@ impl Engine {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_listed_method_is_dispatched() {
+        // A method listed but not dispatched would fail every probe of it as unknown.
+        for method in METHODS {
+            let source = include_str!("probe.rs");
+            assert!(
+                source.contains(&format!("\"{method}\" =>")),
+                "{method} is listed but not dispatched"
+            );
+        }
+        let mut sorted = METHODS.to_vec();
+        sorted.sort_unstable();
+        assert_eq!(sorted, METHODS, "keep METHODS sorted");
     }
 }
