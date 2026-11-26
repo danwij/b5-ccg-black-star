@@ -19,6 +19,7 @@ export type MatchSessionListener = {
   onObservation?: (observation: SeatObservation) => void;
   /** Return true when a canvas has painted pending intent without a board rebuild. */
   onChoiceSubmitted?: (observation: SeatObservation, optionIds: readonly string[]) => boolean;
+  onReconnectRequired?: (message: string) => void;
   onReconnectUnavailable?: () => void;
   onMoveCue?: (cue: MoveCue | null) => void;
   onError?: (message: string) => void;
@@ -35,6 +36,7 @@ export type MatchSessionListener = {
 const STORAGE_TOKEN = "b5.session.token";
 const STORAGE_MATCH = "b5.session.matchId";
 const STORAGE_NAME = "b5.session.displayName";
+const CHOICE_UPDATE_TIMEOUT_MS = 15_000;
 
 /**
  * Browser seat adapter for the authoritative match gateway.
@@ -52,7 +54,12 @@ export class MatchSession {
       observation.pending?.youAreChooser ? observation.pending.publicPrompt : `${observation.phase} · turn ${observation.turn}`);
   });
   private readonly choiceSelection = new ChoiceSelection();
-  private pendingChoiceCommandId: string | undefined;
+  private pendingChoice: {
+    commandId: string;
+    version: number;
+    recipient: string;
+    timer: ReturnType<typeof setTimeout>;
+  } | undefined;
   private readonly pendingMonitoredCommands=new Set<string>();
   private voiceScope:string|undefined;
   private voiceSuspendedForCall=false;
@@ -285,25 +292,46 @@ export class MatchSession {
       const [,sourceId,generation]=optionId.split(":");
       this.send({type:"submitCommand",command:{matchId:this.lobby.matchId,commandId:crypto.randomUUID(),expectedVersion:this.observation.version,kind:"discardPowerRestriction",args:{sourceId,generation:Number(generation)}}});return;
     }
-    const decision = this.observation.pending?.decision;
+    const observation = this.observation;
+    const decision = observation.pending?.decision;
     if (!decision) return;
-    const optionIds = this.choiceSelection.choose(this.observation, optionId);
+    const optionIds = this.choiceSelection.choose(observation, optionId);
     if (!optionIds) { this.listeners.onObservation?.(this.observation); return; }
     const commandId = crypto.randomUUID();
-    this.pendingChoiceCommandId = commandId;
+    this.pendingChoice = {
+      commandId,
+      version: observation.version,
+      recipient: observation.recipient,
+      timer: setTimeout(() => this.requireReconnect("The table did not update after your selection."), CHOICE_UPDATE_TIMEOUT_MS),
+    };
     // Publish intent locally before waiting for native apply, persistence or bots.
     if (!this.listeners.onChoiceSubmitted?.(this.choiceSelection.view(this.observation), optionIds))
       this.listeners.onObservation?.(this.observation);
-    this.send({
-      type: "submitCommand",
-      command: {
-        matchId: this.lobby.matchId,
-        commandId,
-        expectedVersion: this.observation.version,
-        kind: "submitChoice",
-        args: { decisionId: decision.decisionId, optionIds },
-      },
-    });
+    try {
+      this.send({
+        type: "submitCommand",
+        command: {
+          matchId: this.lobby.matchId,
+          commandId,
+          expectedVersion: observation.version,
+          kind: "submitChoice",
+          args: { decisionId: decision.decisionId, optionIds },
+        },
+      }, true);
+    } catch {
+      this.requireReconnect("Your selection could not be sent to the table.");
+    }
+  }
+
+  private clearPendingChoice(): void {
+    if (this.pendingChoice) clearTimeout(this.pendingChoice.timer);
+    this.pendingChoice = undefined;
+  }
+
+  private requireReconnect(message: string): void {
+    this.clearPendingChoice();
+    this.choiceSelection.retry();
+    this.listeners.onReconnectRequired?.(`${message} Use Reconnect to match to return.`);
   }
 
   choiceObservation(): SeatObservation | null {
@@ -329,6 +357,7 @@ export class MatchSession {
 
   dispose(): void {
     this.disposed = true;this.pendingMonitoredCommands.clear();
+    this.clearPendingChoice();
     this.playback.reset();
     this.listeners.onMoveCue?.(null);
     this.teardownVoice();
@@ -363,6 +392,8 @@ export class MatchSession {
     this.disposed = false;
     this.reconnecting = false;
     this.reconnectRejected = false;
+    this.clearPendingChoice();
+    this.choiceSelection.retry();
     this.playback.reset();
     this.deckSubmitted = false;
     this.openingSubmitted = false;
@@ -397,9 +428,18 @@ export class MatchSession {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(url);
       this.socket = socket;
-      socket.addEventListener("open", () => resolve());
+      let opened = false;
+      socket.addEventListener("open", () => { opened = true; resolve(); });
       socket.addEventListener("error", () => reject(new Error("WebSocket failed.")));
+      socket.addEventListener("close", () => {
+        if (this.disposed || this.socket !== socket) return;
+        this.socket = null;
+        if (!opened) reject(new Error("The table connection closed."));
+        else if (this.reconnecting || (this.observation?.status === "playing" && this.lobby?.matchId))
+          this.requireReconnect("The table connection closed.");
+      });
       socket.addEventListener("message", (event) => {
+        if (this.socket !== socket) return;
         try {
           this.onMessage(JSON.parse(String(event.data)) as ServerMessage);
         } catch (error) {
@@ -409,7 +449,8 @@ export class MatchSession {
     });
   }
 
-  private send(message: ClientMessage): void {
+  private send(message: ClientMessage, requireOpen = false): void {
+    if (requireOpen && this.socket?.readyState !== WebSocket.OPEN) throw new Error("The table connection closed.");
     this.socket?.send(JSON.stringify(message));
   }
 
@@ -435,9 +476,9 @@ export class MatchSession {
       }
       this.listeners.onVoiceCall?.(message);return;
     }
-    if (message.type === "commandResult" && message.commandId === this.pendingChoiceCommandId) {
-      this.pendingChoiceCommandId = undefined;
+    if (message.type === "commandResult" && message.commandId === this.pendingChoice?.commandId) {
       if (!message.ok) {
+        this.clearPendingChoice();
         this.choiceSelection.retry();
         this.listeners.onError?.(message.error ?? "The selection was rejected. Please try again.");
         if (this.observation) this.listeners.onObservation?.(this.observation);
@@ -448,7 +489,10 @@ export class MatchSession {
       if(!message.code.startsWith("voice-"))this.pendingMonitoredCommands.clear();
       if(message.code==="voice-call-invite"&&(!this.voiceCall||this.voiceCall.status==="ended")){this.teardownVoice();void this.ensureVoice();this.listeners.onVoiceCall?.(null);}
       this.tutorialBusy = false;
-      this.choiceSelection.retry();
+      if (this.pendingChoice && message.code === "server") {
+        this.requireReconnect("The server returned an error while confirming your selection.");
+        return;
+      }
       this.listeners.onError?.(message.message);
       return;
     }
@@ -492,7 +536,16 @@ export class MatchSession {
         this.rejectFinishedReconnect();
         return;
       }
-      if(this.lobby?.lobbyId && message.lobby.lobbyId && this.lobby.lobbyId!==message.lobby.lobbyId){this.playback.reset();this.observation=null;this.deckSubmitted=false;this.openingSubmitted=false;}
+      const changedLobby = this.lobby?.lobbyId && message.lobby.lobbyId && this.lobby.lobbyId !== message.lobby.lobbyId;
+      const changedMatch = this.lobby?.matchId && this.lobby.matchId !== message.lobby.matchId;
+      if (changedLobby || changedMatch) {
+        this.clearPendingChoice();
+        this.choiceSelection.retry();
+        this.playback.reset();
+        this.observation = null;
+        this.deckSubmitted = false;
+        this.openingSubmitted = false;
+      }
       this.lobby = message.lobby;
       if (message.lobby.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
       else if (message.lobby.matchId && this.observation?.status !== "finished") sessionStorage.setItem(STORAGE_MATCH, message.lobby.matchId);
@@ -528,6 +581,8 @@ export class MatchSession {
           (message.observation.version === this.observation.version && message.tutorial.revision === this.tutorial.revision))) return;
       this.tutorial = message.tutorial;
       this.tutorialBusy = false;
+      if (this.pendingChoice && (message.observation.recipient !== this.pendingChoice.recipient ||
+          message.observation.version > this.pendingChoice.version)) this.clearPendingChoice();
       // Same-version snapshots cannot unlock a command still awaiting authority.
       // ChoiceSelection resets itself when recipient/version/decision changes.
       if (message.observation.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);

@@ -3,7 +3,8 @@ import { bindTouchTaps } from "./touch-tap";
 export type GameMenuChoice = "leave" | "concede" | null;
 
 /** Canvas menu with an invisible keyboard/screen-reader bridge. */
-export function gameMenu(background: HTMLElement, canConcede = true): Promise<GameMenuChoice> {
+export function gameMenu(background: HTMLElement, canConcede = true, signal?: AbortSignal): Promise<GameMenuChoice> {
+  if (signal?.aborted) return Promise.resolve(null);
   return new Promise(resolve => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const hidden = background.getAttribute("aria-hidden");
@@ -24,8 +25,10 @@ export function gameMenu(background: HTMLElement, canConcede = true): Promise<Ga
     document.body.append(canvas, bridge);
     let done = false;
     let touch: ReturnType<typeof bindTouchTaps> | undefined;
+    const abort = () => close(null);
     function close(value: GameMenuChoice) {
       if (done) return; done = true;
+      signal?.removeEventListener("abort", abort);
       touch?.dispose(); window.removeEventListener("keydown", key, true); window.removeEventListener("resize", draw);
       window.visualViewport?.removeEventListener("resize", draw); canvas.remove(); bridge.remove();
       if (hidden === null) background.removeAttribute("aria-hidden"); else background.setAttribute("aria-hidden", hidden);
@@ -88,6 +91,7 @@ export function gameMenu(background: HTMLElement, canConcede = true): Promise<Ga
     });
     window.addEventListener("keydown", key, true); window.addEventListener("resize", draw);
     window.visualViewport?.addEventListener("resize", draw);
+    signal?.addEventListener("abort", abort, { once: true });
     draw(); controls[controls.length - 1].button.focus();
   });
 }
