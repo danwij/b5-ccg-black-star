@@ -571,15 +571,7 @@ impl Engine {
         if self.action_chance_ordinal(actor) == 0 {
             self.first_action_conflict_guard(actor)?;
         }
-        // foreignFleetActions
-        for fleet in self.state.instances.values() {
-            if self.in_play(fleet) && fleet.controller_seat != actor {
-                guard(
-                    self.def(fleet)?.primary_type == CardType::Fleet,
-                    "foreignFleetActions",
-                )?;
-            }
-        }
+        self.foreign_fleet_actions_guard(actor)?;
         // copyEntryNetActions
         guard(
             self.any_live_behavior(|_, behavior| behavior.copy_entry_kind.is_some())?,
@@ -733,36 +725,6 @@ impl Engine {
                 .and_then(|b| b.conflict.as_ref()?.late_conflict_kind)
                 == Some(ConflictBehaviorLateConflictKind::Machine);
             guard(machine, "lateConflictMachineActions")?;
-        }
-        Ok(())
-    }
-
-    /// Leading needs one of the seat's supporting fleets, or another seat's under an officer
-    /// exchange; Alyt needs an Alyt enhancement on the character and any fleet.
-    fn leading_guard(&self, actor: &str, character: &CardInstance) -> EngineResult<()> {
-        let exchange = self
-            .state
-            .relations
-            .iter()
-            .any(|relation| relation.kind == "officer-exchange");
-        let mut alyt = false;
-        for source in self.state.instances.values() {
-            alyt |= source.attached_to.as_deref() == Some(character.id.as_str())
-                && self.behaves(source, |b| {
-                    b.enhancement.as_ref().is_some_and(|e| e.alyt == Some(true))
-                })?;
-        }
-        for fleet in self.state.instances.values() {
-            if !self.in_play(fleet) || fleet.neutralized {
-                continue;
-            }
-            let own = fleet.controller_seat == actor && fleet.zone == ZoneName::Support;
-            if !(own || exchange || alyt) {
-                continue;
-            }
-            let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet
-                || self.continuity_kind(fleet)? == Some(ContinuityCardPolicy::Syria);
-            guard(fleet_type, "fleetLeaderAllowed")?;
         }
         Ok(())
     }
@@ -1647,7 +1609,19 @@ impl Engine {
             {
                 continue;
             }
-            self.leading_guard(actor, card)?;
+            for option in self.lead_options(actor, card)? {
+                if option_id(&option).starts_with("lead:") {
+                    self.character_action_offer(
+                        collected,
+                        card,
+                        option,
+                        NativeCharacterActionKind::Lead,
+                        None,
+                    )?;
+                } else {
+                    collected.options.push(option);
+                }
+            }
         }
         // seat-oppose
         guard(

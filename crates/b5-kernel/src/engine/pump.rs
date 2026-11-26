@@ -761,7 +761,7 @@ impl Engine {
     }
 
     // ts: Engine.fleetLeaderAllowed
-    fn fleet_leader_allowed(
+    pub(crate) fn fleet_leader_allowed(
         &self,
         leader: &CardInstance,
         fleet: &CardInstance,

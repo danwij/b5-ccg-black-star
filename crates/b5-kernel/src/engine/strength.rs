@@ -62,10 +62,7 @@ impl Engine {
             filled(&state.conflict_policies),
             "conflictStrength: conflict policies",
         )?;
-        guard(
-            filled(&conflict.strength_adjustments),
-            "conflictStrength: strength adjustments",
-        )?;
+
         guard(
             conflict.printed_source.is_some()
                 || filled(&conflict.seasons_sources)
@@ -153,6 +150,9 @@ impl Engine {
         let mut support = conflict.initiation_automatic_support.unwrap_or(0) as f64;
         // `distrustOpposition` is zero outside the Resolution round.
         let mut opposition = conflict.automatic_opposition as f64;
+        let (adjusted_support, adjusted_opposition) = self.strength_adjustment_totals(conflict)?;
+        support += adjusted_support;
+        opposition += adjusted_opposition;
         for source in self.state.instances.values() {
             let Some(effect) = self.behavior(source)?.and_then(|b| {
                 b.group

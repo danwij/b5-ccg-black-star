@@ -41,6 +41,12 @@ const ownHand = (engine: Engine): ProbeArgument[][] => Object.values(engine.stat
 const ownSupport = (engine: Engine): ProbeArgument[][] => Object.values(engine.state.instances).filter(card => card.zone === "support")
   .flatMap(card => engine.state.factions.filter(seat => seat.seatId === card.controllerSeat).map(seat => [{ ts: seat, rust: seat.seatId }, { ts: card, rust: card.id }]));
 type Private = Record<string, (...args: unknown[]) => unknown> & { def(card: CardInstance): CardDefinition };
+const boardCards = (engine: Engine, primaryType: string) => Object.values(engine.state.instances)
+  .filter(card => (card.zone === "support" || card.zone === "innerCircle") && internal(engine).def(card).primaryType === primaryType);
+const characterCards = (engine: Engine) => boardCards(engine, "character");
+const fleetCards = (engine: Engine) => boardCards(engine, "fleet");
+const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
+  .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
 const costed = (method: string): ProbeSpec => ({
   method, calls: ownHand, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine)[method]!(seat, internal(engine).def(card)),
@@ -147,6 +153,14 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "promotionCost", calls: ownSupport },
   { method: "promotionPermission", calls: cards },
   { method: "promotionRestriction", calls: cards },
+  // Leading and alyt (gameplay spine, milestone 4): characters against the fleets in play.
+  { method: "fleetLeaderAllowed", calls: leaderPairs },
+  { method: "fleetLeaderAdmissionAllowed", calls: leaderPairs },
+  { method: "fleetHasLeaderSpace", calls: engine => leaderPairs(engine).map(([leader, fleet]) => [fleet!, leader!]) },
+  { method: "alytLegal", calls: leaderPairs },
+  { method: "chainOfCommandBlocksLead", calls: engine => characterCards(engine).map(card => [{ ts: card, rust: card.id }]) },
+  { method: "abilityDevelopmentPreview", calls: engine => leaderPairs(engine).map(([leader, fleet]) => [same((leader!.ts as CardInstance).controllerSeat), leader!, fleet!]) },
+  { method: "defenseTreatyAuthority", calls: engine => fleetCards(engine).flatMap(fleet => engine.state.factions.map(seat => [same(seat.seatId), { ts: fleet, rust: fleet.id }])) },
   { method: "highestBid", calls: () => [[]] },
   // Participation and the strength its labels report, for each conflict in play.
   {

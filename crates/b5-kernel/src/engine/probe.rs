@@ -17,6 +17,7 @@ use std::{error::Error, fmt};
 
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
+    "abilityDevelopmentPreview",
     "actionOptions",
     "activeAgenda",
     "activeIsaMembers",
@@ -26,6 +27,7 @@ pub const METHODS: &[&str] = &[
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
     "alternatePricingPlans",
+    "alytLegal",
     "ambassadorAbility",
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
@@ -41,6 +43,7 @@ pub const METHODS: &[&str] = &[
     "canSponsor",
     "canSponsorRequirements",
     "cardEntryApplication",
+    "chainOfCommandBlocksLead",
     "checkShadowWarThreshold",
     "chrysalisWaiver",
     "completeVerdictReveal",
@@ -50,6 +53,7 @@ pub const METHODS: &[&str] = &[
     "copiedApplicationCapacity",
     "copiedEventPayment",
     "def",
+    "defenseTreatyAuthority",
     "effectiveBabylonInfluence",
     "enhancementSponsorLegal",
     "entryPolicies",
@@ -65,6 +69,9 @@ pub const METHODS: &[&str] = &[
     "factionMarkTotal",
     "factionMaySponsor",
     "finalPaymentHooks",
+    "fleetHasLeaderSpace",
+    "fleetLeaderAdmissionAllowed",
+    "fleetLeaderAllowed",
     "forgetDeckOrder",
     "hasActivePreeminence",
     "highestBid",
@@ -415,6 +422,27 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
         "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
+        "abilityDevelopmentPreview" => json(engine.leader_development_preview(
+            arguments.text(0)?,
+            arguments.card(1)?,
+            arguments.card(2)?,
+        )?),
+        "alytLegal" => json(engine.alyt_legal(arguments.card(0)?, arguments.card(1)?)?),
+        "chainOfCommandBlocksLead" => {
+            json(engine.chain_of_command_blocks_lead(arguments.card(0)?)?)
+        }
+        "defenseTreatyAuthority" => {
+            json(engine.defense_treaty_authority(arguments.text(0)?, arguments.card(1)?)?)
+        }
+        "fleetHasLeaderSpace" => {
+            json(engine.fleet_has_leader_space(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "fleetLeaderAdmissionAllowed" => {
+            json(engine.fleet_leader_admission_allowed(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "fleetLeaderAllowed" => {
+            json(engine.fleet_leader_allowed(arguments.card(0)?, arguments.card(1)?)?)
+        }
         "canPromote" => json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, false)?),
         "canPromoteRequirements" => {
             json(engine.can_promote(arguments.seat(0)?, arguments.card(1)?, true)?)

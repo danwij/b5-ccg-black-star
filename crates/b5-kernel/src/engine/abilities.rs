@@ -4054,7 +4054,7 @@ impl<'a> Reader<'a> {
 
     // ts: diplomaticStateActive (stats.ts)
     /// R1 Civil War: agreements survive reunification and are suppressed outside their signing phase.
-    fn diplomatic_state_active(&self, relation: &crate::model::Relations) -> bool {
+    pub(crate) fn diplomatic_state_active(&self, relation: &crate::model::Relations) -> bool {
         let state = self.state;
         if relation.kind == "war" {
             return true;

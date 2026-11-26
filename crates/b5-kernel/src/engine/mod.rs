@@ -27,6 +27,7 @@ mod effect_scope;
 pub mod error;
 mod event_costs;
 mod events;
+mod fleet_options;
 mod helpers;
 mod marked_plays;
 mod marks;
