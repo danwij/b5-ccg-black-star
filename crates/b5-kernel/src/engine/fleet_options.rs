@@ -19,7 +19,7 @@ use crate::model::{
 
 impl Engine {
     // ts: Engine.hostCannotLeadFleets
-    fn host_cannot_lead_fleets(&self, character: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn host_cannot_lead_fleets(&self, character: &CardInstance) -> EngineResult<bool> {
         for card in self.reader().attached_cards(&character.id) {
             if card.attached_to.as_deref() != Some(character.id.as_str())
                 || card.neutralized
@@ -127,7 +127,7 @@ impl Engine {
     }
 
     // ts: Engine.ongoingDiplomacyLeader
-    fn ongoing_diplomacy_leader(
+    pub(crate) fn ongoing_diplomacy_leader(
         &self,
         leader: &CardInstance,
         fleet: &CardInstance,

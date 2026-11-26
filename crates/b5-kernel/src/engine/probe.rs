@@ -19,6 +19,7 @@ use std::{error::Error, fmt};
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
+    "actionOpportunityOptions",
     "actionOptions",
     "activeAgenda",
     "activeIsaMembers",
@@ -95,6 +96,7 @@ pub const METHODS: &[&str] = &[
     "identityAllows",
     "inPlay",
     "leadersWorldTheoAllowed",
+    "legalFactionEnhancementTargets",
     "legalSponsors",
     "log",
     "loyalTo",
@@ -869,6 +871,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                 .and_then(|b| b.conflict.as_ref())
                 .ok_or_else(|| arguments.error(1, "not a conflict behavior"))?;
             json(engine.faction_pair_choices(arguments.text(0)?, spec)?)
+        }
+        "actionOpportunityOptions" => {
+            let actor = arguments.text(0)?;
+            let mut options: Vec<Value> = arguments.parsed(1)?;
+            engine.krantz_options_guard(actor)?;
+            engine.action_opportunity_options(actor, &mut options)?;
+            json(options)
+        }
+        "legalFactionEnhancementTargets" => {
+            json(engine.legal_faction_enhancement_targets(arguments.card(0)?, false)?)
         }
         "motivePayments" => json(engine.probe_motive_payments(arguments.text(0)?)?),
         "participationTextAllows" => json(engine.participation_text_allows(

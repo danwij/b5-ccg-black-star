@@ -1,11 +1,8 @@
 //! Whether a card in hand may be sponsored (`Engine.canSponsor` and the checks under it), and what
 //! each sponsoring source can afford (`Engine.sponsorAffordable`).
 //!
-//! Three reads belong to the parallel events port and are stubbed as `Unsupported` here until the
-//! branches merge: `paymentSpendable`, `identityAllows`; the attachment legality reads
-//! (`enhancementAttachmentLegal`, `legalFactionEnhancementTargets`, `legalIsaEnhancementHosts`)
-//! and the stats reads (`currentAbility`, `effectiveInfluenceRating`, `powerOf`) are not
-//! translated either.
+//! Still stubbed as `Unsupported` here: attachment legality (`enhancementAttachmentLegal`) and a
+//! few stats reads (`effectiveInfluenceRating`, `powerOf`).
 
 use super::{
     Engine,
@@ -1185,9 +1182,145 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.legalFactionEnhancementTargets and legalIsaEnhancementHosts are not translated
-    fn faction_or_isa_hosts_stub(&self, _card: &CardInstance) -> EngineResult<bool> {
-        Err(EngineError::Unsupported("legalFactionEnhancementTargets"))
+    // ts: Engine.legalFactionEnhancementTargets
+    /// The seats this enhancement could be played on. `ignore_copies` also admits a seat that
+    /// already has a copy, as the ISA host check asks.
+    pub(crate) fn legal_faction_enhancement_targets(
+        &self,
+        source: &CardInstance,
+        ignore_copies: bool,
+    ) -> EngineResult<Vec<String>> {
+        let behavior = self.behavior(source)?;
+        let rule = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
+        if rule.is_some_and(|e| flag(e.cannot_become_faction_enhancement)) {
+            return Ok(Vec::new());
+        }
+        let mut targets = Vec::new();
+        for seat in active_factions(&self.state) {
+            if !self.targeted_mark_requirement_met(
+                &source.controller_seat,
+                rule.and_then(|e| e.sponsor_marks_required.as_ref()),
+                &seat.seat_id,
+                true,
+            )? {
+                continue;
+            }
+            if let Some(range) = rule.and_then(|e| e.faction_unrest_entry.as_ref()) {
+                let unrest = seat.unrest as f64;
+                if !(unrest >= range.min.0 && unrest <= range.max.0) {
+                    continue;
+                }
+            }
+            if rule.is_some_and(|e| flag(e.target_self_faction))
+                && seat.seat_id != source.controller_seat
+            {
+                continue;
+            }
+            if let Some(race) = rule
+                .and_then(|e| e.target_faction_race.as_deref())
+                .filter(|race| !race.is_empty())
+                && seat.race != race
+            {
+                continue;
+            }
+            if let Some(block) = rule.and_then(|e| e.block_fleet_repair.as_ref()) {
+                let mut locations = 0.0;
+                for card in controlled(&self.state.instances, &seat.seat_id) {
+                    if self.in_play(card) && self.def(card)?.primary_type == CardType::Location {
+                        locations += 1.0;
+                    }
+                }
+                if locations.partial_cmp(&block.sponsor_below_locations.0)
+                    != Some(std::cmp::Ordering::Less)
+                {
+                    continue;
+                }
+            }
+            if !ignore_copies && self.seat_has_copy(source, &seat.seat_id)? {
+                continue;
+            }
+            targets.push(seat.seat_id.clone());
+        }
+        Ok(targets)
+    }
+
+    /// Another card in play enhancing the seat has this card's identity.
+    fn seat_has_copy(&self, source: &CardInstance, seat_id: &str) -> EngineResult<bool> {
+        for other in self.state.instances.values() {
+            if other.id != source.id
+                && self.in_play(other)
+                && self
+                    .faction_enhancement_targets(other)?
+                    .iter()
+                    .any(|seat| seat == seat_id)
+                && self.def(other)?.identity_key == self.def(source)?.identity_key
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.legalIsaEnhancementHosts
+    /// Whether any ISA-sharing host in play could take this faction enhancement.
+    fn any_isa_enhancement_host(&self, source: &CardInstance) -> EngineResult<bool> {
+        let behavior = self.behavior(source)?;
+        let Some(effect) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
+            return Ok(false);
+        };
+        let definition = self.def(source)?;
+        if !definition
+            .subtypes
+            .iter()
+            .any(|kind| kind.to_lowercase() == "faction")
+            || flag(effect.target_self_faction)
+            || effect
+                .target_faction_race
+                .as_deref()
+                .is_some_and(|race| !race.is_empty())
+            || definition
+                .printed_race
+                .as_deref()
+                .is_some_and(|race| !race.is_empty() && race != "Neutral")
+            || !self.state.isa.exists
+        {
+            return Ok(false);
+        }
+        if !self
+            .legal_faction_enhancement_targets(source, true)?
+            .iter()
+            .any(|seat| self.state.isa.members.contains(seat))
+        {
+            return Ok(false);
+        }
+        for host in self.state.instances.values() {
+            if !self.in_play(host)
+                || host.face_down
+                || self.host_text_blanked(host)?
+                || !self.behavior(host)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| flag(e.share_faction_enhancements_with_isa))
+                })
+            {
+                continue;
+            }
+            let mut copy = false;
+            for other in self.state.instances.values() {
+                if other.id != source.id
+                    && self.in_play(other)
+                    && other.attached_to.as_deref() == Some(host.id.as_str())
+                    && self.def(other)?.identity_key == definition.identity_key
+                {
+                    copy = true;
+                    break;
+                }
+            }
+            if !copy {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     // ts: Engine.sponsorshipConspiracy
@@ -1726,7 +1859,12 @@ impl Engine {
                 || e.block_fleet_repair.is_some()
         }) || cost_effect
             .is_some_and(|effect| js_name(&effect.scope).as_deref() == Some("target"));
-        if targets_faction && !self.faction_or_isa_hosts_stub(card)? {
+        if targets_faction
+            && self
+                .legal_faction_enhancement_targets(card, false)?
+                .is_empty()
+            && !self.any_isa_enhancement_host(card)?
+        {
             return Ok(false);
         }
         if cost_effect.is_some_and(|effect| js_name(&effect.scope).as_deref() == Some("global"))
@@ -1979,8 +2117,14 @@ impl Engine {
                 self.enhancement_attachment_legal_stub(card, host)?;
             }
         }
-        if target {
-            return Err(EngineError::Unsupported("legalFactionEnhancementTargets"));
+        if target
+            && !self
+                .legal_faction_enhancement_targets(card, false)?
+                .is_empty()
+        {
+            return Err(EngineError::Unsupported(
+                "ancientSponsorshipAvailable: a faction target",
+            ));
         }
         Ok(false)
     }

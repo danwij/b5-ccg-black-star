@@ -578,7 +578,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictEstimateBlocked
-    fn conflict_estimate_blocked(&self, conflict: &ConflictState) -> bool {
+    pub(crate) fn conflict_estimate_blocked(&self, conflict: &ConflictState) -> bool {
         conflict.face_down
             || conflict.status != ConflictStateStatus::Initiated
             || self

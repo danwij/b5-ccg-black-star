@@ -41,6 +41,7 @@ mod helpers;
 mod marked_plays;
 mod marks;
 mod match_start;
+mod opportunity;
 mod participation;
 mod payments;
 mod play_fees;
@@ -122,6 +123,8 @@ pub struct NativeOffer {
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CommandContext {
+    /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
+    pub(crate) planning_actor: Option<String>,
     /// ts: Engine.entryPromotionRumorEntering: the Rumor Mongers target while it enters play.
     pub(crate) entry_promotion_rumor_entering: Option<String>,
     /// ts: Engine.executingCommand: the command `apply` is running.

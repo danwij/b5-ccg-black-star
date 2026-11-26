@@ -1,0 +1,1306 @@
+//! Action opportunity previews: what a seat's menu says a lead would change, measured on a
+//! redacted what-if copy of the match.
+//!
+//! Only the lead preview is translated. The activation previews, a discounted leader's recruits,
+//! attack threats and conflicts whose win rewards would be forecast are reported as untranslated.
+
+use super::{
+    Engine,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, at, at_mut, card_in_play, controlled, faction},
+    participation::number,
+};
+use crate::model::{
+    AbilityName, CardActionRecord, CardInstance, CardType, Commitment, CommitmentRole,
+    ConflictState, ConflictStateStatus, ContinuityCardPolicy, MarkName, NativeCharacterActionKind,
+    OngoingCardPolicy, ParticipationEffectKind, ParticipationHistory, PhaseName, ZoneName,
+    js::contains_word_ignore_ascii_case,
+};
+use serde_json::{Map, Value, json};
+use std::collections::BTreeSet;
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn rejected<T>(message: &str) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.to_owned()))
+}
+
+/// A TypeScript `catch` around a what-if read: a thrown error means no answer, while a path the
+/// port has not translated, or a port fault, still fails the command.
+fn caught<T>(result: EngineResult<T>) -> EngineResult<Option<T>> {
+    match result {
+        Ok(value) => Ok(Some(value)),
+        Err(EngineError::Rejected(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn option_id(option: &Value) -> &str {
+    option.get("id").and_then(Value::as_str).unwrap_or("")
+}
+
+// ts: Engine.actionOpportunityKind
+fn activation_opportunity_kind(behavior_id: &str) -> Option<&'static str> {
+    match behavior_id {
+        "character.rotate-minbari-target" => Some("rotate-character"),
+        "character.tension-signed-1" | "character.player-tension-signed-1" => Some("tension"),
+        "character.lord-valo" => Some("purge-mark"),
+        "character.lennan" => Some("repair-led-fleet"),
+        "character.john-sheridan" => Some("extra-conflict"),
+        _ => None,
+    }
+}
+
+/// `ownedConflict`'s margin and each faction's remaining participation capacity.
+#[derive(Debug)]
+struct Margin {
+    conflict_id: String,
+    margin: f64,
+    capacities: Vec<(String, f64, f64)>,
+}
+
+#[derive(Debug)]
+struct Asset {
+    id: String,
+    damage: i64,
+    neutralized: bool,
+}
+
+/// The parts of `controlMeasure` an opportunity preview reads. Attack threats are not measured:
+/// a board where any attack has a target is reported as untranslated.
+#[derive(Debug)]
+struct Control {
+    margins: Vec<Margin>,
+    assets: Vec<Asset>,
+}
+
+#[derive(Debug)]
+struct PowerRow {
+    seat_id: String,
+    power: f64,
+    blocked: bool,
+    rating: i64,
+}
+
+/// `characterOpportunityContext`: one authorized baseline per menu.
+#[derive(Debug)]
+struct Context {
+    initial: Engine,
+    control: Control,
+    power: Vec<PowerRow>,
+    paid: i64,
+}
+
+impl Engine {
+    // ts: Engine.actionOpportunityOptions
+    /// Attaches the lead previews. A Krantz duty, which restricts the options, is guarded by the
+    /// caller.
+    pub(crate) fn action_opportunity_options(
+        &self,
+        actor: &str,
+        options: &mut [Value],
+    ) -> EngineResult<()> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(());
+        }
+        let leads: Vec<String> = options
+            .iter()
+            .map(|option| option_id(option).to_owned())
+            .filter(|id| id.starts_with("lead:"))
+            .collect();
+        for option in options.iter() {
+            let mut parts = option_id(option).split(':');
+            if parts.next() != Some("activate") {
+                continue;
+            }
+            let Some(card) = parts.next().and_then(|id| self.state.instances.get(id)) else {
+                continue;
+            };
+            let kind = self
+                .behavior(card)?
+                .and_then(|behavior| activation_opportunity_kind(&behavior.id));
+            guard(kind.is_some(), "actionOpportunityPreview: an activation")?;
+        }
+        if leads.is_empty() || leads.len() > 16 {
+            return Ok(());
+        }
+        let Some(context) = caught(self.character_opportunity_context(actor))? else {
+            return Ok(());
+        };
+        let mut quotes = Vec::new();
+        for id in &leads {
+            let mut parts = id.split(':').skip(1);
+            let (Some(source), fleet) = (parts.next(), parts.next()) else {
+                return Ok(());
+            };
+            // A missing leader throws before the preview's own catch, which keeps the options.
+            let Some(source) = self.state.instances.get(source) else {
+                return Ok(());
+            };
+            let preview = match fleet {
+                Some(fleet) => self.lead_opportunity_preview(actor, source, fleet, &context)?,
+                None => return unsupported("actionOpportunityPreview: a lead without a fleet"),
+            };
+            quotes.push((id.clone(), preview));
+        }
+        for option in options {
+            let id = option_id(option).to_owned();
+            let Some((_, preview)) = quotes.iter().rev().find(|(quoted, _)| *quoted == id) else {
+                continue;
+            };
+            if let Some(fields) = option.as_object_mut() {
+                match preview {
+                    Some(preview) => {
+                        fields.insert("actionOpportunity".to_owned(), preview.clone());
+                    }
+                    None => {
+                        fields.remove("actionOpportunity");
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: replacementPlanningState (public-state-reconstruction.ts)
+    /// The match as `viewer` may see it, quiet, for what-if reads. Only what the translated
+    /// previews read is reconstructed: hidden cards and conflicts are removed, and the records
+    /// the public packet omits start empty, as in a new engine.
+    fn planning_world(&self, viewer: &str) -> EngineResult<Engine> {
+        let hand: BTreeSet<String> = self
+            .hand(viewer)?
+            .iter()
+            .map(|card| card.id.clone())
+            .collect();
+        let visible: BTreeSet<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| hand.contains(&card.id) || self.publicly_known(card, viewer))
+            .map(|card| card.id.clone())
+            .collect();
+        let mut world = Engine::new(self.state.clone(), self.content.clone());
+        world.context.planning_actor = Some(viewer.to_owned());
+        let state = &mut world.state;
+        let removed: Vec<String> = state
+            .instances
+            .keys()
+            .filter(|id| !visible.contains(*id))
+            .cloned()
+            .collect();
+        for id in removed {
+            state.instances.remove(&id);
+        }
+        for card in state.instances.values_mut() {
+            card.stored_instance_ids = Vec::new();
+        }
+        state
+            .conflicts
+            .retain(|conflict| !conflict.face_down || conflict.initiator_seat == viewer);
+        for order in state.deck_order.values_mut() {
+            order.clear();
+        }
+        state.pending = None;
+        state.events = Vec::new();
+        state.private_random = None;
+        state.random_state = 1;
+        state.random_log = Vec::new();
+        state.response_queue = Vec::new();
+        state.foreign_character_action = None;
+        state.immediate_action_burst = None;
+        state.tactical_attack = None;
+        state.attack_interruptions = None;
+        state.pawn_action = None;
+        state.mage_ready_offers = None;
+        state.holo_payment_queue = None;
+        state.event_ready_queue = None;
+        state.recovery_recycle = None;
+        state.enhancement_draw_queue = None;
+        state.premonition_replays = None;
+        state.character_payments = None;
+        state.payment_receipts = None;
+        state.native_character_actions = None;
+        state.native_character_rotations = None;
+        Ok(world)
+    }
+
+    /// `projectionAccess`'s `visible` and `reveal` for a quiet state: no inspection is open.
+    fn publicly_known(&self, card: &CardInstance, viewer: &str) -> bool {
+        let shown = card.revealed_hand_key.as_deref() == Some(card.secret_key.as_str())
+            || card.public_declaration_key.as_deref() == Some(card.secret_key.as_str());
+        let recalled = card.zone == ZoneName::Outside
+            && card
+                .response_recalled
+                .as_ref()
+                .is_some_and(|recall| recall.generation == card.entry_generation);
+        let visible = if recalled {
+            true
+        } else if card.zone == ZoneName::Deck {
+            false
+        } else if card.zone == ZoneName::Submitted {
+            self.state
+                .discard_event_play
+                .as_ref()
+                .is_some_and(|play| play.event_id == card.id && play.committed == Some(true))
+        } else if card.zone == ZoneName::Hand {
+            self.zone_seat(card) == viewer || shown
+        } else if card.face_down && card.attached_to.is_some() {
+            card.controller_seat == viewer
+        } else {
+            let hidden_conflict = (card.face_down && card.zone != ZoneName::Discard)
+                .then(|| {
+                    self.state.conflicts.iter().find(|conflict| {
+                        conflict.card_instance_id.as_deref() == Some(card.id.as_str())
+                    })
+                })
+                .flatten()
+                .filter(|conflict| conflict.face_down);
+            match hidden_conflict {
+                Some(conflict) => conflict.initiator_seat == viewer,
+                None => matches!(
+                    card.zone,
+                    ZoneName::InnerCircle
+                        | ZoneName::Support
+                        | ZoneName::Discard
+                        | ZoneName::Removed
+                        | ZoneName::Agenda
+                ),
+            }
+        };
+        visible && (shown || !card.face_down || card.controller_seat == viewer || card.neutralized)
+    }
+
+    // ts: Engine.characterOpportunityContext
+    fn character_opportunity_context(&self, actor: &str) -> EngineResult<Context> {
+        let initial = self.planning_world(actor)?;
+        let control = initial.opportunity_control(actor, &BTreeSet::new())?;
+        let power = initial.opportunity_power()?;
+        initial.known_transfer_guard()?;
+        let seat = faction(&initial.state, actor)?;
+        let paid = seat.applied_influence - seat.temporary_influence;
+        Ok(Context {
+            initial,
+            control,
+            power,
+            paid,
+        })
+    }
+
+    // ts: Engine.controlMeasure, as actionOpportunityControlMeasure asks it
+    fn opportunity_control(
+        &self,
+        actor: &str,
+        excluded: &BTreeSet<String>,
+    ) -> EngineResult<Control> {
+        let conflicts: Vec<&ConflictState> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && !conflict.face_down
+                    && !conflict.multi_side
+            })
+            .take(8)
+            .collect();
+        let mut margins = Vec::new();
+        for conflict in &conflicts {
+            if excluded.contains(&conflict.id) || self.conflict_estimate_blocked(conflict) {
+                continue;
+            }
+            let (support, opposition) = self.conflict_strength(conflict)?;
+            let mut capacities = Vec::new();
+            for seat in active_factions(&self.state) {
+                let options = self.participation_options(&seat.seat_id, conflict)?;
+                let total = |prefix: &str| -> f64 {
+                    options
+                        .iter()
+                        .filter(|(option, _)| option_id(option).starts_with(prefix))
+                        .filter_map(|(option, _)| {
+                            option.get("participationStrength").and_then(Value::as_f64)
+                        })
+                        .sum()
+                };
+                capacities.push((seat.seat_id.clone(), total("support:"), total("oppose:")));
+            }
+            margins.push(Margin {
+                conflict_id: conflict.id.clone(),
+                margin: support - opposition,
+                capacities,
+            });
+        }
+        self.attack_threats_guard(&conflicts)?;
+        for seat in active_factions(&self.state) {
+            self.power_of(seat)?;
+            self.standard_victory_blocked(seat)?;
+        }
+        let assets = controlled(&self.state.instances, actor)
+            .filter(|card| card_in_play(card))
+            .map(|card| Asset {
+                id: card.id.clone(),
+                damage: card.normal_damage,
+                neutralized: card.neutralized,
+            })
+            .collect();
+        Ok(Control { margins, assets })
+    }
+
+    /// `attackTargets` only ever names a conflict's own commitments, so a ready character with no
+    /// opposing commitment in any measured conflict threatens nothing.
+    fn attack_threats_guard(&self, conflicts: &[&ConflictState]) -> EngineResult<()> {
+        let turn = self.state.turn;
+        for conflict in conflicts {
+            for attacker in self.state.instances.values() {
+                if !self.in_play(attacker)
+                    || attacker.rotated
+                    || attacker.neutralized
+                    || self.def(attacker)?.primary_type != CardType::Character
+                    || !matches!(attacker.zone, ZoneName::Support | ZoneName::InnerCircle)
+                    || attacker.neutralized_at_turn == Some(turn)
+                {
+                    continue;
+                }
+                let exposed = conflict.commitments.iter().any(|entry| {
+                    self.state
+                        .instances
+                        .get(&entry.instance_id)
+                        .is_some_and(|target| {
+                            target.controller_seat != attacker.controller_seat
+                                && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
+                                && !target.neutralized
+                        })
+                });
+                guard(exposed, "attackTargets: a measured threat")?;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.opportunityPower
+    fn opportunity_power(&self) -> EngineResult<Vec<PowerRow>> {
+        active_factions(&self.state)
+            .map(|seat| {
+                Ok(PowerRow {
+                    seat_id: seat.seat_id.clone(),
+                    power: self.power_of(seat)?,
+                    blocked: self.standard_victory_blocked(seat)?,
+                    rating: seat.influence_rating,
+                })
+            })
+            .collect()
+    }
+
+    // ts: Engine.knownTransferOpportunities, with warAgenda and potential contests off
+    /// A lead preview asks for the committed conflicts' known influence transfers. A conflict
+    /// without such rewards has none; forecasting one is not translated.
+    fn known_transfer_guard(&self) -> EngineResult<()> {
+        let conflicts = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && !conflict.face_down
+                    && !conflict.multi_side
+                    && !conflict.declaration_blanked_at_reveal.unwrap_or(false)
+            })
+            .take(8);
+        for conflict in conflicts {
+            let Some(behavior) = get_behavior(Some(&conflict.behavior_id))? else {
+                continue;
+            };
+            let ops = behavior
+                .conflict
+                .as_ref()
+                .and_then(|rule| rule.on_win.as_deref())
+                .unwrap_or_default();
+            if ops.is_empty() {
+                continue;
+            }
+            let mut forecast = true;
+            for op in ops {
+                let value = serde_json::to_value(op).map_err(|error| {
+                    EngineError::InvalidContent(format!("an on-win effect: {error}"))
+                })?;
+                forecast &= matches!(
+                    value.get("op").and_then(Value::as_str),
+                    Some(
+                        "transferInfluence"
+                            | "transferInfluenceFromTarget"
+                            | "gainInfluence"
+                            | "powerBonus"
+                            | "purgeFactionMark"
+                            | "turnRule"
+                    )
+                );
+            }
+            guard(forecast, "knownTransferOpportunities: a conflict reward")?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.actionOpportunityPreview, for a lead
+    /// `None` is TypeScript's `undefined`: no preview for this option.
+    fn lead_opportunity_preview(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        fleet_id: &str,
+        context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        let discounted = self.behavior(source)?.is_some_and(|behavior| {
+            behavior
+                .character
+                .as_ref()
+                .is_some_and(|c| c.sponsor_discount_while_leading.is_some())
+        });
+        guard(discounted, "actionOpportunityPreview: a discounted leader")?;
+        let preview = caught(self.measure_lead(actor, source, fleet_id, context))?;
+        Ok(preview.flatten())
+    }
+
+    fn measure_lead(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        fleet_id: &str,
+        context: &Context,
+    ) -> EngineResult<Option<Value>> {
+        let initial = &context.initial;
+        let before_view = match initial.state.instances.get(fleet_id) {
+            Some(fleet) => initial.planning_card_view(fleet)?,
+            None => return Ok(None),
+        };
+        let mut world = initial.clone();
+        let Some((character, fleet)) = world
+            .state
+            .instances
+            .get(&source.id)
+            .map(|card| (card.id.clone(), fleet_id.to_owned()))
+        else {
+            return Ok(None);
+        };
+        world.resolve_lead(actor, &character, &fleet)?;
+        if let Some(pending) = world.state.pending.as_ref() {
+            // The preview walks only a lead's own prompts; any other flow ends it.
+            let flow = pending.flow().unwrap_or("");
+            guard(
+                matches!(
+                    flow,
+                    "activate-target"
+                        | "activate-led-fleet"
+                        | "signed-delta"
+                        | "tension-destination"
+                        | "activate-purge-mark"
+                ),
+                "actionOpportunityPreview: a lead prompt",
+            )?;
+            return Ok(None);
+        }
+        if !world.state.resume_stack.is_empty()
+            || world.state.random_state != initial.state.random_state
+            || !world.state.random_log.is_empty()
+        {
+            return Ok(None);
+        }
+        let after = world.opportunity_control(actor, &BTreeSet::new())?;
+        let impact = control_delta(&context.control, &after, fleet_id)?;
+        let seat = faction(&world.state, actor)?;
+        let cost = 0.max(seat.applied_influence - seat.temporary_influence - context.paid);
+        let now = world.opportunity_power()?;
+        let mut power = Vec::new();
+        let mut rating = Vec::new();
+        for before in &context.power {
+            let current = now
+                .iter()
+                .find(|row| row.seat_id == before.seat_id)
+                .ok_or(EngineError::Invariant("opportunityPowerDelta: a seat"))?;
+            power.push(json!({
+                "seatId": before.seat_id,
+                "before": number(before.power)?,
+                "after": number(current.power)?,
+                "blockedBefore": before.blocked,
+                "blockedAfter": current.blocked,
+            }));
+            rating.push(json!({
+                "seatId": before.seat_id,
+                "before": before.rating,
+                "after": faction(&world.state, &before.seat_id)?.influence_rating,
+            }));
+        }
+        world.known_transfer_guard()?;
+        let mut fleet_change = Map::new();
+        fleet_change.insert("before".to_owned(), before_view);
+        if let Some(card) = world.state.instances.get(fleet_id)
+            && world.in_play(card)
+        {
+            fleet_change.insert("after".to_owned(), world.planning_card_view(card)?);
+        }
+        let plan = json!({
+            "targetRef": fleet_id,
+            "outcome": {
+                "influenceCost": cost,
+                "power": power,
+                "rating": rating,
+                "after": [],
+                "impact": impact,
+            },
+            "fleet": fleet_change,
+            "recruits": [],
+        });
+        Ok(Some(json!({
+            "kind": "lead",
+            "sourceRef": source.id,
+            "before": [],
+            "plans": [plan],
+        })))
+    }
+
+    // ts: Engine.planningCardView
+    fn planning_card_view(&self, card: &CardInstance) -> EngineResult<Value> {
+        let definition = self.def(card)?;
+        guard(
+            card.normal_damage > 0 || card.severe_damage > 0 || card.neutralized,
+            "planningCardView: a damage readout",
+        )?;
+        let mut view = Map::new();
+        let serialize = |value: Result<Value, serde_json::Error>| {
+            value.map_err(|error| EngineError::Unrepresentable(format!("a card view: {error}")))
+        };
+        view.insert("viewRef".to_owned(), json!(card.id));
+        view.insert("definitionId".to_owned(), json!(card.definition_id));
+        view.insert("name".to_owned(), json!(definition.name));
+        view.insert(
+            "primaryType".to_owned(),
+            serialize(serde_json::to_value(definition.primary_type))?,
+        );
+        view.insert("ownerSeat".to_owned(), json!(card.owner_seat));
+        view.insert("controllerSeat".to_owned(), json!(card.controller_seat));
+        view.insert(
+            "zone".to_owned(),
+            serialize(serde_json::to_value(card.zone))?,
+        );
+        view.insert("rotated".to_owned(), json!(card.rotated));
+        view.insert("neutralized".to_owned(), json!(card.neutralized));
+        view.insert("normalDamage".to_owned(), json!(card.normal_damage));
+        view.insert("severeDamage".to_owned(), json!(card.severe_damage));
+        view.insert("marks".to_owned(), self.visible_applied_marks(card)?);
+        view.insert("hidden".to_owned(), json!(false));
+        if let Some(race) = self.race(card)? {
+            view.insert("race".to_owned(), json!(race));
+        }
+        view.insert("printedCost".to_owned(), json!(definition.printed_cost));
+        view.insert(
+            "effectiveTraits".to_owned(),
+            json!(self.effective_bold_traits(card)?),
+        );
+        let mut abilities = Map::new();
+        for (name, ability) in [
+            ("diplomacy", AbilityName::Diplomacy),
+            ("intrigue", AbilityName::Intrigue),
+            ("psi", AbilityName::Psi),
+            ("military", AbilityName::Military),
+            ("leadership", AbilityName::Leadership),
+        ] {
+            let value = self
+                .reader()
+                .current_ability(card, definition.as_ref(), ability)?;
+            abilities.insert(name.to_owned(), number(value)?);
+        }
+        view.insert("abilities".to_owned(), Value::Object(abilities));
+        if self.host_text_blanked(card)? {
+            view.insert("textBlanked".to_owned(), json!(true));
+        }
+        Ok(Value::Object(view))
+    }
+
+    // ts: Engine.visibleAppliedMarks
+    fn visible_applied_marks(&self, card: &CardInstance) -> EngineResult<Value> {
+        let mut marks = match serde_json::to_value(&card.marks) {
+            Ok(Value::Object(marks)) => marks,
+            _ => return Err(EngineError::Invariant("visibleAppliedMarks: the marks")),
+        };
+        let reader = self.reader();
+        let mut attached = Vec::new();
+        for source in reader.attached_cards(&card.id) {
+            let grants = self
+                .behavior(source)?
+                .and_then(|b| b.enhancement.as_ref()?.host_marks.clone());
+            if let Some(grants) = grants
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+            {
+                attached.push(grants);
+            }
+        }
+        let mut ambassador = Vec::new();
+        if faction(&self.state, &card.controller_seat)?
+            .ambassador_instance_id
+            .as_deref()
+            == Some(card.id.as_str())
+        {
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && source.controller_seat == card.controller_seat
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.group.as_ref().is_some_and(|group| {
+                            group.ambassador_grants_printed_marks == Some(true)
+                        })
+                    })
+                    && !self.host_text_blanked(source)?
+                {
+                    ambassador.push(self.def(source)?.printed_marks.clone());
+                }
+            }
+        }
+        let definition = self.def(card)?;
+        let behavior = self.behavior(card)?;
+        for (name, mark) in [
+            ("strife", MarkName::Strife),
+            ("shadow", MarkName::Shadow),
+            ("vorlon", MarkName::Vorlon),
+            ("destiny", MarkName::Destiny),
+            ("doom", MarkName::Doom),
+            ("conspiracy", MarkName::Conspiracy),
+        ] {
+            let of = |value: &crate::model::PublicCardMarks| -> EngineResult<f64> {
+                let value = serde_json::to_value(value)
+                    .map_err(|error| EngineError::InvalidContent(format!("marks: {error}")))?;
+                Ok(value.get(name).and_then(Value::as_f64).unwrap_or(0.0))
+            };
+            let optional = |value: &Option<crate::model::PublicCardMarks>| -> EngineResult<f64> {
+                value.as_ref().map_or(Ok(0.0), of)
+            };
+            let from_behavior = behavior.as_ref().is_some_and(|b| {
+                b.symbolic_marks == Some(true)
+                    || b.group.as_ref().is_some_and(|group| {
+                        group.entry_character_marks.is_some()
+                            || group.ambassador_grants_printed_marks == Some(true)
+                    })
+            });
+            let conditional = behavior.as_ref().is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| {
+                    e.host_mark_while_participating_using
+                        .as_ref()
+                        .and_then(|rule| serde_json::to_value(rule).ok())
+                        .and_then(|rule| {
+                            rule.get("mark").and_then(Value::as_str).map(str::to_owned)
+                        })
+                        .as_deref()
+                        == Some(name)
+                })
+            });
+            let printed = if from_behavior || conditional {
+                0.0
+            } else {
+                0f64.max(of(&definition.printed_marks)? - optional(&card.purged_printed_marks)?)
+            };
+            let add = |marks: &mut Map<String, Value>, amount: f64| -> EngineResult<()> {
+                let current = marks.get(name).and_then(Value::as_f64).unwrap_or(0.0);
+                marks.insert(name.to_owned(), number(current + amount)?);
+                Ok(())
+            };
+            if printed != 0.0 {
+                add(&mut marks, printed)?;
+            }
+            let mut amount = 0.0;
+            for grants in &attached {
+                amount += of(grants)?;
+            }
+            amount += reader.conditional_attached_mark_total(card, mark)?;
+            for grants in &ambassador {
+                amount += of(grants)?;
+            }
+            for grant in card.temporary_mark_grants.iter().flatten() {
+                let value = serde_json::to_value(grant)
+                    .map_err(|error| EngineError::Unrepresentable(format!("a grant: {error}")))?;
+                if value.get("mark").and_then(Value::as_str) == Some(name)
+                    && value.get("turn").and_then(Value::as_i64) >= Some(self.state.turn)
+                {
+                    amount += value.get("amount").and_then(Value::as_f64).unwrap_or(0.0);
+                }
+            }
+            if amount != 0.0 {
+                let kept = 0f64.max(amount - optional(&card.purged_attached_marks)?);
+                add(&mut marks, kept)?;
+            }
+            let contextual = reader.contextual_mark_total(card, mark)?;
+            if contextual != 0.0 {
+                add(&mut marks, contextual)?;
+            }
+        }
+        Ok(Value::Object(marks))
+    }
+
+    // ts: Engine.resolveAction, Engine.resolveActionNative and Engine.lead, for a lead option
+    /// TypeScript runs the lead under its character performer; what that adds (payment keys and
+    /// the performer record) is not read by a preview. The duties and permission prompts that can
+    /// precede a lead are guarded.
+    fn resolve_lead(&mut self, actor: &str, character: &str, fleet: &str) -> EngineResult<()> {
+        let option = format!("lead:{character}:{fleet}");
+        let performer = self
+            .state
+            .instances
+            .get(character)
+            .ok_or(EngineError::Invariant("lead: the leader"))?;
+        if !self.messiah_action_allowed(performer, NativeCharacterActionKind::Lead, None)? {
+            return rejected(
+                "The Messiah Effect requires the target character's action type and conflict.",
+            );
+        }
+        self.next_action_duties_guard(actor)?;
+        guard(
+            self.state
+                .participation_effects
+                .iter()
+                .flatten()
+                .any(|effect| {
+                    effect.kind == ParticipationEffectKind::BanAbility
+                        && effect.source_seat == actor
+                }),
+            "activateParticipationBans",
+        )?;
+        if self.action_option_banned(&option)? {
+            return rejected("That canceled action cannot be repeated this turn.");
+        }
+        if self.bogged_down(actor) {
+            return rejected("You can only pass for the rest of this turn (Bogged Down).");
+        }
+        self.lead(actor, character, fleet)
+    }
+
+    // ts: Engine.lead and Engine.finishLead, for a plain Leadership lead of an uncommitted fleet
+    fn lead(&mut self, actor: &str, character_id: &str, fleet_id: &str) -> EngineResult<()> {
+        self.leadership_legal(actor, character_id, fleet_id)?;
+        let character = self
+            .state
+            .instances
+            .get(character_id)
+            .ok_or(EngineError::Invariant("lead: the leader"))?;
+        let fleet = self
+            .state
+            .instances
+            .get(fleet_id)
+            .ok_or(EngineError::Invariant("lead: the fleet"))?;
+        guard(
+            self.ongoing_diplomacy_leader(character, fleet)?,
+            "lead: a diplomacy leader",
+        )?;
+        let defensive = self
+            .active_host_enhancements(character)?
+            .iter()
+            .any(|effect| effect.defensive_leadership == Some(true));
+        guard(defensive, "finishLead: defensive leadership")?;
+        guard(
+            character.fast_transport.is_some(),
+            "finishLead: fast transport",
+        )?;
+        let fleet_generation = fleet.entry_generation;
+        self.rotate_leader(character_id, actor)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let character = self
+            .state
+            .instances
+            .get_mut(character_id)
+            .ok_or(EngineError::Invariant("lead: the leader"))?;
+        if character.leader_of.as_deref().is_none_or(str::is_empty) {
+            character.leader_of = Some(fleet_id.to_owned());
+        } else {
+            character
+                .additional_leader_of
+                .get_or_insert_default()
+                .push(fleet_id.to_owned());
+        }
+        character.sustain_leadership = true;
+        let record: CardActionRecord = serde_json::from_value({
+            let mut record = json!({
+                "id": format!("card-action-{serial}"),
+                "sourceId": character.id,
+                "generation": character.entry_generation,
+                "turn": turn,
+                "key": "lead",
+                "canceled": false,
+                "preserved": false,
+                "leadingFleetId": fleet_id,
+                "leadingFleetGeneration": fleet_generation,
+            });
+            if let Some(sequence) = character.rotation_sequence.filter(|_| character.rotated)
+                && let Some(fields) = record.as_object_mut()
+            {
+                fields.insert("rotationSequence".to_owned(), json!(sequence));
+            }
+            record
+        })
+        .map_err(|error| EngineError::Unrepresentable(format!("a lead action: {error}")))?;
+        guard(
+            character.leaders_world_theo.is_some(),
+            "beginCardAction: a Theo grant",
+        )?;
+        self.state
+            .source_actions
+            .get_or_insert_default()
+            .push(record);
+        for index in 0..self.state.conflicts.len() {
+            let conflict = at(&self.state.conflicts, index, "finishLead: a conflict")?;
+            if committed_to(conflict, fleet_id) {
+                self.add_leader(actor, character_id, fleet_id, index)?;
+            }
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
+    fn leadership_legal(
+        &self,
+        actor: &str,
+        character_id: &str,
+        fleet_id: &str,
+    ) -> EngineResult<()> {
+        let (Some(character), Some(fleet)) = (
+            self.state.instances.get(character_id),
+            self.state.instances.get(fleet_id),
+        ) else {
+            return rejected("Leadership needs your character and fleet.");
+        };
+        guard(
+            fleet.controller_seat != actor,
+            "assertLeadershipLegal: another seat's fleet",
+        )?;
+        if character.controller_seat != actor {
+            return rejected("Leadership needs your character and fleet.");
+        }
+        let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet;
+        guard(!fleet_type, "mobilizationSyria")?;
+        if !self.in_play(character)
+            || self.def(character)?.primary_type != CardType::Character
+            || !self.in_play(fleet)
+            || fleet.neutralized
+            || !self.fleet_leader_admission_allowed(character, fleet)?
+        {
+            return rejected(
+                "A character with Leadership must lead an unneutralized fleet in play.",
+            );
+        }
+        if self.character_action_rotated(character)?
+            || character.neutralized
+            || character.neutralized_at_turn == Some(self.state.turn)
+        {
+            guard(
+                character.fast_transport.is_some(),
+                "assertLeadershipLegal: fast transport",
+            )?;
+            return rejected("That character cannot lead.");
+        }
+        if !self.fleet_leader_allowed(character, fleet)? {
+            return rejected("That character may not lead this fleet.");
+        }
+        if self.host_cannot_lead_fleets(character)? {
+            return rejected("That character cannot lead fleets.");
+        }
+        for card in self.state.instances.values() {
+            let restricts = !card.neutralized
+                && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && card
+                    .attached_to
+                    .as_deref()
+                    .and_then(|id| self.state.instances.get(id))
+                    .is_some_and(|host| host.controller_seat == character.controller_seat)
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| {
+                        a.host_faction_lead_requires_highest_ready_leadership == Some(true)
+                    })
+                });
+            guard(restricts, "chainOfCommandBlocksLead")?;
+        }
+        if !self.fleet_has_leader_space(fleet, character)? {
+            return rejected("That fleet has no room for another leader.");
+        }
+        let committed: Vec<&ConflictState> = self
+            .state
+            .conflicts
+            .iter()
+            .filter(|conflict| committed_to(conflict, fleet_id))
+            .collect();
+        if !committed.is_empty() {
+            self.committed_lead_guard(character, &committed)?;
+        }
+        let seat = faction(&self.state, actor)?;
+        if self.host_rotate_influence_cost(character)? > self.payment_spendable(seat)? {
+            return rejected("The leader cannot afford its participation costs.");
+        }
+        let entry_banned = self
+            .state
+            .participation_effects
+            .iter()
+            .flatten()
+            .any(|effect| effect.kind == ParticipationEffectKind::GlobalEntryBan);
+        for conflict in committed {
+            guard(entry_banned, "assertLeadershipLegal: a global entry ban")?;
+            if !self.participation_text_allows(character, conflict, true)? {
+                return rejected("That character cannot participate in the fleet's conflict.");
+            }
+        }
+        Ok(())
+    }
+
+    /// What a lead into a conflict could meet beyond joining it: the Irrelevant fee, Master
+    /// Manipulation and Media permission prompts, and the leader's own participation text.
+    fn committed_lead_guard(
+        &self,
+        character: &CardInstance,
+        conflicts: &[&ConflictState],
+    ) -> EngineResult<()> {
+        guard(
+            !self
+                .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
+                .is_empty(),
+            "ensureMasterPermission",
+        )?;
+        for source in self.state.instances.values() {
+            if !self.in_play(source) {
+                continue;
+            }
+            let irrelevant = self.state.vorlon_influence > 0
+                && self.ongoing_kind(source)? == Some(OngoingCardPolicy::Irrelevant);
+            guard(irrelevant, "ongoingIrrelevantFee")?;
+            let media = self.behavior(source)?.is_some_and(|b| {
+                b.enhancement.as_ref().is_some_and(|e| {
+                    serde_json::to_value(&e.sponsorship_discount).is_ok_and(|value| {
+                        value.get("mediaParticipationPermission") == Some(&Value::Bool(true))
+                    })
+                })
+            });
+            guard(media, "requestMediaPermission")?;
+        }
+        guard(
+            conflicts
+                .iter()
+                .any(|conflict| conflict.feint_duty_id.is_some()),
+            "applyParticipationEntry: a feint duty",
+        )?;
+        guard(
+            !self.host_text_blanked(character)?
+                && self.behavior(character)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.character_policy.is_some()
+                            || c.on_participate_ambassador_damage_per_doom.is_some()
+                    })
+                }),
+            "applyParticipationEntry: a character policy",
+        )
+    }
+
+    // ts: Engine.finishLead's commitment and Engine.applyParticipationEntry, for a leader
+    fn add_leader(
+        &mut self,
+        actor: &str,
+        character_id: &str,
+        fleet_id: &str,
+        index: usize,
+    ) -> EngineResult<()> {
+        let character = self
+            .state
+            .instances
+            .get(character_id)
+            .ok_or(EngineError::Invariant("lead: the leader"))?;
+        let generation = character.entry_generation;
+        let controller = character.controller_seat.clone();
+        let recovers = self.def(character)?.primary_type == CardType::Character
+            && self.effective_bold_traits(character)?.iter().any(|name| {
+                ["corporate", "crusade", "explorer", "legacy"]
+                    .iter()
+                    .any(|word| contains_word_ignore_ascii_case(name, word))
+            });
+        guard(recovers, "noteRecoveryParticipant")?;
+        let action = self
+            .state
+            .source_actions
+            .iter()
+            .flatten()
+            .rev()
+            .find(|action| action.source_id == character_id && action.generation == generation)
+            .map(|action| action.id.clone());
+        let conflict = at(&self.state.conflicts, index, "finishLead: a conflict")?;
+        let conflict_id = conflict.id.clone();
+        let chaos = !conflict.declaration_blanked_at_reveal.unwrap_or(false)
+            && get_behavior(Some(&conflict.behavior_id))?.is_some_and(|b| {
+                b.conflict
+                    .as_ref()
+                    .is_some_and(|c| c.participation_chaos == Some(true))
+            });
+        guard(chaos, "applyParticipationEntry: participation chaos")?;
+        if let Some(card) = conflict
+            .card_instance_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        {
+            guard(
+                self.behavior(card)?.is_some_and(|b| {
+                    b.conflict
+                        .as_ref()
+                        .is_some_and(|c| c.damage_participants_without_trait.is_some())
+                }),
+                "applyConflictTraitParticipateDamage",
+            )?;
+        }
+        for entry in &conflict.commitments {
+            if entry.instance_id == character_id {
+                continue;
+            }
+            let Some(source) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            let hurts = !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.damage_peers_on_participate.is_some())
+                });
+            guard(hurts, "applyParticipateDamageAuras")?;
+        }
+        let commitment: Commitment = serde_json::from_value(json!({
+            "instanceId": character_id,
+            "seatId": actor,
+            "sideSeat": actor,
+            "role": "leader",
+            "leadingFleetId": fleet_id,
+            "entryGeneration": generation,
+            "sourceAbility": "leadership",
+            "asAbility": "leadership",
+        }))
+        .map_err(|error| EngineError::Unrepresentable(format!("a leader commitment: {error}")))?;
+        let turn = self.state.turn;
+        let conflict = at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?;
+        conflict.commitments.push(commitment);
+        let seats = conflict
+            .historical_participant_seats
+            .get_or_insert_default();
+        if !seats.contains(&controller) {
+            seats.push(controller);
+        }
+        let mut supported = false;
+        for entry in &mut conflict.commitments {
+            if entry.instance_id != character_id {
+                continue;
+            }
+            if let Some(action) = &action
+                && entry.card_action_id.as_deref().is_none_or(str::is_empty)
+            {
+                entry.card_action_id = Some(action.clone());
+            }
+            supported |= entry.role == CommitmentRole::Support
+                && entry.entry_generation.is_none_or(|at| at == generation);
+            if entry.entry_generation.is_none() {
+                entry.entry_generation = Some(generation);
+            }
+        }
+        let ledger = self.state.participation_history.get_or_insert_default();
+        let found = ledger.iter().position(|entry| {
+            entry.source_id == character_id
+                && entry.generation == generation
+                && entry.turn == turn
+                && entry.conflict_id == conflict_id
+        });
+        let position = match found {
+            Some(position) => position,
+            None => {
+                ledger.push(ParticipationHistory {
+                    source_id: character_id.to_owned(),
+                    generation,
+                    turn,
+                    conflict_id,
+                    supported: None,
+                });
+                ledger.len().saturating_sub(1)
+            }
+        };
+        if supported {
+            at_mut(ledger, position, "noteParticipationHistory")?.supported = Some(true);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.rotateCard and Engine.markRotated, for a leader's cost rotation
+    fn rotate_leader(&mut self, character_id: &str, actor: &str) -> EngineResult<()> {
+        let card = self
+            .state
+            .instances
+            .get(character_id)
+            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
+        guard(
+            self.context.effect_application.is_some(),
+            "rotateCard: during an effect",
+        )?;
+        // A prepaid rotation needs a foreign action, which a planning world does not hold.
+        if card.rotated {
+            return Ok(());
+        }
+        if !self.can_rotate_card_for_cost(card)? {
+            return rejected("That card cannot rotate for this action.");
+        }
+        guard(card.controller_seat != actor, "rotateCard: another seat")?;
+        guard(
+            self.host_rotate_influence_cost(card)? > 0.0,
+            "rotateCard: a rotation cost",
+        )?;
+        guard(
+            self.state.monitored_fulfillment.is_some(),
+            "markRotated: a monitored fulfillment",
+        )?;
+        guard(
+            self.state.phase == PhaseName::Draw,
+            "markRotated: the Draw round",
+        )?;
+        let definition = self.def(card)?;
+        let character = card.converted_card_type.map_or(
+            definition.primary_type == CardType::Character,
+            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
+        );
+        guard(!character, "markRotated: a leader that is not a character")?;
+        if self.is_techno_mage(card)? {
+            for source in controlled(&self.state.instances, &card.controller_seat) {
+                let readies = self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.ready_mage_after_action == Some(true))
+                    });
+                guard(readies, "markRotated: a Techno-mage ready offer")?;
+            }
+        }
+        guard(
+            !self
+                .active_turn_rules(crate::model::TurnRuleKind::DoomRotationDamage)
+                .is_empty(),
+            "applyRotationRuleDamage",
+        )?;
+        for attached in self.state.instances.values() {
+            let hurts = attached.attached_to.as_deref() == Some(character_id)
+                && !attached.neutralized
+                && self.in_play(attached)
+                && self.behavior(attached)?.is_some_and(|b| {
+                    b.aftermath
+                        .as_ref()
+                        .and_then(|a| a.host_damage_when_rotated)
+                        .is_some()
+                });
+            guard(hurts, "applyHostDamageWhenRotated")?;
+        }
+        guard(
+            self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
+            }),
+            "rotateCard: influence for a rotation",
+        )?;
+        let sequence = self.state.next_serial;
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let generation = card.entry_generation;
+        let card = self
+            .state
+            .instances
+            .get_mut(character_id)
+            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
+        card.rotated = true;
+        card.rotation_sequence = Some(sequence);
+        let mut rotations = self
+            .state
+            .native_character_rotations
+            .take()
+            .unwrap_or_default();
+        rotations.retain(|rotation| {
+            serde_json::to_value(rotation)
+                .ok()
+                .and_then(|value| value.get("turn").and_then(Value::as_i64))
+                .is_some_and(|at| at >= turn - 1)
+        });
+        rotations.push(
+            serde_json::from_value(json!({
+                "id": character_id,
+                "generation": generation,
+                "turn": turn,
+                "sequence": sequence,
+            }))
+            .map_err(|error| EngineError::Unrepresentable(format!("a rotation: {error}")))?,
+        );
+        self.state.native_character_rotations = Some(rotations);
+        Ok(())
+    }
+}
+
+fn committed_to(conflict: &ConflictState, fleet_id: &str) -> bool {
+    conflict.status == ConflictStateStatus::Initiated
+        && conflict
+            .commitments
+            .iter()
+            .any(|entry| entry.instance_id == fleet_id)
+}
+
+// ts: Engine.planningControlDelta
+/// Threats are always empty here: a measured attack is reported as untranslated.
+fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResult<Value> {
+    let mut conflicts = Vec::new();
+    for margin in &before.margins {
+        let Some(next) = after
+            .margins
+            .iter()
+            .find(|entry| entry.conflict_id == margin.conflict_id)
+        else {
+            continue;
+        };
+        let mut capacities = Vec::new();
+        for (seat, support, oppose) in &margin.capacities {
+            let (support_after, oppose_after) = next
+                .capacities
+                .iter()
+                .find(|(entry, _, _)| entry == seat)
+                .map_or((0.0, 0.0), |(_, support, oppose)| (*support, *oppose));
+            capacities.push(json!({
+                "seatId": seat,
+                "supportBefore": number(*support)?,
+                "supportAfter": number(support_after)?,
+                "opposeBefore": number(*oppose)?,
+                "opposeAfter": number(oppose_after)?,
+            }));
+        }
+        conflicts.push(json!({
+            "targetRef": target,
+            "conflictId": margin.conflict_id,
+            "influenceCost": 0,
+            "beforeMargin": number(margin.margin)?,
+            "afterMargin": number(next.margin)?,
+            "capacities": capacities,
+        }));
+    }
+    let mut losses = Vec::new();
+    for asset in &before.assets {
+        let next = after.assets.iter().find(|entry| entry.id == asset.id);
+        let damage = 0.max(next.map_or(asset.damage, |entry| entry.damage) - asset.damage);
+        let neutralized = !asset.neutralized && next.is_some_and(|entry| entry.neutralized);
+        let removed = next.is_none();
+        if damage != 0 || neutralized || removed {
+            losses.push(json!({
+                "ref": asset.id,
+                "damage": damage,
+                "neutralized": neutralized,
+                "removed": removed,
+            }));
+        }
+    }
+    Ok(json!({ "conflicts": conflicts, "threats": [], "losses": losses }))
+}

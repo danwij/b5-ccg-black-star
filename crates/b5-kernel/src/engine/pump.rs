@@ -1377,12 +1377,15 @@ impl Engine {
 
     // ts: Engine.autoOption
     /// The option the engine picks for a choice with only one meaningful answer, or `None` when
-    /// the seat must answer. `replacementPlanningActor` is set only inside planning reads, never
-    /// while a command runs here. Outside play both anytime-action lists are empty.
+    /// the seat must answer, and always in a planning world. Outside play both anytime-action
+    /// lists are empty.
     pub(crate) fn auto_option(
         &self,
         choice: &crate::model::PendingChoice,
     ) -> EngineResult<Option<String>> {
+        if self.context.planning_actor.is_some() {
+            return Ok(None);
+        }
         let flow = choice.flow();
         let decline_optional = self
             .state

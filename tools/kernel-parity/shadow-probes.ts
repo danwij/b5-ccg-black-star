@@ -51,6 +51,16 @@ const fleetCards = (engine: Engine) => boardCards(engine, "fleet");
 const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
   .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
+// Lead options of each seat's own characters and fleets, with their previews. TypeScript quotes
+// at most sixteen.
+const leadMenus = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
+  : engine.state.factions.flatMap(seat => {
+    const options = leaderPairs(engine)
+      .filter(([leader, fleet]) => (leader!.ts as CardInstance).controllerSeat === seat.seatId && (fleet!.ts as CardInstance).controllerSeat === seat.seatId)
+      .slice(0, 16)
+      .map(([leader, fleet]) => ({ id: `lead:${leader!.rust}:${fleet!.rust}`, label: "Lead." }));
+    return options.length ? [[same(seat.seatId), same(options)]] : [];
+  });
 const conflictCards = (engine: Engine) => engine.state.status === "playing"
   ? Object.values(engine.state.instances).filter(card => card.zone === "hand" && internal(engine).def(card).primaryType === "conflict")
   : [];
@@ -317,6 +327,8 @@ export const PROBES: readonly ProbeSpec[] = [
       ? engine.state.factions.flatMap(seat => PAIR_CONFLICTS.map(id => [same(seat.seatId), same(id)])) : [],
     run: (engine: Engine, actor: unknown, behaviorId: string) => internal(engine).factionPairChoices!(actor, getBehavior(behaviorId)!.conflict) },
   { method: "motivePayments", calls: seatIds },
+  { method: "actionOpportunityOptions", calls: leadMenus },
+  { method: "legalFactionEnhancementTargets", calls: cards },
   { method: "participationTextAllows", calls: engine => engine.state.conflicts.flatMap(conflict => Object.values(engine.state.instances)
     .filter(card => card.zone === "support" || card.zone === "innerCircle")
     .flatMap(card => [false, true].map(leader => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(leader)]))) },

@@ -104,7 +104,7 @@ impl Engine {
 
     /// `feintSheridans`, `agendaVictoryWarCrimesDue` and `krantzDuties`: the duties that bind a
     /// seat's next action.
-    fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
+    pub(crate) fn next_action_duties_guard(&self, actor: &str) -> EngineResult<()> {
         let acting = self.state.phase == PhaseName::Action;
         guard(
             acting && self.state.substep != "mercenary" && self.feint_duty_exists(actor),
@@ -372,6 +372,10 @@ impl Engine {
             self.state.pass_marks = Vec::new();
         } else if !self.state.pass_marks.iter().any(|seat| seat == actor) {
             self.state.pass_marks.push(actor.to_owned());
+        }
+        // A planning world stops before the next seat's opportunity.
+        if self.context.planning_actor.is_some() {
+            return Ok(());
         }
         guard(
             self.state

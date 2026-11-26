@@ -806,7 +806,7 @@ impl Engine {
     }
 
     // ts: Engine.standardVictoryBlockedUncached
-    fn standard_victory_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
+    pub(crate) fn standard_victory_blocked(&self, seat: &FactionState) -> EngineResult<bool> {
         for source in controlled(&self.state.instances, &seat.seat_id) {
             if source.zone == ZoneName::Agenda
                 && !source.face_down

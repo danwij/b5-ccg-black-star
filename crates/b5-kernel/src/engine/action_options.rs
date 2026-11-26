@@ -223,7 +223,7 @@ impl Engine {
     }
 
     // ts: Engine.actionOptionBanned
-    fn action_option_banned(&self, option: &str) -> EngineResult<bool> {
+    pub(crate) fn action_option_banned(&self, option: &str) -> EngineResult<bool> {
         let Some((key, reference)) = option.split_once(':') else {
             return Ok(false);
         };
@@ -379,7 +379,8 @@ impl Engine {
     // ts: Engine.actionOptionsUncached, with the action opportunities
     fn action_options_uncached(&self, actor: &str) -> EngineResult<Collected> {
         let mut collected = self.collect_action_options(actor)?;
-        self.action_opportunity_options_guard(actor, &collected.options)?;
+        self.krantz_options_guard(actor)?;
+        self.action_opportunity_options(actor, &mut collected.options)?;
         for (option, source) in &collected.event_sources {
             if collected.options.iter().any(|o| option_id(o) == option) {
                 let source = self
@@ -394,11 +395,8 @@ impl Engine {
         Ok(collected)
     }
 
-    // ts: Engine.actionOpportunityOptions
-    /// The options are unchanged unless a Krantz duty restricts them or a lead or activation
-    /// option can carry an opportunity preview.
-    fn action_opportunity_options_guard(&self, actor: &str, options: &[Value]) -> EngineResult<()> {
-        // krantzDuties
+    /// `krantzDuties`, which restricts `actionOpportunityOptions` to the opposing options.
+    pub(crate) fn krantz_options_guard(&self, actor: &str) -> EngineResult<()> {
         guard(
             self.state.phase == PhaseName::Action
                 && self.state.substep != "mercenary"
@@ -414,16 +412,6 @@ impl Engine {
                             })
                 })?,
             "krantzDuties",
-        )?;
-        if !self.public_development_quote_safe() {
-            return Ok(());
-        }
-        guard(
-            options.iter().any(|option| {
-                let id = option_id(option);
-                id.starts_with("lead:") || id.starts_with("activate:")
-            }),
-            "actionOpportunityPreview",
         )
     }
 
