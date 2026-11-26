@@ -156,22 +156,24 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Not carried yet.** `nativeCharacterOffers` and `nativeNonCharacterOffers`, which `actionOptions` records on the engine outside the match state, are read only when a later gameplay command validates its performer. The gameplay spine must add them.
 - **Remaining for later gameplay work:** the action option guards that gameplay states hit most in `wide1`: `drakhBatchActions` (first-action conflicts), `lateConflictMachineActions`, `foreignFleetActions`, `canPromote` and the activation options. Several are stricter than they need to be (any initiated conflict, any opposing fleet) and can be narrowed first.
 
-**Phase 2 gameplay spine, milestone 2 (Action Round answers), partly done (2026-11-26):**
+**Phase 2 gameplay spine, milestone 2 (Action Round answers), partly done and stalled (2026-11-26):**
 
 - **Harness.** Gameplay commands answering an Action Round prompt now run on the structural engine (`B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY`, default `action`), reported by flow, kind and option, apart from the setup gate. TypeScript's performer records (`nativeCharacterOffers`, `nativeNonCharacterOffers`) travel with the before-state and are compared afterwards; Rust keeps them in `Engine::offers`, empty again after a rolled-back command.
 - **Translated** (`engine/action_resolve.rs`, `action_end.rs`, `marked_plays.rs`): `submitChoice` and named commands through `resolveAction` for `pass`; chance bookkeeping, `queueChaos`, the resume stack, `afterAction` and the next seat's prompt; `endAction` and a Resolution round with no conflicts into the Draw round's first discard prompt. Along that path also `observeMarkedCardPlays`, `promptVerdictTension`, the settlement-partner and Overwhelmed checks, `canHeal` with the heal option and its preview, and narrower Rangers, fleet-leader, first-action, Great Machine and repair guards.
-- **Result** (`.b5-experiments/spine2-20261126/wide1`: the 46-file milestone 1 sample and eight more files, 54 files, 2,118 tests):
+- **Continued the same day.** Narrowed or translated: timing enhancements, conquest threats, Thirdspace eliminations, `reconcileWhileRotatedActions`, `stopSustainedAbility`, and the ISA repair and leadership guards.
+- **Harness fixes.** Planner sandbox engines (match IDs `turn-planning`, `public-simulation`, `public-state-analysis`) are left out of the gameplay comparison, and the summary counts them. Test definitions carrying the undeclared `cardTypes` field are registered without it, and the `def` probe ignores it.
+- **Result** (`.b5-experiments/spine2-20261126/wide2`: the 46-file milestone 1 sample and eight more files, 54 files, 2,118 tests):
   - setup 9,346 of 9,346; match starts 1,806 of 1,832, the other 26 at guards that predate this milestone;
-  - Action Round commands: 6,832, of which 3,818 match, 3,009 are not translated and 5 are Rust errors; 0 divergences, and every match projects as in TypeScript;
-  - `setPreference` 3,788 match, 9 not translated;
-  - `pass` 27 match of 213;
-  - other `submitChoice` answers 3 match of 2,812, and 10 `monitoredDeal` commands are not translated;
-  - the four `phase4` iteration files of milestone 1 contain **no** `pass` answers, so the milestone's pass criterion is not met on them in any meaningful sense, and is not met on the wider files.
-- **Probes.** In run `run4` (8 files, every third command) `canHeal`, `highestBid`, `observeMarkedCardPlays`, `actionOptions`, `completeVerdictReveal` and `pump` had 0 divergences. Five tests in that run timed out because the machine slept mid-run.
-- **Run limits.** The 5 Rust errors are `play` commands in `phase4-war-deck-completion-five`, whose test-built definitions carry a `cardTypes` field the typed content refuses. Six planner tests (`turn-planning-agent`, `public-action-sandbox`) fail while gameplay commands are compared and pass with `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY=0`: the added work exceeds their time budgets. A full gate must settle both before it can pass.
-- **Frontier of `pass`** (186 commands): `participationOptions` 28, conflicts to resolve 20, Thirdspace eliminations 18, `promptConquestResponse` 16, the auto-answered discard 14, `canPromote` 14, `reconcileWhileRotatedActions` 13, `monitoredObserveNative` 12, `reconcileTimingEnhancements` 10, `canIsaAmbassadorRepair` 10, activation options 6, a neutralized supporting card at Draw 6, other 19.
-- **Frontier of other answers** (2,809 not matched): attacks stop at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 879; `canPromote` 270; `withNativeCharacterActor` 180; activation options 166; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 62; other 109 (including the 5 Rust errors).
-- **Remaining:** `participationOptions` and conflict resolution (the main part of the pass path), the Draw, buy and Ready chain behind the discard prompt, the mercenary action, then `withNativeCharacterActor` and the other action answers, led by attack, sponsor and play.
+  - Action Round commands compared: 6,745 (481 planner sandbox commands skipped), of which 3,822 match and 2,923 are not translated; **0 divergences, 0 Rust errors, no probe failures**, and every match projects as in TypeScript;
+  - `setPreference` 3,796 of 3,797;
+  - `pass` 23 of 195;
+  - other `submitChoice` answers 3 of 2,743, and 10 `monitoredDeal` commands are not translated;
+  - the four `phase4` iteration files of milestone 1 contain **no** `pass` answers. The pass criterion is **not met**.
+- **Run limits.** One planner test (`public-action-sandbox`, "uses the native follow-up…") failed under the load of the 54-file run and passes when its file runs alone under the harness, so it is still sensitive to the harness's added time.
+- **Probes.** Run `run4` (8 files, every third command) had 0 divergences for `canHeal`, `highestBid`, `observeMarkedCardPlays`, `actionOptions`, `completeVerdictReveal` and `pump`; five tests in it timed out because the machine slept.
+- **Frontier of `pass`** (172 commands): `participationOptions` 44, conflicts to resolve 39, `canPromote` 14, the auto-answered discard 14, `foreignFleetActions` 13, `monitoredObserveNative` 12, `fleetLeaderAllowed` 9, a neutralized supporting card at Draw 8, activation options 6, other 13.
+- **Frontier of other answers** (2,740 not matched): attacks at `ongoingConsent` 951; `sponsor`, `play` and the rest of `resolveActionNative` 873; `canPromote` 269; activation options 166; `withNativeCharacterActor` 161; `foreignFleetActions` 116; `enhancementAttachmentLegal` 76; `participationOptions` 34; other 94.
+- **Where it stalled.** The narrow guards are mostly used up: each one cleared now exposes the next blocker of the same command, and only 23 passes finish. What remains needs whole subsystems, in this order: participation options (`canParticipate` and the ability-use checks), conflict resolution (strength, outcomes, rewards, damage, aftermaths), the Draw, buy and Ready chain behind the discard prompt, and monitored deals. Then the mercenary action and the other action answers.
 
 Step 1 implemented this design:
 
