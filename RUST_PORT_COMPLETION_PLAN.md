@@ -260,6 +260,27 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. The Draw round's discard answers and the discard-order choice (38 of the 105 passes).
   3. `attackTargets`, `actionOpportunityPreview` and monitored deals.
 
+**Phase 2 gameplay spine, milestone 8 (Draw round discard, buy and discard order), done up to the end of the discard round (2026-11-26):**
+
+- **Draw round** (`engine/draw.rs`): the discard prompt, the discard, buy and forfeit-pick answers, `requiredDraw`, `drawOne` with deck observations and the draw record, `offerBuy`, `paidDrawCost`, the buyer's own payment (`applyInfluence`, in `payments.rs`) and `nextDrawSeat`. The auto-answered discard now runs through it.
+- **Discard order** (`engine/discard_order.rs`): the ordering prompt, the position answers and `replayRuleCommand`, which reruns the paused command from its checkpoint. `EngineError::Paused` and `Settled` are TypeScript's two control-flow classes; `apply` records both as successful commands.
+- **Not translated, by name:** the end of the discard round (`checkVictory`, end of turn and the Ready round), choosing the number of free draws, naming a card type before the first draw, the deck-exhaustion forfeit, draw services, surrender and neutrality options, draw awards, Draw-round card mechanisms, and replays of damage or guard answers.
+- **Harness.** `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` now defaults to `action,aftermath,discard,buy,forfeit-pick,discard-command-order`.
+- **Result** (`.b5-experiments/spine8-20261126/wide1`, the same 54 files and 2,118 tests; 7 planner tests in `public-action-sandbox` and `turn-planning-agent` failed under the load of the run and all pass with those two files alone, run `sandbox1`):
+  - setup 9,346 of 9,346; match starts 1,806 of 1,832, as before;
+  - gameplay commands compared: 7,060, of which 3,939 match and 3,121 are not translated; 0 divergences;
+  - `pass` 97 of 194 (was 90 of 195); `setPreference` 3,796 of 3,797; other Action Round answers 3, as before; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, as before;
+  - discard answers 9 of 9; buy answers 3 of 5, the other 2 at the end of the discard round; no forfeit-pick answers;
+  - discard-order answers 22 of 57. The rest stop at: an untranslated flow of the replayed command 10, the end of the discard round 9, playing an aftermath 6, an action other than pass 4, other 6.
+- **`pass` frontier** (97 commands): the discard prompt and the discard-order choice are gone. The end of the discard round 30, `attackTargets` 14, `actionOpportunityPreview` 14, `monitoredObserveNative` 12, activation options 6, `outsideAttackAbility: fleets` 4, `markNeutralized` 3, Nanotech Plague victory 3, other 11.
+- **Probes** `drawsForbidden`, `forfeitsFreeDraw`, `freeDrawCounts`, `paidDrawCost`, `discardHand` (a whole hand discarded outside a command) and `drawRound` (a Draw round played by every seat but the last) are new. On five Draw-heavy files, probing every command (`probe1`): all calls match except 2 `drawRound` calls at the deck-exhaustion forfeit; 0 divergences. Deliberate errors in the deck secret keys and in the serial count of a replayed discard order were each reported as divergences (`mutation1`), and the source was restored.
+- **Unverified:** `drawsForbidden` and `forfeitsFreeDraw` never answered `true` in a probed state. No run is known to have reached a forfeit-pick answer from a command, a purchase with temporary or scheduled influence, or a second ordering pause inside a replay. No full gate ran.
+- **Proposed next parts:**
+  1. The end of the turn: `checkVictory`, `currentVictoryCandidates`, `expireEndOfTurn`, `beginReady` and the Ready round. The untranslated call closure of `checkVictory` is about 397 methods and 460k characters (an upper bound), so it needs its own milestone with card mechanisms guarded.
+  2. Playing aftermaths.
+  3. `attackTargets`, `actionOpportunityPreview` and monitored deals.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
