@@ -28,6 +28,7 @@ pub mod error;
 mod event_costs;
 mod events;
 mod helpers;
+mod marked_plays;
 mod marks;
 mod match_start;
 mod payments;

@@ -5,11 +5,13 @@
 
 use super::{
     Engine,
+    content::get_behavior,
     error::{EngineError, EngineResult},
 };
 use crate::model::{
-    ConflictStateStatus, EnhancementBehaviorConflictControl, PhaseName,
+    ConflictStateStatus, EnhancementBehaviorConflictControl, PendingActiveSeat, PhaseName,
 };
+use serde_json::{Map, Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -34,16 +36,13 @@ impl Engine {
         if self.prompt_settlement_partner()? {
             return unsupported("completeVerdictReveal: a settlement partner");
         }
-        // promptVerdictTension: only a conflict initiated this turn without its tension offer.
-        let turn = self.state.turn;
-        if self.state.conflicts.iter().any(|conflict| {
-            conflict.status == ConflictStateStatus::Initiated
-                && conflict.initiated_turn == Some(turn)
-                && conflict.verdict_tension_offered != Some(true)
-        }) {
-            return unsupported("promptVerdictTension");
+        self.prompt_verdict_tension()?;
+        if self.pending_flow() == Some("conflict-declaration-tension") {
+            self.state.verdict_reveal_pending = Some(true);
+            return Ok(());
         }
         self.state.verdict_reveal_pending = None;
+        let turn = self.state.turn;
         // continueMuddyExchanges: needs a Muddy the Waters enhancement in play.
         if self.any_in_play_behavior(|behavior| {
             behavior
@@ -132,5 +131,99 @@ impl Engine {
             return unsupported("actionDutySources");
         }
         self.offer_action(&seat_id)
+    }
+
+    // ts: Engine.promptVerdictTension
+    /// Offer the target of a revealed conflict its tension or Military choice, once.
+    pub(crate) fn prompt_verdict_tension(&mut self) -> EngineResult<()> {
+        if self.pending_flow() == Some("conflict-declaration-tension") {
+            return Ok(());
+        }
+        let turn = self.state.turn;
+        let mut found = None;
+        for (index, conflict) in self.state.conflicts.iter().enumerate() {
+            if conflict.status != ConflictStateStatus::Initiated
+                || conflict.initiated_turn != Some(turn)
+                || conflict.verdict_tension_offered == Some(true)
+                || conflict.declaration_blanked_at_reveal == Some(true)
+            {
+                continue;
+            }
+            let behavior = get_behavior(Some(conflict.behavior_id.as_str()))?;
+            let rule = behavior.as_ref().and_then(|b| b.conflict.as_ref());
+            let military = rule.is_some_and(|c| c.target_chooses_military == Some(true));
+            let tension = rule.is_some_and(|c| c.offer_target_tension == Some(true));
+            let Some(target) = conflict
+                .target_faction_seat
+                .clone()
+                .filter(|seat| !seat.is_empty())
+            else {
+                continue;
+            };
+            if military || tension {
+                found = Some((
+                    index,
+                    conflict.id.clone(),
+                    conflict.card_instance_id.clone(),
+                    target,
+                    military,
+                ));
+                break;
+            }
+        }
+        let Some((index, conflict_id, card_id, actor, military)) = found else {
+            return Ok(());
+        };
+        let source = card_id
+            .and_then(|id| self.state.instances.get(&id))
+            .map(|card| (card.id.clone(), card.entry_generation));
+        super::helpers::at_mut(&mut self.state.conflicts, index, "conflicts")?
+            .verdict_tension_offered = Some(true);
+        let Some((source_id, generation)) = source else {
+            return Ok(());
+        };
+        self.state.verdict_tension_resume = Some(PendingActiveSeat {
+            pending: self.state.pending.clone(),
+            active_seat: self.state.active_seat.clone(),
+        });
+        let name = self.name(&actor);
+        let (prompt, public, options) = if military {
+            (
+                "Allow Military to support or oppose this conflict?",
+                format!("{name} may allow Military participation."),
+                json!([
+                    { "id": "decline", "label": "Diplomacy only" },
+                    { "id": "military", "label": "Allow Military" },
+                ]),
+            )
+        } else {
+            (
+                "Increase your race tension toward the initiator by 1?",
+                format!("{name} may increase tension."),
+                json!([
+                    { "id": "decline", "label": "Keep tension" },
+                    { "id": "increase", "label": "Increase tension by 1" },
+                ]),
+            )
+        };
+        let partial = json!({
+            "questionSourceId": source_id,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": true,
+            "visibility": "public",
+            "prompt": prompt,
+            "publicPrompt": public,
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("conflict-declaration-tension"));
+        resume.insert("conflictId".to_owned(), Value::from(conflict_id));
+        resume.insert("generation".to_owned(), Value::from(generation));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
     }
 }

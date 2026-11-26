@@ -11,9 +11,12 @@ use super::{
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::faction,
+    stat_reads::led_fleet_ids,
+    traits::babylon5_fleet,
 };
 use crate::model::{
-    ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy, PhaseName, ZoneName, js,
+    AbilityName, CardInstance, ConflictBehaviorSettlement, ConflictStateStatus, ContinuityCardPolicy, OngoingCardPolicy,
+    PhaseName, ZoneName, js,
 };
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
@@ -30,7 +33,7 @@ pub(crate) struct AbilityPresence {
 }
 
 impl Engine {
-    fn pending_flow(&self) -> Option<&str> {
+    pub(crate) fn pending_flow(&self) -> Option<&str> {
         self.state
             .pending
             .as_ref()
@@ -303,26 +306,48 @@ impl Engine {
     }
 
     // ts: Engine.promptSettlementPartner
+    /// Only a trust or partnership conflict without its partner prompts.
     pub(crate) fn prompt_settlement_partner(&mut self) -> EngineResult<bool> {
         if self.pending_flow() == Some("settlement-partner") || self.pending_kind_is("response") {
             return Ok(false);
         }
-        if self.any_initiated_conflict() {
-            return unsupported("promptSettlementPartner");
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated
+                || conflict.face_down
+                || js::truthy_str(conflict.settlement_partner.as_deref())
+                || conflict.declaration_blanked_at_reveal == Some(true)
+            {
+                continue;
+            }
+            let settlement = get_behavior(Some(conflict.behavior_id.as_str()))?
+                .and_then(|behavior| behavior.conflict.as_ref()?.settlement);
+            if matches!(
+                settlement,
+                Some(ConflictBehaviorSettlement::Trust | ConflictBehaviorSettlement::Partnership)
+            ) {
+                return unsupported("promptSettlementPartner");
+            }
         }
         Ok(false)
     }
 
     // ts: Engine.promptOverwhelmed
+    /// Only an Overwhelmed contingency facing an initiated conflict is marked or prompts.
     fn prompt_overwhelmed(&mut self) -> EngineResult<bool> {
         if self.state.mobilization_initiation.is_some()
             || self.state.continuity_anytime_resume.is_some()
             || self.state.continuity_rule_choice.is_some()
+            || !self.any_initiated_conflict()
         {
             return Ok(false);
         }
-        if self.any_initiated_conflict() {
-            return unsupported("promptOverwhelmed");
+        for source in self.state.instances.values() {
+            if source.face_down
+                && self.in_play(source)
+                && self.continuity_kind(source)? == Some(ContinuityCardPolicy::Overwhelmed)
+            {
+                return unsupported("promptOverwhelmed");
+            }
         }
         Ok(false)
     }
@@ -423,17 +448,7 @@ impl Engine {
                 return unsupported("promptInfluenceLossResponse");
             }
         }
-        // ts: Engine.promptVerdictTension
-        let turn = self.state.turn;
-        if self.pending_flow() != Some("conflict-declaration-tension")
-            && self.state.conflicts.iter().any(|c| {
-                c.status == ConflictStateStatus::Initiated
-                    && c.initiated_turn == Some(turn)
-                    && c.verdict_tension_offered != Some(true)
-            })
-        {
-            return unsupported("promptVerdictTension");
-        }
+        self.prompt_verdict_tension()?;
         self.pump_board_reconciles()?;
         if matches!(
             self.pending_flow(),
@@ -564,29 +579,76 @@ impl Engine {
                 return unsupported("reconcileSpecialistDemotions");
             }
         }
-        // ts: Engine.observeMarkedCardPlays (only unseen records change anything)
-        if self.pending_flow() != Some("elder-location-rotate")
-            && (!self.state.event_plays.is_empty()
-                || !self.state.aftermath_plays.is_empty()
-                || self
-                    .state
-                    .special_card_play_history
-                    .as_ref()
-                    .is_some_and(|h| !h.is_empty())
-                || self
-                    .state
-                    .sponsored_card_history
-                    .as_ref()
-                    .is_some_and(|h| !h.is_empty())
-                || self
-                    .state
-                    .conflicts
-                    .iter()
-                    .any(|c| c.status != ConflictStateStatus::Declared))
-        {
-            return unsupported("observeMarkedCardPlays");
+        self.observe_marked_card_plays()
+    }
+
+    // ts: Engine.reconcileFleetLeaderEligibility
+    /// Only a leader its fleet no longer allows is changed.
+    fn fleet_leader_eligibility_guard(&self) -> EngineResult<()> {
+        for leader in self.state.instances.values() {
+            for id in led_fleet_ids(&self.state, leader) {
+                let Some(fleet) = self.state.instances.get(id) else {
+                    continue;
+                };
+                if self.in_play(fleet) && !self.fleet_leader_allowed(leader, fleet)? {
+                    return unsupported("reconcileFleetLeaderEligibility");
+                }
+            }
         }
         Ok(())
+    }
+
+    // ts: Engine.fleetLeaderAllowed
+    fn fleet_leader_allowed(
+        &self,
+        leader: &CardInstance,
+        fleet: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.host_text_blanked(leader)?
+            && let Some(behavior) = self.behavior(leader)?
+            && let Some(character) = behavior.character.as_ref()
+        {
+            if let Some(race) = character
+                .lead_only_fleet_race
+                .as_deref()
+                .filter(|race| !race.is_empty())
+                && !self.loyal_to(fleet, Some(race))?
+            {
+                return Ok(false);
+            }
+            let name = self.def(fleet)?.name.to_lowercase();
+            if character
+                .cannot_lead_fleet_names
+                .iter()
+                .flatten()
+                .any(|barred| barred.to_lowercase() == name)
+            {
+                return Ok(false);
+            }
+        }
+        if self.host_text_blanked(fleet)? {
+            return Ok(true);
+        }
+        let behavior = self.behavior(fleet)?;
+        let Some(spec) = behavior.as_ref().and_then(|b| b.fleet.as_ref()) else {
+            return Ok(true);
+        };
+        if spec.cannot_be_led == Some(true) {
+            return Ok(false);
+        }
+        if let Some(race) = spec.leader_race.as_deref().filter(|race| !race.is_empty())
+            && !self.loyal_to(leader, Some(race))?
+        {
+            return Ok(false);
+        }
+        if spec.leader_must_be_teep != Some(true) {
+            return Ok(true);
+        }
+        let definition = self.def(leader)?;
+        let psi = self
+            .reader()
+            .pre_damage_ability(leader, &definition, AbilityName::Psi, &[])?;
+        Ok(psi > 0.0)
     }
 
     /// The rating and policy reconciles in the middle of the pump loop.
@@ -657,17 +719,7 @@ impl Engine {
         if self.state.phase == PhaseName::Resolution {
             return unsupported("reconcileResolutionPsiDeparture");
         }
-        // ts: Engine.reconcileFleetLeaderEligibility (ledFleetIds is empty without leaders)
-        if self.state.instances.values().any(|leader| {
-            matches!(leader.zone, ZoneName::Support | ZoneName::InnerCircle)
-                && (leader.leader_of.is_some()
-                    || leader
-                        .additional_leader_of
-                        .as_ref()
-                        .is_some_and(|ids| !ids.is_empty()))
-        }) {
-            return unsupported("reconcileFleetLeaderEligibility");
-        }
+        self.fleet_leader_eligibility_guard()?;
         // ts: Engine.reconcileAgendaPolicies
         let seats: Vec<String> = super::helpers::active_factions(&self.state)
             .map(|seat| seat.seat_id.clone())
@@ -907,7 +959,7 @@ impl Engine {
     /// military depends on the board, or a fleet under a location defense aura.
     fn live_count_rechecks(
         &self,
-        card: &crate::model::CardInstance,
+        card: &CardInstance,
         location_defense: bool,
     ) -> EngineResult<bool> {
         let behavior = self.behavior(card)?;
@@ -937,23 +989,41 @@ impl Engine {
         }))
     }
 
+    // ts: Engine.promptRangersTransfer
+    /// `rangersTransferCandidate`: a fleet outside the ISA that must move, or that active
+    /// Rangers can hand to a member, is not translated yet.
+    fn rangers_transfer_guard(&self) -> EngineResult<()> {
+        if self.state.isa_fleet_transfer.is_some()
+            || self.state.damage_command_continuation.is_some()
+            || self.state.discard_command_continuation.is_some()
+        {
+            return Ok(());
+        }
+        let rangers = self.reader().active_rangers()?;
+        let members = self.active_isa_members();
+        for fleet in self.state.instances.values() {
+            if !self.in_play(fleet)
+                || self.def(fleet)?.primary_type != crate::model::CardType::Fleet
+                || members.contains(&fleet.controller_seat)
+            {
+                continue;
+            }
+            let must_move = self.behavior(fleet)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.require_isa_controller_or_transfer_discard == Some(true))
+            }) && !self.host_text_blanked(fleet)?;
+            if must_move || rangers && !members.is_empty() && babylon5_fleet(&*self.def(fleet)?) {
+                return unsupported("promptRangersTransfer");
+            }
+        }
+        Ok(())
+    }
+
     /// The tail of a pump pass: Rangers transfers, mandatory opposition, trait benefits, paid
     /// deck offers, retaliation, draw rotation, tension discards and discard responses.
     fn pump_tail(&mut self) -> EngineResult<bool> {
-        let members = self.active_isa_members();
-        if self.state.isa_fleet_transfer.is_none()
-            && self.state.damage_command_continuation.is_none()
-            && self.state.discard_command_continuation.is_none()
-        {
-            for fleet in self.state.instances.values() {
-                if self.in_play(fleet)
-                    && self.def(fleet)?.primary_type == crate::model::CardType::Fleet
-                    && !members.contains(&fleet.controller_seat)
-                {
-                    return unsupported("promptRangersTransfer");
-                }
-            }
-        }
+        self.rangers_transfer_guard()?;
         if self.state.mandatory_fleet_opposition.is_none()
             && self.state.isa_fleet_transfer.is_none()
             && self.state.damage_command_continuation.is_none()

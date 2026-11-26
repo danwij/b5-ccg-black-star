@@ -136,6 +136,10 @@ export const PROBES: readonly ProbeSpec[] = [
   // The match start (gameplay spine, milestone 1), run on whatever state the command left.
   { method: "calculateInitiative", calls: () => [[]], mutates: true },
   { method: "completeVerdictReveal", calls: () => [[]], mutates: true },
+  // The Action Round answers (gameplay spine, milestone 2).
+  { method: "canHeal", calls: cards },
+  { method: "highestBid", calls: () => [[]] },
+  { method: "observeMarkedCardPlays", calls: () => [[]], mutates: true },
   // On a copy: actionOptions refreshes engine fields outside the state. Asked of every seat in an Action Round.
   { method: "actionOptions", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [] },
   { method: "promptConflict", calls: () => [[]], mutates: true },

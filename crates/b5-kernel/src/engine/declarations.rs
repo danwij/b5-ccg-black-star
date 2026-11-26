@@ -636,7 +636,16 @@ impl Engine {
     ) -> EngineResult<()> {
         let flow = pending.flow();
         if !matches!(flow, Some("declare" | "crusade-pile" | "action")) {
-            return unsupported("resolveOptionNative: an untranslated flow");
+            return unsupported(match flow {
+                Some("discard") => "resolveOptionNative: discard",
+                Some("mercenary-action") => "resolveOptionNative: mercenary-action",
+                Some("response") => "resolveOptionNative: response",
+                Some("conflict-declaration-tension") => "resolveOptionNative: declaration tension",
+                Some("sponsor-pick") => "resolveOptionNative: sponsor-pick",
+                Some("aftermath") => "resolveOptionNative: aftermath",
+                Some("chaos") => "resolveOptionNative: chaos",
+                _ => "resolveOptionNative: an untranslated flow",
+            });
         }
         // `if (pending.resume.foreignChoiceActor) actor = String(...)`: any truthy value.
         if super::zones::js_truthy(pending.resume.get("foreignChoiceActor")) {

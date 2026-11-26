@@ -32,6 +32,7 @@ pub const METHODS: &[&str] = &[
     "bluffRevealBanned",
     "calculateInitiative",
     "calculateSponsorCost",
+    "canHeal",
     "canSponsor",
     "canSponsorRequirements",
     "cardEntryApplication",
@@ -60,6 +61,7 @@ pub const METHODS: &[&str] = &[
     "finalPaymentHooks",
     "forgetDeckOrder",
     "hasActivePreeminence",
+    "highestBid",
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
@@ -69,6 +71,7 @@ pub const METHODS: &[&str] = &[
     "loyalTo",
     "name",
     "observeContextualMarkGains",
+    "observeMarkedCardPlays",
     "omenDirectValues",
     "omenPrimeDirectProviders",
     "ongoingKind",
@@ -368,6 +371,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             json(sources.iter().map(|card| &card.id).collect::<Vec<_>>())
         }
         "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
+        "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
+        "highestBid" => {
+            let (seat_id, tie) = engine.highest_bid()?;
+            json(serde_json::json!({ "seatId": seat_id, "tie": tie }))
+        }
+        "observeMarkedCardPlays" => mutate(engine, Engine::observe_marked_card_plays),
         "agendaVictoryHomeAllowances" => mutate(engine, Engine::agenda_victory_home_allowances),
         "assumeSinclairReplacement" => mutate(engine, |copy| {
             copy.assume_sinclair_replacement();

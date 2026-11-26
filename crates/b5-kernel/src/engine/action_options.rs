@@ -15,7 +15,8 @@ use super::{
     sponsor_costs::Price,
 };
 use crate::model::{
-    ActivatedBehavior, Behavior, CardInstance, CardType, ConflictEntryPoliciesKind,
+    ActivatedBehavior, Behavior, CardInstance, CardType, ConflictBehaviorLateConflictKind,
+    ConflictEntryPoliciesKind, ConflictStateOrigin,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
     EventBehaviorSelection, EventBehaviorTarget, FactionState, JsNumber, NativeCharacterActionKind,
     PhaseName, ResponseCardPolicy, Status, TurnRuleKind, ZoneName,
@@ -422,7 +423,7 @@ impl Engine {
         self.promotion_options_guard(actor)?;
         self.build_options(seat, &mut collected)?;
         self.support_promotion_guard(actor)?;
-        self.character_action_guards(actor)?;
+        self.character_action_options(actor, &mut collected)?;
         self.attachment_and_replacement_guards(actor)?;
         self.attack_and_assist_guards(actor)?;
         // participationOptions and attackTargets need an initiated conflict.
@@ -519,20 +520,7 @@ impl Engine {
             "drakhBatchActions: a pawn",
         )?;
         if self.action_chance_ordinal(actor) == 0 {
-            guard(
-                self.has_initiated_conflict(),
-                "drakhBatchActions: a first-action conflict",
-            )?;
-            for card in self.hand(actor)? {
-                guard(
-                    self.behaves(card, |b| {
-                        b.conflict
-                            .as_ref()
-                            .is_some_and(|c| c.target_conflict_income.is_some())
-                    })?,
-                    "drakhBatchActions: a first-action conflict",
-                )?;
-            }
+            self.first_action_conflict_guard(actor)?;
         }
         // foreignFleetActions
         for fleet in self.state.instances.values() {
@@ -633,9 +621,84 @@ impl Engine {
             })?,
             "weaknessActions",
         )?;
-        // lateConflictMachineActions
-        guard(self.has_initiated_conflict(), "lateConflictMachineActions")?;
+        self.late_conflict_machine_guard()?;
         self.leaders_world_options_guard(actor)
+    }
+
+    /// The two first-action conflicts of `drakhBatchActions`: Defuse the Situation needs an
+    /// opposing Military conflict, and Taking Credit an initiated conflict and no card conflict
+    /// of the seat's own this turn.
+    fn first_action_conflict_guard(&self, actor: &str) -> EngineResult<()> {
+        if !self.has_initiated_conflict() {
+            return Ok(());
+        }
+        let defusable = self.state.conflicts.iter().any(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated
+                && conflict.r#type == "military"
+                && !conflict.multi_side
+                && conflict.initiator_seat != actor
+        });
+        let turn = self.state.turn;
+        let declared = self.state.conflicts.iter().any(|conflict| {
+            conflict.initiator_seat == actor
+                && conflict.origin == ConflictStateOrigin::Card
+                && conflict.additional_declaration != Some(true)
+                && conflict.declared_turn == Some(turn)
+        });
+        for card in self.hand(actor)? {
+            guard(
+                defusable && self.continuity_kind(card)? == Some(ContinuityCardPolicy::Defuse)
+                    || !declared
+                        && self.behaves(card, |b| {
+                            b.conflict
+                                .as_ref()
+                                .is_some_and(|c| c.target_conflict_income.is_some())
+                        })?,
+                "drakhBatchActions: a first-action conflict",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// `lateConflictMachineActions`: only an initiated, unsacrificed Great Machine Diplomacy
+    /// conflict offers a sacrifice.
+    fn late_conflict_machine_guard(&self) -> EngineResult<()> {
+        for conflict in &self.state.conflicts {
+            if conflict.r#type != "diplomacy"
+                || conflict.status != ConflictStateStatus::Initiated
+                || conflict.declaration_blanked_at_reveal == Some(true)
+                || conflict.late_conflict_machine_sacrifice_done == Some(true)
+            {
+                continue;
+            }
+            let Some(source) = conflict
+                .card_instance_id
+                .as_ref()
+                .and_then(|id| self.state.instances.get(id))
+            else {
+                continue;
+            };
+            let definition = self.def(source)?;
+            let machine = self
+                .definition_behavior(&definition)?
+                .and_then(|b| b.conflict.as_ref()?.late_conflict_kind)
+                == Some(ConflictBehaviorLateConflictKind::Machine);
+            guard(machine, "lateConflictMachineActions")?;
+        }
+        Ok(())
+    }
+
+    /// `freeRepairSources` and `canRepair`: repairs need a damaged, unrotated, standing fleet or
+    /// location; a free repair also needs a Drakh fleet and a ready repairer.
+    fn repair_guard(&self, card: &CardInstance) -> EngineResult<()> {
+        if card.normal_damage <= 0 || card.neutralized || card.rotated {
+            return Ok(());
+        }
+        let primary = self.def(card)?.primary_type;
+        guard(
+            matches!(primary, CardType::Fleet | CardType::Location),
+            "canRepair",
+        )
     }
 
     // ts: Engine.leadersWorldOptions
@@ -1298,30 +1361,175 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.normalDamageFloor
+    fn normal_damage_floor(&self, card: &CardInstance) -> EngineResult<f64> {
+        let mut floor = card.cyborg_damage.map_or(0.0, |damage| damage.0);
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && source.attached_to.as_deref() == Some(card.id.as_str())
+                && !self.host_text_blanked(source)?
+                && let Some(amount) = self
+                    .behavior(source)?
+                    .and_then(|b| b.aftermath.as_ref()?.host_normal_damage_floor)
+            {
+                floor = js::max(floor, amount.0);
+            }
+        }
+        Ok(floor)
+    }
+
+    // ts: Engine.collectActionOptions, the heal option, with Engine.naturalRecoveryPreview
+    fn heal_option(&self, card: &CardInstance, collected: &mut Collected) -> EngineResult<()> {
+        let floor = self.normal_damage_floor(card)?;
+        let normal = js::max(0.0, card.normal_damage as f64 - floor);
+        let severe = card.neutralized && card.severe_damage > 0;
+        let amount = if severe { 1.0 } else { normal };
+        let healing = self.healing_influence_cost(card, amount)?;
+        let number = |value: f64| super::helpers::safe_integer(value, "a recovery preview");
+        let preview = json!({
+            "sourceRef": card.id,
+            "targetRef": card.id,
+            "normalRemoved": if !card.neutralized || card.severe_damage == 0 {
+                number(normal)?
+            } else {
+                0
+            },
+            "severeRemoved": i64::from(severe),
+            "unneutralizes": card.neutralized && card.severe_damage == 0,
+            "influenceCost": number(self.host_rotate_influence_cost(card)? + healing)?,
+        });
+        let cost = if healing == 0.0 {
+            String::new()
+        } else {
+            format!(" ({} influence)", number(healing)?)
+        };
+        let option = json!({
+            "id": format!("heal:{}", card.id),
+            "recoveryChoices": [preview],
+            "label": format!("Heal {}{cost}.", self.def(card)?.name),
+        });
+        self.character_action_offer(collected, card, option, NativeCharacterActionKind::Heal)
+    }
+
+    // ts: Engine.healingInfluenceCost
+    fn healing_influence_cost(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+        let per_damage = self
+            .behavior(card)?
+            .and_then(|b| b.character.as_ref()?.healing_influence_per_damage)
+            .map_or(0.0, |per| per.0);
+        Ok(if per_damage != 0.0 && !self.host_text_blanked(card)? {
+            js::max(0.0, amount) * per_damage
+        } else {
+            0.0
+        })
+    }
+
+    // ts: Engine.canHeal
+    /// Healing quoted in the character's action, with its own damage, its inner circle's or its
+    /// neutralization to cure.
+    pub(crate) fn can_heal(&self, card: &CardInstance) -> EngineResult<bool> {
+        let turn = self.state.turn;
+        if card.neutralized_at_turn == Some(turn)
+            || self.character_action_rotated(card)?
+            || card.cannot_heal_until_turn == Some(Some(turn))
+        {
+            return Ok(false);
+        }
+        let damaged = !card.neutralized
+            && card.normal_damage > 0
+            && matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support);
+        let in_inner = card.zone == ZoneName::InnerCircle;
+        let tends_inner = !card.neutralized
+            && in_inner
+            && controlled(&self.state.instances, &card.controller_seat).any(|other| {
+                other.zone == ZoneName::InnerCircle
+                    && other.id != card.id
+                    && (other.neutralized || other.normal_damage + other.severe_damage > 0)
+            });
+        if !damaged && !tends_inner && !card.neutralized {
+            return Ok(false);
+        }
+        self.character_quote_guard()?;
+        let floor = self.normal_damage_floor(card)?;
+        let normal = card.normal_damage as f64;
+        let amount = if card.neutralized && card.severe_damage > 0 {
+            1.0
+        } else {
+            js::max(0.0, normal - floor)
+        };
+        let healing = self.healing_influence_cost(card, amount)?;
+        let cost = self.host_rotate_influence_cost(card)? + healing;
+        // characterActionSeat: only a foreign character action hands the card to another seat.
+        guard(
+            self.state.foreign_character_action.is_some(),
+            "canHeal: a foreign character action",
+        )?;
+        let seat = faction(&self.state, &card.controller_seat)?;
+        if cost > 0.0 && self.payment_spendable(seat)? < cost {
+            return Ok(false);
+        }
+        let organelle = |holder: &CardInstance, mode: &str| {
+            self.state.organelle_healing.iter().flatten().any(|grant| {
+                grant.id == holder.id
+                    && grant.generation == holder.entry_generation
+                    && grant.turn == turn
+                    && serde_json::to_value(grant.mode).is_ok_and(|value| value == mode)
+            })
+        };
+        if damaged
+            && normal > floor
+            && self.def(card)?.primary_type == CardType::Character
+        {
+            return Ok(true);
+        }
+        if tends_inner {
+            let ambassador = faction(&self.state, &card.controller_seat)?
+                .ambassador_instance_id
+                .as_deref();
+            if controlled(&self.state.instances, &card.controller_seat).any(|other| {
+                other.zone == ZoneName::InnerCircle
+                    && (ambassador == Some(other.id.as_str()) || organelle(other, "ambassador"))
+                    && other.id != card.id
+                    && (other.neutralized || other.normal_damage + other.severe_damage > 0)
+            }) {
+                return Ok(true);
+            }
+        }
+        if !card.neutralized {
+            return Ok(false);
+        }
+        // luxuryHealing: a neutralized supporting card with a healing Luxury recovery.
+        guard(
+            card.zone == ZoneName::Support
+                && self
+                    .state
+                    .instances
+                    .values()
+                    .any(|source| source.recovery_data.is_some()),
+            "luxurySources",
+        )?;
+        Ok(in_inner
+            || organelle(card, "inner")
+            || card.location_character_healing_generation == Some(card.entry_generation)
+                && self.in_play(card))
+    }
+
     /// `canHeal`, `freeRepairSources`, `canRepair`, Alyt and leading over the character action
     /// sources.
-    fn character_action_guards(&self, actor: &str) -> EngineResult<()> {
+    fn character_action_options(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
         let turn = self.state.turn;
-        let damaged_inner = controlled(&self.state.instances, actor).any(|card| {
-            card.zone == ZoneName::InnerCircle
-                && (card.neutralized || card.normal_damage + card.severe_damage > 0)
-        });
         for card in self.character_action_sources(actor, None)? {
             if !matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support) {
                 continue;
             }
-            // canHeal: one of its three cures needs damage or neutralization somewhere.
-            if card.neutralized_at_turn != Some(turn)
-                && card.cannot_heal_until_turn != Some(Some(turn))
-                && !self.character_action_rotated(card)?
-            {
-                guard(
-                    card.normal_damage > 0 || card.neutralized || damaged_inner,
-                    "canHeal",
-                )?;
+            if self.can_heal(card)? {
+                self.heal_option(card, collected)?;
             }
-            // freeRepairSources and canRepair
-            guard(card.normal_damage > 0, "canRepair")?;
+            self.repair_guard(card)?;
             let definition = self.def(card)?;
             if definition.primary_type != CardType::Character
                 || card.neutralized

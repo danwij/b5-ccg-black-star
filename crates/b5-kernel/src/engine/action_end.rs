@@ -119,7 +119,7 @@ impl Engine {
 
     // ts: Engine.highestBid
     /// The seat with the single highest mercenary bid, and whether the top bid is tied.
-    fn highest_bid(&self) -> EngineResult<(Option<String>, bool)> {
+    pub(crate) fn highest_bid(&self) -> EngineResult<(Option<String>, bool)> {
         let mut best = 0;
         let mut winner: Option<&str> = None;
         let mut tie = false;
