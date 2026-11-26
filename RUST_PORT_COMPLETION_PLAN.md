@@ -356,6 +356,30 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. Printed declarations (which need `rotateCard`) and the plague repeat.
   4. Playing aftermaths and `attackTargets`.
 
+**Phase 2 gameplay spine, milestone 12 (lead previews and faction enhancement targets), done (2026-11-26):**
+
+- **Lead previews** (`engine/opportunity.rs`): `actionOpportunityOptions` and the lead branch of `actionOpportunityPreview`, with what they need: the redacted planning world (`replacementPlanningState`, only as far as the previews read it), `characterOpportunityContext`, the margins, powers and losses of `controlMeasure` and `planningControlDelta`, `planningCardView`, `visibleAppliedMarks`, and the lead itself (`assertLeadershipLegal`, the leader's cost rotation, `finishLead`, the leader's commitment and its part of `applyParticipationEntry`). A planning world is marked by `CommandContext::planning_actor`: `afterAction` stops before the next seat and `autoOption` picks nothing. A TypeScript `catch` is `EngineError::Rejected` only; untranslated paths still fail the command.
+- **Faction enhancement targets** (`engine/sponsor_legality.rs`): `legalFactionEnhancementTargets` and the existence check of `legalIsaEnhancementHosts`, replacing the stub in `canSponsor`.
+- **Guarded, by name:** every activation preview (including John Sheridan's extra conflict), a leader with a sponsor discount, a measured attack threat (any ready character with an opposing commitment in a measured conflict), a conflict whose win rewards would be forecast, a damaged or neutralized fleet's card view, leads of another seat's fleet or a location, diplomacy and defensive leadership, fast transport, the Master Manipulation, Media and Irrelevant cases of a committed fleet, and an ancient sponsorship with a faction target.
+- **Lead commands are still not translated:** the Action round's `lead` answer (0 of 14) does not call the new lead code, which is complete only for what-if worlds.
+- **Result** (`.b5-experiments/spine-20261125/spine12-20261126/wide2`, the same 54 files and 2,118 tests, on `b509ba6a` plus this milestone. 13 planner tests in `public-action-sandbox` and `turn-planning-agent` failed under the load of the run; both files pass alone, 88 of 88, run `planner1`. The failures cut a few commands from the totals):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,365, of which 4,255 match (was 4,160 of 7,374); 0 divergences, projections included;
+  - `pass` 132 of 193 (was 114 of 195); `setPreference` 3,840 of 3,841; `monitoredDeal` 0 of 10;
+  - `declare` prompt answers: 237 of 267 (was 165 of 270): `setPreference` 44 of 44, card declarations 187 of 209 (was 117 of 212), war 2 of 3, decline 4 of 5 (was 2), printed 0 of 3, plague repeat 0 of 3;
+  - target answers: faction 15 of 19, location 8 of 10, race 9 of 10 (was 4), war 1 of 1;
+  - aftermath prompt answers 9 of 248, discard 9 of 9, buy 5 of 5, discard-order 31 of 57, as before.
+- **Frontier** of `pass` (61): `attackTargets` 14, `monitoredObserveNative` 12, activation options 6, a measured attack threat 5, `outsideAttackAbility: fleets` 4, `eventAdditionalTargetLegal` 4, `markNeutralized` 3, Nanotech Plague victory 3, others 10.
+- **Frontier** of declaration and target answers (37): the motive payment's answer 7 (`resolveOptionNative`), payments during the Action round 5, `timeJumpCandidates` 5, printed 3, plague repeat 3, time jump grant, feint duties, foreign character actions, stored bluff cards and outpost tension 2 each, others 1 each. `actionOpportunityPreview` and `legalFactionEnhancementTargets` are gone from both frontiers.
+- **Probes** `actionOpportunityOptions` (lead menus of each seat's own characters and fleets, with their previews) and `legalFactionEnhancementTargets` (every card) are new. On the 54 files: previews 79 of 172 match, the other 93 reach guards (87 a measured threat, 4 a united fleet, 2 a damage readout); faction targets 141,448 of 141,448; no probe diverged. Probing every command on five files (`probe1`): no divergences. Planted errors in the leader's rotation (`mutation1`) and in the copy exclusion and target race (`mutation2`) were reported, and the sources were restored and checked by hash.
+- **Unverified:** a planted error in the self-faction target filter was **not** reported (`mutation1`), because no probed state had such an enhancement. `legalIsaEnhancementHosts` has no probe of its own. No run is known to have reached a preview of a fleet with applied marks or blanked text, a rejected lead inside a preview, a Techno-mage leader's ready-offer check, or an ISA-shared enhancement host. The planning world is not a full reconstruction: a preview that grows to read more state must extend it. No full gate ran.
+- **Proposed next parts:**
+  1. The motive payment's answer (the `purgeMark` effect) and time jump (14 declaration stops).
+  2. `attackTargets` and attack threats (19 `pass`, most preview stops), which need the attack pipeline.
+  3. Monitored deals (12 `pass`).
+  4. The Action round's `lead` answer, which can now reuse the lead translation after its guards are widened.
+  5. Printed declarations, the plague repeat and playing aftermaths.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
