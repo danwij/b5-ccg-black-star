@@ -682,33 +682,27 @@ impl Engine {
         pending: crate::model::PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
-        let Some(recorded) = pending
-            .resume
-            .get("characterActionActor")
-            .filter(|performer| !performer.is_null())
-        else {
-            return self.resolve_option_native(actor, &pending, option_ids);
-        };
-        let performer: super::NativeOffer = super::helpers::literal(recorded.clone())?;
-        // Only the response window a sponsorship opens is translated under a performer.
-        if pending.resume.get("trigger").and_then(Value::as_str) != Some("characterSponsored") {
-            return unsupported("resolveOption: a character action actor");
-        }
-        let current = self
-            .state
-            .instances
-            .get(&performer.id)
-            .is_some_and(|card| card.entry_generation == performer.generation);
-        if !current {
+        let performer = pending.resume.get("characterActionActor");
+        if !super::zones::js_truthy(performer) {
             return self.resolve_option_native(actor, &pending, option_ids);
         }
+        // The performer is the record `withNativeCharacterActor` stored. A card that left or
+        // re-entered play runs the answer without it.
+        let performer: super::NativeOffer = performer
+            .cloned()
+            .map(serde_json::from_value)
+            .transpose()
+            .map_err(|error| {
+                EngineError::Unrepresentable(format!("a character action actor: {error}"))
+            })?
+            .ok_or(EngineError::Invariant("a character action actor"))?;
         self.with_native_character_actor(performer, None, |engine| {
             engine.resolve_option_native(actor, &pending, option_ids)
         })
     }
 
     // ts: Engine.resolveOptionNative
-    /// The `declare`, `crusade-pile`, `action`, `aftermath` and Draw Round flows are
+    /// The `declare`, `crusade-pile`, `action`, `aftermath`, activation and Draw Round flows are
     /// translated. Every flow test before
     /// them is for another flow, and the three preamble calls that run for every flow
     /// (`finishCorporationRefusal`, `finishFinalEventChoice`, `ongoingConsent`) return `false`
@@ -745,6 +739,11 @@ impl Engine {
                     | "sponsor-destination"
                     | "enhance-faction"
                     | "response"
+                    | "activate-choice"
+                    | "activate-target"
+                    | "aftermath-copies"
+                    | "location-draw-keep"
+                    | "location-damage-restore"
             )
         ) {
             return unsupported(match flow {
@@ -769,6 +768,21 @@ impl Engine {
             return self.finish_discard(actor, option_ids);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
+        if flow == Some("location-draw-keep") {
+            return self.finish_draw_keep(actor, option_ids, pending);
+        }
+        if flow == Some("location-damage-restore") {
+            return self.finish_damage_restore(actor, &option, pending);
+        }
+        if flow == Some("activate-choice") {
+            return self.finish_activation_choice(actor, &option, pending);
+        }
+        if flow == Some("aftermath-copies") {
+            return self.finish_aftermath_copies(actor, option_ids, pending);
+        }
+        if flow == Some("activate-target") {
+            return self.finish_activation_target(actor, &option, pending);
+        }
         if flow == Some("buy") {
             return self.finish_buy(actor, &option);
         }

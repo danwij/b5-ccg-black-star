@@ -147,6 +147,16 @@ pub(crate) fn unique<'v>(values: impl IntoIterator<Item = &'v String>) -> Vec<&'
 
 impl Engine {
     /// A reader of this engine's state with no effect recipient and fresh recursion guards.
+    /// A reader of another state with this engine's content: a hypothetical board.
+    pub(crate) fn reader_over<'a>(&'a self, state: &'a MatchState) -> Reader<'a> {
+        Reader {
+            state,
+            content: &self.content,
+            recipient: None,
+            guards: Rc::default(),
+        }
+    }
+
     pub(crate) fn reader(&self) -> Reader<'_> {
         Reader {
             state: &self.state,

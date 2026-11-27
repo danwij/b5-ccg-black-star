@@ -1810,6 +1810,40 @@ impl Engine {
         self.resolve_attack_damage(attack, next)
     }
 
+    // ts: Engine.addNormalDamage outside an attack and an effect, from no damage source
+    /// The command protection TypeScript offers first is not translated: nothing that could
+    /// offer one may be present.
+    pub(super) fn add_direct_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
+        if amount <= 0.0 {
+            return Ok(());
+        }
+        guard(
+            self.state
+                .instances
+                .values()
+                .any(|card| {
+                    card.protected_character
+                        .as_ref()
+                        .is_some_and(|reference| reference.id == id)
+                })
+                || self.any_live(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.damage_protection.is_some())
+                        || b.aftermath.as_ref().is_some_and(|a| a.sanctuary.is_some())
+                })?
+                || self.face_down_contingency()
+                || self
+                    .state
+                    .tactics_three
+                    .as_ref()
+                    .is_some_and(|t| !t.is_empty())
+                || self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
+            "protectCommandDamage",
+        )?;
+        self.add_attack_damage(id, amount)
+    }
+
     // ts: Engine.addNormalDamage, with the batch's protection bypass
     fn add_attack_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
         guard(

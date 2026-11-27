@@ -19,10 +19,12 @@ use std::{error::Error, fmt};
 /// The TypeScript names of the methods [`call`] can run.
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
+    "abilityDevelopmentPreviewBoard",
     "actionOpportunityOptions",
     "actionOptions",
     "actionOptionsReadied",
     "activatedTargetLegal",
+    "activationAnswer",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
@@ -376,6 +378,14 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             &arguments.card(1)?.id,
             arguments.parsed(2)?,
         )?),
+        "activationAnswer" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let (pick, stale) = (arguments.parsed(2)?, arguments.parsed(3)?);
+            mutate(engine, |copy| {
+                copy.probe_activation_answer(seat, &id, pick, stale)
+            })
+        }
         "actionOptionsReadied" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_readied_options(seat))
@@ -584,6 +594,11 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             arguments.text(0)?,
             arguments.card(1)?,
             arguments.card(2)?,
+        )?),
+        "abilityDevelopmentPreviewBoard" => json(engine.ability_development_preview(
+            arguments.text(0)?,
+            arguments.card(1)?,
+            None,
         )?),
         "alytLegal" => json(engine.alyt_legal(arguments.card(0)?, arguments.card(1)?)?),
         "chainOfCommandBlocksLead" => {

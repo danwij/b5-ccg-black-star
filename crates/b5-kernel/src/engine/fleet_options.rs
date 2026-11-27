@@ -405,38 +405,43 @@ impl Engine {
             && fleet.id != source.id
             && !self.host_blocks_ability_increases(fleet)?
         {
-            targets.push(self.military_development_target(source, fleet, amount)?);
+            targets.push(self.development_target(source, fleet, AbilityName::Military, amount)?);
         }
         Ok(Some(
             json!({ "sourceRef": source.id, "influenceCost": 0, "targets": targets }),
         ))
     }
 
-    fn military_development_target(
+    // ts: Engine.developmentTarget, for a source that rotates
+    pub(super) fn development_target(
         &self,
         source: &CardInstance,
         target: &CardInstance,
+        ability: AbilityName,
         amount: f64,
     ) -> EngineResult<Value> {
+        let name = serde_json::to_value(ability).map_err(|error| {
+            EngineError::Unrepresentable(format!("an ability name: {error}"))
+        })?;
         let number = |value: f64| super::helpers::safe_integer(value, "a development preview");
-        let military = |card: &CardInstance| -> EngineResult<f64> {
+        let current = |card: &CardInstance| -> EngineResult<f64> {
             self.reader()
-                .current_ability(card, self.def(card)?.as_ref(), AbilityName::Military)
+                .current_ability(card, self.def(card)?.as_ref(), ability)
         };
         let mut conflicts = Vec::new();
         for conflict in &self.state.conflicts {
             if conflict.face_down
                 || conflict.status != ConflictStateStatus::Initiated
                 || conflict.multi_side
-                || conflict.r#type != "military"
+                || name.as_str() != Some(conflict.r#type.as_str())
             {
                 continue;
             }
             let commitment = conflict.commitments.iter().find(|entry| {
                 entry.instance_id == target.id
                     && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
-                    && entry.as_ability == AbilityName::Military
-                    && entry.source_ability == AbilityName::Military
+                    && entry.as_ability == ability
+                    && entry.source_ability == ability
                     && !entry.half_contribution.unwrap_or(false)
                     && entry
                         .entry_generation
@@ -456,7 +461,7 @@ impl Engine {
                 }
                 let contribution =
                     if source.id != target.id && self.joins(source, conflict, role)? {
-                        military(source)?
+                        current(source)?
                     } else {
                         0.0
                     };
@@ -464,14 +469,14 @@ impl Engine {
                     "conflictId": conflict.id,
                     "role": label,
                     "committed": commitment.is_some(),
-                    "currentAbility": number(military(target)?)?,
+                    "currentAbility": number(current(target)?)?,
                     "sourceContribution": number(contribution)?,
                 }));
             }
         }
         Ok(json!({
             "targetRef": target.id,
-            "ability": "military",
+            "ability": name,
             "amount": number(amount)?,
             "conflicts": conflicts,
         }))

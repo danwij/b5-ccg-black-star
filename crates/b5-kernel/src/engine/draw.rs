@@ -544,7 +544,7 @@ impl Engine {
     }
 
     // ts: Engine.rememberDeckPositions
-    fn remember_deck_positions(
+    pub(crate) fn remember_deck_positions(
         &mut self,
         actor: &str,
         deck_seat: &str,

@@ -619,6 +619,32 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. `enhancementAttachmentLegal` and the attach prompts.
   3. `offerElderLocationRotate` and `homeworldReplacementLegal`.
 
+**Phase 2 gameplay spine, milestone 22 (the answers to activation prompts), done (2026-11-27):** built on `e12080f1`, in parallel with milestone 21 (the `sponsor` answer). Code commit `3f097745`.
+
+- **Answers** (`engine/activation_answers.rs`): `activate-choice`, `activate-target`, `aftermath-copies`, `location-draw-keep` and `location-damage-restore`. A choice that stored a character action actor now runs under it (`resolve_option`), which milestone 20 refused.
+- **Ability fields and ops:** `selfDamageRestoreFloor` (its prompt, the self damage and the influence restore) and `repairPerBaseMilitary` (with `removeDamage` as a repair and `restoreAppliedInfluence`).
+- **Sustained boosts:** the ambassador, all-named and target recipients, the target mark, half-Psi and per-ability amounts, the nonzero kind, and the legality clauses for a target trait, source Psi, an exclusive key and an Intrigue target (`sustainedActions`).
+- **Development preview:** `abilityDevelopmentPreview` without a leader target, on activate options and target options, for non-Leadership gains.
+- **Guarded, by name:** a Leadership gain with a target, assistant bonuses, the `suppressStrife`, `readyLock`, `sheridanMarks` and `pacification` boost kinds, neutralizing the boost source, command damage protection, `discardAftermathsOnHostFullyRepaired`, and `removeDamage` by healing. `retrieveTopNamedDiscard` and `raiseTensionRace` are still not run (they need the retrieval response window and `setTension`).
+- **Harness.** The probe `activationAnswer` activates each card with an ability on the readied board and answers up to three prompts, with two option offsets and with a stale source. `abilityDevelopmentPreviewBoard` asks the preview without a leader.
+- **Result** (`.b5-experiments/spine-20261125/spine22-20261127/wide2` in the `spine-activation-prompts-27ceca` worktree, the same 54 files and 2,118 tests, without milestone 21, TypeScript from the worktree):
+  - 2,117 tests passed. The planner test `public-action-sandbox` native follow-up recruit failed and the file passed alone with the shadow, 49 of 49 (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 5,597 match (was 5,579 after the milestone 19 and 20 merge); 0 divergences, projections included;
+  - `activate` 275 of 326 (was 260); `discard-command-order` 34 of 57 (was 31); `pass` 170 of 197, `declare` prompt answers 256 of 270, `attack:` 836 of 951, `lead` 14 of 14 and `monitoredDeal` 10 of 10, as before; `sponsor` 0 of 718 and `play` 0 of 376;
+  - probes: `activationAnswer` 410 of 504 match and 45 are guards, `abilityDevelopmentPreviewBoard` 184 of 185, `beginActivate` 149 of 168 (was 145), `beginActivateReadied` 137 of 168 (was 131), `actionOptions` 1,793 of 1,873, `activatedTargetLegal` 851 of 1,281 (was 823), `sharedActivationAvailable` 444 of 476 (was 440); no probe diverged.
+  - Five telepath and boost files (233 tests, `telepath2`): 0 divergences and no probe diverged; `activationAnswer` 411 of 522 and `abilityDevelopmentPreviewBoard` 165 of 178.
+- **Main checkout TypeScript.** A worktree's `@b5/*` imports load the main checkout. Someone's uncommitted host printed-marks change appeared there during this milestone (19:39), so `wide1` and `telepath1` reported `planningCardView` Strife and Destiny differences with no command divergence. `wide2`, `telepath2` and `flake1` alias `@b5/*` to the worktree (`run-worktree.sh`, `vitest.worktree.config.mjs`) and show none. `rank1`, `quick1`, `mutation1` and `mutation2` used the plain config.
+- **Frontier** of `activate` (51 not matching): a legality field 10 and op 8, per-source actions 6, participant policies 5, a command op 4 and field 3, a boost that neutralizes its source 4, `crusade draw` 3, a Leadership development preview 3, a feint duty 2, others 1. A ranking run (`rank1`) named, among the fields and ops still refused: `orderedDiscard`, `responseCard`, `continuityCard`, `requireConflictIsBabylon4`, `requireConflictBabylonLoss` with `conflictTypes`, `blankParticipantWeapons`, `targetAttachedHost`, the tension and unrest reversal ops, and for running only `retrieveTopNamedDiscard` and `raiseTensionRace`.
+- **Frontier** of `pass` (27): `eventRotationCandidates` 8, `eventAdditionalTargetLegal` 4, `markNeutralized` 3, Nanotech Plague victory 3, others 2 or less.
+- **Validation.** A planted error in the target answer was reported by `activationAnswer` (26 calls, `mutation1`), and one in the development preview's price by `abilityDevelopmentPreviewBoard` (150 calls), the activation probes and commands (`mutation2`). `mutation1` answered all five flows: target 70, aftermath copies 29, kept draw 33, damage restore 20, ability choice 8 (`reach.log`). The source was restored and checked by hash. Clippy, plain and `--all-targets`, reported nothing, and `cargo test` passed 153 tests.
+- **Rejection messages.** The new rejections were compared with TypeScript's by hand as they were translated. The probe reached the stale-target one; no run is known to reach the others.
+- **Unverified:** no planted error covers the new boost recipients, amounts or restrictions, `repairPerBaseMilitary`, the self damage or an answer under a stored character actor, and no count says which of them the compared commands reached. The aftermath, draw and restore answers have no planted error of their own. No full gate ran.
+- **Proposed next parts:**
+  1. Conflict-target abilities (`activatedTargetLegal`'s conflict clauses), the largest of the remaining activation fields.
+  2. `retrieveTopNamedDiscard` with the retrieval response window, and `raiseTensionRace` with `setTension`.
+  3. A boost that neutralizes its source (`markNeutralized` with sustained actions).
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

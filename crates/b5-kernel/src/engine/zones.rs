@@ -1065,7 +1065,7 @@ impl Engine {
 
 /// `String(value)` for a JSON command argument (`undefined` when missing). Arrays and objects
 /// stringify by JavaScript rules the port does not need yet.
-fn js_string(value: Option<&Value>) -> EngineResult<String> {
+pub(crate) fn js_string(value: Option<&Value>) -> EngineResult<String> {
     Ok(match value {
         None => "undefined".to_owned(),
         Some(Value::String(text)) => text.clone(),

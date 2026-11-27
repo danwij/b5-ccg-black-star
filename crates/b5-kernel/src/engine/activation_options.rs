@@ -15,13 +15,14 @@ use super::{
     helpers::{action_active, controlled, faction},
 };
 use crate::model::{
-    ActivatedBehavior, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
+    AbilityName, ActivatedBehavior, CardActionRecordBoost, ConflictStateStatus,
+    SustainedBoostSpec, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
     NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 31] = [
+const SUPPORTED_KEYS: [&str; 32] = [
     "choiceId",
     "label",
     "rotate",
@@ -53,6 +54,7 @@ const SUPPORTED_KEYS: [&str; 31] = [
     "targetTypes",
     "casteConversions",
     "drawKeepOrder",
+    "selfDamageRestoreFloor",
 ];
 
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
@@ -147,6 +149,11 @@ pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bo
 
 fn flag(value: Option<bool>) -> bool {
     value.unwrap_or(false)
+}
+
+/// `Object.keys(value).every(key => allowed.includes(key))`
+fn only_keys(value: &serde_json::Map<String, Value>, allowed: &[&str]) -> bool {
+    value.keys().all(|key| allowed.contains(&key.as_str()))
 }
 
 impl Engine {
@@ -331,7 +338,7 @@ impl Engine {
                 return Ok(false);
             };
             let participates = self.state.conflicts.iter().any(|conflict| {
-                conflict.status == crate::model::ConflictStateStatus::Initiated
+                conflict.status == ConflictStateStatus::Initiated
                     && conflict.commitments.iter().any(|entry| {
                         entry.instance_id == target.id
                             && entry.source_ability == used
@@ -456,7 +463,7 @@ impl Engine {
                 // The other conflict restrictions are not supported fields.
                 return Ok(self.state.conflicts.iter().any(|conflict| {
                     Some(conflict.id.as_str()) == target_id
-                        && conflict.status == crate::model::ConflictStateStatus::Initiated
+                        && conflict.status == ConflictStateStatus::Initiated
                 }));
             }
             ActivatedBehaviorTarget::Character
@@ -509,13 +516,9 @@ impl Engine {
             if primary != needed {
                 return Ok(false);
             }
-            guard(
-                boost.target_trait.is_some()
-                    || boost.kind == SustainedBoostSpecKind::SourcePsi
-                    || boost.exclusive_target_key.is_some()
-                    || flag(boost.require_intrigue_target),
-                "activatedTargetLegal: a boost restriction",
-            )?;
+            if !self.boost_target_allowed(source, boost, target)? {
+                return Ok(false);
+            }
         }
         let own = target.controller_seat == actor;
         Ok(match ability.target {
@@ -733,8 +736,6 @@ impl Engine {
     /// not translated.
     pub(super) fn activation_preview_guards(
         &self,
-        actor: &str,
-        card: &CardInstance,
         behavior: &Behavior,
     ) -> EngineResult<()> {
         if self.context.offers_only {
@@ -801,25 +802,122 @@ impl Engine {
                 "abilityPaymentPreview",
             )?;
         }
-        self.development_preview_guard(actor, card, behavior)
+        Ok(())
     }
 
-    /// `abilityDevelopmentPreview` returns nothing for this source, or is refused.
-    fn development_preview_guard(
+    // ts: the sustainedBoost clauses of Engine.activatedTargetLegal
+    fn boost_target_allowed(
+        &self,
+        source: &CardInstance,
+        boost: &SustainedBoostSpec,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        if let Some(wanted) = boost.target_trait.as_deref().filter(|name| !name.is_empty()) {
+            let wanted = wanted.to_lowercase();
+            if !self
+                .effective_bold_traits(target)?
+                .iter()
+                .any(|name| name.to_lowercase().contains(&wanted))
+            {
+                return Ok(false);
+            }
+        }
+        if boost.kind == SustainedBoostSpecKind::SourcePsi {
+            let mut unharmed = target.clone();
+            unharmed.normal_damage = 0;
+            unharmed.severe_damage = 0;
+            unharmed.neutralized = false;
+            let definition = self.def(target)?;
+            if self
+                .reader()
+                .current_ability(&unharmed, &definition, AbilityName::Psi)?
+                <= 0.0
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(key) = boost
+            .exclusive_target_key
+            .as_deref()
+            .filter(|key| !key.is_empty())
+        {
+            for other in self.state.instances.values() {
+                if other.id != source.id
+                    && self.in_play(other)
+                    && !other.neutralized
+                    && self.sustained_actions(other).iter().any(|action| {
+                        action.generation == other.entry_generation
+                            && action.spec.exclusive_target_key.as_deref() == Some(key)
+                            && action.targets.iter().any(|held| {
+                                held.id == target.id && held.generation == target.entry_generation
+                            })
+                    })
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(!flag(boost.require_intrigue_target)
+            || self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.r#type == "intrigue"
+                    && conflict.target_card_id.as_deref() == Some(target.id.as_str())
+            }))
+    }
+
+    // ts: Engine.sustainedActions
+    fn sustained_actions<'a>(&'a self, source: &'a CardInstance) -> Vec<&'a CardActionRecordBoost> {
+        let actions = || self.state.source_actions.iter().flatten();
+        let mut saved: Vec<&CardActionRecordBoost> = actions()
+            .filter(|action| {
+                action.source_id == source.id
+                    && action.generation == source.entry_generation
+                    && !action.canceled
+                    && !action.stopped.unwrap_or(false)
+            })
+            .filter_map(|action| {
+                action.boost.as_ref().filter(|boost| {
+                    !flag(boost.spec.while_rotated)
+                        || action.preserved
+                        || (source.rotated && source.rotation_sequence == action.rotation_sequence)
+                })
+            })
+            .collect();
+        if let Some(own) = source.sustained_ability.as_ref()
+            && (!flag(own.spec.while_rotated) || source.rotated)
+            && !saved.iter().any(|boost| boost.id == own.id)
+            && !actions().any(|action| {
+                action.boost.as_ref().is_some_and(|boost| boost.id == own.id)
+                    && (action.canceled || action.stopped.unwrap_or(false))
+            })
+        {
+            saved.push(own);
+        }
+        saved
+    }
+
+    // ts: Engine.abilityDevelopmentPreview without a leader target
+    /// What the cards a rotating boost may target would gain in each initiated conflict. A
+    /// Leadership gain for some target plans leading a fleet, which is refused.
+    pub(super) fn ability_development_preview(
         &self,
         actor: &str,
-        card: &CardInstance,
-        behavior: &Behavior,
-    ) -> EngineResult<()> {
-        if card.controller_seat != actor
-            || card.face_down
-            || card.neutralized
-            || self.host_text_blanked(card)?
+        source: &CardInstance,
+        selected: Option<&str>,
+    ) -> EngineResult<Option<Value>> {
+        if source.controller_seat != actor
+            || source.face_down
+            || self.host_text_blanked(source)?
+            || source.neutralized
         {
-            return Ok(());
+            return Ok(None);
         }
+        let behavior = self.behavior(source)?;
+        let Some(behavior) = behavior.as_deref() else {
+            return Ok(None);
+        };
         let Some(activated) = activated_of(behavior) else {
-            return Ok(());
+            return Ok(None);
         };
         if character_activated_choices(behavior).len() > 1
             || !activated.rotate
@@ -830,28 +928,144 @@ impl Engine {
                     | ActivatedBehaviorTarget::Fleet
             )
         {
-            return Ok(());
+            return Ok(None);
         }
-        if ability_value(activated)?.as_object().is_some_and(|fields| {
-            fields
-                .keys()
-                .any(|key| !DEVELOPMENT_KEYS.contains(&key.as_str()))
-        }) {
-            return Ok(());
+        let value = ability_value(activated)?;
+        if value
+            .as_object()
+            .is_some_and(|fields| !only_keys(fields, &DEVELOPMENT_KEYS))
+        {
+            return Ok(None);
         }
-        if let Some(boost) = activated.sustained_boost.as_ref() {
-            if (boost.source_faction_mark_amount.is_some() || flag(boost.target_half_psi))
-                && !self.public_development_quote_safe()
+        let boost = activated.sustained_boost.as_ref();
+        if let Some(boost) = boost
+            && (boost.source_faction_mark_amount.is_some() || flag(boost.target_half_psi))
+            && !self.public_development_quote_safe()
+        {
+            return Ok(None);
+        }
+        let ops = value.get("ops").and_then(Value::as_array);
+        let op_count = ops.map_or(0, Vec::len);
+        let boost_value = value.get("sustainedBoost").and_then(Value::as_object);
+        let mut half = false;
+        // `ability` and `amount` of the three previewed forms.
+        let (ability, amount) = if let Some(boost) = boost
+            && flag(boost.target_half_psi)
+            && boost.kind == SustainedBoostSpecKind::Ability
+            && let Some(ability) = boost.ability
+            && op_count == 0
+            && boost_value.is_some_and(|fields| {
+                only_keys(
+                    fields,
+                    &[
+                        "kind",
+                        "ability",
+                        "targetHalfPsi",
+                        "exclusiveTargetKey",
+                        "whileRotated",
+                    ],
+                )
+            }) {
+            half = true;
+            (ability, 1.0)
+        } else if let Some(boost) = boost
+            && op_count == 0
+            && boost.kind == SustainedBoostSpecKind::Ability
+            && let Some(ability) = boost.ability
+            && (boost.amount.is_some_and(|amount| amount != 0)
+                || boost.source_faction_mark_amount.is_some())
+            && boost_value.is_some_and(|fields| {
+                only_keys(
+                    fields,
+                    &[
+                        "kind",
+                        "ability",
+                        "amount",
+                        "whileRotated",
+                        "sourceFactionMarkAmount",
+                    ],
+                )
+            })
+        {
+            let amount = match boost.source_faction_mark_amount {
+                Some(mark) => self.faction_mark_total(faction(&self.state, actor)?, mark)?,
+                None => boost.amount.map_or(0.0, |amount| amount as f64),
+            };
+            (ability, amount)
+        } else if boost.is_none()
+            && op_count == 1
+            && let Some(op) = ops.and_then(|ops| ops.first()).and_then(Value::as_object)
+            && op.get("op").and_then(Value::as_str) == Some("continuousAbility")
+            && matches!(
+                op.get("until").and_then(Value::as_str),
+                Some("whileSourceRotated" | "endOfTurn")
+            )
+            && only_keys(op, &["op", "ability", "amount", "until"])
+        {
+            let ability = op
+                .get("ability")
+                .cloned()
+                .map(serde_json::from_value::<AbilityName>)
+                .transpose()
+                .map_err(|error| {
+                    EngineError::Unrepresentable(format!("a previewed ability: {error}"))
+                })?
+                .ok_or(EngineError::Invariant("a previewed boost: its ability"))?;
+            let amount = op
+                .get("amount")
+                .and_then(Value::as_f64)
+                .ok_or(EngineError::Invariant("a previewed boost: its amount"))?;
+            (ability, amount)
+        } else {
+            return Ok(None);
+        };
+        let checked = supported(activated)?;
+        let price = self.activation_cost(source, checked)? + self.host_rotate_influence_cost(source)?;
+        if amount <= 0.0 {
+            return Ok(None);
+        }
+        let mut legal = Vec::new();
+        for target in controlled(&self.state.instances, actor) {
+            if self.in_play(target)
+                && !target.face_down
+                && selected.is_none_or(|id| id.is_empty() || target.id == id)
+                && self.activation_target_legal(actor, source, checked, Some(target), None)?
             {
-                return Ok(());
-            }
-            if let Some(mark) = boost.source_faction_mark_amount
-                && self.faction_mark_total(faction(&self.state, actor)?, mark)? <= 0.0
-            {
-                return Ok(());
+                legal.push(target);
             }
         }
-        Err(EngineError::Unsupported("abilityDevelopmentPreview"))
+        let mut targets = Vec::new();
+        for target in legal {
+            if target.neutralized
+                || target.id == source.id
+                || self.host_blocks_ability_increases(target)?
+            {
+                continue;
+            }
+            guard(
+                ability == AbilityName::Leadership,
+                "abilityDevelopmentPreview: a Leadership gain",
+            )?;
+            let gain = if half {
+                let definition = self.def(target)?;
+                // `roundUpFraction(psi, 2)`
+                (self
+                    .reader()
+                    .current_ability(target, &definition, AbilityName::Psi)?
+                    / 2.0)
+                    .ceil()
+            } else {
+                amount
+            };
+            if gain > 0.0 {
+                targets.push(self.development_target(source, target, ability, gain)?);
+            }
+        }
+        Ok(Some(json!({
+            "sourceRef": source.id,
+            "influenceCost": super::participation::number(price)?,
+            "targets": targets,
+        })))
     }
 
     /// The shadow probes of one ability: the choice by its index in `activationChoices`.
@@ -946,12 +1160,20 @@ impl Engine {
         behavior: &Behavior,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        self.activation_preview_guards(actor, card, behavior)?;
+        self.activation_preview_guards(behavior)?;
         let name = self.def(card)?.name.clone();
+        let mut option =
+            json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") });
+        if !self.context.offers_only
+            && let Some(development) = self.ability_development_preview(actor, card, None)?
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("development".to_owned(), development);
+        }
         self.character_action_offer(
             collected,
             card,
-            json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") }),
+            option,
             NativeCharacterActionKind::Effect,
             None,
         )
