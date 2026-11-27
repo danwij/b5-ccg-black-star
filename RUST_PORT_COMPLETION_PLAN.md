@@ -592,6 +592,33 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. The remaining ability fields and ops, and the development preview.
 - **Merged with milestone 19** (`.b5-experiments/spine-20261125/merge19-20-20261127/wide1`, the same 54 files and 2,118 tests): setup 9,346 of 9,346; match starts 1,828 of 1,832; gameplay commands 5,579 of 7,374 (was 5,293 after the milestone 17 and 18 merge); 0 divergences, projections included; `lead` 14 of 14; `activate` 260 of 326; `attack:` 836 of 951; `pass` 170 of 197; `declare` prompt answers 256 of 270; `monitoredDeal` 10 of 10; `sponsor` 0 of 718 and `play` 0 of 376; no probe diverged. 2,116 tests passed; the two that failed (`public-action-sandbox`: the native follow-up recruit; `turn-planning-agent`: not labeling 20 a win when native victory rules reject it) passed when both files ran alone with the shadow (88 of 88, `planners-alone`). Merge conflicts in `action_resolve.rs` (the dispatch guard now excludes `lead:`, `attack:` and `activate:`) and `probe.rs` (both probe sets kept) were resolved by keeping both sides.
 
+**Phase 2 gameplay spine, milestone 21 (the `sponsor` answer), done (2026-11-27):** built on the merge of milestones 19 and 20, in parallel with milestone 22 (activation prompt answers).
+
+- **The answer** (`engine/sponsor_command.rs`): `beginSponsor`, the sponsor-pick, destination and faction-enhancement prompts and their answers, and `finishSponsor` with the payment, the allowance consumption, the sponsor's rotation, agenda replacement and what follows the entry.
+- **Entering play** (`engine/entry.rs`): `enterPlay` for the method `sponsor`, with the existing `continuityEntry`. Clauses only particular cards reach are guarded by name.
+- **Payment, for `play` to reuse** (`engine/card_payment.rs`): `must_control_hand`, `pay_influence` (either round) and `rotate_for_cost`. `reaction_card_payment` and `prepare_dark_legacy_guard` (`declare_card.rs`) are now shared. `reaction_card_payment` now pays through `pay_influence`, so a declaration can also pay during the Action round.
+- **After the entry.** The `characterSponsored` response window opens and its decline is answered. `resolveOption` runs an answer under the recorded performer for that window only (milestone 22 translates the general case). A reveal is not translated.
+- **Not translated, by name:** sponsorship action events and alternate prices, enhancement hosts and attachment, shared fleets, ISA relays, free entries, the Good Press, location, acolyte, Vorlon Dreams and OQM offers, variable and Shadow Mark payments, Sprach, Talia and Something in the Air, and giving Shadow or Vorlon Marks to the ambassador.
+- **Harness.** The probes `beginSponsor`, `finishSponsor` and their readied variants run on a copy for hand cards.
+- **Result** (`.b5-experiments/spine-20261125/spine21-20261127/wide1` in the `spine-sponsor-573a23` worktree, code commit `04b75588`, the same 54 files and 2,118 tests, without milestone 22):
+  - 2,112 tests passed and 6 failed in three planner and rollback files. Run alone, 3 of the 96 tests of those files still failed (`flake-alone`); with `@b5/*` pointed at the worktree all 96 passed (`flake-alone-worktree`);
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,368 (6 fewer than before, cut by the failed tests), of which 6,085 match (was 5,579); 0 command divergences, projections included;
+  - `sponsor` 511 of 717 (was 0); `play` 0 of 376; `activate` 260 of 326; `pass` 169 of 196 (the same 27 unmatched); `attack:` 836 of 951; `lead` 14 of 14; `declare` prompt answers 254 of 268; `monitoredDeal` 10 of 10;
+  - probes: `beginSponsor` 5,638 of 5,645 match and 6 are guards, `finishSponsor` 11,430 of 11,441 and 9, the readied variants the same; none diverged.
+- **A probe divergence from earlier code.** `planningCardView` (2 of 2,913) and `planningCardViewHarmed` (8 of 11,652) miss Strife marks. A build from before this milestone diverges identically (`pcv-oldaddon`), and removing this milestone's probes changes nothing (`pcv-without`). The earlier merge sample did not report it; why is not known. An uncommitted edit of `visible_applied_marks` in the main checkout, not part of this milestone, matched the one file tried (`pcv-mainaddon`).
+- **Frontier** of `sponsor` (206): `enhancementAttachmentLegal` 82, `offerElderLocationRotate` 58, `homeworldReplacementLegal` 21, `agendaRoundEnter` 14, an ambassador mark on entry 5, `typedSponsorshipMatches` 4, `offerAcolyte` 4, a source restriction 4, others 3 or less.
+- **Frontier** of `play` (376): all `resolveActionNative` for another action.
+- **Frontier** of all gameplay commands: another action 433, playing an aftermath 245, `enhancementAttachmentLegal` 82, `withNativeCharacterActor` 68, `offerElderLocationRotate` 60, attacks outside a conflict 38, `homeworldReplacementLegal` 26.
+- **Frontier** of `activate`: ability fields 13 and ops 8 and 8, `abilityDevelopmentPreview` 7, `per-source actions` 6. Of `attack:`: outside a conflict 38, ability fields 9. Of `pass`: as after milestone 20, apart from single stops.
+- **Validation.** Planted errors in the sponsor-pick prompt and the sponsorship log line were reported by all four new probes and by 123 commands (`mutation1`). The source was restored and checked by hash. Clippy, plain and `--all-targets`, reported nothing, and `cargo test` passed 153 tests.
+- **Rejection messages.** The new rejections were read against TypeScript's; the probes' thrown messages were not logged.
+- **Unverified:** the planted errors cover two strings only, and none was planted in the entry resets, the payment or the response decline. No count says which entry guards or rejections the compared commands reached. No sampled command answered `sponsor-pick`, `sponsor-destination` or `enhance-faction`, so those answers are untested apart from `finishSponsor` itself. No full gate ran.
+- **Proposed next parts:**
+  1. The `play` answer.
+  2. `enhancementAttachmentLegal` and the attach prompts.
+  3. `offerElderLocationRotate` and `homeworldReplacementLegal`.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
