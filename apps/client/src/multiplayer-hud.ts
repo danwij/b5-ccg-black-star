@@ -1,4 +1,5 @@
 import { CanvasLabelCache } from "./canvas-label-cache";
+import { callIconFill, drawCallIcon } from "./call-icons";
 import { paintAmbassadorFace } from './ambassador-crop';
 import { conflictContributors } from './multiplayer-model';
 import type { SeatObservation } from '@b5/rules-api';
@@ -7,6 +8,34 @@ import { matchCardFace } from './public-card-face';
 import { cardImageUrl } from './card-assets';
 import { conflictInitiator, conflictPlaques } from './conflict-briefing';
 import { factionPolitics, tensionTableView } from './politics-model';
+
+/** Chat and voice-call state shown in the player bar. Present only at a table with two or more human players. */
+export type HudSocial = {
+  chatOpen: boolean;
+  unread: number;
+  inCall: boolean;
+  micMuted: boolean;
+  micBlocked: boolean;
+  callSeats: ReadonlySet<string>;
+  speakingSeats: ReadonlySet<string>;
+  mutedSeats: ReadonlyMap<string, boolean>;
+  /** Which bar button currently has keyboard focus through the accessibility bridge. */
+  focus: "chat" | "call" | null;
+  onChat: () => void;
+  /** Join the call, or toggle the microphone once in it. */
+  onCall: () => void;
+};
+
+/** Where the chat and call buttons sit at the right end of the bar, and where the seat slots must stop. */
+export function barSocialLayout(width: number, social: boolean): { labelWidth: number; chat: { x: number; w: number } | null; call: { x: number; w: number } | null; slotsEnd: number } {
+  const phone = width < 600, toggle = 36;
+  if (!social) return { labelWidth: phone ? 42 : 76, chat: null, call: null, slotsEnd: width - toggle };
+  // The call control is a round icon, the same one the chat panel uses, so it needs only a touch-sized slot.
+  const chatW = phone ? 60 : 88, callW = 44, gap = 4;
+  const callX = width - toggle - gap - callW, chatX = callX - gap - chatW;
+  // On a phone the seats need the room more than the "Order" caption does.
+  return { labelWidth: phone ? 0 : 76, chat: { x: chatX, w: chatW }, call: { x: callX, w: callW }, slotsEnd: chatX - gap };
+}
 
 /** Shared canvas chrome: only recipient-authorized observations reach this layer. */
 export class MultiplayerHud {
@@ -18,6 +47,8 @@ export class MultiplayerHud {
   private labels=new CanvasLabelCache();
   private focusKey="";
   private hits:Array<{x:number;y:number;w:number;h:number;label:string;run:()=>void}>=[];
+  private social:HudSocial|null=null;
+  private barHits:Array<{x:number;w:number;run:()=>void}>=[];
   height=0;
   private reserve(height:number){if(this.height===height)return;this.height=height;document.documentElement.style.setProperty("--b5-table-header",`${height}px`);for(const id of ["table","table-preview"]){const target=document.getElementById(id);if(target){target.style.top=`${height}px`;target.style.height=`calc(100dvh - ${height}px)`;}}window.dispatchEvent(new Event("resize"));}
   private observation:SeatObservation|null=null;
@@ -32,8 +63,10 @@ export class MultiplayerHud {
     document.body.append(this.bar,this.canvas,this.bridge);
     document.fonts?.addEventListener?.('loadingdone',()=>this.labels.clear());
     document.fonts?.addEventListener?.('loadingerror',()=>this.labels.clear());
-    this.bar.addEventListener('pointerdown',()=>{this.pinned=!this.pinned;this.hovered=false;this.draw();});
-    this.bar.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){this.hovered=true;this.draw();}});
+    const barButton=(e:PointerEvent)=>{const x=e.clientX-this.bar.getBoundingClientRect().left;return this.barHits.find(h=>x>=h.x&&x<h.x+h.w);};
+    this.bar.addEventListener('pointerdown',e=>{const button=barButton(e);if(button){e.preventDefault();button.run();return;}this.pinned=!this.pinned;this.hovered=false;this.draw();});
+    // Hovering the seats opens the details; hovering the chat and call buttons does not.
+    this.bar.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const over=!barButton(e);if(over!==this.hovered){this.hovered=over;this.draw();}});
     this.bar.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&e.relatedTarget!==this.canvas){this.hovered=false;this.draw();}});
     this.canvas.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&e.relatedTarget!==this.bar){this.hovered=false;this.draw();}});
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&this.observation&&(this.pinned||this.hovered)){e.preventDefault();e.stopImmediatePropagation();this.pinned=false;this.hovered=false;this.draw();this.bridge.querySelector('button')?.focus();}},true);
@@ -42,6 +75,10 @@ export class MultiplayerHud {
   }
   hide(){this.observation=null;this.pinned=false;this.hovered=false;this.reserve(0);if(this.bar)this.bar.style.display='none';this.canvas.style.display='none';this.bridge.hidden=true;}
   show(o:SeatObservation,viewed:string|undefined,follow:boolean,paused:boolean){this.observation=o;this.viewed=viewed;this.follow=follow;this.paused=paused;this.draw();}
+  /** Chat and call state for the bar. Pass `redraw=false` when `show` follows immediately. */
+  setSocial(social:HudSocial|null,redraw=true){this.social=social;if(redraw&&this.observation)this.draw(false);}
+  /** Close the details so they do not sit under the chat panel. */
+  collapse(){if(!this.pinned&&!this.hovered)return;this.pinned=false;this.hovered=false;this.draw();}
   private draw(updateBridge=true){
     const o=this.observation;if(!o)return;
     const previousFocus=(document.activeElement as HTMLElement|null)?.dataset.multiplayerKey;
@@ -89,7 +126,8 @@ export class MultiplayerHud {
     roster.forEach((f,i)=>{const w=width/cols,x=i%cols*w,y=44+Math.floor(i/cols)*72;portrait(f.seatId,x+5,y+5);const amb=f.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
       text(`${(o.initiative??[]).indexOf(f.seatId)+1}. ${f.seatId===o.activeSeat?'▶ ':''}${f.seatId===this.viewed?'Viewing · ':''}${f.displayName}${f.seatId===o.recipient?' (you)':''}`,x+42,y+17,w-46);
       text(`${amb?.name??f.race}`,x+42,y+37,w-46);
-      c.font='12px sans-serif';text(`${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power · Unrest ${f.unrest??'—'}`,x+5,y+57,w-10);c.font='14px sans-serif';
+      const voice=!this.social?.callSeats.has(f.seatId)?'':this.social.speakingSeats.has(f.seatId)?' · Speaking':this.social.mutedSeats.get(f.seatId)?' · In call, muted':' · In call';
+      c.font='12px sans-serif';text(`${f.availableInfluence}/${f.influenceRating} inf · ${f.power} power · Unrest ${f.unrest??'—'}${voice}`,x+5,y+57,w-10);c.font='14px sans-serif';
       this.hits.push({x,y,w,h:72,label:`View ${f.displayName}, ${amb?.name??f.race}`,run:()=>{if(f.seatId!==o.recipient)this.select(f.seatId);}});
     });
     const names=(o.initiative??[]).map((id,i)=>`${i+1} ${o.factions.find(f=>f.seatId===id)?.displayName??id}${o.activeSeat===id?' *':''}`).join(' → ');
@@ -170,15 +208,38 @@ export class MultiplayerHud {
     if(this.bar.width!==Math.round(width*ratio))this.bar.width=Math.round(width*ratio);
     if(this.bar.height!==Math.round(44*ratio))this.bar.height=Math.round(44*ratio);
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,44);c.font='12px sans-serif';c.fillStyle='#e8edf1';
-    const labelWidth=width<600?42:76;c.fillText(width<600?'Order':'Turn order',6,26);
-    const order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(width-labelWidth-36)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
+    const social=this.social,area=barSocialLayout(width,Boolean(social)),labelWidth=area.labelWidth;if(labelWidth)c.fillText(width<600?'Order':'Turn order',6,26);
+    const order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(area.slotsEnd-labelWidth)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
     order.forEach((id,i)=>{
       const f=o.factions.find(f=>f.seatId===id),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined,x=labelWidth+i*slot;
-      c.fillStyle=id===o.activeSeat?'#6a5427':'#20313e';c.fillRect(x+1,5,Math.max(1,slot-2),34);c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
+      c.fillStyle=id===o.activeSeat?'#6a5427':'#20313e';c.fillRect(x+1,5,Math.max(1,slot-2),34);
+      if(social?.callSeats.has(id)){
+        // In the call: a stripe under the seat, broken when muted, and an outline while speaking.
+        const speaking=social.speakingSeats.has(id),muted=Boolean(social.mutedSeats.get(id)),w=Math.max(1,slot-2);
+        c.fillStyle=speaking?'#9be28a':muted?'#b08a8a':'#7fd1ff';
+        if(muted&&!speaking)for(let dash=0;dash<w;dash+=8)c.fillRect(x+1+dash,36,Math.min(4,w-dash),3);else c.fillRect(x+1,36,w,3);
+        if(speaking){c.strokeStyle='#9be28a';c.lineWidth=2;c.strokeRect(x+2,6,Math.max(1,slot-4),32);c.lineWidth=1;}
+      }
+      c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
       const icon=slot>=30?18:0,iconX=x+(i>=9?18:13),face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
       if(icon){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth)paintAmbassadorFace(c,img,face?.imageFile,iconX,13,icon);}}
       if(slot>=86){const name=card?.name??f?.displayName??id,offset=i>=9?40:34,limit=slot-offset-4;c.fillStyle='#f4f1e8';c.fillText(this.labels.fit(c,name,limit),x+offset,26);}
     });
+    this.barHits=[];
+    if(social&&area.chat&&area.call){
+      const phone=width<600,button=(rect:{x:number;w:number},label:string,fill:string,focused:boolean,run:()=>void)=>{
+        c.fillStyle=fill;c.beginPath();c.roundRect(rect.x,5,rect.w,34,6);c.fill();
+        if(focused){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(rect.x+2,7,rect.w-4,30);c.lineWidth=1;}
+        c.font='bold 13px sans-serif';c.fillStyle='#f4f1e8';c.textAlign='center';c.fillText(this.labels.fit(c,label,rect.w-6),rect.x+rect.w/2,27);c.textAlign='left';c.font='12px sans-serif';
+        this.barHits.push({x:rect.x,w:rect.w,run});
+      };
+      button(area.chat,social.unread?(phone?`Chat ${social.unread}`:`Chat (${social.unread})`):'Chat',social.unread?'#6a5427':social.chatOpen?'#3d5c74':'#2d4557',social.focus==='chat',social.onChat);
+      // Call: a telephone to join; once in the call, the microphone, slashed while it is off or unavailable.
+      const callId=social.inCall?'mic':'join',callState={micMuted:social.micMuted,micBlocked:social.micBlocked,soundMuted:false};
+      drawCallIcon(c,callId,area.call.x+area.call.w/2,22,callIconFill(callId,callState),social.inCall&&(social.micMuted||social.micBlocked));
+      if(social.focus==='call'){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(area.call.x+2,3,area.call.w-4,38);c.lineWidth=1;}
+      this.barHits.push({x:area.call.x,w:area.call.w,run:social.onCall});
+    }
     if(this.focusKey==='hud-details'){c.fillStyle='#6a5427';c.fillRect(width-34,3,32,38);}
     c.fillStyle='#e8edf1';c.fillText(open?'▴':'▾',width-23,26);
   }

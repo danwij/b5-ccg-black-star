@@ -7,8 +7,8 @@ export type VoiceSessionHandlers = {
 };
 
 /**
- * Mesh WebRTC audio for human seats at one table.
- * For the current 2-seat private duel this is a single peer connection.
+ * Mesh WebRTC audio for the human seats in one call.
+ * A player without a usable microphone still connects and hears the others.
  */
 export class VoiceSession {
   private localStream: MediaStream | null = null;
@@ -21,6 +21,11 @@ export class VoiceSession {
   private iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
   private disposed = false;
   private lifecycle=0;
+  /** The microphone request for this lifecycle has finished, granted or not. */
+  private started = false;
+  private outputMuted = false;
+  /** Signals that arrived while the microphone prompt was still open. */
+  private pendingSignals: Array<[string, VoiceSignalPayload]> = [];
 
   constructor(private readonly handlers: VoiceSessionHandlers) {}
 
@@ -28,9 +33,18 @@ export class VoiceSession {
     return this.muted;
   }
 
+  /** Connected to the call without a microphone. */
+  get listenOnly(): boolean {
+    return this.started && !this.localStream;
+  }
+
+  get isOutputMuted(): boolean {
+    return this.outputMuted;
+  }
+
   get status(): "idle" | "connecting" | "connected" | "denied" | "error" {
     if (this.disposed) return "idle";
-    if (!this.localStream) return "idle";
+    if (!this.started) return "idle";
     if (this.peers.size === 0) return "connecting";
     const states = [...this.peers.values()].map((pc) => pc.connectionState);
     if (states.some((state) => state === "connected")) return "connected";
@@ -42,7 +56,7 @@ export class VoiceSession {
     this.disposed = false;
     const lifecycle=this.lifecycle;
     this.iceServers = iceServers.length > 0 ? iceServers : [{ urls: "stun:stun.l.google.com:19302" }];
-    if (!this.localStream) {
+    if (!this.started) {
       this.handlers.onStatus("connecting");
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -53,9 +67,10 @@ export class VoiceSession {
         this.localStream=stream;
       } catch {
         if(this.disposed||lifecycle!==this.lifecycle)return;
-        this.handlers.onStatus("denied", "Microphone permission denied.");
-        return;
+        // Refused or missing microphone: stay in the call as a listener.
+        this.handlers.onStatus("connecting", "Microphone unavailable. Listening only.");
       }
+      this.started = true;
       this.setMuted(true);
       this.startVad();
     }
@@ -69,6 +84,8 @@ export class VoiceSession {
       const pc = this.ensurePeer(peerId);
       // Deterministic offerer: higher seatId creates the offer.
       if (you > peerId) {
+        // Without a microphone track the offer must still ask to receive audio.
+        if (!this.localStream) pc.addTransceiver("audio", { direction: "recvonly" });
         const offer = await pc.createOffer();
         if(this.disposed||lifecycle!==this.lifecycle)return;
         await pc.setLocalDescription(offer);
@@ -76,10 +93,21 @@ export class VoiceSession {
         if (offer.sdp) this.handlers.onSignal(peerId, { kind: "offer", sdp: offer.sdp });
       }
     }
+    const pending = this.pendingSignals;
+    this.pendingSignals = [];
+    for (const [fromSeatId, signal] of pending) {
+      await this.handleSignal(fromSeatId, signal);
+      if(this.disposed||lifecycle!==this.lifecycle)return;
+    }
   }
 
   async handleSignal(fromSeatId: string, signal: VoiceSignalPayload): Promise<void> {
-    if (this.disposed || !this.localStream) return;
+    if (this.disposed) return;
+    if (!this.started) {
+      // A peer may offer while this side is still answering the microphone prompt.
+      if (this.pendingSignals.length < 256) this.pendingSignals.push([fromSeatId, signal]);
+      return;
+    }
     const pc = this.ensurePeer(fromSeatId);
     if (signal.kind === "offer") {
       await pc.setRemoteDescription({ type: "offer", sdp: signal.sdp });
@@ -108,6 +136,8 @@ export class VoiceSession {
   }
 
   setMuted(muted: boolean): void {
+    // With no microphone there is nothing to unmute.
+    muted = muted || !this.localStream;
     this.muted = muted;
     for (const track of this.localStream?.getAudioTracks() ?? []) track.enabled = !muted;
     if (muted && this.speaking) {
@@ -121,8 +151,15 @@ export class VoiceSession {
     return this.muted;
   }
 
+  /** Silence what this player hears from the call. The microphone is unaffected. */
+  setOutputMuted(muted: boolean): void {
+    this.outputMuted = muted;
+    document.querySelectorAll<HTMLAudioElement>("audio[data-voice-peer]").forEach((audio) => { audio.muted = muted; });
+  }
+
   dispose(): void {
     this.disposed = true;this.lifecycle++;
+    this.started = false;this.pendingSignals = [];
     if (this.vadTimer != null) {
       window.clearInterval(this.vadTimer);
       this.vadTimer = null;
@@ -171,6 +208,7 @@ export class VoiceSession {
         document.body.appendChild(audio);
       }
       audio.srcObject = stream;
+      audio.muted = this.outputMuted;
       void audio.play().catch(() => {
         /* autoplay policies; user unmute interaction may be needed */
       });

@@ -37,7 +37,7 @@ export class MonitoredDealUI {
   if(previousMatch&&previousMatch!==matchId){this.close();this.contextSeen.clear();this.draftSeen.clear();this.priorDrafts.clear();this.revisionChanges.clear();this.callSeen.clear();this.warningSeen.clear();this.fulfillmentSelection.clear();}
   const monitored=observation?.monitoredDeals,visible=Boolean(observation&&(voice?.enabled||monitored?.contexts.length||monitored?.drafts.length||monitored?.contracts.length));
   this.dock.style.display=visible?"block":"none";this.dockButton.disabled=!visible;
-  const dpr=window.devicePixelRatio||1;this.dock.width=188*dpr;this.dock.height=40*dpr;const ctx=this.dock.getContext("2d")!;ctx.scale(dpr,dpr);ctx.fillStyle="#173a3a";ctx.fillRect(0,0,188,40);ctx.strokeStyle="#d6bf84";ctx.strokeRect(1,1,186,38);ctx.fillStyle="#f5eddb";ctx.font="bold 14px Arial";ctx.fillText(`Deals ${monitored?.contracts.filter(c=>c.status==="active").length??0} · Voice`,12,25);
+  const dpr=window.devicePixelRatio||1;this.dock.width=188*dpr;this.dock.height=40*dpr;const ctx=this.dock.getContext("2d")!;ctx.scale(dpr,dpr);ctx.fillStyle="#173a3a";ctx.fillRect(0,0,188,40);ctx.strokeStyle="#d6bf84";ctx.strokeRect(1,1,186,38);ctx.fillStyle="#f5eddb";ctx.font="bold 14px Arial";ctx.fillText(`Deals ${monitored?.contracts.filter(c=>c.status==="active").length??0}${voice?.enabled?" · Voice":""}`,12,25);this.dockButton.textContent=voice?.enabled?"Monitored deals and voice":"Monitored deals";
   if(!observation){this.close();return;}
   const context=monitored?.contexts.find(c=>c.proposerSeat===observation.recipient&&["available","drafting"].includes(c.status)&&!this.contextSeen.has(c.id));
   if(context){this.contextSeen.add(context.id);if(!this.form)this.openComposer(context);}
@@ -117,7 +117,7 @@ export class MonitoredDealUI {
     for(const progress of contract.progress)fields.push({id:`progress:${contract.id}:${progress.clauseId}:${progress.period}`,kind:"note",label:`${progress.clauseId}, period ${progress.period}: ${progress.status}${progress.reason?` · ${progress.reason}`:""}.`});
     for(const penalty of contract.penalties)fields.push({id:`penalty:${penalty.id}`,kind:"note",label:`${names[penalty.seat]??penalty.seat}: 2 influence ${penalty.kind}${penalty.reversed?" (reversed)":""}.`});
    }
-   if(!monitored?.contexts.length&&!monitored?.contracts.length)fields.push({id:"none",kind:"note",label:"No monitored agreement. Discuss ordinary bargains using text/audio chat; those bargains create no engine contract or automatic consequence."});
+   if(!monitored?.contexts.length&&!monitored?.contracts.length)fields.push({id:"none",kind:"note",label:"No monitored agreement. Discuss ordinary bargains in table chat or the voice call; those bargains create no engine contract or automatic consequence."});
    for(const choice of monitored?.fulfillmentChoices??[]){
     if(!choice.actions.length)continue;
     const key=`${choice.contractId}|${choice.clauseId}`,selected=this.fulfillmentSelection.get(key),value=choice.actions.some(a=>a.id===selected)?selected!:choice.actions[0].id;

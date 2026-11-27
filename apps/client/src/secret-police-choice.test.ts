@@ -9,10 +9,7 @@ import { decisionFocus } from "./table-preview/decision-focus";
 import { liveMatchView } from "./table-preview/live-match-view";
 
 function tableView(observation: NonNullable<MatchSession["observation"]>, onAction = (_id: string) => {}) {
-  return liveMatchView(observation, [], "", "full", {
-    enabled: false, channel: "all", messages: [], draft: "", speakingSeats: new Set(),
-    micMuted: true, voiceStatus: "", humans: [], catalog: [],
-  }, null, undefined, onAction, () => {}, () => {});
+  return liveMatchView(observation, [], "", "full", null, undefined, onAction, () => {});
 }
 
 it("sponsors Secret Police with ten available influence and two ready Inner Circle characters", async () => {

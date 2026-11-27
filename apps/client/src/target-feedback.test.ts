@@ -82,7 +82,7 @@ describe("immediate target submission feedback", () => {
     selection.choose(observation, option.id);
     const pending = selection.view(observation);
     expect(layoutMatchTable(width, 844, pending).prompt.text).toBe(`Submitting: ${option.label}…`);
-    const view = liveMatchView(pending, [], "", "full", { enabled: false } as never, null, undefined, () => {}, () => {}, () => {});
+    const view = liveMatchView(pending, [], "", "full", null, undefined, () => {}, () => {});
     expect(view.summary).toContain(`Submitting: ${option.label}…`);
     expect(view.boardChoiceActions).toEqual([]);
   });

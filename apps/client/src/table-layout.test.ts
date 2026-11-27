@@ -103,10 +103,10 @@ function baseObservation(extraFactions: SeatObservation["factions"] = []): SeatO
 it.each([390,1280])("makes every large-hand card reachable without overflowing at width %s", width => {
   const input=baseObservation();
   input.hand=Array.from({length:19},(_,index)=>({...input.hand[0],viewRef:`hand-${index}`,name:`Card ${index}`}));
-  const first=layoutMatchTable(width,844,input,null,0,0,true,undefined,{hideActionBar:true});
+  const first=layoutMatchTable(width,844,input,0,0,true,undefined,{hideActionBar:true});
   const seen:string[]=[];
   for(let page=0;page<first.handPages!;page++){
-    const layout=layoutMatchTable(width,844,input,null,0,0,true,undefined,{handPage:page,hideActionBar:true});
+    const layout=layoutMatchTable(width,844,input,0,0,true,undefined,{handPage:page,hideActionBar:true});
     for(const card of layout.ownHand){
       expect(card.x).toBeGreaterThanOrEqual(0);expect(card.x+card.w).toBeLessThanOrEqual(width);
       seen.push(card.card.viewRef);
@@ -140,7 +140,7 @@ describe("match table layout", () => {
     observation.legalActions.unshift({ id: "build:b1", label: "Build influence", explanation: "Build" });
     const normal = layoutMatchTable(width, 844, observation);
     expect(normal.hits.some(hit => hit.id === "action:build:b1")).toBe(true);
-    const guided = layoutMatchTable(width, 844, observation, null, 0, 0, true);
+    const guided = layoutMatchTable(width, 844, observation, 0, 0, true);
     expect(guided.hits.some(hit => hit.id === "action:build:b1")).toBe(false);
     expect(guided.hits.some(hit => hit.id === "action:pass")).toBe(true);
     expect(guided.legalViewRefs.has("b1")).toBe(true);
@@ -268,22 +268,6 @@ describe("match table layout", () => {
     const hand = layout.ownHand[0];
     expect(hitTable(layout.hits, hand.x + 8, hand.y + 8)?.id).toBe("card:h1");
   });
-
-  it("lays out All/DM chat chrome when social is enabled", () => {
-    const layout = layoutMatchTable(1200, 800, baseObservation(), {
-      enabled: true,
-      you: "seat-1",
-      channel: "all",
-      humans: [
-        { seatId: "seat-1", displayName: "Host" },
-        { seatId: "seat-2", displayName: "Guest" },
-      ],
-    });
-    expect(layout.chat).not.toBeNull();
-    expect(layout.chat?.tabs.some((tab) => tab.id === "all")).toBe(true);
-    expect(layout.chat?.tabs.some((tab) => tab.id === "seat-2")).toBe(true);
-    expect(hitTable(layout.hits, layout.chat!.mic.x + 2, layout.chat!.mic.y + 2)?.id).toBe("chat:mic");
-  });
 });
 
 
@@ -331,7 +315,7 @@ describe("complete private choice paging", () => {
   it("shows the discard cards corresponding to the current mobile choice page", () => {
     const observation = baseObservation(); observation.hand = Array.from({ length: 9 }, (_, index) => ({ ...observation.hand[0], viewRef: "hand-" + index }));
     observation.pending = { decisionId: "discard", chooserSeat: "seat-1", youAreChooser: true, publicPrompt: "Choosing discards", decision: { decisionId: "discard", kind: "hand-discard", optional: false, prompt: "Choose a card", chooserSeat: "seat-1", min: 1, max: 1, options: observation.hand.map(card => ({ id: card.viewRef, label: card.name! })) } };
-    const layout = layoutMatchTable(390, 844, observation, null, 0, 3);
+    const layout = layoutMatchTable(390, 844, observation, 0, 3);
     expect(layout.ownHand.map(entry => entry.card.viewRef)).toEqual(["hand-6", "hand-7"]);
     expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:hand-7");
     expect(layout.hits.filter(hit => hit.kind === "action").map(hit => hit.id)).toContain("action:local:actions:next");

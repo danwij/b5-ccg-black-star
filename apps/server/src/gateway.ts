@@ -72,6 +72,8 @@ function shortCode(): string {
 
 export class GameGateway {
   private readonly privateVoiceRooms=new WeakMap<LobbyRecord,PrivateVoiceCalls>();
+  /** Seats that joined the table call. Ephemeral, like the rest of voice. */
+  private readonly tableCalls=new WeakMap<LobbyRecord,Set<string>>();
   private readonly computerRuns = new WeakMap<LobbyRecord, Promise<void>>();
   private readonly computerAgents = new WeakMap<SeatRecord, DecisionAgent>();
   private sessions = new Map<string, { token: string; displayName: string }>();
@@ -130,7 +132,7 @@ export class GameGateway {
           result.projections = this.projections(lobby);
           const seat = lobby.seats.find((entry) => entry.token === message.token);
           if (seat && this.humanChatEligible(lobby)) {
-            result.direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) });
+            result.direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) }, ...this.tableCallRoster(lobby, seat));
           }
         }
       }
@@ -404,7 +406,7 @@ export class GameGateway {
       this.tokenLobby.set(session.token, lobby.id);
       if (lobby.matchId && this.humanChatEligible(lobby)) {
         const seat = lobby.seats.find((entry) => entry.token === session.token);
-        if (seat) direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) });
+        if (seat) direct.push({ type: "chatHistory", matchId: lobby.matchId, messages: lobby.chat.historyFor(seat.seatId) }, ...this.tableCallRoster(lobby, seat));
       }
     } else if (message.type === "setPreference") {
       const lobby = this.lobbyFor(session.token);
@@ -418,6 +420,7 @@ export class GameGateway {
       message.type === "voiceCall" ||
       message.type === "sendChat" ||
       message.type === "voiceReady" ||
+      message.type === "voiceLeave" ||
       message.type === "voiceSignal" ||
       message.type === "voiceSpeaking" ||
       message.type === "voiceMute"
@@ -447,6 +450,7 @@ export class GameGateway {
       | { type: "voiceCall" }
       | { type: "sendChat" }
       | { type: "voiceReady" }
+      | { type: "voiceLeave" }
       | { type: "voiceSignal" }
       | { type: "voiceSpeaking" }
       | { type: "voiceMute" }
@@ -465,6 +469,10 @@ export class GameGateway {
         direct: [{ type: "chatError", code: "match", message: "Match mismatch.", clientMsgId: message.type === "sendChat" ? message.clientMsgId : undefined }],
         projections: [],
       };
+    }
+    if (message.type === "voiceLeave") {
+      // Leaving is always allowed, also after the table stopped being chat eligible.
+      return { direct: [], projections: this.tableCall(lobby).delete(seat.seatId) ? this.voicePeerProjections(lobby) : [] };
     }
     if (!this.humanChatEligible(lobby) && !(message.type === "voiceCall" && ["leave","decline"].includes(message.op))) {
       return {
@@ -531,6 +539,7 @@ export class GameGateway {
       recipients=lobby.seats.filter(entry=>entry.controller==="human"&&ids.includes(entry.seatId));
     }catch(error){return {direct:[{type:"error",code:"voice-call",message:error instanceof Error?error.message:"Private voice is unavailable."}],projections:[]};}
     if(message.type==="voiceReady"){
+      if(!scope)this.tableCall(lobby).add(seat.seatId);
       const updates=this.voicePeerProjections(lobby,scope,seat.seatId);
       return {direct:[...restoredNotice,...updates.filter(entry=>entry.token===token).map(entry=>entry.message)],projections:updates.filter(entry=>entry.token!==token)};
     }
@@ -553,16 +562,27 @@ export class GameGateway {
   private voicePeerProjections(lobby:LobbyRecord,callId?:string,scopeSeat?:string):GatewayResult["projections"]{
     const room=this.privateVoiceRoom(lobby),humans=lobby.seats.filter(seat=>seat.controller==="human");
     const ids=callId?room.peers(scopeSeat??"",callId):humans.filter(seat=>room.inTable(seat.seatId)).map(seat=>seat.seatId);
-    const recipients=humans.filter(seat=>ids.includes(seat.seatId)),peers=recipients.map(seat=>({seatId:seat.seatId,muted:lobby.voiceMuted.get(seat.seatId)??false}));
+    // The whole table sees the table-call roster; only seats that joined are peers.
+    const joined=this.tableCall(lobby),recipients=humans.filter(seat=>ids.includes(seat.seatId));
+    const peers=recipients.filter(seat=>callId||joined.has(seat.seatId)).map(seat=>({seatId:seat.seatId,muted:lobby.voiceMuted.get(seat.seatId)??false}));
     return recipients.map(seat=>({token:seat.token,message:{type:"voicePeer",matchId:lobby.matchId!,peers,iceServers:this.iceServers,you:seat.seatId,...(callId?{callId}:{})}}));
+  }
+  private tableCall(lobby:LobbyRecord):Set<string>{
+    let seats=this.tableCalls.get(lobby);if(!seats){seats=new Set();this.tableCalls.set(lobby,seats);}return seats;
+  }
+  /** The table-call roster for one seat, so a client that has not joined still sees who is in the call. */
+  private tableCallRoster(lobby:LobbyRecord,seat:SeatRecord):ServerMessage[]{
+    if(seat.controller!=="human")return [];
+    return this.voicePeerProjections(lobby).filter(entry=>entry.token===seat.token).map(entry=>entry.message);
   }
   /** Only the last socket for this authenticated seat should call this hook. */
   disconnectSocial(token:string):GatewayResult{
     const lobby=this.lobbyFor(token),seat=lobby?.seats.find(entry=>entry.token===token);
     if(!lobby?.matchId||!seat)return {direct:[],projections:[]};
+    const left=this.tableCall(lobby).delete(seat.seatId);
     const changed=this.privateVoiceRoom(lobby).disconnect(seat.seatId);
     for(const call of changed){lobby.voiceMuted.set(call.fromSeatId,true);lobby.voiceMuted.set(call.toSeatId,true);}
-    return {direct:[],projections:changed.length?[...changed.flatMap(call=>this.privateCallNotices(lobby,call)),...this.voicePeerProjections(lobby)]:[]};
+    return {direct:[],projections:changed.length||left?[...changed.flatMap(call=>this.privateCallNotices(lobby,call)),...this.voicePeerProjections(lobby)]:[]};
   }
 
   private humanChatEligible(lobby: LobbyRecord): boolean {

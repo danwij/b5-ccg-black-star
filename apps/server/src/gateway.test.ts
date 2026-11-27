@@ -7,6 +7,7 @@ import { phase2DuelDeck, starterDeck } from "@b5/card-catalog";
 import type { ServerMessage } from "@b5/protocol";
 import { GameGateway } from "./gateway";
 import { MemoryMatchStore } from "./store";
+import { validClientMessage } from "./access-control";
 
 function projection(messages: ServerMessage[], seatId: string) {
   return messages.find((message) => message.type === "projection" && message.observation.recipient === seatId);
@@ -464,6 +465,48 @@ describe("in-match chat and voice signaling", () => {
     const speaking = await gateway.handle(human.token, { type: "voiceSpeaking", matchId, speaking: true });
     expect(speaking.projections).toHaveLength(2);
     expect(speaking.projections.every((entry) => entry.message.type === "voiceSpeaking")).toBe(true);
+  });
+
+  it("puts only joined seats in the table call and shows its roster to the whole table", async () => {
+    const gateway = new GameGateway(new MemoryMatchStore());
+    const { human, guest, lobbyId, matchId } = await openPrivateDuel(gateway);
+    await setupOpenings(gateway, human.token, guest.token, lobbyId, matchId);
+    type Result = Awaited<ReturnType<GameGateway["handle"]>>;
+    /** The table-call roster one seat received, or undefined when it received none. */
+    const roster = (result: Result, token: string, sender?: string) => {
+      const received = [...(token === sender ? result.direct : []), ...result.projections.filter((entry) => entry.token === token).map((entry) => entry.message)];
+      const peer = received.find((message) => message.type === "voicePeer");
+      return peer?.type === "voicePeer" ? peer.peers.map((entry) => entry.seatId) : undefined;
+    };
+
+    // Nobody is in the call until someone joins.
+    const before = await gateway.handle(guest.token, { type: "requestSnapshot", matchId });
+    expect(roster(before, guest.token, guest.token)).toEqual([]);
+
+    const first = await gateway.handle(human.token, { type: "voiceReady", matchId });
+    expect(roster(first, human.token, human.token)).toEqual(["seat-1"]);
+    expect(roster(first, guest.token, human.token)).toEqual(["seat-1"]);
+
+    // A seat that has not joined still learns who is in the call when it resyncs.
+    const resync = await gateway.handle(guest.token, { type: "requestSnapshot", matchId });
+    expect(roster(resync, guest.token, guest.token)).toEqual(["seat-1"]);
+
+    const second = await gateway.handle(guest.token, { type: "voiceReady", matchId });
+    expect(roster(second, human.token, guest.token)).toEqual(["seat-1", "seat-2"]);
+    expect(roster(second, guest.token, guest.token)).toEqual(["seat-1", "seat-2"]);
+
+    const left = await gateway.handle(human.token, { type: "voiceLeave", matchId });
+    expect(roster(left, human.token, human.token)).toEqual(["seat-2"]);
+    expect(roster(left, guest.token, human.token)).toEqual(["seat-2"]);
+    expect(await gateway.handle(human.token, { type: "voiceLeave", matchId })).toEqual({ direct: [], projections: [] });
+
+    // Losing the last socket leaves the call.
+    const dropped = gateway.disconnectSocial(guest.token);
+    expect(roster(dropped, human.token)).toEqual([]);
+    expect(gateway.disconnectSocial(guest.token)).toEqual({ direct: [], projections: [] });
+
+    expect(validClientMessage({ type: "voiceLeave", matchId })).toBe(true);
+    expect(validClientMessage({ type: "voiceLeave" })).toBe(false);
   });
 });
 

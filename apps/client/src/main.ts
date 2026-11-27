@@ -28,10 +28,10 @@ import { cardAttachments } from "./card-attachments";
 import { legalCardActions, cardTargetOption, groupedCardActions, cardActionTargets } from "./card-actions";
 import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
-import type { ChatChannelId } from "./table-layout";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
 import { MultiplayerHud } from "./multiplayer-hud";
+import { TableChat, type TableChatView } from "./table-chat";
 import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { PracticeSetupScreen } from "./practice-setup-screen";
@@ -274,12 +274,6 @@ function performLiveAction(id: string): void {
   else if (id.startsWith("inspect:")) inspectMatchCard(id.slice(8));
   else if (id.startsWith("lab:")) session?.setLabSeat(id.slice(4));
   else if (id.startsWith("opponent:")) { rememberOpponent(id.slice(9)); followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }
-  else if (id.startsWith("channel:")) { chatChannel = id.slice(8); void refresh(); }
-  else if (id === "mic") { session?.toggleMicMute(); void refresh(); }
-  else if (id === "send" && session?.socialEnabled() && chatDraft.trim()) {
-    session.sendChat(chatChannel === "all" ? "all" : { dm: chatChannel }, chatDraft.trim());
-    chatDraft = ""; void refresh();
-  }
 }
 
 function syncLiveA11y(): void {
@@ -296,17 +290,45 @@ function syncLiveA11y(): void {
     a11y.append(button);
     if (focused === action.id) button.focus({ preventScroll: true });
   }
-  if (session?.socialEnabled()) {
-    const input = document.createElement("input"); input.setAttribute("aria-label", "Chat message"); input.value = chatDraft; input.maxLength = 280;
-    input.addEventListener("input", () => { chatDraft = input.value; });
-    input.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing) performLiveAction("send"); });
-    a11y.append(input);
-  }
   tutorialPanel.syncAccessibility(a11y);
 }
-let chatChannel: ChatChannelId = "all";
-let chatDraft = "";
 let socialPaintQueued = false;
+
+const tableChat = new TableChat({
+  send: (channel, text) => session?.sendChat(channel, text) ?? null,
+  joinCall: () => { session?.joinCall(); paintSocial(); },
+  leaveCall: () => { session?.leaveCall(); paintSocial(); },
+  toggleMic: () => { session?.toggleMicMute(); paintSocial(); },
+  toggleSound: () => { session?.toggleSoundMute(); paintSocial(); },
+  changed: () => paintSocial(),
+});
+
+/** Chat and call state for this seat, or null where there is nobody to talk to. */
+function socialView(): TableChatView | null {
+  const current = session, lobby = current?.lobby, observation = current?.observation;
+  if (mode !== "table" || !current || !lobby?.matchId || !observation || !current.socialEnabled()) return null;
+  return {
+    matchId: lobby.matchId, you: observation.recipient,
+    players: lobby.seats.map(seat => ({ seatId: seat.seatId, displayName: seat.displayName, human: seat.controller === "human" })),
+    messages: current.chatMessages,
+    call: {
+      joined: current.inCall(), micMuted: current.isMicMuted(), micBlocked: current.micBlocked(), soundMuted: current.isSoundMuted(),
+      seats: current.callSeats, speaking: current.speakingSeats, muted: current.mutedSeats,
+    },
+  };
+}
+
+/** Repaint the chat panel and the bar's chat and call buttons without rebuilding the table. */
+function paintSocial(redrawBar = true): void {
+  const view = socialView();
+  tableChat.update(view, multiplayerHud.height || 44);
+  multiplayerHud.setSocial(view ? {
+    chatOpen: tableChat.isOpen, unread: tableChat.unread, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
+    callSeats: view.call.seats, speakingSeats: view.call.speaking, mutedSeats: view.call.muted, focus: tableChat.barFocus,
+    onChat: () => { if (!tableChat.isOpen) multiplayerHud.collapse(); tableChat.toggle(); },
+    onCall: () => { if (session?.inCall()) session.toggleMicMute(); else session?.joinCall(); paintSocial(); },
+  } : null, redrawBar);
+}
 
 const catalogScreen = new CatalogScreen(app, a11y, catalog, abilityRanges, {
   onLeave: () => void setMode("home"),
@@ -367,6 +389,7 @@ function closeInspector(refreshTable = true): void {
   inspectFace = null;
   subtitles.setObscured(false);
   resultOverlay.setObscured(false);
+  tableChat.setObscured(false);
   clearInspectorBridge();
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
@@ -383,6 +406,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   inspectFace = card;
   subtitles.setObscured(true);
   resultOverlay.setObscured(true);
+  tableChat.setObscured(true);
   inspectorActions = actions;
   const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
   const token = ++inspectorToken;
@@ -441,8 +465,7 @@ function disposeSession(): void {
   session = null;
   table?.dispose();
   table = null;
-  chatChannel = "all";
-  chatDraft = "";
+  paintSocial();
 }
 
 function queueSocialPaint(): void {
@@ -450,7 +473,7 @@ function queueSocialPaint(): void {
   socialPaintQueued = true;
   requestAnimationFrame(() => {
     socialPaintQueued = false;
-    void refresh();
+    paintSocial();
   });
 }
 
@@ -495,29 +518,6 @@ function ensureTable(): TableScreen {
     onInspectSource: inspectMatchCard,
     onRender: () => paint(),
     onGraphics: () => changeGraphics(),
-    onChatChannel: (channel) => {
-      chatChannel = channel;
-      void refresh();
-    },
-    onSeatChat: (seatId) => {
-      chatChannel = seatId;
-      void refresh();
-    },
-    onChatSend: (text) => {
-      if (!session?.socialEnabled()) return;
-      const channel = chatChannel === "all" ? "all" : { dm: chatChannel };
-      session.sendChat(channel, text);
-      chatDraft = "";
-      table?.setComposeDraft("");
-      void refresh();
-    },
-    onMicToggle: () => {
-      session?.toggleMicMute();
-      void refresh();
-    },
-    onChatComposeFocus: () => {
-      table?.focusCompose();
-    },
     onLabSeat: (seatId) => {
       session?.setLabSeat(seatId);
     },
@@ -633,13 +633,9 @@ async function openPreview(): Promise<void> {
 }
 
 async function refresh(): Promise<void> {
-  monitoredUI.update(mode==="table"?session?.observation??undefined:undefined,session?{
-    enabled:session.socialEnabled(),call:session.voiceCall,muted:session.isMicMuted(),audience:session.voiceAudience(),
-    invite:seat=>session?.invitePrivateVoice(seat),answer:accept=>session?.answerPrivateVoice(accept),
-    leave:()=>session?.leavePrivateVoice(),toggle:()=>{session?.toggleMicMute();void refresh();},
-    humans:session.lobby?.seats.filter(seat=>seat.controller==="human").map(seat=>({seatId:seat.seatId,displayName:seat.displayName}))??[],
-  }:undefined,session?.lobby?.matchId??undefined);
-  if(String(mode)!=="table")multiplayerHud.hide();
+  // Voice is the table call in the player bar; the deals dock carries deals only.
+  monitoredUI.update(mode==="table"?session?.observation??undefined:undefined,undefined,session?.lobby?.matchId??undefined);
+  if(String(mode)!=="table"){multiplayerHud.hide();paintSocial(false);}
   tutorialPanel.rememberFocus();
   if (mode === "preview" && preview) return;
   if (inspectFace) {
@@ -745,14 +741,12 @@ async function refresh(): Promise<void> {
       if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) opponentSeat=actor;
     }
     opponentSeat=choiceObservation.factions.find(s=>s.seatId===opponentSeat && s.seatId!==choiceObservation.recipient)?.seatId ?? choiceObservation.factions.find(s=>s.seatId!==choiceObservation.recipient)?.seatId;
+    paintSocial(false);
     multiplayerHud.show(choiceObservation, opponentSeat, followActive, Boolean(inspectFace || boardTargetChoice || choiceObservation.pending?.youAreChooser));
     if (graphics !== "2d" && !graphicsFallback) {
-      const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics, {
-        enabled: session.socialEnabled(), channel: chatChannel, messages: session.chatMessages, draft: chatDraft,
-        speakingSeats: session.speakingSeats, micMuted: session.isMicMuted(), voiceStatus: session.voiceStatus,
-        humans: session.lobby?.seats.filter(seat => seat.controller === "human").map(seat => ({ seatId: seat.seatId, displayName: seat.displayName })) ?? [], catalog,
-      }, session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
-      opponentSeat, performLiveAction, inspectMatchCard, text => { chatDraft = text.slice(0, 280); });
+      const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics,
+      session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
+      opponentSeat, performLiveAction, inspectMatchCard);
       view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
       const generation = liveGeneration;
@@ -794,27 +788,11 @@ async function refresh(): Promise<void> {
     const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
     stage.addChild(screen.root);
-    chatDraft = screen.getComposeDraft() || chatDraft;
-    const socialEnabled = session.socialEnabled();
-    await screen.show(width, height, choiceObservation, statusMessage, {
-      enabled: socialEnabled,
-      channel: chatChannel,
-      messages: session.chatMessages,
-      draft: chatDraft,
-      speakingSeats: session.speakingSeats,
-      micMuted: session.isMicMuted(),
-      voiceStatus: session.voiceStatus,
-      humans: session.lobby?.seats.filter((seat) => seat.controller === "human").map((seat) => ({
-        seatId: seat.seatId,
-        displayName: seat.displayName,
-      })) ?? [],
-      catalog,
-    }, session.lobby?.lab ? {
+    await screen.show(width, height, choiceObservation, statusMessage, catalog, session.lobby?.lab ? {
       note: session.lobby.labNote || "Mechanic lab",
       seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
       activeSeatId: session.lobby.you ?? session.observation.recipient,
     } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
-    if (socialEnabled) screen.positionChatInput(canvas, width, height);
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
@@ -844,18 +822,6 @@ async function refresh(): Promise<void> {
         view.addEventListener("click", () => session?.setLabSeat(seat.seatId));
         a11y.append(view);
       }
-    }
-    if (socialEnabled) {
-      const mic = document.createElement("button");
-      mic.textContent = session.isMicMuted() ? "Unmute microphone" : "Mute microphone";
-      mic.addEventListener("click", () => {
-        session?.toggleMicMute();
-        void refresh();
-      });
-      const focusChat = document.createElement("button");
-      focusChat.textContent = "Focus chat";
-      focusChat.addEventListener("click", () => screen.focusCompose());
-      a11y.append(mic, focusChat);
     }
     for (const control of screen.getHandControls()) {
       const button = document.createElement("button");button.textContent=control.label;button.dataset.actionId=control.id;
@@ -971,7 +937,6 @@ function bindSessionListeners(): MatchSession {
   return new MatchSession({
     onChoiceSubmitted: paintChoiceSubmission,
     onReconnectRequired: leaveSavedMatch,
-    onVoiceCall:()=>queueSocialPaint(),
     onReconnectUnavailable: () => {
       statusMessage = "Your previous match has finished. Start a new match.";
       disposeSession();
@@ -1000,18 +965,15 @@ function bindSessionListeners(): MatchSession {
       resultOverlay.show(matchResult(observation));
       if (observation.status !== "setup") {
         void setMode("table");
-        void session?.ensureVoice();
         return;
       }
       void session?.advancePracticeSetup();
       void refresh();
     },
     onChatMessage: () => queueSocialPaint(),
-    onChatHistory: () => queueSocialPaint(),
-    onChatError: (message) => {
-      statusMessage = message;
-      void refresh();
-    },
+    onChatHistory: () => { tableChat.historyLoaded(); queueSocialPaint(); },
+    // A refused message is shown beside the message box, with the text put back.
+    onChatError: (message, clientMsgId) => tableChat.rejected(message, clientMsgId),
     onVoiceSpeaking: () => queueSocialPaint(),
     onVoiceMute: () => queueSocialPaint(),
     onVoiceStatus: () => queueSocialPaint(),

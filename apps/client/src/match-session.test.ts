@@ -361,12 +361,93 @@ describe("social match isolation", () => {
     Reflect.set(session, "socialEnabled", () => true);
     Reflect.set(session, "voice", voice);
     Reflect.set(session, "send", send);
+    Reflect.set(session, "callWanted", true);
     const started = Reflect.get(session, "onVoicePeer").call(session, {
-      type: "voicePeer", matchId: "previous-table", you: "seat-1", peers: [], iceServers: [],
+      type: "voicePeer", matchId: "previous-table", you: "seat-1", peers: [{ seatId: "seat-1", muted: true }], iceServers: [],
     });
     Reflect.set(session, "lobby", { matchId: "current-table" });
     completeStart();
     await started;
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("table call", () => {
+  const table = () => {
+    vi.stubGlobal("document", { querySelectorAll: () => [] });
+    const onVoiceStatus = vi.fn(), session = new MatchSession({ onVoiceStatus }), sent: ClientMessage[] = [];
+    Reflect.set(session, "lobby", { matchId: "table", you: "seat-1" });
+    Reflect.set(session, "socialEnabled", () => true);
+    Reflect.set(session, "send", (message: ClientMessage) => sent.push(message));
+    const roster = (...seats: string[]) => Reflect.get(session, "onVoicePeer").call(session, {
+      type: "voicePeer", matchId: "table", you: "seat-1", peers: seats.map(seatId => ({ seatId, muted: seatId === "seat-3" })), iceServers: [],
+    }) as Promise<void>;
+    const voice = { start: vi.fn(async () => {}), dispose: vi.fn(), setOutputMuted: vi.fn(), isMuted: true, listenOnly: false };
+    return { session, sent, roster, voice, onVoiceStatus };
+  };
+
+  it("asks for no microphone before the player joins, yet shows who is in the call", async () => {
+    const { session, sent, roster, onVoiceStatus } = table();
+    try {
+      session.speakingSeats.add("seat-9");
+      await roster("seat-2", "seat-3");
+      await session.ensureVoice();
+      expect(session.inCall()).toBe(false);
+      expect([...session.callSeats]).toEqual(["seat-2", "seat-3"]);
+      expect(session.mutedSeats.get("seat-3")).toBe(true);
+      // A seat that is no longer in the call cannot stay marked as speaking.
+      expect(session.speakingSeats.has("seat-9")).toBe(false);
+      expect(Reflect.get(session, "voice")).toBeNull();
+      expect(sent).toEqual([]);
+      expect(onVoiceStatus).toHaveBeenCalled();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("joins once on request, connects audio from the roster, and leaves", async () => {
+    const { session, sent, roster, voice } = table();
+    try {
+      session.joinCall(); session.joinCall();
+      expect(session.inCall()).toBe(true);
+      expect(sent).toEqual([{ type: "voiceReady", matchId: "table" }]);
+      Reflect.set(session, "voice", voice);
+      // The server has not listed this seat yet: no audio starts.
+      await roster("seat-2");
+      expect(voice.start).not.toHaveBeenCalled();
+      await roster("seat-1", "seat-2");
+      expect(voice.start).toHaveBeenCalledWith("seat-1", ["seat-1", "seat-2"], []);
+      expect(sent.at(-1)).toEqual({ type: "voiceMute", matchId: "table", muted: true });
+      session.leaveCall(); session.leaveCall();
+      expect(session.inCall()).toBe(false);
+      expect(voice.dispose).toHaveBeenCalledOnce();
+      expect(session.callSeats.has("seat-1")).toBe(false);
+      expect(sent.filter(message => message.type === "voiceLeave")).toEqual([{ type: "voiceLeave", matchId: "table" }]);
+      // Later rosters are display only again.
+      Reflect.set(session, "voice", null);
+      await roster("seat-1", "seat-2");
+      expect(Reflect.get(session, "voice")).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("applies the sound-off choice to the current call audio and remembers it", () => {
+    const { session, voice } = table();
+    try {
+      expect(session.isSoundMuted()).toBe(false);
+      expect(session.toggleSoundMute()).toBe(true);
+      Reflect.set(session, "voice", voice);
+      expect(session.toggleSoundMute()).toBe(false);
+      expect(voice.setOutputMuted).toHaveBeenLastCalledWith(false);
+      expect(session.toggleSoundMute()).toBe(true);
+      expect(voice.setOutputMuted).toHaveBeenLastCalledWith(true);
+      expect(session.isSoundMuted()).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("reports a joined player without a microphone as listening only", () => {
+    const { session, voice } = table();
+    try {
+      expect(session.micBlocked()).toBe(false);
+      Reflect.set(session, "voice", { ...voice, listenOnly: true });
+      expect(session.micBlocked()).toBe(true);
+    } finally { vi.unstubAllGlobals(); }
   });
 });

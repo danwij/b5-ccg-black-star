@@ -20,7 +20,7 @@ it.each([HUMAN, NARN])("selects support for %s by clicking that faction's ambass
   expect(cardTargetOption({ ...observation, recipient: NARN }, ambassador)).toBeUndefined();
   expect(decisionFocus(observation)?.refs.has(ambassador)).toBe(true);
   expect(decisionFocus(observation)?.prompt).toContain("ambassador");
-  expect(layoutMatchTable(1440, 900, observation, null, 0, 0, true).legalViewRefs.has(ambassador)).toBe(true);
+  expect(layoutMatchTable(1440, 900, observation, 0, 0, true).legalViewRefs.has(ambassador)).toBe(true);
   const session = new MatchSession();
   session.lobby = { matchId: engine.state.matchId } as NonNullable<MatchSession["lobby"]>;
   session.observation = observation;
@@ -29,10 +29,7 @@ it.each([HUMAN, NARN])("selects support for %s by clicking that faction's ambass
     must(engine.apply(HUMAN, message.command));
   };
   let selected = "";
-  const view = liveMatchView(observation, [], "", "full", {
-    enabled: false, channel: "all", messages: [], draft: "", speakingSeats: new Set(),
-    micMuted: true, voiceStatus: "", humans: [], catalog: [],
-  }, null, undefined, id => { selected = id; }, () => {}, () => {});
+  const view = liveMatchView(observation, [], "", "full", null, undefined, id => { selected = id; }, () => {});
   expect(view.targetCardRefs?.has(ambassador)).toBe(true);
   view.onCard(ambassador);
   expect(selected).toBe(`legal:${side}`);

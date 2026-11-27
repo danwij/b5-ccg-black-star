@@ -14,14 +14,11 @@ it("offers simultaneous discard positions as buttons in both table renderers and
   expect(options).toHaveLength(2);
   expect(options.every(option => observation.cards.some(card => card.viewRef === option.id && card.zone === "discard"))).toBe(true);
   for (const quality of ["full", "reduced"] as const) {
-    const view = liveMatchView(observation, [], "", quality, {
-      enabled: false, channel: "all", messages: [], draft: "", speakingSeats: new Set(),
-      micMuted: true, voiceStatus: "", humans: [], catalog: [],
-    }, null, undefined, () => {}, () => {}, () => {});
+    const view = liveMatchView(observation, [], "", quality, null, undefined, () => {}, () => {});
     for (const option of options) expect(view.actions).toContainEqual({ id: `legal:${option.id}`, label: option.label, disabled: false });
   }
   for (const width of [1440, 390]) {
-    const layout = layoutMatchTable(width, 900, observation, null, 0, 0, true);
+    const layout = layoutMatchTable(width, 900, observation, 0, 0, true);
     for (const option of options) expect(layout.hits.some(hit => hit.id === `action:${option.id}` && hit.kind === "action")).toBe(true);
   }
   const session = new MatchSession();

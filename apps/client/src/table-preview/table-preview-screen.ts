@@ -46,7 +46,6 @@ import {
   Control,
   Rectangle,
   Image as GuiImage,
-  InputText,
   ScrollViewer,
   Slider,
   StackPanel,
@@ -140,7 +139,6 @@ export interface LiveTableView {
   onInspectCard?: (id: string) => void;
   /** Viewer hook: browsing a card can suspend replay without changing live play. */
   onPreview?: () => void;
-  chat?: { draft: string; onDraft: (text: string) => void; onSend: () => void };
   legalCardRefs?: ReadonlySet<string>;
   targetCardRefs?: ReadonlySet<string>;
   placements?: ReadonlyMap<string, LivePlacement[]>;
@@ -252,7 +250,6 @@ export class TablePreviewScreen {
   private transportNext: Button | null = null;
   private transportSlider: Slider | null = null;
   private transportSync = false;
-  private liveChat: InputText | null = null;
   private readonly frontMaterials = new Map<string, StandardMaterial>();
   private readonly liveTweens = new Map<string, { from: CardPose; to: CardPose; elapsed: number }>();
   private shadows: ShadowGenerator | null = null;
@@ -430,7 +427,6 @@ export class TablePreviewScreen {
     this.liveStatus.isVisible = !compact;
     const actions = compact ? this.visiblePhoneActions() : this.getActions().filter(action => action.id !== "drawer" && !action.id.startsWith("select:") && !action.id.startsWith("target:") && !action.id.startsWith("inspect:") && action.id !== "discard:close");
     this.syncActionControls(actions, compact);
-    if (this.live.chat && this.liveChat) this.liveChat.text = this.live.chat.draft;
     this.syncTransport();
     this.fitControlPanel();
     this.syncDiscardBrowser();
@@ -2145,7 +2141,7 @@ export class TablePreviewScreen {
     if (mode === this.controlsMode) return this.controlStack;
     this.controlPanel?.dispose(); this.menuTab?.dispose(); this.phoneHud?.dispose();
     this.controlPanel = null; this.menuTab = null; this.phoneHud = null; this.phoneHudText = null;
-    this.controlStack = null; this.controlScroll = null; this.liveActions = null; this.liveStatus = null; this.liveChat = null;
+    this.controlStack = null; this.controlScroll = null; this.liveActions = null; this.liveStatus = null;
     this.drawerButton = null; this.handButton = null; this.moreButton = null; this.handScroll = null; this.handStack = null;
     this.liveActionControls = undefined;
     this.buttons.clear(); this.phoneButtons.clear(); this.handButtons.clear(); this.phoneResourceLabels.clear();
@@ -2159,14 +2155,6 @@ export class TablePreviewScreen {
         stack.addControl(this.liveStatus);
         this.liveActions = new StackPanel("match-actions");
         stack.addControl(this.liveActions);
-        if (this.live.chat) {
-          const input = new InputText("chat-draft", this.live.chat.draft);
-          input.width = "240px"; input.height = "44px"; input.color = "white";
-          input.background = "#253646"; input.placeholderText = "Chat message";
-          input.onTextChangedObservable.add(() => this.live?.chat?.onDraft(input.text));
-          input.onKeyboardEventProcessedObservable.add(event => { if (event.key === "Enter" && !(event as KeyboardEvent).isComposing) this.live?.chat?.onSend(); });
-          stack.addControl(input); this.liveChat = input;
-        }
     }
     return stack;
   }
@@ -2176,7 +2164,7 @@ export class TablePreviewScreen {
     const markAsDirty = ui.markAsDirty.bind(ui);
     ui.markAsDirty = () => {
       markAsDirty();
-      // GUI changes from input, delayed images and the chat caret can happen
+      // GUI changes from input and delayed images can happen
       // while the board sleeps. Layout during a frame already has a render.
       if (!this.renderingFrame) this.requestRender();
     };
@@ -3047,7 +3035,6 @@ export class TablePreviewScreen {
     if (this.controlStack) this.controlStack.width = `${panel.w - 20}px`;
     for (const button of [...this.buttons.values(), ...this.phoneButtons.values()]) if (button.parent === this.controlStack || button.parent === this.liveActions || button.parent === this.compactActions)
       button.width = `${panel.w - 32}px`;
-    if (this.liveChat) this.liveChat.isVisible = !compact || this.phoneSheet === "more";
     if (this.liveStatus) this.liveStatus.width = `${panel.w - 32}px`;
     if (this.liveActions) this.liveActions.width = `${panel.w - 20}px`;
     if (compact && this.liveScorePanel) this.liveScorePanel.isVisible = false;
@@ -3164,8 +3151,7 @@ export class TablePreviewScreen {
       enabled: event => {
         const p = this.pointerPoint(event);
         return !this.closing
-          && !this.pointerInTransport(p.y, p.height) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height)
-          && !this.guiContains(this.liveChat, event);
+          && !this.pointerInTransport(p.y, p.height) && !this.pointerOverSidePreview(p.x, p.y, p.width, p.height);
       },
       target: event => {
         const p = this.pointerPoint(event);
