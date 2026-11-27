@@ -6,7 +6,9 @@ import { conflictTokenCards } from "../conflict-tokens";
 import { createDemoState, type DemoCard, type DemoState } from "./demo-state";
 import type { CrystalInfluence } from "./influence-crystals";
 import { playerResources, type PlayerResources } from "../player-resources";
-import { tensionTableView, type TensionTableView } from "./tension-table";
+// The model only: "./tension-table" also holds the Babylon GUI widget, which
+// would pull the 3D engine into the startup bundle through the live view.
+import { tensionTableView, type TensionTableView } from "../politics-model";
 import { cardTargetOption } from "../card-actions";
 import { decisionChoiceCard } from "../decision-card-choices";
 import { orderedHand } from "../hand-order";
