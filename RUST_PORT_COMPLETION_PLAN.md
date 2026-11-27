@@ -435,6 +435,36 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   4. Activation options, which block the `lead` answer and other action commands.
   5. Printed declarations, the plague repeat and playing aftermaths.
 
+**Phase 2 gameplay spine, milestone 15 (repairs, outside attacks, assist and the pre-attack window), done (2026-11-27):**
+
+- **Repairs** (`engine/repair.rs`): `canRepair`, the free Drakh repair, their recovery previews, `fleetRepairBlocked` and the unmarked fleet services. The repair command is not translated.
+- **Outside attacks** (`engine/outside_attack.rs`): the ordinary `outsideAttackTargets`, for fleets and for characters with a race permission. The Action round's menu now lists these attacks. Special and granted attacks, retaliation grants, Mindwalker retaliations and the attack command outside a conflict are guarded.
+- **Assist** (`engine/assist.rs`): `canAssist`, the faction ambassador of `assistantTargets` and both assist options with their previews. A Non-Aligned faction's species ambassadors are guarded.
+- **Pre-attack window** (`engine/response_window.rs`): `anyContingencyMatches`, `contingencyMatchesTrigger` and the first prompt of `openResponses` for `preAttack`, with the two attack follow-up checks. Answering the window, continuity and response policies and a reveal inside a card play window are guarded.
+- **Fixed from milestone 14.** The attack context read the target's loyalties with the attacker's card definition; TypeScript uses the target's own. The new window made commands reach it: five commands diverged before the fix.
+- **Harness.** The probes `canRepair`, `canRepairHarmed` (readied and damaged on a copy), `canAssist`, `outsideAttackTargets` and `anyContingencyMatches` are new.
+- **Result** (`.b5-experiments/spine-20261125/spine15-20261127`, the same 54 files and 2,118 tests). The run `wide1` passed 2,110: eight planner tests in `public-action-sandbox` and `turn-planning-agent` failed under load. Both files passed alone (88 of 88) and passed again under the shadow harness (`planner1`). The counts below are `wide1` with those two files taken from `planner1` (`merged`):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 5,126 match (was 4,899); 0 divergences, projections included;
+  - `attack:` 827 of 951 (was 607);
+  - `pass` 161 of 197 (was 155); `declare` prompt answers 254 of 270 (was 253);
+  - target answers: faction 15 of 19, location 8 of 10, race 9 of 10, war 1 of 1, as before; `setPreference` 3,840 of 3,841; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, discard 9 of 9, buy 5 of 5, discard-order 31 of 57, as before;
+  - lead-preview probes: 173 of 177, as before;
+  - new probes: `canRepair` 277 of 277, `canRepairHarmed` 552 of 554 (2 guards), `canAssist` 5,585 of 5,585 (8 non-trivial), `outsideAttackTargets` 2,923 of 2,923 (5 non-trivial), `anyContingencyMatches` 222 of 222 (3 non-trivial); no probe diverged.
+- **Frontier** of `attack:` (124): attacks outside a conflict 38, activation options 19, `characterRetrievalLegal` 7, a participation character mechanism 6, `promptFleetWithdrawal` 6, special attacks 5, a character's follow-up choice 5, others 3 or less.
+- **Frontier** of `pass` (36): `monitoredObserveNative` 12, activation options 7, `eventAdditionalTargetLegal` 4, Nanotech Plague victory 3, `markNeutralized` 3, `recurringEliminate` 2, continuity injury mark removal 2, others 1 each.
+- **Frontier** of declaration and target answers (23): payments during the Action round 5, printed 3, plague repeat 3, then 2 or 1 each.
+- **Validation.** Planted errors were reported for the repair preview's price (`canRepairHarmed`), the outside race permission (`outsideAttackTargets`), the assist label (`actionOptions`) and a contingency's host (`anyContingencyMatches`), run `mutation1`. The sources were restored and checked by hash.
+- **Unverified:** the positive branches of the new menu rules are thinly covered, as the non-trivial probe counts show. No run is known to have reached a free repair, a repair cap, a repair ban or an unmarked fleet service; the fleet permissions by tension, open season, leader text, reciprocal race or trap, or the universal condition aftermath; the Juphar, conditional, home faction, Psi Corps or Drakh assistant texts; a captain search; or `doubleCrossLegal` and `judgementAttacker` answering yes. No full gate ran.
+- **Not started:** monitored deals and united fleets in previews.
+- **Proposed next parts:**
+  1. Activation options (19 `attack:`, 7 `pass`), which also block the `lead` answer and other action commands.
+  2. The attack command outside a conflict (38).
+  3. Monitored deals (12 `pass`).
+  4. Answering response windows, fleet withdrawal and led attacking fleets.
+  5. Printed declarations, the plague repeat and playing aftermaths.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
