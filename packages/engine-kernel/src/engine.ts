@@ -2884,8 +2884,8 @@ export class Engine {
       this.applyAttachEnhancement(actor, source.id, host.id, Boolean(pending.resume.openResponses), optionIds[0] as AbilityName); return;
     }
     if(pending.resume.flow==="declare-psi-inspection"){
-      const source=this.state.instances[String(pending.resume.sourceId)],target=optionIds[0];if(!source||source.entryGeneration!==pending.resume.generation||!this.canDeclarePsiInspection(actor,source)||!activeFactions(this.state).some(seat=>seat.seatId===target&&target!==actor))throw new Error("That additional conflict changed.");
-      this.payStandstillInitiateCost(actor);this.rotateCard(source,actor);beginCardAction(this.state,source,"declare-inspection");const conflict=this.addConflict({generatedSource:this.conflictSource(source),alternateParticipationAbilities:[],locationsCapturedIds:[],locationsNeutralizedIds:[],revealedCardId:null,origin:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"enhancement":"group",initiatorSeat:actor,type:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"intrigue":"psi",cardInstanceId:null,behaviorId:this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"conflict.underutilized-resources":"conflict.psi-corps-inspection",faceDown:false,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,inspectionSourceId:source.id,...(this.behavior(source)?.enhancement?.additionalHandInspectionConflict?{}:{deckInspectionReward:{sourceId:source.id,deckSeat:target,amount:4}})});conflict.targetFactionSeat=target;this.promptConflict();return;
+      this.finishPsiInspectionConflict(actor,optionIds[0],pending);
+      return;
     }
     if(pending.resume.flow==="participant-tactic-target"||pending.resume.flow==="participant-tactic-ability"){
       const source=this.state.instances[String(pending.resume.sourceId)];if(!source||source.entryGeneration!==pending.resume.generation||source.zone!=="hand")throw new Error("That event entry changed.");
@@ -3670,9 +3670,69 @@ export class Engine {
     return used<scheduled+ongoing+prolonged;
   }
 
+  private inspectionConflictSpec(source: CardInstance) {
+    const behavior = this.behavior(source);
+    if (behavior?.group?.additionalPsiInspection) return { type: "psi", origin: "group", behaviorId: "conflict.psi-corps-inspection" } as const;
+    if (behavior?.enhancement?.additionalHandInspectionConflict) return { type: "intrigue", origin: "enhancement", behaviorId: "conflict.underutilized-resources" } as const;
+  }
+
+  private inspectionConflictTargets(actor: string, spec: NonNullable<ReturnType<Engine["inspectionConflictSpec"]>>) {
+    return activeFactions(this.state).filter(seat => seat.seatId !== actor &&
+      this.isaDeclarationAllowed(actor,spec.type,spec.behaviorId,seat.seatId));
+  }
+
   private canDeclarePsiInspection(actor:string,source:CardInstance):boolean{
+    if(source.controllerSeat!==actor || !this.inPlay(source) || source.rotated || source.neutralized || source.neutralizedAtTurn===this.state.turn)return false;
+    const spec=this.inspectionConflictSpec(source);
+    if(!spec || !(this.state.phase==="conflict" || (spec.type==="psi" && this.state.phase==="action" && this.state.substep!=="mercenary")))return false;
     if(this.state.onlyInitiatorMayDeclareUntilTurn!==null && this.state.turn<=this.state.onlyInitiatorMayDeclareUntilTurn && this.state.onlyInitiatorMayDeclareSeat!==actor)return false;
-    return this.declarationSourceAvailable(actor,`declare-inspection:${source.id}:${source.entryGeneration}`) && this.state.phase==="conflict" && source.controllerSeat===actor && this.inPlay(source) && !source.rotated && !source.neutralized && source.neutralizedAtTurn!==this.state.turn && !this.hostTextBlanked(source) && Boolean(this.behavior(source)?.group?.additionalPsiInspection || this.behavior(source)?.enhancement?.additionalHandInspectionConflict) && !this.actionBanned(source,"declare-inspection") && !this.activeTurnRules("no-conflicts").length && this.isaDeclarationAllowed(actor,this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"intrigue":"psi",this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"conflict.underutilized-resources":"conflict.psi-corps-inspection") && this.paymentSpendable(faction(this.state,actor))>=this.hostRotateInfluenceCost(source) && activeFactions(this.state).some(seat=>seat.seatId!==actor);
+    return this.declarationSourceAvailable(actor,`declare-inspection:${source.id}:${source.entryGeneration}`) &&
+      !this.hostTextBlanked(source) && !this.actionBanned(source,"declare-inspection") &&
+      !this.activeTurnRules("no-conflicts").length && this.canRotateCard(source,actor) &&
+      this.paymentSpendable(faction(this.state,actor))>=this.hostRotateInfluenceCost(source) &&
+      this.inspectionConflictTargets(actor,spec).length>0;
+  }
+
+  private inspectionConflictOptions(actor: string): ChoiceOption[] {
+    return controlled(this.state,actor).filter(source => this.canDeclarePsiInspection(actor,source)).map(source => ({
+      id: `declare-inspection:${source.id}:${source.entryGeneration}`,
+      influenceCost: this.hostRotateInfluenceCost(source),
+      label: `Rotate ${this.def(source).name} to initiate an additional ${this.inspectionConflictSpec(source)?.type==="psi"?"Psi":"Intrigue"} conflict`,
+    }));
+  }
+
+  private promptPsiInspectionTarget(actor: string, option: string): void {
+    const [,id,generation]=option.split(":"),source=this.state.instances[id];
+    const spec=source && this.inspectionConflictSpec(source);
+    if(!source || !spec || source.entryGeneration!==Number(generation) || !this.canDeclarePsiInspection(actor,source))throw new Error("That additional conflict is no longer legal.");
+    this.prompt(this.choice({
+      chooserSeat:actor,kind:"list",optional:false,visibility:"public",
+      prompt:`Choose another player for the additional ${spec.type==="psi"?"Psi":"Intrigue"} conflict.`,
+      publicPrompt:`${this.name(actor)} is choosing a conflict target.`,
+      options:this.inspectionConflictTargets(actor,spec).map(seat=>({id:seat.seatId,label:this.name(seat.seatId)})),
+      min:1,max:1,resume:{flow:"declare-psi-inspection",sourceId:id,generation:source.entryGeneration,phase:this.state.phase},
+    }));
+  }
+
+  private finishPsiInspectionConflict(actor: string, target: string, pending: PendingChoice): void {
+    const source=this.state.instances[String(pending.resume.sourceId)];
+    const spec=source && this.inspectionConflictSpec(source);
+    const phase=pending.resume.phase ?? "conflict";
+    if(!source || !spec || source.entryGeneration!==pending.resume.generation || phase!==this.state.phase ||
+      !this.canDeclarePsiInspection(actor,source) || !this.inspectionConflictTargets(actor,spec).some(seat=>seat.seatId===target))throw new Error("That additional conflict changed.");
+    this.payStandstillInitiateCost(actor);
+    this.rotateCard(source,actor);
+    beginCardAction(this.state,source,"declare-inspection");
+    this.addConflict({
+      ...spec,generatedSource:this.conflictSource(source),initiatorSeat:actor,targetFactionSeat:target,
+      status:phase==="action"?"initiated":"declared",cardInstanceId:null,faceDown:false,
+      resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0,inspectionSourceId:source.id,
+      ...(spec.type==="psi"?{deckInspectionReward:{sourceId:source.id,deckSeat:target,amount:4}}:{}),
+    });
+    if(phase==="action"){
+      this.noteChance(actor,true);
+      this.afterAction(actor,true);
+    }else this.promptConflict();
   }
 
   private canDeclareRecapture(actor:string,source:CardInstance):boolean {
@@ -5168,7 +5228,7 @@ export class Engine {
     if((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open))for(const source of controlled(this.state,seatId,"agenda"))if(this.tableAgendaLegal(seatId,source))options.push({id:`declare-table-agenda:${source.id}:${source.entryGeneration}`,influenceCost:this.agendaDeclarationCost(source),label:`Apply ${this.agendaDeclarationCost(source)} influence: initiate ${this.def(source).name}`});
     for(const source of controlled(this.state,seatId))if(this.canDeclareRecapture(seatId,source))options.push({id:`declare-recapture:${source.id}:${source.entryGeneration}`,label:`Initiate an extra Intrigue conflict to reconquer ${this.def(this.state.instances[source.attachedTo!]).name}`});
     for(const source of controlled(this.state,seatId))if(this.canDeclarePrintedConflict(seatId,source))options.push({id:`declare-printed:${source.id}:${source.entryGeneration}`,label:`Rotate ${this.def(source).name} to initiate its additional conflict`});
-    for(const source of controlled(this.state,seatId))if(this.canDeclarePsiInspection(seatId,source))options.push({id:`declare-inspection:${source.id}:${source.entryGeneration}`,influenceCost:this.hostRotateInfluenceCost(source),label:`Rotate ${this.def(source).name} to initiate an additional ${this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"Intrigue":"Psi"} conflict`});
+    options.push(...this.inspectionConflictOptions(seatId));
     if ((!faction(this.state,seatId).conflictDeclared || open) && (!extra || open) && this.warConflictEnemySeats(seatId).length>0 && this.warTargetsAffordable(seatId) && !this.activeTurnRules("no-conflicts").length) options.push({ id: "declare-war", label: `Declare a Military war conflict${Math.min(...this.warTargetCosts(seatId))>0?` (at least ${Math.min(...this.warTargetCosts(seatId))} influence)`:""}` });
     this.prompt(this.choice({
       chooserSeat: seatId,
@@ -5219,10 +5279,7 @@ export class Engine {
       const targets=this.printedConflictTargets(source);
       this.prompt(this.choice({chooserSeat:actor,kind:"target",optional:false,visibility:"public",prompt:"Choose the additional conflict's character target.",publicPrompt:`${this.name(actor)} is choosing a character.`,options:targets.map(c=>({id:c.id,label:this.def(c).name})),min:1,max:1,resume:{flow:"printed-conflict-target",sourceId:source.id,generation:source.entryGeneration,entries:Object.fromEntries(targets.map(c=>[c.id,c.entryGeneration]))}}));return;
     }
-      if(option.startsWith("declare-inspection:")){
-        const [,id,generation]=option.split(":"),source=this.state.instances[id];if(!source||source.entryGeneration!==Number(generation)||!this.canDeclarePsiInspection(actor,source))throw new Error("That additional conflict is no longer legal.");
-        this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:`Choose another player for the additional ${this.behavior(source)?.enhancement?.additionalHandInspectionConflict?"Intrigue":"Psi"} conflict.`,publicPrompt:`${this.name(actor)} is choosing a conflict target.`,options:activeFactions(this.state).filter(seat=>seat.seatId!==actor).map(seat=>({id:seat.seatId,label:this.name(seat.seatId)})),min:1,max:1,resume:{flow:"declare-psi-inspection",sourceId:id,generation:source.entryGeneration}}));return;
-      }
+    if(option.startsWith("declare-inspection:"))return this.promptPsiInspectionTarget(actor,option);
     if(option.startsWith("declare-recapture:")){
       const [,id,generation]=option.split(":"),source=this.state.instances[id];if(!source || source.entryGeneration!==Number(generation) || !this.canDeclareRecapture(actor,source))throw new Error("That recapture conflict source changed.");
       const location=this.state.instances[source.attachedTo!];this.payStandstillInitiateCost(actor);
@@ -7444,6 +7501,7 @@ export class Engine {
     if(!mercenary)options.push(...this.loyaltyBidOptions(seatId));
     if(!mercenary)options.push(...this.weaknessActions(seatId));
     if(!mercenary)options.push(...this.lateConflictMachineActions(seatId));
+    if(!mercenary && this.state.phase==="action")options.push(...this.inspectionConflictOptions(seatId));
     if(!mercenary)options.push(...this.leadersWorldOptions(seatId));
     options.push(...this.ongoingCounterActions(seatId));
     options.push(...this.martialLawActions(seatId));
@@ -7818,6 +7876,7 @@ export class Engine {
     if(option!=="pass")this.activateParticipationBans(actor);
     if (this.actionOptionBanned(option)) throw new Error("That canceled action cannot be repeated this turn.");
     if (!mercenary && option !== "pass" && this.boggedDown(actor)) throw new Error("You can only pass for the rest of this turn (Bogged Down).");
+    if(!mercenary && this.state.phase==="action" && option.startsWith("declare-inspection:"))return this.promptPsiInspectionTarget(actor,option);
     if(option.startsWith("foreign-character:")){this.startForeignCharacterAction(actor,option);return;}
     if(option.startsWith("messiah-remove:")) {
       const source=Object.values(this.state.instances).find(card=>option===`messiah-remove:${card.id}:${card.entryGeneration}`);
@@ -8838,7 +8897,12 @@ export class Engine {
       if(policy?.fomentDiscord && conflict.won===false && conflict.initiatorSeat!==agenda.controllerSeat)agenda.effectCounters.discord=(agenda.effectCounters.discord??0)+1;
       if(policy?.psiWinCounter && conflict.won && conflict.type==="psi" && conflict.initiatorSeat===agenda.controllerSeat)agenda.effectCounters[policy.psiWinCounter]=(agenda.effectCounters[policy.psiWinCounter]??0)+1;
       const supplied=conflict.resolvedOppositionBySeat?.[agenda.controllerSeat]??0;
-      if(policy?.oppositionLossPermanentPower && !conflict.multiSide && conflict.won===false && conflict.initiatorSeat!==agenda.controllerSeat && supplied>0 && supplied*2>=conflict.opposition){const seat=faction(this.state,agenda.controllerSeat);seat.powerBonus++;(seat.permanentAgendaPower??=[]).push({definitionId:agenda.definitionId,amount:1,sourceId:agenda.id,sourceGeneration:agenda.entryGeneration,printedRace:this.def(agenda).printedRace});}
+      if(policy?.oppositionLossPermanentPower && !conflict.multiSide && conflict.won===false && conflict.initiatorSeat!==agenda.controllerSeat && supplied>0 && supplied*2>=conflict.opposition){
+        const seat=faction(this.state,agenda.controllerSeat), definition=this.def(agenda);
+        seat.powerBonus++;
+        (seat.permanentAgendaPower??=[]).push({definitionId:agenda.definitionId,amount:1,sourceId:agenda.id,sourceGeneration:agenda.entryGeneration,printedRace:definition.printedRace});
+        this.log("public",`${this.name(seat.seatId)} gains 1 permanent power from ${definition.name} after ${this.conflictShortName(conflict,null)} fails.`);
+      }
     }
   }
   private applyGunboatTensions(to:string,causerSeat?:string):void {for(const seat of activeFactions(this.state)){const from=this.politicalRace(seat);if(from===to)continue;const key=tensionKey(from,to),before=this.state.tensions[key]??2;this.setTension(key,before+1,causerSeat);this.recordTensionChange(key,(this.state.tensions[key]??2)-before);}}
@@ -32893,6 +32957,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       | "revealedCardId"
     > & {
       status?: ConflictState["status"];
+      targetFactionSeat?: ConflictState["targetFactionSeat"];
       locationsCapturedIds?: ConflictState["locationsCapturedIds"];
       locationsNeutralizedIds?: ConflictState["locationsNeutralizedIds"];
       revealedCardId?: ConflictState["revealedCardId"];
@@ -32928,7 +32993,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       selectedFilter: null,
       status: partial.status ?? "declared",
       targetLocationId: null,
-      targetFactionSeat: null,
+      targetFactionSeat: partial.targetFactionSeat ?? null,
       targetCardId: null,
       alternateParticipationAbilities: partial.alternateParticipationAbilities ?? [],
       alternateOppositionAbilities: partial.alternateOppositionAbilities ?? [],
