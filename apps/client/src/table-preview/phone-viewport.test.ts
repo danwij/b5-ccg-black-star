@@ -73,7 +73,7 @@ it("places phone target labels inside the board viewport after unlinking from th
 it("refreshes accessible controls when resizing between desktop and phone", () => {
   const canvas={clientWidth:1280,clientHeight:800}; const handControls:boolean[]=[];
   const view=new TablePreviewScreen(canvas as HTMLCanvasElement,{onExit(){},onAccessibility(){handControls.push(view.getActions().some(action=>action.id==="hand"));},onContextLost(){}});
-  Object.assign(view,{engine:{resize(){}},state:createDemoState([]),fitControlPanel(){},layoutTransport(){},dismissHover(){},applyCamera(){},snapAll(){},syncView(){}});
+  Object.assign(view,{engine:{resize(){},getHardwareScalingLevel:()=>1,setHardwareScalingLevel(){}},state:createDemoState([]),fitControlPanel(){},layoutTransport(){},dismissHover(){},applyCamera(){},snapAll(){},syncView(){}});
   view.resize(1280,800); canvas.clientWidth=390; canvas.clientHeight=844; view.resize(390,844);
   canvas.clientWidth=1280; canvas.clientHeight=800; view.resize(1280,800);
   expect(handControls).toEqual([false,true,false]);

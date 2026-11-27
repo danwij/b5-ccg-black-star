@@ -56,6 +56,7 @@ import { discardCardLabel, discardPileNote } from "../discard-pile";
 import { layoutReplayTransport, REPLAY_HEADER_HEIGHT, replayTransportHeight, type ReplayTransportState } from "../replay-transport";
 import { resourceHudLayout } from "../player-resources";
 import { fitGuiResolution } from "./gui-resolution";
+import { applyHardwareScaling, currentDevicePixelRatio, FULL_MAX_PIXEL_RATIO } from "./render-scale";
 import { pickCardMesh } from "./card-picking";
 import { targetingLayout } from "./targeting-layout";
 import { StarAmbience } from "./star-ambience";
@@ -1206,6 +1207,7 @@ export class TablePreviewScreen {
     this.touchInput?.cancel(); this.touchEpoch++;
     this.aspect = Math.max(width, 1) / Math.max(height, 1);
     this.engine.resize();
+    applyHardwareScaling(this.engine, this.quality, currentDevicePixelRatio());
     if(this.ui)fitGuiResolution(this.ui,width,height,this.engine.getRenderWidth());
     this.syncControlPanel();
     this.fitControlPanel();
@@ -1631,8 +1633,8 @@ export class TablePreviewScreen {
     }
     if (this.closing) throw new Error("The 3D preview closed before it finished loading.");
 
-    const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced" }, this.quality !== "reduced");
-    if (this.quality === "reduced") engine.setHardwareScalingLevel(1.5);
+    const engine = new Engine(this.canvas, this.quality !== "reduced", { preserveDrawingBuffer: false, stencil: true, antialias: this.quality !== "reduced", limitDeviceRatio: FULL_MAX_PIXEL_RATIO }, this.quality !== "reduced");
+    applyHardwareScaling(engine, this.quality, currentDevicePixelRatio());
     this.engine = engine;
     engine.onContextLostObservable.add(this.handleLost);
     engine.onContextRestoredObservable.add(this.requestRender);

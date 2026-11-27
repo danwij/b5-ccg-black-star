@@ -19,6 +19,8 @@ function setup(reducedMotion = true) {
     stopRenderLoop: () => { callback = undefined; },
     onContextLostObservable: { removeCallback() {} },
     resize() {},
+    getHardwareScalingLevel: () => 1,
+    setHardwareScalingLevel() {},
     dispose() {},
   };
   const render = vi.fn();
