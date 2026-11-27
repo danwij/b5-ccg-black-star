@@ -273,7 +273,40 @@ const attackBans = (engine: Engine, actor: string, other: string, kind: "no-char
   return deals;
 };
 
+// Milestone 19: leading a fleet, with the cards as they are, readied, and with the fleet committed.
+const leadCalls = (engine: Engine): ProbeArgument[][] => engine.state.status !== "playing" || engine.state.phase !== "action" ? []
+  : characterCards(engine).flatMap(leader => fleetCards(engine).filter(fleet => fleet.controllerSeat === leader.controllerSeat)
+    .map(fleet => [same(leader.controllerSeat), same(leader.id), same(fleet.id)])).slice(0, 12);
+const leadNow = (copy: Engine, actor: string, leaderId: string, fleetId: string) => {
+  copy.state.pending = null;
+  return internal(copy).lead!(actor, leaderId, fleetId);
+};
+const readyLead = (copy: Engine, ids: string[]) => {
+  for (const id of ids) {
+    const card = copy.state.instances[id]!;
+    card.rotated = false; card.neutralized = false; card.neutralizedAtTurn = null;
+  }
+};
+
 export const PROBES: readonly ProbeSpec[] = [
+  { method: "lead", mutates: true, calls: leadCalls, run: leadNow },
+  { method: "leadReadied", variantOf: "lead", mutates: true, calls: leadCalls,
+    run: (copy: Engine, actor: string, leaderId: string, fleetId: string) => {
+      readyLead(copy, [leaderId, fleetId]);
+      return leadNow(copy, actor, leaderId, fleetId);
+    } },
+  { method: "leadCommitted", variantOf: "lead", mutates: true,
+    calls: engine => engine.state.conflicts.some(conflict => conflict.status === "initiated") ? leadCalls(engine) : [],
+    run: (copy: Engine, actor: string, leaderId: string, fleetId: string) => {
+      readyLead(copy, [leaderId, fleetId]);
+      const fleet = copy.state.instances[fleetId]!;
+      fleet.rotated = true;
+      copy.state.conflicts.find(conflict => conflict.status === "initiated")!.commitments.push({
+        instanceId: fleet.id, seatId: fleet.controllerSeat, sideSeat: fleet.controllerSeat, role: "support",
+        entryGeneration: fleet.entryGeneration, sourceAbility: "military", asAbility: "military",
+      });
+      return leadNow(copy, actor, leaderId, fleetId);
+    } },
   {
     method: "attackMonitored", variantOf: "attack", mutates: true,
     calls: engine => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] : Object.values(engine.state.instances)

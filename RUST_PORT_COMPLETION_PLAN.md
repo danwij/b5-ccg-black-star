@@ -543,6 +543,27 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   3. The named ability fields and ops.
 - **Merged with milestone 17** (`.b5-experiments/spine-20261125/merge17-18-20261127/wide1`, the same 54 files and 2,118 tests, after Codex's Psi Corps Intelligence guard `aaacd1f4`): setup 9,346 of 9,346; match starts 1,828 of 1,832; gameplay commands 5,293 of 7,374 (was 5,132 after the milestone 15 and 16 merge); 0 divergences, projections included; `attack:` 832 of 951; `pass` 162 of 197; `monitoredDeal` 10 of 10; `declare` prompt answers 256 of 270; `support:` 136 of 181; `oppose:` 13 of 23; `lead`, `sponsor`, `play` and `activate` 0; no probe diverged. 2,116 tests passed; the two that failed (`public-action-sandbox`: the native follow-up recruit, and lead-then-participate plans) passed when the file ran alone with the shadow (49 of 49, `sandbox-alone`). Milestones 19 (`lead`) and 20 (`activate`) start from this merge.
 
+**Phase 2 gameplay spine, milestone 19 (the `lead` answer), done (2026-11-27):** built on the milestone 17 and 18 merge (`59876090`), in parallel with milestone 20 (the `activate` answer).
+
+- **Command** (`engine/action_resolve.rs`): a `lead:` answer runs under its character performer and takes the same checks as support and opposition before `lead` (`engine/opportunity.rs`, until now reached only by the lead preview).
+- **Shared participation entry.** The preview's own copy of `applyParticipationEntry` for a joining leader is gone; a lead uses the shared one, which records a recovery participant that the copy refused as untranslated.
+- **Added for a real match.** An unstuck-in-time leader is rejected with TypeScript's message, and a live foreign character action is `Unsupported`: a planning world holds neither.
+- **Guarded, by name (as the preview already was):** another controller's fleet (Officer Exchange), Alyt, a non-fleet (Syria Planum), a diplomacy leader, defensive leadership, fast transport, a Theo grant, Chain of Command, a global entry ban, Irrelevant, Master Manipulation and Media permissions, a feint duty, a leader's participation text, a rotation cost and a monitored fulfillment. The `ongoing-lead`, `defensive-leadership` and `officer-exchange-lead` prompts are not translated.
+- **Harness.** The probes `lead`, `leadReadied` (leader and fleet readied) and `leadCommitted` (the fleet also supporting a conflict) are new.
+- **Result** (`.b5-experiments/spine-20261125/spine19-20261127/wide1`, code commit `f9858e39`, the same 54 files and 2,118 tests):
+  - all 2,118 tests passed;
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 5,307 match (was 5,293); 0 divergences, projections included;
+  - `lead` 14 of 14 (was 0); `pass` 162 of 197, `declare` prompt answers 256 of 270 and `attack:` 832 of 951, all as before; `monitoredDeal` 10 of 10;
+  - probes: `lead` 254 of 265, `leadReadied` 247 of 265, `leadCommitted` 172 of 187, `actionOpportunityOptions` 173 of 177. The rest are guards; no probe diverged, and the lead probes recorded no TypeScript error that Rust answered differently.
+- **Frontier** of `lead`: empty on this sample. The lead probes stop at activation ability fields, `contingencyActionLegal`, a united fleet's participation and per-source actions.
+- **Frontier** of all gameplay commands: `resolveActionNative` for another action 1,257, playing an aftermath 245, `withNativeCharacterActor` 109, `enhancementAttachmentLegal` 77, attacks outside a conflict 38, activation ability fields 35.
+- **Frontier** of `attack:`: attacks outside a conflict 38, activation ability fields 9, `characterRetrievalLegal` 7, `promptFleetWithdrawal` 6, a participation character mechanism 6, a character's follow-up choice 5, special attacks 5, others 3 or less.
+- **Frontier** of `pass`: activation effect ops 8, `eventRotationCandidates` 8, `eventAdditionalTargetLegal` 4, `markNeutralized` 3, Nanotech Plague victory 3, others 2 or less.
+- **Validation.** Planted errors were reported for the leader's sustain flag (all three lead probes and 4 commands, run `mutation1`) and for the commitment's side seat (`leadCommitted` only, run `mutation2`; in `mutation1` the earlier difference hid it). The source was restored and checked by hash. Clippy (plain and `--all-targets`) and the 153 crate tests passed.
+- **Flake.** The first targeted run (`quick1`, every state probed) failed two planner tests in `public-action-sandbox`, one of them a lead-then-participate plan; the file passed alone without the shadow, 49 of 49 (`flake1`), and in `wide1`.
+- **Unverified:** whether any compared command led into a conflict (only `leadCommitted` is known to), and whether any run reached the unstuck rejection, the foreign-action guard or a recovery participant on a lead. No full gate ran.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

@@ -104,6 +104,9 @@ pub const METHODS: &[&str] = &[
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
+    "lead",
+    "leadCommitted",
+    "leadReadied",
     "leadersWorldTheoAllowed",
     "legalFactionEnhancementTargets",
     "legalSponsors",
@@ -370,6 +373,27 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "actionOptionsReadied" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_readied_options(seat))
+        }
+        "lead" => {
+            let (actor, leader) = (arguments.text(0)?, arguments.text(1)?);
+            let fleet = arguments.text(2)?;
+            mutate(engine, |copy| {
+                copy.probe_lead(actor, leader, fleet, false, false)
+            })
+        }
+        "leadReadied" => {
+            let (actor, leader) = (arguments.text(0)?, arguments.text(1)?);
+            let fleet = arguments.text(2)?;
+            mutate(engine, |copy| {
+                copy.probe_lead(actor, leader, fleet, true, false)
+            })
+        }
+        "leadCommitted" => {
+            let (actor, leader) = (arguments.text(0)?, arguments.text(1)?);
+            let fleet = arguments.text(2)?;
+            mutate(engine, |copy| {
+                copy.probe_lead(actor, leader, fleet, true, true)
+            })
         }
         "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
         "canParticipate" => {

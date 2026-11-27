@@ -3,6 +3,9 @@
 //!
 //! Only the lead preview is translated. The activation previews, a discounted leader's recruits
 //! and conflicts whose win rewards would be forecast are reported as untranslated.
+//!
+//! The lead itself also lives here: the Action round's `lead` answer runs the same code on the
+//! match (milestone 19).
 
 use super::{
     Engine,
@@ -13,10 +16,9 @@ use super::{
     participation::number,
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, CardActionRecord, CardDefinition, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, ActionGrantKind, CardActionRecord, CardDefinition, CardInstance, CardType, Commitment,
     ConflictState, ConflictStateStatus, ContinuityCardPolicy, MarkName, NativeCharacterActionKind,
-    OngoingCardPolicy, ParticipationEffectKind, ParticipationHistory, PhaseName, ZoneName,
-    js::contains_word_ignore_ascii_case,
+    OngoingCardPolicy, ParticipationEffectKind, PhaseName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 use std::collections::BTreeSet;
@@ -949,8 +951,13 @@ impl Engine {
         self.lead(actor, character, fleet)
     }
 
-    // ts: Engine.lead and Engine.finishLead, for a plain Leadership lead of an uncommitted fleet
-    fn lead(&mut self, actor: &str, character_id: &str, fleet_id: &str) -> EngineResult<()> {
+    // ts: Engine.lead and Engine.finishLead, for a plain Leadership lead of the actor's own fleet
+    pub(crate) fn lead(
+        &mut self,
+        actor: &str,
+        character_id: &str,
+        fleet_id: &str,
+    ) -> EngineResult<()> {
         self.leadership_legal(actor, character_id, fleet_id)?;
         let character = self
             .state
@@ -1032,6 +1039,57 @@ impl Engine {
         self.after_action(actor, true)
     }
 
+    /// A lead from the Action round. `ready` first readies the leader and the fleet; `commit` also
+    /// has the fleet supporting the first initiated conflict.
+    pub(crate) fn probe_lead(
+        &mut self,
+        actor: &str,
+        character_id: &str,
+        fleet_id: &str,
+        ready: bool,
+        commit: bool,
+    ) -> EngineResult<()> {
+        self.state.pending = None;
+        if ready {
+            for id in [character_id, fleet_id] {
+                let card = self
+                    .state
+                    .instances
+                    .get_mut(id)
+                    .ok_or(EngineError::Invariant("probe lead: a card"))?;
+                card.rotated = false;
+                card.neutralized = false;
+                card.neutralized_at_turn = None;
+            }
+        }
+        if commit {
+            let fleet = self
+                .state
+                .instances
+                .get_mut(fleet_id)
+                .ok_or(EngineError::Invariant("probe lead: the fleet"))?;
+            fleet.rotated = true;
+            let commitment: Commitment = serde_json::from_value(json!({
+                "instanceId": fleet.id,
+                "seatId": fleet.controller_seat,
+                "sideSeat": fleet.controller_seat,
+                "role": "support",
+                "entryGeneration": fleet.entry_generation,
+                "sourceAbility": "military",
+                "asAbility": "military",
+            }))
+            .map_err(|error| EngineError::Unrepresentable(format!("a commitment: {error}")))?;
+            self.state
+                .conflicts
+                .iter_mut()
+                .find(|conflict| conflict.status == ConflictStateStatus::Initiated)
+                .ok_or(EngineError::Invariant("probe lead: a conflict"))?
+                .commitments
+                .push(commitment);
+        }
+        self.lead(actor, character_id, fleet_id)
+    }
+
     // ts: Engine.assertLeadershipLegal, for a fleet of the actor's own
     fn leadership_legal(
         &self,
@@ -1049,7 +1107,17 @@ impl Engine {
             fleet.controller_seat != actor,
             "assertLeadershipLegal: another seat's fleet",
         )?;
-        if character.controller_seat != actor {
+        // `characterActionAuthority`: a foreign action's grant is not translated.
+        guard(
+            !self.foreign_character_frames().is_empty(),
+            "characterActionAuthority: a foreign action",
+        )?;
+        let unstuck = character
+            .unstuck_in_time
+            .as_ref()
+            .is_some_and(|entry| entry.generation == character.entry_generation)
+            && matches!(character.zone, ZoneName::Support | ZoneName::InnerCircle);
+        if unstuck || character.controller_seat != actor {
             return rejected("Leadership needs your character and fleet.");
         }
         let fleet_type = self.def(fleet)?.primary_type == CardType::Fleet;
@@ -1173,7 +1241,7 @@ impl Engine {
         )
     }
 
-    // ts: Engine.finishLead's commitment and Engine.applyParticipationEntry, for a leader
+    // ts: Engine.finishLead's commitment and its participation entry
     fn add_leader(
         &mut self,
         actor: &str,
@@ -1181,67 +1249,12 @@ impl Engine {
         fleet_id: &str,
         index: usize,
     ) -> EngineResult<()> {
-        let character = self
+        let generation = self
             .state
             .instances
             .get(character_id)
-            .ok_or(EngineError::Invariant("lead: the leader"))?;
-        let generation = character.entry_generation;
-        let controller = character.controller_seat.clone();
-        let recovers = self.def(character)?.primary_type == CardType::Character
-            && self.effective_bold_traits(character)?.iter().any(|name| {
-                ["corporate", "crusade", "explorer", "legacy"]
-                    .iter()
-                    .any(|word| contains_word_ignore_ascii_case(name, word))
-            });
-        guard(recovers, "noteRecoveryParticipant")?;
-        let action = self
-            .state
-            .source_actions
-            .iter()
-            .flatten()
-            .rev()
-            .find(|action| action.source_id == character_id && action.generation == generation)
-            .map(|action| action.id.clone());
-        let conflict = at(&self.state.conflicts, index, "finishLead: a conflict")?;
-        let conflict_id = conflict.id.clone();
-        let chaos = !conflict.declaration_blanked_at_reveal.unwrap_or(false)
-            && get_behavior(Some(&conflict.behavior_id))?.is_some_and(|b| {
-                b.conflict
-                    .as_ref()
-                    .is_some_and(|c| c.participation_chaos == Some(true))
-            });
-        guard(chaos, "applyParticipationEntry: participation chaos")?;
-        if let Some(card) = conflict
-            .card_instance_id
-            .as_deref()
-            .and_then(|id| self.state.instances.get(id))
-        {
-            guard(
-                self.behavior(card)?.is_some_and(|b| {
-                    b.conflict
-                        .as_ref()
-                        .is_some_and(|c| c.damage_participants_without_trait.is_some())
-                }),
-                "applyConflictTraitParticipateDamage",
-            )?;
-        }
-        for entry in &conflict.commitments {
-            if entry.instance_id == character_id {
-                continue;
-            }
-            let Some(source) = self.state.instances.get(&entry.instance_id) else {
-                continue;
-            };
-            let hurts = !source.neutralized
-                && !self.host_text_blanked(source)?
-                && self.behavior(source)?.is_some_and(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.damage_peers_on_participate.is_some())
-                });
-            guard(hurts, "applyParticipateDamageAuras")?;
-        }
+            .ok_or(EngineError::Invariant("lead: the leader"))?
+            .entry_generation;
         let commitment: Commitment = serde_json::from_value(json!({
             "instanceId": character_id,
             "seatId": actor,
@@ -1253,55 +1266,10 @@ impl Engine {
             "asAbility": "leadership",
         }))
         .map_err(|error| EngineError::Unrepresentable(format!("a leader commitment: {error}")))?;
-        let turn = self.state.turn;
-        let conflict = at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?;
-        conflict.commitments.push(commitment);
-        let seats = conflict
-            .historical_participant_seats
-            .get_or_insert_default();
-        if !seats.contains(&controller) {
-            seats.push(controller);
-        }
-        let mut supported = false;
-        for entry in &mut conflict.commitments {
-            if entry.instance_id != character_id {
-                continue;
-            }
-            if let Some(action) = &action
-                && entry.card_action_id.as_deref().is_none_or(str::is_empty)
-            {
-                entry.card_action_id = Some(action.clone());
-            }
-            supported |= entry.role == CommitmentRole::Support
-                && entry.entry_generation.is_none_or(|at| at == generation);
-            if entry.entry_generation.is_none() {
-                entry.entry_generation = Some(generation);
-            }
-        }
-        let ledger = self.state.participation_history.get_or_insert_default();
-        let found = ledger.iter().position(|entry| {
-            entry.source_id == character_id
-                && entry.generation == generation
-                && entry.turn == turn
-                && entry.conflict_id == conflict_id
-        });
-        let position = match found {
-            Some(position) => position,
-            None => {
-                ledger.push(ParticipationHistory {
-                    source_id: character_id.to_owned(),
-                    generation,
-                    turn,
-                    conflict_id,
-                    supported: None,
-                });
-                ledger.len().saturating_sub(1)
-            }
-        };
-        if supported {
-            at_mut(ledger, position, "noteParticipationHistory")?.supported = Some(true);
-        }
-        Ok(())
+        at_mut(&mut self.state.conflicts, index, "finishLead: a conflict")?
+            .commitments
+            .push(commitment);
+        self.apply_participation_entry(index, character_id, None)
     }
 
     // ts: Engine.rotateCard and Engine.markRotated, for a leader's cost rotation
