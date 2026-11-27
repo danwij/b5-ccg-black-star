@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { gameMenu } from "./game-menu";
 afterEach(() => vi.unstubAllGlobals());
-function dialogFixture(canConcede = true){
+function dialogFixture(canConcede = true, signal?: AbortSignal){
   let active: Element | null=null;
   const context=new Proxy({measureText:(text:string)=>({width:text.length*7})},{get(target,key){return key in target?Reflect.get(target,key):()=>{};}});
   class Element extends EventTarget {
@@ -20,7 +20,7 @@ function dialogFixture(canConcede = true){
   const windowTarget=Object.assign(new EventTarget(),{innerWidth:390,innerHeight:844,devicePixelRatio:1});
   vi.stubGlobal("HTMLElement",Element);vi.stubGlobal("window",windowTarget);
   vi.stubGlobal("document",{body,get activeElement(){return active;},createElement(tag:string){const node=new Element(tag);created.push(node);return node;}});
-  const result=gameMenu(background as unknown as HTMLElement, canConcede);
+  const result=gameMenu(background as unknown as HTMLElement, canConcede, signal);
   const canvas=created.find(node=>node.tag==="canvas")!;
   const key=(value:string,composing=false)=>windowTarget.dispatchEvent(Object.assign(new Event("keydown",{cancelable:true}),{key:value,isComposing:composing,shiftKey:false}));
   const pointer=(type:string,x:number,y:number)=>{
@@ -35,6 +35,14 @@ it("defaults to keeping the game and restores focus on Escape", async () => {
  expect(await dialog.result).toBeNull(); expect(dialog.canvas.isConnected).toBe(false);
  expect(dialog.background.getAttribute("aria-hidden")).toBeNull();
  expect(document.activeElement).toBe(dialog.background);
+});
+it("dismisses the menu when the table connection ends", async () => {
+  const controller = new AbortController();
+  const dialog = dialogFixture(true, controller.signal);
+  controller.abort();
+  expect(await dialog.result).toBeNull();
+  expect(dialog.canvas.isConnected).toBe(false);
+  expect(dialog.background.getAttribute("aria-hidden")).toBeNull();
 });
 it("offers a keyboard concession separately from leaving", async () => {
  const dialog=dialogFixture(); dialog.key("Tab"); dialog.key("Tab"); dialog.key("Enter");

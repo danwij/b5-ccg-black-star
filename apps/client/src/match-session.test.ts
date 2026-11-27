@@ -183,7 +183,7 @@ describe("practice table handoff", () => {
       expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
       const action = session.observation!.legalActions[0]!;
       await session.chooseLegalAction(action.id);
-      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ type: "submitCommand", command: expect.objectContaining({
+      expect(send.mock.lastCall?.[0]).toEqual(expect.objectContaining({ type: "submitCommand", command: expect.objectContaining({
         kind: "submitChoice", args: expect.objectContaining({ optionIds: [action.id] }),
       }) }));
       session.playback.reset();

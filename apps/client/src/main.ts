@@ -432,6 +432,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  gameMenuAbort?.abort();
   monitoredUI.update(undefined);
   resultOverlay.show(null);
   disposeLiveTable();
@@ -453,15 +454,16 @@ function queueSocialPaint(): void {
   });
 }
 
-let gameMenuOpen = false;
+let gameMenuAbort: AbortController | null = null;
 function leaveMatch(): void {
   liveMatchView.clear();
-  if (gameMenuOpen) return;
+  if (gameMenuAbort) return;
   if (session?.observation && session.observation.status !== "finished") {
     const current = session;
-    gameMenuOpen = true;
-    void gameMenu(a11y, current.canFinishGame()).then(choice => {
-      gameMenuOpen = false;
+    const menu = new AbortController();
+    gameMenuAbort = menu;
+    void gameMenu(a11y, current.canFinishGame(), menu.signal).then(choice => {
+      gameMenuAbort = null;
       if (session !== current) return;
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
@@ -471,12 +473,13 @@ function leaveMatch(): void {
   leaveSavedMatch();
 }
 
-function leaveSavedMatch(): void {
+function leaveSavedMatch(message?: string): void {
   // Leaving disconnects the browser; the server keeps the seat and match.
   // Keep its credentials so the home screen can offer reconnect.
   disposeSession();
-  statusMessage = sessionStorage.getItem("b5.session.matchId")
-    ? "Table left. Use Reconnect to match to return." : "";
+  if (inspectFace) closeInspector(false);
+  statusMessage = message ?? (sessionStorage.getItem("b5.session.matchId")
+    ? "Table left. Use Reconnect to match to return." : "");
   void setMode("home");
 }
 
@@ -961,6 +964,7 @@ function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly
 function bindSessionListeners(): MatchSession {
   return new MatchSession({
     onChoiceSubmitted: paintChoiceSubmission,
+    onReconnectRequired: leaveSavedMatch,
     onVoiceCall:()=>queueSocialPaint(),
     onReconnectUnavailable: () => {
       statusMessage = "Your previous match has finished. Start a new match.";
