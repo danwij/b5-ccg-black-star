@@ -2348,6 +2348,7 @@ impl<'a> Reader<'a> {
             }
         }
         // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
+        let mut attached_psi_bonus = 0.0;
         for other in self.ability_modifier_sources(ability, SourceKind::Shared)? {
             if other.neutralized || !card_in_play(other) {
                 continue;
@@ -2394,8 +2395,13 @@ impl<'a> Reader<'a> {
                 && !blocks
                 && !self.card_text_blanked(other)?
             {
-                total +=
+                let amount =
                     self.attached_ability_amount(card, &other.id, ability, bonus.amount as f64)?;
+                if ability == AbilityName::Psi && amount > 0.0 {
+                    attached_psi_bonus += amount;
+                } else {
+                    total += amount;
+                }
             }
             if attached_here && !blocks && !self.card_text_blanked(other)? {
                 let amount = ability_of(
@@ -3145,6 +3151,9 @@ impl<'a> Reader<'a> {
                 }
             }
             total += existing;
+        }
+        if attached_psi_bonus > 0.0 && total > 0.0 && !card.zeroed {
+            total += attached_psi_bonus;
         }
         if !blocks
             && ability == AbilityName::Psi
