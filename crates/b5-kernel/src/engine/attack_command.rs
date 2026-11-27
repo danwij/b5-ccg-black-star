@@ -1,7 +1,8 @@
 //! The Action Round's `attack:` answer: `attack`, `beginAttackDamage`, `resolveAttackDamage` and
 //! the damage batch, for an attack on a participant of an initiated conflict. Attacks outside a
-//! conflict, ability and conversion choices, response windows, damage protections, interruptions,
-//! led attacking fleets and the card effects on this path are reported as untranslated.
+//! conflict, ability and conversion choices, damage protections, interruptions, led attacking
+//! fleets and the card effects on this path are reported as untranslated. The window before the
+//! damage opens in `response_window.rs`; other response windows are untranslated.
 //!
 //! Each guard fails when a card or record that could make TypeScript act is present, which is
 //! stricter than TypeScript's own condition.
@@ -12,6 +13,7 @@ use super::{
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{at, at_mut, controlled, faction, safe_integer},
+    response_window::AboutToAttack,
     stat_reads::{leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
@@ -561,16 +563,14 @@ impl Engine {
                 })?,
             "promptFleetWithdrawal",
         )?;
-        // `anyContingencyMatches` for `preAttack`
-        guard(
-            self.face_down_contingency()
-                || self.any_live(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.captain_contingency_search == Some(true))
-                })?,
-            "anyContingencyMatches: preAttack",
-        )?;
+        let about = AboutToAttack {
+            attacker: &attack.attacker,
+            target: &attack.target,
+            conflict: &attack.conflict,
+        };
+        if self.any_pre_attack_response(&about)? {
+            return self.open_pre_attack_responses(&about);
+        }
         self.resolve_attack_damage(attack, AttackStage::Initial)
     }
 
@@ -973,14 +973,13 @@ impl Engine {
                 }),
             "beginAttackDamage: Edgars",
         )?;
-        // TypeScript reads the target's loyalties with the attacker's definition.
         let context = json!({
             "priorCommitments": text(&prior)?,
             "historyId": history_id,
             "attackerRace": attacker_race,
             "attackerLoyalties": reader.effective_loyalties(attacker, &attacker_definition)?,
             "targetRace": self.race(target)?,
-            "targetLoyalties": reader.effective_loyalties(target, &attacker_definition)?,
+            "targetLoyalties": reader.effective_loyalties(target, &target_definition)?,
             "targetType": text(target_definition.primary_type)?,
             "attackerGeneration": attacker.entry_generation,
             "targetGeneration": target.entry_generation,

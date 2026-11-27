@@ -120,7 +120,7 @@ impl Engine {
     }
 
     // ts: Engine.paymentDevelopmentSpendable
-    fn payment_development_spendable(
+    pub(crate) fn payment_development_spendable(
         &self,
         seat: &FactionState,
         hooks: &PaymentHooks,

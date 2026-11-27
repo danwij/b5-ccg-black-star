@@ -469,7 +469,7 @@ impl Engine {
         self.promotion_options(seat, &mut collected)?;
         self.character_action_options(actor, &mut collected)?;
         self.attachment_and_replacement_guards(actor)?;
-        self.attack_and_assist_guards(actor)?;
+        self.attack_and_assist_options(actor, &mut collected)?;
         self.initiated_conflict_options(actor, &mut collected)?;
         self.mercenary_bid_options(seat, &mut collected)?;
         self.agenda_options(actor, seat, &mut collected)?;
@@ -721,19 +721,6 @@ impl Engine {
             guard(machine, "lateConflictMachineActions")?;
         }
         Ok(())
-    }
-
-    /// `freeRepairSources` and `canRepair`: repairs need a damaged, unrotated, standing fleet or
-    /// location; a free repair also needs a Drakh fleet and a ready repairer.
-    fn repair_guard(&self, card: &CardInstance) -> EngineResult<()> {
-        if card.normal_damage <= 0 || card.neutralized || card.rotated {
-            return Ok(());
-        }
-        let primary = self.def(card)?.primary_type;
-        guard(
-            matches!(primary, CardType::Fleet | CardType::Location),
-            "canRepair",
-        )
     }
 
     // ts: Engine.leadersWorldOptions
@@ -1421,7 +1408,7 @@ impl Engine {
     }
 
     // ts: Engine.normalDamageFloor
-    fn normal_damage_floor(&self, card: &CardInstance) -> EngineResult<f64> {
+    pub(crate) fn normal_damage_floor(&self, card: &CardInstance) -> EngineResult<f64> {
         let mut floor = card.cyborg_damage.map_or(0.0, |damage| damage.0);
         for source in self.state.instances.values() {
             if self.in_play(source)
@@ -1579,6 +1566,35 @@ impl Engine {
                 && self.in_play(card))
     }
 
+    // ts: Engine.collectActionOptions, the free repair and repair options
+    fn repair_options(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        for source in self.free_repair_sources(actor, card)? {
+            collected.options.push(json!({
+                "id": format!("free-repair:{}:{}", card.id, source.id),
+                "recoveryChoices": [self.free_repair_recovery_preview(card, source)?],
+                "label": format!(
+                    "Rotate {} to repair up to 2 damage for free ({}).",
+                    self.def(card)?.name,
+                    self.def(source)?.name
+                ),
+            }));
+        }
+        if self.can_repair(seat, card)? {
+            collected.options.push(json!({
+                "id": format!("repair:{}", card.id),
+                "recoveryChoices": self.repair_recovery_choices(card)?,
+                "label": format!("Repair {}.", self.def(card)?.name),
+            }));
+        }
+        Ok(())
+    }
+
     /// `canHeal`, `freeRepairSources`, `canRepair`, Alyt and leading over the character action
     /// sources.
     fn character_action_options(
@@ -1594,7 +1610,7 @@ impl Engine {
             if self.can_heal(card)? {
                 self.heal_option(card, collected)?;
             }
-            self.repair_guard(card)?;
+            self.repair_options(actor, card, collected)?;
             let definition = self.def(card)?;
             if definition.primary_type != CardType::Character
                 || card.neutralized
@@ -1723,125 +1739,79 @@ impl Engine {
         Ok(())
     }
 
-    /// `outsideAttackTargets` and `canAssist` with `assistantTargets`.
-    fn attack_and_assist_guards(&self, actor: &str) -> EngineResult<()> {
-        let turn = self.state.turn;
+    // ts: Engine.collectActionOptions, the attacks outside a conflict and the assist options
+    fn attack_and_assist_options(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
         for attacker in self.character_action_sources(actor, None)? {
-            if !self.in_play(attacker)
-                || self.character_action_rotated(attacker)?
-                || attacker.neutralized
-                || attacker.neutralized_at_turn == Some(turn)
-                || self.action_banned(attacker, "attack")?
-            {
-                continue;
+            for target in self.outside_attack_targets(attacker, actor)? {
+                let option = json!({
+                    "id": format!("attack:{}:{}:outside", attacker.id, target.id),
+                    "label": format!(
+                        "Attack {} with {} outside a conflict.",
+                        self.def(target)?.name,
+                        self.def(attacker)?.name
+                    ),
+                });
+                self.character_action_offer(
+                    collected,
+                    attacker,
+                    option,
+                    NativeCharacterActionKind::Attack,
+                    None,
+                )?;
             }
-            self.outside_attack_guard(attacker)?;
+            self.special_attack_guard(attacker)?;
         }
         for assistant in self.state.instances.values() {
-            if !self.in_play(assistant)
-                || assistant.neutralized
-                || assistant.neutralized_at_turn == Some(turn)
-                || self.def(assistant)?.primary_type != CardType::Character
-                || self.character_action_rotated(assistant)?
-                || self.action_banned(assistant, "assist")?
-            {
+            let Some(ambassador) = self.assistant_ambassador(actor, assistant)? else {
                 continue;
-            }
-            let ambassador = faction(&self.state, actor)?
-                .ambassador_instance_id
-                .as_deref()
-                .and_then(|id| self.state.instances.get(id));
-            let juphar = match ambassador {
-                Some(ambassador) => self.behaves(ambassador, |b| {
-                    b.character
-                        .as_ref()
-                        .and_then(|c| c.character_policy.as_ref())
-                        .and_then(super::sponsor_costs::js_name)
-                        .as_deref()
-                        == Some("juphar")
-                })?,
-                None => false,
             };
-            let conditional = self.behaves(assistant, |b| {
-                b.character
-                    .as_ref()
-                    .is_some_and(|c| c.assistant_if_ambassador_trait.is_some())
-            })?;
-            let trait_assistant = self
-                .effective_bold_traits(assistant)?
-                .iter()
-                .any(|t| t.to_lowercase().contains("assistant"));
-            guard(juphar || conditional || trait_assistant, "assistantTargets")?;
+            for option in self.assist_options(actor, assistant, ambassador, &collected.options)? {
+                self.character_action_offer(
+                    collected,
+                    assistant,
+                    option,
+                    NativeCharacterActionKind::Effect,
+                    None,
+                )?;
+            }
         }
         Ok(())
     }
 
-    // ts: Engine.calculateOutsideAttackTargets, as the emptiness of its three calls
-    /// A ready attacker finds no target outside a conflict without an opposing fleet to attack as
-    /// a fleet, a permission, or a granted or special attack.
-    fn outside_attack_guard(&self, attacker: &CardInstance) -> EngineResult<()> {
-        let definition = self.def(attacker)?;
-        let kind = definition.primary_type;
-        if kind != CardType::Character && kind != CardType::Fleet {
+    /// Special and granted attacks are not translated: a ready attacker with one finds no target
+    /// only without an opposing card.
+    fn special_attack_guard(&self, attacker: &CardInstance) -> EngineResult<()> {
+        let kind = self.def(attacker)?.primary_type;
+        if !matches!(kind, CardType::Character | CardType::Fleet)
+            || !self.in_play(attacker)
+            || self.character_action_rotated(attacker)?
+            || attacker.neutralized
+            || attacker.neutralized_at_turn == Some(self.state.turn)
+            || self.action_banned(attacker, "attack")?
+        {
             return Ok(());
         }
-        let mut opposing = Vec::new();
-        for target in self.state.instances.values() {
-            if self.in_play(target)
+        let opposed = self.state.instances.values().any(|target| {
+            self.in_play(target)
                 && !target.neutralized
                 && (target.controller_seat != attacker.controller_seat
                     || target.uncontrolled_global == Some(true))
-            {
-                opposing.push(target);
-            }
-        }
-        if opposing.is_empty() {
+        });
+        if !opposed {
             return Ok(());
         }
-        for target in &opposing {
-            guard(
-                kind == CardType::Fleet && self.def(target)?.primary_type == CardType::Fleet,
-                "outsideAttackAbility: fleets",
-            )?;
-            guard(
-                target
-                    .special_retaliations
-                    .as_ref()
-                    .is_some_and(|grants| !grants.is_empty()),
-                "outsideAttackAbility: a retaliation grant",
-            )?;
-        }
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                js::truthy_str(card.attached_to.as_deref())
-                    && (behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.host_intrigue_attack_next_turn.is_some())
-                        || behavior.aftermath.as_ref().is_some_and(|a| {
-                            a.condition_aftermath
-                                .as_ref()
-                                .and_then(super::sponsor_costs::js_name)
-                                .as_deref()
-                                == Some("universal")
-                        }))
-            })?,
-            "outsideAttackAbility: an attached permission",
-        )?;
-        guard(
-            self.any_continuity_source(&[ContinuityCardPolicy::Mindwalkers])?,
-            "reactionMindwalkerRetaliation",
-        )?;
-        let character = self.behavior(attacker)?;
-        let character = character.as_ref().and_then(|b| b.character.as_ref());
-        guard(
-            character.is_some_and(|c| c.outside_attack_race.is_some()),
-            "outsideAttackAbility: a race permission",
-        )?;
+        let behavior = self.behavior(attacker)?;
         guard(
             self.state.tactical_attack.is_some()
                 || attacker.granted_special_attack.is_some()
-                || character.is_some_and(|c| c.special_attack.is_some()),
+                || behavior
+                    .as_ref()
+                    .and_then(|b| b.character.as_ref())
+                    .is_some_and(|c| c.special_attack.is_some()),
             "specialAttackAbilities",
         )
     }

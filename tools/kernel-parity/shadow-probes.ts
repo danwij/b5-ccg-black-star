@@ -49,6 +49,7 @@ const boardCards = (engine: Engine, primaryType: string) => Object.values(engine
   .filter(card => (card.zone === "support" || card.zone === "innerCircle") && internal(engine).def(card).primaryType === primaryType);
 const characterCards = (engine: Engine) => boardCards(engine, "character");
 const fleetCards = (engine: Engine) => boardCards(engine, "fleet");
+const repairCards = (engine: Engine) => [...fleetCards(engine), ...boardCards(engine, "location")];
 const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
   .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
@@ -211,6 +212,43 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "completeVerdictReveal", calls: () => [[]], mutates: true },
   // The Action Round answers (gameplay spine, milestone 2).
   { method: "canHeal", calls: cards },
+  // Whether a window before an attack's damage is ruled out (gameplay spine, milestone 15), asked
+  // with an attack context of two opposing board cards, which is put back afterwards.
+  {
+    method: "anyContingencyMatches",
+    calls: engine => Object.values(engine.state.instances).some(card => card.faceDown && card.attachedTo
+      || getBehavior(definitionOf(engine, card).behaviorId)?.character?.captainContingencySearch) ? attackPairs(engine) : [],
+    run: (engine: Engine, attacker: CardInstance, target: CardInstance) => {
+      const state = engine.state, previous = state.attackContext;
+      state.attackContext = { actor: attacker.controllerSeat, attackOption: `attack:${attacker.id}:${target.id}:outside`, attackerId: attacker.id,
+        targetId: target.id, attackerGeneration: attacker.entryGeneration, targetGeneration: target.entryGeneration, conflictId: "outside" } as never;
+      try { return internal(engine).anyContingencyMatches!("preAttack"); }
+      finally { if (previous === undefined) delete state.attackContext; else state.attackContext = previous; }
+    },
+  },
+  // The assist and outside attack options (gameplay spine, milestone 15), for every board card.
+  { method: "canAssist", calls: engine => engine.state.factions.flatMap(seat => characterCards(engine).map(card => [same(seat.seatId), { ts: card, rust: card.id }])) },
+  {
+    method: "outsideAttackTargets",
+    calls: engine => [...characterCards(engine), ...fleetCards(engine)].map(card => [{ ts: card, rust: card.id }]),
+    run: (engine: Engine, card: CardInstance) => (internal(engine).outsideAttackTargets!(card, false, false, card.controllerSeat) as CardInstance[]).map(target => target.id),
+  },
+  // Repairs (gameplay spine, milestone 15): every board fleet and location with its controller, as
+  // it stands, and readied and damaged on a copy.
+  { method: "canRepair", calls: engine => repairCards(engine).flatMap(card => engine.state.factions.filter(seat => seat.seatId === card.controllerSeat)
+    .map(seat => [{ ts: seat, rust: seat.seatId }, { ts: card, rust: card.id }])) },
+  {
+    method: "canRepairHarmed", variantOf: "canRepair", mutates: true,
+    calls: engine => repairCards(engine).slice(0, 8).flatMap(card => [1, 3].map(damage => [same(card.id), same(damage)])),
+    run: (copy: Engine, id: string, damage: number) => {
+      const card = copy.state.instances[id]!;
+      card.normalDamage = damage; card.rotated = false; card.neutralized = false;
+      const e = internal(copy), actor = card.controllerSeat;
+      const free = (e.freeRepairSources!(actor, card) as CardInstance[]).map(source => ({ id: source.id, preview: e.freeRepairRecoveryPreview!(card, source) }));
+      const repairable = e.canRepair!(copy.state.factions.find(seat => seat.seatId === actor), card) as boolean;
+      return { repairable, choices: repairable ? e.repairRecoveryChoices!(card) : [], free };
+    },
+  },
   // Promotion (gameplay spine, milestone 4), for each supporting card with its controller.
   { method: "canPromote", calls: ownSupport },
   { method: "canPromoteRequirements", variantOf: "canPromote", calls: ownSupport, run: (engine: Engine, seat: unknown, card: CardInstance) => internal(engine).canPromote!(seat, card, true) },

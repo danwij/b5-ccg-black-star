@@ -33,6 +33,7 @@ pub const METHODS: &[&str] = &[
     "alytLegal",
     "ambassadorAbility",
     "ancientSponsorshipAvailable",
+    "anyContingencyMatches",
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
     "attack",
@@ -44,10 +45,13 @@ pub const METHODS: &[&str] = &[
     "bluffRevealBanned",
     "calculateInitiative",
     "calculateSponsorCost",
+    "canAssist",
     "canHeal",
     "canParticipate",
     "canPromote",
     "canPromoteRequirements",
+    "canRepair",
+    "canRepairHarmed",
     "canSponsor",
     "canSponsorRequirements",
     "cardConflictOfferLegal",
@@ -112,6 +116,7 @@ pub const METHODS: &[&str] = &[
     "ongoingKind",
     "optionalSponsorSavings",
     "outgoingDamage",
+    "outsideAttackTargets",
     "paidDrawCost",
     "participationOptions",
     "participationTextAllows",
@@ -458,6 +463,30 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         }
         "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
         "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
+        "canAssist" => json(
+            engine
+                .assistant_ambassador(arguments.text(0)?, arguments.card(1)?)?
+                .is_some(),
+        ),
+        "outsideAttackTargets" => {
+            let attacker = arguments.card(0)?;
+            let targets: Vec<&str> = engine
+                .outside_attack_targets(attacker, &attacker.controller_seat)?
+                .into_iter()
+                .map(|target| target.id.as_str())
+                .collect();
+            json(targets)
+        }
+        "anyContingencyMatches" => {
+            let (attacker, target) = (arguments.card(0)?, arguments.card(1)?);
+            json(engine.probe_pre_attack_response(&attacker.id, &target.id)?)
+        }
+        "canRepair" => json(engine.can_repair(arguments.seat(0)?, arguments.card(1)?)?),
+        "canRepairHarmed" => {
+            let id = arguments.card(0)?.id.clone();
+            let damage = arguments.parsed(1)?;
+            mutate(engine, |copy| copy.probe_harmed_repair(&id, damage))
+        }
         "abilityDevelopmentPreview" => json(engine.leader_development_preview(
             arguments.text(0)?,
             arguments.card(1)?,

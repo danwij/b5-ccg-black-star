@@ -83,7 +83,7 @@ impl Engine {
             || attacker.neutralized_at_turn == Some(self.state.turn)
             || conflict.status != ConflictStateStatus::Initiated
             || !self.can_rotate_to_attack(attacker, conflict, rotation_payer)?
-            || self.cannot_declare_attack(attacker, conflict)?
+            || self.cannot_declare_attack(attacker, Some(conflict))?
         {
             return Ok(Vec::new());
         }
@@ -138,7 +138,7 @@ impl Engine {
         target: &CardInstance,
         conflict: &ConflictState,
     ) -> EngineResult<bool> {
-        if self.cannot_be_attacked(target, attacker, conflict)? {
+        if self.cannot_be_attacked(target, attacker, Some(conflict))? {
             return Ok(false);
         }
         if !self.response_tactical_target(target, conflict)?
@@ -156,7 +156,6 @@ impl Engine {
             "attackTargets: a media circus",
         )?;
         let definition = self.def(target)?;
-        let attacker_definition = self.def(attacker)?;
         if definition.primary_type == CardType::Character
             && self
                 .active_host_enhancements(attacker)?
@@ -168,6 +167,27 @@ impl Engine {
         {
             return Ok(false);
         }
+        if !self.passes_attack_restrictions(attacker, target, Some(conflict))? {
+            return Ok(false);
+        }
+        for ability in self.attack_effective_abilities(target, conflict, attacker)? {
+            if self.attack_ability_available(attacker, ability, target)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The restrictions on the pair that attacks in and outside a conflict share: Doom
+    /// protections, large fleet bans and mundane race bans.
+    pub(crate) fn passes_attack_restrictions(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+        conflict: Option<&ConflictState>,
+    ) -> EngineResult<bool> {
+        let definition = self.def(target)?;
+        let attacker_definition = self.def(attacker)?;
         // The attacker's Doom marks are not read here.
         guard(
             !self.host_text_blanked(target)?
@@ -179,7 +199,11 @@ impl Engine {
                 && attacker_definition.primary_type == CardType::Character,
             "attackTargets: a protection from Doom",
         )?;
-        if !self.response_tactical_target(target, conflict)?
+        let tactical = match conflict {
+            Some(conflict) => self.response_tactical_target(target, conflict)?,
+            None => false,
+        };
+        if !tactical
             && self.has_combat_restriction(target, CombatRestriction::NoLargeFleetAttackers)
             && attacker_definition.primary_type == CardType::Fleet
             && attacker_definition
@@ -206,12 +230,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        for ability in self.attack_effective_abilities(target, conflict, attacker)? {
-            if self.attack_ability_available(attacker, ability, target)? {
-                return Ok(true);
-            }
-        }
-        Ok(false)
+        Ok(true)
     }
 
     // ts: Engine.canRotateCard, the action kind it checks
@@ -300,17 +319,20 @@ impl Engine {
     }
 
     // ts: Engine.cannotDeclareAttack
-    fn cannot_declare_attack(
+    pub(crate) fn cannot_declare_attack(
         &self,
         card: &CardInstance,
-        conflict: &ConflictState,
+        conflict: Option<&ConflictState>,
     ) -> EngineResult<bool> {
         let controller = card.controller_seat.as_str();
-        let printed = super::content::get_behavior(Some(&conflict.behavior_id))?;
-        if conflict.declaration_blanked_at_reveal != Some(true)
-            && printed.as_ref().and_then(|b| b.conflict.as_ref()).is_some_and(|r| {
-                r.condition_conflict == Some(ConflictBehaviorConditionConflict::OutSky)
-            })
+        if let Some(conflict) = conflict
+            && conflict.declaration_blanked_at_reveal != Some(true)
+            && super::content::get_behavior(Some(&conflict.behavior_id))?
+                .as_ref()
+                .and_then(|b| b.conflict.as_ref())
+                .is_some_and(|r| {
+                    r.condition_conflict == Some(ConflictBehaviorConditionConflict::OutSky)
+                })
             && controller != conflict.initiator_seat
             && conflict.target_faction_seat.as_deref() != Some(controller)
         {
@@ -331,8 +353,10 @@ impl Engine {
         {
             return Ok(true);
         }
-        if self.state.favor_obligations.iter().flatten().any(|favor| {
-            favor.recipient == controller && favor.conflict_id.as_deref() == Some(&conflict.id)
+        if conflict.is_some_and(|conflict| {
+            self.state.favor_obligations.iter().flatten().any(|favor| {
+                favor.recipient == controller && favor.conflict_id.as_deref() == Some(&conflict.id)
+            })
         }) {
             return Ok(true);
         }
@@ -362,21 +386,26 @@ impl Engine {
         }
         // `conflictCanLoseInfluence` is not translated.
         guard(
-            !blanked
+            conflict.is_some()
+                && !blanked
                 && fleet.is_some_and(|f| f.cannot_support_or_attack_influence_loss == Some(true)),
             "conflictCanLoseInfluence",
         )?;
         let turn = self.state.turn;
-        guard(
-            self.state
-                .participation_effects
-                .iter()
-                .flatten()
-                .any(|effect| effect.turn == turn),
-            "attackTargets: participation effects",
-        )?;
-        if !self.participation_text_allows(card, conflict, false)?
-            || self
+        if let Some(conflict) = conflict {
+            guard(
+                self.state
+                    .participation_effects
+                    .iter()
+                    .flatten()
+                    .any(|effect| effect.turn == turn),
+                "attackTargets: participation effects",
+            )?;
+            if !self.participation_text_allows(card, conflict, false)? {
+                return Ok(true);
+            }
+        }
+        if self
                 .state
                 .cannot_attack_until_turn
                 .is_some_and(|until| (turn as f64) <= until.0)
@@ -397,7 +426,7 @@ impl Engine {
             if self.host_has_aftermath_flag(leader, AftermathFlag::HostLedFleetsCannotAttack)? {
                 return Ok(true);
             }
-            if conflict.initiator_seat == controller
+            if conflict.is_some_and(|conflict| conflict.initiator_seat == controller)
                 && self.host_has_aftermath_flag(
                     leader,
                     AftermathFlag::HostLedFleetsBlockedInControllerInitiated,
@@ -409,12 +438,12 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.cannotBeAttacked
-    fn cannot_be_attacked(
+    // ts: Engine.cannotBeAttacked, with an attacker
+    pub(crate) fn cannot_be_attacked(
         &self,
         card: &CardInstance,
         attacker: &CardInstance,
-        conflict: &ConflictState,
+        conflict: Option<&ConflictState>,
     ) -> EngineResult<bool> {
         let turn = self.state.turn;
         let blanked = self.host_text_blanked(card)?;
@@ -452,7 +481,9 @@ impl Engine {
         {
             return Ok(true);
         }
-        if self.response_tactical_target(card, conflict)? {
+        if let Some(conflict) = conflict
+            && self.response_tactical_target(card, conflict)?
+        {
             return Ok(false);
         }
         let definition = self.def(card)?;
@@ -623,7 +654,7 @@ impl Engine {
     }
 
     // ts: Engine.shareLoyalty, cardsShareLoyalty (stats.ts)
-    fn share_loyalty(&self, left: &CardInstance, right: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn share_loyalty(&self, left: &CardInstance, right: &CardInstance) -> EngineResult<bool> {
         let reader = self.reader();
         let first = reader.effective_loyalties(left, self.def(left)?.as_ref())?;
         let second = reader.effective_loyalties(right, self.def(right)?.as_ref())?;
@@ -658,7 +689,7 @@ impl Engine {
     }
 
     // ts: Engine.diplomaticAttackBanned
-    fn diplomatic_attack_banned(
+    pub(crate) fn diplomatic_attack_banned(
         &self,
         attacker: &CardInstance,
         target: &CardInstance,

@@ -721,7 +721,7 @@ impl Engine {
     }
 
     // ts: Engine.isSpeciesMember, with speciesTextMatches
-    fn is_species_member(&self, card: &CardInstance, species: &str) -> EngineResult<bool> {
+    pub(crate) fn is_species_member(&self, card: &CardInstance, species: &str) -> EngineResult<bool> {
         let definition = self.def(card)?;
         if definition.printed_race.as_deref() != Some("Non-Aligned")
             && !self.loyal_to(card, Some("Non-Aligned"))?

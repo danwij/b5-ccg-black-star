@@ -1,0 +1,362 @@
+//! Which cards a ready character or fleet may attack outside a conflict:
+//! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15). Foreign actors,
+//! retaliation grants, Mindwalker retaliations and the protections `attack.rs` leaves out are
+//! reported as untranslated. Special attacks are the caller's guard.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, faction},
+    sponsor_costs::tension_key,
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{AbilityName, CardInstance, CardType, TurnRuleKind};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+impl Engine {
+    // ts: Engine.outsideAttackTargets, with Engine.calculateOutsideAttackTargets
+    /// The ordinary (not special) targets, in instance order. The character action quote only
+    /// names the attack as the action being quoted.
+    pub(crate) fn outside_attack_targets(
+        &self,
+        attacker: &CardInstance,
+        rotation_payer: &str,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        if !self.in_play(attacker)
+            || self.character_action_rotated(attacker)?
+            || attacker.neutralized
+            || attacker.neutralized_at_turn == Some(self.state.turn)
+            || self.action_banned(attacker, "attack")?
+            || self.cannot_declare_attack(attacker, None)?
+        {
+            return Ok(Vec::new());
+        }
+        let frames = self.foreign_character_frames().iter().any(|frame| {
+            frame.target_id == attacker.id && frame.target_generation == attacker.entry_generation
+        });
+        if frames {
+            return unsupported("attackTargets: a foreign actor");
+        }
+        let mut targets = Vec::new();
+        for target in self.state.instances.values() {
+            if !self.in_play(target)
+                || target.neutralized
+                || (target.controller_seat == attacker.controller_seat
+                    && target.uncontrolled_global != Some(true))
+                || self.cannot_be_attacked(target, attacker, None)?
+                || !self.passes_attack_restrictions(attacker, target, None)?
+            {
+                continue;
+            }
+            if !self
+                .retaliation_attack_abilities(attacker, target, rotation_payer)?
+                .is_empty()
+            {
+                targets.push(target);
+            }
+        }
+        Ok(targets)
+    }
+
+    // ts: Engine.retaliationAttackAbilities
+    fn retaliation_attack_abilities(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+        actor: &str,
+    ) -> EngineResult<Vec<AbilityName>> {
+        let baseline = self.outside_attack_ability(attacker, target, actor)?;
+        if self.def(attacker)?.primary_type == CardType::Character
+            && self.def(target)?.primary_type == CardType::Character
+            && target.special_retaliations.iter().flatten().any(|grant| {
+                grant.generation == target.entry_generation
+            })
+        {
+            return unsupported("outsideAttackAbility: a retaliation grant");
+        }
+        let mut abilities: Vec<AbilityName> = baseline.into_iter().collect();
+        if self.personal_quest_exposed(target)? && !abilities.contains(&AbilityName::Intrigue) {
+            abilities.push(AbilityName::Intrigue);
+        }
+        let mut usable = Vec::new();
+        for ability in abilities {
+            if !self.attack_use_sources(attacker, ability, target)?.is_empty() {
+                usable.push(ability);
+            }
+        }
+        Ok(usable)
+    }
+
+    // ts: Engine.outsideAttackAbility, without a special attack
+    fn outside_attack_ability(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+        rotation_payer: &str,
+    ) -> EngineResult<Option<AbilityName>> {
+        if self.diplomatic_attack_banned(attacker, target)? {
+            return Ok(None);
+        }
+        if let Some(ability) = self.condition_outside_ability(attacker, target)? {
+            return Ok(Some(ability));
+        }
+        let kind = self.def(attacker)?.primary_type;
+        let target_kind = self.def(target)?.primary_type;
+        if kind == CardType::Character && target_kind == CardType::Character {
+            return self.outside_character_ability(attacker, target);
+        }
+        if kind != CardType::Fleet || target_kind != CardType::Fleet {
+            return Ok(None);
+        }
+        let acting = if self.defense_treaty_authority(rotation_payer, attacker)? {
+            rotation_payer
+        } else {
+            attacker.controller_seat.as_str()
+        };
+        if self.blocked_military(acting, Some(&target.controller_seat))? {
+            return Ok(None);
+        }
+        // mutualDefenseAuthority needs the payer to differ from the fleet's controller.
+        if rotation_payer != attacker.controller_seat {
+            return unsupported("outsideAttackAbility: a foreign payer");
+        }
+        Ok(self
+            .outside_fleet_attack(attacker, target, acting)?
+            .then_some(AbilityName::Military))
+    }
+
+    /// The character against character part of `outsideAttackAbility`.
+    fn outside_character_ability(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<Option<AbilityName>> {
+        // reactionMindwalkerRetaliation needs a Mindwalkers boost on the target.
+        if self.any_continuity_source(&[crate::model::ContinuityCardPolicy::Mindwalkers])? {
+            return unsupported("reactionMindwalkerRetaliation");
+        }
+        let permission = self
+            .behavior(attacker)?
+            .and_then(|b| b.character.as_ref()?.outside_attack_race.clone());
+        if let Some(permission) = permission
+            && !self.host_text_blanked(attacker)?
+            && self.loyal_to(target, Some(&permission.race))?
+        {
+            let allowed = !permission.require_target_positive_ability.unwrap_or(false)
+                || self.reader().current_ability(
+                    target,
+                    self.def(target)?.as_ref(),
+                    permission.ability,
+                )? > 0.0;
+            if allowed {
+                return Ok(Some(permission.ability));
+            }
+        }
+        Ok(self
+            .personal_quest_exposed(target)?
+            .then_some(AbilityName::Intrigue))
+    }
+
+    /// The fleet against fleet permissions of `outsideAttackAbility`.
+    fn outside_fleet_attack(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+        acting: &str,
+    ) -> EngineResult<bool> {
+        let owner = faction(&self.state, acting)?;
+        let target_owner = faction(&self.state, &target.controller_seat)?;
+        let target_race = self.race(target)?;
+        let attacker_race = self.race(attacker)?;
+        if self.led_fleet_attack_permitted(attacker, target_race.as_deref())?
+            || self.led_fleet_attack_permitted(target, attacker_race.as_deref())?
+        {
+            return Ok(true);
+        }
+        if !self.active_turn_rules(TurnRuleKind::OpenSeason).is_empty()
+            && self.races_at_war(attacker_race.as_deref(), target_race.as_deref())
+        {
+            return Ok(true);
+        }
+        let reciprocal = |card: &CardInstance, race: Option<&str>| -> EngineResult<bool> {
+            if self.host_text_blanked(card)? {
+                return Ok(false);
+            }
+            let printed = self
+                .behavior(card)?
+                .and_then(|b| b.fleet.as_ref()?.outside_attack_race_reciprocal.clone());
+            Ok(printed.is_some_and(|printed| race == Some(printed.as_str())))
+        };
+        if reciprocal(attacker, target_race.as_deref())?
+            || reciprocal(target, attacker_race.as_deref())?
+        {
+            return Ok(true);
+        }
+        let at_tension = |card: &CardInstance,
+                          own: &str,
+                          other: Option<&str>|
+         -> EngineResult<bool> {
+            let threshold = if self.host_text_blanked(card)? {
+                None
+            } else {
+                self.behavior(card)?
+                    .and_then(|b| b.fleet.as_ref()?.outside_attack_at_tension)
+            };
+            let (Some(threshold), Some(other)) = (threshold, other) else {
+                return Ok(false);
+            };
+            Ok(!other.is_empty()
+                && other != own
+                && self
+                    .state
+                    .tensions
+                    .get(&tension_key(own, other))
+                    .is_some_and(|tension| *tension as f64 == threshold.0))
+        };
+        if at_tension(attacker, &owner.race, target_race.as_deref())?
+            || at_tension(target, &target_owner.race, attacker_race.as_deref())?
+        {
+            return Ok(true);
+        }
+        for leader in self.state.instances.values() {
+            if self.in_play(leader)
+                && !leader.neutralized
+                && !self.host_text_blanked(leader)?
+                && self.behavior(leader)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.led_fleets_may_be_attacked_outside_conflict == Some(true)
+                    })
+                })
+                && led_fleet_ids(&self.state, leader).contains(&target.id.as_str())
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.ledFleetAttackPermissions, asked for one race
+    /// A neutralized leader still grants the led fleet the text.
+    fn led_fleet_attack_permitted(
+        &self,
+        fleet: &CardInstance,
+        race: Option<&str>,
+    ) -> EngineResult<bool> {
+        for leader in super::stat_reads::leaders_for_fleet(&self.state, &fleet.id) {
+            if !self.in_play(leader) || self.host_text_blanked(leader)? {
+                continue;
+            }
+            let permission = self
+                .behavior(leader)?
+                .and_then(|b| b.character.as_ref()?.led_fleet_reciprocal_attack.clone());
+            if permission.is_some_and(|p| race == Some(p.race.as_str())) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.racesAtWar
+    fn races_at_war(&self, first: Option<&str>, second: Option<&str>) -> bool {
+        let (Some(first), Some(second)) = (first, second) else {
+            return false;
+        };
+        if first.is_empty() || second.is_empty() {
+            return false;
+        }
+        let seats: Vec<_> = active_factions(&self.state).collect();
+        self.state.relations.iter().any(|relation| {
+            relation.kind == "war" && {
+                let parties: Vec<_> = seats
+                    .iter()
+                    .filter(|seat| relation.parties.contains(&seat.seat_id))
+                    .collect();
+                parties.iter().any(|left| {
+                    left.race == first
+                        && parties
+                            .iter()
+                            .any(|right| right.seat_id != left.seat_id && right.race == second)
+                })
+            }
+        })
+    }
+
+    // ts: Engine.conditionOutsideAbility
+    fn condition_outside_ability(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<Option<AbilityName>> {
+        let kind = self.def(attacker)?.primary_type;
+        let target_kind = self.def(target)?.primary_type;
+        let combatant = |kind| matches!(kind, CardType::Character | CardType::Fleet);
+        if !combatant(kind)
+            || !combatant(target_kind)
+            || (kind == CardType::Fleet
+                && self.blocked_military(&attacker.controller_seat, Some(&target.controller_seat))?)
+        {
+            return Ok(None);
+        }
+        for source in self.reader().attached_cards(&target.id) {
+            if self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| {
+                        a.condition_aftermath
+                            .as_ref()
+                            .and_then(super::sponsor_costs::js_name)
+                            .as_deref()
+                            == Some("universal")
+                    })
+                })
+                && let Some(ability) = source.universal_ability
+            {
+                return Ok(Some(ability));
+            }
+        }
+        if kind != CardType::Fleet || target_kind != CardType::Fleet {
+            return Ok(None);
+        }
+        let trapped = self.state.trap_attacks.iter().flatten().any(|trap| {
+            let names = |entries: &[crate::model::IdGeneration]| {
+                entries
+                    .iter()
+                    .any(|e| e.id == target.id && e.generation == target.entry_generation)
+            };
+            trap.turn == self.state.turn
+                && ((attacker.controller_seat == trap.actor
+                    && target.controller_seat == trap.initiator
+                    && names(&trap.targets))
+                    || (attacker.controller_seat == trap.initiator
+                        && target.controller_seat == trap.actor
+                        && names(&trap.attackers)))
+        });
+        Ok(trapped.then_some(AbilityName::Military))
+    }
+
+    // ts: Engine.personalQuestExposed
+    fn personal_quest_exposed(&self, target: &CardInstance) -> EngineResult<bool> {
+        if self.def(target)?.primary_type != CardType::Character {
+            return Ok(false);
+        }
+        let last_turn = self.state.turn - 1;
+        for source in self.reader().attached_cards(&target.id) {
+            if self.in_play(source)
+                && !source.face_down
+                && source.sponsored_at_turn == Some(last_turn)
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.host_intrigue_attack_next_turn == Some(true))
+                })
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}

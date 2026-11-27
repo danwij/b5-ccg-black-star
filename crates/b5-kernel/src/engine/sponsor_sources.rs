@@ -792,6 +792,24 @@ impl Engine {
 
     // ts: Engine.canRotateCard, for a cost rotation by the card's controller without a conflict
     pub(crate) fn can_rotate_card_for_cost(&self, card: &CardInstance) -> EngineResult<bool> {
+        self.can_rotate_by_controller(card, false)
+    }
+
+    // ts: Engine.canRotateCard, for a repair without a conflict
+    /// Only a repair by the card's controller is translated: another seat's repair of a fleet
+    /// would need `lateConflictTyrant`.
+    pub(crate) fn can_rotate_card_to_repair(
+        &self,
+        card: &CardInstance,
+        actor: &str,
+    ) -> EngineResult<bool> {
+        if actor != card.controller_seat {
+            return Err(EngineError::Unsupported("canRotateCard: a foreign repair"));
+        }
+        self.can_rotate_by_controller(card, true)
+    }
+
+    fn can_rotate_by_controller(&self, card: &CardInstance, repair: bool) -> EngineResult<bool> {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
@@ -815,11 +833,16 @@ impl Engine {
         {
             return Err(EngineError::Unsupported("withEffectRecipient"));
         }
-        self.rotation_allowed_for_cost(card)
+        self.rotation_allowed_by_controller(card, repair)
     }
 
-    // ts: Engine.rotationAllowedForRecipient, purpose "cost" by the controller, no conflict
-    fn rotation_allowed_for_cost(&self, card: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.rotationAllowedForRecipient, purpose "cost" or "repair" by the controller, no
+    // conflict
+    fn rotation_allowed_by_controller(
+        &self,
+        card: &CardInstance,
+        repair: bool,
+    ) -> EngineResult<bool> {
         if unstuck_placeholder(Some(card)) {
             return Ok(false);
         }
@@ -848,11 +871,14 @@ impl Engine {
             .as_ref()
             .and_then(|fleet| fleet.marked_support_priority)
             .unwrap_or(false);
+        // A repair is one of the rotations an attack-or-repair fleet may make.
         if (only || priority) && !self.host_text_blanked(card)? {
-            if only {
+            if only && !repair {
                 return Ok(false);
             }
-            return Err(EngineError::Unsupported("markedFleetDuty"));
+            if priority {
+                return Err(EngineError::Unsupported("markedFleetDuty"));
+            }
         }
         if self.host_has_aftermath_flag(card, AftermathFlag::HostCannotAct)? {
             return Ok(false);
