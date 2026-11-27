@@ -61,7 +61,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionReadySkip
-    fn reaction_ready_skip(&self, actor: &str) -> bool {
+    pub(crate) fn reaction_ready_skip(&self, actor: &str) -> bool {
         let turn = self.state.turn;
         self.state.factions.iter().any(|seat| {
             seat.seat_id == actor
@@ -74,7 +74,7 @@ impl Engine {
     }
 
     // ts: Engine.reactionCardReadySkip
-    fn reaction_card_ready_skip(&self, card: &CardInstance) -> bool {
+    pub(crate) fn reaction_card_ready_skip(&self, card: &CardInstance) -> bool {
         card.uncontrolled_global != Some(true) && self.reaction_ready_skip(&card.controller_seat)
     }
 
@@ -854,7 +854,7 @@ impl Engine {
     }
 
     // ts: Engine.hostReadyingBlocked
-    fn host_readying_blocked(&self, host: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn host_readying_blocked(&self, host: &CardInstance) -> EngineResult<bool> {
         let turn = self.state.turn;
         if host
             .event_ready_locks
@@ -929,7 +929,7 @@ impl Engine {
 
     // ts: Engine.hostReadyInfluenceCost
     /// A card that must pay to ready, or is discarded for doing so, is not translated.
-    fn ready_cost_guard(&self, card: &CardInstance) -> EngineResult<()> {
+    pub(crate) fn ready_cost_guard(&self, card: &CardInstance) -> EngineResult<()> {
         guard(
             self.reader().has_active_group_suppression(card),
             "hostReadyInfluenceCost: group suppression",

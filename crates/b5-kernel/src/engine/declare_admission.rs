@@ -1290,16 +1290,15 @@ impl Engine {
         {
             return Ok(false);
         }
-        if spec.time_jump == Some(true) {
-            return unsupported("timeJumpCandidates");
+        if spec.time_jump == Some(true) && self.time_jump_candidates(actor)?.is_empty() {
+            return Ok(false);
         }
         Ok(true)
     }
 
     // ts: Engine.agendaRoundConflictBudgetAllowed
     /// The agenda-round fee, pending declarations and the card's initiation costs must fit both
-    /// ordinary and total spendable influence. (`agendaRoundImmediateQuote` is set only in
-    /// planning quotes.)
+    /// ordinary and total spendable influence.
     pub(crate) fn agenda_round_conflict_budget_allowed(
         &self,
         actor: &str,
@@ -1307,7 +1306,8 @@ impl Engine {
     ) -> EngineResult<bool> {
         let seat = faction(&self.state, actor)?;
         let fee = self.agenda_round_fee(actor)?;
-        let immediate = self.state.immediate_declaration.is_some();
+        let immediate = self.state.immediate_declaration.is_some()
+            || self.context.agenda_round_immediate_quote;
         let mut pending = 0.0;
         for conflict in self
             .state

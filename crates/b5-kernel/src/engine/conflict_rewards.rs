@@ -665,13 +665,17 @@ impl Engine {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
             })?;
-            // Only an op that ignores its card targets runs with one, and only when the effect
-            // applies to each of them.
+            // Only a purge, or an op that ignores its card targets, runs with one, and only when
+            // the effect applies to each of them.
             if !card_targets.is_empty() {
                 guard(
                     !value
                         .get("op")
-                        .is_some_and(|kind| kind == "convertConflict" || kind == "timeJumpWin"),
+                        .is_some_and(|kind| {
+                            kind == "convertConflict"
+                                || kind == "timeJumpWin"
+                                || kind == "purgeMark"
+                        }),
                     "applyOps: card targets",
                 )?;
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
@@ -737,6 +741,7 @@ impl Engine {
             "becomeIsaGlobalAftermath" => self.become_isa_global_aftermath(source_id),
             "convertConflict" => self.convert_conflict(actor, source_id, op),
             "timeJumpWin" => self.time_jump_win(actor, source_id),
+            "purgeMark" => self.purge_mark(source_id, op, targets),
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
             "loseInfluence" => {
                 let victim = if who == Some("actor") || targets.is_empty() {

@@ -15,6 +15,7 @@ mod aftermath;
 mod agenda;
 mod agenda_rounds;
 mod anytime;
+mod attack;
 mod behavior;
 mod blanking;
 mod bookkeeping;
@@ -66,6 +67,7 @@ mod sponsor_permission;
 mod sponsor_sources;
 mod stat_reads;
 mod strength;
+mod time_jump;
 mod traits;
 mod turn_end;
 mod victory;
@@ -123,6 +125,12 @@ pub struct NativeOffer {
 /// its TypeScript name in snake case and gains a translation with the first method that sets it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct CommandContext {
+    /// ts: Engine.timeJumpForecastStop: a Time Jump forecast stops before the next declaration.
+    pub(crate) time_jump_forecast_stop: bool,
+    /// ts: Engine.timeJumpForecastPath: the conflicts whose forecasts led to this one.
+    pub(crate) time_jump_forecast_path: BTreeSet<String>,
+    /// ts: Engine.agendaRoundImmediateQuote: a declaration is priced as an immediate one.
+    pub(crate) agenda_round_immediate_quote: bool,
     /// ts: Engine.replacementPlanningActor: the seat whose what-if world this engine is.
     pub(crate) planning_actor: Option<String>,
     /// ts: Engine.entryPromotionRumorEntering: the Rumor Mongers target while it enters play.

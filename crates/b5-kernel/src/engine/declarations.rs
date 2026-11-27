@@ -159,9 +159,9 @@ impl Engine {
     }
 
     // ts: Engine.timeJumpGrant
-    pub(crate) fn time_jump_granted(&self, actor: &str, card: &CardInstance) -> bool {
+    fn time_jump_grant_index(&self, actor: &str, card: &CardInstance) -> Option<usize> {
         let turn = self.state.turn;
-        self.state.time_jump_grants.iter().flatten().any(|grant| {
+        self.state.time_jump_grants.iter().flatten().position(|grant| {
             grant.actor == actor
                 && grant.used != Some(true)
                 && grant.revoked != Some(true)
@@ -171,6 +171,25 @@ impl Engine {
                 && grant.target_generation == card.entry_generation
                 && card.zone == ZoneName::Discard
         })
+    }
+
+    pub(crate) fn time_jump_granted(&self, actor: &str, card: &CardInstance) -> bool {
+        self.time_jump_grant_index(actor, card).is_some()
+    }
+
+    /// `if (timeGrant) timeGrant.used = true`
+    pub(crate) fn use_time_jump_grant(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let index = self
+            .time_jump_grant_index(actor, self.instance(card_id)?)
+            .ok_or(EngineError::Invariant("a time jump grant is missing"))?;
+        let grant = self
+            .state
+            .time_jump_grants
+            .as_mut()
+            .and_then(|grants| grants.get_mut(index))
+            .ok_or(EngineError::Invariant("a time jump grant is missing"))?;
+        grant.used = Some(true);
+        Ok(())
     }
 
     // ts: Engine.agendaRoundConflictCards
@@ -383,9 +402,9 @@ impl Engine {
     }
 
     // ts: Engine.promptConflict
-    /// `planningReadyBoundary`, `timeJumpForecastStop`, `opportunityDeclarationBoundary` and
-    /// `muddyQuote` are set only inside planning and quote sandboxes, never while a command runs
-    /// here, so their early returns are omitted.
+    /// `planningReadyBoundary`, `opportunityDeclarationBoundary` and `muddyQuote` are set only
+    /// inside planning and quote sandboxes, never while a command runs here, so their early
+    /// returns are omitted. A Time Jump forecast stops after the president's seat is recorded.
     pub(crate) fn prompt_conflict(&mut self) -> EngineResult<()> {
         let turn = self.state.turn;
         if self.state.phase == PhaseName::Conflict
@@ -721,6 +740,8 @@ impl Engine {
                     | "bluff-target"
                     | "war-target"
                     | "faction-pair-conflict-target"
+                    | "motive-payment"
+                    | "time-jump-target"
             )
         ) {
             return unsupported(match flow {
@@ -776,6 +797,13 @@ impl Engine {
         }
         if flow == Some("faction-pair-conflict-target") {
             return self.finish_faction_pair_target(actor, &option, pending);
+        }
+        if flow == Some("time-jump-target") {
+            let id = option_ids.first().map_or("", String::as_str);
+            return self.time_jump_finish(actor, id, pending);
+        }
+        if flow == Some("motive-payment") {
+            return self.finish_motive_payment(actor, &option, pending);
         }
         if flow == Some("bluff-target") {
             return self.finish_bluff_target(actor, &option, pending);

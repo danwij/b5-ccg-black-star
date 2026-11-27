@@ -15,7 +15,7 @@ use super::{
     sponsor_costs::Price,
 };
 use crate::model::{
-    ActivatedBehavior, Behavior, CardInstance, CardType, CommitmentRole,
+    ActivatedBehavior, Behavior, CardInstance, CardType,
     ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictStateOrigin,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
@@ -171,8 +171,7 @@ impl Engine {
             .any(|conflict| conflict.status == ConflictStateStatus::Initiated)
     }
 
-    /// The participation offers of each initiated conflict. `attackTargets` is a guard: an attack
-    /// needs another participant that is not a leader.
+    /// The participation and attack offers of each initiated conflict.
     fn initiated_conflict_options(
         &self,
         actor: &str,
@@ -196,21 +195,28 @@ impl Engine {
                     Some(&conflict.id),
                 )?;
             }
-            let attacker_ready = self.character_action_sources(actor, None)?.iter().any(|card| {
-                matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support)
-                    && !card.neutralized
-                    && card.neutralized_at_turn != Some(self.state.turn)
-            });
-            let target_present = conflict.commitments.iter().any(|entry| {
-                entry.role != CommitmentRole::Leader
-                    && self.state.instances.get(&entry.instance_id).is_some_and(|target| {
-                        matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
-                            && !target.neutralized
-                            && (target.controller_seat != actor
-                                || target.uncontrolled_global == Some(true))
-                    })
-            });
-            guard(attacker_ready && target_present, "attackTargets")?;
+            for card in self.character_action_sources(actor, None)? {
+                if !matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support) {
+                    continue;
+                }
+                for target in self.attack_targets(card, conflict, actor)? {
+                    let option = json!({
+                        "id": format!("attack:{}:{}:{}", card.id, target.id, conflict.id),
+                        "label": format!(
+                            "Attack {} with {}.",
+                            self.def(target)?.name,
+                            self.def(card)?.name
+                        ),
+                    });
+                    self.character_action_offer(
+                        collected,
+                        card,
+                        option,
+                        NativeCharacterActionKind::Attack,
+                        Some(&conflict.id),
+                    )?;
+                }
+            }
         }
         Ok(())
     }

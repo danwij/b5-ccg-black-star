@@ -624,7 +624,7 @@ impl Engine {
             return rejected(error);
         }
         if time_grant {
-            return unsupported("resolveDeclare: a time jump grant");
+            self.use_time_jump_grant(actor, &card_id)?;
         }
         self.pay_shadow_card_surcharge(actor, &card_id)?;
         // A dual declaration commits one new physical source entry; its sibling shares it.
@@ -743,7 +743,7 @@ impl Engine {
             return unsupported("lateConflictRacePrompt");
         }
         if spec.time_jump == Some(true) {
-            return unsupported("timeJumpPrompt");
+            return self.time_jump_prompt(actor, partial);
         }
         if spec.target_fleet.is_some() {
             return unsupported("promptFleetConflictTarget");

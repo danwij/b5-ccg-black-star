@@ -35,6 +35,7 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
+    "attackTargets",
     "beginResolution",
     "beginResolutionForced",
     "beginResolutionRound",
@@ -123,6 +124,7 @@ pub const METHODS: &[&str] = &[
     "prompt",
     "promptConflict",
     "pump",
+    "purgeMark",
     "reactionReconcile",
     "reconcileAttachedMarkPurges",
     "reconcileContinuityCards",
@@ -169,6 +171,7 @@ pub const METHODS: &[&str] = &[
     "stats.tableEnhancements",
     "takeOverBlocks",
     "targetsFor",
+    "timeJumpForecast",
     "vorlonDreamPotential",
     "warConflictEnemySeats",
     "warTargetCosts",
@@ -888,6 +891,25 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             arguments.conflict(1)?,
             arguments.parsed(2)?,
         )?),
+        "attackTargets" => {
+            let attacker = arguments.card(0)?;
+            let targets: Vec<&str> = engine
+                .attack_targets(attacker, arguments.conflict(1)?, &attacker.controller_seat)?
+                .iter()
+                .map(|target| target.id.as_str())
+                .collect();
+            json(targets)
+        }
+        "purgeMark" => {
+            let (actor, card) = (arguments.text(0)?, arguments.card(1)?.id.clone());
+            let op: crate::model::EffectOp = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                copy.apply_ops(actor, &card, &[op], std::slice::from_ref(&card))
+            })
+        }
+        "timeJumpForecast" => {
+            json(engine.time_jump_forecast(arguments.text(0)?, &arguments.card(1)?.id)?)
+        }
         "resolveDeclare" => {
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| {

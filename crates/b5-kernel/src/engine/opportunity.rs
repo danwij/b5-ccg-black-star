@@ -352,8 +352,8 @@ impl Engine {
         Ok(Control { margins, assets })
     }
 
-    /// `attackTargets` only ever names a conflict's own commitments, so a ready character with no
-    /// opposing commitment in any measured conflict threatens nothing.
+    /// A measured threat needs the attack damage proposal, which is not translated, so only a
+    /// board on which no ready character may attack another seat's participant is measured.
     fn attack_threats_guard(&self, conflicts: &[&ConflictState]) -> EngineResult<()> {
         let turn = self.state.turn;
         for conflict in conflicts {
@@ -367,17 +367,11 @@ impl Engine {
                 {
                     continue;
                 }
-                let exposed = conflict.commitments.iter().any(|entry| {
-                    self.state
-                        .instances
-                        .get(&entry.instance_id)
-                        .is_some_and(|target| {
-                            target.controller_seat != attacker.controller_seat
-                                && matches!(target.zone, ZoneName::Support | ZoneName::InnerCircle)
-                                && !target.neutralized
-                        })
-                });
-                guard(exposed, "attackTargets: a measured threat")?;
+                let exposed = self
+                    .attack_targets(attacker, conflict, &attacker.controller_seat)?
+                    .iter()
+                    .any(|target| target.controller_seat != attacker.controller_seat);
+                guard(exposed, "attackDamageProposal: a measured threat")?;
             }
         }
         Ok(())

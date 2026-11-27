@@ -1055,7 +1055,7 @@ impl Engine {
     }
 
     // ts: Engine.conversionSources
-    fn conversion_sources(
+    pub(crate) fn conversion_sources(
         &self,
         card: &CardInstance,
         effective: AbilityName,
@@ -1290,7 +1290,7 @@ impl Engine {
 
     /// `participationAbilityBanned`: bans are participation effects, which the scope guard
     /// refuses, so a scoped state bans nothing.
-    fn participation_ability_banned(&self) -> EngineResult<bool> {
+    pub(crate) fn participation_ability_banned(&self) -> EngineResult<bool> {
         let turn = self.state.turn;
         guard(
             self.state

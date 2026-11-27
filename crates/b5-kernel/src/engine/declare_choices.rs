@@ -9,10 +9,61 @@ use super::{
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget, MarkName, PendingChoice,
-    Relations, ZoneName,
+    CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget, ContinuityCardPolicy,
+    MarkName, PendingChoice, PublicCardMarks, Relations, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        return Err(EngineError::Unsupported(path));
+    }
+    Ok(())
+}
+
+fn mark_text(mark: MarkName) -> &'static str {
+    match mark {
+        MarkName::Conspiracy => "conspiracy",
+        MarkName::Destiny => "destiny",
+        MarkName::Doom => "doom",
+        MarkName::Strife => "strife",
+        MarkName::Shadow => "shadow",
+        MarkName::Vorlon => "vorlon",
+    }
+}
+
+fn mark_value(marks: &PublicCardMarks, mark: MarkName) -> Option<i64> {
+    match mark {
+        MarkName::Conspiracy => marks.conspiracy,
+        MarkName::Destiny => marks.destiny,
+        MarkName::Doom => marks.doom,
+        MarkName::Strife => marks.strife,
+        MarkName::Shadow => marks.shadow,
+        MarkName::Vorlon => marks.vorlon,
+    }
+}
+
+fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, value: i64) {
+    let slot = match mark {
+        MarkName::Conspiracy => &mut marks.conspiracy,
+        MarkName::Destiny => &mut marks.destiny,
+        MarkName::Doom => &mut marks.doom,
+        MarkName::Strife => &mut marks.strife,
+        MarkName::Shadow => &mut marks.shadow,
+        MarkName::Vorlon => &mut marks.vorlon,
+    };
+    *slot = Some(value);
+}
+
+/// The ID of a payment option: `JSON.stringify([holder, generation, mark])`.
+fn payment_key(payment: &MotivePayment) -> EngineResult<String> {
+    serde_json::to_string(&json!([
+        payment.holder,
+        payment.generation,
+        payment.mark
+    ]))
+    .map_err(|error| EngineError::Unrepresentable(format!("a motive payment key: {error}")))
+}
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
@@ -135,7 +186,7 @@ impl Engine {
     }
 
     // ts: Engine.nonAggressionBetweenRaces
-    fn non_aggression_between_races(&self, left: &str, right: &str) -> bool {
+    pub(crate) fn non_aggression_between_races(&self, left: &str, right: &str) -> bool {
         if left == right {
             return false;
         }
@@ -412,19 +463,7 @@ impl Engine {
 
     // ts: Engine.motivePayments
     pub(crate) fn motive_payments(&self, actor: &str) -> EngineResult<Vec<MotivePayment>> {
-        for card in self.state.instances.values() {
-            // `requiredPurgeAmount` doubles for each Fate Awaits.
-            if self.in_play(card)
-                && !card.face_down
-                && self.behavior(card)?.is_some_and(|b| {
-                    b.enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.fate_awaits == Some(true))
-                })
-            {
-                return Err(EngineError::Unsupported("requiredPurgeAmount: Fate Awaits"));
-            }
-        }
+        self.fate_awaits_guard()?;
         let mut payments = Vec::new();
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card) {
@@ -473,6 +512,181 @@ impl Engine {
             .collect())
     }
 
+    // ts: Engine.finishSearchOutcome, the motive-payment flow
+    pub(crate) fn finish_motive_payment(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source_id = pending
+            .resume
+            .get("sourceId")
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let mut payment = None;
+        for entry in self.motive_payments(actor)? {
+            if payment_key(&entry)? == option {
+                payment = Some(entry);
+                break;
+            }
+        }
+        let source_live = self.state.instances.get(source_id).is_some_and(|source| {
+            source.zone == ZoneName::Hand
+                && self.zone_seat(source) == actor
+                && pending.resume.get("generation").and_then(Value::as_i64)
+                    == Some(source.entry_generation)
+        });
+        let turn = self.state.turn;
+        let turn_matches = pending.resume.get("turn").and_then(Value::as_i64) == Some(turn);
+        let (Some(payment), true) = (payment, source_live && turn_matches) else {
+            return rejected("That initiation payment changed.");
+        };
+        let op = serde_json::from_value(json!({
+            "op": "purgeMark",
+            "mark": payment.mark,
+            "amount": 1,
+        }))
+        .map_err(|error| EngineError::Unrepresentable(format!("a motive purge: {error}")))?;
+        self.apply_ops(actor, source_id, &[op], &[payment.holder])?;
+        let source = self
+            .state
+            .instances
+            .get_mut(source_id)
+            .ok_or(EngineError::Invariant("a motive source is missing"))?;
+        source
+            .effect_counters
+            .get_or_insert_default()
+            .insert("motive-paid".to_owned(), turn)?;
+        self.resolve_declare(actor, &format!("declare:{source_id}"))
+    }
+
+    // ts: Engine.applyOps, the purgeMark op
+    /// For a plainly marked character: no Doom, attached or contextual marks, and no Lorien or
+    /// Legend reaction.
+    pub(crate) fn purge_mark(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let mark: MarkName = serde_json::from_value(
+            op.get("mark")
+                .cloned()
+                .ok_or(EngineError::Unsupported("applyOps: a purge without a mark"))?,
+        )
+        .map_err(|error| EngineError::Unrepresentable(format!("a purged mark: {error}")))?;
+
+        let amount = op
+            .get("amount")
+            .and_then(Value::as_i64)
+            .ok_or(EngineError::Unsupported("applyOps: a purge without an amount"))?;
+        if self.purge_mark_blocked(mark)? {
+            return rejected(&format!(
+                "{} marks cannot be purged while Ulkesh Kosh is in play.",
+                mark_text(mark)
+            ));
+        }
+        let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        guard(mark == MarkName::Doom, "applyOps: purging Doom")?;
+        self.fate_awaits_guard()?;
+        let definition = self.def(host)?.into_owned();
+        guard(
+            definition.primary_type != CardType::Character,
+            "applyOps: purging a card that is not a character",
+        )?;
+        // Refuses every card whose marks are not its own and printed ones.
+        self.simple_purgeable_total(host, mark)?;
+        let symbolic = self.behavior(host)?.is_some_and(|b| {
+            b.symbolic_marks == Some(true)
+                || b.group
+                    .as_ref()
+                    .is_some_and(|g| g.entry_character_marks.is_some())
+        });
+        let before = mark_value(&host.marks, mark).unwrap_or(0);
+        let removed = before.min(amount);
+        let already = host
+            .purged_printed_marks
+            .as_ref()
+            .and_then(|marks| mark_value(marks, mark))
+            .unwrap_or(0);
+        let printed = if symbolic {
+            0
+        } else {
+            (mark_value(&definition.printed_marks, mark).unwrap_or(0) - already).max(0)
+        };
+        let removed_printed = printed.min((amount - removed).max(0));
+        guard(
+            amount - removed - removed_printed > 0,
+            "applyOps: purging attached or contextual marks",
+        )?;
+        let purged = removed + removed_printed;
+        let seat_id = host.controller_seat.clone();
+        let host_id = host.id.clone();
+        let generation = host.entry_generation;
+        if purged > 0 {
+            guard(
+                matches!(mark, MarkName::Shadow | MarkName::Vorlon)
+                    && self
+                        .response_sources(ResponseCardPolicy::Lorien)?
+                        .iter()
+                        .any(|card| card.controller_seat == seat_id),
+                "applyOps: a Lorien response to a purge",
+            )?;
+            guard(
+                self.continuity_kind(host)? == Some(ContinuityCardPolicy::Legend)
+                    && !self.host_text_blanked(host)?,
+                "applyOps: a Legend regaining purged marks",
+            )?;
+        }
+        let host = self
+            .state
+            .instances
+            .get_mut(&host_id)
+            .ok_or(EngineError::Invariant("a purged card is missing"))?;
+        set_mark(&mut host.marks, mark, before - removed);
+        if removed_printed > 0 {
+            let marks = host.purged_printed_marks.get_or_insert(PublicCardMarks {
+                conspiracy: None,
+                destiny: None,
+                doom: None,
+                strife: None,
+                shadow: None,
+                vorlon: None,
+            });
+            set_mark(marks, mark, already + removed_printed);
+        }
+        self.record_benefit(json!({
+            "kind": "markGrant",
+            "targetEntryGeneration": generation,
+            "seatId": seat_id,
+            "amount": -purged,
+            "mark": mark,
+            "targetInstanceId": host_id,
+            "sourceInstanceId": source_id,
+            "removedPrinted": removed_printed,
+        }))
+    }
+
+    /// `requiredPurgeAmount` doubles for each Fate Awaits.
+    fn fate_awaits_guard(&self) -> EngineResult<()> {
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && !card.face_down
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.fate_awaits == Some(true))
+                })
+            {
+                return Err(EngineError::Unsupported("requiredPurgeAmount: Fate Awaits"));
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.resolveDeclareWithBudgetQuote, the motive payment prompt
     pub(crate) fn prompt_motive_payment(
         &mut self,
@@ -491,14 +705,7 @@ impl Engine {
         let mut options = Vec::new();
         let mut entries = Vec::new();
         for payment in self.motive_payments(actor)? {
-            let id = serde_json::to_string(&json!([
-                payment.holder,
-                payment.generation,
-                payment.mark
-            ]))
-            .map_err(|error| {
-                EngineError::Unrepresentable(format!("a motive payment key: {error}"))
-            })?;
+            let id = payment_key(&payment)?;
             let holder = self
                 .state
                 .instances

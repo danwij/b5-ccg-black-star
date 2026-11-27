@@ -32,6 +32,7 @@ export type ProbeSpec = {
   variantOf?: string;
 };
 
+const PURGED_MARKS = ["destiny", "conspiracy", "strife", "shadow", "vorlon"] as const;
 const same = (value: unknown): ProbeArgument => ({ ts: value, rust: value });
 const cards = (engine: Engine) => Object.values(engine.state.instances).map(card => [{ ts: card, rust: card.id }]);
 const seatIds = (engine: Engine) => engine.state.factions.map(seat => [same(seat.seatId)]);
@@ -327,6 +328,23 @@ export const PROBES: readonly ProbeSpec[] = [
       ? engine.state.factions.flatMap(seat => PAIR_CONFLICTS.map(id => [same(seat.seatId), same(id)])) : [],
     run: (engine: Engine, actor: unknown, behaviorId: string) => internal(engine).factionPairChoices!(actor, getBehavior(behaviorId)!.conflict) },
   { method: "motivePayments", calls: seatIds },
+  // The targets of every card in play in every initiated conflict.
+  { method: "attackTargets",
+    calls: engine => engine.state.conflicts.filter(conflict => conflict.status === "initiated").flatMap(conflict =>
+      Object.values(engine.state.instances).filter(card => card.zone === "support" || card.zone === "innerCircle")
+        .map(card => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }])),
+    run: (engine: Engine, attacker: CardInstance, conflict: unknown) => (internal(engine).attackTargets!(attacker, conflict) as CardInstance[]).map(target => target.id) },
+  // A one-mark purge from each marked character, by its controller and with itself as source.
+  { method: "purgeMark", mutates: true,
+    calls: engine => engine.state.status !== "playing" ? [] : Object.values(engine.state.instances)
+      .filter(card => (card.zone === "support" || card.zone === "innerCircle") && internal(engine).def!(card).primaryType === "character")
+      .flatMap(card => PURGED_MARKS.filter(mark => (card.marks[mark] ?? 0) + (internal(engine).def!(card).printedMarks[mark] ?? 0) > 0)
+        .map(mark => [same(card.controllerSeat), { ts: card, rust: card.id }, same({ op: "purgeMark", mark, amount: 1 })])),
+    run: (copy: Engine, actor: string, card: CardInstance, op: unknown) => internal(copy).applyOps!(actor, copy.state.instances[card.id], [op], [card.id]) },
+  // Time Jump's next-turn forecast of every discarded conflict for every seat.
+  { method: "timeJumpForecast", calls: engine => engine.state.status !== "playing" ? [] : Object.values(engine.state.instances)
+    .filter(card => card.zone === "discard" && internal(engine).def!(card).primaryType === "conflict").slice(0, 4)
+    .flatMap(card => engine.state.factions.map(seat => [same(seat.seatId), { ts: card, rust: card.id }])) },
   { method: "actionOpportunityOptions", calls: leadMenus },
   { method: "legalFactionEnhancementTargets", calls: cards },
   { method: "participationTextAllows", calls: engine => engine.state.conflicts.flatMap(conflict => Object.values(engine.state.instances)

@@ -1055,7 +1055,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: opposingImplantsPsiWard (stats.ts)
-    fn opposing_implants_psi_ward(&self, fleet: &'a CardInstance) -> EngineResult<bool> {
+    pub(crate) fn opposing_implants_psi_ward(&self, fleet: &'a CardInstance) -> EngineResult<bool> {
         let state = self.state;
         let Some(attack) = state.attack_context.as_ref() else {
             return Ok(false);
@@ -1076,7 +1076,7 @@ impl<'a> Reader<'a> {
 
     // ts: implantsPsiProtected (stats.ts)
     /// Live leader, attachment, Psi and Shadow-fleet checks; faction race never changes.
-    fn implants_psi_protected(&self, fleet: &'a CardInstance) -> EngineResult<bool> {
+    pub(crate) fn implants_psi_protected(&self, fleet: &'a CardInstance) -> EngineResult<bool> {
         let Some(definition) = self.effective_catalog_definition(fleet)? else {
             return Ok(false);
         };
