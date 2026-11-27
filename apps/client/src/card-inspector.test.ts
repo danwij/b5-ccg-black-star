@@ -62,6 +62,19 @@ it.each([[1280,720],[390,844],[568,320]])("keeps preview text quiet and shows so
 });
 beforeEach(() => vi.stubGlobal("window", {addEventListener: vi.fn(), removeEventListener: vi.fn()}));
 
+it("lists exact mark counts by name in the status reader on a phone", async () => {
+  const card = { name: "Psi Cop", primaryType: "Character", rulesText: "", boldText: "", flavorText: "",
+    marks: { conspiracy: 38, destiny: 1, doom: 0 } } as MatchCardFace;
+  const handle = await buildCardInspector(card, 390, 844, vi.fn());
+  try {
+    expect(handle.plainText).toContain("Marks\nConspiracy ×38 · Destiny ×1");
+    const reader = handle.root.children.find(node => node.children.some(child => child instanceof Text && child.text === "Read rules / status"));
+    expect(reader).toBeDefined();
+  } finally {
+    handle.dispose();
+  }
+});
+
 it("paints pending selection feedback before waiting for portrait artwork", async () => {
   const s = selectionSetup("owner:106"); must(beginSelection(s));
   const observation = s.engine.project(HUMAN);

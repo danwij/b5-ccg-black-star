@@ -32,6 +32,25 @@ describe("Live attached enhancement policies / R1 sponsorship and R2 host ruling
   const s=hostSetup("owner:1476");s.host.controllerSeat=NARN;expect(s.engine["enhancementAttachmentLegal"](s.subject,s.host)).toBe(false);s.host.controllerSeat=HUMAN;enterHost(s);expect(s.engine["markTotal"](s.host,"conspiracy")).toBe(1);s.host.zone="innerCircle";s.host.neutralized=true;expect(s.engine["resist"](s.host,5,"intrigue")).toBe(4);s.host.neutralized=false;s.host.zone="support";expect(s.engine["resist"](s.host,5,"intrigue")).toBe(5);s.engine["damage"](s.host,2,false);expect(s.host.normalDamage).toBe(2);
  });
  it("Badge damage resistance disappears with blanking and composes after halving",()=>{const s=hostSetup("owner:1476");enterHost(s);s.host.zone="innerCircle";expect(s.engine["resist"](s.host,7,"psi",true)).toBe(3);s.subject.suppressed=true;expect(s.engine["resist"](s.host,7,"psi")).toBe(7);s.subject.suppressed=false;s.engine["removeInstance"](s.subject,"discard");expect(s.engine["markTotal"](s.host,"conspiracy")).toBe(0);expect(s.engine["resist"](s.host,7,"psi")).toBe(7);});
+ it("projects the Badge and Gloves Conspiracy Mark on its host while the grant is active",()=>{
+  const s=hostSetup("owner:1476");
+  const visibleMark=(seat:string)=>s.engine.project(seat).cards.find(card=>card.viewRef===s.host.id)?.marks.conspiracy??0;
+  expect(visibleMark(HUMAN)).toBe(0);
+  enterHost(s);
+  expect(visibleMark(HUMAN)).toBe(1);
+  expect(visibleMark(NARN)).toBe(1);
+  s.subject.suppressed=true;
+  expect(visibleMark(HUMAN)).toBe(0);
+  s.subject.suppressed=false;
+  expect(visibleMark(HUMAN)).toBe(1);
+  const attached=structuredClone(s.engine.snapshot());
+  s.engine["applyOps"](HUMAN,s.subject,[{op:"purgeMark",mark:"conspiracy",amount:1}],[s.host.id]);
+  expect(visibleMark(HUMAN)).toBe(0);
+  s.engine.restore(attached);
+  expect(visibleMark(HUMAN)).toBe(1);
+  s.engine["removeInstance"](s.engine.state.instances[s.subject.id],"discard");
+  expect(visibleMark(HUMAN)).toBe(0);
+ });
  it("Triluminary accepts the current Minbari ambassador, not an ordinary Minbari character",()=>{const s=hostSetup("owner:1562");s.seat.ambassadorInstanceId=s.sponsor.id;expect(s.engine["enhancementAttachmentLegal"](s.subject,s.host)).toBe(false);s.seat.ambassadorInstanceId=s.host.id;enterHost(s);expect(s.engine["markTotal"](s.host,"destiny")).toBe(1);expect(s.engine["markTotal"](s.host,"vorlon")).toBe(1);});
  it("Triluminary does not reduce an existing five, caps a later increase and leaves the reverse direction alone",()=>{
   const s=hostSetup("owner:1562");s.engine.state.tensions["Minbari->Human"]=5;enterHost(s);expect(s.engine.state.tensions["Minbari->Human"]).toBe(5);s.engine["setTension"]("Minbari->Human",2);s.engine["setTension"]("Minbari->Human",5);expect(s.engine.state.tensions["Minbari->Human"]).toBe(4);s.engine["setTension"]("Human->Minbari",5);expect(s.engine.state.tensions["Human->Minbari"]).toBe(5);s.subject.suppressed=true;s.engine["setTension"]("Minbari->Human",5);expect(s.engine.state.tensions["Minbari->Human"]).toBe(5);

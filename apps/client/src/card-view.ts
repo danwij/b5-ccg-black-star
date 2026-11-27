@@ -8,7 +8,6 @@ import {
   CARD_FRAME_HEIGHT,
   CARD_FRAME_WIDTH,
   COST_ANCHOR,
-  MARK_ANCHOR,
   TEXT_AREA,
   TYPE_BAR,
   type AbilityKind,
@@ -22,10 +21,11 @@ import { displayedAbilities } from "./card-abilities";
 import type { MatchCardFace } from "./public-card-face";
 import { getCardTextOutline } from "./card-text-outline";
 import { getCardTextTexture } from "./card-text-texture";
-import { chaosSymbol, chaosSymbolLayout } from "./chaos-symbol";
 import { cardTextStrikes } from "./card-text-strike";
 import { pawnOverlay } from "./pawn-overlay";
 import { protectionBadge, PAWN_SEAL_OFFSET_WITH_PROTECTION } from "./damage-protection";
+import { cardMarks } from "./card-marks";
+import { cardMarkRow } from "./card-mark-row";
 
 const measuredTextFits = new MeasuredCardTextCache();
 // Web fonts completing or failing can change real metrics even for identical text.
@@ -40,15 +40,6 @@ const ABILITY_ICONS = [
   ["psi", "psi.png"],
   ["military", "military.png"],
   ["leadership", "leadership.png"],
-] as const;
-
-const MARK_ICONS = [
-  ["conspiracy", "conspiracy.png"],
-  ["destiny", "destiny.png"],
-  ["doom", "doom.png"],
-  ["strife", "strife.png"],
-  ["shadow", "shadow.png"],
-  ["vorlon", "vorlon.png"],
 ] as const;
 
 async function loadSprite(url: string): Promise<Sprite | null> {
@@ -100,12 +91,7 @@ export async function composeCard(
     const value = abilities[ability as AbilityKind];
     return value !== undefined && value !== null;
   });
-  const markJobs: Array<{ file: string }> = [];
-  for (const [mark, file] of MARK_ICONS) {
-    const value = card.marks[mark];
-    if (!value) continue;
-    for (let copy = 0; copy < value; copy += 1) markJobs.push({ file });
-  }
+  const marks = cardMarks(card.marks);
 
   // Shared chrome only — not card_images/.
   const [frame, quote, costIcon, abilityIcons, markIcons] = await Promise.all([
@@ -113,7 +99,7 @@ export async function composeCard(
     loadSprite("/assets/graphics/quote.png"),
     showCost ? loadSprite("/assets/graphics/cost.png") : Promise.resolve(null),
     Promise.all(abilityJobs.map(([, file]) => loadSprite(`/assets/graphics/${file}`))),
-    Promise.all(markJobs.map((job) => loadSprite(`/assets/graphics/${job.file}`))),
+    Promise.all(marks.map(({ file }) => loadSprite(`/assets/graphics/${file}`))),
   ]);
 
   if (frame) {
@@ -339,27 +325,7 @@ export async function composeCard(
   // R1 Boldface: bold traits cannot be blanked. Strike only the effect text.
   if(card.textBlanked && rulesNode)textLayer.addChild(cardTextStrikes(rulesNode,[card.blankedRulesText??card.rulesText]));
 
-  let markX = MARK_ANCHOR.x * scale;
-  for (const icon of markIcons) {
-    if (!icon) continue;
-    icon.width = 28 * scale;
-    icon.height = 28 * scale;
-    icon.x = markX;
-    icon.y = (MARK_ANCHOR.y - 14) * scale;
-    root.addChild(icon);
-    markX += 30 * scale;
-  }
-  const chaos = chaosSymbolLayout(card.chaosTokens, Math.floor((COST_ANCHOR.x * scale - 36 * scale - markX) / (30 * scale)));
-  for (let i = 0; i < chaos.copies; i++) {
-    const icon = chaosSymbol(28 * scale);
-    icon.position.set(markX, (MARK_ANCHOR.y - 14) * scale);
-    root.addChild(icon); markX += 30 * scale;
-  }
-  if (chaos.total !== undefined) {
-    const count = new Text({text: `×${chaos.total}`, style: {fontFamily: "Arial, sans-serif", fontSize: 16 * scale, fontWeight: "700", fill: "#271333"}});
-    count.position.set(markX, (MARK_ANCHOR.y - 10) * scale);
-    root.addChild(count);
-  }
+  if (marks.length || card.chaosTokens) root.addChild(cardMarkRow(marks, markIcons, card.chaosTokens, scale));
 
   if (showCost) {
     if (costIcon) {
