@@ -407,6 +407,34 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   4. Activation options and `withNativeCharacterActor`, which block the `lead` answer and other action commands.
   5. Printed declarations, the plague repeat and playing aftermaths.
 
+**Phase 2 gameplay spine, milestone 14 (card damage readout, attack damage and the attack command), done (2026-11-27):**
+
+- **Damage readout** (`engine/opportunity.rs`): `damageReadout` in the planning card view. The new probe also found that the view left out `race` for a card without one, where TypeScript writes `null`; fixed.
+- **Attack damage** (`engine/attack_damage.rs`): `attackDamageProposal`, `attackPacketAmount`, `resist` and its helpers, `markTotal`, `outgoingDamage`, `strifeAttackDamage` and `characterAttackModifier`. Lead previews now measure attack threats.
+- **Attack command** (`engine/attack_command.rs`): the `attack:` answer on a participant of an initiated conflict, from `attack` through the damage batch, neutralization, the attack history and context, and the character action record (`withNativeCharacterActor`). The rotation checks now use the performing action's kind instead of refusing during one.
+- **Guarded, by name:** attacks outside a conflict, ability, source and return-ability choices, led attacking fleets, fleets neutralized with leaders, response windows and face-down contingencies, damage protections, interruptions, and the card effects on the path. `resist` refuses sustained or boosted actions, gestalts, shield nets, Weakness aids, support affinities, agenda teep resistance and the Cosmic Database case.
+- **Harness.** The probes `resist`, `markTotal`, `outgoingDamage`, `strifeAttackDamage`, `attack` (each legal attack run whole on a copy), `planningCardView` and `planningCardViewHarmed` are new.
+- **Result** (`.b5-experiments/spine-20261125/spine14-20261127/wide1`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 4,899 match (was 4,292); 0 divergences, projections included;
+  - `attack:` 607 of 951 (was 0);
+  - `pass` 155 of 197, `declare` prompt answers 253 of 270, faction targets 15 of 19, location 8 of 10, race 9 of 10, war 1 of 1, as before; `setPreference` 3,840 of 3,841; `monitoredDeal` 0 of 10;
+  - aftermath prompt answers 9 of 248, discard 9 of 9, buy 5 of 5, discard-order 31 of 57, as before;
+  - lead-preview probes: 173 of 177 match (was 100 of 172; which states are probed changed with the commands that now match). The other 4 reach the united fleet guard;
+  - new probes: `resist` 16,120 of 17,064 (944 guards: 696 a sustained action, 232 `sustainedPsiModifier`, 16 the Cosmic Database), whole attacks 171 of 261, card views 2,921 and harmed card views 11,684, all matched; no probe diverged.
+  - Three unused parameters were removed from `attack_command.rs` after this run; clippy and the probe-list test were rerun, the sample was not.
+- **Frontier** of `attack:` (344): `canRepair` 161, `outsideAttackAbility: fleets` 57 and a race permission 31, `assistantTargets` 20, the `preAttack` response window 16, `characterRetrievalLegal` 7, others 6 or less. Most are the next seat's menu after the attack, not the attack itself.
+- **Frontier** of `pass` (42) and of declaration and target answers: as in milestone 13, apart from single stops that moved.
+- **Validation.** Planted errors were reported for the severe-damage readout (`planningCardViewHarmed`), half-damage rounding (`resist`) and the attack history's damage (600 commands and the `attack` probe), run `mutation1`. The sources were restored and checked by hash.
+- **Unverified:** a planted error in a preview threat's neutralization threshold was **not** reported (`mutation1`). Most of `resist`'s card-specific resistances, the non-`Strife` branches of `strifeAttackDamage` (non-zero in 37 of 4,266 probes), non-zero `markTotal` (183 of 17,526), first strike, return strikes after one, fleet prelude damage, location neutralization, agenda neutralization losses reaching a feast, and every attack rejection message have no known run. Whether any run produced an `altered` damage readout was not checked. No full gate ran.
+- **Not started:** united fleets in previews and monitored deals.
+- **Proposed next parts:**
+  1. `canRepair` with its recovery preview (161 attack stops), then `outsideAttackTargets` and `assistantTargets` in the action menu.
+  2. Monitored deals (12 `pass`).
+  3. The response windows and led attacking fleets of an attack.
+  4. Activation options, which block the `lead` answer and other action commands.
+  5. Printed declarations, the plague repeat and playing aftermaths.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
