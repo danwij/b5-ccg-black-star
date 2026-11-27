@@ -71,6 +71,20 @@ const readyBoard = (copy: Engine) => {
 // Each card with an activated ability and its controller, during an Action Round.
 const activationStarts = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
   : [...new Set(activations(engine).map(({ card }) => card))].map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]);
+// Each hand card with its owner during an Action Round, the arguments of a sponsorship.
+const sponsorStarts = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
+  : ownHand(engine).map(([seat, card]) => [same((seat!.ts as { seatId: string }).seatId), card!]).slice(0, 24);
+// The same with the faction or an Inner Circle character of the seat as sponsor.
+const sponsorFinishes = (engine: Engine): ProbeArgument[][] => sponsorStarts(engine).flatMap(([seat, card]) => {
+  const characters = characterCards(engine).filter(c => c.controllerSeat === seat!.ts && c.zone === "innerCircle").slice(0, 3);
+  return ["faction", ...characters.map(c => c.id)].map(sponsor => [seat!, card!, same(sponsor)]);
+}).slice(0, 48);
+// The state a sponsorship probe starts from: no prompt, and readied for the readied variants.
+const sponsorProbe = (method: "beginSponsor" | "finishSponsor", ready: boolean) => (copy: Engine, actor: string, card: CardInstance, sponsor?: string) => {
+  copy.state.pending = null;
+  if (ready) readyBoard(copy);
+  return (method === "beginSponsor" ? internal(copy).beginSponsor!(actor, card.id) : internal(copy).finishSponsor!(actor, card.id, sponsor)) ?? null;
+};
 // Pairs of cards on the board of different controllers, attacker then target, at most 24.
 const attackPairs = (engine: Engine): ProbeArgument[][] => {
   const board = [...characterCards(engine), ...fleetCards(engine)];
@@ -632,6 +646,11 @@ export const PROBES: readonly ProbeSpec[] = [
       readyBoard(copy);
       return internal(copy).beginActivate!(actor, source.id) ?? null;
     } },
+  // A sponsorship on a copy: the prompt or the whole entry that follows.
+  { method: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", false) },
+  { method: "beginSponsorReadied", variantOf: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", true) },
+  { method: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", false) },
+  { method: "finishSponsorReadied", variantOf: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", true) },
   // actionOptions on a copy with the board readied and influence added, which reaches more abilities.
   { method: "actionOptionsReadied", variantOf: "actionOptions", mutates: true,
     calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [],

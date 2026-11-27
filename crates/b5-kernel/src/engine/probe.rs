@@ -46,6 +46,8 @@ pub const METHODS: &[&str] = &[
     "beginResolution",
     "beginResolutionForced",
     "beginResolutionRound",
+    "beginSponsor",
+    "beginSponsorReadied",
     "behavior",
     "bluffRevealBanned",
     "calculateInitiative",
@@ -95,6 +97,8 @@ pub const METHODS: &[&str] = &[
     "factionMaySponsor",
     "factionPairChoices",
     "finalPaymentHooks",
+    "finishSponsor",
+    "finishSponsorReadied",
     "fleetHasLeaderSpace",
     "fleetLeaderAdmissionAllowed",
     "fleetLeaderAllowed",
@@ -406,6 +410,28 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             let id = arguments.card(1)?.id.clone();
             mutate(engine, |copy| copy.probe_begin_activate(seat, &id, true))
+        }
+        "beginSponsor" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_sponsor(seat, &id, None, false))
+        }
+        "beginSponsorReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_sponsor(seat, &id, None, true))
+        }
+        "finishSponsor" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let sponsor = arguments.text(2)?;
+            mutate(engine, |copy| copy.probe_sponsor(seat, &id, Some(sponsor), false))
+        }
+        "finishSponsorReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let sponsor = arguments.text(2)?;
+            mutate(engine, |copy| copy.probe_sponsor(seat, &id, Some(sponsor), true))
         }
         "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
         "canParticipate" => {

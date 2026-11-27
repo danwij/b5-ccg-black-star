@@ -218,7 +218,7 @@ impl Engine {
 
     // ts: Engine.prepareDarkLegacy
     /// Without a Shadow or Vorlon legacy enhancement nothing is asked.
-    fn prepare_dark_legacy_guard(&self, actor: &str) -> EngineResult<()> {
+    pub(crate) fn prepare_dark_legacy_guard(&self, actor: &str) -> EngineResult<()> {
         for source in controlled(&self.state.instances, actor) {
             if self.in_play(source)
                 && self.behavior(source)?.is_some_and(|b| {
@@ -259,7 +259,7 @@ impl Engine {
     // ts: Engine.reactionCardPayment
     /// A shadow-requirement card's restricted budget, copied applications and balance limits are
     /// not translated.
-    fn reaction_card_payment(
+    pub(crate) fn reaction_card_payment(
         &mut self,
         actor: &str,
         card_id: &str,
@@ -285,7 +285,7 @@ impl Engine {
         {
             return unsupported("reactionCardPayment: a continuity limit");
         }
-        if let Some(error) = self.pay_influence_outside_actions(actor, amount)? {
+        if let Some(error) = self.pay_influence(actor, amount)? {
             return Ok(Some(error));
         }
         // ts: Engine.recordAidEntryPayment

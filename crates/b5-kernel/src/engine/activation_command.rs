@@ -1028,7 +1028,7 @@ impl Engine {
     // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence, during an action
     /// A seat applies its own influence for an ability. Credit chips, corporate debts,
     /// corporations and copied events are refused. Returns TypeScript's error message.
-    fn pay_activation_influence(
+    pub(crate) fn pay_activation_influence(
         &mut self,
         actor: &str,
         amount: f64,

@@ -502,7 +502,7 @@ impl Engine {
 
     // ts: Engine.plagueBans
     /// R1 multi-side results apply even when the initiator lost for aftermath purposes.
-    fn plague_bans(&self, definition: &CardDefinition) -> EngineResult<bool> {
+    pub(crate) fn plague_bans(&self, definition: &CardDefinition) -> EngineResult<bool> {
         if definition.printed_race.as_deref() != Some("Non-Aligned") {
             return Ok(false);
         }
@@ -829,7 +829,7 @@ impl Engine {
     }
 
     // ts: Engine.rangerOneAvailable
-    fn ranger_one_available(&self, definition: &CardDefinition) -> EngineResult<bool> {
+    pub(crate) fn ranger_one_available(&self, definition: &CardDefinition) -> EngineResult<bool> {
         let behavior = self.definition_behavior(definition)?;
         let inherent = behavior
             .as_ref()
