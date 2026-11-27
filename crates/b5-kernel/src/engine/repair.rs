@@ -49,7 +49,7 @@ impl Engine {
     }
 
     // ts: Engine.hostRepairMaxPerTurn
-    fn host_repair_max_per_turn(&self, card: &CardInstance) -> EngineResult<f64> {
+    pub(super) fn host_repair_max_per_turn(&self, card: &CardInstance) -> EngineResult<f64> {
         let mut cap = 0.0;
         for attached in self.state.instances.values() {
             if attached.attached_to.as_deref() != Some(card.id.as_str())

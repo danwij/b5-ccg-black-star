@@ -12,6 +12,7 @@ use super::{
     post_dispatch::reconcile_restricted_influence,
 };
 use crate::model::{
+    AbilityName,
     Behavior, CardInstance, CardType, ConflictBehavior, ConflictState, ConflictStateStatus,
     ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, GroupServiceTargets,
     JsNumber,
@@ -685,6 +686,8 @@ impl Engine {
                             || kind == "grantAbilityConversion"
                             || kind == "participationPolicy"
                             || kind == "addMark"
+                            || kind == "repairPerBaseMilitary"
+                            || kind == "removeDamage"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -792,6 +795,25 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "repairPerBaseMilitary" => {
+                let per = op
+                    .get("per")
+                    .and_then(Value::as_f64)
+                    .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
+                self.repair_per_base_military(actor, source_id, amount()?, per, targets)
+            }
+            "removeDamage" => self.remove_damage_by_repair(op, targets, amount()?),
+            "restoreAppliedInfluence" => {
+                let amount = safe_integer(amount()?, "restoreAppliedInfluence")?;
+                let seat = self
+                    .state
+                    .factions
+                    .iter_mut()
+                    .find(|seat| seat.seat_id == actor)
+                    .ok_or(EngineError::Invariant("a seat is missing"))?;
+                seat.applied_influence -= amount.min(seat.applied_influence);
+                Ok(())
+            }
             "drawCards" => {
                 let seat = if who == Some("target") {
                     self.target_seat(&borrowed(targets), actor)
@@ -932,6 +954,157 @@ impl Engine {
             }
             other => Err(EngineError::Unsupported(reward_op_path(other))),
         }
+    }
+
+    // ts: the repairPerBaseMilitary op of Engine.applyApplicableOps, with repairBaseMilitary
+    fn repair_per_base_military(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        amount: f64,
+        per: f64,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let Some(target) = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Err(EngineError::Rejected("Choose a fleet to repair.".to_owned()));
+        };
+        // `restingAbility`: Military with every card ready, no leader and no conflict.
+        let mut resting = self.state.clone();
+        let characters: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .map(|card| Ok((card.id.clone(), self.def(card)?.primary_type)))
+            .collect::<EngineResult<Vec<_>>>()?
+            .into_iter()
+            .filter(|(_, kind)| *kind == CardType::Character)
+            .map(|(id, _)| id)
+            .collect();
+        let ids: Vec<String> = resting.instances.keys().cloned().collect();
+        for id in ids {
+            let card = resting
+                .instances
+                .get_mut(&id)
+                .ok_or(EngineError::Invariant("a resting card"))?;
+            card.rotated = false;
+            card.leader_of = None;
+            card.additional_leader_of = None;
+            if characters.contains(&id) {
+                card.neutralized = false;
+                card.normal_damage = 0;
+                card.severe_damage = 0;
+            }
+        }
+        resting.conflicts = Vec::new();
+        resting.attack_context = None;
+        let definition = self.def(target)?;
+        let reader = self.reader_over(&resting);
+        let card = resting
+            .instances
+            .get(&target.id)
+            .ok_or(EngineError::Invariant("a resting card"))?;
+        let base = reader.pre_damage_ability(card, &definition, AbilityName::Military, &[])?;
+        let op = serde_json::from_value(json!({
+            "op": "removeDamage",
+            "kind": "normal",
+            "amount": amount * (base / per).floor(),
+            "repair": true,
+        }))
+        .map_err(|error| EngineError::Unrepresentable(format!("a repair op: {error}")))?;
+        self.apply_ops(actor, source_id, &[op], targets)
+    }
+
+    // ts: the removeDamage op of Engine.applyApplicableOps, as a repair
+    /// Healing applies its influence cost, which is not translated.
+    fn remove_damage_by_repair(
+        &mut self,
+        op: &Value,
+        targets: &[String],
+        amount: f64,
+    ) -> EngineResult<()> {
+        if op.get("repair").and_then(Value::as_bool) != Some(true) {
+            return Err(EngineError::Unsupported("applyOps: removeDamage by healing"));
+        }
+        let Some(target) = targets
+            .first()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Err(EngineError::Rejected(
+                "Choose a damage recipient.".to_owned(),
+            ));
+        };
+        // `fleetDamageRemovalBlocked` is the first clause of `fleetRepairBlocked`.
+        if self.fleet_repair_blocked(target)? {
+            return Ok(());
+        }
+        let severe = op.get("kind").and_then(Value::as_str) == Some("severe");
+        let cap = self.host_repair_max_per_turn(target)?;
+        let floor = if op.get("withoutHealing").and_then(Value::as_bool) == Some(true) {
+            0.0
+        } else {
+            self.normal_damage_floor(target)?
+        };
+        let mut removed = js::min(
+            amount,
+            if severe {
+                target.severe_damage as f64
+            } else {
+                js::max(0.0, target.normal_damage as f64 - floor)
+            },
+        );
+        if cap > 0.0 {
+            let before = target.normal_damage_removed_this_turn.unwrap_or(0) as f64;
+            removed = js::min(removed, js::max(0.0, cap - before));
+        }
+        let removed = safe_integer(removed, "removeDamage")?;
+        let (id, generation, seat) = (
+            target.id.clone(),
+            target.entry_generation,
+            target.controller_seat.clone(),
+        );
+        // `discardAftermathsOnHostFullyRepaired`
+        let left = target.normal_damage + target.severe_damage - removed;
+        if left <= 0 {
+            for attached in self.state.instances.values() {
+                guard(
+                    attached.attached_to.as_deref() == Some(id.as_str())
+                        && !attached.neutralized
+                        && self.in_play(attached)
+                        && self.behavior(attached)?.is_some_and(|b| {
+                            b.aftermath
+                                .as_ref()
+                                .is_some_and(|a| a.discard_when_host_fully_repaired.is_some())
+                        }),
+                    "discardAftermathsOnHostFullyRepaired",
+                )?;
+            }
+        }
+        let card = self
+            .state
+            .instances
+            .get_mut(&id)
+            .ok_or(EngineError::Invariant("a repaired card"))?;
+        if severe {
+            card.severe_damage -= removed;
+        } else {
+            card.normal_damage -= removed;
+        }
+        card.normal_damage_removed_this_turn =
+            Some(card.normal_damage_removed_this_turn.unwrap_or(0) + removed);
+        let turn = self.state.turn;
+        self.record_benefit(json!({
+            "kind": "damageRemoval",
+            "seatId": seat,
+            "amount": removed,
+            "targetInstanceId": id,
+            "targetEntryGeneration": generation,
+            "severeRemoval": severe,
+            "repairRemoval": true,
+            "effectTurn": turn,
+        }))
     }
 
     // ts: the drawCards op of Engine.applyApplicableOps

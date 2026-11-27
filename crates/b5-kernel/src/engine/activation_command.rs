@@ -20,7 +20,7 @@ use crate::model::{
 use serde_json::{Map, Value, json};
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 28] = [
+const COMMAND_KEYS: [&str; 29] = [
     "choiceId",
     "label",
     "rotate",
@@ -49,10 +49,11 @@ const COMMAND_KEYS: [&str; 28] = [
     "targetTypes",
     "casteConversions",
     "drawKeepOrder",
+    "selfDamageRestoreFloor",
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 7] = [
+const COMMAND_OPS: [&str; 8] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -60,6 +61,7 @@ const COMMAND_OPS: [&str; 7] = [
     "gainInfluence",
     "grantCombatRestriction",
     "participationPolicy",
+    "repairPerBaseMilitary",
 ];
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -76,6 +78,21 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 
 fn flag(value: Option<bool>) -> bool {
     value.unwrap_or(false)
+}
+
+/// Refuse an ability that carries an effect op outside [`COMMAND_OPS`].
+pub(super) fn command_ops(ability: &ActivatedBehavior) -> EngineResult<()> {
+    let value = serde_json::to_value(&ability.ops).map_err(|error| {
+        EngineError::Unrepresentable(format!("an ability's effect ops: {error}"))
+    })?;
+    for op in value.as_array().into_iter().flatten() {
+        let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        guard(
+            !COMMAND_OPS.contains(&name),
+            "activate: an untranslated effect op",
+        )?;
+    }
+    Ok(())
 }
 
 impl Engine {
@@ -300,7 +317,7 @@ impl Engine {
         let behavior = behavior.as_deref().ok_or(EngineError::Invariant(
             "an activation: the source's behavior",
         ))?;
-        self.activation_preview_guards(actor, card, behavior)?;
+        self.activation_preview_guards(behavior)?;
         let grouped = behavior
             .group
             .as_ref()
@@ -401,24 +418,13 @@ impl Engine {
                 .any(|key| !COMMAND_KEYS.contains(&key.as_str())),
             "activate: an untranslated ability field",
         )?;
-        for op in fields
-            .get("ops")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
-            let name = op.get("op").and_then(Value::as_str).unwrap_or("");
-            guard(
-                !COMMAND_OPS.contains(&name),
-                "activate: an untranslated effect op",
-            )?;
-        }
+        command_ops(ability)?;
         super::activation_options::supported(ability)
     }
 
     // ts: Engine.beginActivateWithChoice
     /// `alwynAbility`, `repairLedFleet` and `orderedDiscard` are not command fields.
-    fn begin_activate_with_choice(
+    pub(super) fn begin_activate_with_choice(
         &mut self,
         actor: &str,
         instance_id: &str,
@@ -440,7 +446,7 @@ impl Engine {
             return rejected("No conflicts may be initiated this turn.");
         }
         if activated.target == ActivatedBehaviorTarget::NoneValue {
-            return self.finish_activate(actor, instance_id, None, &activated);
+            return self.finish_activate(actor, instance_id, None, &activated, None);
         }
         let options = self.activation_target_options(actor, card, supported)?;
         if options.is_empty() {
@@ -448,7 +454,7 @@ impl Engine {
         }
         if let [(only, _)] = options.as_slice() {
             let only = only.clone();
-            return self.finish_activate(actor, instance_id, Some(&only), &activated);
+            return self.finish_activate(actor, instance_id, Some(&only), &activated, None);
         }
         let mut generations = Map::new();
         for (id, _) in &options {
@@ -461,10 +467,16 @@ impl Engine {
             .clone()
             .unwrap_or_else(|| "default".to_owned());
         let generation = card.entry_generation;
-        let listed: Vec<Value> = options
-            .iter()
-            .map(|(id, label)| json!({ "id": id, "label": label }))
-            .collect();
+        let mut listed = Vec::with_capacity(options.len());
+        for (id, label) in &options {
+            let mut option = json!({ "id": id, "label": label });
+            if let Some(development) = self.ability_development_preview(actor, card, Some(id))?
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("development".to_owned(), development);
+            }
+            listed.push(option);
+        }
         let partial = json!({
             "chooserSeat": actor,
             "kind": "target",
@@ -500,7 +512,7 @@ impl Engine {
         let behavior = behavior.as_deref().ok_or(EngineError::Invariant(
             "an activation: the source's behavior",
         ))?;
-        self.activation_preview_guards(actor, source, behavior)?;
+        self.activation_preview_guards(behavior)?;
         self.action_opportunity_guard(behavior)?;
         let fleet_ability = behavior
             .fleet
@@ -643,12 +655,13 @@ impl Engine {
     // ts: Engine.finishActivate, its generic path
     /// Every branch of TypeScript's method that reads a field outside [`COMMAND_KEYS`] is absent:
     /// the caller's [`Engine::command_ability`] refused such abilities.
-    fn finish_activate(
+    pub(super) fn finish_activate(
         &mut self,
         actor: &str,
         instance_id: &str,
         target_id: Option<&str>,
         activated: &ActivatedBehavior,
+        variable_amount: Option<f64>,
     ) -> EngineResult<()> {
         let supported = self.command_ability(activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
@@ -689,11 +702,23 @@ impl Engine {
                 return rejected("Choose a legal target.");
             }
         }
+        if let Some(floor) = activated.self_damage_restore_floor
+            && !self.self_damage_chosen(actor, instance_id, floor.0, variable_amount)?
+        {
+            return Ok(());
+        }
+        let card = self
+            .state
+            .instances
+            .get(instance_id)
+            .ok_or(EngineError::Invariant("an activation: the source"))?;
+        let behavior = self.behavior(card)?;
         guard(
-            behavior
-                .character
-                .as_ref()
-                .is_some_and(|c| flag(c.replace_sheridan_reborn)),
+            behavior.as_deref().is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| flag(c.replace_sheridan_reborn))
+            }),
             "replaceWithSheridanReborn",
         )?;
         let influence = activated.influence_cost.map_or(0.0, |cost| cost.0);
@@ -729,7 +754,8 @@ impl Engine {
         }
         let action_id = self.begin_card_action(instance_id, &key)?;
         let previous = self.context.current_source_action_id.replace(action_id);
-        let applied = self.activation_effects(actor, instance_id, target_id, activated);
+        let applied =
+            self.activation_effects(actor, instance_id, target_id, activated, variable_amount);
         self.context.current_source_action_id = previous;
         applied?;
         let card = self
@@ -758,7 +784,20 @@ impl Engine {
         instance_id: &str,
         target_id: Option<&str>,
         activated: &ActivatedBehavior,
+        variable_amount: Option<f64>,
     ) -> EngineResult<()> {
+        if activated.self_damage_restore_floor.is_some() {
+            let amount = variable_amount
+                .ok_or(EngineError::Invariant("self damage: a chosen amount"))?;
+            self.add_direct_damage(instance_id, amount)?;
+            let op = serde_json::from_value(
+                json!({ "op": "restoreAppliedInfluence", "amount": amount }),
+            )
+            .map_err(|error| {
+                EngineError::Unrepresentable(format!("an influence restore op: {error}"))
+            })?;
+            self.apply_ops(actor, instance_id, &[op], &[])?;
+        }
         if let Some(conversions) = activated.caste_conversions.as_ref()
             && let Some(target_id) = target_id
         {
@@ -792,6 +831,61 @@ impl Engine {
             self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         Ok(())
+    }
+
+    // ts: the selfDamageRestoreFloor prompt and check of Engine.finishActivate
+    /// `false` when the amount is still to be chosen and the prompt has been raised.
+    fn self_damage_chosen(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        floor: f64,
+        amount: Option<f64>,
+    ) -> EngineResult<bool> {
+        let card = self
+            .state
+            .instances
+            .get(instance_id)
+            .ok_or(EngineError::Invariant("an activation: the source"))?;
+        let definition = self.def(card)?;
+        let military = self
+            .reader()
+            .current_ability(card, &definition, AbilityName::Military)?;
+        let applied = faction(&self.state, actor)?.applied_influence as f64;
+        let maximum = js::max(0.0, js::min(applied, (military - floor).floor()));
+        if let Some(amount) = amount {
+            if amount.fract() != 0.0 || amount < 0.0 || amount > maximum {
+                return rejected("That damage/restoration amount is no longer legal.");
+            }
+            return Ok(true);
+        }
+        let maximum = super::helpers::safe_integer(maximum, "a restore maximum")?;
+        let generation = card.entry_generation;
+        let options: Vec<Value> = (0..=maximum)
+            .map(|n| {
+                json!({ "id": n.to_string(), "label": format!("Apply {n} damage; restore {n} influence") })
+            })
+            .collect();
+        let turn = self.state.turn;
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": format!("Choose damage to apply and equal spent influence to restore (0-{maximum})."),
+            "publicPrompt": format!("{} is choosing damage and restored influence.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("location-damage-restore"));
+        resume.insert("sourceId".to_owned(), json!(instance_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("turn".to_owned(), json!(turn));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(false)
     }
 
     // ts: the drawKeepOrder branch of Engine.finishActivate
@@ -841,8 +935,8 @@ impl Engine {
     }
 
     // ts: Engine.startSustainedBoost
-    /// A boost of one targeted card by a fixed, source-derived or mark-derived amount. The other
-    /// recipients, amounts and boost kinds are refused.
+    /// A boost of a target, the actor's ambassador or every card of one name. The assistant
+    /// bonuses and the kinds that other pipelines read are refused.
     fn start_sustained_boost(
         &mut self,
         actor: &str,
@@ -851,17 +945,12 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<()> {
         guard(
-            spec.actor_ambassador.is_some()
-                || spec.all_named.is_some()
-                || spec.target_mark_amount.is_some()
-                || spec.target_half_psi.is_some()
-                || spec.ability_amounts.is_some()
-                || spec.assistant.is_some()
+            spec.assistant.is_some()
                 || spec.assistant_printed_bonus.is_some()
                 || spec.assistant_printed_extra.is_some(),
-            "startSustainedBoost: an untranslated recipient or amount",
+            "startSustainedBoost: an assistant bonus",
         )?;
-        let mut abilities: Vec<AbilityName> = match spec.kind {
+        let abilities: Vec<AbilityName> = match spec.kind {
             SustainedBoostSpecKind::SourceMilitary => vec![AbilityName::Military],
             SustainedBoostSpecKind::SourcePsi => vec![AbilityName::Psi],
             SustainedBoostSpecKind::Ability => vec![spec.ability.ok_or(
@@ -874,8 +963,8 @@ impl Engine {
                 AbilityName::Psi,
                 AbilityName::Leadership,
             ],
-            SustainedBoostSpecKind::Nonzero
-            | SustainedBoostSpecKind::SuppressStrife
+            SustainedBoostSpecKind::Nonzero => super::participation::ABILITIES.to_vec(),
+            SustainedBoostSpecKind::SuppressStrife
             | SustainedBoostSpecKind::ReadyLock
             | SustainedBoostSpecKind::SheridanMarks
             | SustainedBoostSpecKind::Pacification => {
@@ -897,26 +986,7 @@ impl Engine {
         }) {
             self.stop_sustained_ability(source_id)?;
         }
-        let target = target_id
-            .and_then(|id| self.state.instances.get(id))
-            .ok_or(EngineError::Invariant("a sustained boost: its target"))?;
-        if spec.existing_abilities_only == Some(true) {
-            let definition = self.def(target)?;
-            let printed = &definition.printed_abilities;
-            let character = definition.primary_type == CardType::Character;
-            abilities = super::participation::ABILITIES
-                .into_iter()
-                .filter(|ability| match ability {
-                    AbilityName::Diplomacy => printed.diplomacy.is_some(),
-                    AbilityName::Intrigue => printed.intrigue.is_some(),
-                    AbilityName::Psi => printed.psi.is_some(),
-                    AbilityName::Leadership => printed.leadership.is_some() || character,
-                    AbilityName::Military => printed.military.is_some(),
-                })
-                .collect();
-        }
-        let target_id = target.id.clone();
-        let target_generation = target.entry_generation;
+        let recipients = self.boost_recipients(actor, spec, target_id)?;
         let id = format!("sustained-ability-{}", self.state.next_serial);
         self.state.next_serial += 1;
         let source = self
@@ -929,10 +999,7 @@ impl Engine {
             id: id.clone(),
             generation,
             spec: spec.clone(),
-            targets: vec![IdGeneration {
-                id: target_id.clone(),
-                generation: target_generation,
-            }],
+            targets: recipients.clone(),
         };
         source.sustained_ability = Some(boost.clone());
         // `latestCardAction`
@@ -971,58 +1038,148 @@ impl Engine {
             | SustainedBoostSpecKind::Pacification => spec.amount.map(|amount| amount as f64),
         };
         let action_id = self.ongoing_action_id(source_id)?;
-        for ability in abilities {
+        for recipient in &recipients {
             let target = self
                 .state
                 .instances
-                .get(&target_id)
+                .get(&recipient.id)
                 .ok_or(EngineError::Invariant("a sustained boost: its target"))?;
-            let target_amount = match spec.source_faction_mark_amount {
-                Some(mark) => Some(self.faction_mark_total(faction(&self.state, actor)?, mark)?),
-                None => amount,
+            // `targetAmount`, read once, before this recipient's abilities change.
+            let target_amount = if let Some(mark) = spec.source_faction_mark_amount {
+                Some(self.faction_mark_total(faction(&self.state, actor)?, mark)?)
+            } else if let Some(mark) = spec.target_mark_amount {
+                Some(self.mark_total(target, mark)?)
+            } else if spec.target_half_psi == Some(true) {
+                let definition = self.def(target)?;
+                let psi = self
+                    .reader()
+                    .current_ability(target, &definition, AbilityName::Psi)?;
+                // `roundUpFraction(psi, 2)`
+                Some((psi / 2.0).ceil())
+            } else {
+                amount
             };
-            let target_amount = target_amount.ok_or(EngineError::Unsupported(
-                "startSustainedBoost: a boost without an amount",
-            ))?;
-            if target_amount <= 0.0 || self.host_blocks_ability_increases(target)? {
-                continue;
+            let mut named = abilities.clone();
+            if spec.existing_abilities_only == Some(true) {
+                let definition = self.def(target)?;
+                let printed = &definition.printed_abilities;
+                let character = definition.primary_type == CardType::Character;
+                named = super::participation::ABILITIES
+                    .into_iter()
+                    .filter(|ability| match ability {
+                        AbilityName::Diplomacy => printed.diplomacy.is_some(),
+                        AbilityName::Intrigue => printed.intrigue.is_some(),
+                        AbilityName::Psi => printed.psi.is_some(),
+                        AbilityName::Leadership => printed.leadership.is_some() || character,
+                        AbilityName::Military => printed.military.is_some(),
+                    })
+                    .collect();
             }
-            let modifier = ContinuousMod {
-                assistant_printed_extra: None,
-                card_action_id: action_id.clone(),
-                after_modifiers: None,
-                family: None,
-                requires_existing_psi: None,
-                sustain_action_id: Some(id.clone()),
-                source_generation: Some(generation),
-                ability,
-                amount: super::helpers::safe_integer(target_amount, "a boost amount")?,
-                until: if spec.while_rotated == Some(true) {
-                    ContinuousModUntil::WhileSourceRotated
-                } else {
-                    ContinuousModUntil::EndOfTurn
-                },
-                source_id: source_id.to_owned(),
-                creates_psi: false,
-                per_mark: None,
-                per_mark_amount: None,
-            };
-            self.state
-                .instances
-                .get_mut(&target_id)
-                .ok_or(EngineError::Invariant("a sustained boost: its target"))?
-                .continuous
-                .push(modifier);
+            for ability in named {
+                let target = self
+                    .state
+                    .instances
+                    .get(&recipient.id)
+                    .ok_or(EngineError::Invariant("a sustained boost: its target"))?;
+                if spec.kind == SustainedBoostSpecKind::Nonzero {
+                    let definition = self.def(target)?;
+                    if self
+                        .reader()
+                        .current_ability(target, &definition, ability)?
+                        <= 0.0
+                    {
+                        continue;
+                    }
+                }
+                // `spec.abilityAmounts?.[ability] ?? targetAmount`
+                let listed = spec
+                    .ability_amounts
+                    .as_ref()
+                    .and_then(|amounts| match ability {
+                        AbilityName::Diplomacy => amounts.diplomacy,
+                        AbilityName::Intrigue => amounts.intrigue,
+                        AbilityName::Psi => amounts.psi,
+                        AbilityName::Leadership => amounts.leadership,
+                        AbilityName::Military => amounts.military,
+                    });
+                let value = listed.map(|value| value as f64).or(target_amount).ok_or(
+                    EngineError::Unsupported("startSustainedBoost: a boost without an amount"),
+                )?;
+                if value <= 0.0 || self.host_blocks_ability_increases(target)? {
+                    continue;
+                }
+                let modifier = ContinuousMod {
+                    assistant_printed_extra: None,
+                    card_action_id: action_id.clone(),
+                    after_modifiers: None,
+                    family: None,
+                    requires_existing_psi: None,
+                    sustain_action_id: Some(id.clone()),
+                    source_generation: Some(generation),
+                    ability,
+                    amount: super::helpers::safe_integer(value, "a boost amount")?,
+                    until: if spec.while_rotated == Some(true) {
+                        ContinuousModUntil::WhileSourceRotated
+                    } else {
+                        ContinuousModUntil::EndOfTurn
+                    },
+                    source_id: source_id.to_owned(),
+                    creates_psi: false,
+                    per_mark: None,
+                    per_mark_amount: None,
+                };
+                self.state
+                    .instances
+                    .get_mut(&recipient.id)
+                    .ok_or(EngineError::Invariant("a sustained boost: its target"))?
+                    .continuous
+                    .push(modifier);
+            }
         }
         guard(
             spec.neutralize_source_with_target == Some(true)
-                && self
-                    .state
-                    .instances
-                    .get(&target_id)
-                    .is_some_and(|target| target.neutralized),
+                && recipients.iter().any(|recipient| {
+                    self.state
+                        .instances
+                        .get(&recipient.id)
+                        .is_some_and(|target| target.neutralized)
+                }),
             "startSustainedBoost: neutralizing the source",
         )
+    }
+
+    /// The cards a sustained boost applies to, in TypeScript's order.
+    fn boost_recipients(
+        &self,
+        actor: &str,
+        spec: &SustainedBoostSpec,
+        target_id: Option<&str>,
+    ) -> EngineResult<Vec<IdGeneration>> {
+        let reference = |card: &CardInstance| IdGeneration {
+            id: card.id.clone(),
+            generation: card.entry_generation,
+        };
+        if spec.actor_ambassador == Some(true) {
+            let ambassador = self
+                .ambassador_card(faction(&self.state, actor)?)
+                .ok_or(EngineError::Unsupported(
+                    "startSustainedBoost: a missing ambassador",
+                ))?;
+            return Ok(vec![reference(ambassador)]);
+        }
+        if let Some(name) = spec.all_named.as_deref().filter(|name| !name.is_empty()) {
+            let mut named = Vec::new();
+            for card in self.state.instances.values() {
+                if self.in_play(card) && self.def(card)?.name == name {
+                    named.push(reference(card));
+                }
+            }
+            return Ok(named);
+        }
+        let target = target_id
+            .and_then(|id| self.state.instances.get(id))
+            .ok_or(EngineError::Invariant("a sustained boost: its target"))?;
+        Ok(vec![reference(target)])
     }
 
     // ts: payWithPolicy (final-payments.ts), through Engine.payInfluence, during an action

@@ -7,7 +7,7 @@
 // this list and the addon's `probe-methods` know; see crates/b5-kernel/src/engine/probe.rs.
 import type { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
-import type { CardInstance } from "../../packages/engine-kernel/src/model";
+import type { CardInstance, PendingChoice } from "../../packages/engine-kernel/src/model";
 import {
   baseAbility, cardTextBlanked, characterMarkCount, currentAbility, declarationBlanks, effectiveInfluenceRating, effectiveLoyalties,
   effectivePrintedAbility, effectiveTraits, factionMarkCount, hostEffectSources, powerOf, preDamageAbility, shadowWarThreshold, tableEnhancements,
@@ -587,6 +587,11 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "alytLegal", calls: leaderPairs },
   { method: "chainOfCommandBlocksLead", calls: engine => characterCards(engine).map(card => [{ ts: card, rust: card.id }]) },
   { method: "abilityDevelopmentPreview", calls: engine => leaderPairs(engine).map(([leader, fleet]) => [same((leader!.ts as CardInstance).controllerSeat), leader!, fleet!]) },
+  // The same preview without a leader target, for each card with an activated ability.
+  { method: "abilityDevelopmentPreviewBoard", variantOf: "abilityDevelopmentPreview",
+    calls: engine => engine.state.status !== "playing" ? [] : [...new Set(activations(engine).map(({ card }) => card))]
+      .map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]),
+    run: (engine: Engine, actor: string, source: CardInstance) => internal(engine).abilityDevelopmentPreview!(actor, source) },
   { method: "defenseTreatyAuthority", calls: engine => fleetCards(engine).flatMap(fleet => engine.state.factions.map(seat => [same(seat.seatId), { ts: fleet, rust: fleet.id }])) },
   { method: "highestBid", calls: () => [[]] },
   // Participation and the strength its labels report, for each conflict in play.
@@ -631,6 +636,31 @@ export const PROBES: readonly ProbeSpec[] = [
       copy.state.pending = null;
       readyBoard(copy);
       return internal(copy).beginActivate!(actor, source.id) ?? null;
+    } },
+  // beginActivate on the readied board, then answers to the activation prompts it opens, the lists
+  // starting at option `pick`. With `stale`, the source changes entry before the first answer.
+  { method: "activationAnswer", variantOf: "beginActivate", mutates: true,
+    calls: engine => activationStarts(engine).flatMap(([actor, card]) =>
+      [[0, false], [1, false], [0, true]].map(([pick, stale]) => [actor!, card!, same(pick), same(stale)])),
+    run: (copy: Engine, actor: string, source: CardInstance, pick: number, stale: boolean) => {
+      const e = internal(copy);
+      copy.state.pending = null;
+      readyBoard(copy);
+      e.beginActivate!(actor, source.id);
+      if (stale) copy.state.instances[source.id]!.entryGeneration += 1;
+      const answered: string[] = [];
+      for (let step = 0; step < 3; step++) {
+        const pending = copy.state.pending as PendingChoice | null;
+        const flow = String(pending?.resume.flow);
+        if (!pending || !["activate-choice", "activate-target", "aftermath-copies", "location-draw-keep", "location-damage-restore"].includes(flow)) break;
+        const listed = pending.options.length;
+        if (!listed || listed < pending.min) break;
+        const optionIds = Array.from({ length: pending.min }, (_, index) => pending.options[(pick + index) % listed]!.id);
+        const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds }) as { message: string } | null;
+        if (error) { answered.push(error.message); break; }
+        answered.push(flow);
+      }
+      return answered;
     } },
   // actionOptions on a copy with the board readied and influence added, which reaches more abilities.
   { method: "actionOptionsReadied", variantOf: "actionOptions", mutates: true,
