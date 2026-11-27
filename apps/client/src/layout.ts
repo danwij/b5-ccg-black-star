@@ -1,4 +1,5 @@
 import type { SeatObservation } from "@b5/rules-api";
+import { orderedHand } from "./hand-order";
 
 export interface HitBox {
   id: string;
@@ -34,7 +35,7 @@ export function layoutScreen(width: number, height: number, observation: SeatObs
     boxes.push({ id: "menu:back", x: 24, y: 24, w: 160, h: 40, label: "Back to table", kind: "menu" });
     return boxes;
   }
-  const hand = observation.hand;
+  const hand = orderedHand(observation.hand);
   const handY = height - (phone ? 120 : 150);
   hand.forEach((card, index) => {
     const cardW = phone ? 96 : 120;
