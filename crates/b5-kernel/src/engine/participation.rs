@@ -751,15 +751,8 @@ impl Engine {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
-        guard(
-            self.context.native_character_actor.is_some(),
-            "nativeCharacterActor",
-        )?;
-        if !self.messiah_action_allowed(
-            card,
-            NativeCharacterActionKind::Participate,
-            Some(&conflict.id),
-        )? {
+        let kind = self.rotation_kind(card, NativeCharacterActionKind::Participate);
+        if !self.messiah_action_allowed(card, kind, Some(&conflict.id))? {
             return Ok(false);
         }
         // ts: Engine.rotationAllowedForRecipient

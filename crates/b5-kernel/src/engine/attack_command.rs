@@ -1,0 +1,2491 @@
+//! The Action Round's `attack:` answer: `attack`, `beginAttackDamage`, `resolveAttackDamage` and
+//! the damage batch, for an attack on a participant of an initiated conflict. Attacks outside a
+//! conflict, ability and conversion choices, response windows, damage protections, interruptions,
+//! led attacking fleets and the card effects on this path are reported as untranslated.
+//!
+//! Each guard fails when a card or record that could make TypeScript act is present, which is
+//! stricter than TypeScript's own condition.
+
+use super::{
+    Engine,
+    attack_damage::Packet,
+    content::get_behavior,
+    error::{EngineError, EngineResult},
+    helpers::{at, at_mut, controlled, faction, safe_integer},
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
+};
+use crate::model::{
+    AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
+    ContinuityCardPolicy, NativeCharacterActionKind, OngoingCardPolicy,
+    TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+};
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn rejected<T>(message: &str) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.to_owned()))
+}
+
+/// A record of the typed state, built from the object TypeScript writes.
+fn record<T: DeserializeOwned>(what: &str, value: Value) -> EngineResult<T> {
+    serde_json::from_value(value)
+        .map_err(|error| EngineError::Unrepresentable(format!("{what}: {error}")))
+}
+
+fn text<T: serde::Serialize>(value: T) -> EngineResult<Value> {
+    serde_json::to_value(value)
+        .map_err(|error| EngineError::Unrepresentable(format!("an attack record: {error}")))
+}
+
+/// The attacker, the attacked card and the conflict named by an `attack:` option.
+#[derive(Debug, Clone)]
+struct Attack {
+    actor: String,
+    option: String,
+    attacker: String,
+    target: String,
+    conflict: String,
+}
+
+impl Attack {
+    fn parse(actor: &str, option: &str) -> Self {
+        let mut parts = option.split(':').skip(1);
+        let mut next = || parts.next().unwrap_or("").to_owned();
+        Self {
+            actor: actor.to_owned(),
+            option: option.to_owned(),
+            attacker: next(),
+            target: next(),
+            conflict: next(),
+        }
+    }
+}
+
+impl Engine {
+    fn attack_card(&self, id: &str) -> EngineResult<&CardInstance> {
+        self.state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Rejected("That attack is not legal.".to_owned()))
+    }
+
+    fn attack_card_mut(&mut self, id: &str) -> EngineResult<&mut CardInstance> {
+        self.state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("attack: a card"))
+    }
+
+    fn conflict_index(&self, id: &str) -> EngineResult<usize> {
+        self.state
+            .conflicts
+            .iter()
+            .position(|conflict| conflict.id == id)
+            .ok_or(EngineError::Rejected("That attack is not legal.".to_owned()))
+    }
+
+    fn conflict_at(&self, index: usize) -> EngineResult<&crate::model::ConflictState> {
+        at(&self.state.conflicts, index, "attack: the conflict")
+    }
+
+    fn conflict_at_mut(&mut self, index: usize) -> EngineResult<&mut crate::model::ConflictState> {
+        at_mut(&mut self.state.conflicts, index, "attack: the conflict")
+    }
+
+    /// Whether some card in play, with live text, satisfies the behavior test.
+    fn any_live(
+        &self,
+        test: impl Fn(&crate::model::Behavior) -> bool,
+    ) -> EngineResult<bool> {
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && self.behavior(source)?.is_some_and(|b| test(&b))
+                && !self.host_text_blanked(source)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// A face-down attached card, which a contingency trigger might reveal.
+    fn face_down_contingency(&self) -> bool {
+        self.state.instances.values().any(|card| {
+            card.face_down
+                && card
+                    .attached_to
+                    .as_deref()
+                    .is_some_and(|host| !host.is_empty())
+        })
+    }
+
+    // ts: Engine.ongoingConsent, for an attack
+    /// Only a protected Exodus fleet or Galen's ship of another seat asks for consent, which is
+    /// not translated.
+    pub(crate) fn attack_consent_guard(&self, actor: &str, option: &str) -> EngineResult<()> {
+        let target = option.split(':').nth(2).unwrap_or("");
+        let Some(card) = self.state.instances.get(target) else {
+            return Ok(());
+        };
+        guard(
+            card.controller_seat != actor
+                && self.in_play(card)
+                && !self.host_text_blanked(card)?
+                && matches!(
+                    self.ongoing_kind(card)?,
+                    Some(OngoingCardPolicy::Exodus | OngoingCardPolicy::GalenShip)
+                ),
+            "ongoingConsent",
+        )
+    }
+
+    // ts: Engine.activateParticipationBans and Engine.actionOptionBanned, then Engine.attack
+    pub(crate) fn attack_option(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        guard(
+            self.state
+                .participation_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.source_seat == actor),
+            "activateParticipationBans",
+        )?;
+        if self.action_option_banned(option)? {
+            return rejected("That canceled action cannot be repeated this turn.");
+        }
+        if self.bogged_down(actor) {
+            return rejected("You can only pass for the rest of this turn (Bogged Down).");
+        }
+        self.attack(actor, option)
+    }
+
+    /// An attack on a copy, from any state: the probe's whole attack command.
+    pub(crate) fn probe_attack(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.state.pending = None;
+        self.attack(actor, option)
+    }
+
+    /// `collarGunPermission` for an attack.
+    fn collar_gun_guard(&self, attack: &Attack) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            guard(
+                self.in_play(source)
+                    && source.attached_to.as_deref() == Some(attack.attacker.as_str())
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.collar_gun == Some(true))
+                    }),
+                "collarGunPermission",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.attack
+    fn attack(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let attack = Attack::parse(actor, option);
+        self.collar_gun_guard(&attack)?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        let character = self.def(attacker)?.primary_type == CardType::Character;
+        let generation = attacker.entry_generation;
+        let current = self
+            .context
+            .native_character_actor
+            .as_ref()
+            .is_some_and(|native| {
+                native.id == attack.attacker
+                    && native.generation == generation
+                    && native.kind == NativeCharacterActionKind::Attack
+            });
+        if character && !current {
+            let performer = super::NativeOffer {
+                actor: actor.to_owned(),
+                id: attack.attacker.clone(),
+                generation,
+                kind: NativeCharacterActionKind::Attack,
+                conflict_id: None,
+                payment_key: None,
+            };
+            self.with_native_character_actor(performer, |engine| engine.attack(actor, option))?;
+            return Ok(());
+        }
+        let attacker = self.attack_card(&attack.attacker)?;
+        if self.action_banned(attacker, "attack")? {
+            return rejected("That canceled attack cannot repeat.");
+        }
+        guard(self.state.tactical_attack.is_some(), "tacticalAttackPermission")?;
+        guard(
+            matches!(attack.conflict.as_str(), "granted" | "special" | "outside"),
+            "attack: outside a conflict",
+        )?;
+        guard(
+            attacker.controller_seat != actor
+                || self.state.pawn_action.is_some()
+                || !self.foreign_character_frames().is_empty()
+                || super::blanking::unstuck_placeholder(Some(attacker)),
+            "attack: another controller",
+        )?;
+        guard(
+            self.state.coordinated_attack.is_some(),
+            "coordinatedRegistration",
+        )?;
+        let conflict = self.conflict_at(self.conflict_index(&attack.conflict)?)?;
+        let target = self.attack_card(&attack.target)?;
+        if !self
+            .attack_targets(attacker, conflict, actor)?
+            .iter()
+            .any(|entry| entry.id == target.id)
+        {
+            return rejected("That attack is not legal.");
+        }
+        // `monitoredAssert`
+        guard(
+            self.state.monitored_deals.as_ref().is_some_and(|deals| {
+                deals.contracts.iter().any(|contract| {
+                    !contract.reversed
+                        && super::sponsor_costs::js_name(&contract.status).as_deref()
+                            == Some("active")
+                })
+            }),
+            "monitoredAssert",
+        )?;
+        // `ensureMasterPermission`
+        guard(
+            !self
+                .continuity_sources(ContinuityCardPolicy::MasterManipulation, true)?
+                .is_empty()
+                || !self.participation_text_allows(attacker, conflict, false)?,
+            "ensureMasterPermission",
+        )?;
+        // `requestMediaPermission`
+        if actor != conflict.initiator_seat {
+            for source in self.sponsorship_discount_sources(&conflict.initiator_seat)? {
+                guard(
+                    self.behavior(source)?.is_some_and(|b| {
+                        b.enhancement.as_ref().is_some_and(|e| {
+                            e.sponsorship_discount.as_ref().is_some_and(|d| {
+                                d.media_participation_permission == Some(true)
+                            })
+                        })
+                    }),
+                    "requestMediaPermission",
+                )?;
+            }
+        }
+        let effective = self.attack_effective_abilities(target, conflict, attacker)?;
+        guard(effective.len() > 1, "attack: an ability choice")?;
+        let Some(effective) = effective.first().copied() else {
+            return unsupported("attack: no ability");
+        };
+        let sources = self.attack_use_sources(attacker, effective, target)?;
+        guard(sources.len() > 1, "attack: an ability source choice")?;
+        let Some(source) = sources.first().copied() else {
+            return unsupported("attack: no ability source");
+        };
+        // `combatConversion(target, attacker)` offers the return ability.
+        guard(
+            self.combat_conversion(target, attacker)?
+                .is_some_and(|(_, counts_as)| counts_as == effective),
+            "attack: a return ability choice",
+        )?;
+        // `optionalHalfFleetSource`
+        if self.def(target)?.primary_type == CardType::Fleet
+            && let Some(race) = self.race(target)?
+        {
+            guard(
+                self.any_live(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.optional_half_damage_attacked_fleet_race.as_deref() == Some(race.as_str())
+                    })
+                })?,
+                "optionalHalfFleetSource",
+            )?;
+        }
+        self.begin_attack_damage(&attack, source, effective)
+    }
+
+    // ts: Engine.combatConversion
+    fn combat_conversion(
+        &self,
+        card: &CardInstance,
+        opponent: &CardInstance,
+    ) -> EngineResult<Option<(AbilityName, AbilityName)>> {
+        if self.host_text_blanked(card)? {
+            return Ok(None);
+        }
+        let Some(spec) = self.behavior(card)?.and_then(|b| {
+            b.character
+                .as_ref()?
+                .combat_conversion_against_teep
+                .clone()
+        }) else {
+            return Ok(None);
+        };
+        let definition = self.def(opponent)?;
+        Ok((definition.primary_type == CardType::Character
+            && self.reader().pre_damage_ability(
+                opponent,
+                &definition,
+                AbilityName::Psi,
+                &[],
+            )? > 0.0)
+            .then_some((spec.source, spec.r#as)))
+    }
+
+    // ts: Engine.beginAttackDamage, for an attack inside a conflict without a hand cost
+    fn begin_attack_damage(
+        &mut self,
+        attack: &Attack,
+        source: AbilityName,
+        ability: AbilityName,
+    ) -> EngineResult<()> {
+        let actor = attack.actor.as_str();
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let index = self.conflict_index(&attack.conflict)?;
+        let attacker_type = self.def(attacker)?.primary_type;
+        let target_type = self.def(target)?.primary_type;
+        guard(
+            source == AbilityName::Psi && ability != AbilityName::Psi,
+            "snapshotHalfPsi",
+        )?;
+        // `noteTrapAttack`
+        guard(
+            attacker_type == CardType::Fleet
+                && target_type == CardType::Fleet
+                && self.state.trap_attacks.as_ref().is_some_and(|t| !t.is_empty()),
+            "noteTrapAttack",
+        )?;
+        guard(
+            !self.host_text_blanked(target)?
+                && self.behavior(target)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.attacker_unrest_on_attacked.is_some())
+                }),
+            "beginAttackDamage: attacker unrest",
+        )?;
+        // `ongoingParticipationFee`
+        for card in self.state.instances.values() {
+            guard(
+                self.in_play(card)
+                    && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
+                "ongoingIrrelevantFee",
+            )?;
+        }
+        guard(
+            attacker_type == CardType::Fleet
+                && !leaders_for_fleet(&self.state, &attack.attacker).is_empty(),
+            "beginAttackDamage: a led attacking fleet",
+        )?;
+        // `applyFleetEntryHazards`
+        guard(
+            attacker_type == CardType::Fleet
+                && (self.conflict_at(index)?.war
+                    || self
+                        .state
+                        .conflict_entry_policies
+                        .as_ref()
+                        .is_some_and(|policies| !policies.is_empty())),
+            "applyFleetEntryHazards",
+        )?;
+        let target_controller = target.controller_seat.clone();
+        self.rotate_attacker(&attack.attacker)?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        if attacker_type == CardType::Fleet
+            && (attacker.neutralized
+                || !self.in_play(attacker)
+                || target.neutralized
+                || !self.in_play(target))
+        {
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        let controller = attacker.controller_seat.clone();
+        let conflict = self.conflict_at_mut(index)?;
+        conflict
+            .attacks
+            .get_or_insert_default()
+            .push(record(
+                "a conflict attack",
+                json!({
+                    "attackerSeat": controller,
+                    "targetSeat": target_controller,
+                    "targetType": text(target_type)?,
+                }),
+            )?);
+        // `checkRelationship`
+        for card in self.state.instances.values() {
+            guard(
+                self.in_play(card)
+                    && card.attached_to.as_deref() == Some(attack.attacker.as_str())
+                    && card.controller_seat == target_controller
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.aftermath.as_ref().is_some_and(|a| {
+                            a.recovery_service
+                                .as_ref()
+                                .and_then(super::sponsor_costs::js_name)
+                                .as_deref()
+                                == Some("relationship")
+                        })
+                    }),
+                "checkRelationship",
+            )?;
+        }
+        let mut discarded = Vec::new();
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(attack.attacker.as_str())
+                && self.in_play(card)
+                && !card.neutralized
+                && !self.host_text_blanked(card)?
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.aftermath
+                        .as_ref()
+                        .is_some_and(|a| a.discard_on_host_attack == Some(true))
+                })
+            {
+                discarded.push(card.id.clone());
+            }
+        }
+        for id in discarded {
+            self.remove_instance(&id, ZoneName::Discard)?;
+            self.attack_card_mut(&id)?.face_down = false;
+        }
+        // `reconcileFleetAttackMarks`
+        for card in self.state.instances.values() {
+            guard(
+                card.aftermath_control
+                    .as_ref()
+                    .is_some_and(|data| data.designated_seat.is_some())
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.aftermath.as_ref().is_some_and(|a| {
+                            a.attack_mark
+                                .as_ref()
+                                .and_then(super::sponsor_costs::js_name)
+                                .as_deref()
+                                == Some("fleet-attacker-player")
+                        })
+                    }),
+                "reconcileFleetAttackMarks",
+            )?;
+        }
+        let action = self.begin_card_action(&attack.attacker, "attack")?;
+        // The combat conversions this attack uses last for the turn.
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let turn = self.state.turn;
+        let conversion = self
+            .combat_conversion(attacker, target)?
+            .filter(|(from, counts_as)| {
+                *counts_as == ability
+                    && source == *from
+                    && !attacker.ability_conversions.iter().flatten().any(|grant| {
+                        grant.source == *from
+                            && grant.r#as == ability
+                            && grant.until_turn == turn
+                    })
+            });
+        if let Some((from, _)) = conversion {
+            let grant = record(
+                "an ability conversion",
+                json!({
+                    "source": text(from)?,
+                    "as": text(ability)?,
+                    "untilTurn": turn,
+                    "cardActionId": action,
+                }),
+            )?;
+            self.attack_card_mut(&attack.attacker)?
+                .ability_conversions
+                .get_or_insert_default()
+                .push(grant);
+        }
+        let prior = self.conflict_at(index)?.commitments.clone();
+        let commitment = record(
+            "an attack commitment",
+            json!({
+                "instanceId": attack.attacker,
+                "seatId": controller,
+                "sideSeat": controller,
+                "role": "attack",
+                "sourceAbility": text(source)?,
+                "asAbility": text(ability)?,
+            }),
+        )?;
+        self.conflict_at_mut(index)?.commitments.push(commitment);
+        self.apply_attack_entry(index, &attack.attacker)?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        // `joinFleetLeaders`: a led attacking fleet is guarded above.
+        if attacker.neutralized {
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        self.record_attack(attack, source, ability, prior)?;
+        // `combatSearchMainGun`
+        let attacker = self.attack_card(&attack.attacker)?;
+        if attacker_type == CardType::Fleet && target_type == CardType::Fleet {
+            for card in self.reader().host_effect_sources(attacker)? {
+                guard(
+                    self.behavior(card)?.is_some_and(|b| {
+                        b.enhancement
+                            .as_ref()
+                            .is_some_and(|e| e.combat_search_policy.is_some())
+                            || b.aftermath
+                                .as_ref()
+                                .is_some_and(|a| a.combat_search_policy.is_some())
+                    }),
+                    "combatSearchMainGun",
+                )?;
+            }
+        }
+        guard(
+            target_type == CardType::Location && attacker_type == CardType::Fleet,
+            "applyMassDriversUse",
+        )?;
+        // `promptFleetWithdrawal`
+        guard(
+            target_type == CardType::Fleet
+                && self.any_live(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.withdraw_attacked_fleet_race.is_some())
+                })?,
+            "promptFleetWithdrawal",
+        )?;
+        // `anyContingencyMatches` for `preAttack`
+        guard(
+            self.face_down_contingency()
+                || self.any_live(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.captain_contingency_search == Some(true))
+                })?,
+            "anyContingencyMatches: preAttack",
+        )?;
+        self.resolve_attack_damage(attack, AttackStage::Initial)
+    }
+
+    // ts: Engine.rotateCard and Engine.markRotated, for an attacker
+    fn rotate_attacker(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        guard(
+            self.context.effect_application.is_some(),
+            "rotateCard: during an effect",
+        )?;
+        guard(card.rotated, "rotateCard: a rotated attacker")?;
+        guard(
+            self.host_rotate_influence_cost(card)? > 0.0,
+            "rotateCard: a rotation cost",
+        )?;
+        guard(
+            self.state.monitored_fulfillment.is_some(),
+            "markRotated: a monitored fulfillment",
+        )?;
+        guard(
+            self.state.phase == crate::model::PhaseName::Draw,
+            "markRotated: the Draw round",
+        )?;
+        let definition = self.def(card)?;
+        let character = card.converted_card_type.map_or(
+            definition.primary_type == CardType::Character,
+            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
+        );
+        if self.is_techno_mage(card)? {
+            for source in controlled(&self.state.instances, &card.controller_seat) {
+                guard(
+                    self.in_play(source)
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
+                        }),
+                    "markRotated: a Techno-mage ready offer",
+                )?;
+            }
+        }
+        guard(
+            definition.primary_type == CardType::Character
+                && !self
+                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
+                    .is_empty(),
+            "applyRotationRuleDamage",
+        )?;
+        for attached in self.state.instances.values() {
+            guard(
+                attached.attached_to.as_deref() == Some(id)
+                    && !attached.neutralized
+                    && self.in_play(attached)
+                    && self.behavior(attached)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .and_then(|a| a.host_damage_when_rotated)
+                            .is_some()
+                    }),
+                "applyHostDamageWhenRotated",
+            )?;
+        }
+        guard(
+            self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
+            }),
+            "rotateCard: influence for a rotation",
+        )?;
+        let sequence = self.state.next_serial;
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let card = self.attack_card_mut(id)?;
+        card.rotated = true;
+        card.rotation_sequence = Some(sequence);
+        let generation = card.entry_generation;
+        if character {
+            let rotation = record(
+                "a character rotation",
+                json!({
+                    "id": id,
+                    "generation": generation,
+                    "turn": turn,
+                    "sequence": sequence,
+                }),
+            )?;
+            let rotations = self.state.native_character_rotations.get_or_insert_default();
+            rotations.retain(|rotation| rotation.turn >= turn - 1);
+            rotations.push(rotation);
+        }
+        Ok(())
+    }
+
+    // ts: beginCardAction (action-lifetime.ts)
+    fn begin_card_action(&mut self, id: &str, key: &str) -> EngineResult<String> {
+        let card = self.attack_card(id)?;
+        guard(card.leaders_world_theo.is_some(), "beginCardAction: Theo")?;
+        let action_id = format!("card-action-{}", self.state.next_serial);
+        let mut value = json!({
+            "id": action_id,
+            "sourceId": card.id,
+            "generation": card.entry_generation,
+            "turn": self.state.turn,
+            "key": key,
+            "canceled": false,
+            "preserved": false,
+        });
+        if card.rotated
+            && let Some(sequence) = card.rotation_sequence
+            && let Some(fields) = value.as_object_mut()
+        {
+            fields.insert("rotationSequence".to_owned(), json!(sequence));
+        }
+        self.state.next_serial += 1;
+        let action = record("a card action", value)?;
+        self.state
+            .source_actions
+            .get_or_insert_default()
+            .push(action);
+        Ok(action_id)
+    }
+
+    // ts: latestCardAction (action-lifetime.ts)
+    fn latest_card_action(&self, id: &str, generation: i64) -> Option<&crate::model::CardActionRecord> {
+        self.state
+            .source_actions
+            .iter()
+            .flatten()
+            .rev()
+            .find(|action| action.source_id == id && action.generation == generation)
+    }
+
+    // ts: Engine.applyParticipationEntry, for a rotated attacker
+    fn apply_attack_entry(&mut self, index: usize, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        let generation = card.entry_generation;
+        let controller = card.controller_seat.clone();
+        let definition = self.def(card)?;
+        let fleet = definition.primary_type == CardType::Fleet;
+        let conflict = self.conflict_at(index)?;
+        guard(
+            conflict.feint_duty_id.is_some(),
+            "applyParticipationEntry: a feint duty",
+        )?;
+        let rule = get_behavior(Some(&conflict.behavior_id))?.and_then(|b| b.conflict.clone());
+        guard(
+            conflict.declaration_blanked_at_reveal != Some(true)
+                && rule.as_ref().is_some_and(|rule| {
+                    rule.participation_chaos == Some(true)
+                        || (fleet
+                            && (rule
+                                .conflict_policy
+                                .as_ref()
+                                .and_then(super::sponsor_costs::js_name)
+                                .as_deref()
+                                == Some("open-aggression")
+                                || rule
+                                    .targeted_resolution
+                                    .as_ref()
+                                    .and_then(super::sponsor_costs::js_name)
+                                    .as_deref()
+                                    == Some("dogfight")))
+                }),
+            "applyParticipationEntry: a conflict participation rule",
+        )?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        if !self.host_text_blanked(card)? {
+            guard(
+                character.is_some_and(|c| {
+                    c.character_policy
+                        .as_ref()
+                        .and_then(super::sponsor_costs::js_name)
+                        .as_deref()
+                        == Some("harris")
+                        || c.on_participate_ambassador_damage_per_doom == Some(true)
+                }),
+                "applyParticipationEntry: a character participation rule",
+            )?;
+            guard(
+                character.is_some_and(|c| c.participation_damage.is_some())
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == id
+                            && matches!(
+                                entry.role,
+                                CommitmentRole::Support | CommitmentRole::Oppose
+                            )
+                    }),
+                "applyParticipationEntry: participation damage",
+            )?;
+        }
+        // `applyParticipateDamageAuras` and `applyConflictTraitParticipateDamage`
+        for entry in &conflict.commitments {
+            if entry.instance_id == id {
+                continue;
+            }
+            let Some(source) = self.state.instances.get(&entry.instance_id) else {
+                continue;
+            };
+            guard(
+                !source.neutralized
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.damage_peers_on_participate.is_some())
+                    }),
+                "applyParticipateDamageAuras",
+            )?;
+        }
+        if let Some(source) = conflict
+            .card_instance_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        {
+            guard(
+                self.behavior(source)?.is_some_and(|b| {
+                    b.conflict
+                        .as_ref()
+                        .is_some_and(|c| c.damage_participants_without_trait.is_some())
+                }),
+                "applyConflictTraitParticipateDamage",
+            )?;
+        }
+        // `noteRecoveryParticipant`
+        let recovers = definition.primary_type == CardType::Character
+            && self.effective_bold_traits(card)?.iter().any(|name| {
+                ["corporate", "crusade", "explorer", "legacy"]
+                    .iter()
+                    .any(|word| contains_word_ignore_ascii_case(name, word))
+            })
+            && !conflict
+                .recovery_participants
+                .iter()
+                .flatten()
+                .any(|entry| entry.id == id && entry.generation == generation);
+        let action = self
+            .latest_card_action(id, generation)
+            .map(|action| action.id.clone());
+        let conflict_id = conflict.id.clone();
+        let turn = self.state.turn;
+        let conflict = self.conflict_at_mut(index)?;
+        let seats = conflict
+            .historical_participant_seats
+            .get_or_insert_default();
+        if !seats.contains(&controller) {
+            seats.push(controller.clone());
+        }
+        if recovers {
+            let mut entry = json!({ "id": id, "generation": generation, "seatId": controller });
+            if let Some(action) = &action
+                && let Some(fields) = entry.as_object_mut()
+            {
+                fields.insert("actionId".to_owned(), json!(action));
+            }
+            conflict
+                .recovery_participants
+                .get_or_insert_default()
+                .push(record("a recovery participant", entry)?);
+        }
+        let mut supported = false;
+        for entry in &mut conflict.commitments {
+            if entry.instance_id != id {
+                continue;
+            }
+            if let Some(action) = &action
+                && entry.card_action_id.as_deref().is_none_or(str::is_empty)
+            {
+                entry.card_action_id = Some(action.clone());
+            }
+            supported |= entry.role == CommitmentRole::Support
+                && entry.entry_generation.is_none_or(|at| at == generation);
+        }
+        for entry in &mut conflict.commitments {
+            if entry.instance_id == id && entry.entry_generation.is_none() {
+                entry.entry_generation = Some(generation);
+            }
+        }
+        if fleet {
+            let roles: Vec<(CommitmentRole, Option<String>)> = conflict
+                .commitments
+                .iter()
+                .filter(|entry| {
+                    entry.instance_id == id
+                        && matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                })
+                .map(|entry| (entry.role, entry.card_action_id.clone()))
+                .collect();
+            guard(!roles.is_empty(), "applyParticipationEntry: a fleet with a side")?;
+        }
+        let ledger = self.state.participation_history.get_or_insert_default();
+        let found = ledger.iter().position(|entry| {
+            entry.source_id == id
+                && entry.generation == generation
+                && entry.turn == turn
+                && entry.conflict_id == conflict_id
+        });
+        let position = match found {
+            Some(position) => position,
+            None => {
+                ledger.push(record(
+                    "a participation",
+                    json!({
+                        "sourceId": id,
+                        "generation": generation,
+                        "turn": turn,
+                        "conflictId": conflict_id,
+                    }),
+                )?);
+                ledger.len().saturating_sub(1)
+            }
+        };
+        if supported && let Some(entry) = ledger.get_mut(position) {
+            entry.supported = Some(true);
+        }
+        Ok(())
+    }
+
+    /// The attack history record and the attack context `beginAttackDamage` writes.
+    fn record_attack(
+        &mut self,
+        attack: &Attack,
+        source: AbilityName,
+        ability: AbilityName,
+        prior: Vec<crate::model::Commitment>,
+    ) -> EngineResult<()> {
+        let actor = attack.actor.as_str();
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let reader = self.reader();
+        let attacker_definition = self.def(attacker)?;
+        let target_definition = self.def(target)?;
+        guard(
+            self.state.coordinated_attack.is_some() || self.state.attack_context.is_some(),
+            "beginAttackDamage: an attack within an attack",
+        )?;
+        let mut collar_qualifier = false;
+        if attacker_definition.primary_type == CardType::Character {
+            for name in ["Corporate", "Crusade", "Explorer"] {
+                collar_qualifier |=
+                    reader.has_character_trait(Some(attacker), &attacker_definition, name)?;
+            }
+        }
+        let was_opposing = prior.iter().any(|entry| {
+            entry.instance_id == target.id
+                && entry.role == CommitmentRole::Oppose
+                && entry
+                    .entry_generation
+                    .is_none_or(|generation| generation == target.entry_generation)
+        });
+        let attacker_race = self.race(attacker)?;
+        let history_id = format!("attack-history-{}", self.state.next_serial);
+        let history = json!({
+            "collarGunQualifier": collar_qualifier,
+            "targetWasOpposing": was_opposing,
+            "sourceAbility": text(source)?,
+            "asAbility": text(ability)?,
+            "conflictId": attack.conflict,
+            "attackerSeat": attacker.controller_seat,
+            "attackerRace": attacker_race,
+            "targetType": text(target_definition.primary_type)?,
+            "targetBaseMilitary": safe_integer(
+                reader.base_ability(target, &target_definition, AbilityName::Military)?,
+                "targetBaseMilitary",
+            )?,
+            "targetMilitary": safe_integer(
+                reader.current_ability(target, &target_definition, AbilityName::Military)?,
+                "targetMilitary",
+            )?,
+            "neutralized": false,
+            "id": history_id,
+            "turn": self.state.turn,
+            "sequence": self.state.sequence,
+            "attackerId": attacker.id,
+            "attackerGeneration": attacker.entry_generation,
+            "targetId": target.id,
+            "targetGeneration": target.entry_generation,
+            "targetSeat": target.controller_seat,
+            "targetAmbassador": faction(&self.state, &target.controller_seat)?
+                .ambassador_instance_id
+                .as_deref()
+                == Some(target.id.as_str()),
+            "damage": 0,
+            "completed": false,
+        });
+        // The edgars consequence.
+        guard(
+            !self.host_text_blanked(attacker)?
+                && ability == AbilityName::Intrigue
+                && self.behavior(attacker)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.character_policy
+                            .as_ref()
+                            .and_then(super::sponsor_costs::js_name)
+                            .as_deref()
+                            == Some("edgars")
+                    })
+                }),
+            "beginAttackDamage: Edgars",
+        )?;
+        // TypeScript reads the target's loyalties with the attacker's definition.
+        let context = json!({
+            "priorCommitments": text(&prior)?,
+            "historyId": history_id,
+            "attackerRace": attacker_race,
+            "attackerLoyalties": reader.effective_loyalties(attacker, &attacker_definition)?,
+            "targetRace": self.race(target)?,
+            "targetLoyalties": reader.effective_loyalties(target, &attacker_definition)?,
+            "targetType": text(target_definition.primary_type)?,
+            "attackerGeneration": attacker.entry_generation,
+            "targetGeneration": target.entry_generation,
+            "attackerId": attacker.id,
+            "targetId": target.id,
+            "conflictId": attack.conflict,
+            "actor": actor,
+            "attackOption": attack.option,
+            "forceHalfOnTarget": false,
+        });
+        let history = record("an attack history", history)?;
+        let context = record("an attack context", context)?;
+        self.state.next_serial += 1;
+        self.state
+            .attack_history
+            .get_or_insert_default()
+            .push(history);
+        self.state.attack_context = Some(context);
+        Ok(())
+    }
+
+    // ts: Engine.resolveAttackDamage, for an attack inside a conflict
+    fn resolve_attack_damage(&mut self, attack: &Attack, stage: AttackStage) -> EngineResult<()> {
+        self.observe_contextual_mark_gains()?;
+        let actor = attack.actor.as_str();
+        guard(
+            self.state
+                .attack_context
+                .as_ref()
+                .is_none_or(|context| context.response_canceled == Some(true)),
+            "resolveAttackDamage: a canceled attack",
+        )?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        if self.action_banned(attacker, "attack")? {
+            return rejected("That canceled attack cannot repeat.");
+        }
+        let index = self.conflict_index(&attack.conflict)?;
+        self.attack_card(&attack.target)?;
+        self.conflict_at_mut(index)?.attack_occurred = Some(true);
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let conflict = self.conflict_at(index)?;
+        let attack_ability = conflict
+            .commitments
+            .iter()
+            .rev()
+            .find(|entry| entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack)
+            .map(|entry| entry.as_ability)
+            .or_else(|| {
+                conflict
+                    .commitments
+                    .iter()
+                    .find(|entry| {
+                        entry.instance_id == target.id && entry.role != CommitmentRole::Leader
+                    })
+                    .map(|entry| entry.as_ability)
+            })
+            .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+        if stage == AttackStage::Initial {
+            return self.attack_prelude(attack, attack_ability);
+        }
+        let both_ready = !attacker.neutralized
+            && !target.neutralized
+            && self.in_play(attacker)
+            && self.in_play(target);
+        if stage != AttackStage::Finish && both_ready {
+            return self.attack_exchange(attack, stage, attack_ability);
+        }
+        let fleets = self.def(attacker)?.primary_type == CardType::Fleet
+            && self.def(target)?.primary_type == CardType::Fleet;
+        // `context` is the record at entry; the retaliation flag is set on a copy of it.
+        let context = self.state.attack_context.clone();
+        if fleets
+            && !context
+                .as_ref()
+                .is_some_and(|c| c.fleet_retaliation_done == Some(true))
+        {
+            for source in controlled(&self.state.instances, &target.controller_seat) {
+                guard(
+                    self.in_play(source)
+                        && !source.rotated
+                        && !source.neutralized
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.fleet
+                                .as_ref()
+                                .is_some_and(|f| f.ready_fleet_attack_retaliation.is_some())
+                        }),
+                    "fleetAttackRetaliationSources",
+                )?;
+            }
+            if let Some(current) = self.state.attack_context.as_mut() {
+                current.fleet_retaliation_done = Some(true);
+            }
+        }
+        self.attack_check_neutralization(&attack.target)?;
+        self.attack_check_neutralization(&attack.attacker)?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        guard(
+            self.in_play(target)
+                && !self.host_text_blanked(target)?
+                && self.behavior(target)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.after_attacked_purge_mark == Some(true))
+                }),
+            "resolveAttackDamage: purge after an attack",
+        )?;
+        for survivor in [attacker, target] {
+            guard(
+                !self.host_text_blanked(survivor)?
+                    && self.behavior(survivor)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.after_surviving_attack_ability.is_some())
+                    }),
+                "resolveAttackDamage: an ability after surviving",
+            )?;
+        }
+        let history_id = context.as_ref().and_then(|c| c.history_id.clone());
+        let finished = self
+            .state
+            .attack_history
+            .iter()
+            .flatten()
+            .position(|history| Some(&history.id) == history_id.as_ref());
+        let mut neutralized = false;
+        if let Some(position) = finished {
+            let history = self
+                .state
+                .attack_history
+                .as_ref()
+                .and_then(|all| all.get(position))
+                .ok_or(EngineError::Invariant("resolveAttackDamage: the history"))?;
+            neutralized = history.neutralized == Some(true);
+            if !history.completed {
+                guard(
+                    self.state
+                        .rabble_bonuses
+                        .as_ref()
+                        .is_some_and(|b| !b.is_empty()),
+                    "resolveAttackDamage: rabble bonuses",
+                )?;
+                // `queuePropagandaDraws`
+                if fleets {
+                    for source in self.state.instances.values() {
+                        guard(
+                            self.in_play(source)
+                                && self.behavior(source)?.is_some_and(|b| {
+                                    b.enhancement
+                                        .as_ref()
+                                        .is_some_and(|e| e.propaganda == Some(true))
+                                }),
+                            "queuePropagandaDraws",
+                        )?;
+                    }
+                }
+                if let Some(history) = self
+                    .state
+                    .attack_history
+                    .as_mut()
+                    .and_then(|all| all.get_mut(position))
+                {
+                    history.completed = true;
+                }
+            }
+        }
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        // Harris and Bruder.
+        guard(
+            neutralized
+                && !self.host_text_blanked(attacker)?
+                && self.behavior(attacker)?.is_some_and(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.character_policy
+                            .as_ref()
+                            .and_then(super::sponsor_costs::js_name)
+                            .as_deref()
+                            == Some("harris")
+                    })
+                }),
+            "resolveAttackDamage: Harris",
+        )?;
+        guard(
+            target.neutralized
+                && self.behavior(attacker)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.remove_neutralized_neutral_teep_from_game == Some(true))
+                }),
+            "applyBruderRemoval",
+        )?;
+        let (attacker_id, target_id) = (attacker.id.clone(), target.id.clone());
+        self.note_chance(actor, true)?;
+        let mut context = context.ok_or(EngineError::Invariant("resolveAttackDamage: context"))?;
+        context.attacker_id = attacker_id;
+        context.target_id = target_id;
+        context.conflict_id = attack.conflict.clone();
+        guard(
+            context.deferred_attacker_mark.is_some()
+                || context.discard_attacker_after_attack == Some(true),
+            "resolveAttackDamage: a deferred attacker effect",
+        )?;
+        self.state.attack_context = Some(context);
+        // `anyContingencyMatches` for `postAttack`
+        guard(
+            self.face_down_contingency(),
+            "anyContingencyMatches: postAttack",
+        )?;
+        self.state.attack_context = None;
+        self.attack_check_neutralization(&attack.attacker)?;
+        // `promptSquadronTransferIfNeeded`
+        if self.state.pending.is_none() {
+            for id in [&attack.target, &attack.attacker] {
+                let fleet = self.attack_card(id)?;
+                if !fleet.neutralized || self.def(fleet)?.primary_type != CardType::Fleet {
+                    continue;
+                }
+                for card in self.state.instances.values() {
+                    guard(
+                        card.attached_to.as_deref() == Some(id.as_str())
+                            && self.behavior(card)?.is_some_and(|b| {
+                                b.enhancement
+                                    .as_ref()
+                                    .is_some_and(|e| e.squadron == Some(true))
+                            }),
+                        "promptSquadronTransferIfNeeded",
+                    )?;
+                }
+            }
+        }
+        self.after_action(actor, true)
+    }
+
+    /// The initial stage: interruptions, then the damage dealt before the exchange.
+    fn attack_prelude(&mut self, attack: &Attack, ability: AbilityName) -> EngineResult<()> {
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        // `promptGalenBoost`, `promptMageAttackReaction` and `promptAttackInterruption`
+        guard(
+            self.ongoing_kind(target)? == Some(OngoingCardPolicy::Galen),
+            "promptGalenBoost",
+        )?;
+        guard(
+            self.is_techno_mage(target)?
+                && self.any_live(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.mage_policy.is_some())
+                })?,
+            "promptMageAttackReaction",
+        )?;
+        guard(
+            self.def(target)?.primary_type == CardType::Character
+                && self.any_live(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.interrupt_owned_character_attack == Some(true))
+                })?,
+            "promptAttackInterruption",
+        )?;
+        let from_target = self.fleet_prelude_damage(target, attacker)?;
+        let from_attacker = self.fleet_prelude_damage(attacker, target)?;
+        let characters = self.def(attacker)?.primary_type == CardType::Character
+            && self.def(target)?.primary_type == CardType::Character;
+        if characters {
+            for conflict in &self.state.conflicts {
+                guard(
+                    conflict
+                        .attack_prelude_grants
+                        .as_ref()
+                        .is_some_and(|grants| !grants.is_empty()),
+                    "resolveAttackDamage: prelude grants",
+                )?;
+            }
+        }
+        let mut first = self.attack_damage_proposal(
+            &attack.target,
+            &attack.attacker,
+            from_target,
+            ability,
+            false,
+            false,
+        )?;
+        let mut second = self.attack_damage_proposal(
+            &attack.attacker,
+            &attack.target,
+            from_attacker,
+            ability,
+            true,
+            false,
+        )?;
+        first.ignore_resistance = Some(true);
+        second.ignore_resistance = Some(true);
+        self.start_damage_batch(attack, AttackStage::Exchange, vec![first, second])
+    }
+
+    // ts: Engine.fleetPreludeDamage
+    fn fleet_prelude_damage(
+        &self,
+        host: &CardInstance,
+        opponent: &CardInstance,
+    ) -> EngineResult<f64> {
+        let opponent_type = self.def(opponent)?.primary_type;
+        if self.def(host)?.primary_type == CardType::Character
+            && opponent_type == CardType::Character
+        {
+            return Ok(self
+                .active_host_enhancements(host)?
+                .iter()
+                .map(|e| e.opponent_character_damage_before_attack.map_or(0.0, |n| n.0))
+                .sum());
+        }
+        if opponent_type != CardType::Fleet {
+            return Ok(0.0);
+        }
+        let enhancements: f64 = self
+            .active_host_enhancements(host)?
+            .iter()
+            .map(|e| e.opponent_fleet_damage_before_attack.map_or(0.0, |n| n.0))
+            .sum();
+        let mode = !self.host_text_blanked(host)?
+            && self.behavior(host)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.sponsor_mode_choice == Some(true))
+            })
+            && host
+                .fleet_mode
+                .as_ref()
+                .and_then(super::sponsor_costs::js_name)
+                .as_deref()
+                == Some("pre-attack");
+        Ok(enhancements + if mode { 1.0 } else { 0.0 })
+    }
+
+    /// The exchange, or the return of a first strike.
+    fn attack_exchange(
+        &mut self,
+        attack: &Attack,
+        stage: AttackStage,
+        ability: AbilityName,
+    ) -> EngineResult<()> {
+        let (strength, returned) = self.current_attack_strengths()?;
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let context = self
+            .state
+            .attack_context
+            .as_ref()
+            .ok_or(EngineError::Invariant("No current attack."))?;
+        let prevented =
+            context.prevent_damage == Some(true) || context.reaction_location_ward == Some(true);
+        let halve = context.halve_attacker_damage == Some(true);
+        let attacker_first = self.applies_first_strike(attacker, target, false)?;
+        let target_first = self.applies_first_strike(target, attacker, true)?;
+        // `true` is the hit on the target, `false` the return on the attacker.
+        let (packets, next) = if stage == AttackStage::ReturnFromTarget {
+            (vec![false], AttackStage::Finish)
+        } else if stage == AttackStage::ReturnFromAttacker {
+            (vec![true], AttackStage::Finish)
+        } else if attacker_first && !target_first {
+            (vec![true], AttackStage::ReturnFromTarget)
+        } else if target_first && !attacker_first {
+            (vec![false], AttackStage::ReturnFromAttacker)
+        } else {
+            (vec![true, false], AttackStage::Finish)
+        };
+        let mut proposals = Vec::new();
+        for on_target in packets {
+            proposals.push(if on_target {
+                self.attack_damage_proposal(
+                    &attack.attacker,
+                    &attack.target,
+                    if prevented { 0.0 } else { strength },
+                    ability,
+                    true,
+                    false,
+                )?
+            } else {
+                self.attack_damage_proposal(
+                    &attack.target,
+                    &attack.attacker,
+                    returned,
+                    ability,
+                    false,
+                    halve,
+                )?
+            });
+        }
+        self.start_damage_batch(attack, next, proposals)
+    }
+
+    // ts: Engine.appliesFirstStrike
+    fn applies_first_strike(
+        &self,
+        card: &CardInstance,
+        opponent: &CardInstance,
+        was_attacked: bool,
+    ) -> EngineResult<bool> {
+        if !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.first_strike == Some(true))
+                    || b.fleet
+                        .as_ref()
+                        .is_some_and(|f| f.first_strike == Some(true))
+            })
+        {
+            return Ok(true);
+        }
+        if !was_attacked
+            || !self
+                .active_host_enhancements(card)?
+                .iter()
+                .any(|e| e.host_first_strike_when_led_by_higher_leadership == Some(true))
+        {
+            return Ok(false);
+        }
+        let leadership = |fleet: &CardInstance| -> EngineResult<Option<f64>> {
+            let mut highest = None;
+            let mut led = false;
+            for leader in self.state.instances.values() {
+                if !self.in_play(leader)
+                    || !led_fleet_ids(&self.state, leader).contains(&fleet.id.as_str())
+                {
+                    continue;
+                }
+                led |= !leader.neutralized;
+                let value = self.reader().current_ability(
+                    leader,
+                    self.def(leader)?.as_ref(),
+                    AbilityName::Leadership,
+                )?;
+                highest = Some(f64::max(highest.unwrap_or(0.0), value));
+            }
+            Ok(highest.filter(|_| led))
+        };
+        Ok(match (leadership(card)?, leadership(opponent)?) {
+            (Some(own), Some(theirs)) => own > theirs,
+            _ => false,
+        })
+    }
+
+    // ts: Engine.currentAttackStrengths, for an attack inside a conflict
+    fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
+        let context = self
+            .state
+            .attack_context
+            .as_ref()
+            .ok_or(EngineError::Invariant("No current attack."))?;
+        let attacker = self.attack_card(&context.attacker_id)?;
+        let target = self.attack_card(&context.target_id)?;
+        let conflict = self.conflict_at(self.conflict_index(&context.conflict_id)?)?;
+        let commitment = conflict
+            .commitments
+            .iter()
+            .find(|entry| entry.instance_id == target.id && entry.role != CommitmentRole::Leader);
+        let own = conflict
+            .commitments
+            .iter()
+            .rev()
+            .find(|entry| entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack)
+            .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+        let attack_ability = own.as_ability;
+        let mut outgoing = self.outgoing_damage(attacker, own.source_ability)?
+            + self.strife_attack_damage(attacker, Some(target))?
+            + self.attack_outgoing_bonus(attacker)?;
+        let attacker_definition = self.def(attacker)?;
+        let target_definition = self.def(target)?;
+        let fleets = attacker_definition.primary_type == CardType::Fleet
+            && target_definition.primary_type == CardType::Fleet;
+        // `agendaFleetAttackBonus` and `unitedFleetAttackBonus`
+        if fleets {
+            for source in controlled(&self.state.instances, &attacker.controller_seat) {
+                guard(
+                    source.zone == ZoneName::Agenda
+                        && !source.face_down
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.agenda
+                                .as_ref()
+                                .is_some_and(|a| a.fleet_outgoing_against_races.is_some())
+                        }),
+                    "agendaFleetAttackBonus",
+                )?;
+            }
+            guard(
+                self.behavior(attacker)?.is_some_and(|b| {
+                    b.fleet.as_ref().is_some_and(|f| f.united_fleet.is_some())
+                }),
+                "unitedFleetAttackBonus",
+            )?;
+        }
+        // `sameRaceAttackBonus` and `rabbleAttackBonus`
+        guard(
+            !self
+                .active_turn_rules(TurnRuleKind::SameRaceAttackDamage)
+                .is_empty(),
+            "sameRaceAttackBonus",
+        )?;
+        guard(
+            self.state
+                .rabble_bonuses
+                .as_ref()
+                .is_some_and(|b| !b.is_empty()),
+            "rabbleAttackBonus",
+        )?;
+        for effect in self.active_host_enhancements(attacker)? {
+            outgoing += effect.host_attack_outgoing_bonus.map_or(0.0, |n| n.0);
+        }
+        guard(
+            !self.host_text_blanked(attacker)?
+                && self.behavior(attacker)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.attack_bonus_per_teep_neutralized_this_turn.is_some())
+                }),
+            "currentAttackStrengths: neutralized teeps",
+        )?;
+        if attacker_definition.primary_type == CardType::Character
+            && self.controller_has_wastelands(&attacker.controller_seat)?
+        {
+            outgoing += self.mark_total(attacker, crate::model::MarkName::Conspiracy)?;
+        }
+        guard(
+            context.combat_search_shot.is_some(),
+            "currentAttackStrengths: a combat search shot",
+        )?;
+        let mut returned = 0.0;
+        if let Some(commitment) = commitment {
+            let ability = context.return_source.unwrap_or(commitment.source_ability);
+            let value = self.outgoing_damage(target, ability)?;
+            returned = if commitment.half_contribution == Some(true) {
+                (value / 2.0).ceil()
+            } else {
+                value
+            };
+            returned += self.strife_attack_damage(target, Some(attacker))?
+                + self.attack_outgoing_bonus(target)?;
+            if target_definition.primary_type == CardType::Character
+                && self.controller_has_wastelands(&target.controller_seat)?
+            {
+                returned += target
+                    .marks
+                    .get(crate::model::MarkName::Conspiracy)
+                    .unwrap_or(0) as f64;
+            }
+        }
+        if context.entrap == Some(true) {
+            let printed = attacker_definition.printed_abilities.military.unwrap_or(0);
+            outgoing = 0f64.max((printed - attacker.normal_damage) as f64);
+        }
+        outgoing += context.attack_bonus.map_or(0.0, |n| n.0)
+            + self.character_attack_modifier(
+                attacker,
+                Some(target),
+                Some(attack_ability),
+                true,
+                true,
+            )?;
+        if commitment.is_some() {
+            returned += self.character_attack_modifier(
+                target,
+                Some(attacker),
+                Some(attack_ability),
+                false,
+                true,
+            )?;
+        }
+        if context.revenge == Some(true) {
+            returned += (self.outgoing_damage(target, AbilityName::Psi)? / 2.0).ceil();
+        }
+        // `raceFleetDamageBonus`: only a converted enhancement grants it.
+        guard(
+            self.state.instances.values().any(|source| {
+                source.converted_card_type.is_some() && source.designated_race.is_some()
+            }),
+            "raceFleetDamageBonus",
+        )?;
+        let protection = context.reaction_protection.unwrap_or(0) as f64;
+        outgoing = 0f64.max(outgoing - protection);
+        returned = 0f64.max(returned - protection);
+        if context.prevent_damage == Some(true) {
+            outgoing = 0.0;
+            returned = 0.0;
+        }
+        Ok((outgoing, returned))
+    }
+
+    // ts: Engine.controllerHasWastelands
+    fn controller_has_wastelands(&self, seat_id: &str) -> EngineResult<bool> {
+        for card in controlled(&self.state.instances, seat_id) {
+            if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && self.behavior(card)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.wastelands == Some(true))
+                })
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    fn start_damage_batch(
+        &mut self,
+        attack: &Attack,
+        next: AttackStage,
+        proposals: Vec<crate::model::DamageProposal>,
+    ) -> EngineResult<()> {
+        let batch = AttackDamageBatch {
+            actor: attack.actor.clone(),
+            option: attack.option.clone(),
+            force_half_on_target: false,
+            next_stage: next.record()?,
+            attacker_generation: self.attack_card(&attack.attacker)?.entry_generation,
+            target_generation: self.attack_card(&attack.target)?.entry_generation,
+            proposals,
+            index: 0,
+            rotations: Vec::new(),
+        };
+        self.state.attack_damage_batch = Some(batch);
+        self.continue_attack_damage_batch(attack, next)
+    }
+
+    /// `damageProtectionOptions` and the allocations, which are not translated: nothing that could
+    /// offer one may be present for a packet that would deal damage.
+    fn damage_protection_guard(&self, proposal: &crate::model::DamageProposal) -> EngineResult<()> {
+        let Some(recipient) = self.state.instances.get(&proposal.recipient_id) else {
+            return Ok(());
+        };
+        let source = proposal
+            .source_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id));
+        if recipient.entry_generation != proposal.recipient_generation
+            || !self.in_play(recipient)
+            || recipient.neutralized
+            || proposal.amount <= 0
+        {
+            return Ok(());
+        }
+        if self.ignores_attack_damage_reductions(recipient)? {
+            return Ok(());
+        }
+        if self.attack_packet_amount(Packet::of(proposal), recipient, source)? <= 0.0 {
+            return Ok(());
+        }
+        guard(
+            self.state.instances.values().any(|card| {
+                card.protected_character
+                    .as_ref()
+                    .is_some_and(|reference| reference.id == recipient.id)
+            }),
+            "damageProtectionOptions: a protected character",
+        )?;
+        guard(
+            self.any_live(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.damage_protection.is_some())
+            })?,
+            "damageProtectionOptions: a protector",
+        )?;
+        // A damage contingency is face down while it can answer.
+        guard(
+            self.face_down_contingency(),
+            "damageContingencyOptions",
+        )?;
+        guard(
+            self.state
+                .tactics_three
+                .as_ref()
+                .is_some_and(|t| !t.is_empty()),
+            "tacticsThreeAllocate",
+        )?;
+        guard(
+            self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
+            "promptGestalt",
+        )
+    }
+
+    // ts: Engine.continueAttackDamageBatch
+    fn continue_attack_damage_batch(
+        &mut self,
+        attack: &Attack,
+        next: AttackStage,
+    ) -> EngineResult<()> {
+        let batch = self
+            .state
+            .attack_damage_batch
+            .clone()
+            .ok_or(EngineError::Invariant("No attack damage is waiting."))?;
+        for proposal in &batch.proposals {
+            self.damage_protection_guard(proposal)?;
+        }
+        if let Some(waiting) = self.state.attack_damage_batch.as_mut() {
+            waiting.index = super::helpers::length_i64(batch.proposals.len(), "damage batch")?;
+        }
+        // Every packet is computed before any is applied.
+        let mut amounts = Vec::new();
+        for proposal in &batch.proposals {
+            let recipient = self.state.instances.get(&proposal.recipient_id);
+            let source = proposal
+                .source_id
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id));
+            let amount = match (recipient, source) {
+                (Some(recipient), Some(source))
+                    if recipient.entry_generation == proposal.recipient_generation
+                        && self.in_play(recipient)
+                        && Some(source.entry_generation) == proposal.source_generation =>
+                {
+                    self.attack_packet_amount(Packet::of(proposal), recipient, Some(source))?
+                }
+                _ => 0.0,
+            };
+            amounts.push(amount);
+        }
+        let history_id = self
+            .state
+            .attack_context
+            .as_ref()
+            .and_then(|context| context.history_id.clone());
+        for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
+            if *amount <= 0.0 {
+                continue;
+            }
+            let before = self.attack_card(&proposal.recipient_id)?.normal_damage;
+            self.add_attack_damage(&proposal.recipient_id, *amount)?;
+            let recipient = self.attack_card(&proposal.recipient_id)?;
+            let (id, generation, after) = (
+                recipient.id.clone(),
+                recipient.entry_generation,
+                recipient.normal_damage,
+            );
+            if proposal.attack == Some(true)
+                && proposal.was_attacked
+                && let Some(history) = self
+                    .state
+                    .attack_history
+                    .iter_mut()
+                    .flatten()
+                    .find(|history| Some(&history.id) == history_id.as_ref())
+                && id == history.target_id
+                && generation == history.target_generation
+            {
+                history.damage += 0.max(after - before);
+            }
+        }
+        for (proposal, amount) in batch.proposals.iter().zip(&amounts) {
+            self.apply_neutralization(proposal, *amount, history_id.as_deref())?;
+        }
+        self.state.attack_damage_batch = None;
+        let attacker = self.state.instances.get(&attack.attacker);
+        let target = self.state.instances.get(&attack.target);
+        if attacker.is_none_or(|c| c.entry_generation != batch.attacker_generation)
+            || target.is_none_or(|c| c.entry_generation != batch.target_generation)
+        {
+            self.state.attack_context = None;
+            self.note_chance(&batch.actor, true)?;
+            return self.after_action(&batch.actor, true);
+        }
+        self.resolve_attack_damage(attack, next)
+    }
+
+    // ts: Engine.addNormalDamage, with the batch's protection bypass
+    fn add_attack_damage(&mut self, id: &str, amount: f64) -> EngineResult<()> {
+        guard(
+            self.context.effect_application.is_some(),
+            "addNormalDamage: during an effect",
+        )?;
+        let card = self.attack_card(id)?;
+        if super::blanking::unstuck_placeholder(Some(card)) || amount <= 0.0 || card.neutralized {
+            return Ok(());
+        }
+        // `absorbSanctuary`
+        for source in self.reader().attached_cards(&card.id) {
+            guard(
+                self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.sanctuary.is_some())
+                    }),
+                "absorbSanctuary",
+            )?;
+        }
+        // `noteDrawDamage`
+        let discard_at_draw = card.normal_damage + card.severe_damage == 0
+            && self.in_play(card)
+            && !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.discard_at_draw_when_damaged == Some(true))
+            })
+            && card.discard_on_draw_turn.is_none();
+        let turn = self.state.turn;
+        let draw = self.state.phase == crate::model::PhaseName::Draw;
+        let amount = safe_integer(amount, "addNormalDamage")?;
+        let card = self.attack_card_mut(id)?;
+        if discard_at_draw {
+            card.discard_on_draw_turn = Some(turn + i64::from(draw));
+        }
+        let taken = card
+            .normal_damage_taken
+            .as_ref()
+            .filter(|taken| taken.turn == turn)
+            .map_or(0, |taken| taken.amount);
+        card.normal_damage_taken = Some(record(
+            "damage taken",
+            json!({ "turn": turn, "amount": taken + amount }),
+        )?);
+        card.normal_damage += amount;
+        card.last_normal_damage_turn = Some(turn);
+        card.last_damage_turn = Some(turn);
+        Ok(())
+    }
+
+    /// The neutralization pass of the batch for one packet.
+    fn apply_neutralization(
+        &mut self,
+        proposal: &crate::model::DamageProposal,
+        amount: f64,
+        history_id: Option<&str>,
+    ) -> EngineResult<()> {
+        let Some(card) = self.state.instances.get(&proposal.recipient_id) else {
+            return Ok(());
+        };
+        if card.entry_generation != proposal.recipient_generation || !self.in_play(card) {
+            return Ok(());
+        }
+        let was_neutralized = card.neutralized;
+        self.attack_check_neutralization(&proposal.recipient_id)?;
+        let card = self.attack_card(&proposal.recipient_id)?;
+        if was_neutralized || !card.neutralized || proposal.attack != Some(true) {
+            return Ok(());
+        }
+        let source = proposal
+            .source_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id));
+        let history = self
+            .state
+            .attack_history
+            .iter()
+            .flatten()
+            .find(|history| Some(history.id.as_str()) == history_id);
+        let (Some(source), Some(history)) = (source, history) else {
+            guard(source.is_some() && amount > 0.0, "agendaRoundNeutralization")?;
+            return Ok(());
+        };
+        let attacking = source.id == history.attacker_id
+            && source.entry_generation == history.attacker_generation;
+        let definition = self.def(card)?;
+        let card_type = definition.primary_type;
+        guard(
+            self.behavior(source)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.chaos_per_neutralized_printed_military.is_some())
+            }) && !self.host_text_blanked(source)?,
+            "chaosPerNeutralizedPrintedMilitary",
+        )?;
+        let (card_id, generation, controller, zone) = (
+            card.id.clone(),
+            card.entry_generation,
+            card.controller_seat.clone(),
+            card.zone,
+        );
+        let mut loss = None;
+        if attacking && amount > 0.0 {
+            // `agendaRoundNeutralization`
+            guard(
+                source.controller_seat != controller
+                    && card_type == CardType::Character
+                    && !self
+                        .agenda_round_sources(
+                            crate::model::AgendaBehaviorAgendaRoundPolicy::Seizing,
+                            Some(&source.controller_seat),
+                        )?
+                        .is_empty(),
+                "agendaRoundNeutralization",
+            )?;
+            // `agendaVictoryNeutralized`
+            if card.uncontrolled_global != Some(true) {
+                loss = Some(safe_integer(
+                    self.reader().effective_printed_ability(
+                        card,
+                        &definition,
+                        AbilityName::Military,
+                    )?,
+                    "agendaVictoryNeutralized",
+                )?);
+            }
+            // `roundForsakenCapture`
+            guard(
+                proposal.was_attacked
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character.as_ref().is_some_and(|c| {
+                            c.round_character
+                                .as_ref()
+                                .and_then(super::sponsor_costs::js_name)
+                                .as_deref()
+                                == Some("forsaken")
+                        })
+                    }),
+                "roundForsakenCapture",
+            )?;
+        }
+        let neutralization = (amount > 0.0
+            && zone == ZoneName::Support
+            && card_type == CardType::Character
+            && source.controller_seat != controller)
+            .then(|| {
+                json!({
+                    "victimId": card_id,
+                    "victimGeneration": generation,
+                    "seatId": controller,
+                    "attackerId": source.id,
+                    "attackerGeneration": source.entry_generation,
+                    "attackerSeat": source.controller_seat,
+                })
+            });
+        let note_history = proposal.was_attacked && attacking;
+        let history_id = history.id.clone();
+        let was_target = card_id == history.target_id && generation == history.target_generation;
+        let conflict_id = self
+            .state
+            .attack_context
+            .as_ref()
+            .map(|context| context.conflict_id.clone());
+        let turn = self.state.turn;
+        if note_history
+            && let Some(history) = self
+                .state
+                .attack_history
+                .iter_mut()
+                .flatten()
+                .find(|history| history.id == history_id)
+        {
+            history.neutralized_targets.get_or_insert_default().push(record(
+                "a neutralized target",
+                json!({
+                    "id": card_id,
+                    "generation": generation,
+                    "seatId": controller,
+                    "type": text(card_type)?,
+                }),
+            )?);
+            if was_target {
+                history.neutralized = Some(true);
+            }
+        }
+        if let Some(military) = loss {
+            let loss = record(
+                "an agenda loss",
+                json!({
+                    "id": card_id,
+                    "generation": generation,
+                    "seat": controller,
+                    "turn": turn,
+                    "military": military,
+                }),
+            )?;
+            self.state
+                .agenda_victory_losses
+                .get_or_insert_default()
+                .push(loss);
+            let lost: i64 = self
+                .state
+                .agenda_victory_losses
+                .iter()
+                .flatten()
+                .filter(|loss| loss.turn == turn && loss.seat == controller)
+                .map(|loss| loss.military)
+                .sum();
+            if lost >= 10 {
+                for source in self.state.instances.values() {
+                    guard(
+                        source.zone == ZoneName::Agenda
+                            && !source.face_down
+                            && self.continuity_kind(source)?
+                                == Some(ContinuityCardPolicy::Feast),
+                        "agendaVictoryNeutralized: a feast",
+                    )?;
+                }
+            }
+        }
+        if let Some(entry) = neutralization
+            && let Some(conflict) = self
+                .state
+                .conflicts
+                .iter_mut()
+                .find(|conflict| Some(&conflict.id) == conflict_id.as_ref())
+        {
+            conflict
+                .attack_neutralizations
+                .get_or_insert_default()
+                .push(record("an attack neutralization", entry)?);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.checkNeutralization, during an attack
+    fn attack_check_neutralization(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        guard(card.medical_treatment.is_some(), "settleMedicalTreatment")?;
+        if card.normal_damage < 1
+            || card.ignore_normal_damage_until_eot == Some(true)
+            || self.reader().action_grant_amount(
+                card,
+                crate::model::ActionGrantKind::IgnoreDamage,
+                None,
+            )? > 0
+            || card.neutralized
+            || matches!(
+                card.zone,
+                ZoneName::Deck | ZoneName::Hand | ZoneName::Discard
+            )
+        {
+            return Ok(());
+        }
+        let definition = self.def(card)?;
+        let threshold = self.neutralization_threshold(card)?;
+        if (card.normal_damage as f64) < threshold {
+            return Ok(());
+        }
+        let excess = safe_integer(
+            0f64.max(card.normal_damage as f64 - threshold),
+            "checkNeutralization",
+        )?;
+        let card_type = definition.primary_type;
+        // `neutralizeFleetLeaders` and `applyFleetSevereToLeaders`
+        guard(
+            card_type == CardType::Fleet && !leaders_for_fleet(&self.state, id).is_empty(),
+            "neutralizeFleetLeaders",
+        )?;
+        let card = self.attack_card_mut(id)?;
+        card.normal_damage = 0;
+        card.severe_damage += excess;
+        self.mark_neutralized_by_attack(id)?;
+        if self.attack_card(id)?.zone == ZoneName::Hand {
+            return Ok(());
+        }
+        let turn = self.state.turn;
+        self.attack_card_mut(id)?.neutralized_at_turn = Some(turn);
+        if card_type == CardType::Location {
+            for conflict in &mut self.state.conflicts {
+                if matches!(
+                    conflict.status,
+                    crate::model::ConflictStateStatus::Initiated
+                        | crate::model::ConflictStateStatus::Resolved
+                ) && !conflict.locations_neutralized_ids.iter().any(|seen| seen == id)
+                {
+                    conflict.locations_neutralized_ids.push(id.to_owned());
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.markNeutralized, during an attack
+    fn mark_neutralized_by_attack(&mut self, id: &str) -> EngineResult<()> {
+        guard(
+            self.context.effect_application.is_some(),
+            "markNeutralized: during an effect",
+        )?;
+        let card = self.attack_card(id)?;
+        if super::blanking::unstuck_placeholder(Some(card)) || card.neutralized {
+            return Ok(());
+        }
+        let definition = self.def(card)?;
+        let card_type = definition.primary_type;
+        let generation = card.entry_generation;
+        let controller = card.controller_seat.clone();
+        let zone = card.zone;
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        // `noteMultilateralNeutralization` and the Babylon attack outcome.
+        for conflict in &self.state.conflicts {
+            let rule = get_behavior(Some(&conflict.behavior_id))?.and_then(|b| b.conflict.clone());
+            guard(
+                rule.as_ref().is_some_and(|rule| {
+                    rule.multilateral_outcome
+                        .as_ref()
+                        .and_then(super::sponsor_costs::js_name)
+                        .as_deref()
+                        == Some("fight")
+                        || (card_type == CardType::Fleet
+                            && rule
+                                .cosmic_outcome
+                                .as_ref()
+                                .and_then(super::sponsor_costs::js_name)
+                                .as_deref()
+                                == Some("attack-babylon"))
+                }),
+                "markNeutralized: a conflict neutralization outcome",
+            )?;
+        }
+        guard(
+            !blanked
+                && behavior.as_ref().is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.extra_severe_on_neutralization.is_some())
+                }),
+            "markNeutralized: extra severe damage",
+        )?;
+        guard(card.retained_deck_entry.is_some(), "releaseRetainedDeckEntry")?;
+        guard(
+            self.state.source_actions.iter().flatten().any(|action| {
+                action.boost.is_some() || action.weakness_aid.is_some()
+            }) || self
+                .state
+                .instances
+                .values()
+                .any(|source| source.sustained_ability.is_some()),
+            "markNeutralized: a sustained or weakness action",
+        )?;
+        guard(
+            card_type == CardType::Fleet
+                && self.any_live(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.discard_when_led_fleet_neutralized == Some(true))
+                })?,
+            "markNeutralized: a leader discarded with its fleet",
+        )?;
+        if card_type == CardType::Character
+            && self
+                .effective_bold_traits(card)?
+                .iter()
+                .any(|name| contains_word_ignore_ascii_case(name, "corporate"))
+        {
+            guard(
+                self.any_live(|b| {
+                    b.character.as_ref().is_some_and(|c| {
+                        c.free_promotion_on_corporate_neutralization == Some(true)
+                    })
+                })?,
+                "freeCorporatePromotionLegal",
+            )?;
+        }
+        guard(
+            self.any_live(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.personal_crusade == Some(true))
+            })?,
+            "returnPersonalCrusade",
+        )?;
+        if card_type == CardType::Character {
+            for source in self.state.instances.values() {
+                guard(
+                    source.attached_to.as_deref() == Some(id)
+                        && self.in_play(source)
+                        && source.converted_card_type.is_some()
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.aftermath
+                                .as_ref()
+                                .is_some_and(|a| a.remove_host_when_neutralized == Some(true))
+                        }),
+                    "markNeutralized: a host removed with its neutralization",
+                )?;
+            }
+        }
+        guard(
+            self.in_play(card)
+                && !blanked
+                && behavior.as_ref().is_some_and(|b| {
+                    b.location
+                        .as_ref()
+                        .is_some_and(|l| l.remove_when_neutralized == Some(true))
+                }),
+            "markNeutralized: a removed location",
+        )?;
+        let multiple = super::sponsor_costs::js_name(&definition.identity_class).as_deref()
+            == Some("multiple");
+        let printed = {
+            let reader = self.reader();
+            let mut printed = serde_json::Map::new();
+            for (name, ability) in [
+                ("diplomacy", AbilityName::Diplomacy),
+                ("intrigue", AbilityName::Intrigue),
+                ("psi", AbilityName::Psi),
+                ("military", AbilityName::Military),
+                ("leadership", AbilityName::Leadership),
+            ] {
+                let value = reader.effective_printed_ability(card, &definition, ability)?;
+                printed.insert(name.to_owned(), super::participation::number(value)?);
+            }
+            printed
+        };
+        let in_play = self.in_play(card);
+        let turn = self.state.turn;
+        let sequence = self.state.sequence;
+        let attack_conflict = self
+            .state
+            .attack_context
+            .as_ref()
+            .map(|context| context.conflict_id.clone());
+        let resolving = self.state.resolving_conflict_id.clone();
+        let recovery_type = matches!(card_type, CardType::Character | CardType::Fleet);
+        let type_value = text(card_type)?;
+        for conflict in &mut self.state.conflicts {
+            let live = conflict.status == crate::model::ConflictStateStatus::Initiated
+                || (conflict.status == crate::model::ConflictStateStatus::Resolved
+                    && resolving.as_deref() == Some(conflict.id.as_str()));
+            let entry = conflict
+                .commitments
+                .iter()
+                .find(|entry| {
+                    entry.instance_id == id
+                        && entry.entry_generation.is_none_or(|at| at == generation)
+                })
+                .map(|entry| (entry.role, entry.source_ability));
+            if recovery_type
+                && (entry.is_some() || attack_conflict.as_deref() == Some(conflict.id.as_str()))
+                && live
+                && !conflict
+                    .recovery_neutralizations
+                    .iter()
+                    .flatten()
+                    .any(|e| e.id == id && e.generation == generation)
+            {
+                conflict
+                    .recovery_neutralizations
+                    .get_or_insert_default()
+                    .push(record(
+                        "a recovery neutralization",
+                        json!({
+                            "id": id,
+                            "generation": generation,
+                            "seatId": controller,
+                            "type": type_value,
+                        }),
+                    )?);
+            }
+            if card_type == CardType::Character
+                && let Some((role, source_ability)) = entry
+                && live
+                && !conflict
+                    .casualty_neutralizations
+                    .iter()
+                    .flatten()
+                    .any(|e| e.id == id && e.generation == generation)
+            {
+                let ability = if role == CommitmentRole::Leader {
+                    json!("leadership")
+                } else {
+                    text(source_ability)?
+                };
+                conflict
+                    .casualty_neutralizations
+                    .get_or_insert_default()
+                    .push(record(
+                        "a casualty neutralization",
+                        json!({
+                            "id": id,
+                            "generation": generation,
+                            "zone": text(zone)?,
+                            "printed": printed,
+                            "ability": ability,
+                        }),
+                    )?);
+            }
+        }
+        if recovery_type && in_play {
+            let entry = record(
+                "a neutralization",
+                json!({ "id": id, "generation": generation, "seatId": controller, "turn": turn }),
+            )?;
+            self.state
+                .neutralization_history
+                .get_or_insert_default()
+                .push(entry);
+        }
+        let card = self.attack_card_mut(id)?;
+        card.neutralized = true;
+        card.neutralized_at_turn = Some(turn);
+        card.neutralized_at_generation = Some(Some(generation));
+        card.neutralized_at_sequence = Some(sequence);
+        if card_type == CardType::Character {
+            for conflict in &mut self.state.conflicts {
+                let live = conflict.status == crate::model::ConflictStateStatus::Initiated
+                    || (conflict.status == crate::model::ConflictStateStatus::Resolved
+                        && resolving.as_deref() == Some(conflict.id.as_str()));
+                if live
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == id
+                            && entry.entry_generation.is_none_or(|at| at == generation)
+                    })
+                {
+                    conflict
+                        .neutralized_character_entries
+                        .get_or_insert_default()
+                        .push(record(
+                            "a neutralized character",
+                            json!({
+                                "id": id,
+                                "generation": generation,
+                                "seatId": controller,
+                                "multiple": multiple,
+                            }),
+                        )?);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.withNativeCharacterActor, with Engine.withCharacterPaymentActor
+    /// Runs `action` as a character's own action, recording the occurrence it performs.
+    pub(crate) fn with_native_character_actor(
+        &mut self,
+        mut performer: super::NativeOffer,
+        action: impl FnOnce(&mut Engine) -> EngineResult<()>,
+    ) -> EngineResult<()> {
+        let Some(character) = self.state.instances.get(&performer.id) else {
+            return action(self);
+        };
+        if character.entry_generation != performer.generation {
+            return action(self);
+        }
+        if !self.messiah_action_allowed(
+            character,
+            performer.kind,
+            performer.conflict_id.as_deref(),
+        )? {
+            return rejected(
+                "The Messiah Effect requires the target character's action type and conflict.",
+            );
+        }
+        guard(
+            !self.foreign_character_frames().is_empty(),
+            "withNativeCharacterActor: a foreign action",
+        )?;
+        let key = match &performer.payment_key {
+            Some(key) => key.clone(),
+            None => {
+                let latest = self
+                    .latest_card_action(&character.id, character.entry_generation)
+                    .map(|action| action.id.clone());
+                serde_json::to_string(&(
+                    self.state.turn,
+                    &performer.actor,
+                    self.action_chance_ordinal(&performer.actor),
+                    &character.id,
+                    character.entry_generation,
+                    character.rotation_sequence.unwrap_or(0),
+                    latest,
+                    performer.kind,
+                ))
+                .map_err(|error| EngineError::Unrepresentable(format!("a payment key: {error}")))?
+            }
+        };
+        performer.payment_key = Some(key);
+        let before: std::collections::BTreeSet<String> = self
+            .state
+            .source_actions
+            .iter()
+            .flatten()
+            .map(|action| action.id.clone())
+            .collect();
+        let pending = self.state.pending.clone();
+        // The registry's record keeps the key, as TypeScript mutates the same object.
+        for offer in self.offers.offers.values_mut() {
+            if offer.actor == performer.actor
+                && offer.id == performer.id
+                && offer.generation == performer.generation
+                && offer.kind == performer.kind
+                && offer.conflict_id == performer.conflict_id
+            {
+                offer.payment_key.clone_from(&performer.payment_key);
+            }
+        }
+        let previous = self.context.native_character_actor.take();
+        self.context.native_character_actor = Some(super::NativeCharacterActor {
+            actor: performer.actor.clone(),
+            id: performer.id.clone(),
+            generation: performer.generation,
+            kind: performer.kind,
+        });
+        let payment = self.context.character_payment_context.replace(super::CharacterPaymentContext {
+            actor: performer.actor.clone(),
+            card_id: performer.id.clone(),
+            generation: performer.generation,
+            key: performer.payment_key.clone().unwrap_or_default(),
+        });
+        let result = action(self);
+        self.context.character_payment_context = payment;
+        self.context.native_character_actor = previous;
+        result?;
+        let performed = self
+            .state
+            .source_actions
+            .iter()
+            .flatten()
+            .rev()
+            .find(|action| {
+                action.source_id == performer.id
+                    && action.generation == performer.generation
+                    && !before.contains(&action.id)
+                    && !matches!(action.key.as_str(), "rotation" | "activate-cost")
+            })
+            .map(|action| {
+                (
+                    action.id.clone(),
+                    action.key.clone(),
+                    action.rotation_sequence,
+                )
+            });
+        if let Some((action_id, key, rotation)) = performed {
+            let turn = self.state.turn;
+            let existing = self
+                .state
+                .native_character_actions
+                .iter()
+                .flatten()
+                .find(|entry| entry.action_id.as_deref() == Some(action_id.as_str()))
+                .cloned();
+            let entry = match existing {
+                Some(entry) => entry,
+                None => {
+                    let kind = match key.as_str() {
+                        "attack" => NativeCharacterActionKind::Attack,
+                        "sponsor" | "promote" | "build" | "lead" | "support" | "oppose" | "heal" => {
+                            return unsupported("withNativeCharacterActor: another action kind");
+                        }
+                        _ => performer.kind,
+                    };
+                    let mut value = text(&performer)?;
+                    if let Some(fields) = value.as_object_mut() {
+                        fields.insert("kind".to_owned(), text(kind)?);
+                        fields.insert("turn".to_owned(), json!(turn));
+                        fields.insert("actionId".to_owned(), json!(action_id));
+                        if let Some(rotation) = rotation {
+                            fields.insert("rotationSequence".to_owned(), json!(rotation));
+                        }
+                    }
+                    record("a native action", value)?
+                }
+            };
+            let actions = self.state.native_character_actions.get_or_insert_default();
+            actions.retain(|entry| {
+                entry.turn >= turn - 1 && entry.action_id.as_deref() != Some(action_id.as_str())
+            });
+            actions.push(entry);
+        }
+        if self.state.pending.is_some() && self.state.pending != pending {
+            guard(
+                self.state
+                    .pending
+                    .as_ref()
+                    .is_some_and(|choice| {
+                        choice.chooser_seat == performer.actor
+                            && !matches!(
+                                super::sponsor_costs::js_name(&choice.kind).as_deref(),
+                                Some(
+                                    "action"
+                                        | "mercenary-action"
+                                        | "aftermath"
+                                        | "conflict"
+                                        | "declare"
+                                        | "draw"
+                                        | "discard"
+                                )
+                            )
+                    }),
+                "withNativeCharacterActor: a character's follow-up choice",
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// `AttackDamageStage`, and the stages the batch runs through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AttackStage {
+    Initial,
+    Exchange,
+    ReturnFromTarget,
+    ReturnFromAttacker,
+    Finish,
+}
+
+impl AttackStage {
+    fn record(self) -> EngineResult<AttackDamageStage> {
+        record(
+            "an attack stage",
+            json!(match self {
+                Self::Initial => "initial",
+                Self::Exchange => "exchange",
+                Self::ReturnFromTarget => "return-from-target",
+                Self::ReturnFromAttacker => "return-from-attacker",
+                Self::Finish => "finish",
+            }),
+        )
+    }
+}

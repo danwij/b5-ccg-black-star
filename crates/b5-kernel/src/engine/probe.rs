@@ -35,6 +35,7 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
+    "attack",
     "attackTargets",
     "beginResolution",
     "beginResolutionForced",
@@ -101,6 +102,7 @@ pub const METHODS: &[&str] = &[
     "legalSponsors",
     "log",
     "loyalTo",
+    "markTotal",
     "motivePayments",
     "name",
     "observeContextualMarkGains",
@@ -109,11 +111,14 @@ pub const METHODS: &[&str] = &[
     "omenPrimeDirectProviders",
     "ongoingKind",
     "optionalSponsorSavings",
+    "outgoingDamage",
     "paidDrawCost",
     "participationOptions",
     "participationTextAllows",
     "paymentSpendable",
     "permanentElder",
+    "planningCardView",
+    "planningCardViewHarmed",
     "playDefinitionAllowed",
     "politicalRace",
     "politicsMaximumUnrest",
@@ -141,6 +146,7 @@ pub const METHODS: &[&str] = &[
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
     "removeInstance",
+    "resist",
     "resolveDeclare",
     "responseEventLegal",
     "roundControlAllowed",
@@ -169,6 +175,7 @@ pub const METHODS: &[&str] = &[
     "stats.preDamageAbility",
     "stats.shadowWarThreshold",
     "stats.tableEnhancements",
+    "strifeAttackDamage",
     "takeOverBlocks",
     "targetsFor",
     "timeJumpForecast",
@@ -900,6 +907,32 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
                 .collect();
             json(targets)
         }
+        "planningCardView" => json(engine.planning_card_view(arguments.card(0)?)?),
+        "planningCardViewHarmed" => {
+            let (id, harm) = (arguments.card(0)?.id.clone(), arguments.text(1)?.to_owned());
+            mutate(engine, |copy| copy.probe_harmed_card_view(&id, &harm))
+        }
+        "attack" => {
+            let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_attack(actor, option))
+        }
+        "resist" => json(JsNumber(engine.resist(
+            arguments.card(0)?,
+            arguments.parsed(1)?,
+            arguments.parsed(2)?,
+            arguments.parsed(3)?,
+            Some(arguments.card(4)?),
+            arguments.parsed(5)?,
+        )?)),
+        "markTotal" => json(JsNumber(
+            engine.mark_total(arguments.card(0)?, arguments.parsed(1)?)?,
+        )),
+        "outgoingDamage" => json(JsNumber(
+            engine.outgoing_damage(arguments.card(0)?, arguments.parsed(1)?)?,
+        )),
+        "strifeAttackDamage" => json(JsNumber(
+            engine.strife_attack_damage(arguments.card(0)?, Some(arguments.card(1)?))?,
+        )),
         "purgeMark" => {
             let (actor, card) = (arguments.text(0)?, arguments.card(1)?.id.clone());
             let op: crate::model::EffectOp = arguments.parsed(2)?;

@@ -52,6 +52,12 @@ const fleetCards = (engine: Engine) => boardCards(engine, "fleet");
 const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
   .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
+// Pairs of cards on the board of different controllers, attacker then target, at most 24.
+const attackPairs = (engine: Engine): ProbeArgument[][] => {
+  const board = [...characterCards(engine), ...fleetCards(engine)];
+  return board.flatMap(attacker => board.filter(target => target.controllerSeat !== attacker.controllerSeat)
+    .map(target => [{ ts: attacker, rust: attacker.id }, { ts: target, rust: target.id }])).slice(0, 24);
+};
 // Lead options of each seat's own characters and fleets, with their previews. TypeScript quotes
 // at most sixteen.
 const leadMenus = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
@@ -112,6 +118,43 @@ const TARGET_KINDS = [
 
 export const PROBES: readonly ProbeSpec[] = [
   { method: "activeAgenda", calls: seats },
+  // The attack damage pipeline: resistance and modifiers for pairs of board cards, and each
+  // legal attack run whole on a copy.
+  {
+    method: "resist",
+    calls: engine => attackPairs(engine).flatMap(([attacker, target]) => [[1, false, "diplomacy", true], [9, false, "military", true], [7, true, "psi", true], [5, false, "intrigue", false]]
+      .map(([amount, half, ability, attacked]) => [target!, same(amount), same(ability), same(half), attacker!, same(attacked)])),
+    run: (engine: Engine, card: CardInstance, amount: number, ability: string, half: boolean, opponent: CardInstance, attacked: boolean) =>
+      internal(engine).resist!(card, amount, ability, half, opponent, attacked),
+  },
+  { method: "markTotal", calls: engine => [...characterCards(engine), ...fleetCards(engine)].flatMap(card => MARKS.map(mark => [{ ts: card, rust: card.id }, same(mark)])) },
+  { method: "outgoingDamage", calls: engine => [...characterCards(engine), ...fleetCards(engine)].flatMap(card => ABILITY_NAMES.map(ability => [{ ts: card, rust: card.id }, same(ability)])) },
+  { method: "strifeAttackDamage", calls: attackPairs },
+  {
+    method: "attack", mutates: true,
+    calls: engine => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] : Object.values(engine.state.instances)
+      .filter(card => card.zone === "support" || card.zone === "innerCircle")
+      .flatMap(card => engine.state.conflicts.filter(conflict => conflict.status === "initiated")
+        .flatMap(conflict => (internal(engine).attackTargets!(card, conflict) as CardInstance[])
+          .map(target => [same(card.controllerSeat), same(`attack:${card.id}:${target.id}:${conflict.id}`)])))
+      .slice(0, 8),
+    run: (copy: Engine, actor: string, option: string) => { copy.state.pending = null; return internal(copy).attack!(actor, option); },
+  },
+  // The planning card view with its damage readout: as it stands, and harmed first on a copy.
+  { method: "planningCardView", calls: engine => [...characterCards(engine), ...fleetCards(engine)].map(card => [{ ts: card, rust: card.id }]) },
+  {
+    method: "planningCardViewHarmed", variantOf: "planningCardView", mutates: true,
+    calls: engine => [...characterCards(engine), ...fleetCards(engine)].slice(0, 8)
+      .flatMap(card => ["normal", "severe", "neutralized", "ignored"].map(harm => [same(card.id), same(harm)])),
+    run: (copy: Engine, id: string, harm: string) => {
+      const card = copy.state.instances[id]!;
+      if (harm === "normal") card.normalDamage += 1;
+      else if (harm === "severe") card.severeDamage += 1;
+      else if (harm === "neutralized") card.neutralized = true;
+      else { card.normalDamage += 2; card.ignoreNormalDamageUntilEot = true; }
+      return internal(copy).planningCardView!(card);
+    },
+  },
   { method: "activeIsaMembers", calls: () => [[]] },
   { method: "activeParticipantPolicies", calls: () => [[]] },
   // Sponsorship costs and legality, for each hand card with its owner.

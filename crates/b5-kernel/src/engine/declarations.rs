@@ -776,7 +776,7 @@ impl Engine {
         }
         if flow == Some("action") {
             if option.starts_with("attack:") {
-                return unsupported("ongoingConsent");
+                self.attack_consent_guard(actor, &option)?;
             }
             return self.resolve_action(actor, &option);
         }

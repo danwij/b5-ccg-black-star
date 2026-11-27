@@ -16,6 +16,8 @@ mod agenda;
 mod agenda_rounds;
 mod anytime;
 mod attack;
+mod attack_command;
+mod attack_damage;
 mod behavior;
 mod blanking;
 mod bookkeeping;
@@ -193,6 +195,9 @@ pub(crate) struct EventPaymentSource {
 #[derive(Debug, Clone)]
 pub(crate) struct NativeCharacterActor {
     pub(crate) actor: String,
+    pub(crate) id: String,
+    pub(crate) generation: i64,
+    pub(crate) kind: crate::model::NativeCharacterActionKind,
 }
 
 /// ts: CharacterPaymentContext (final-payments.ts).

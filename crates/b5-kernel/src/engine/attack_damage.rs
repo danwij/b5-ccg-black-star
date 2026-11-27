@@ -1,0 +1,1509 @@
+//! How much an attack deals: the damage proposal, resistance and the attacker's modifiers. A lead
+//! preview's threats and the attack command's damage batch read them. Gestalt shares, shield nets,
+//! sustained actions, Weakness aids, Right of Command bonuses, support affinities and agenda teep
+//! resistance are reported as untranslated.
+
+use super::{
+    Engine,
+    blanking::unstuck_placeholder,
+    error::{EngineError, EngineResult},
+    helpers::{action_active, active_factions, controlled, faction, safe_integer},
+    sponsor_costs::{js_name, tension_key},
+    stat_reads::{leaders_for_fleet, led_fleet_ids},
+};
+use crate::model::{
+    AbilityName, ActionGrantKind, CardInstance, CardType, CombatRestriction, CommitmentRole,
+    ConflictPolicyKind, ConflictState, ConflictStateStatus, DamageProposal,
+    EnhancementBehaviorFleetPolicy, EnhancementBehaviorMagePolicy, JsNumber, MarkName,
+    PublicCardMarks, ResponseCardPolicy, SevereOrNormal, TurnRuleKind, ZoneName,
+};
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        Err(EngineError::Unsupported(path))
+    } else {
+        Ok(())
+    }
+}
+
+fn on_table(card: &CardInstance) -> bool {
+    matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+}
+
+fn number(value: Option<JsNumber>) -> f64 {
+    value.map_or(0.0, |value| value.0)
+}
+
+fn mark_in(marks: &PublicCardMarks, mark: MarkName) -> f64 {
+    // Mark counts are safe integers.
+    marks.get(mark).unwrap_or(0) as f64
+}
+
+/// The fields of a `DamageProposal` that its packet amount reads.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Packet {
+    pub attack: bool,
+    pub amount: f64,
+    pub ability: Option<AbilityName>,
+    pub force_half: bool,
+    pub was_attacked: bool,
+    pub redirected: bool,
+    pub ignore_resistance: bool,
+    pub reduction: f64,
+}
+
+impl Packet {
+    pub(crate) fn of(proposal: &DamageProposal) -> Self {
+        Self {
+            attack: proposal.attack.unwrap_or(false),
+            amount: proposal.amount as f64,
+            ability: proposal.attack_ability,
+            force_half: proposal.force_half,
+            was_attacked: proposal.was_attacked,
+            redirected: proposal.redirected,
+            ignore_resistance: proposal.ignore_resistance.unwrap_or(false),
+            reduction: proposal.reduction as f64,
+        }
+    }
+}
+
+impl Engine {
+    /// `entry.instanceId === card.id && (entry.entryGeneration === undefined || ...) &&
+    /// actionActive(state, entry.cardActionId)` for some commitment of the conflict.
+    pub(crate) fn commits(&self, conflict: &ConflictState, card: &CardInstance) -> bool {
+        conflict.commitments.iter().any(|entry| {
+            entry.instance_id == card.id
+                && entry
+                    .entry_generation
+                    .is_none_or(|generation| generation == card.entry_generation)
+                && action_active(&self.state, entry.card_action_id.as_deref())
+        })
+    }
+
+    // ts: Engine.attackDamageProposal
+    /// A proposal with the next serial number as its id.
+    pub(crate) fn attack_damage_proposal(
+        &mut self,
+        source: &str,
+        target: &str,
+        amount: f64,
+        ability: AbilityName,
+        was_attacked: bool,
+        force_half: bool,
+    ) -> EngineResult<DamageProposal> {
+        let missing = || EngineError::Invariant("attackDamageProposal: a card");
+        let source = self.state.instances.get(source).ok_or_else(missing)?;
+        let target = self.state.instances.get(target).ok_or_else(missing)?;
+        guard(
+            was_attacked
+                && self
+                    .state
+                    .attack_context
+                    .as_ref()
+                    .is_some_and(|context| context.captain_protection.is_some()),
+            "attackDamageProposal: captain protection",
+        )?;
+        let proposal = DamageProposal {
+            id: format!("damage-{}", self.state.next_serial),
+            source_id: Some(source.id.clone()),
+            source_generation: Some(source.entry_generation),
+            original_target_id: target.id.clone(),
+            original_target_generation: target.entry_generation,
+            recipient_id: target.id.clone(),
+            recipient_generation: target.entry_generation,
+            kind: SevereOrNormal::Normal,
+            amount: safe_integer(amount, "attackDamageProposal.amount")?,
+            attack: Some(true),
+            attack_ability: Some(ability),
+            was_attacked,
+            force_half,
+            redirected: false,
+            reduction: 0,
+            declined_seats: Vec::new(),
+            used_protections: Vec::new(),
+            ignore_resistance: None,
+            allocated_amount: None,
+            tactics_three_handled: None,
+            gestalt_handled: None,
+            source_refs: None,
+            revealed_contingencies: None,
+        };
+        self.state.next_serial += 1;
+        Ok(proposal)
+    }
+
+    // ts: Engine.attackPacketAmount, for an unallocated proposal
+    /// `gestalt` says whether a gestalt could share the packet, which is not translated.
+    pub(crate) fn attack_packet_amount(
+        &self,
+        packet: Packet,
+        recipient: &CardInstance,
+        source: Option<&CardInstance>,
+    ) -> EngineResult<f64> {
+        if packet.attack {
+            // `copyEntryNetPreventsAttack`: a shielding Changeling Net is not translated.
+            guard(
+                self.state.instances.values().any(|card| {
+                    card.changeling_net
+                        .as_ref()
+                        .is_some_and(|net| net.host_id == recipient.id)
+                }),
+                "copyEntryNetPreventsAttack",
+            )?;
+        }
+        let amount = if packet.attack && !packet.ignore_resistance {
+            self.resist(
+                recipient,
+                packet.amount,
+                packet.ability,
+                packet.force_half && !packet.redirected,
+                source,
+                packet.was_attacked && !packet.redirected,
+            )?
+        } else {
+            packet.amount
+        };
+        if packet.attack && self.ignores_attack_damage_reductions(recipient)? {
+            return Ok(amount);
+        }
+        let after_ignore = if packet.attack {
+            // ts: Engine.ignoreFirstAttackPoints
+            let ignored = if self.host_text_blanked(recipient)? {
+                0.0
+            } else {
+                number(
+                    self.behavior(recipient)?
+                        .and_then(|b| b.fleet.as_ref()?.ignore_attack_damage_points),
+                )
+            };
+            0f64.max(amount - ignored)
+        } else {
+            amount
+        };
+        // `gestaltGrants`
+        guard(
+            packet.attack
+                && packet.was_attacked
+                && self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
+            "gestaltGrants",
+        )?;
+        Ok(0f64.max(after_ignore - packet.reduction))
+    }
+
+    // ts: Engine.ignoresAttackDamageReductions
+    pub(crate) fn ignores_attack_damage_reductions(
+        &self,
+        card: &CardInstance,
+    ) -> EngineResult<bool> {
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return Ok(false);
+        };
+        if context.outside_conflict.unwrap_or(false) {
+            return Ok(false);
+        }
+        let Some(conflict) = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| conflict.id == context.conflict_id)
+        else {
+            return Ok(false);
+        };
+        if self.response_tactical_target(card, conflict)? {
+            return Ok(true);
+        }
+        let ignores = super::content::get_behavior(Some(&conflict.behavior_id))?.is_some_and(|b| {
+            b.conflict
+                .as_ref()
+                .is_some_and(|c| c.ignore_participant_attack_damage_reductions == Some(true))
+        });
+        Ok(conflict.status == ConflictStateStatus::Initiated
+            && conflict.declaration_blanked_at_reveal != Some(true)
+            && ignores
+            && card.controller_seat == conflict.initiator_seat
+            && matches!(
+                self.def(card)?.primary_type,
+                CardType::Character | CardType::Fleet
+            )
+            && self.commits(conflict, card))
+    }
+
+    // ts: Engine.markTotal
+    /// `rawMarkTotal` with Sheridan's reinterpretation and Higher Calling. Sheridan's Shadow and
+    /// Vorlon counts read another Destiny total, so a changed count is not translated.
+    pub(crate) fn mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        guard(
+            self.state
+                .abandoned_sources
+                .as_ref()
+                .is_some_and(|sources| !sources.is_empty()),
+            "markTotal: abandoned sources",
+        )?;
+        let raw = self.raw_mark_total(card, mark)?;
+        let reader = self.reader();
+        let reinterpreted = reader.sheridan_mark_count(card, mark, raw)?;
+        guard(
+            matches!(mark, MarkName::Shadow | MarkName::Vorlon) && reinterpreted != raw,
+            "sheridanMarkCount",
+        )?;
+        Ok(reinterpreted * reader.higher_calling_multiplier(card, mark)?)
+    }
+
+    // ts: Engine.rawMarkTotal, without `unsuppressed`
+    fn raw_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        if unstuck_placeholder(Some(card)) {
+            return Ok(if definition.pictured_marks_only {
+                0.0
+            } else {
+                mark_in(&definition.printed_marks, mark)
+            });
+        }
+        let reader = self.reader();
+        if reader.continuity_marks_suppressed(card)? {
+            return Ok(0.0);
+        }
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        if !blanked
+            && behavior.as_ref().is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| {
+                    c.ignored_marks
+                        .as_ref()
+                        .is_some_and(|marks| marks.contains(&mark))
+                })
+            })
+        {
+            return Ok(0.0);
+        }
+        let bestowed = behavior.as_ref().is_some_and(|b| {
+            b.symbolic_marks == Some(true)
+                || b.group.as_ref().is_some_and(|g| {
+                    g.entry_character_marks.is_some()
+                        || g.ambassador_grants_printed_marks == Some(true)
+                })
+                || b.enhancement.as_ref().is_some_and(|e| {
+                    e.host_mark_while_participating_using
+                        .as_ref()
+                        .is_some_and(|rule| rule.mark == mark)
+                })
+        });
+        let printed = if bestowed {
+            0.0
+        } else {
+            let purged = card
+                .purged_printed_marks
+                .as_ref()
+                .map_or(0.0, |marks| mark_in(marks, mark));
+            0f64.max(mark_in(&definition.printed_marks, mark) - purged)
+        };
+        Ok(reader.contextual_mark_total(card, mark)?
+            + mark_in(&card.marks, mark)
+            + printed
+            + self.attached_mark_total(card, mark)?)
+    }
+
+    // ts: Engine.attachedMarkTotal, without `raw`
+    fn attached_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+        let turn = self.state.turn;
+        let temporary = |card: &CardInstance| -> f64 {
+            card.temporary_mark_grants
+                .iter()
+                .flatten()
+                .filter(|grant| grant.mark == mark && grant.turn >= turn)
+                .map(|grant| grant.amount as f64)
+                .sum()
+        };
+        let mut total = self.reader().conditional_attached_mark_total(card, mark)?;
+        // ts: Engine.groupAmbassadorMarks
+        if faction(&self.state, &card.controller_seat)?
+            .ambassador_instance_id
+            .as_deref()
+            == Some(card.id.as_str())
+        {
+            for source in self.state.instances.values() {
+                if self.in_play(source)
+                    && source.controller_seat == card.controller_seat
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.group
+                            .as_ref()
+                            .is_some_and(|g| g.ambassador_grants_printed_marks == Some(true))
+                    })
+                    && !self.host_text_blanked(source)?
+                {
+                    total += mark_in(&self.def(source)?.printed_marks, mark);
+                }
+            }
+        }
+        total += temporary(card);
+        for attached in self.state.instances.values() {
+            if attached.attached_to.as_deref() != Some(card.id.as_str())
+                || !self.in_play(attached)
+                || attached.neutralized
+            {
+                continue;
+            }
+            let behavior = self.behavior(attached)?;
+            if behavior
+                .as_ref()
+                .is_some_and(|b| b.symbolic_marks == Some(true))
+            {
+                continue;
+            }
+            let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
+            if enhancement.is_some_and(|e| {
+                e.host_grants_printed_marks == Some(true) || e.host_marks.is_some()
+            }) && self.host_text_blanked(attached)?
+            {
+                continue;
+            }
+            total += enhancement
+                .and_then(|e| e.host_marks.as_ref())
+                .map_or(0.0, |marks| mark_in(marks, mark))
+                + mark_in(&attached.marks, mark);
+            if !enhancement.is_some_and(|e| {
+                e.host_mark_while_participating_using
+                    .as_ref()
+                    .is_some_and(|rule| rule.mark == mark)
+            }) {
+                total += mark_in(&self.def(attached)?.printed_marks, mark);
+            }
+            if let Some(diverted) = attached.unsung_host_diversions.as_ref()
+                && diverted.generation == attached.entry_generation
+                && diverted.host_id == card.id
+                && diverted.host_generation == card.entry_generation
+            {
+                total -= mark_in(&diverted.marks, mark);
+            }
+            total += temporary(attached);
+        }
+        // ts: Engine.unpurgeableAgendaMarks
+        let mut protected = 0.0;
+        if let Some(seat) = self
+            .state
+            .factions
+            .iter()
+            .find(|seat| seat.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
+        {
+            for source in controlled(&self.state.instances, &seat.seat_id) {
+                if source.zone != ZoneName::Agenda
+                    || source.face_down
+                    || self.host_text_blanked(source)?
+                {
+                    continue;
+                }
+                if let Some(agenda) = self.behavior(source)?.and_then(|b| b.agenda.clone())
+                    && agenda.unpurgeable_ambassador_marks == Some(true)
+                {
+                    protected += agenda
+                        .ambassador_marks
+                        .as_ref()
+                        .map_or(0.0, |marks| mark_in(marks, mark));
+                }
+            }
+        }
+        let purged = card
+            .purged_attached_marks
+            .as_ref()
+            .map_or(0.0, |marks| mark_in(marks, mark));
+        Ok(0f64.max(total - protected - purged) + protected)
+    }
+
+    // ts: Engine.factionHasDoomMark
+    fn faction_has_doom_mark(&self, seat_id: &str) -> bool {
+        self.state.instances.values().any(|card| {
+            card.controller_seat == seat_id
+                && matches!(
+                    card.zone,
+                    ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+                )
+                && mark_in(&card.marks, MarkName::Doom) > 0.0
+        })
+    }
+
+    // ts: Engine.participantHalfDamageApplies and Engine.participantHalfDamageSeats
+    fn participant_half_damage_applies(&self, card: &CardInstance) -> EngineResult<bool> {
+        if self.def(card)?.primary_type != CardType::Character || !self.in_play(card) {
+            return Ok(false);
+        }
+        Ok(self.state.conflicts.iter().any(|conflict| {
+            conflict.status == ConflictStateStatus::Initiated
+                && (conflict
+                    .participant_half_damage_seats
+                    .contains(&card.controller_seat)
+                    || self.state.action_grants.iter().flatten().any(|grant| {
+                        grant.kind == ActionGrantKind::ParticipantHalfDamage
+                            && grant.target_id == conflict.id
+                            && grant.turn == self.state.turn
+                            && grant.seat_id.as_deref() == Some(card.controller_seat.as_str())
+                            && action_active(&self.state, Some(&grant.action_id))
+                    }))
+                && conflict.commitments.iter().any(|entry| {
+                    entry.instance_id == card.id
+                        && entry.role != CommitmentRole::Leader
+                        && entry
+                            .entry_generation
+                            .is_none_or(|generation| generation == card.entry_generation)
+                        && action_active(&self.state, entry.card_action_id.as_deref())
+                })
+        }))
+    }
+
+    // ts: Engine.sameRoleProtection
+    fn same_role_protection(&self, card: &CardInstance) -> EngineResult<bool> {
+        if self.def(card)?.primary_type != CardType::Character {
+            return Ok(false);
+        }
+        for conflict in &self.state.conflicts {
+            if conflict.status != ConflictStateStatus::Initiated {
+                continue;
+            }
+            for entry in &conflict.commitments {
+                if entry.instance_id != card.id
+                    || !matches!(entry.role, CommitmentRole::Support | CommitmentRole::Oppose)
+                    || entry
+                        .entry_generation
+                        .is_some_and(|generation| generation != card.entry_generation)
+                    || !action_active(&self.state, entry.card_action_id.as_deref())
+                {
+                    continue;
+                }
+                for peer in &conflict.commitments {
+                    let Some(source) = self.state.instances.get(&peer.instance_id) else {
+                        continue;
+                    };
+                    if source.id != card.id
+                        && peer.role == entry.role
+                        && peer
+                            .entry_generation
+                            .is_none_or(|generation| generation == source.entry_generation)
+                        && action_active(&self.state, peer.card_action_id.as_deref())
+                        && self.in_play(source)
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| c.protect_same_role_characters == Some(true))
+                        })
+                    {
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.resist, without the trace
+    pub(crate) fn resist(
+        &self,
+        card: &CardInstance,
+        amount: f64,
+        attack_ability: Option<AbilityName>,
+        force_half: bool,
+        opponent: Option<&CardInstance>,
+        was_attacked: bool,
+    ) -> EngineResult<f64> {
+        let conflict_id = self
+            .state
+            .attack_context
+            .as_ref()
+            .filter(|context| !context.outside_conflict.unwrap_or(false))
+            .map(|context| context.conflict_id.as_str());
+        // `sustainedPsiModifier`
+        guard(
+            was_attacked
+                && attack_ability == Some(AbilityName::Psi)
+                && self
+                    .state
+                    .source_actions
+                    .iter()
+                    .flatten()
+                    .any(|action| action.boost.is_some()),
+            "sustainedPsiModifier",
+        )?;
+        let ignore_reductions = self.ignores_attack_damage_reductions(card)?;
+        let definition = self.def(card)?;
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+        if !ignore_reductions
+            && !was_attacked
+            && !blanked
+            && character
+                .is_some_and(|c| c.no_return_damage_when_attacking_doom_character == Some(true))
+            && let Some(opponent) = opponent
+            && self.def(opponent)?.primary_type == CardType::Character
+            && self.mark_total(opponent, MarkName::Doom)? > 0.0
+        {
+            return Ok(0.0);
+        }
+        if !ignore_reductions
+            && (self.has_combat_restriction(card, CombatRestriction::NoAttackDamage)
+                || opponent.is_some_and(|opponent| {
+                    self.has_combat_restriction(opponent, CombatRestriction::NoAttackDamage)
+                })
+                || (was_attacked
+                    && self.has_combat_restriction(card, CombatRestriction::NoDamageWhenAttacked))
+                || definition.damage_resistance)
+        {
+            return Ok(0.0);
+        }
+        let mut remaining = amount;
+        if was_attacked
+            && !blanked
+            && let Some(opponent) = opponent
+            && let Some(marks) =
+                fleet.and_then(|f| f.extra_damage_when_attacked_per_leader_marks.as_ref())
+            && self.def(opponent)?.primary_type == CardType::Fleet
+        {
+            for leader in self.state.instances.values() {
+                if on_table(leader)
+                    && led_fleet_ids(&self.state, leader).contains(&opponent.id.as_str())
+                {
+                    for mark in marks {
+                        remaining += self.mark_total(leader, *mark)?;
+                    }
+                }
+            }
+        }
+        if ignore_reductions {
+            return Ok(remaining);
+        }
+        let reader = self.reader();
+        let permanent_half =
+            !blanked && fleet.is_some_and(|f| f.half_damage_when_attacked == Some(true));
+        let mut enhancement_half = false;
+        for attached in reader.host_effect_sources(card)? {
+            if attached.neutralized || !on_table(attached) {
+                continue;
+            }
+            let Some(enhancement) = self.behavior(attached)?.and_then(|b| b.enhancement.clone())
+            else {
+                continue;
+            };
+            if self.host_text_blanked(attached)?
+                || enhancement.host_half_damage_when_attacked != Some(true)
+                || (enhancement.host_half_damage_requires_no_faction_doom == Some(true)
+                    && self.faction_has_doom_mark(&card.controller_seat))
+            {
+                continue;
+            }
+            enhancement_half = true;
+        }
+        let until_eot = card.half_damage_when_attacked_until_eot == Some(true)
+            && match (
+                card.half_damage_ability_filter_until_eot.flatten(),
+                attack_ability,
+            ) {
+                (Some(filter), Some(ability)) => filter == ability,
+                _ => true,
+            };
+        let half = force_half
+            || permanent_half
+            || enhancement_half
+            || (was_attacked
+                && (self.participant_half_damage_applies(card)?
+                    || self.same_role_protection(card)?))
+            || reader.action_grant_amount(card, ActionGrantKind::HalfDamage, attack_ability)? > 0
+            || until_eot;
+        if half {
+            remaining = (remaining / 2.0).ceil();
+        }
+        if let Some(opponent) = opponent
+            && self
+                .state
+                .attack_context
+                .as_ref()
+                .is_some_and(|context| context.target_id == card.id)
+            && reader.elder_fleet_assault_active(opponent)?
+        {
+            return Ok(remaining);
+        }
+        remaining = 0f64.max(
+            remaining
+                - card.attack_damage_resist_until_eot.unwrap_or(0) as f64
+                - reader.action_grant_amount(card, ActionGrantKind::Resistance, None)? as f64,
+        );
+        // `agendaTeepResistance`
+        guard(
+            opponent.is_some()
+                && self
+                    .active_agenda(faction(&self.state, &card.controller_seat)?)?
+                    .is_some_and(|agenda| {
+                        agenda.teep_resistance_per_inner_circle_teep == Some(true)
+                    }),
+            "agendaTeepResistance",
+        )?;
+        let mut permanent = 0.0;
+        for source in reader.attached_cards(&card.id) {
+            if source.attached_to.as_deref() == Some(card.id.as_str())
+                && self.in_play(source)
+                && !source.neutralized
+                && !self.host_text_blanked(source)?
+                && self.response_kind(Some(source))? == Some(ResponseCardPolicy::WhyHere)
+            {
+                permanent += 5.0;
+            }
+        }
+        if !blanked {
+            permanent += number(character.and_then(|c| c.attack_damage_resist))
+                + number(fleet.and_then(|f| f.attack_damage_resist));
+        }
+        permanent += self.led_fleet_attack_damage_resist(card)?;
+        self.support_affinity_guard(card)?;
+        permanent += self.monk_attack_damage_resist(card, conflict_id, was_attacked)?
+            + self.co_participant_fleet_resistance(card)?
+            + self.dynamic_attack_resistance(card, was_attacked, opponent, attack_ability)?;
+        if was_attacked
+            && let Some(context) = self.state.attack_context.as_ref()
+            && let Some(conflict) = self.state.conflicts.iter().find(|conflict| {
+                conflict.id == context.conflict_id
+                    && conflict.status == ConflictStateStatus::Initiated
+            })
+            && self.commits(conflict, card)
+        {
+            // ts: Engine.participantAttackedReduction
+            for effect in conflict.attacked_reductions.iter().flatten() {
+                if effect.seat_id == card.controller_seat
+                    && effect.turn == self.state.turn
+                    && action_active(&self.state, effect.card_action_id.as_deref())
+                {
+                    permanent += effect.amount as f64;
+                }
+            }
+        }
+        let host_enhancements = self.active_host_enhancements(card)?;
+        let mut badge = 0.0;
+        for effect in &host_enhancements {
+            if let Some(name) = effect.host_attack_resist_per_inner_circle_trait.as_deref() {
+                badge += self.inner_circle_trait_count(&card.controller_seat, name, true)?;
+            }
+        }
+        remaining = 0f64.max(remaining - badge - self.table_character_resistance(card)?);
+        if definition.primary_type == CardType::Fleet {
+            let tech = host_enhancements
+                .iter()
+                .filter(|e| e.fleet_policy == Some(EnhancementBehaviorFleetPolicy::ShadowTech))
+                .count();
+            remaining = 0f64.max(remaining - tech as f64);
+        }
+        // `cosmicDatabaseResistance`: only a converted enhancement grants it.
+        guard(
+            definition.primary_type == CardType::Character
+                && self.active_isa_members().contains(&card.controller_seat)
+                && self
+                    .state
+                    .instances
+                    .values()
+                    .any(|source| source.converted_card_type.is_some() && self.in_play(source)),
+            "cosmicDatabaseResistance",
+        )?;
+        // `weaknessResistance` and `activeWeaknessAids`
+        guard(
+            definition.primary_type == CardType::Fleet
+                && opponent.is_some()
+                && self.state.source_actions.iter().flatten().any(|action| {
+                    action
+                        .weakness_aid
+                        .as_ref()
+                        .is_some_and(|aid| aid.fleet_id == card.id)
+                }),
+            "weaknessResistance",
+        )?;
+        let modifier = self.character_attack_modifier(
+            card,
+            opponent,
+            attack_ability,
+            !was_attacked,
+            false,
+        )?;
+        remaining = 0f64.max(remaining - permanent - modifier);
+        for attached in reader.attached_cards(&card.id) {
+            if attached.neutralized || !on_table(attached) {
+                continue;
+            }
+            let resist = number(
+                self.behavior(attached)?
+                    .and_then(|b| b.aftermath.as_ref()?.host_attack_damage_resist),
+            );
+            if self.host_text_blanked(attached)? {
+                continue;
+            }
+            remaining = 0f64.max(remaining - resist);
+        }
+        let per_enhancement = if blanked {
+            0.0
+        } else {
+            number(fleet.and_then(|f| f.attack_damage_resist_per_enhancement))
+        };
+        if per_enhancement > 0.0 {
+            let mut count = 0.0;
+            for attached in reader.attached_cards(&card.id) {
+                if !attached.neutralized
+                    && on_table(attached)
+                    && self.def(attached)?.primary_type == CardType::Enhancement
+                {
+                    count += 1.0;
+                }
+            }
+            remaining = 0f64.max(remaining - per_enhancement * count);
+        }
+        for attached in reader.host_effect_sources(card)? {
+            if attached.neutralized || !on_table(attached) {
+                continue;
+            }
+            let reduction = if self.effect_source_applies(attached, card, None, &[])? {
+                number(
+                    self.behavior(attached)?
+                        .and_then(|b| b.enhancement.as_ref()?.host_attack_damage_reduction),
+                )
+            } else {
+                0.0
+            };
+            if self.host_text_blanked(attached)? {
+                continue;
+            }
+            remaining = 0f64.max(remaining - reduction);
+        }
+        let cap = character
+            .filter(|_| was_attacked && attack_ability != Some(AbilityName::Psi) && !blanked)
+            .and_then(|c| c.max_damage_when_attacked_except_psi);
+        Ok(cap.map_or(remaining, |cap| remaining.min(cap.0)))
+    }
+
+    /// The seat's Inner Circle characters with a bold trait; blanked ones are left out when
+    /// `unblanked` is asked for.
+    fn inner_circle_trait_count(
+        &self,
+        seat_id: &str,
+        name: &str,
+        unblanked: bool,
+    ) -> EngineResult<f64> {
+        let mut count = 0.0;
+        for member in controlled(&self.state.instances, seat_id) {
+            if member.zone != ZoneName::InnerCircle {
+                continue;
+            }
+            let definition = self.def(member)?;
+            if definition.primary_type == CardType::Character
+                && !(unblanked && self.host_text_blanked(member)?)
+                && self
+                    .reader()
+                    .has_character_trait(Some(member), &definition, name)?
+            {
+                count += 1.0;
+            }
+        }
+        Ok(count)
+    }
+
+    // ts: Engine.ledFleetAttackDamageResist
+    fn led_fleet_attack_damage_resist(&self, fleet: &CardInstance) -> EngineResult<f64> {
+        if self.def(fleet)?.primary_type != CardType::Fleet {
+            return Ok(0.0);
+        }
+        let mut total = 0.0;
+        for leader in self.state.instances.values() {
+            if !led_fleet_ids(&self.state, leader).contains(&fleet.id.as_str())
+                || leader.neutralized
+                || !on_table(leader)
+                || self.host_text_blanked(leader)?
+            {
+                continue;
+            }
+            let behavior = self.behavior(leader)?;
+            let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+            total += number(character.and_then(|c| c.led_fleet_attack_damage_resist));
+            if let Some(mark) = character.and_then(|c| c.led_fleet_resist_per_mark) {
+                total += self.mark_total(leader, mark)?;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.supportAffinityResistance and Engine.supportAffinitySources
+    /// A support affinity source adds resistance per conflict it applies in, which is not
+    /// translated; without such a source or a conflict there is none.
+    fn support_affinity_guard(&self, card: &CardInstance) -> EngineResult<()> {
+        let mut sources = vec![card];
+        if self.def(card)?.primary_type == CardType::Fleet {
+            sources.extend(
+                self.state.instances.values().filter(|leader| {
+                    led_fleet_ids(&self.state, leader).contains(&card.id.as_str())
+                }),
+            );
+        }
+        for source in sources {
+            guard(
+                !self.state.conflicts.is_empty()
+                    && self.in_play(source)
+                    && !source.neutralized
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.support_affinity.is_some())
+                    }),
+                "supportAffinityResistance",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.monkAttackDamageResist
+    fn monk_attack_damage_resist(
+        &self,
+        card: &CardInstance,
+        conflict_id: Option<&str>,
+        was_attacked: bool,
+    ) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        if definition.primary_type != CardType::Character {
+            return Ok(0.0);
+        }
+        let conflict_type = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| {
+                Some(conflict.id.as_str()) == conflict_id
+                    && matches!(
+                        conflict.status,
+                        ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
+                    )
+            })
+            .map(|conflict| conflict.r#type.as_str());
+        let mut total = 0.0;
+        for source in self.state.instances.values() {
+            if source.neutralized || !on_table(source) {
+                continue;
+            }
+            let behavior = self.behavior(source)?;
+            let group = behavior.as_ref().and_then(|b| b.group.as_ref());
+            if !self.host_text_blanked(source)?
+                && self
+                    .reader()
+                    .has_character_trait(Some(card), &definition, "Senator")?
+            {
+                total += number(group.and_then(|g| g.senator_attack_damage_resist));
+            }
+            if source.controller_seat != card.controller_seat
+                || !was_attacked
+                || self.host_text_blanked(source)?
+            {
+                continue;
+            }
+            let aura = match group
+                .and_then(|g| g.controlled_characters_attack_damage_resist.as_ref())
+            {
+                Some(aura) => Some((
+                    aura.amount.0,
+                    Some(aura.require_no_mark),
+                    aura.during_conflict_type.as_ref().and_then(js_name),
+                )),
+                None => behavior
+                    .as_ref()
+                    .and_then(|b| b.enhancement.as_ref())
+                    .and_then(|e| e.controlled_characters_attack_damage_resist.as_ref())
+                    .map(|aura| {
+                        (
+                            aura.amount.0,
+                            aura.require_no_mark,
+                            aura.during_conflict_type.as_ref().and_then(js_name),
+                        )
+                    }),
+            };
+            let Some((amount, no_mark, during)) = aura else {
+                continue;
+            };
+            if let Some(mark) = no_mark
+                && self.mark_total(card, mark)? > 0.0
+            {
+                continue;
+            }
+            if during.is_some_and(|during| Some(during.as_str()) != conflict_type) {
+                continue;
+            }
+            total += amount;
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.coParticipantFleetResistance
+    fn co_participant_fleet_resistance(&self, fleet: &CardInstance) -> EngineResult<f64> {
+        if self.def(fleet)?.primary_type != CardType::Fleet {
+            return Ok(0.0);
+        }
+        let mut amount = 0.0;
+        for source in self.state.instances.values() {
+            let Some(spec) = self
+                .behavior(source)?
+                .and_then(|b| b.fleet.as_ref()?.co_participant_fleet_resistance.clone())
+            else {
+                continue;
+            };
+            if !self.in_play(source)
+                || self.host_text_blanked(source)?
+                || source.controller_seat != fleet.controller_seat
+                || !self.loyal_to(fleet, Some(&spec.race))?
+            {
+                continue;
+            }
+            let together = self.state.conflicts.iter().any(|conflict| {
+                matches!(
+                    conflict.status,
+                    ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
+                ) && conflict.r#type == spec.conflict_type
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == source.id
+                            && matches!(
+                                entry.role,
+                                CommitmentRole::Support | CommitmentRole::Oppose
+                            )
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                            && entry
+                                .entry_generation
+                                .is_none_or(|generation| generation == source.entry_generation)
+                    })
+                    && self.commits(conflict, fleet)
+            });
+            if together {
+                amount += spec.amount.0;
+            }
+        }
+        Ok(amount)
+    }
+
+    // ts: Engine.dynamicAttackResistance, without the trace
+    fn dynamic_attack_resistance(
+        &self,
+        card: &CardInstance,
+        was_attacked: bool,
+        opponent: Option<&CardInstance>,
+        attack_ability: Option<AbilityName>,
+    ) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        let reader = self.reader();
+        let mut result = 0.0;
+        if self.is_techno_mage(card)? {
+            result += self.mage_attack_sources(card, EnhancementBehaviorMagePolicy::Tech)?;
+        }
+        if definition.primary_type == CardType::Fleet {
+            for leader in leaders_for_fleet(&self.state, &card.id) {
+                if !leader.neutralized
+                    && self
+                        .active_host_enhancements(leader)?
+                        .iter()
+                        .any(|e| e.defensive_leadership == Some(true))
+                    && self.state.source_actions.iter().flatten().any(|action| {
+                        action.source_id == leader.id
+                            && action.generation == leader.entry_generation
+                            && action.leading_fleet_id.as_deref() == Some(card.id.as_str())
+                            && action.leading_fleet_generation == Some(card.entry_generation)
+                            && action.lead_for_resistance == Some(true)
+                            && !action.stopped.unwrap_or(false)
+                            && action_active(&self.state, Some(&action.id))
+                    })
+                {
+                    result += reader.current_ability(
+                        leader,
+                        self.def(leader)?.as_ref(),
+                        AbilityName::Leadership,
+                    )?;
+                }
+            }
+        }
+        if was_attacked
+            && let Some(context) = self.state.attack_context.as_ref()
+            && context.target_id == card.id
+        {
+            result += number(context.take_over_resistance);
+        }
+        if was_attacked
+            && definition.primary_type == CardType::Character
+            && self.state.conflicts.iter().any(|conflict| {
+                matches!(
+                    conflict.status,
+                    ConflictStateStatus::Initiated | ConflictStateStatus::Resolved
+                ) && self.commits(conflict, card)
+            })
+        {
+            let mut count = 0.0_f64;
+            for member in controlled(&self.state.instances, &card.controller_seat) {
+                if member.zone == ZoneName::InnerCircle
+                    && self.def(member)?.primary_type == CardType::Character
+                    && self.loyal_to(member, Some("Non-Aligned"))?
+                {
+                    count += 1.0;
+                }
+            }
+            for source in controlled(&self.state.instances, &card.controller_seat) {
+                if source.zone == ZoneName::Agenda
+                    && !source.face_down
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.agenda
+                            .as_ref()
+                            .is_some_and(|a| a.safety_in_numbers.is_some())
+                    })
+                {
+                    result += (count / 2.0).ceil();
+                }
+            }
+        }
+        for source in reader.host_effect_sources(card)? {
+            if !on_table(source)
+                || source.neutralized
+                || self.host_text_blanked(source)?
+                || !self.effect_source_applies(source, card, None, &[])?
+            {
+                continue;
+            }
+            if let Some(spec) = self.behavior(source)?.and_then(|b| {
+                b.enhancement
+                    .as_ref()?
+                    .host_resistance_per_printed_military
+                    .clone()
+            }) {
+                let military = definition.printed_abilities.military.unwrap_or(0)
+                    + card.printed_delta.military.unwrap_or(0);
+                result += spec.amount.0 * (0f64.max(military as f64) / spec.per.0).floor();
+            }
+        }
+        // `sustainedResistanceSources` and `sustainedActions`
+        guard(
+            self.state
+                .source_actions
+                .iter()
+                .flatten()
+                .any(|action| action.boost.is_some())
+                || self
+                    .state
+                    .instances
+                    .values()
+                    .any(|source| source.sustained_ability.is_some()),
+            "dynamicAttackResistance: a sustained action",
+        )?;
+        if !self.host_text_blanked(card)? {
+            let behavior = self.behavior(card)?;
+            let fleet = behavior.as_ref().and_then(|b| b.fleet.as_ref());
+            let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+            if let Some(spec) = fleet.and_then(|f| f.attack_resistance_against_fleet_races.as_ref())
+                && let Some(opponent) = opponent
+            {
+                let theirs = self.def(opponent)?;
+                if theirs.primary_type == CardType::Fleet
+                    && reader
+                        .effective_loyalties(opponent, theirs.as_ref())?
+                        .iter()
+                        .any(|race| {
+                            let race = race.as_deref().unwrap_or("");
+                            spec.races.iter().any(|wanted| wanted == race)
+                        })
+                {
+                    result += spec.amount.0;
+                }
+            }
+            if let Some(name) =
+                character.and_then(|c| c.resistance_per_controlled_fleet_name.as_deref())
+            {
+                for other in controlled(&self.state.instances, &card.controller_seat) {
+                    if !self.in_play(other) {
+                        continue;
+                    }
+                    guard(
+                        other.converted_card_type.is_some(),
+                        "resistancePerControlledFleetName: a converted card",
+                    )?;
+                    let theirs = self.def(other)?;
+                    if theirs.primary_type == CardType::Fleet && theirs.name == name {
+                        result += 1.0;
+                    }
+                }
+            }
+            if let Some(limit) = character.and_then(|c| c.resistance_per_friendly_player) {
+                let own = faction(&self.state, &card.controller_seat)?;
+                result += active_factions(&self.state)
+                    .filter(|other| {
+                        other.seat_id != card.controller_seat
+                            && reader.faction_tension(other, own) <= limit.0
+                    })
+                    .count() as f64;
+            }
+            if let Some(per) = character.and_then(|c| c.attack_resistance_per_babylon_influence)
+                && per.0 != 0.0
+            {
+                result += (self.effective_babylon_influence()?.0 / per.0).floor();
+            }
+            if was_attacked
+                && let Some(name) = character
+                    .and_then(|c| c.attacked_resistance_per_inner_circle_trait.as_deref())
+            {
+                result += self.inner_circle_trait_count(&card.controller_seat, name, false)?;
+            }
+            if let Some(marks) = character.and_then(|c| c.attack_resistance_per_marks.as_ref()) {
+                for mark in marks {
+                    result += self.mark_total(card, *mark)?;
+                }
+            }
+            if was_attacked
+                && let Some(spec) =
+                    character.and_then(|c| c.attacked_resistance_per_ability.as_ref())
+                && spec
+                    .attack_ability
+                    .is_none_or(|ability| Some(ability) == attack_ability)
+            {
+                let value =
+                    reader.current_ability(card, definition.as_ref(), spec.ability)? / spec.per.0;
+                result += if spec.round_up == Some(true) {
+                    value.ceil()
+                } else {
+                    value.floor()
+                };
+            }
+            if let Some(per) = character.and_then(|c| c.attack_resist_per_opponent_mark.as_ref())
+                && let Some(opponent) = opponent
+            {
+                result += per.amount as f64 * self.mark_total(opponent, per.mark)?;
+            }
+            if let Some(toward) =
+                character.and_then(|c| c.attack_resist_max_tension_toward_race.as_deref())
+            {
+                result += active_factions(&self.state)
+                    .filter(|seat| seat.race != toward)
+                    .map(|seat| {
+                        self.state
+                            .tensions
+                            .get(&tension_key(&seat.race, toward))
+                            .map_or(2.0, |value| *value as f64)
+                    })
+                    .fold(0.0, f64::max);
+            }
+            if let Some(mark) = fleet.and_then(|f| f.attack_resist_per_leader_mark) {
+                for leader in self.state.instances.values() {
+                    if self.in_play(leader)
+                        && !leader.neutralized
+                        && led_fleet_ids(&self.state, leader).contains(&card.id.as_str())
+                    {
+                        result += self.mark_total(leader, mark)?;
+                    }
+                }
+            }
+        }
+        // `dangerousGameBonus`
+        guard(
+            was_attacked
+                && self
+                    .state
+                    .conflict_policies
+                    .iter()
+                    .flatten()
+                    .any(|effect| effect.kind == ConflictPolicyKind::DangerousGame)
+                && self
+                    .state
+                    .conflicts
+                    .iter()
+                    .any(|conflict| self.commits(conflict, card)),
+            "dangerousGameBonus",
+        )?;
+        // The Babylon 4 copy bonus.
+        for source in self.state.instances.values() {
+            guard(
+                source.attached_to.as_deref() == Some(card.id.as_str())
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.enhancement.as_ref().is_some_and(|e| {
+                            e.host_resist_per_faction_copy_in_babylon4 == Some(true)
+                        })
+                    })
+                    && self
+                        .state
+                        .conflicts
+                        .iter()
+                        .any(|conflict| self.commits(conflict, card)),
+                "conflictIsBabylon4",
+            )?;
+        }
+        Ok(result)
+    }
+
+    /// `mageAttackSources(card)` of one Techno-mage policy, counted.
+    fn mage_attack_sources(
+        &self,
+        victim: &CardInstance,
+        policy: EnhancementBehaviorMagePolicy,
+    ) -> EngineResult<f64> {
+        let mut count = 0.0;
+        for source in self.state.instances.values() {
+            if self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| e.mage_policy == Some(policy))
+                })
+                && self
+                    .faction_enhancement_targets(source)?
+                    .contains(&victim.controller_seat)
+            {
+                count += 1.0;
+            }
+        }
+        Ok(count)
+    }
+
+    // ts: tableCharacterResistance (stats.ts)
+    fn table_character_resistance(&self, card: &CardInstance) -> EngineResult<f64> {
+        let definition = self.def(card)?;
+        if !on_table(card) || definition.primary_type != CardType::Character {
+            return Ok(0.0);
+        }
+        let reader = self.reader();
+        let mut total = 0.0;
+        for rule in reader.council_ambassador_policies(card)? {
+            total += number(rule.resistance);
+        }
+        for (_, effect) in reader.table_enhancements()? {
+            let Some(members) = effect
+                .character_trait_aura
+                .as_ref()
+                .and_then(|aura| aura.resist_members.as_ref())
+            else {
+                continue;
+            };
+            if !reader.has_character_trait(Some(card), &definition, &members.r#trait)? {
+                continue;
+            }
+            let mut count = 0.0_f64;
+            for member in self.state.instances.values() {
+                if on_table(member)
+                    && reader.has_character_trait(
+                        Some(member),
+                        self.def(member)?.as_ref(),
+                        &members.r#trait,
+                    )?
+                {
+                    count += 1.0;
+                }
+            }
+            total += (count / members.per.0).floor();
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.outgoingDamage
+    pub(crate) fn outgoing_damage(
+        &self,
+        card: &CardInstance,
+        ability: AbilityName,
+    ) -> EngineResult<f64> {
+        if card.neutralized {
+            return Ok(0.0);
+        }
+        let mut total =
+            self.reader()
+                .current_ability(card, self.def(card)?.as_ref(), ability)?;
+        let per_fleet = if self.host_text_blanked(card)? {
+            0.0
+        } else {
+            number(self.behavior(card)?.and_then(|b| {
+                b.fleet
+                    .as_ref()?
+                    .attack_bonus_per_other_fleet_neutralized_this_turn
+            }))
+        };
+        if per_fleet != 0.0 {
+            let mut count = 0.0;
+            for other in self.state.instances.values() {
+                if other.id != card.id
+                    && other.controller_seat == card.controller_seat
+                    && self.in_play(other)
+                    && self.def(other)?.primary_type == CardType::Fleet
+                    && other.neutralized_at_turn == Some(self.state.turn)
+                    && other
+                        .neutralized_at_generation
+                        .is_none_or(|generation| generation == Some(other.entry_generation))
+                {
+                    count += 1.0;
+                }
+            }
+            total += per_fleet * count;
+        }
+        for enhancement in self.active_host_enhancements(card)? {
+            if let Some(bonus) = enhancement.host_attack_outgoing_per_mark.as_ref() {
+                total += mark_in(&card.marks, bonus.mark) * bonus.amount as f64;
+            }
+        }
+        Ok(total)
+    }
+
+    // ts: Engine.attackOutgoingBonus
+    pub(crate) fn attack_outgoing_bonus(&self, card: &CardInstance) -> EngineResult<f64> {
+        Ok(card.attack_outgoing_bonus_until_eot.unwrap_or(0) as f64
+            + self
+                .reader()
+                .action_grant_amount(card, ActionGrantKind::Outgoing, None)? as f64)
+    }
+
+    // ts: Engine.strifeAttackDamage
+    pub(crate) fn strife_attack_damage(
+        &self,
+        card: &CardInstance,
+        recipient: Option<&CardInstance>,
+    ) -> EngineResult<f64> {
+        let ignored = self.active_turn_rules(TurnRuleKind::IgnoreCharacterStrife);
+        let policy = |card: &CardInstance| {
+            ignored
+                .iter()
+                .any(|rule| rule.target_seat.as_deref() == Some(card.controller_seat.as_str()))
+        };
+        if policy(card) {
+            return Ok(0.0);
+        }
+        if let Some(recipient) = recipient
+            && self.def(recipient)?.primary_type == CardType::Character
+            && policy(recipient)
+        {
+            return Ok(0.0);
+        }
+        let reader = self.reader();
+        let context = self.state.attack_context.as_ref();
+        if let Some(context) = context
+            && context.target_id == card.id
+            && let Some(attacker) = self.state.instances.get(&context.attacker_id)
+            && reader.elder_fleet_assault_active(attacker)?
+        {
+            return Ok(0.0);
+        }
+        let former = if self.host_text_blanked(card)? {
+            None
+        } else {
+            self.behavior(card)?.and_then(|b| {
+                b.character
+                    .as_ref()?
+                    .double_strife_against_former_controller_of
+                    .clone()
+            })
+        };
+        let mut doubled = false;
+        if let Some(former) = former
+            && let Some(recipient) = recipient
+            && context.is_some_and(|context| context.attacker_id == card.id)
+            && self.def(recipient)?.primary_type == CardType::Character
+        {
+            doubled = self
+                .state
+                .named_character_controllers
+                .as_ref()
+                .and_then(|controllers| controllers.get(&former))
+                .is_some_and(|seats| seats.contains(&recipient.controller_seat));
+        }
+        if reader.action_grant_amount(card, ActionGrantKind::SuppressStrife, None)? > 0 {
+            return Ok(0.0);
+        }
+        Ok(2.0 * self.mark_total(card, MarkName::Strife)? * if doubled { 2.0 } else { 1.0 })
+    }
+
+    // ts: Engine.characterAttackModifier; `outgoing` picks the field
+    pub(crate) fn character_attack_modifier(
+        &self,
+        card: &CardInstance,
+        opponent: Option<&CardInstance>,
+        ability: Option<AbilityName>,
+        attacking: bool,
+        outgoing: bool,
+    ) -> EngineResult<f64> {
+        let blanked = self.host_text_blanked(card)?;
+        let behavior = self.behavior(card)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let mut conspiracy = 0.0;
+        if attacking
+            && !blanked
+            && character.is_some_and(|c| c.attacking_conspiracy == Some(true))
+            && let Some(opponent) = opponent
+            && self.def(opponent)?.primary_type == CardType::Character
+        {
+            conspiracy = self.mark_total(opponent, MarkName::Conspiracy)?;
+        }
+        let mage_return = if outgoing && !attacking && self.is_techno_mage(card)? {
+            2.0 * self.mage_attack_sources(card, EnhancementBehaviorMagePolicy::QuickAnger)?
+        } else {
+            0.0
+        };
+        let mut granted = mage_return
+            + if outgoing {
+                conspiracy
+            } else if conspiracy > 0.0 {
+                1.0
+            } else {
+                0.0
+            };
+        // `conflictAttackEventBonus`: Right of Command modifiers are not translated.
+        if outgoing
+            && attacking
+            && let Some(opponent) = opponent
+            && self.def(card)?.primary_type == CardType::Character
+            && self.def(opponent)?.primary_type == CardType::Character
+        {
+            guard(
+                self.state.conflicts.iter().any(|conflict| {
+                    conflict.status != ConflictStateStatus::Canceled
+                        && conflict.initiator_seat == opponent.controller_seat
+                        && self.commits(conflict, opponent)
+                        && conflict.modifiers.iter().flatten().any(|modifier| {
+                            js_name(&modifier.kind).as_deref() == Some("right")
+                        })
+                }),
+                "conflictAttackEventBonus",
+            )?;
+        }
+        let Some(effect) = character
+            .filter(|_| !blanked)
+            .and_then(|c| c.attack_modifiers.as_ref())
+        else {
+            return Ok(granted);
+        };
+        if let Some(name) = effect.require_trait.as_deref()
+            && !self
+                .reader()
+                .has_character_trait(Some(card), self.def(card)?.as_ref(), name)?
+        {
+            return Ok(granted);
+        }
+        if effect.opponent_not_controller_race == Some(true) {
+            let Some(opponent) = opponent else {
+                return Ok(granted);
+            };
+            let race = &faction(&self.state, &card.controller_seat)?.race;
+            if self.loyal_to(opponent, Some(race))? {
+                return Ok(granted);
+            }
+        }
+        if effect.ability.is_some_and(|wanted| Some(wanted) != ability)
+            || (effect.attacker_only == Some(true) && !attacking)
+        {
+            return Ok(granted);
+        }
+        if let Some(race) = effect.opponent_race.as_deref() {
+            match opponent {
+                Some(opponent) if self.loyal_to(opponent, Some(race))? => {}
+                _ => return Ok(granted),
+            }
+        }
+        if let Some(wanted) = effect.opponent_type.as_ref() {
+            match opponent {
+                Some(opponent) if js_name(&self.def(opponent)?.primary_type) == js_name(wanted) => {}
+                _ => return Ok(granted),
+            }
+        }
+        granted += number(if outgoing {
+            effect.outgoing
+        } else {
+            effect.resist
+        });
+        Ok(granted)
+    }
+}

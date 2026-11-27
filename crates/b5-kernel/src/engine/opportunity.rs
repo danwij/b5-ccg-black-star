@@ -1,18 +1,19 @@
 //! Action opportunity previews: what a seat's menu says a lead would change, measured on a
 //! redacted what-if copy of the match.
 //!
-//! Only the lead preview is translated. The activation previews, a discounted leader's recruits,
-//! attack threats and conflicts whose win rewards would be forecast are reported as untranslated.
+//! Only the lead preview is translated. The activation previews, a discounted leader's recruits
+//! and conflicts whose win rewards would be forecast are reported as untranslated.
 
 use super::{
     Engine,
+    attack_damage::Packet,
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{active_factions, at, at_mut, card_in_play, controlled, faction},
     participation::number,
 };
 use crate::model::{
-    AbilityName, CardActionRecord, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, ActionGrantKind, CardActionRecord, CardDefinition, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictState, ConflictStateStatus, ContinuityCardPolicy, MarkName, NativeCharacterActionKind,
     OngoingCardPolicy, ParticipationEffectKind, ParticipationHistory, PhaseName, ZoneName,
     js::contains_word_ignore_ascii_case,
@@ -41,6 +42,15 @@ fn caught<T>(result: EngineResult<T>) -> EngineResult<Option<T>> {
         Err(error) => Err(error),
     }
 }
+
+/// `ABILITIES`, in TypeScript's order.
+const CARD_ABILITIES: [(&str, AbilityName); 5] = [
+    ("diplomacy", AbilityName::Diplomacy),
+    ("intrigue", AbilityName::Intrigue),
+    ("psi", AbilityName::Psi),
+    ("military", AbilityName::Military),
+    ("leadership", AbilityName::Leadership),
+];
 
 fn option_id(option: &Value) -> &str {
     option.get("id").and_then(Value::as_str).unwrap_or("")
@@ -73,11 +83,21 @@ struct Asset {
     neutralized: bool,
 }
 
-/// The parts of `controlMeasure` an opportunity preview reads. Attack threats are not measured:
-/// a board where any attack has a target is reported as untranslated.
+#[derive(Debug)]
+struct Threat {
+    key: String,
+    attacker: String,
+    target: String,
+    seat_id: String,
+    damage: f64,
+    neutralized: bool,
+}
+
+/// The parts of `controlMeasure` an opportunity preview reads.
 #[derive(Debug)]
 struct Control {
     margins: Vec<Margin>,
+    threats: Vec<Threat>,
     assets: Vec<Asset>,
 }
 
@@ -336,7 +356,7 @@ impl Engine {
                 capacities,
             });
         }
-        self.attack_threats_guard(&conflicts)?;
+        let threats = self.attack_threats(&conflicts)?;
         for seat in active_factions(&self.state) {
             self.power_of(seat)?;
             self.standard_victory_blocked(seat)?;
@@ -349,32 +369,93 @@ impl Engine {
                 neutralized: card.neutralized,
             })
             .collect();
-        Ok(Control { margins, assets })
+        Ok(Control {
+            margins,
+            threats,
+            assets,
+        })
     }
 
-    /// A measured threat needs the attack damage proposal, which is not translated, so only a
-    /// board on which no ready character may attack another seat's participant is measured.
-    fn attack_threats_guard(&self, conflicts: &[&ConflictState]) -> EngineResult<()> {
+    // ts: Engine.controlMeasure, the threats
+    /// What each ready character's attack would deal to each opposing participant, at most 32
+    /// pairs. The proposal's serial number is not consumed, as TypeScript puts it back.
+    fn attack_threats(&self, conflicts: &[&ConflictState]) -> EngineResult<Vec<Threat>> {
         let turn = self.state.turn;
+        let mut pairs = Vec::new();
         for conflict in conflicts {
             for attacker in self.state.instances.values() {
+                if pairs.len() >= 32 {
+                    break;
+                }
+                // `attackTargets` is empty for a card neutralized this turn.
                 if !self.in_play(attacker)
                     || attacker.rotated
                     || attacker.neutralized
                     || self.def(attacker)?.primary_type != CardType::Character
-                    || !matches!(attacker.zone, ZoneName::Support | ZoneName::InnerCircle)
                     || attacker.neutralized_at_turn == Some(turn)
                 {
                     continue;
                 }
-                let exposed = self
-                    .attack_targets(attacker, conflict, &attacker.controller_seat)?
-                    .iter()
-                    .any(|target| target.controller_seat != attacker.controller_seat);
-                guard(exposed, "attackDamageProposal: a measured threat")?;
+                for target in self.attack_targets(attacker, conflict, &attacker.controller_seat)? {
+                    if target.controller_seat == attacker.controller_seat {
+                        continue;
+                    }
+                    if pairs.len() >= 32 {
+                        break;
+                    }
+                    let ability: AbilityName =
+                        serde_json::from_value(json!(conflict.r#type)).map_err(|_| {
+                            EngineError::Unsupported("controlMeasure: a conflict type attack")
+                        })?;
+                    let amount = self.outgoing_damage(attacker, ability)?
+                        + self.strife_attack_damage(attacker, Some(target))?
+                        + self.attack_outgoing_bonus(attacker)?
+                        + self.character_attack_modifier(
+                            attacker,
+                            Some(target),
+                            Some(ability),
+                            true,
+                            true,
+                        )?;
+                    let key = format!("{}|{}|{}", conflict.id, attacker.id, target.id);
+                    pairs.push((key, attacker, target, amount, ability));
+                }
             }
         }
-        Ok(())
+        guard(
+            !pairs.is_empty()
+                && self
+                    .state
+                    .attack_context
+                    .as_ref()
+                    .is_some_and(|context| context.captain_protection.is_some()),
+            "attackDamageProposal: captain protection",
+        )?;
+        let mut threats = Vec::new();
+        for (key, attacker, target, amount, ability) in pairs {
+            let packet = Packet {
+                attack: true,
+                amount,
+                ability: Some(ability),
+                force_half: false,
+                was_attacked: true,
+                redirected: false,
+                ignore_resistance: false,
+                reduction: 0.0,
+            };
+            let damage = self.attack_packet_amount(packet, target, Some(attacker))?;
+            let neutralized = damage > 0.0
+                && target.normal_damage as f64 + damage >= self.neutralization_threshold(target)?;
+            threats.push(Threat {
+                key,
+                attacker: attacker.id.clone(),
+                target: target.id.clone(),
+                seat_id: target.controller_seat.clone(),
+                damage,
+                neutralized,
+            });
+        }
+        Ok(threats)
     }
 
     // ts: Engine.opportunityPower
@@ -557,13 +638,114 @@ impl Engine {
         })))
     }
 
+    // ts: damageReadout (damage-readout.ts)
+    /// Why a harmed card's displayed abilities differ from its undamaged ones. `None` is
+    /// TypeScript's `undefined`: an unharmed card, or harm that changes no ability.
+    fn damage_readout(
+        &self,
+        card: &CardInstance,
+        definition: &CardDefinition,
+    ) -> EngineResult<Option<Value>> {
+        if card.normal_damage <= 0 && card.severe_damage <= 0 && !card.neutralized {
+            return Ok(None);
+        }
+        let reader = self.reader();
+        let ignores_damage = card.ignore_normal_damage_until_eot.unwrap_or(false)
+            || reader.action_grant_amount(card, ActionGrantKind::IgnoreDamage, None)? > 0
+            || (reader
+                .definition_behavior(definition)?
+                .is_some_and(|behavior| {
+                    behavior.character.as_ref().is_some_and(|character| {
+                        character.ignores_damage_ability_reduction.unwrap_or(false)
+                    })
+                })
+                && !reader.card_text_blanked(card)?);
+        let mut lines = Vec::new();
+        for (name, ability) in CARD_ABILITIES {
+            let before = reader.pre_damage_ability(card, definition, ability, &[])?;
+            let current = reader.current_ability(card, definition, ability)?;
+            if before > 0.0 || current > 0.0 {
+                lines.push((name, before, current));
+            }
+        }
+        let matches = |expected: &dyn Fn(f64) -> f64| {
+            lines
+                .iter()
+                .all(|(_, before, current)| *current == expected(*before))
+        };
+        let unchanged = |before: f64| before;
+        let damage = card.normal_damage as f64;
+        let kind = if card.neutralized {
+            "neutralized"
+        } else if ignores_damage && card.normal_damage > 0 {
+            if matches(&unchanged) {
+                "ignored"
+            } else {
+                "altered"
+            }
+        } else if card.normal_damage > 0 {
+            if matches(&|before| 0f64.max(before - damage)) {
+                "ordinary"
+            } else {
+                "altered"
+            }
+        } else if card.severe_damage > 0 {
+            if matches(&unchanged) {
+                "severe"
+            } else {
+                "altered"
+            }
+        } else {
+            return Ok(None);
+        };
+        if kind != "neutralized" && kind != "severe" && lines.is_empty() {
+            return Ok(None);
+        }
+        let mut abilities = Vec::new();
+        for (name, before, current) in lines {
+            abilities.push(json!({
+                "ability": name,
+                "beforeDamage": number(before)?,
+                "current": number(current)?,
+            }));
+        }
+        Ok(Some(json!({
+            "kind": kind,
+            "normalDamage": card.normal_damage,
+            "severeDamage": card.severe_damage,
+            "neutralized": card.neutralized,
+            "abilities": abilities,
+        })))
+    }
+
+    /// The card view of a card the probe harms first, as no fixture board does for every card.
+    pub(crate) fn probe_harmed_card_view(&mut self, id: &str, harm: &str) -> EngineResult<Value> {
+        let card = self
+            .state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("probe: no such card"))?;
+        match harm {
+            "normal" => card.normal_damage += 1,
+            "severe" => card.severe_damage += 1,
+            "neutralized" => card.neutralized = true,
+            _ => {
+                card.normal_damage += 2;
+                card.ignore_normal_damage_until_eot = Some(true);
+            }
+        }
+        let card = self
+            .state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Invariant("probe: no such card"))?;
+        self.planning_card_view(card)
+    }
+
     // ts: Engine.planningCardView
-    fn planning_card_view(&self, card: &CardInstance) -> EngineResult<Value> {
+    pub(crate) fn planning_card_view(&self, card: &CardInstance) -> EngineResult<Value> {
         let definition = self.def(card)?;
-        guard(
-            card.normal_damage > 0 || card.severe_damage > 0 || card.neutralized,
-            "planningCardView: a damage readout",
-        )?;
+        let readout = self.damage_readout(card, definition.as_ref())?;
         let mut view = Map::new();
         let serialize = |value: Result<Value, serde_json::Error>| {
             value.map_err(|error| EngineError::Unrepresentable(format!("a card view: {error}")))
@@ -587,28 +769,24 @@ impl Engine {
         view.insert("severeDamage".to_owned(), json!(card.severe_damage));
         view.insert("marks".to_owned(), self.visible_applied_marks(card)?);
         view.insert("hidden".to_owned(), json!(false));
-        if let Some(race) = self.race(card)? {
-            view.insert("race".to_owned(), json!(race));
-        }
+        // `race` is `string | null`: a card without one carries the null.
+        view.insert("race".to_owned(), json!(self.race(card)?));
         view.insert("printedCost".to_owned(), json!(definition.printed_cost));
         view.insert(
             "effectiveTraits".to_owned(),
             json!(self.effective_bold_traits(card)?),
         );
         let mut abilities = Map::new();
-        for (name, ability) in [
-            ("diplomacy", AbilityName::Diplomacy),
-            ("intrigue", AbilityName::Intrigue),
-            ("psi", AbilityName::Psi),
-            ("military", AbilityName::Military),
-            ("leadership", AbilityName::Leadership),
-        ] {
+        for (name, ability) in CARD_ABILITIES {
             let value = self
                 .reader()
                 .current_ability(card, definition.as_ref(), ability)?;
             abilities.insert(name.to_owned(), number(value)?);
         }
         view.insert("abilities".to_owned(), Value::Object(abilities));
+        if let Some(readout) = readout {
+            view.insert("damageReadout".to_owned(), readout);
+        }
         if self.host_text_blanked(card)? {
             view.insert("textBlanked".to_owned(), json!(true));
         }
@@ -1281,6 +1459,19 @@ fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResul
             "capacities": capacities,
         }));
     }
+    let mut threats = Vec::new();
+    for threat in &before.threats {
+        let next = after.threats.iter().find(|entry| entry.key == threat.key);
+        threats.push(json!({
+            "attackerRef": threat.attacker,
+            "targetRef": threat.target,
+            "seatId": threat.seat_id,
+            "damageBefore": number(threat.damage)?,
+            "damageAfter": number(next.map_or(0.0, |entry| entry.damage))?,
+            "neutralizationBefore": threat.neutralized,
+            "neutralizationAfter": next.is_some_and(|entry| entry.neutralized),
+        }));
+    }
     let mut losses = Vec::new();
     for asset in &before.assets {
         let next = after.assets.iter().find(|entry| entry.id == asset.id);
@@ -1296,5 +1487,5 @@ fn control_delta(before: &Control, after: &Control, target: &str) -> EngineResul
             }));
         }
     }
-    Ok(json!({ "conflicts": conflicts, "threats": [], "losses": losses }))
+    Ok(json!({ "conflicts": conflicts, "threats": threats, "losses": losses }))
 }

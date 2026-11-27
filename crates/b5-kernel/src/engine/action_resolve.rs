@@ -56,13 +56,25 @@ impl Engine {
             self.action_options(actor)?;
             performer = self.offers.offers.get(&key);
         }
-        guard(performer.is_some(), "withNativeCharacterActor")?;
-        self.resolve_action_native(actor, option)
+        let Some(performer) = performer.cloned() else {
+            return self.resolve_action_native(actor, option);
+        };
+        guard(
+            !option.starts_with("attack:") && option != "pass",
+            "withNativeCharacterActor",
+        )?;
+        self.with_native_character_actor(performer, |engine| {
+            engine.resolve_action_native(actor, option)
+        })
     }
 
     // ts: Engine.resolveActionNative
     /// The pass answer. The duties TypeScript checks first are guarded.
     fn resolve_action_native(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        if option.starts_with("attack:") {
+            self.next_action_duties_guard(actor)?;
+            return self.attack_option(actor, option);
+        }
         guard(option != "pass", "resolveActionNative: an action other than pass")?;
         self.next_action_duties_guard(actor)?;
         self.action_pass_duties_guard(actor)?;

@@ -214,6 +214,21 @@ impl Engine {
         Ok(false)
     }
 
+    // ts: Engine.canRotateCard, the action kind it checks
+    /// The kind of the character action performing with this card, else that of the rotation's
+    /// purpose.
+    pub(crate) fn rotation_kind(
+        &self,
+        card: &CardInstance,
+        purpose: NativeCharacterActionKind,
+    ) -> NativeCharacterActionKind {
+        self.context
+            .native_character_actor
+            .as_ref()
+            .filter(|native| native.id == card.id)
+            .map_or(purpose, |native| native.kind)
+    }
+
     // ts: Engine.canRotateCard, for an attack
     fn can_rotate_to_attack(
         &self,
@@ -224,11 +239,8 @@ impl Engine {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
-        guard(
-            self.context.native_character_actor.is_some(),
-            "nativeCharacterActor",
-        )?;
-        if !self.messiah_action_allowed(card, NativeCharacterActionKind::Attack, Some(&conflict.id))? {
+        let kind = self.rotation_kind(card, NativeCharacterActionKind::Attack);
+        if !self.messiah_action_allowed(card, kind, Some(&conflict.id))? {
             return Ok(false);
         }
         // ts: Engine.rotationAllowedForRecipient
@@ -619,7 +631,7 @@ impl Engine {
     }
 
     // ts: Engine.hasCombatRestriction
-    fn has_combat_restriction(&self, card: &CardInstance, kind: CombatRestriction) -> bool {
+    pub(crate) fn has_combat_restriction(&self, card: &CardInstance, kind: CombatRestriction) -> bool {
         card.combat_restrictions.iter().flatten().any(|effect| {
             effect.kind == kind
                 && effect.generation == card.entry_generation
@@ -629,7 +641,7 @@ impl Engine {
     }
 
     // ts: Engine.responseTacticalTarget
-    fn response_tactical_target(
+    pub(crate) fn response_tactical_target(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -716,7 +728,7 @@ impl Engine {
     }
 
     // ts: Engine.attackEffectiveAbilities
-    fn attack_effective_abilities(
+    pub(crate) fn attack_effective_abilities(
         &self,
         target: &CardInstance,
         conflict: &ConflictState,
@@ -772,13 +784,24 @@ impl Engine {
         Ok(vec![entry.as_ability])
     }
 
-    // ts: Engine.abilityUseSources, for an attack: whether any source remains
     fn attack_ability_available(
         &self,
         card: &CardInstance,
         effective: AbilityName,
         opponent: &CardInstance,
     ) -> EngineResult<bool> {
+        Ok(!self
+            .attack_use_sources(card, effective, opponent)?
+            .is_empty())
+    }
+
+    // ts: Engine.abilityUseSources, for an attack
+    pub(crate) fn attack_use_sources(
+        &self,
+        card: &CardInstance,
+        effective: AbilityName,
+        opponent: &CardInstance,
+    ) -> EngineResult<Vec<AbilityName>> {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
@@ -812,7 +835,7 @@ impl Engine {
         let protected = self.reader().implants_psi_protected(opponent)?;
         let no_psi = self.has_combat_restriction(opponent, CombatRestriction::NoPsiAttacks);
         if effective == AbilityName::Psi && (protected || no_psi) {
-            return Ok(false);
+            return Ok(Vec::new());
         }
         let mut sources = vec![effective];
         sources.extend(self.conversion_sources(card, effective)?);
@@ -832,7 +855,11 @@ impl Engine {
             sources.push(source);
         }
         let definition = self.def(card)?;
+        let mut usable = Vec::new();
         for source in sources {
+            if usable.contains(&source) {
+                continue;
+            }
             if source == AbilityName::Psi
                 && (protected || no_psi || self.reader().opposing_implants_psi_ward(card)?)
             {
@@ -842,10 +869,10 @@ impl Engine {
                 continue;
             }
             if self.reader().current_ability(card, &definition, source)? > 0.0 {
-                return Ok(true);
+                usable.push(source);
             }
         }
-        Ok(false)
+        Ok(usable)
     }
 
     // ts: Engine.abilityUseAllowed, for an attack, which names no conflict

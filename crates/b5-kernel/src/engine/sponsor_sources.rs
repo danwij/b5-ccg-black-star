@@ -795,8 +795,17 @@ impl Engine {
         if !self.messiah_rotation_allowed(card)? {
             return Ok(false);
         }
-        if self.context.native_character_actor.is_some() {
-            return Err(EngineError::Unsupported("nativeCharacterActor"));
+        // A performing card is checked for its action's kind; a cost has none of its own.
+        let performer = self
+            .context
+            .native_character_actor
+            .as_ref()
+            .filter(|native| native.id == card.id)
+            .map(|native| native.kind);
+        if let Some(kind) = performer
+            && !self.messiah_action_allowed(card, kind, None)?
+        {
+            return Ok(false);
         }
         if self
             .state
