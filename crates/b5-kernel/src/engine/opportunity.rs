@@ -807,16 +807,35 @@ impl Engine {
         let reader = self.reader();
         let mut attached = Vec::new();
         for source in reader.attached_cards(&card.id) {
-            let grants = self
-                .behavior(source)?
-                .and_then(|b| b.enhancement.as_ref()?.host_marks.clone());
-            if let Some(grants) = grants
-                && self.in_play(source)
-                && !source.neutralized
-                && !self.host_text_blanked(source)?
-            {
-                attached.push(grants);
+            if !self.in_play(source) || source.neutralized || source.face_down {
+                continue;
             }
+            let behavior = self.behavior(source)?;
+            let enhancement = behavior.as_ref().and_then(|b| b.enhancement.as_ref());
+            let grants = enhancement.and_then(|e| e.host_marks.clone());
+            let aftermath_grants = behavior
+                .as_ref()
+                .and_then(|b| b.aftermath.as_ref()?.host_grants_printed_marks)
+                == Some(true);
+            let grants_printed = aftermath_grants
+                || enhancement.and_then(|e| e.host_grants_printed_marks) == Some(true);
+            if (grants.is_none() && !grants_printed)
+                || (!aftermath_grants && self.host_text_blanked(source)?)
+            {
+                continue;
+            }
+            let printed = if grants_printed {
+                Some(self.def(source)?.printed_marks.clone())
+            } else {
+                None
+            };
+            let diverted = source.unsung_host_diversions.as_ref().filter(|diversion| {
+                grants_printed
+                    && diversion.generation == source.entry_generation
+                    && diversion.host_id == card.id
+                    && diversion.host_generation == card.entry_generation
+            });
+            attached.push((source, grants, printed, diverted));
         }
         let mut ambassador = Vec::new();
         if faction(&self.state, &card.controller_seat)?
@@ -889,8 +908,21 @@ impl Engine {
                 add(&mut marks, printed)?;
             }
             let mut amount = 0.0;
-            for grants in &attached {
-                amount += of(grants)?;
+            for (source, grants, printed, diverted) in &attached {
+                amount += optional(grants)?;
+                if let Some(printed) = printed {
+                    amount += of(printed)? + of(&source.marks)?;
+                    if let Some(diverted) = diverted {
+                        amount -= of(&diverted.marks)?;
+                    }
+                    amount += source
+                        .temporary_mark_grants
+                        .iter()
+                        .flatten()
+                        .filter(|grant| grant.mark == mark && grant.turn >= self.state.turn)
+                        .map(|grant| grant.amount as f64)
+                        .sum::<f64>();
+                }
             }
             amount += reader.conditional_attached_mark_total(card, mark)?;
             for grants in &ambassador {
