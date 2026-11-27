@@ -21,7 +21,23 @@ function later(s:ReturnType<typeof setup>,committed=true){
 }
 
 describe.each(ids)("%s contextual two-point participant improvement",id=>{
- it("matches the exact native gain through a full aftermath command and survives source discard",()=>{const s=setup(id),before=value(s),snapshot=s.e.snapshot(),q=quote(s);expect(q).toBeDefined();expect(s.e.snapshot()).toEqual(snapshot);input(s);must(play(s.e,HUMAN,`aftermath:${s.source.id}`));expect(value(s)).toBe(before+2);expect(s.source.zone).toBe("discard");s.e["moveZone"](s.source,"removed");expect(value(s)).toBe(before+2);});
+ it("matches the exact native gain through a full aftermath command",()=>{
+  const s=setup(id),before=value(s),snapshot=s.e.snapshot(),q=quote(s);
+  expect(q).toBeDefined();expect(s.e.snapshot()).toEqual(snapshot);
+  input(s);must(play(s.e,HUMAN,`aftermath:${s.source.id}`));expect(value(s)).toBe(before+2);
+  if(id==="owner:468"){
+   expect(s.source).toMatchObject({zone:"support",attachedTo:s.host.id});
+   expect(s.host.printedDelta.psi).toBeUndefined();
+   const restored=restart(s.e);
+   expect(currentAbility(restored.state,restored.state.instances[s.host.id],s.e["def"](s.host),"psi",s.e["deps"].catalog)).toBe(before+2);
+   s.source.suppressed=true;expect(value(s)).toBe(before);
+   s.source.suppressed=false;expect(value(s)).toBe(before+2);
+   s.e["removeInstance"](s.source,"discard");expect(value(s)).toBe(before);
+  }else{
+   expect(s.source.zone).toBe("discard");
+   s.e["moveZone"](s.source,"removed");expect(value(s)).toBe(before+2);
+  }
+ });
  it("declines inert gains without a static ability-point bonus",async()=>{const s=setup(id);expect(score(s).score).toBeLessThan(0);expect((await bot(s).decide(input(s))).command.args.optionIds).toEqual(["pass"]);});
  it("selects the card when the native gain crosses an already-committed reward margin",async()=>{const s=setup(id),c=later(s),q=quote(s)!;expect(q.before.find(p=>p.id===c.id)!.margin).toBe(0);expect(q.after.find(p=>p.id===c.id)!.margin).toBe(2);expect(q.future).toBeUndefined();const before=value(s),cmd=(await bot(s).decide(input(s))).command;expect(cmd.args.optionIds).toEqual([`aftermath:${s.source.id}`]);must(s.e.apply(HUMAN,cmd));expect(value(s)).toBe(before+2);});
  it("does not credit uncommitted participation or an already sufficient reward",()=>{const s=setup(id),c=later(s,false);expect(score(s).score).toBeLessThan(0);c.commitments=[{...s.c.commitments[0],sourceAbility:"diplomacy",asAbility:"diplomacy"}];c.automaticOpposition=0;expect(score(s).score).toBeLessThan(0);});
@@ -36,3 +52,28 @@ it("Into Their Own uses the first native eligible assistant, skipping an earlier
 it("Into Their Own recognizes a conditional held Diplomacy plan only if the gain matters",()=>{const s=setup("owner:709"),base=income(s);injectCard(s.e,HUMAN,{...base,id:"held-diplomacy",identityKey:"held-diplomacy",printedRace:null,raceRestricted:false,printedCost:0},"hand");s.e["deps"].catalog.set(s.rival.definitionId,{...s.e["def"](s.rival),printedAbilities:{diplomacy:6}});expect(quote(s)!.future).toBeDefined();expect(score(s).score).toBeGreaterThan(0);s.host.readySkips=[{id:"skip-assistant-ready",generation:s.host.entryGeneration,turn:s.e.state.turn+1}];expect(score(s).score).toBeLessThan(0);});
 it("Exercises of the Mind does not pretend to improve Diplomacy without a native Psi substitution",()=>{const s=setup("owner:468"),c=later(s);s.e.state.participationEffects=[];const q=quote(s)!;expect(q.before.find(p=>p.id===c.id)!.margin).toBe(q.after.find(p=>p.id===c.id)!.margin);expect(score(s).score).toBeLessThan(0);});
 it("Exercises of the Mind does not assume hidden inspection rewards are currency",()=>{const s=setup("owner:468"),card=injectCard(s.e,HUMAN,byBehavior(s,"conflict.telepathic-scan"),"hand");expect(card).toBeDefined();expect(quote(s)!.future).toBeDefined();expect(score(s).score).toBeLessThan(0);});
+
+it("Exercises of the Mind adds to Vorlon Enhancement and discards with its host [R1 p13, R2 p134]",()=>{
+ const s=setup("owner:468"),vorlon=injectCard(s.e,HUMAN,byBehavior(s,"enhancement.vorlon-enhancement"),"support");
+ vorlon.attachedTo=s.host.id;
+ expect(value(s)).toBe(15);
+ input(s);must(play(s.e,HUMAN,`aftermath:${s.source.id}`));
+ expect(value(s)).toBe(17);
+ const duplicate=injectCard(s.e,HUMAN,s.e["def"](s.source),"hand");
+ expect(s.e["aftermathTargets"](HUMAN,s.c,"any-participant",undefined,s.e["behavior"](duplicate)!.aftermath)).not.toContain(s.host.id);
+ s.e["removeInstance"](s.host,"discard");
+ expect(s.source.zone).toBe("discard");
+});
+
+it("Exercises of the Mind needs an eligible telepath and cannot sustain temporary Psi by itself [R2 p35]",()=>{
+ const s=setup("owner:468");
+ s.e["deps"].catalog.set(s.host.definitionId,{...s.e["def"](s.host),printedAbilities:{diplomacy:3}});
+ expect(input(s).decision.options.some(o=>o.id===`aftermath:${s.source.id}`)).toBe(false);
+ s.host.continuous.push({sourceId:s.host.id,ability:"psi",amount:6,until:"endOfTurn",createsPsi:true});
+ input(s);must(play(s.e,HUMAN,`aftermath:${s.source.id}`));
+ expect(value(s)).toBe(8);
+ s.host.continuous=[];
+ expect(value(s)).toBe(0);
+ s.host.zeroed=true;
+ expect(value(s)).toBe(0);
+});

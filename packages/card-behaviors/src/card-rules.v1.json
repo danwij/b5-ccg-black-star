@@ -27489,14 +27489,20 @@
         "conflictTypes": [],
         "immediate": false,
         "useSelectedFilter": false,
-        "target": "participant",
-        "ops": [
-          {
-            "op": "printedAbility",
-            "ability": "psi",
-            "amount": 2
-          }
-        ]
+        "target": "any-participant",
+        "requireTargetOwnController": true,
+        "validateTargetEntries": true,
+        "targetBaseAbility": {
+          "ability": "psi",
+          "minimum": 1
+        },
+        "remainsInPlay": true,
+        "uniquePerHost": true,
+        "hostAbilityBonus": {
+          "ability": "psi",
+          "amount": 2
+        },
+        "ops": []
       }
     },
     {

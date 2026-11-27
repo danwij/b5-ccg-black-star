@@ -17,6 +17,7 @@ export interface TurnActionPrompt {
   /** Changes when the displayed question or available answers change. */
   contentKey?: string;
   compact?: boolean;
+  sustain?: boolean;
   startCollapsed?: boolean;
   /** The local player has a routine action opportunity. */
   attention?: boolean;
@@ -33,6 +34,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const pending = observation.pending;
   if (pending && !pending.youAreChooser) return null;
   const decision = pending?.decision;
+  const sustain = decision?.kind === "sustain";
   const routine = decision?.kind === "action" || decision?.kind === "mercenary-action";
   const sourceRef = decision?.sourceCardRef ?? decision?.sourceRef;
   const sourceCard = sourceRef ? [...(observation.cards ?? []), ...(observation.hand ?? []), ...(decision?.sourceCard ? [decision.sourceCard] : [])]
@@ -43,7 +45,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const question = !source && sourceName && text ? `${sourceName}: ${text}` : text;
   const selection = observation.legalActions.some(action => action.id.startsWith("local:selection:toggle:"));
   const confirm = observation.legalActions.find(action => action.id === "local:selection:confirm");
-  const commit = selection ? { id: "local:selection:confirm", label: "Commit", disabled: !confirm } : undefined;
+  const commit = selection ? { id: "local:selection:confirm", label: sustain ? confirm?.label ?? "Confirm sustain" : "Commit", disabled: !confirm } : undefined;
   const offered = observation.legalActions
     .filter(action => !commit || action.id !== commit.id)
     .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
@@ -67,12 +69,12 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   // Do not auto-answer even when only one legal option exists.
   const boardFirst = !hasConflictDetails && (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
-  const compact = routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3);
-  const label = decision?.kind === "sponsor-pick" ? "Choose sponsor" :
+  const compact = !sustain && (routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
+  const label = sustain ? "Sustain actions" : decision?.kind === "sponsor-pick" ? "Choose sponsor" :
     decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
-    contentKey: JSON.stringify([source, question, actions, commit, inspectionCards]), compact,
+    contentKey: JSON.stringify([source, question, actions, commit, inspectionCards]), compact, ...(sustain ? { sustain } : {}),
     startCollapsed: routine || boardFirst, attention: routine,
     label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
 }
@@ -85,6 +87,8 @@ export function actionMenuAttentionStyle(elapsedMs: number, reducedMotion: boole
 }
 
 /** Bound dense choices to the available board; both renderers use the same pages. */
+export const SUSTAIN_CHECKBOX_INSET = 46;
+
 export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requestedPage = 0) {
   const width = Math.min(360, Math.max(1, board.w - 24));
   const question = prompt.commit ? prompt.question?.replace(/\b\d+ selected\b/g, "000 selected") : prompt.question;
@@ -100,16 +104,19 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
   // Long answers need the full panel width, with enough height for wrapped text.
   const faceWidth = prompt.actions.some(action => action.showFace) ? 56 : 0;
   const faceHeight = Math.round(faceWidth * 510 / 356);
-  const columns = faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
+  const columns = prompt.sustain || faceWidth || prompt.actions.some(action => action.label.length > 48) ? 1 : Math.min(2, prompt.actions.length);
   const buttonWidth = (width - 24 - (columns - 1) * 8) / columns;
   const lines = (label: string, face: boolean | undefined) => {
-    const charactersPerLine = Math.max(1, Math.floor((buttonWidth - 24 - (face ? faceWidth + 16 : 0)) / 9));
-    let count = 1, used = 0;
-    for (const word of label.split(/\s+/)) {
-      if (used && used + 1 + word.length > charactersPerLine) { count++; used = 0; }
-      used += (used ? 1 : 0) + word.length;
-    }
-    return count;
+    const inset = prompt.sustain ? SUSTAIN_CHECKBOX_INSET : face ? faceWidth + 16 : 0;
+    const charactersPerLine = Math.max(1, Math.floor((buttonWidth - 24 - inset) / 9));
+    return label.split("\n").reduce((total, line) => {
+      let count = 1, used = 0;
+      for (const word of line.split(/\s+/)) {
+        if (used && used + 1 + word.length > charactersPerLine) { count++; used = 0; }
+        used += (used ? 1 : 0) + word.length;
+      }
+      return total + count;
+    }, 0);
   };
   const buttonHeight = Math.max(60, faceHeight + 16, ...prompt.actions.map(action => lines(decisionActionAppearance(action).label, action.showFace) * 20 + 16));
   const rowHeight = buttonHeight + 4;

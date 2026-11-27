@@ -9,7 +9,7 @@ import { phoneActions, phoneHandSize, type PhoneSheet } from "./phone-table";
 import type { TutorialArea } from "@b5/protocol";
 import { tutorialAreaLabels, type TutorialTarget } from "../tutorial-highlight";
 import { bindTouchTaps } from "../touch-tap";
-import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, type TurnActionPrompt, type PromptRect } from "../turn-action-prompt";
 import { insideChrome, tableChromeLayout } from "./table-chrome-layout";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { CardPlacementPreview, VisualPlacementRequest } from "@b5/rules-api";
@@ -42,6 +42,7 @@ import {
 import {
   AdvancedDynamicTexture,
   Button,
+  Checkbox,
   Control,
   Rectangle,
   Image as GuiImage,
@@ -592,6 +593,22 @@ export class TablePreviewScreen {
       button.left = `${12 + index % columns * (width + 8)}px`;
       button.top = `${page.top + Math.floor(index / columns) * page.rowHeight}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       if (button.textBlock) button.textBlock.textWrapping = true;
+      if (prompt.sustain && action.selected !== undefined) {
+        const checkbox = new Checkbox(`${id}:checkbox`);
+        checkbox.widthInPixels = 22; checkbox.heightInPixels = 22;
+        checkbox.leftInPixels = 12;
+        checkbox.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        checkbox.color = action.selected ? "#f5cf72" : "#aabbb2";
+        checkbox.background = "#102018";
+        checkbox.isChecked = action.selected;
+        checkbox.isHitTestVisible = false;
+        button.addControl(checkbox);
+        if (button.textBlock) {
+          button.textBlock.paddingLeftInPixels = SUSTAIN_CHECKBOX_INSET;
+          button.textBlock.paddingRightInPixels = 12;
+          button.textBlock.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+        }
+      }
       if (action.showFace && action.viewRef) {
         if (button.textBlock) button.textBlock.paddingLeftInPixels = page.faceWidth + 16;
         this.addPromptFace(button, action.viewRef, { w: page.faceWidth, h: page.faceHeight });

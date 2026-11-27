@@ -37,11 +37,17 @@ let input:SeatObservation;
 function observation():SeatObservation {
   input=base();
   if(scenario==="Targeting"||scenario==="Sustain") {
-    const options=cards.slice(0,6).map(card=>({id:scenario==="Sustain"?`sustain:${card.viewRef}`:card.viewRef,label:card.name!,targetRefs:[card.viewRef]}));
-    if(scenario==="Targeting")options.push({id:"decline",label:"Decline",targetRefs:[]});
-    input.pending={decisionId:`review-${version}`,chooserSeat:"you",youAreChooser:true,publicPrompt:scenario==="Sustain"?"Choose effects to sustain.":"Choose a character target.",decision:{
-      decisionId:`review-${version}`,kind:scenario==="Sustain"?"sustain":"target",chooserSeat:"you",optional:true,
-      min:scenario==="Sustain"?0:1,max:scenario==="Sustain"?6:1,prompt:scenario==="Sustain"?"Choose effects to sustain.":"Choose a character target.",options}};
+    const sustain = scenario === "Sustain";
+    const options = sustain ? [
+      {id:"sustain:none",label:"Sustain nothing",targetRefs:[]},
+      {id:"sustain:review-30",label:"Commercial Telepaths\n+3 Diplomacy for Bester",targetRefs:["review-30"]},
+      {id:"sustain:review-0",label:"Pilot\nLead Black Omega Squadron",targetRefs:["review-0"]},
+    ] : [...cards.slice(0,6).map(card=>({id:card.viewRef,label:card.name!,targetRefs:[card.viewRef]})),
+      {id:"decline",label:"Decline",targetRefs:[]}];
+    const prompt = sustain ? "Check the actions you want to continue. Their cards stay rotated." : "Choose a character target.";
+    input.pending={decisionId:`review-${version}`,chooserSeat:"you",youAreChooser:true,publicPrompt:prompt,decision:{
+      decisionId:`review-${version}`,kind:sustain?"sustain":"target",chooserSeat:"you",optional:true,
+      min:1,max:sustain?2:1,prompt,options}};
     input.legalActions=options.map(option=>({...option,explanation:option.label}));
   }
   return selection.view(input);
@@ -53,7 +59,7 @@ function view():LiveTableView {
     boardChoiceActions:projected.legalActions.map(action=>({...action,id:`legal:${action.id}`,disabled:false})),
     targetCardRefs:refs,legalCardRefs:refs,decisionFocus:refs.size?{prompt:projected.pending?.publicPrompt??"",refs}:undefined,
     onAction:id=>{const action=id.replace(/^legal:/,"");
-      if(action.startsWith("local:selection:")){const committed=selection.choose(input,action);report.textContent=committed?`Committed ${committed.length} effects`:`Selection updated`;void screen.updateLive(view());}
+      if(action.startsWith("local:selection:")){const committed=selection.choose(input,action);report.textContent=committed?`Committed ${committed.filter(id=>id!=="sustain:none").length} effects`:`Selection updated`;void screen.updateLive(view());}
       else report.textContent=`Chosen: ${action}`;
     },onCard:ref=>{const option=cardTargetOption(projected,ref);if(option)view().onAction(`legal:${option}`);},
   };

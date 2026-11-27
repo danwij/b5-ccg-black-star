@@ -1,7 +1,7 @@
 import {getBehavior} from "@b5/card-behaviors";
 import {powerOf,hasCharacterTrait} from "../../engine-kernel/src/stats";
 import {describe,it,expect} from "vitest";
-import {requestedSetup as setup,requestedScore as score,requestedDeclare as declare,requestedSnapshot as snapshot,requestedRefs,probeRequested,fatherSetup,fatherSponsor,fatherActivate,fatherFinish,HUMAN,NARN,must,play,command,chooseAction,injectCard,tensionKey,currentAbility} from "./requested-five-fixtures";
+import {requestedSetup as setup,requestedScore as score,requestedDeclare as declare,requestedSnapshot as snapshot,requestedRefs,probeRequested,fatherSetup,fatherSponsor,fatherActivate,fatherFinish,HUMAN,NARN,must,play,command,chooseAction,injectCard,conflictFor,tensionKey,currentAbility} from "./requested-five-fixtures";
 describe("Requested conflicts and agendas",()=>{
  for(const id of Object.keys(requestedRefs))it(`${id}: complete native legal path and snapshot`,()=>probeRequested(setup(id).catalog.get(id)!));
  for(const margin of [4,5,9,10])it(`807: uncontested result margin ${margin}`,()=>{const s=setup();score(s,margin);expect(s.other.influenceRating).toBe(38);expect(s.seat.influenceRating).toBe(40+(margin>=10?1:0));expect(s.engine.state.tensions[tensionKey("Human","Narn")]).toBe(4);expect(s.engine.state.babylon5Influence).toBe(9);});
@@ -13,6 +13,46 @@ describe("Requested conflicts and agendas",()=>{
  it("758: losing or winning by four cannot impose the penalty",()=>{for(const m of [-5,4]){const s=setup("owner:758");score(s,m);expect(s.engine.state.pending?.resume.flow).not.toBe("knowledge-power-outcome");expect(s.other.influenceRating).toBe(40);}});
  it("1481: immediate free sponsorship consumes no ordinary opportunity or rotation",()=>{const s=fatherSetup(),before=JSON.stringify(s.engine.state.actionOrdinal),applied=s.seat.appliedInfluence;fatherSponsor(s);expect(s.seat.appliedInfluence).toBe(applied);expect(s.host.rotated).toBe(false);expect(JSON.stringify(s.engine.state.actionOrdinal)).toBe(before);});
  it("1481: all search stages survive restart without exposing other deck entries",()=>{const s=fatherSetup();fatherSponsor(s);fatherActivate(s);const e=snapshot(s);expect(JSON.stringify(e.project(NARN))).not.toContain('Choose a legal deck agenda');fatherFinish(s);expect(s.agenda.lastEntryMethod).toBe("putIntoPlay");expect(s.subject.zone).toBe("discard");expect(s.mother.zone).toBe("discard");snapshot(s);});
+ it.each(["before resolution", "before resolution and re-enters", "after attachment"])(
+  "discards Forced Impairment in its owner's pile when Mother leaves %s [R1 p16, R2 p20]",
+  departure => {
+   const s = fatherSetup();
+   fatherSponsor(s);
+   const forced = injectCard(s.engine, NARN, s.catalog.get("owner:543")!, "support");
+   const conflict = conflictFor(s.engine, s.mother.id, "intrigue");
+   Object.assign(conflict, {
+    behaviorId: "conflict.forced-impairment",
+    initiatorSeat: NARN,
+    cardInstanceId: forced.id,
+    targetCardId: s.mother.id,
+    targetCardGeneration: s.mother.entryGeneration,
+    targetFactionSeat: HUMAN,
+    initiationAutomaticSupport: 10,
+    commitments: [],
+   });
+   const resolve = () => {
+    s.engine.state.phase = "resolution";
+    s.engine.state.resolvingConflictId = conflict.id;
+    s.engine["scoreConflict"](conflict);
+    expect(conflict.won).toBe(true);
+    s.engine["cleanupConflict"](conflict);
+   };
+   if (departure === "after attachment") {
+    resolve();
+    expect(s.engine.state.instances[forced.id]).toMatchObject({ zone: "support", attachedTo: s.mother.id, convertedCardType: "enhancement" });
+    s.engine.state.phase = "action";
+   }
+   fatherActivate(s);
+   expect(s.mother.zone).toBe("discard");
+   fatherFinish(s);
+   if (departure === "before resolution and re-enters") s.engine["moveZone"](s.mother, "agenda");
+   if (departure !== "after attachment") resolve();
+   expect(s.engine.state.instances[forced.id]).toMatchObject({ zone: "discard", controllerSeat: NARN });
+   expect(s.engine.state.discardOrder?.[NARN]).toContain(forced.id);
+   expect(s.engine.state.discardOrder?.[HUMAN]).not.toContain(forced.id);
+   expect(s.engine.state.instances[forced.id].convertedCardType).toBeUndefined();
+  },
+ );
  it("1481: requires an eligible deck agenda, not a hand agenda [R2:p121:e4]",()=>{const s=fatherSetup();fatherSponsor(s);for(const c of Object.values(s.engine.state.instances))if(c.ownerSeat===HUMAN&&c.zone==="deck"&&s.catalog.get(c.definitionId)?.primaryType==="agenda")s.engine["moveZone"](c,"hand");expect(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`).ok).toBe(false);expect(s.subject.zone).toBe("support");expect(s.mother.zone).toBe("agenda");});
  it("1481: only the next ordinary action of each player is protected",()=>{const s=fatherSetup();fatherSponsor(s);fatherActivate(s);fatherFinish(s);expect(s.engine["eventHostProtected"](NARN,`seat:${HUMAN}`,"faction")).toBe(true);expect(s.engine["eventHostProtected"](NARN,s.host.id,"character")).toBe(false);s.engine["noteChance"](NARN,false);expect(s.engine["eventHostProtected"](NARN,`seat:${HUMAN}`,"faction")).toBe(false);expect(s.engine["eventHostProtected"](HUMAN,`seat:${HUMAN}`,"faction")).toBe(true);});
  for(const n of [0,1,2,3,4,5])it(`1269: half of ${n} IC members, not distinct species [owner ruling 2026-11-02]`,()=>{const s=setup("owner:1269");s.subject.zone="agenda";s.subject.faceDown=false;s.seat.race="Non-Aligned";const base=s.catalog.get("fixture.human.diplomat")!,d={...base,id:"same-species-member",identityKey:"same-species-member",printedRace:"Non-Aligned",species:["Drazi"],boldTraits:[],normalizedTraits:[],behaviorRefsByRuleset:{}};s.catalog.set(d.id,d);for(let k=0;k<n;k++)injectCard(s.engine,HUMAN,d,"innerCircle");const c=s.engine["addConflict"]({origin:"agenda",initiatorSeat:NARN,type:"intrigue",cardInstanceId:null,behaviorId:"conflict.intrigue",faceDown:false,resolveFirst:false,rewardMargin:null,multiSide:false,war:false,automaticOpposition:0});c.status="initiated";c.commitments=[{instanceId:s.host.id,seatId:HUMAN,sideSeat:HUMAN,role:"oppose",sourceAbility:"intrigue",asAbility:"intrigue"}];expect(s.engine["dynamicAttackResistance"](s.host,true)).toBe(Math.ceil(n/2));expect(s.engine["dynamicAttackResistance"](s.host,false)).toBe(0);expect(powerOf(s.seat,s.engine.state,s.catalog)).toBe(40);c.commitments=[];expect(s.engine["dynamicAttackResistance"](s.host,true)).toBe(0);});

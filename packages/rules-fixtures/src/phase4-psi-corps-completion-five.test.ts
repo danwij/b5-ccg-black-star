@@ -19,6 +19,56 @@ for(const margin of [1,6,7])it(`Be Seeing You compares the highest current suppo
 it("Be Seeing You cannot use automatic support without a participant",()=>{const s=setup("owner:125","support"),c=veto(s);c.commitments=[];c.strengthAdjustments=[{id:"automatic",sourceInstanceId:s.host.id,role:"support",amount:5}];expect(s.engine["incomeVetoSources"](c)).toEqual([]);});
 it("Blanked Be Seeing You cannot veto; source departure removes its provided mark",()=>{const s=setup("owner:125","support");s.subject.suppressed=true;veto(s);expect(s.engine.state.pending?.resume.flow).not.toBe("income-veto");});
 it("Be Seeing You rejects a stale source and does not deny influence",()=>{const s=setup("owner:125","support"),c=veto(s);s.subject.entryGeneration++;expect(play(s.engine,HUMAN,"use").ok).toBe(false);expect(s.engine.state.conflicts.find(x=>x.id===c.id)?.incomeVeto).not.toBe(true);});
+it("Be Seeing You identifies a qualifying conflict even when its controller is winning it",()=>{
+ const s=setup("owner:125","support"),c=veto(s);
+ const name=s.catalog.get(s.engine.state.instances[c.cardInstanceId!].definitionId)!.name;
+ expect(s.engine.state.pending?.prompt).toContain(name);
+ expect(s.engine.state.pending?.publicPrompt).toContain(name);
+ expect(s.engine.state.pending?.questionSourceId).toBe(s.subject.id);
+ must(play(s.engine,HUMAN,"use"));
+ expect(c.incomeVeto).toBe(true);
+});
+
+it("Be Seeing You skips a won conflict whose printed reward margin was missed",()=>{
+ const s=setup("owner:125","support"),c=veto(s);
+ c.rewardMargin=5;
+ s.engine.state.pending=null;
+ s.engine["resolveNextConflict"]();
+ expect(c.won).toBe(true);
+ expect(c.rewardThresholdMet).toBe(false);
+ expect(s.engine.snapshot().pending?.resume.flow).not.toBe("income-veto");
+ expect(s.subject.zone).toBe("support");
+});
+
+it.each(["owner:1151","owner:1152"])("Psi Corps Intelligence %s declares in the Conflict Round without offering an income veto [R2:p117:e8]",id=>{
+ const s=setup("owner:125","support"),group=injectCard(s.engine,HUMAN,s.catalog.get(id)!,"support");
+ const ordinary=injectCard(s.engine,HUMAN,s.catalog.get("fixture.conflict.diplomacy")!,"hand");
+ s.subject.attachedTo=s.host.id;
+ s.engine.state.phase="conflict";
+ s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);
+ s.seat.conflictDeclared=false;
+ s.engine["promptConflict"]();
+ must(play(s.engine,HUMAN,`declare-inspection:${group.id}:${group.entryGeneration}`));
+ must(play(s.engine,HUMAN,NARN));
+ expect(group.rotated).toBe(true);
+ expect(s.seat.conflictDeclared).toBe(false);
+ expect(s.engine.state.pending?.options.some(option=>option.id===`declare:${ordinary.id}`)).toBe(true);
+ const c=s.engine.state.conflicts.find(entry=>entry.inspectionSourceId===group.id)!;
+ expect(c.targetFactionSeat).toBe(NARN);
+ s.engine["revealConflicts"]();
+ const supporter=teep(s,HUMAN,6);
+ s.engine.state.phase="action";
+ must(chooseAction(s.engine,HUMAN,`support:${supporter.id}:${c.id}`));
+ s.engine.state.phase="resolution";
+ s.engine.state.cursor=0;
+ s.engine.state.resolutionQueue=[c.id];
+ s.engine.state.pending=null;
+ s.engine["resolveNextConflict"]();
+ expect(c.won).toBe(true);
+ expect(s.engine.snapshot().pending?.kind).toBe("hand-inspection");
+ expect(s.subject.zone).toBe("support");
+ expect(s.engine.state.operations.some(op=>op.conflictId===c.id && op.kind==="gainInfluence" && op.amount>0)).toBe(false);
+});
 it("Be Seeing You optional response resumes identically after snapshot",()=>{const s=setup("owner:125","support");veto(s);const restored=snapshot(s),cmd={matchId:s.engine.state.matchId,commandId:"psi-veto-restart",expectedVersion:s.engine.state.version,kind:"submitChoice",args:{decisionId:s.engine.state.pending!.decisionId,optionIds:["use"]}};must(s.engine.apply(HUMAN,cmd));must(restored.apply(HUMAN,cmd));expect(JSON.parse(JSON.stringify(restored.snapshot()))).toEqual(JSON.parse(JSON.stringify(s.engine.snapshot())));});
 it("Empathy cannot target a current ambassador",()=>{const s=setup(),target=s.engine.state.instances[s.other.ambassadorInstanceId!];expect(s.engine["reviewedConflictTargetLegal"](HUMAN,s.engine["behavior"](s.subject)!.conflict!,target.id)).toBe(false);});
 it("Empathy's last counter rotates its host and discards the converted card",()=>{const s=setup(),target=teep(s),c=declare(s,target);win(s,c,10);must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.options.some(o=>o.id===target.id))must(play(s.engine,HUMAN,target.id));expect(target.rotated).toBe(true);expect(s.subject.zone).toBe("discard");});

@@ -629,10 +629,18 @@ Psi continuations, future sponsorship and arbitrary multi-action chains receive
 no invented reward. The quote measures the actual native outcome rather than
 changing these cards' native rules, target selection or enabling status. Missing
 safe quotes for these two cards now explicitly report unmodeled coverage.
-Twenty-one additional regressions exercise native commands, lasting gains after
-source removal, useful versus inert/already-sufficient margins, assistant target
+Twenty-one additional regressions exercise native commands, ability gain lifetime,
+useful versus inert/already-sufficient margins, assistant target
 eligibility, resolution Psi substitution, Ready skips, prevention, snapshot
 restart, hidden-state invariance and chooser-only forecast metadata.
+
+Exercises of the Mind stays attached and supplies +2 current Psi while its
+text is active and the host has Psi. The Psi Corps rulebook v1.3b
+(10 March 2000, pp. 13 and 18) defines lasting aftermaths and their discard
+with the host. The rulings on Dust (7 December 1999, R2 p. 35) and Vorlon
+Enhancement (9 April 2000, R2 p. 134) distinguish loss of underlying Psi
+from a bonus to existing Psi. The forecast also measures lasting changes from
+attachments when evaluating next-turn plans.
 
 ### Direct influence aftermaths (policy 0.54.0)
 

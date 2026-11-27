@@ -13,6 +13,9 @@ export function decisionChoiceCard(observation: SeatObservation, actionId: strin
   const option = decision?.options.find(option => option.id === actionId || option.id === id);
   const explicit = cards.filter(card => option?.targetRefs?.includes(card.viewRef));
   if (explicit.length === 1) return explicit[0];
+  const conflict = option?.conflictId === id ? observation.conflicts?.find(entry => entry.id === id) : undefined;
+  const conflictRef = conflict?.tokenCard?.viewRef ?? conflict?.cardViewRef;
+  if (conflictRef) return cards.find(card => card.viewRef === conflictRef);
   const ambassador = observation.factions?.find(faction => faction.seatId === id)?.ambassadorViewRef;
   const matches = cards.filter(card => actionReferencesCard(id, card.viewRef) || card.viewRef === ambassador);
   return matches.length === 1 ? matches[0] : undefined;

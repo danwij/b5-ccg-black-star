@@ -4,7 +4,7 @@ import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
-import { choiceSubmission } from "./choice-selection";
+import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
 import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
 import { Application, Container } from "pixi.js";
@@ -907,7 +907,13 @@ async function refresh(): Promise<void> {
       const button = document.createElement("button");
       button.dataset.actionId = action.id;
       button.textContent = action.label;
-      if (action.id.startsWith("local:selection:toggle:")) button.setAttribute("aria-pressed", String(action.label.startsWith("[Selected]")));
+      if (action.id.startsWith("local:selection:toggle:")) {
+        const selected = String(choiceIsSelected(choiceObservation, action.id));
+        if (choiceObservation.pending?.decision?.kind === "sustain") {
+          button.setAttribute("role", "checkbox");
+          button.setAttribute("aria-checked", selected);
+        } else button.setAttribute("aria-pressed", selected);
+      }
       button.addEventListener("click", () => chooseMatchAction(action.id));
       a11y.append(button);
       if (focusedAction === action.id) button.focus();
