@@ -590,6 +590,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. The `sponsor` and `play` answers, now the largest stop.
   2. The answers to the activation prompts.
   3. The remaining ability fields and ops, and the development preview.
+- **Merged with milestone 19** (`.b5-experiments/spine-20261125/merge19-20-20261127/wide1`, the same 54 files and 2,118 tests): setup 9,346 of 9,346; match starts 1,828 of 1,832; gameplay commands 5,579 of 7,374 (was 5,293 after the milestone 17 and 18 merge); 0 divergences, projections included; `lead` 14 of 14; `activate` 260 of 326; `attack:` 836 of 951; `pass` 170 of 197; `declare` prompt answers 256 of 270; `monitoredDeal` 10 of 10; `sponsor` 0 of 718 and `play` 0 of 376; no probe diverged. 2,116 tests passed; the two that failed (`public-action-sandbox`: the native follow-up recruit; `turn-planning-agent`: not labeling 20 a win when native victory rules reject it) passed when both files ran alone with the shadow (88 of 88, `planners-alone`). Merge conflicts in `action_resolve.rs` (the dispatch guard now excludes `lead:`, `attack:` and `activate:`) and `probe.rs` (both probe sets kept) were resolved by keeping both sides.
 
 Step 1 implemented this design:
 
