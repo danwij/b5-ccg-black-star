@@ -69,7 +69,7 @@ pub(crate) fn activated_of(behavior: &Behavior) -> Option<&ActivatedBehavior> {
 }
 
 // ts: characterActivatedChoices (packages/card-behaviors/src/index.ts)
-fn character_activated_choices(behavior: &Behavior) -> Vec<&ActivatedBehavior> {
+pub(crate) fn character_activated_choices(behavior: &Behavior) -> Vec<&ActivatedBehavior> {
     let lists = [
         behavior
             .agenda
@@ -104,7 +104,7 @@ fn character_activated_choices(behavior: &Behavior) -> Vec<&ActivatedBehavior> {
 }
 
 // ts: Engine.activationChoices, over a behavior
-fn activation_choices(behavior: &Behavior) -> Vec<&ActivatedBehavior> {
+pub(crate) fn activation_choices(behavior: &Behavior) -> Vec<&ActivatedBehavior> {
     let choices = character_activated_choices(behavior);
     if choices.is_empty() {
         activated_of(behavior).into_iter().collect()
@@ -123,7 +123,7 @@ struct Performer {
 
 /// The collected options with the event cards that need an opportunity preview.
 #[derive(Default)]
-struct Collected {
+pub(crate) struct Collected {
     options: Vec<Value>,
     performers: Vec<Performer>,
     event_sources: Vec<(String, String)>,
@@ -290,7 +290,7 @@ impl Engine {
     }
 
     // ts: Engine.characterActionOffer
-    fn character_action_offer(
+    pub(crate) fn character_action_offer(
         &self,
         collected: &mut Collected,
         card: &CardInstance,
@@ -473,7 +473,7 @@ impl Engine {
         self.initiated_conflict_options(actor, &mut collected)?;
         self.mercenary_bid_options(seat, &mut collected)?;
         self.agenda_options(actor, seat, &mut collected)?;
-        self.activation_guards(actor)?;
+        self.activation_options(actor, &mut collected)?;
         self.control_bid_guards(actor)?;
         let feint: Vec<String> = Vec::new();
         guard(
@@ -1464,7 +1464,7 @@ impl Engine {
     }
 
     // ts: Engine.healingInfluenceCost
-    fn healing_influence_cost(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
+    pub(crate) fn healing_influence_cost(&self, card: &CardInstance, amount: f64) -> EngineResult<f64> {
         let per_damage = self
             .behavior(card)?
             .and_then(|b| b.character.as_ref()?.healing_influence_per_damage)
@@ -1880,36 +1880,6 @@ impl Engine {
             }
         }
         Ok(())
-    }
-
-    /// The activation loop: every card whose activation could be offered needs the untranslated
-    /// activation checks.
-    fn activation_guards(&self, actor: &str) -> EngineResult<()> {
-        for card in self.state.instances.values() {
-            let own =
-                card.controller_seat == actor && !super::blanking::unstuck_placeholder(Some(card));
-            let shared = !own && self.in_play(card) && !card.face_down;
-            if !own && !shared {
-                continue;
-            }
-            let Some(behavior) = self.behavior(card)? else {
-                continue;
-            };
-            let choices = activation_choices(&behavior);
-            if shared && !choices.iter().any(|c| c.any_player.unwrap_or(false)) {
-                continue;
-            }
-            let usable_zone = matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support)
-                || (card.zone == ZoneName::Agenda && !card.face_down && !choices.is_empty());
-            if !usable_zone || self.host_text_blanked(card)? {
-                continue;
-            }
-            guard(!choices.is_empty(), "activation options")?;
-        }
-        guard(
-            self.state.foreign_character_action.is_some(),
-            "characterActionAuthority: a foreign frame",
-        )
     }
 
     /// Control bids, Consultants, the Crusade draw and council calls.

@@ -56,6 +56,11 @@ const repairCards = (engine: Engine) => [...fleetCards(engine), ...boardCards(en
 const leaderPairs = (engine: Engine): ProbeArgument[][] => characterCards(engine)
   .flatMap(leader => fleetCards(engine).map(fleet => [{ ts: leader, rust: leader.id }, { ts: fleet, rust: fleet.id }]));
 const internal = (engine: Engine) => engine as unknown as Private;
+// Each ability, by its index in activationChoices, of the cards on the board or in an agenda.
+const activations = (engine: Engine) => Object.values(engine.state.instances)
+  .filter(card => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
+  .flatMap(card => (internal(engine).activationChoices!(card) as unknown[]).map((_, index) => ({ card, index })))
+  .slice(0, 16);
 // Pairs of cards on the board of different controllers, attacker then target, at most 24.
 const attackPairs = (engine: Engine): ProbeArgument[][] => {
   const board = [...characterCards(engine), ...fleetCards(engine)];
@@ -417,6 +422,32 @@ export const PROBES: readonly ProbeSpec[] = [
     return { support: totals.support, opposition: totals.opposition };
   } },
   { method: "observeMarkedCardPlays", calls: () => [[]], mutates: true },
+  // Activation options (gameplay spine, milestone 18): each ability of a card on the board against
+  // the cards on the board, the conflicts and no target, and its availability to every seat.
+  { method: "activatedTargetLegal", calls: engine => activations(engine).flatMap(({ card, index }) =>
+    [null, ...Object.values(engine.state.instances).filter(target => target.zone === "support" || target.zone === "innerCircle").map(target => target.id),
+      ...engine.state.conflicts.map(conflict => conflict.id)].map(target => [{ ts: card, rust: card.id }, same(index), same(target)])),
+    run: (engine: Engine, source: CardInstance, index: number, targetId: string | null) => {
+      const e = internal(engine);
+      return e.activatedTargetLegal!(source.controllerSeat, source, (e.activationChoices!(source) as unknown[])[index], targetId ? engine.state.instances[targetId] : undefined, targetId ?? undefined);
+    } },
+  { method: "sharedActivationAvailable", calls: engine => activations(engine).flatMap(({ card, index }) =>
+    engine.state.factions.map(seat => [same(seat.seatId), { ts: card, rust: card.id }, same(index)])),
+    run: (engine: Engine, actor: string, source: CardInstance, index: number) => {
+      const e = internal(engine);
+      return e.sharedActivationAvailable!(actor, source, (e.activationChoices!(source) as unknown[])[index]);
+    } },
+  // actionOptions on a copy with the board readied and influence added, which reaches more abilities.
+  { method: "actionOptionsReadied", variantOf: "actionOptions", mutates: true,
+    calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [],
+    run: (copy: Engine, actor: string) => {
+      for (const card of Object.values(copy.state.instances)) {
+        if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+        card.rotated = false; card.neutralized = false; card.neutralizedAtTurn = null;
+      }
+      for (const seat of copy.state.factions) seat.appliedInfluence += 30;
+      return internal(copy).actionOptions!(actor);
+    } },
   // On a copy: actionOptions refreshes engine fields outside the state. Asked of every seat in an Action Round.
   { method: "actionOptions", mutates: true, calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [] },
   { method: "promptConflict", calls: () => [[]], mutates: true },

@@ -21,6 +21,8 @@ pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "actionOpportunityOptions",
     "actionOptions",
+    "actionOptionsReadied",
+    "activatedTargetLegal",
     "activeAgenda",
     "activeIsaMembers",
     "activeParticipantPolicies",
@@ -165,6 +167,7 @@ pub const METHODS: &[&str] = &[
     "roundEventLegal",
     "roundPlayAllowed",
     "setDeckOrder",
+    "sharedActivationAvailable",
     "sponsorAffordable",
     "sponsorBaseCost",
     "sponsorCost",
@@ -346,6 +349,21 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         engine,
     };
     match method {
+        "activatedTargetLegal" => {
+            let id = arguments.card(0)?.id.as_str();
+            let index: usize = arguments.parsed(1)?;
+            let target: Option<String> = arguments.parsed(2)?;
+            json(engine.probe_activated_target_legal(id, index, target.as_deref())?)
+        }
+        "sharedActivationAvailable" => json(engine.probe_shared_activation_available(
+            arguments.text(0)?,
+            &arguments.card(1)?.id,
+            arguments.parsed(2)?,
+        )?),
+        "actionOptionsReadied" => {
+            let seat = arguments.text(0)?;
+            mutate(engine, |copy| copy.probe_readied_options(seat))
+        }
         "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
         "canParticipate" => {
             let card = arguments.card(0)?;
