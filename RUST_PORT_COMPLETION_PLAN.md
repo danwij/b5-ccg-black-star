@@ -515,6 +515,33 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. The attack command outside a conflict and the sponsor, play and activate actions, which hold most unmatched commands.
   3. The staged breach warning with confirm and cancel, then the deal authorization prompt.
 
+**Phase 2 gameplay spine, milestone 18 (activation options), done (2026-11-27):** built on the milestone 15 and 16 merge, in parallel with milestone 17.
+
+- **Activation loop** (`engine/activation_options.rs`): the loop of `collectActionOptions` over the cards whose ability may be offered, with `activationActorAllowed`, `sharedActivationAvailable`, `activatedChoiceHasTarget`, `activatedInfluenceCost` and `activatedTargetLegal`. The option it adds has an id and a label.
+- **Whitelist.** Legality is translated for a fixed list of `ActivatedBehavior` fields and effect ops. An ability with any other field or op is `Unsupported`, so an untranslated clause of the predicate cannot be skipped.
+- **Previews are not translated.** An option that TypeScript would give a preview is refused by card or field name: the planned quotes (Quadrant 14 and others), fixed support and mark search, character opportunities, recovery choices, paid and rotating development, weapon suppression and ability payment.
+- **Guarded, by name:** continuity cards, source restrictions, state and faction targets, boost restrictions, a character credit row, another seat's fleet rotation, foreign fleet authority and a recent unrest increase.
+- **Harness.** The probes `activatedTargetLegal` (each board ability against board cards, conflicts and no target; at most 16 abilities per state), `sharedActivationAvailable` and `actionOptionsReadied` (`actionOptions` with the board readied and 30 more influence) are new.
+- **Result** (`.b5-experiments/spine-20261125/spine18-20261127/wide1`, the same 54 files and 2,118 tests, without milestone 17):
+  - 2,117 tests passed. The planner test that failed in milestone 16's samples (`public-action-sandbox`, the native follow-up recruit) failed again and passed alone, 49 of 49 (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 5,139 match (was 5,132); 0 divergences, projections included;
+  - `attack:` 831 of 951 (was 827); `pass` 162 of 197 (was 161); `declare` prompt answers 256 of 270 (was 254);
+  - `monitoredDeal` 6 of 10, `lead` 0 of 14, `sponsor`, `play` and `activate` 0, as before;
+  - probes: `actionOptions` 1,770 of 1,869, `actionOptionsReadied` 1,762 of 1,869, `activatedTargetLegal` 703 of 1,281, `sharedActivationAvailable` 205 of 476. The rest are guards; no probe diverged.
+- **Why the counts moved little.** The activation-option stop was on 412 gameplay commands. Most of them now reach the next untranslated step: `resolveActionNative` for an action other than pass (1,307, was 1,008) and `withNativeCharacterActor` (267, was 240).
+- **Frontier of activation stops:** an untranslated ability field 35 and effect op 8, the planned quote 17, `abilityDevelopmentPreview` 5, a source restriction 4, `characterOpportunityPreviews` 3. A separate run on the three files with most field and op stops (`map2`) named them: `retrieveTopNamedDiscard`, `orderedDiscard`, `casteConversions` with `targetTypes`, `targetActorRace` with `targetNonAmbassadorCharacter`, `drawKeepOrder`, `selfDamageRestoreFloor` and `targetAttachedHost`.
+- **Frontier** of `attack:` (120): attacks outside a conflict 38, activation ability fields 9, `characterRetrievalLegal` 7, a participation character mechanism 6, `promptFleetWithdrawal` 6, special attacks 5, a character's follow-up choice 5, others 3 or less.
+- **Frontier** of `pass` (35): activation effect ops 8, `eventRotationCandidates` 8, `eventAdditionalTargetLegal` 4, `markNeutralized` 3, Nanotech Plague victory 3, others 2 or less.
+- **Validation.** Planted errors were reported for the option's label (`actionOptions` and 3 commands), the excluded self target (`activatedTargetLegal`) and a source's rotation checks (`sharedActivationAvailable`), run `mutation1`. The source was restored and checked by hash.
+- **Rejection messages.** The translation adds no rejection.
+- **Unverified:** the three planted errors cover three clauses only. It was not checked whether any run reached a used once-per-turn ability, an influence floor, enough aftermath copies, a Crusade pile, a repairable Drakh or Shadow fleet, a participating target or another seat's rotation answering yes. No preview guard was checked against a TypeScript preview. No full gate ran.
+- **Not started:** the Action round's `lead` answer. Milestone 17 rewrote the lines it needs (`resolve_action` and `with_native_character_actor`), so it was left for after the merge.
+- **Proposed next parts:**
+  1. After the milestone 17 merge, the `lead` answer, then the `activate` answer (`beginActivate`) and `sponsor`, which are now the largest stop.
+  2. The planned-quote and development previews.
+  3. The named ability fields and ops.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

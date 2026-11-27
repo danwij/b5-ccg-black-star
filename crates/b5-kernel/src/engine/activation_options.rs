@@ -1,0 +1,1089 @@
+//! The activation loop of `Engine.collectActionOptions`: every card whose activated ability may be
+//! offered (gameplay spine, milestone 18).
+//!
+//! The legality of an activation is translated only for the ability fields and effect ops listed in
+//! [`SUPPORTED_KEYS`] and [`SUPPORTED_OPS`]. A [`Supported`] ability is the proof that one carries
+//! nothing else, and every target check takes it, so an untranslated clause of
+//! `activatedTargetLegal` cannot be skipped. The option previews are not translated: an option
+//! that TypeScript would give one is refused by name.
+
+use super::{
+    CharacterPaymentContext, Engine,
+    action_options::{Collected, activation_choices, activated_of, character_activated_choices},
+    blanking::unstuck_placeholder,
+    error::{EngineError, EngineResult},
+    helpers::{action_active, controlled, faction},
+};
+use crate::model::{
+    ActivatedBehavior, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
+    NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
+};
+use serde_json::{Value, json};
+
+/// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
+const SUPPORTED_KEYS: [&str; 26] = [
+    "choiceId",
+    "label",
+    "rotate",
+    "allowRotated",
+    "allowNeutralized",
+    "target",
+    "validateTargets",
+    "anyPlayer",
+    "ops",
+    "influenceCost",
+    "oncePerTurn",
+    "loseInfluenceCost",
+    "raiseTensionRace",
+    "sustainedBoost",
+    "fleetTargetAnyFaction",
+    "excludeSelf",
+    "targetPrintedRace",
+    "requireTargetTrait",
+    "discardSelf",
+    "discardMatchingAftermaths",
+    "requireCrusadePile",
+    "targetEnhancedFactionFleet",
+    "targetFleetRaces",
+    "targetParticipantUsing",
+    "chosenConflictStrength",
+    "forbidOwnTarget",
+];
+
+/// The effect ops that add no clause of their own to `activatedTargetLegal`, except
+/// `repairPerBaseMilitary`, whose clause is translated.
+const SUPPORTED_OPS: [&str; 11] = [
+    "addConstructionToken",
+    "addMark",
+    "bankSponsorshipDiscount",
+    "continuousAbility",
+    "damagePerTargetDoomAndLostAftermath",
+    "drawCards",
+    "drawCrusadeCards",
+    "gainInfluence",
+    "grantCombatRestriction",
+    "reduceInfluencePerAttachedHostDestiny",
+    "repairPerBaseMilitary",
+];
+
+/// The `abilityDevelopmentPreview` fields: any other one means no development preview.
+const DEVELOPMENT_KEYS: [&str; 6] = [
+    "rotate",
+    "target",
+    "validateTargets",
+    "sustainedBoost",
+    "ops",
+    "influenceCost",
+];
+
+/// An ability whose fields and ops are all translated.
+#[derive(Clone, Copy)]
+struct Supported<'a> {
+    ability: &'a ActivatedBehavior,
+    repairs_per_military: bool,
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        Err(EngineError::Unsupported(path))
+    } else {
+        Ok(())
+    }
+}
+
+fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
+    serde_json::to_value(ability)
+        .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
+}
+
+fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
+    let value = ability_value(ability)?;
+    let fields = value
+        .as_object()
+        .ok_or(EngineError::Invariant("an activated ability: an object"))?;
+    guard(
+        fields
+            .keys()
+            .any(|key| !SUPPORTED_KEYS.contains(&key.as_str())),
+        "activation options: an untranslated ability field",
+    )?;
+    let mut repairs_per_military = false;
+    for op in fields
+        .get("ops")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let name = op.get("op").and_then(Value::as_str).unwrap_or("");
+        guard(
+            !SUPPORTED_OPS.contains(&name),
+            "activation options: an untranslated effect op",
+        )?;
+        repairs_per_military |= name == "repairPerBaseMilitary";
+    }
+    Ok(Supported {
+        ability,
+        repairs_per_military,
+    })
+}
+
+/// `ability.ops.some(op => op.op === name)`
+fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
+    Ok(ability_value(ability)?
+        .get("ops")
+        .and_then(Value::as_array)
+        .is_some_and(|ops| {
+            ops.iter()
+                .any(|op| op.get("op").and_then(Value::as_str) == Some(name))
+        }))
+}
+
+fn flag(value: Option<bool>) -> bool {
+    value.unwrap_or(false)
+}
+
+impl Engine {
+    /// `paymentSpendable` inside `withCharacterActionQuote(actor, card, "effect", …)`.
+    fn activation_spendable(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
+        guard(
+            self.state
+                .character_payments
+                .iter()
+                .flatten()
+                .any(|row| row.card_id == card.id),
+            "activation options: a character credit row",
+        )?;
+        let seat = faction(&self.state, actor)?;
+        let context = CharacterPaymentContext {
+            actor: actor.to_owned(),
+            card_id: card.id.clone(),
+            generation: card.entry_generation,
+            key: String::new(),
+        };
+        let hooks = self.final_payment_hooks_quoting(actor);
+        let capacity = self.payment_capacity(seat, &hooks, Some(&context), false)?;
+        let capacity = self.copied_application_capacity(seat, capacity)?;
+        Ok(js::max(0.0, capacity - self.payment_reserved(seat)))
+    }
+
+    // ts: Engine.activatedInfluenceCost, without its untranslated pricing fields
+    /// `otherPlayerInfluenceCost` and the discount fields are not supported fields.
+    fn activation_cost(
+        &self,
+        source: &CardInstance,
+        ability: Supported<'_>,
+    ) -> EngineResult<f64> {
+        guard(
+            self.continuity_kind(source)?.is_some(),
+            "activatedInfluenceCost: a continuity card",
+        )?;
+        let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
+        Ok(js::max(0.0, base))
+    }
+
+    /// `canRotateCard(card, actor)` inside the card's own quoted effect action.
+    fn can_rotate_for_activation(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
+        if !self.messiah_action_allowed(card, NativeCharacterActionKind::Effect, None)? {
+            return Ok(false);
+        }
+        if actor == card.controller_seat {
+            return self.can_rotate_card_for_cost(card);
+        }
+        // Another seat's rotation: the tyrant check reads fleets, the location ban only the
+        // controller's own rotations.
+        if !self.messiah_rotation_allowed(card)? {
+            return Ok(false);
+        }
+        guard(
+            self.state
+                .abandoned_sources
+                .as_ref()
+                .is_some_and(|sources| !sources.is_empty()),
+            "withEffectRecipient",
+        )?;
+        if unstuck_placeholder(Some(card)) {
+            return Ok(false);
+        }
+        guard(
+            self.def(card)?.primary_type == CardType::Fleet,
+            "canRotateCard: another seat's fleet",
+        )?;
+        if self
+            .state
+            .immediate_action_burst
+            .as_ref()
+            .is_some_and(|burst| {
+                burst
+                    .blocked
+                    .iter()
+                    .any(|entry| entry.id == card.id && entry.generation == card.entry_generation)
+            })
+        {
+            return Ok(false);
+        }
+        Ok(!self.host_has_aftermath_flag(card, super::sponsor_sources::AftermathFlag::HostCannotAct)?)
+    }
+
+    // ts: Engine.activationActorAllowed, without ISA, beneficiary and actor conditions
+    fn activation_actor_allowed(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        ability: &ActivatedBehavior,
+    ) -> EngineResult<bool> {
+        let own = !unstuck_placeholder(Some(source)) && source.controller_seat == actor;
+        if own || (flag(ability.any_player) && self.in_play(source) && !source.face_down) {
+            return Ok(true);
+        }
+        // `foreignFleetAuthority` is the remaining way.
+        Err(EngineError::Unsupported("foreignFleetAuthority"))
+    }
+
+    // ts: Engine.activatedTargetLegal, for a supported ability
+    fn activation_target_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        activated: Supported<'_>,
+        target: Option<&CardInstance>,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let ability = activated.ability;
+        guard(
+            self.continuity_kind(source)?.is_some(),
+            "activatedTargetLegal: a continuity card",
+        )?;
+        let behavior = self.behavior(source)?;
+        let behavior = behavior.as_deref();
+        guard(
+            behavior.is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| {
+                    c.transformer_search.is_some()
+                        || c.target_sheridan.is_some()
+                        || c.initiate_hand_conflict_extra.is_some()
+                }) || (b
+                    .location
+                    .as_ref()
+                    .is_some_and(|l| l.purge_mark_return_named.is_some())
+                    && ability.target == ActivatedBehaviorTarget::NoneValue)
+            }),
+            "activatedTargetLegal: a source restriction",
+        )?;
+        if let Some(target) = target {
+            if self.effect_untargetable(target)? {
+                return Ok(false);
+            }
+            guard(
+                self.healing_influence_cost(target, 1.0)? != 0.0,
+                "activatedTargetLegal: a paid healing target",
+            )?;
+        }
+        if !self.activation_actor_allowed(actor, source, ability)? {
+            return Ok(false);
+        }
+        guard(
+            ability.target == ActivatedBehaviorTarget::State,
+            "activatedTargetLegal: a state target",
+        )?;
+        if let Some(target) = target
+            && self.def(source)?.primary_type == CardType::Enhancement
+            && !self.host_text_blanked(target)?
+        {
+            let behavior = self.behavior(target)?;
+            if behavior.as_ref().is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| flag(c.cannot_be_enhanced))
+            }) {
+                return Ok(false);
+            }
+            if let Some(race) = behavior
+                .as_ref()
+                .and_then(|b| b.fleet.as_ref())
+                .and_then(|f| f.enhancement_race.as_deref())
+                && !self.loyal_to(source, Some(race))?
+            {
+                return Ok(false);
+            }
+        }
+        if let Some(cost) = ability.lose_influence_cost
+            && cost.0 != 0.0
+            && faction(&self.state, actor)?.influence_rating as f64 - cost.0 < 3.0
+        {
+            return Ok(false);
+        }
+        if let Some(used) = ability.target_participant_using {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            let participates = self.state.conflicts.iter().any(|conflict| {
+                conflict.status == crate::model::ConflictStateStatus::Initiated
+                    && conflict.commitments.iter().any(|entry| {
+                        entry.instance_id == target.id
+                            && entry.source_ability == used
+                            && entry
+                                .entry_generation
+                                .is_none_or(|generation| generation == target.entry_generation)
+                            && action_active(&self.state, entry.card_action_id.as_deref())
+                    })
+            });
+            if !participates {
+                return Ok(false);
+            }
+        }
+        if flag(ability.once_per_turn) {
+            // `oncePerTurnGroup` is not a supported field.
+            let key = format!(
+                "activate:{}",
+                ability.choice_id.as_deref().unwrap_or("default")
+            );
+            if self.state.source_actions.iter().flatten().any(|action| {
+                action.source_id == source.id
+                    && action.generation == source.entry_generation
+                    && action.turn == self.state.turn
+                    && action.key == key
+            }) {
+                return Ok(false);
+            }
+        }
+        if flag(ability.require_crusade_pile) && !self.has_crusade_host(actor) {
+            return Ok(false);
+        }
+        if let Some(count) = ability.discard_matching_aftermaths
+            && count.0 != 0.0
+        {
+            let identity = self.def(source)?.identity_key.clone();
+            let mut copies = 0.0;
+            for card in controlled(&self.state.instances, actor) {
+                if self.in_play(card)
+                    && self.def(card)?.primary_type == CardType::Aftermath
+                    && self.def(card)?.identity_key == identity
+                {
+                    copies += 1.0;
+                }
+            }
+            if copies < count.0 {
+                return Ok(false);
+            }
+        }
+        if let Some(target) = target {
+            if flag(ability.target_enhanced_faction_fleet)
+                && !self
+                    .faction_enhancement_targets(source)?
+                    .contains(&target.controller_seat)
+            {
+                return Ok(false);
+            }
+            if let Some(races) = ability.target_fleet_races.as_ref() {
+                let definition = self.def(target)?;
+                if !self
+                    .reader()
+                    .effective_loyalties(target, &definition)?
+                    .iter()
+                    .any(|race| races.iter().any(|r| r == race.as_deref().unwrap_or("")))
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        if activated.repairs_per_military {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if target.neutralized
+                || target.normal_damage <= 0
+                || self.fleet_repair_blocked(target)?
+            {
+                return Ok(false);
+            }
+        }
+        match ability.target {
+            ActivatedBehaviorTarget::NoneValue => return Ok(target.is_none()),
+            ActivatedBehaviorTarget::Faction => {
+                return Err(EngineError::Unsupported(
+                    "activatedTargetLegal: a faction target",
+                ));
+            }
+            ActivatedBehaviorTarget::Conflict => {
+                // The other conflict restrictions are not supported fields.
+                return Ok(self.state.conflicts.iter().any(|conflict| {
+                    Some(conflict.id.as_str()) == target_id
+                        && conflict.status == crate::model::ConflictStateStatus::Initiated
+                }));
+            }
+            ActivatedBehaviorTarget::Character
+            | ActivatedBehaviorTarget::Group
+            | ActivatedBehaviorTarget::Fleet
+            | ActivatedBehaviorTarget::Location
+            | ActivatedBehaviorTarget::Enhancement
+            | ActivatedBehaviorTarget::ControlledCharacter
+            | ActivatedBehaviorTarget::CharacterOrFleet
+            | ActivatedBehaviorTarget::FleetOrLocation => {}
+            ActivatedBehaviorTarget::AnyInPlay
+            | ActivatedBehaviorTarget::State
+            | ActivatedBehaviorTarget::DiscardFleet
+            | ActivatedBehaviorTarget::DiscardLocationOther
+            | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+                return Err(EngineError::Unsupported(
+                    "activatedTargetLegal: a target kind",
+                ));
+            }
+        }
+        let Some(target) = target else {
+            return Ok(false);
+        };
+        if !self.in_play(target) {
+            return Ok(false);
+        }
+        if flag(ability.exclude_self) && target.id == source.id {
+            return Ok(false);
+        }
+        if let Some(wanted) = ability.require_target_trait.as_deref() {
+            let wanted = wanted.to_lowercase();
+            if !self
+                .effective_bold_traits(target)?
+                .iter()
+                .any(|name| name.to_lowercase().contains(&wanted))
+            {
+                return Ok(false);
+            }
+        }
+        if flag(ability.forbid_own_target) && target.controller_seat == actor {
+            return Ok(false);
+        }
+        let primary = self.def(target)?.primary_type;
+        if let Some(boost) = ability.sustained_boost.as_ref() {
+            let needed = if ability.target == ActivatedBehaviorTarget::Fleet {
+                CardType::Fleet
+            } else {
+                CardType::Character
+            };
+            if primary != needed {
+                return Ok(false);
+            }
+            guard(
+                boost.target_trait.is_some()
+                    || boost.kind == SustainedBoostSpecKind::SourcePsi
+                    || boost.exclusive_target_key.is_some()
+                    || flag(boost.require_intrigue_target),
+                "activatedTargetLegal: a boost restriction",
+            )?;
+        }
+        let own = target.controller_seat == actor;
+        Ok(match ability.target {
+            ActivatedBehaviorTarget::CharacterOrFleet => {
+                primary == CardType::Character || primary == CardType::Fleet
+            }
+            ActivatedBehaviorTarget::Enhancement => {
+                guard(
+                    target.converted_card_type.is_some(),
+                    "activatedTargetLegal: a converted enhancement target",
+                )?;
+                primary == CardType::Enhancement
+            }
+            ActivatedBehaviorTarget::Group => primary == CardType::Group,
+            ActivatedBehaviorTarget::Location => primary == CardType::Location,
+            ActivatedBehaviorTarget::FleetOrLocation => {
+                (primary == CardType::Fleet || primary == CardType::Location) && own
+            }
+            ActivatedBehaviorTarget::Fleet => {
+                primary == CardType::Fleet
+                    && (flag(ability.fleet_target_any_faction) || own)
+                    && match ability.target_printed_race.as_deref() {
+                        Some(race) if !race.is_empty() => self.loyal_to(target, Some(race))?,
+                        Some(_) | None => true,
+                    }
+            }
+            ActivatedBehaviorTarget::Character | ActivatedBehaviorTarget::ControlledCharacter => {
+                primary == CardType::Character
+                    && (ability.target != ActivatedBehaviorTarget::ControlledCharacter || own)
+                    && match ability.target_printed_race.as_deref() {
+                        Some(race) if !race.is_empty() => self.loyal_to(target, Some(race))?,
+                        Some(_) | None => true,
+                    }
+            }
+            ActivatedBehaviorTarget::Conflict
+            | ActivatedBehaviorTarget::Faction
+            | ActivatedBehaviorTarget::NoneValue
+            | ActivatedBehaviorTarget::AnyInPlay
+            | ActivatedBehaviorTarget::State
+            | ActivatedBehaviorTarget::DiscardFleet
+            | ActivatedBehaviorTarget::DiscardLocationOther
+            | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => false,
+        })
+    }
+
+    fn has_crusade_host(&self, actor: &str) -> bool {
+        self.state
+            .crusade_host_id
+            .get(actor)
+            .is_some_and(|host| host.as_deref().is_some_and(|id| !id.is_empty()))
+    }
+
+    // ts: Engine.activatedChoiceHasTarget
+    fn activation_has_target(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        choice: &ActivatedBehavior,
+    ) -> EngineResult<bool> {
+        // A `retrieveTopNamedDiscard` op is not supported.
+        let activated = supported(choice)?;
+        if source.rotated && !flag(choice.allow_rotated) {
+            return Ok(false);
+        }
+        match choice.target {
+            ActivatedBehaviorTarget::Faction => Err(EngineError::Unsupported(
+                "activatedChoiceHasTarget: a faction target",
+            )),
+            ActivatedBehaviorTarget::NoneValue => {
+                self.activation_target_legal(actor, source, activated, None, None)
+            }
+            ActivatedBehaviorTarget::Conflict => {
+                for conflict in &self.state.conflicts {
+                    if self.activation_target_legal(
+                        actor,
+                        source,
+                        activated,
+                        None,
+                        Some(&conflict.id),
+                    )? {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            }
+            ActivatedBehaviorTarget::Character
+            | ActivatedBehaviorTarget::Group
+            | ActivatedBehaviorTarget::Fleet
+            | ActivatedBehaviorTarget::Location
+            | ActivatedBehaviorTarget::Enhancement
+            | ActivatedBehaviorTarget::ControlledCharacter
+            | ActivatedBehaviorTarget::CharacterOrFleet
+            | ActivatedBehaviorTarget::AnyInPlay
+            | ActivatedBehaviorTarget::State
+            | ActivatedBehaviorTarget::FleetOrLocation
+            | ActivatedBehaviorTarget::DiscardFleet
+            | ActivatedBehaviorTarget::DiscardLocationOther
+            | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+                self.any_card_target(actor, source, activated)
+            }
+        }
+    }
+
+    fn any_card_target(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        activated: Supported<'_>,
+    ) -> EngineResult<bool> {
+        for target in self.state.instances.values() {
+            if self.activation_target_legal(
+                actor,
+                source,
+                activated,
+                Some(target),
+                Some(&target.id),
+            )? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.sharedActivationAvailable
+    fn shared_activation_available(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        choice: &ActivatedBehavior,
+    ) -> EngineResult<bool> {
+        // The necessary conditions first, so an untranslated ability of an unusable source is
+        // refused only when it could matter.
+        if !self.activation_actor_allowed(actor, source, choice)?
+            || !self.in_play(source)
+            || (source.neutralized && !flag(choice.allow_neutralized))
+            || (source.neutralized_at_turn == Some(self.state.turn)
+                && !flag(choice.allow_neutralized))
+            || self.host_text_blanked(source)?
+            || (self.character_action_rotated(source)? && !flag(choice.allow_rotated))
+            || (choice.rotate && !self.can_rotate_for_activation(source, actor)?)
+        {
+            return Ok(false);
+        }
+        let activated = supported(choice)?;
+        if self.activation_spendable(actor, source)?
+            < self.activation_cost(source, activated)?
+        {
+            return Ok(false);
+        }
+        self.activation_has_target(actor, source, choice)
+    }
+
+    /// The preview fields of the pushed option. TypeScript would add one for these cards, which is
+    /// not translated.
+    fn activation_preview_guards(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        behavior: &Behavior,
+    ) -> EngineResult<()> {
+        let planning = self.context.planning_actor.is_some();
+        let safe = self.public_development_quote_safe();
+        let id = behavior.id.as_str();
+        // economyProtection, handFiltering, assetOpportunity (only Saboteurs outside the hand)
+        // and contextualControl
+        guard(
+            !planning
+                && safe
+                && matches!(
+                    id,
+                    "group.half-damage-chars-in-int-conflict"
+                        | "location.quadrant-14"
+                        | "group.imperial-telepaths"
+                        | "group.saboteurs"
+                        | "event.pain"
+                        | "group.drakh-entire"
+                        | "event.gestalt"
+                ),
+            "activation preview: a planned quote",
+        )?;
+        guard(
+            !planning && matches!(id, "character.shal-mayan" | "event.hour-of-the-wolf"),
+            "readyActionControlPreviews",
+        )?;
+        // fixedSupport and markSearch
+        guard(
+            safe && matches!(id, "group.influential-lords" | "agenda.servants-of-order"),
+            "activation preview: fixed support or mark search",
+        )?;
+        guard(
+            behavior.group.as_ref().is_some_and(|g| g.additional_psi_inspection.is_some()),
+            "activation preview: an additional Psi inspection",
+        )?;
+        guard(
+            behavior
+                .character
+                .as_ref()
+                .is_some_and(|c| c.initiate_hand_conflict_extra.is_some()),
+            "activation label: an extra hand conflict",
+        )?;
+        // recoveryChoices
+        guard(
+            activation_choices(behavior)
+                .iter()
+                .any(|choice| choice.healing.is_some()),
+            "doctorRecoveryChoices",
+        )?;
+        if let Some(activated) = activated_of(behavior) {
+            guard(
+                activated.variable_influence.is_some() && !activated.rotate,
+                "paidAbilityDevelopmentPreviews",
+            )?;
+            guard(
+                safe && flag(activated.blank_participant_weapons),
+                "weaponSuppressionPreviews",
+            )?;
+            guard(
+                activated.rotate_ability_cost.is_some(),
+                "abilityPaymentPreview",
+            )?;
+        }
+        self.development_preview_guard(actor, card, behavior)
+    }
+
+    /// `abilityDevelopmentPreview` returns nothing for this source, or is refused.
+    fn development_preview_guard(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        behavior: &Behavior,
+    ) -> EngineResult<()> {
+        if card.controller_seat != actor
+            || card.face_down
+            || card.neutralized
+            || self.host_text_blanked(card)?
+        {
+            return Ok(());
+        }
+        let Some(activated) = activated_of(behavior) else {
+            return Ok(());
+        };
+        if character_activated_choices(behavior).len() > 1
+            || !activated.rotate
+            || !matches!(
+                activated.target,
+                ActivatedBehaviorTarget::Character
+                    | ActivatedBehaviorTarget::ControlledCharacter
+                    | ActivatedBehaviorTarget::Fleet
+            )
+        {
+            return Ok(());
+        }
+        if ability_value(activated)?.as_object().is_some_and(|fields| {
+            fields
+                .keys()
+                .any(|key| !DEVELOPMENT_KEYS.contains(&key.as_str()))
+        }) {
+            return Ok(());
+        }
+        if let Some(boost) = activated.sustained_boost.as_ref() {
+            if (boost.source_faction_mark_amount.is_some() || flag(boost.target_half_psi))
+                && !self.public_development_quote_safe()
+            {
+                return Ok(());
+            }
+            if let Some(mark) = boost.source_faction_mark_amount
+                && self.faction_mark_total(faction(&self.state, actor)?, mark)? <= 0.0
+            {
+                return Ok(());
+            }
+        }
+        Err(EngineError::Unsupported("abilityDevelopmentPreview"))
+    }
+
+    /// The shadow probes of one ability: the choice by its index in `activationChoices`.
+    fn probe_choice(
+        &self,
+        source_id: &str,
+        index: usize,
+    ) -> EngineResult<(&CardInstance, ActivatedBehavior)> {
+        let source = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an activation probe: a source"))?;
+        let behavior = self.behavior(source)?;
+        let choice = behavior
+            .as_deref()
+            .and_then(|b| activation_choices(b).get(index).map(|choice| (*choice).clone()))
+            .ok_or(EngineError::Invariant("an activation probe: a choice"))?;
+        Ok((source, choice))
+    }
+
+    pub(crate) fn probe_activated_target_legal(
+        &self,
+        source_id: &str,
+        index: usize,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let (source, choice) = self.probe_choice(source_id, index)?;
+        let target = target_id.and_then(|id| self.state.instances.get(id));
+        self.activation_target_legal(
+            &source.controller_seat,
+            source,
+            supported(&choice)?,
+            target,
+            target_id,
+        )
+    }
+
+    pub(crate) fn probe_shared_activation_available(
+        &self,
+        actor: &str,
+        source_id: &str,
+        index: usize,
+    ) -> EngineResult<bool> {
+        let (source, choice) = self.probe_choice(source_id, index)?;
+        self.shared_activation_available(actor, source, &choice)
+    }
+
+    /// `actionOptions` on a board whose cards are ready and whose seats have influence to spend,
+    /// which reaches more abilities than the fixtures' own boards.
+    pub(crate) fn probe_readied_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in ids {
+            let Some(card) = self.state.instances.get_mut(&id) else {
+                continue;
+            };
+            if !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle) {
+                continue;
+            }
+            card.rotated = false;
+            card.neutralized = false;
+            card.neutralized_at_turn = None;
+        }
+        for seat in &mut self.state.factions {
+            seat.applied_influence += 30;
+        }
+        self.action_options(actor)
+    }
+
+    fn push_activation(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        behavior: &Behavior,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        self.activation_preview_guards(actor, card, behavior)?;
+        let name = self.def(card)?.name.clone();
+        self.character_action_offer(
+            collected,
+            card,
+            json!({ "id": format!("activate:{}", card.id), "label": format!("Use ability on {name}.") }),
+            NativeCharacterActionKind::Effect,
+            None,
+        )
+    }
+
+    // ts: Engine.collectActionOptions, the activation loop
+    pub(crate) fn activation_options(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        guard(
+            self.state.foreign_character_action.is_some(),
+            "characterActionAuthority: a foreign frame",
+        )?;
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            let own = card.controller_seat == actor && !unstuck_placeholder(Some(card));
+            let behavior = self.behavior(card)?;
+            let shared = self.in_play(card)
+                && !card.face_down
+                && behavior.as_ref().is_some_and(|b| {
+                    activation_choices(b)
+                        .iter()
+                        .any(|choice| flag(choice.any_player))
+                });
+            if own || shared {
+                cards.push(card);
+            }
+        }
+        self.character_opportunity_guard(actor, &cards)?;
+        for card in cards {
+            self.activation_option(actor, card, collected)?;
+        }
+        Ok(())
+    }
+
+    /// `characterOpportunityPreviews` has an entry only for these three characters.
+    fn character_opportunity_guard(
+        &self,
+        actor: &str,
+        cards: &[&CardInstance],
+    ) -> EngineResult<()> {
+        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+            return Ok(());
+        }
+        for card in cards {
+            if card.controller_seat != actor
+                || !matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+            {
+                continue;
+            }
+            guard(
+                self.behavior(card)?.is_some_and(|b| {
+                    matches!(
+                        b.id.as_str(),
+                        "character.narn-agitator"
+                            | "character.khamak"
+                            | "character.jeffrey-sinclair"
+                    ) && activated_of(&b).is_some()
+                }),
+                "characterOpportunityPreviews",
+            )?;
+        }
+        Ok(())
+    }
+
+    fn activation_option(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        let Some(behavior) = self.behavior(card)? else {
+            return Ok(());
+        };
+        let behavior = behavior.as_ref();
+        let shared = activation_choices(behavior);
+        let usable_zone = matches!(card.zone, ZoneName::InnerCircle | ZoneName::Support)
+            || (card.zone == ZoneName::Agenda && !card.face_down && !shared.is_empty());
+        if !usable_zone || self.host_text_blanked(card)? {
+            return Ok(());
+        }
+        if shared
+            .iter()
+            .any(|choice| choice.healing.is_some() || flag(choice.any_player))
+        {
+            for choice in &shared {
+                if self.shared_activation_available(actor, card, choice)? {
+                    return self.push_activation(actor, card, behavior, collected);
+                }
+            }
+            return Ok(());
+        }
+        let check = activated_of(behavior);
+        let choices = character_activated_choices(behavior);
+        let rotated = self.character_action_rotated(card)?;
+        if rotated
+            && !(check.is_some_and(|c| flag(c.allow_rotated))
+                || choices.iter().any(|c| flag(c.allow_rotated)))
+        {
+            return Ok(());
+        }
+        if card.neutralized
+            && !(check.is_some_and(|c| flag(c.allow_neutralized))
+                || self.leaders_world_theo_allowed(card)?)
+        {
+            return Ok(());
+        }
+        if check.is_none() && choices.is_empty() {
+            return Ok(());
+        }
+        let mut another = false;
+        for choice in choices.iter().skip(1) {
+            if (!rotated || flag(choice.allow_rotated))
+                && self.activation_has_target(actor, card, choice)?
+            {
+                another = true;
+                break;
+            }
+        }
+        if let Some(check) = check
+            && flag(check.once_per_turn)
+            && !another
+            && !self.activation_target_legal(actor, card, supported(check)?, None, None)?
+        {
+            return Ok(());
+        }
+        if check.is_some_and(|c| c.rotate) && !self.can_rotate_for_activation(card, actor)? {
+            return Ok(());
+        }
+        if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty() {
+            let mut all = !choices.is_empty();
+            for choice in &choices {
+                all = all && has_op(choice, "generateConflict")?;
+            }
+            if all {
+                return Ok(());
+            }
+            if let Some(check) = check
+                && has_op(check, "generateConflict")?
+            {
+                return Ok(());
+            }
+        }
+        guard(
+            check.is_some_and(|c| flag(c.require_recent_unrest_increase)),
+            "activation options: a recent unrest increase",
+        )?;
+        let fleet_ability = behavior
+            .fleet
+            .as_ref()
+            .is_some_and(|f| f.activated.is_some());
+        let mut validate = fleet_ability;
+        if let Some(check) = check {
+            validate = validate || flag(check.validate_targets) || has_op(check, "rotateTarget")?;
+        }
+        if validate {
+            let ability = check.ok_or(EngineError::Invariant("activatedOf: a fleet ability"))?;
+            if (card.neutralized_at_turn == Some(self.state.turn) && !flag(ability.allow_neutralized))
+                || self.host_text_blanked(card)?
+            {
+                return Ok(());
+            }
+            let activated = supported(ability)?;
+            if self.activation_spendable(actor, card)?
+                < self.activation_cost(card, activated)?
+            {
+                return Ok(());
+            }
+            match ability.target {
+                ActivatedBehaviorTarget::NoneValue => {
+                    if !another
+                        && !self.activation_target_legal(actor, card, activated, None, None)?
+                    {
+                        return Ok(());
+                    }
+                }
+                ActivatedBehaviorTarget::State => {
+                    return Err(EngineError::Unsupported(
+                        "activatedTargetLegal: a state target",
+                    ));
+                }
+                ActivatedBehaviorTarget::Conflict => {
+                    if !another {
+                        let mut found = false;
+                        for conflict in &self.state.conflicts {
+                            if self.activation_target_legal(
+                                actor,
+                                card,
+                                activated,
+                                None,
+                                Some(&conflict.id),
+                            )? {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if !found {
+                            return Ok(());
+                        }
+                    }
+                }
+                ActivatedBehaviorTarget::Character
+                | ActivatedBehaviorTarget::Group
+                | ActivatedBehaviorTarget::Fleet
+                | ActivatedBehaviorTarget::Location
+                | ActivatedBehaviorTarget::Enhancement
+                | ActivatedBehaviorTarget::Faction
+                | ActivatedBehaviorTarget::ControlledCharacter
+                | ActivatedBehaviorTarget::CharacterOrFleet
+                | ActivatedBehaviorTarget::AnyInPlay
+                | ActivatedBehaviorTarget::FleetOrLocation
+                | ActivatedBehaviorTarget::DiscardFleet
+                | ActivatedBehaviorTarget::DiscardLocationOther
+                | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
+                    if !another && !self.any_card_target(actor, card, activated)? {
+                        return Ok(());
+                    }
+                }
+            }
+        }
+        if choices.len() > 1 && choices.iter().all(|c| flag(c.validate_targets)) {
+            if card.neutralized_at_turn == Some(self.state.turn) || self.host_text_blanked(card)? {
+                return Ok(());
+            }
+            let grouped = behavior
+                .group
+                .as_ref()
+                .is_some_and(|g| g.activated_choices.is_some())
+                || behavior
+                    .agenda
+                    .as_ref()
+                    .is_some_and(|a| a.activated_choices.is_some());
+            let mut open = false;
+            for choice in &choices {
+                if rotated && !flag(choice.allow_rotated) {
+                    continue;
+                }
+                let activated = supported(choice)?;
+                if self.activation_spendable(actor, card)?
+                    < self.activation_cost(card, activated)?
+                {
+                    continue;
+                }
+                if flag(choice.require_crusade_pile) && !self.has_crusade_host(actor) {
+                    continue;
+                }
+                // `currentAbilityCost`, `opsTargetSelf` and `targetRaceDiscount` are not
+                // supported fields.
+                if grouped && !self.activation_has_target(actor, card, choice)? {
+                    continue;
+                }
+                open = true;
+                break;
+            }
+            if !open {
+                return Ok(());
+            }
+        }
+        // An ability without validation is offered whatever its fields: TypeScript checks nothing
+        // more before the option.
+        self.push_activation(actor, card, behavior, collected)
+    }
+}
