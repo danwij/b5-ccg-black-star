@@ -50,6 +50,7 @@ mod monitored_deals;
 mod opportunity;
 mod outside_attack;
 mod participation;
+mod participation_command;
 mod payments;
 mod play_fees;
 mod post_dispatch;

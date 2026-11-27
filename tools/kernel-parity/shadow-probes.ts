@@ -217,7 +217,147 @@ const monitoredIntents = (engine: Engine): ProbeArgument[][] => {
   return intents.map(([actor, intent]) => [same(deals), same(actor), same(intent)]);
 };
 
+// Milestone 17: joining conflicts, the support evaluation and the preflights.
+const joinOptions = (engine: Engine): Array<[string, string]> => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] :
+  engine.state.conflicts.filter(conflict => conflict.status === "initiated").flatMap(conflict => activeSeats(engine)
+    .flatMap(seat => (internal(engine).participationOptions!(seat, conflict, false) as Array<{ id: string }>)
+      .map(option => [seat, option.id] as [string, string]))).slice(0, 10);
+const joinNow = (copy: Engine, actor: string, option: string) => {
+  copy.state.pending = null;
+  internal(copy).participate!(actor, option);
+  return internal(copy).promptMonitoredPsi!();
+};
+/** The installed deals with the "promise" duty changed. */
+const promised = (engine: Engine, change: Record<string, unknown>): MonitoredDealState => {
+  const deals = structuredClone(monitoredDeals(engine));
+  for (const contract of deals.contracts) {
+    contract.terms.clauses = contract.terms.clauses.map(clause => clause.id === "promise" ? { ...clause, ...change } as MonitoredClause : clause);
+  }
+  return deals;
+};
+/** One accepted contract between the actor and another seat. */
+const dealsBetween = (engine: Engine, actor: string, other: string): MonitoredDealState => {
+  const deals = structuredClone(monitoredDeals(engine)), contract = deals.contracts[0]!;
+  contract.terms = monitoredTerms(engine, actor, other);
+  contract.fingerprint = monitoredFingerprint(contract.terms);
+  contract.progress = contract.terms.clauses.map(clause => ({
+    clauseId: clause.id, period: 0, status: clause.condition ? "waiting" as const : "due" as const,
+    ...(clause.condition ? {} : { activatedAt: contract.acceptedAt }),
+  }));
+  deals.contracts = [contract];
+  return deals;
+};
+const inCommand = (copy: Engine, deals: MonitoredDealState, actor: string) => {
+  copy.state.monitoredDeals = structuredClone(deals);
+  const engine = copy as unknown as { commandCheckpoint?: unknown; executingCommand?: unknown };
+  engine.commandCheckpoint = structuredClone(copy.state);
+  engine.executingCommand = { actor, command: { kind: "probe", args: {} } };
+};
+const outOfCommand = (copy: Engine) => {
+  const engine = copy as unknown as { commandCheckpoint?: unknown; executingCommand?: unknown };
+  delete engine.commandCheckpoint;
+  delete engine.executingCommand;
+};
+
+/** The deal forbids one kind of attack on one seat; a breaching attack throws the staged warning. */
+const attackBans = (engine: Engine, actor: string, other: string, kind: "no-character-attack" | "no-fleet-attack"): MonitoredDealState => {
+  const deals = dealsBetween(engine, actor, other), contract = deals.contracts[0]!;
+  contract.terms = { parties: [actor, other], clauses: [{ id: "ban", kind, obligatedSeat: actor, beneficiarySeat: other, until: { kind: "match" } }] };
+  contract.fingerprint = monitoredFingerprint(contract.terms);
+  contract.progress = [{ clauseId: "ban", period: 0, status: "due", activatedAt: contract.acceptedAt }];
+  return deals;
+};
+
 export const PROBES: readonly ProbeSpec[] = [
+  {
+    method: "attackMonitored", variantOf: "attack", mutates: true,
+    calls: engine => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] : Object.values(engine.state.instances)
+      .filter(card => card.zone === "support" || card.zone === "innerCircle")
+      .flatMap(card => engine.state.conflicts.filter(conflict => conflict.status === "initiated")
+        .flatMap(conflict => (internal(engine).attackTargets!(card, conflict) as CardInstance[])
+          .filter(target => target.controllerSeat !== card.controllerSeat)
+          .flatMap(target => (["no-character-attack", "no-fleet-attack"] as const)
+            .map(kind => [same(attackBans(engine, card.controllerSeat, target.controllerSeat, kind)), same(card.controllerSeat), same(`attack:${card.id}:${target.id}:${conflict.id}`)]))))
+      .slice(0, 8),
+    run: (copy: Engine, deals: MonitoredDealState, actor: string, option: string) => {
+      copy.state.pending = null;
+      inCommand(copy, deals, actor);
+      try { return internal(copy).attack!(actor, option); }
+      finally { outOfCommand(copy); }
+    },
+  },
+  {
+    method: "participate", mutates: true,
+    calls: engine => joinOptions(engine).map(([actor, option]) => [same(actor), same(option)]),
+    run: joinNow,
+  },
+  {
+    method: "participateFulfilling", variantOf: "participate", mutates: true,
+    calls: engine => activeSeats(engine).length > 1
+      ? joinOptions(engine).map(([actor, option]) => [same(monitoredDeals(engine)), same(actor), same(option)]) : [],
+    run: (copy: Engine, deals: MonitoredDealState, actor: string, option: string) => {
+      const entry = copy.state.instances[option.split(":")[1]!]!;
+      copy.state.monitoredDeals = structuredClone(deals);
+      copy.state.monitoredFulfillment = { actor, contractId: "probe-0:contract", clauseId: "promise", actionId: option, entry: { id: entry.id, generation: entry.entryGeneration } };
+      return joinNow(copy, actor, option);
+    },
+  },
+  {
+    method: "monitoredSupportCheckpoint", mutates: true,
+    calls: engine => engine.state.status !== "playing" || activeSeats(engine).length < 2 ? [] : engine.state.conflicts
+      .filter(conflict => conflict.status === "initiated" && conflict.commitments.length)
+      .flatMap(conflict => [{}, { minimum: 99 }, { minimum: 1, existingContributions: false }]
+        .map(change => [same(promised(engine, change)), { ts: conflict.id, rust: conflict.id }, same(probeEventPlay(engine))])),
+    run: (copy: Engine, deals: MonitoredDealState, id: string, play: Engine["state"]["eventPlays"][number]) => {
+      if (!copy.state.eventPlays.length) copy.state.eventPlays.push(structuredClone(play));
+      copy.state.monitoredDeals = structuredClone(deals);
+      delete copy.state.monitoredSeen;
+      copy.primeMonitoredPublicState();
+      return internal(copy).monitoredSupportCheckpoint!(copy.state.conflicts.find(conflict => conflict.id === id)!);
+    },
+  },
+  {
+    method: "monitoredDeclarationPreflight", mutates: true,
+    calls: engine => engine.state.status !== "playing" ? [] : Object.values(engine.state.instances)
+      .filter(card => !!(internal(engine).behavior!(card) as { conflict?: { targetFaction?: unknown } } | undefined)?.conflict?.targetFaction)
+      .slice(0, 4)
+      .flatMap(card => activeSeats(engine).filter(seat => seat !== card.controllerSeat)
+        .map(other => [same(dealsBetween(engine, card.controllerSeat, other)), same(card.controllerSeat), same(card.id)])),
+    run: (copy: Engine, deals: MonitoredDealState, actor: string, id: string) => {
+      copy.state.instances[id]!.zone = "hand";
+      const seat = copy.state.factions.find(item => item.seatId === actor);
+      if (seat) seat.conflictDeclared = false;
+      inCommand(copy, deals, actor);
+      try { return internal(copy).monitoredDeclarationPreflight!(actor, copy.state.instances[id]!); }
+      finally { outOfCommand(copy); }
+    },
+  },
+  {
+    method: "monitoredDeclaredTargets", mutates: true,
+    calls: engine => engine.state.status !== "playing" || activeSeats(engine).length < 2 ? [] : engine.state.conflicts.slice(0, 4)
+      .flatMap(conflict => activeSeats(engine).filter(seat => seat !== conflict.initiatorSeat)
+        .map(other => [same(dealsBetween(engine, conflict.initiatorSeat, other)), { ts: conflict.id, rust: conflict.id }, same(other), same(probeEventPlay(engine))])),
+    run: (copy: Engine, deals: MonitoredDealState, id: string, target: string, play: Engine["state"]["eventPlays"][number]) => {
+      if (!copy.state.eventPlays.length) copy.state.eventPlays.push(structuredClone(play));
+      copy.state.monitoredDeals = structuredClone(deals);
+      const conflict = copy.state.conflicts.find(item => item.id === id)!;
+      conflict.status = "declared";
+      conflict.civicTargets = [target];
+      delete conflict.monitoredInitiator;
+      return internal(copy).monitoredDeclaredTargets!();
+    },
+  },
+  {
+    method: "monitoredClosingAction", mutates: true,
+    calls: engine => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] : activeSeats(engine)
+      .flatMap(actor => activeSeats(engine).filter(other => other !== actor)
+        .map(other => [same(dealsBetween(engine, actor, other)), same(actor)])).slice(0, 6),
+    run: (copy: Engine, deals: MonitoredDealState, actor: string) => {
+      inCommand(copy, deals, actor);
+      try { return internal(copy).monitoredClosingAction!(); }
+      finally { outOfCommand(copy); }
+    },
+  },
   { method: "monitoredAcceptanceOpen", calls: () => [[]] },
   { method: "monitoredDealFacts", calls: () => [[]] },
   { method: "monitoredTargetSeats", calls: engine => engine.state.conflicts.map(conflict => [{ ts: conflict, rust: conflict.id }]) },

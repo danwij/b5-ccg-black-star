@@ -87,22 +87,6 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.monitoredDeclaredTargets
-    fn monitored_declared_targets(&self) -> EngineResult<()> {
-        if self.state.monitored_deals.is_none() {
-            return Ok(());
-        }
-        if self
-            .state
-            .conflicts
-            .iter()
-            .any(|conflict| conflict.status == ConflictStateStatus::Declared)
-        {
-            return unsupported("monitoredDeclaredTargets");
-        }
-        Ok(())
-    }
-
     // ts: Engine.prepareProlongedConflicts
     fn prepare_prolonged_conflicts(&self) -> EngineResult<()> {
         let turn = self.state.turn;

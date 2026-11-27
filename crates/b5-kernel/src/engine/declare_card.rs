@@ -15,7 +15,7 @@ use super::{
 use crate::model::{
     CardType, ConflictBehavior, ConflictBehaviorAutomaticOppositionFrom,
     ConflictBehaviorConditionConflict, ConflictBehaviorConference, ConflictBehaviorConflictControl,
-    ConflictBehaviorMultilateralOutcome, IdentityClass, JsNumber, MonitoredContractStatus,
+    ConflictBehaviorMultilateralOutcome, IdentityClass, JsNumber,
     PendingChoice, PhaseName, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
@@ -358,14 +358,7 @@ impl Engine {
             }) {
                 return unsupported("resolveDeclare: a plague council");
             }
-            // ts: Engine.monitoredDeclarationPreflight
-            if self.state.monitored_deals.as_ref().is_some_and(|deals| {
-                deals.contracts.iter().any(|contract| {
-                    contract.status == MonitoredContractStatus::Active && !contract.reversed
-                })
-            }) {
-                return unsupported("monitoredDeclarationPreflight");
-            }
+            self.monitored_declaration_preflight(actor, source)?;
             if !self.condition_conflict_admission(
                 spec.and_then(|s| s.condition_conflict),
                 actor,

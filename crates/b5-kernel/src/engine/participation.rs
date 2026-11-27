@@ -66,7 +66,7 @@ pub(crate) fn ability_text(ability: AbilityName) -> &'static str {
     }
 }
 
-fn ability_named(text: &str) -> Option<AbilityName> {
+pub(crate) fn ability_named(text: &str) -> Option<AbilityName> {
     ABILITIES
         .into_iter()
         .find(|ability| ability_text(*ability) == text)
@@ -96,10 +96,10 @@ pub(crate) fn number(value: f64) -> EngineResult<Value> {
 
 /// `participationAbility`'s answer: the ability used, what it counts as, and whether it is halved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Chosen {
-    source: AbilityName,
-    counts_as: AbilityName,
-    half: bool,
+pub(crate) struct Chosen {
+    pub(crate) source: AbilityName,
+    pub(crate) counts_as: AbilityName,
+    pub(crate) half: bool,
 }
 
 impl Chosen {
@@ -741,7 +741,7 @@ impl Engine {
     }
 
     // ts: Engine.canRotateCard, for the cost of joining a conflict
-    fn can_rotate_to_join(
+    pub(crate) fn can_rotate_to_join(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1297,7 +1297,7 @@ impl Engine {
     }
 
     // ts: Engine.participationAbility
-    fn participation_ability(
+    pub(crate) fn participation_ability(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1423,7 +1423,7 @@ impl Engine {
     // ts: Engine.contextualParticipationOptions
     /// The ordinary choices, with the raid's own fleet using Military. The other additions come
     /// from mechanisms the scope guard refuses.
-    fn contextual_participation_options(
+    pub(crate) fn contextual_participation_options(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,

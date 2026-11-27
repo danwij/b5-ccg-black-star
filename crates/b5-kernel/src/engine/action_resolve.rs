@@ -1,5 +1,5 @@
-//! Answering the Action Round prompt (gameplay spine, milestone 2): `resolveAction` and the pass
-//! answer, the chance bookkeeping after it, `afterAction` and the next seat's prompt. Card-specific
+//! Answering the Action Round prompt (gameplay spine, milestone 2): `resolveAction` with the pass,
+//! attack and (milestone 17) support and oppose answers, the chance bookkeeping after them, `afterAction` and the next seat's prompt. Card-specific
 //! branches are guarded as elsewhere in the spine: nothing happens unless a card or a queued entry
 //! that could make TypeScript act is present, and such a case is not translated yet.
 
@@ -22,14 +22,18 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition { unsupported(path) } else { Ok(()) }
 }
 
+fn is_participation(option: &str) -> bool {
+    option.starts_with("support:") || option.starts_with("oppose:")
+}
+
 fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
     queue.as_ref().is_some_and(|entries| !entries.is_empty())
 }
 
 impl Engine {
     // ts: Engine.resolveAction
-    /// The performer records decide whose credit the action gets; only actions without a
-    /// character performer are translated.
+    /// The performer records decide whose credit the action gets. With a character performer only
+    /// attacks, support and opposition are translated.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         guard(
             option.starts_with("valarius-sponsor:"),
@@ -60,20 +64,36 @@ impl Engine {
             return self.resolve_action_native(actor, option);
         };
         guard(
-            !option.starts_with("attack:") && option != "pass",
+            !is_participation(option) && !option.starts_with("attack:") && option != "pass",
             "withNativeCharacterActor",
         )?;
-        self.with_native_character_actor(performer, |engine| {
+        self.with_native_character_actor(performer, Some(&key), |engine| {
             engine.resolve_action_native(actor, option)
         })
     }
 
     // ts: Engine.resolveActionNative
-    /// The pass answer. The duties TypeScript checks first are guarded.
+    /// The attack, support, oppose and pass answers. The duties TypeScript checks first are
+    /// guarded.
     fn resolve_action_native(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
+        }
+        if is_participation(option) {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.participate(actor, option);
         }
         guard(option != "pass", "resolveActionNative: an action other than pass")?;
         self.next_action_duties_guard(actor)?;
@@ -112,6 +132,18 @@ impl Engine {
             .iter_mut()
             .find(|entry| entry.seat_id == seat_id)
             .ok_or_else(|| EngineError::Rejected(format!("Unknown seat {seat_id}")))
+    }
+
+    /// `activateParticipationBans`: a ban this seat announced would become active.
+    pub(crate) fn participation_bans_guard(&self, actor: &str) -> EngineResult<()> {
+        guard(
+            self.state
+                .participation_effects
+                .iter()
+                .flatten()
+                .any(|effect| effect.source_seat == actor),
+            "activateParticipationBans",
+        )
     }
 
     /// `feintSheridans`, `agendaVictoryWarCrimesDue` and `krantzDuties`: the duties that bind a

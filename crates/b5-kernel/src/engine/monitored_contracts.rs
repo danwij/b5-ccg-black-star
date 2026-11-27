@@ -3,8 +3,8 @@
 //! operations the structural engine runs: observing native events, assessing a native action,
 //! and validating, revising, accepting and closing a negotiation. Authorizing a context,
 //! confirming a breach and reversing a source are reached only through untranslated flows.
-//! Events no translated flow emits (support evaluation, votes, ballot closing) are not modeled,
-//! so the clause branches that only they reach are not here.
+//! Events no translated flow emits (votes, ballot closing) are not modeled, so the clause
+//! branches that only they reach are not here.
 
 use super::{
     error::{EngineError, EngineResult},
@@ -282,12 +282,26 @@ pub(crate) enum EventKind {
     },
     WarStarted(Vec<String>),
     Eliminated(String),
+    /// The initiator's supporters at resolution.
+    SupportEvaluated {
+        conflict_id: String,
+        contributions: Vec<Contribution>,
+    },
     ObjectiveInability {
         contract_id: String,
         seat: String,
         clause_ids: Vec<String>,
         reason: String,
     },
+}
+
+/// One supporting commitment as `support-evaluated` reports it. The entry the TypeScript row also
+/// carries is read by no clause.
+#[derive(Debug, Clone)]
+pub(crate) struct Contribution {
+    pub(crate) seat: String,
+    pub(crate) amount: f64,
+    pub(crate) committed_at_sequence: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -665,6 +679,38 @@ fn observe_clauses(
             {
                 fulfill(contract, index, event)?;
             }
+            EventKind::SupportEvaluated {
+                conflict_id: evaluated,
+                contributions,
+            } if conflict_id.as_deref() == Some(evaluated.as_str())
+                && matches!(clause, MonitoredClause::Support(_)) =>
+            {
+                let MonitoredClause::Support(support) = clause else {
+                    return Err(EngineError::Invariant("a monitored support clause changed"));
+                };
+                let accepted = contract.accepted_at.sequence;
+                let amount: f64 = contributions
+                    .iter()
+                    .filter(|entry| {
+                        entry.seat == support.obligated_seat
+                            && (support.existing_contributions
+                                || entry.committed_at_sequence > accepted)
+                    })
+                    .map(|entry| entry.amount.max(0.0))
+                    .sum();
+                if amount >= support.minimum as f64 {
+                    fulfill(contract, index, event)?;
+                } else {
+                    fail(
+                        effects,
+                        contract,
+                        clause,
+                        index,
+                        event,
+                        "resolution-support-shortfall",
+                    )?;
+                }
+            }
             EventKind::EntryLeft(left)
                 if matches!(clause, MonitoredClause::Commit(commit)
                     if commit.entry.id == left.id && commit.entry.generation == left.generation) =>
@@ -694,6 +740,7 @@ fn observe_clauses(
             | EventKind::Committed { .. }
             | EventKind::WarStarted(_)
             | EventKind::Eliminated(_)
+            | EventKind::SupportEvaluated { .. }
             | EventKind::ObjectiveInability { .. } => {}
         }
         let expiring = view.recurrence.is_some()
@@ -877,6 +924,11 @@ pub(crate) fn active_clauses<'s>(
 /// The native actions the translated flows assess.
 #[derive(Debug, Clone)]
 pub(crate) enum Action {
+    /// An attack on a character (anything but a fleet) or a fleet of `target_controller`.
+    Attack {
+        fleet_target: bool,
+        target_controller: String,
+    },
     Oppose {
         initiator_seat: String,
     },
@@ -884,9 +936,13 @@ pub(crate) enum Action {
         r#type: String,
         target_seats: Vec<String>,
     },
+    /// Ending the Action Round with commitments still unmade, as `(contractId, clauseId)`.
+    CloseActionRound {
+        unfulfilled_duties: Vec<(String, String)>,
+    },
 }
 
-fn breaches(clause: &MonitoredClause, action: &Action) -> EngineResult<bool> {
+fn breaches(contract_id: &str, clause: &MonitoredClause, action: &Action) -> EngineResult<bool> {
     Ok(match (clause, action) {
         (MonitoredClause::NoOpposition(clause), Action::Oppose { initiator_seat }) => {
             *initiator_seat == clause.beneficiary_seat
@@ -904,6 +960,26 @@ fn breaches(clause: &MonitoredClause, action: &Action) -> EngineResult<bool> {
             }
             target_seats.contains(&clause.beneficiary_seat) && listed
         }
+        (
+            MonitoredClause::NoCharacterAttack(clause),
+            Action::Attack {
+                fleet_target: false,
+                target_controller,
+            },
+        ) => *target_controller == clause.beneficiary_seat,
+        (
+            MonitoredClause::NoFleetAttack(clause),
+            Action::Attack {
+                fleet_target: true,
+                target_controller,
+            },
+        ) => *target_controller == clause.beneficiary_seat,
+        (
+            MonitoredClause::Commit(_) | MonitoredClause::Support(_),
+            Action::CloseActionRound { unfulfilled_duties },
+        ) => unfulfilled_duties
+            .iter()
+            .any(|(contract, id)| contract == contract_id && id == parts(clause).id),
         (
             MonitoredClause::NoCharacterAttack(_)
             | MonitoredClause::NoFleetAttack(_)
@@ -929,7 +1005,7 @@ pub(crate) fn assess(
 ) -> EngineResult<Vec<(String, Vec<String>)>> {
     let mut matches: Vec<(String, Vec<String>)> = Vec::new();
     for (contract, clause, _) in active_clauses(state, actor, facts)? {
-        if !breaches(clause, action)? {
+        if !breaches(&contract.id, clause, action)? {
             continue;
         }
         let id = parts(clause).id.to_owned();

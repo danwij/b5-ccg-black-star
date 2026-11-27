@@ -304,10 +304,7 @@ impl Engine {
     pub(crate) fn score_conflict(&mut self, id: &str) -> EngineResult<()> {
         self.score_entry_guards(id)?;
         self.record_own_psi_use(id)?;
-        guard(
-            self.state.monitored_deals.is_some(),
-            "monitoredSupportCheckpoint",
-        )?;
+        self.monitored_support_checkpoint(id)?;
         let supporters = self.conflict_supporter_count(self.conflict(id)?)?;
         let support_by_seat = self.support_providers(self.conflict(id)?)?;
         let opposition_by_seat = self.opposition_providers(self.conflict(id)?)?;

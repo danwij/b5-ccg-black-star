@@ -1,0 +1,827 @@
+//! The Action Round's `support:` and `oppose:` answers (gameplay spine, milestone 17):
+//! `participate`, the rotation it makes, the leaders who join a fleet, and the Psi Arbitrators
+//! offer a monitored fulfillment's rotation queues. A monitored fulfillment submits this path.
+//!
+//! `canParticipate` runs first, so every mechanism its scope guard refuses (participation
+//! effects and policies, admissions, conflict modifiers, Master Manipulation, the special
+//! conflicts and the guarded printed card texts) is absent after it. The other card-specific
+//! branches are guarded where a source of the mechanism is present at all, which is stricter than
+//! TypeScript, never looser. The participation prompts (a choice of ability or side) are not
+//! translated.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::{controlled, literal},
+    monitored_contracts::{Action, wire},
+    participation::{Chosen, ability_text, conflict_part, printed_conflict, role_text},
+    stat_reads::led_fleet_ids,
+};
+use crate::model::{
+    AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
+    CommitmentRole, ConflictBehaviorInspectionReward, ConflictState,
+    ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
+    MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PhaseName,
+    SupportOrOppose, TurnRuleKind, ZoneName,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn rejected<T>(message: &str) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.to_owned()))
+}
+
+impl Engine {
+    fn joiner(&self, id: &str) -> EngineResult<&CardInstance> {
+        self.state
+            .instances
+            .get(id)
+            .ok_or_else(|| EngineError::Rejected("That participation is not legal.".to_owned()))
+    }
+
+    // ts: Engine.participate, without a participation grant, a selected ability or side, a
+    // resolution reaction or a silent join
+    /// The option is `role:instance:conflict`.
+    pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut parts = option.split(':');
+        let role = match parts.next() {
+            Some("support") => SupportOrOppose::Support,
+            Some(_) | None => SupportOrOppose::Oppose,
+        };
+        let id = parts.next().unwrap_or("").to_owned();
+        let conflict_id = parts.next().map(str::to_owned);
+        // `collarGunPermission`
+        for source in self.state.instances.values() {
+            guard(
+                self.in_play(source)
+                    && source.attached_to.as_deref() == Some(id.as_str())
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.collar_gun == Some(true))
+                    }),
+                "collarGunPermission",
+            )?;
+        }
+        if let Some(card) = self.state.instances.get(&id)
+            && self.def(card)?.primary_type == CardType::Character
+            && !self
+                .context
+                .native_character_actor
+                .as_ref()
+                .is_some_and(|native| {
+                    native.id == card.id
+                        && native.generation == card.entry_generation
+                        && native.kind == NativeCharacterActionKind::Participate
+                })
+        {
+            let performer = super::NativeOffer {
+                actor: actor.to_owned(),
+                id: card.id.clone(),
+                generation: card.entry_generation,
+                kind: NativeCharacterActionKind::Participate,
+                conflict_id: conflict_id.clone(),
+                payment_key: None,
+            };
+            return self.with_native_character_actor(performer, None, |engine| {
+                engine.participate(actor, option)
+            });
+        }
+        let card = self.state.instances.get(&id);
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| Some(conflict.id.as_str()) == conflict_id.as_deref());
+        let (Some(card), Some(conflict)) = (card, conflict) else {
+            return rejected("That participation is not legal.");
+        };
+        // `characterActionAuthority` and `foreignFleetAuthority` grant another seat's card.
+        guard(
+            card.controller_seat != actor,
+            "participate: another controller",
+        )?;
+        if !self.can_participate(card, conflict, role, actor)? {
+            return rejected("That participation is not legal.");
+        }
+        let conflict = conflict.clone();
+        let card = card.clone();
+        if role == SupportOrOppose::Oppose {
+            let responsible = self.monitored_responsible_actor(actor, Some(&card));
+            self.monitored_assert(
+                &responsible,
+                &Action::Oppose {
+                    initiator_seat: conflict.initiator_seat.clone(),
+                },
+            )?;
+        }
+        // `ensureMasterPermission`: without a Master Manipulation source, which `canParticipate`
+        // refused, its strict check is the one that just passed.
+        self.media_permission_guard(actor, &conflict)?;
+        let ability = self.participation_choice(&card, &conflict, role)?;
+        if !self.ability_use_allowed(&card, ability.source, role, &conflict, ability.counts_as)? {
+            return rejected("That ability cannot be used for this participation.");
+        }
+        let printed = printed_conflict(&conflict)?;
+        let rule = conflict_part(&printed);
+        guard(
+            rule.is_some_and(|rule| {
+                rule.inspection_reward == Some(ConflictBehaviorInspectionReward::FirstPsiHandDiscard)
+            }) && actor == conflict.initiator_seat
+                && role == SupportOrOppose::Support
+                && self.def(&card)?.primary_type == CardType::Character,
+            "participate: a first rotated supporter",
+        )?;
+        guard(
+            role == SupportOrOppose::Support
+                && conflict.multi_side
+                && rule.is_some_and(|rule| rule.choose_supported_side == Some(true)),
+            "participate: a choice of supported side",
+        )?;
+        // The trace, bank and media bindings of an extraordinary ability need ability admissions
+        // or participant policies, which `canParticipate` refused.
+        self.round_sneak_guard(actor, &card, role)?;
+        self.rotate_participant(&card.id, actor, role, &conflict)?;
+        let fleet = self.def(&card)?.primary_type == CardType::Fleet;
+        let rotated = self.joiner(&card.id)?;
+        if fleet && (rotated.neutralized || !self.in_play(rotated)) {
+            self.note_chance(actor, true)?;
+            return self.after_action(actor, true);
+        }
+        self.commit_participant(actor, &card, &conflict, role, ability)?;
+        // `psychedelicParticipation`
+        for source in self.state.instances.values() {
+            guard(
+                self.in_play(source)
+                    && !source.face_down
+                    && source.attached_to.as_deref() == Some(card.id.as_str())
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.conflict_control.is_some())
+                    }),
+                "psychedelicParticipation",
+            )?;
+        }
+        // `recordDirectedJoin` needs a participation grant; `supplyOnly` a participation effect.
+        let index = self
+            .state
+            .conflicts
+            .iter()
+            .position(|entry| entry.id == conflict.id)
+            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
+        self.apply_participation_entry(
+            index,
+            &card.id,
+            Some(match role {
+                SupportOrOppose::Support => CommitmentRole::Support,
+                SupportOrOppose::Oppose => CommitmentRole::Oppose,
+            }),
+        )?;
+        self.join_fleet_leaders(index, &card.id)?;
+        self.after_participation(actor, &card.id, index, role, ability)
+    }
+
+    /// `requestMediaPermission`: only a source that grants it asks the initiator.
+    fn media_permission_guard(&self, actor: &str, conflict: &ConflictState) -> EngineResult<()> {
+        if actor == conflict.initiator_seat {
+            return Ok(());
+        }
+        for source in self.state.instances.values() {
+            guard(
+                self.in_play(source)
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.enhancement.as_ref().is_some_and(|e| {
+                            e.sponsorship_discount.as_ref().is_some_and(|discount| {
+                                discount.media_participation_permission == Some(true)
+                            })
+                        })
+                    }),
+                "requestMediaPermission",
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The ability `participate` uses when the command names none.
+    fn participation_choice(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Chosen> {
+        let permissions = self.contextual_participation_options(card, conflict, role)?;
+        guard(permissions.len() > 1, "participate: a choice of ability")?;
+        let effective = super::participation::ability_named(&conflict.r#type);
+        let default = match permissions.first() {
+            Some(permission) => *permission,
+            None => self.participation_ability(card, conflict, role)?,
+        };
+        let Some(effective) = effective else {
+            return Ok(default);
+        };
+        if !permissions.is_empty() || self.conversion_sources(card, effective)?.is_empty() {
+            return Ok(default);
+        }
+        // ts: Engine.abilityUseSources, for a participant
+        let definition = self.def(card)?;
+        let mut sources = vec![effective];
+        sources.extend(self.conversion_sources(card, effective)?);
+        let mut usable = Vec::new();
+        for source in sources {
+            if !usable.contains(&source)
+                && self.ability_use_allowed(card, source, role, conflict, effective)?
+                && self.reader().current_ability(card, &definition, source)? > 0.0
+            {
+                usable.push(source);
+            }
+        }
+        guard(usable.len() > 1, "promptAbilityUse")?;
+        let Some(source) = usable.first() else {
+            return unsupported("participate: no usable converted ability");
+        };
+        Ok(Chosen {
+            source: *source,
+            counts_as: effective,
+            half: false,
+        })
+    }
+
+    /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.
+    fn round_sneak_guard(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        role: SupportOrOppose,
+    ) -> EngineResult<()> {
+        if card.controller_seat != actor
+            || self.def(card)?.primary_type != CardType::Fleet
+            || role != SupportOrOppose::Support
+            || self.state.phase != PhaseName::Action
+        {
+            return Ok(());
+        }
+        guard(self.state.round_sneak.is_some(), "roundSneakInterrupt")?;
+        for event in self.state.instances.values() {
+            guard(
+                event.zone == ZoneName::Hand
+                    && self.behavior(event)?.is_some_and(|b| {
+                        b.event
+                            .as_ref()
+                            .is_some_and(|e| e.round_event == Some(EventBehaviorRoundEvent::Sneak))
+                    }),
+                "roundSneakInterrupt",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.rotateCard and Engine.markRotated, for a participant
+    fn rotate_participant(
+        &mut self,
+        id: &str,
+        actor: &str,
+        role: SupportOrOppose,
+        conflict: &ConflictState,
+    ) -> EngineResult<()> {
+        let card = self.joiner(id)?;
+        guard(
+            self.context.effect_application.is_some(),
+            "rotateCard: during an effect",
+        )?;
+        // `canParticipate` refused a rotated card, and prepaid rotations need a foreign action.
+        guard(card.rotated, "rotateCard: a rotated participant")?;
+        if !self.can_rotate_to_join(card, conflict, role, actor)? {
+            return rejected("That card cannot rotate for this action.");
+        }
+        guard(
+            self.host_rotate_influence_cost(card)? > 0.0,
+            "rotateCard: a rotation cost",
+        )?;
+        guard(
+            self.state.phase == PhaseName::Draw,
+            "markRotated: the Draw round",
+        )?;
+        let definition = self.def(card)?;
+        let character = card.converted_card_type.map_or(
+            definition.primary_type == CardType::Character,
+            |converted| serde_json::to_value(converted).is_ok_and(|value| value == "character"),
+        );
+        if definition.primary_type == CardType::Character && self.is_techno_mage(card)? {
+            for source in controlled(&self.state.instances, &card.controller_seat) {
+                guard(
+                    self.in_play(source)
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| c.ready_mage_after_action == Some(true))
+                        }),
+                    "markRotated: a Techno-mage ready offer",
+                )?;
+            }
+        }
+        guard(
+            definition.primary_type == CardType::Character
+                && !self
+                    .active_turn_rules(TurnRuleKind::DoomRotationDamage)
+                    .is_empty(),
+            "applyRotationRuleDamage",
+        )?;
+        guard(
+            self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.gain_influence_when_rotated.is_some())
+            }),
+            "rotateCard: influence for a rotation",
+        )?;
+        for attached in self.state.instances.values() {
+            guard(
+                attached.attached_to.as_deref() == Some(id)
+                    && !attached.neutralized
+                    && self.in_play(attached)
+                    && self.behavior(attached)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .and_then(|a| a.host_damage_when_rotated)
+                            .is_some()
+                    }),
+                "applyHostDamageWhenRotated",
+            )?;
+        }
+        // `applyFleetEntryHazards`
+        if definition.primary_type == CardType::Fleet {
+            guard(
+                self.state
+                    .conflict_entry_policies
+                    .as_ref()
+                    .is_some_and(|policies| !policies.is_empty()),
+                "applyFleetEntryHazards: an entry policy",
+            )?;
+            if conflict.war {
+                for source in self.state.instances.values() {
+                    guard(
+                        self.in_play(source)
+                            && self.behavior(source)?.is_some_and(|b| {
+                                b.enhancement.as_ref().is_some_and(|e| e.mines.is_some())
+                            }),
+                        "applyFleetEntryHazards: mines",
+                    )?;
+                }
+            }
+        }
+        let sequence = self.state.next_serial;
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let card = self
+            .state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
+        card.rotated = true;
+        card.rotation_sequence = Some(sequence);
+        let generation = card.entry_generation;
+        if character {
+            let rotation = literal(json!({
+                "id": id,
+                "generation": generation,
+                "turn": turn,
+                "sequence": sequence,
+            }))?;
+            let rotations = self.state.native_character_rotations.get_or_insert_default();
+            rotations.retain(|rotation| rotation.turn >= turn - 1);
+            rotations.push(rotation);
+        }
+        let fulfilled = self
+            .state
+            .monitored_fulfillment
+            .as_ref()
+            .and_then(|fulfillment| fulfillment.entry.as_ref())
+            .is_some_and(|entry| entry.id == id && entry.generation == generation);
+        if fulfilled {
+            self.queue_monitored_psi(id)?;
+            self.state.monitored_fulfillment = None;
+        }
+        Ok(())
+    }
+
+    /// `beginCardAction` and the commitment `participate` pushes.
+    fn commit_participant(
+        &mut self,
+        actor: &str,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        ability: Chosen,
+    ) -> EngineResult<()> {
+        let action = self.begin_card_action(&card.id, role_text(role))?;
+        let card = self.joiner(&card.id)?;
+        let mut value = json!({
+            "monitoredCause": {
+                "actor": self.monitored_responsible_actor(actor, Some(card)),
+                "origin": "voluntary",
+            },
+            "unpaidConflictModifiers": [],
+            "entryGeneration": card.entry_generation,
+            "cardActionId": action,
+            "instanceId": card.id,
+            "seatId": actor,
+            "sideSeat": match role {
+                SupportOrOppose::Support => conflict.initiator_seat.as_str(),
+                SupportOrOppose::Oppose => actor,
+            },
+            "role": role_text(role),
+            "sourceAbility": ability_text(ability.source),
+            "asAbility": ability_text(ability.counts_as),
+        });
+        if ability.half
+            && let Some(fields) = value.as_object_mut()
+        {
+            fields.insert("halfContribution".to_owned(), Value::Bool(true));
+        }
+        let commitment: Commitment = literal(value)?;
+        self.state
+            .conflicts
+            .iter_mut()
+            .find(|entry| entry.id == conflict.id)
+            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?
+            .commitments
+            .push(commitment);
+        Ok(())
+    }
+
+    // ts: Engine.joinFleetLeaders
+    fn join_fleet_leaders(&mut self, index: usize, fleet_id: &str) -> EngineResult<()> {
+        let fleet = self.joiner(fleet_id)?;
+        if self.def(fleet)?.primary_type != CardType::Fleet {
+            return Ok(());
+        }
+        let leaders: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| {
+                led_fleet_ids(&self.state, card).contains(&fleet_id)
+                    && self.in_play(card)
+                    && !card.neutralized
+            })
+            .map(|card| card.id.clone())
+            .collect();
+        for id in leaders {
+            let conflict = self
+                .state
+                .conflicts
+                .get(index)
+                .ok_or(EngineError::Invariant("joinFleetLeaders: the conflict"))?;
+            if conflict.commitments.iter().any(|commitment| {
+                commitment.instance_id == id
+                    && commitment.leading_fleet_id.as_deref() == Some(fleet_id)
+            }) {
+                continue;
+            }
+            // `noteRecoveryParticipant` here runs again inside the participation entry.
+            let leader = self.joiner(&id)?;
+            let generation = leader.entry_generation;
+            let controller = leader.controller_seat.clone();
+            let ability = self
+                .state
+                .source_actions
+                .iter()
+                .flatten()
+                .rev()
+                .find(|action| {
+                    action.source_id == id
+                        && action.generation == generation
+                        && action.leading_fleet_id.as_deref() == Some(fleet_id)
+                        && action.stopped != Some(true)
+                        && super::helpers::action_active(&self.state, Some(&action.id))
+                })
+                .and_then(|action| action.lead_ability);
+            let ability = match ability {
+                Some(ability) => wire(&ability)?,
+                None => "leadership".to_owned(),
+            };
+            let commitment: Commitment = literal(json!({
+                "instanceId": id,
+                "seatId": controller,
+                "sideSeat": controller,
+                "role": "leader",
+                "leadingFleetId": fleet_id,
+                "entryGeneration": generation,
+                "sourceAbility": ability,
+                "asAbility": "leadership",
+            }))?;
+            self.state
+                .conflicts
+                .get_mut(index)
+                .ok_or(EngineError::Invariant("joinFleetLeaders: the conflict"))?
+                .commitments
+                .push(commitment);
+            self.apply_participation_entry(index, &id, None)?;
+        }
+        Ok(())
+    }
+
+    /// The reactions, the chance bookkeeping and the end of the action after a participation.
+    fn after_participation(
+        &mut self,
+        actor: &str,
+        id: &str,
+        index: usize,
+        role: SupportOrOppose,
+        ability: Chosen,
+    ) -> EngineResult<()> {
+        let conflict = self
+            .state
+            .conflicts
+            .get(index)
+            .ok_or(EngineError::Invariant("participate: the conflict is gone"))?;
+        let initiator = conflict.initiator_seat.clone();
+        let source_card = conflict.card_instance_id.clone();
+        // `combatSearchTrauma`
+        if role == SupportOrOppose::Oppose && ability.source == crate::model::AbilityName::Psi {
+            for source in self.state.instances.values() {
+                guard(
+                    source.face_down
+                        && self.in_play(source)
+                        && source.attached_to.as_deref() == Some(id)
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.contingency
+                                .as_ref()
+                                .is_some_and(|c| c.combat_search_policy == Some(CombatSearchPolicy::Trauma))
+                                || b.aftermath.as_ref().is_some_and(|a| {
+                                    a.combat_search_policy == Some(CombatSearchPolicy::Trauma)
+                                })
+                                || b.enhancement.as_ref().is_some_and(|e| {
+                                    e.combat_search_policy == Some(CombatSearchPolicy::Trauma)
+                                })
+                                || b.event.as_ref().is_some_and(|e| {
+                                    e.combat_search_policy == Some(CombatSearchPolicy::Trauma)
+                                })
+                        }),
+                    "combatSearchTrauma",
+                )?;
+            }
+        }
+        self.note_chance(actor, true)?;
+        // `checkRelationship`
+        if role == SupportOrOppose::Oppose {
+            for source in self.state.instances.values() {
+                guard(
+                    self.in_play(source)
+                        && source.attached_to.as_deref() == Some(id)
+                        && source.controller_seat == initiator
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.aftermath.as_ref().is_some_and(|a| {
+                                a.recovery_service
+                                    == Some(AftermathBehaviorRecoveryService::Relationship)
+                            })
+                        }),
+                    "checkRelationship",
+                )?;
+            }
+        }
+        // `promptResponseParticipation`: only a fleet, and only with a card that could answer.
+        if self.def(self.joiner(id)?)?.primary_type == CardType::Fleet {
+            for source in self.state.instances.values() {
+                guard(
+                    source.face_down
+                        && self.in_play(source)
+                        && (role == SupportOrOppose::Oppose && source.attached_to == source_card
+                            || self.continuity_kind(source)?
+                                == Some(ContinuityCardPolicy::NoReturn)),
+                    "promptResponseParticipation",
+                )?;
+            }
+            self.state.response_participation = None;
+        }
+        // `promptHomunculus`
+        if role == SupportOrOppose::Support {
+            for source in self.state.instances.values() {
+                guard(
+                    source.face_down
+                        && self.in_play(source)
+                        && source.attached_to.as_deref() == Some(id)
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.contingency.as_ref().is_some_and(|c| {
+                                c.recovery_service
+                                    == Some(ContingencyBehaviorRecoveryService::Homunculus)
+                            })
+                        }),
+                    "promptHomunculus",
+                )?;
+            }
+        }
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.readyTargetLegal, for a rotated character of any controller, without preserving
+    /// Psi Arbitrators' check: `{ preserve: false, own: false }`.
+    fn arbitrators_target_legal(&self, target: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(target) || self.host_readying_blocked(target)? || !target.rotated {
+            return Ok(false);
+        }
+        // `hostReadyingBlocked`'s clause for a card that readies only in the Ready round.
+        guard(
+            self.state.phase != PhaseName::Ready
+                && !self.host_text_blanked(target)?
+                && self.behavior(target)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.ready_only_during_ready == Some(true))
+                }),
+            "hostReadyingBlocked: only during the Ready round",
+        )?;
+        if self.def(target)?.primary_type != CardType::Character && target.neutralized {
+            return Ok(false);
+        }
+        for source in self.state.instances.values() {
+            if source.attached_to.as_deref() == Some(target.id.as_str())
+                && self.in_play(source)
+                && !self.host_text_blanked(source)?
+                && self.behavior(source)?.is_some_and(|b| {
+                    b.aftermath.as_ref().is_some_and(|a| {
+                        a.host_ready_double_printed_cost_and_discard == Some(true)
+                    })
+                })
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    /// Whether a Psi Arbitrators group can act on the target now.
+    fn arbitrators(&self, source: &CardInstance) -> EngineResult<bool> {
+        Ok(self.in_play(source)
+            && !source.neutralized
+            && !self.host_text_blanked(source)?
+            && self.behavior(source)?.is_some_and(|b| {
+                b.group
+                    .as_ref()
+                    .is_some_and(|g| g.psi_arbitrators == Some(true))
+            }))
+    }
+
+    // ts: Engine.queueMonitoredPsi
+    pub(crate) fn queue_monitored_psi(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.joiner(id)?;
+        if self.def(card)?.primary_type != CardType::Character || !card.rotated {
+            return Ok(());
+        }
+        let Some(rotation) = card.rotation_sequence else {
+            return Ok(());
+        };
+        let mut groups = Vec::new();
+        for source in self.state.instances.values() {
+            if self.arbitrators(source)? && self.arbitrators_target_legal(card)? {
+                groups.push(IdGeneration {
+                    id: source.id.clone(),
+                    generation: source.entry_generation,
+                });
+            }
+        }
+        if groups.is_empty() {
+            return Ok(());
+        }
+        let target = IdGeneration {
+            id: card.id.clone(),
+            generation: card.entry_generation,
+        };
+        let queue = self.state.monitored_psi.get_or_insert_with(|| MonitoredPsi {
+            entries: Vec::new(),
+            saved: None,
+            readying: None,
+        });
+        if !queue.entries.iter().any(|entry| {
+            entry.target.id == target.id
+                && entry.target.generation == target.generation
+                && entry.rotation_sequence == rotation
+        }) {
+            queue.entries.push(MonitoredPsiEntries {
+                target,
+                rotation_sequence: rotation,
+                groups,
+            });
+        }
+        Ok(())
+    }
+
+    // ts: Engine.promptMonitoredPsi
+    pub(crate) fn prompt_monitored_psi(&mut self) -> EngineResult<()> {
+        let flow = self.state.pending.as_ref().and_then(|pending| pending.flow());
+        let at_prompt = flow == Some("monitored-psi");
+        let saved = PendingActiveSeat {
+            pending: self.state.pending.clone(),
+            active_seat: self.state.active_seat.clone(),
+        };
+        let Some(queue) = self.state.monitored_psi.as_mut() else {
+            return Ok(());
+        };
+        if queue.readying == Some(true) || at_prompt {
+            return Ok(());
+        }
+        if queue.saved.is_none() {
+            queue.saved = Some(saved);
+        }
+        while let Some(entry) = self
+            .state
+            .monitored_psi
+            .as_ref()
+            .and_then(|queue| queue.entries.first())
+            .cloned()
+        {
+            let Some(target) = self.state.instances.get(&entry.target.id).filter(|target| {
+                target.entry_generation == entry.target.generation
+                    && target.rotated
+                    && target.rotation_sequence == Some(entry.rotation_sequence)
+            }) else {
+                self.shift_psi_entry();
+                continue;
+            };
+            let source = match entry.groups.first() {
+                Some(reference) => self.state.instances.get(&reference.id).filter(|source| {
+                    source.entry_generation == reference.generation
+                }),
+                None => None,
+            };
+            let usable = match source {
+                Some(source) => {
+                    self.arbitrators(source)? && self.arbitrators_target_legal(target)?
+                }
+                None => false,
+            };
+            let Some(source) = source.filter(|_| usable) else {
+                if entry.groups.is_empty() {
+                    self.shift_psi_entry();
+                } else if let Some(first) = self
+                    .state
+                    .monitored_psi
+                    .as_mut()
+                    .and_then(|queue| queue.entries.first_mut())
+                {
+                    first.groups.remove(0);
+                }
+                continue;
+            };
+            let name = self.def(target)?.name.clone();
+            let chooser = source.controller_seat.clone();
+            let partial = json!({
+                "questionSourceId": source.id,
+                "chooserSeat": chooser,
+                "kind": "list",
+                "optional": false,
+                "visibility": "public",
+                "prompt": format!("Use Psi Arbitrators to ready {name}?"),
+                "publicPrompt": format!("{} may use Psi Arbitrators.", self.name(&chooser)),
+                "options": [
+                    { "id": "decline", "label": "Leave the character rotated" },
+                    { "id": "ready", "label": format!("Ready {name}; normal ready costs apply") },
+                ],
+                "min": 1,
+                "max": 1,
+            });
+            let mut resume = Map::new();
+            resume.insert("flow".to_owned(), Value::from("monitored-psi"));
+            resume.insert("sourceId".to_owned(), Value::from(source.id.as_str()));
+            resume.insert(
+                "sourceGeneration".to_owned(),
+                Value::from(source.entry_generation),
+            );
+            resume.insert("targetId".to_owned(), Value::from(target.id.as_str()));
+            resume.insert(
+                "targetGeneration".to_owned(),
+                Value::from(target.entry_generation),
+            );
+            resume.insert(
+                "rotationSequence".to_owned(),
+                Value::from(entry.rotation_sequence),
+            );
+            let choice = self.choice(partial, resume)?;
+            self.prompt(choice);
+            return Ok(());
+        }
+        let saved = self.state.monitored_psi.take().and_then(|queue| queue.saved);
+        if let Some(saved) = saved {
+            self.state.pending = saved.pending;
+            self.state.active_seat = saved.active_seat;
+        }
+        Ok(())
+    }
+
+    fn shift_psi_entry(&mut self) {
+        if let Some(queue) = self.state.monitored_psi.as_mut()
+            && !queue.entries.is_empty()
+        {
+            queue.entries.remove(0);
+        }
+    }
+}

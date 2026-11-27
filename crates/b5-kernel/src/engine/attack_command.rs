@@ -18,6 +18,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
+    EnhancementBehaviorFleetPolicy,
     ContinuityCardPolicy, NativeCharacterActionKind, OngoingCardPolicy,
     TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
 };
@@ -216,7 +217,9 @@ impl Engine {
                 conflict_id: None,
                 payment_key: None,
             };
-            self.with_native_character_actor(performer, |engine| engine.attack(actor, option))?;
+            self.with_native_character_actor(performer, None, |engine| {
+                engine.attack(actor, option)
+            })?;
             return Ok(());
         }
         let attacker = self.attack_card(&attack.attacker)?;
@@ -248,16 +251,13 @@ impl Engine {
         {
             return rejected("That attack is not legal.");
         }
-        // `monitoredAssert`
-        guard(
-            self.state.monitored_deals.as_ref().is_some_and(|deals| {
-                deals.contracts.iter().any(|contract| {
-                    !contract.reversed
-                        && super::sponsor_costs::js_name(&contract.status).as_deref()
-                            == Some("active")
-                })
-            }),
-            "monitoredAssert",
+        let responsible = self.monitored_responsible_actor(actor, Some(attacker));
+        self.monitored_assert(
+            &responsible,
+            &super::monitored_contracts::Action::Attack {
+                fleet_target: self.def(target)?.primary_type == CardType::Fleet,
+                target_controller: target.controller_seat.clone(),
+            },
         )?;
         // `ensureMasterPermission`
         guard(
@@ -524,7 +524,7 @@ impl Engine {
             }),
         )?;
         self.conflict_at_mut(index)?.commitments.push(commitment);
-        self.apply_attack_entry(index, &attack.attacker)?;
+        self.apply_participation_entry(index, &attack.attacker, Some(CommitmentRole::Attack))?;
         let attacker = self.attack_card(&attack.attacker)?;
         // `joinFleetLeaders`: a led attacking fleet is guarded above.
         if attacker.neutralized {
@@ -667,7 +667,7 @@ impl Engine {
     }
 
     // ts: beginCardAction (action-lifetime.ts)
-    fn begin_card_action(&mut self, id: &str, key: &str) -> EngineResult<String> {
+    pub(crate) fn begin_card_action(&mut self, id: &str, key: &str) -> EngineResult<String> {
         let card = self.attack_card(id)?;
         guard(card.leaders_world_theo.is_some(), "beginCardAction: Theo")?;
         let action_id = format!("card-action-{}", self.state.next_serial);
@@ -705,8 +705,14 @@ impl Engine {
             .find(|action| action.source_id == id && action.generation == generation)
     }
 
-    // ts: Engine.applyParticipationEntry, for a rotated attacker
-    fn apply_attack_entry(&mut self, index: usize, id: &str) -> EngineResult<()> {
+    // ts: Engine.applyParticipationEntry, for a card that just rotated to attack, support or
+    // oppose, and for a leader joining a fleet (`role` none)
+    pub(crate) fn apply_participation_entry(
+        &mut self,
+        index: usize,
+        id: &str,
+        role: Option<CommitmentRole>,
+    ) -> EngineResult<()> {
         let card = self.attack_card(id)?;
         let generation = card.entry_generation;
         let controller = card.controller_seat.clone();
@@ -797,6 +803,21 @@ impl Engine {
                 "applyConflictTraitParticipateDamage",
             )?;
         }
+        // `applyMassDriversUse`: a supporting fleet against a location.
+        guard(
+            role == Some(CommitmentRole::Support)
+                && fleet
+                && conflict.target_location_id.is_some()
+                && self
+                    .active_host_enhancements(card)?
+                    .iter()
+                    .any(|e| e.fleet_policy == Some(EnhancementBehaviorFleetPolicy::MassDrivers)),
+            "applyMassDriversUse: a supporting fleet",
+        )?;
+        let round_support = (self.state.phase == crate::model::PhaseName::Action
+            && role == Some(CommitmentRole::Support))
+        .then(|| self.latest_card_action(id, generation).map(|action| action.id.clone()))
+        .flatten();
         // `noteRecoveryParticipant`
         let recovers = definition.primary_type == CardType::Character
             && self.effective_bold_traits(card)?.iter().any(|name| {
@@ -815,6 +836,12 @@ impl Engine {
         let conflict_id = conflict.id.clone();
         let turn = self.state.turn;
         let conflict = self.conflict_at_mut(index)?;
+        if let Some(action) = round_support {
+            conflict
+                .action_round_support_actions
+                .get_or_insert_default()
+                .push(action);
+        }
         let seats = conflict
             .historical_participant_seats
             .get_or_insert_default();
@@ -861,7 +888,39 @@ impl Engine {
                 })
                 .map(|entry| (entry.role, entry.card_action_id.clone()))
                 .collect();
-            guard(!roles.is_empty(), "applyParticipationEntry: a fleet with a side")?;
+            for (role, action) in roles {
+                let role = text(role)?;
+                let entries = conflict.fleet_role_entries.get_or_insert_default();
+                let mut found = false;
+                for entry in entries.iter() {
+                    found |= entry.id == id
+                        && entry.generation == generation
+                        && text(entry.role)? == role
+                        && entry.card_action_id == action;
+                }
+                if !found {
+                    let mut value = json!({ "id": id, "generation": generation, "role": role });
+                    if let Some(action) = action
+                        && let Some(fields) = value.as_object_mut()
+                    {
+                        fields.insert("cardActionId".to_owned(), json!(action));
+                    }
+                    entries.push(record("a fleet role", value)?);
+                }
+            }
+            if conflict
+                .commitments
+                .iter()
+                .any(|entry| entry.instance_id == id && entry.role == CommitmentRole::Support)
+            {
+                conflict
+                    .fleet_support_entries
+                    .get_or_insert_default()
+                    .push(record(
+                        "a fleet support",
+                        json!({ "id": id, "generation": generation }),
+                    )?);
+            }
         }
         let ledger = self.state.participation_history.get_or_insert_default();
         let found = ledger.iter().position(|entry| {
@@ -2301,9 +2360,11 @@ impl Engine {
 
     // ts: Engine.withNativeCharacterActor, with Engine.withCharacterPaymentActor
     /// Runs `action` as a character's own action, recording the occurrence it performs.
+    /// `registered` is the offer's registry key when the performer is that record.
     pub(crate) fn with_native_character_actor(
         &mut self,
         mut performer: super::NativeOffer,
+        registered: Option<&str>,
         action: impl FnOnce(&mut Engine) -> EngineResult<()>,
     ) -> EngineResult<()> {
         let Some(character) = self.state.instances.get(&performer.id) else {
@@ -2353,16 +2414,10 @@ impl Engine {
             .map(|action| action.id.clone())
             .collect();
         let pending = self.state.pending.clone();
-        // The registry's record keeps the key, as TypeScript mutates the same object.
-        for offer in self.offers.offers.values_mut() {
-            if offer.actor == performer.actor
-                && offer.id == performer.id
-                && offer.generation == performer.generation
-                && offer.kind == performer.kind
-                && offer.conflict_id == performer.conflict_id
-            {
-                offer.payment_key.clone_from(&performer.payment_key);
-            }
+        // The registry's record keeps the key, as TypeScript mutates the same object. Another
+        // offer with equal fields (the same character's support and opposition) is not it.
+        if let Some(offer) = registered.and_then(|key| self.offers.offers.get_mut(key)) {
+            offer.payment_key.clone_from(&performer.payment_key);
         }
         let previous = self.context.native_character_actor.take();
         self.context.native_character_actor = Some(super::NativeCharacterActor {
@@ -2412,11 +2467,15 @@ impl Engine {
             let entry = match existing {
                 Some(entry) => entry,
                 None => {
+                    // ts: Engine.nativeActionKind
                     let kind = match key.as_str() {
+                        "support" | "oppose" => NativeCharacterActionKind::Participate,
                         "attack" => NativeCharacterActionKind::Attack,
-                        "sponsor" | "promote" | "build" | "lead" | "support" | "oppose" | "heal" => {
-                            return unsupported("withNativeCharacterActor: another action kind");
-                        }
+                        "sponsor" => NativeCharacterActionKind::Sponsor,
+                        "promote" => NativeCharacterActionKind::Promote,
+                        "build" => NativeCharacterActionKind::Build,
+                        "lead" => NativeCharacterActionKind::Lead,
+                        "heal" => NativeCharacterActionKind::Heal,
                         _ => performer.kind,
                     };
                     let mut value = text(&performer)?;

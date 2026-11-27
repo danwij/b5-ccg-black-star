@@ -1,16 +1,18 @@
 //! Monitored deals on the engine (gameplay spine, milestone 16): the public facts, the native
 //! observation every command ends with, the penalties it applies, the structured negotiation
-//! commands and the fulfillment menu. The contract logic is in [`super::monitored_contracts`].
+//! commands and the fulfillment menu, with the support evaluation, declaration preflight and
+//! declared-target and round-closing checks of milestone 17. The contract logic is in [`super::monitored_contracts`].
 //!
 //! Guarded, by name: an open vote round (its ballot facts), a voluntary action that would breach
 //! (the staged warning), confirming or cancelling a warning, and reversing a penalty.
 
 use super::{
     Engine,
+    declare_admission::DeclaredKind,
     error::{EngineError, EngineResult},
     helpers::{active_factions, faction, literal},
     monitored_contracts::{
-        self as contracts, Action, ConflictFact, Effect, EntryFact, Event, EventKind, Facts,
+        self as contracts, Action, ConflictFact, Contribution, Effect, EntryFact, Event, EventKind, Facts,
         Reduction, wire,
     },
 };
@@ -61,7 +63,7 @@ impl Engine {
 
     // ts: Engine.monitoredResponsibleActor
     /// `participationGrant` is set only inside flows the port has not reached.
-    fn monitored_responsible_actor(&self, actor: &str, card: Option<&CardInstance>) -> String {
+    pub(crate) fn monitored_responsible_actor(&self, actor: &str, card: Option<&CardInstance>) -> String {
         self.foreign_character_frames()
             .into_iter()
             .find(|frame| {
@@ -315,7 +317,7 @@ impl Engine {
 
     /// `monitoredAssert`: a voluntary action that needs no confirmation passes; the staged
     /// warning is not translated.
-    fn monitored_assert(&self, actor: &str, action: &Action) -> EngineResult<()> {
+    pub(crate) fn monitored_assert(&self, actor: &str, action: &Action) -> EngineResult<()> {
         if self.context.command_checkpoint.is_none() || self.context.executing_command.is_none() {
             return Ok(());
         }
@@ -690,6 +692,140 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.monitoredSupportCheckpoint
+    pub(crate) fn monitored_support_checkpoint(&mut self, conflict_id: &str) -> EngineResult<()> {
+        if self.state.monitored_deals.is_none() {
+            return Ok(());
+        }
+        self.monitored_observe_native()?;
+        let conflict = self
+            .state
+            .conflicts
+            .iter()
+            .find(|conflict| conflict.id == conflict_id)
+            .ok_or(EngineError::Invariant("the evaluated conflict is gone"))?;
+        let mut contributions = Vec::new();
+        for commitment in &conflict.commitments {
+            if commitment.role != CommitmentRole::Support
+                || commitment.side_seat != conflict.initiator_seat
+            {
+                continue;
+            }
+            let amount = self.contribution(commitment, conflict)?.max(0.0);
+            let key = commitment_key(conflict, commitment)?;
+            let committed_at_sequence = self
+                .state
+                .monitored_seen
+                .as_ref()
+                .and_then(|seen| seen.commitments.iter().find(|entry| entry.key == key))
+                .map_or(0, |entry| entry.sequence);
+            contributions.push(Contribution {
+                seat: commitment.seat_id.clone(),
+                amount,
+                committed_at_sequence,
+            });
+        }
+        let event = Event {
+            id: format!("support:{conflict_id}"),
+            at: self.monitored_clock()?,
+            kind: EventKind::SupportEvaluated {
+                conflict_id: conflict_id.to_owned(),
+                contributions,
+            },
+        };
+        self.monitored_observe(event)
+    }
+
+    // ts: Engine.monitoredDeclaredTargets
+    /// Every declared conflict states whom it targets before the declarations are revealed.
+    pub(crate) fn monitored_declared_targets(&mut self) -> EngineResult<()> {
+        if self.state.monitored_deals.is_none() {
+            return Ok(());
+        }
+        for conflict in self.state.conflicts.clone() {
+            if conflict.status != ConflictStateStatus::Declared {
+                continue;
+            }
+            let targets = self.monitored_target_seats(&conflict)?;
+            if targets.is_empty() {
+                continue;
+            }
+            let cause = conflict.monitored_initiator.as_ref();
+            let director =
+                cause.map_or_else(|| conflict.initiator_seat.clone(), |cause| cause.actor.clone());
+            let origin = cause.map_or(VoluntaryOrMandatoryOrReversal::Mandatory, |cause| {
+                cause.origin
+            });
+            let mut intent = Map::new();
+            intent.insert("kind".to_owned(), Value::from("initiate-conflict"));
+            intent.insert(
+                "actionFaction".to_owned(),
+                Value::from(conflict.initiator_seat.as_str()),
+            );
+            intent.insert("type".to_owned(), Value::from(conflict.r#type.as_str()));
+            intent.insert("targetSeats".to_owned(), Value::from(targets.clone()));
+            let action = Action::InitiateConflict {
+                r#type: conflict.r#type.clone(),
+                target_seats: targets,
+            };
+            self.monitored_check(&director, origin, &action, intent)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.monitoredDeclarationPreflight
+    /// A card conflict with one public faction target states its intent before any declaration
+    /// payment.
+    pub(crate) fn monitored_declaration_preflight(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<()> {
+        let active = self.state.monitored_deals.as_ref().is_some_and(|deals| {
+            deals.contracts.iter().any(|contract| {
+                contract.status == MonitoredContractStatus::Active && !contract.reversed
+            })
+        });
+        if !active {
+            return Ok(());
+        }
+        let behavior = self.behavior(source)?;
+        let Some((behavior_id, spec)) = behavior
+            .as_ref()
+            .and_then(|b| b.conflict.as_ref().map(|c| (b.id.as_str(), c)))
+        else {
+            return Ok(());
+        };
+        let Some(gate) = spec.target_faction.as_ref() else {
+            return Ok(());
+        };
+        if !self.card_conflict_offer_legal(actor, source, false, self.open_conflict_declarations())? {
+            return Ok(());
+        }
+        let partial = DeclaredKind {
+            conflict_type: &spec.conflict_type,
+            behavior_id,
+        };
+        let mut targets = Vec::new();
+        for target in active_factions(&self.state) {
+            if self.faction_conflict_target_legal(actor, target, gate, &partial)? {
+                targets.push(target.seat_id.clone());
+            }
+        }
+        // Several endpoints stay separate intents.
+        if targets.len() != 1 {
+            return Ok(());
+        }
+        let responsible = self.monitored_responsible_actor(actor, None);
+        self.monitored_assert(
+            &responsible,
+            &Action::InitiateConflict {
+                r#type: spec.conflict_type.clone(),
+                target_seats: targets,
+            },
+        )
+    }
+
     // ts: Engine.monitoredNativeCommand
     /// The structured negotiation and fulfillment commands. `args` is the command's argument
     /// record, which TypeScript reads as a `MonitoredDealIntent`.
@@ -918,8 +1054,8 @@ impl Engine {
     }
 
     // ts: Engine.monitoredClosingAction
-    /// A due commitment to a live conflict could still be breached by closing the round, which
-    /// needs `participationOptions` and the staged warning.
+    /// Closing the round breaches a due commitment the actor could still make. Offering it needs a
+    /// ready participant; the breach itself would stage a warning, which is not translated.
     pub(crate) fn monitored_closing_action(&self) -> EngineResult<()> {
         let (Some(command), Some(deals)) = (
             self.context.executing_command.as_ref(),
@@ -930,20 +1066,40 @@ impl Engine {
         if wire(&self.state.phase)? != "action" {
             return Ok(());
         }
+        let actor = command.actor.as_str();
         let facts = self.monitored_deal_facts()?;
-        for (_, clause, progress) in contracts::active_clauses(deals, &command.actor, &facts)? {
-            if !matches!(clause, MonitoredClause::Commit(_)) {
+        let mut due = Vec::new();
+        for (contract, clause, progress) in contracts::active_clauses(deals, actor, &facts)? {
+            let MonitoredClause::Commit(commit) = clause else {
                 continue;
-            }
+            };
             let selected = contracts::selected_conflict(clause, progress);
-            if self.state.conflicts.iter().any(|conflict| {
+            let Some(conflict) = self.state.conflicts.iter().find(|conflict| {
                 Some(conflict.id.as_str()) == selected
                     && conflict.status == ConflictStateStatus::Initiated
-            }) {
-                return unsupported("monitoredClosingAction: a due commitment");
+            }) else {
+                continue;
+            };
+            let offered = format!("support:{}:{}", commit.entry.id, conflict.id);
+            if self
+                .participation_options(actor, conflict)?
+                .iter()
+                .any(|(option, _)| {
+                    option.get("id").and_then(Value::as_str) == Some(offered.as_str())
+                })
+            {
+                due.push((contract.id.clone(), commit.id.clone()));
             }
         }
-        Ok(())
+        if due.is_empty() {
+            return Ok(());
+        }
+        self.monitored_assert(
+            actor,
+            &Action::CloseActionRound {
+                unfulfilled_duties: due,
+            },
+        )
     }
 }
 
@@ -1005,6 +1161,140 @@ impl Engine {
             self.state.status = Status::Finished;
         }
         self.monitored_observe_native()
+    }
+
+    /// A command in progress, so a voluntary action is assessed as it would be inside `apply`.
+    fn probe_command_context(&mut self, actor: &str) {
+        self.context.command_checkpoint = Some(Box::new(self.state.clone()));
+        self.context.executing_command = Some(super::ExecutingCommand {
+            actor: actor.to_owned(),
+            command: crate::model::MatchCommand {
+                match_id: String::new(),
+                command_id: String::new(),
+                expected_version: 0,
+                kind: String::new(),
+                args: JsRecord::new(),
+            },
+        });
+    }
+
+    pub(crate) fn probe_support_checkpoint(
+        &mut self,
+        deals: crate::model::MonitoredDealState,
+        conflict_id: &str,
+        play: crate::model::EventPlayRecord,
+    ) -> EngineResult<()> {
+        if self.state.event_plays.is_empty() {
+            self.state.event_plays.push(play);
+        }
+        self.state.monitored_deals = Some(deals);
+        self.state.monitored_seen = None;
+        self.prime_monitored_public_state()?;
+        self.monitored_support_checkpoint(conflict_id)
+    }
+
+    /// The conflict is declared again, with the contract's other party as a target and no
+    /// recorded initiator, so the declaration is a mandatory one.
+    pub(crate) fn probe_declared_targets(
+        &mut self,
+        deals: crate::model::MonitoredDealState,
+        conflict_id: &str,
+        target: &str,
+        play: crate::model::EventPlayRecord,
+    ) -> EngineResult<()> {
+        if self.state.event_plays.is_empty() {
+            self.state.event_plays.push(play);
+        }
+        self.state.monitored_deals = Some(deals);
+        let conflict = self
+            .state
+            .conflicts
+            .iter_mut()
+            .find(|conflict| conflict.id == conflict_id)
+            .ok_or(EngineError::Invariant("the declared-targets probe's conflict"))?;
+        conflict.status = ConflictStateStatus::Declared;
+        conflict.civic_targets = Some(vec![target.to_owned()]);
+        conflict.monitored_initiator = None;
+        self.monitored_declared_targets()
+    }
+
+    pub(crate) fn probe_declaration_preflight(
+        &mut self,
+        deals: crate::model::MonitoredDealState,
+        actor: &str,
+        card_id: &str,
+    ) -> EngineResult<()> {
+        if let Some(card) = self.state.instances.get_mut(card_id) {
+            card.zone = crate::model::ZoneName::Hand;
+        }
+        if let Some(seat) = self
+            .state
+            .factions
+            .iter_mut()
+            .find(|seat| seat.seat_id == actor)
+        {
+            seat.conflict_declared = false;
+        }
+        self.state.monitored_deals = Some(deals);
+        self.probe_command_context(actor);
+        let source = self
+            .state
+            .instances
+            .get(card_id)
+            .ok_or(EngineError::Invariant("the preflight probe's card"))?;
+        self.monitored_declaration_preflight(actor, source)
+    }
+
+    pub(crate) fn probe_closing_action(
+        &mut self,
+        deals: crate::model::MonitoredDealState,
+        actor: &str,
+    ) -> EngineResult<()> {
+        self.state.monitored_deals = Some(deals);
+        self.probe_command_context(actor);
+        self.monitored_closing_action()
+    }
+
+    pub(crate) fn probe_monitored_attack(
+        &mut self,
+        deals: crate::model::MonitoredDealState,
+        actor: &str,
+        option: &str,
+    ) -> EngineResult<()> {
+        self.state.monitored_deals = Some(deals);
+        self.probe_command_context(actor);
+        self.probe_attack(actor, option)
+    }
+
+    /// A join from the Action round, with a fulfillment recorded for the joining card when the
+    /// probe supplies deals, followed by the Psi Arbitrators prompt.
+    pub(crate) fn probe_participate(
+        &mut self,
+        actor: &str,
+        option: &str,
+        deals: Option<crate::model::MonitoredDealState>,
+    ) -> EngineResult<()> {
+        self.state.pending = None;
+        if let Some(deals) = deals {
+            self.state.monitored_deals = Some(deals);
+            let entry = option
+                .split(':')
+                .nth(1)
+                .and_then(|id| self.state.instances.get(id))
+                .map(|card| IdGeneration {
+                    id: card.id.clone(),
+                    generation: card.entry_generation,
+                });
+            self.state.monitored_fulfillment = Some(MonitoredFulfillment {
+                actor: actor.to_owned(),
+                contract_id: "probe-0:contract".to_owned(),
+                clause_id: "promise".to_owned(),
+                action_id: option.to_owned(),
+                entry,
+            });
+        }
+        self.participate(actor, option)?;
+        self.prompt_monitored_psi()
     }
 
     pub(crate) fn probe_monitored_command(

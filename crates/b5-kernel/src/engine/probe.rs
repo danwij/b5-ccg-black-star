@@ -37,6 +37,7 @@ pub const METHODS: &[&str] = &[
     "appliedSponsorshipDiscount",
     "assumeSinclairReplacement",
     "attack",
+    "attackMonitored",
     "attackTargets",
     "beginResolution",
     "beginResolutionForced",
@@ -108,10 +109,14 @@ pub const METHODS: &[&str] = &[
     "loyalTo",
     "markTotal",
     "monitoredAcceptanceOpen",
+    "monitoredClosingAction",
     "monitoredDealFacts",
+    "monitoredDeclarationPreflight",
+    "monitoredDeclaredTargets",
     "monitoredFulfillmentChoices",
     "monitoredNativeCommand",
     "monitoredObserveNative",
+    "monitoredSupportCheckpoint",
     "monitoredTargetSeats",
     "motivePayments",
     "name",
@@ -124,6 +129,8 @@ pub const METHODS: &[&str] = &[
     "outgoingDamage",
     "outsideAttackTargets",
     "paidDrawCost",
+    "participate",
+    "participateFulfilling",
     "participationOptions",
     "participationTextAllows",
     "paymentSpendable",
@@ -986,6 +993,44 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
             let intent = arguments.parsed(2)?;
             mutate(engine, |copy| copy.probe_monitored_command(deals, actor, &intent))
+        }
+        "attackMonitored" => {
+            let deals = arguments.parsed(0)?;
+            let (actor, option) = (arguments.text(1)?, arguments.text(2)?);
+            mutate(engine, |copy| copy.probe_monitored_attack(deals, actor, option))
+        }
+        "monitoredSupportCheckpoint" => {
+            let (deals, conflict) = (arguments.parsed(0)?, arguments.text(1)?);
+            let play = arguments.parsed(2)?;
+            mutate(engine, |copy| copy.probe_support_checkpoint(deals, conflict, play))
+        }
+        "monitoredDeclarationPreflight" => {
+            let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
+            let card = arguments.text(2)?;
+            mutate(engine, |copy| copy.probe_declaration_preflight(deals, actor, card))
+        }
+        "monitoredDeclaredTargets" => {
+            let (deals, conflict) = (arguments.parsed(0)?, arguments.text(1)?);
+            let target = arguments.text(2)?;
+            let play = arguments.parsed(3)?;
+            mutate(engine, |copy| {
+                copy.probe_declared_targets(deals, conflict, target, play)
+            })
+        }
+        "monitoredClosingAction" => {
+            let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_closing_action(deals, actor))
+        }
+        "participate" => {
+            let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_participate(actor, option, None))
+        }
+        "participateFulfilling" => {
+            let deals = arguments.parsed(0)?;
+            let (actor, option) = (arguments.text(1)?, arguments.text(2)?);
+            mutate(engine, |copy| {
+                copy.probe_participate(actor, option, Some(deals))
+            })
         }
         "monitoredObserveNative" => {
             let (deals, edit) = (arguments.parsed(0)?, arguments.text(1)?);

@@ -37,14 +37,6 @@ pub(crate) fn names_g_quan(text: &str) -> bool {
 }
 
 impl Engine {
-    // ts: Engine.promptMonitoredPsi
-    pub(crate) fn prompt_monitored_psi(&mut self) -> EngineResult<()> {
-        if self.state.monitored_psi.is_none() {
-            return Ok(());
-        }
-        Err(EngineError::Unsupported("promptMonitoredPsi"))
-    }
-
     // ts: Engine.finalizeEventApplications
     /// Every event play is finalized once with its effective definition and application context.
     pub(crate) fn finalize_event_applications(&mut self) -> EngineResult<()> {
