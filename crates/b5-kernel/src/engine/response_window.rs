@@ -358,6 +358,122 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.contingencyMatchesTrigger, for `characterSponsored`
+    fn matches_character_sponsored(&self, card: &CardInstance) -> EngineResult<bool> {
+        if !self.reveal_affordable(card)? {
+            return Ok(false);
+        }
+        let behavior = self.behavior(card)?;
+        if self.bluff_reveal_banned(card) {
+            return Ok(false);
+        }
+        let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) else {
+            return Ok(false);
+        };
+        match contingency.continuity_policy {
+            Some(
+                ContinuityCardPolicy::MeddleUnknown
+                | ContinuityCardPolicy::UnderProtection
+                | ContinuityCardPolicy::Overwhelmed
+                | ContinuityCardPolicy::Mistaken
+                | ContinuityCardPolicy::Shady,
+            ) => return Ok(false),
+            Some(ContinuityCardPolicy::NoReturn) => return unsupported("reactionNoReturnFleet"),
+            _ => {}
+        }
+        if contingency.response_policy.is_some() {
+            return unsupported("responseContingencyEligible");
+        }
+        Ok(contingency.damage_response.is_none()
+            && contingency.trigger == ContingencyTrigger::CharacterSponsored)
+    }
+
+    // ts: Engine.openResponses with Engine.promptResponse, for `characterSponsored`
+    pub(crate) fn open_character_sponsored_responses(&mut self) -> EngineResult<()> {
+        self.state.trigger_serial += 1;
+        self.state.revealed_this_trigger = Vec::new();
+        self.state.response_queue = self.turn_order();
+        self.state.response_index = 0;
+        self.prompt_character_sponsored()
+    }
+
+    // ts: Engine.resolveResponse, declining in the `characterSponsored` window
+    /// A reveal, and every other window's answer, is not translated.
+    pub(crate) fn resolve_response(
+        &mut self,
+        option: &str,
+        trigger: Option<&str>,
+    ) -> EngineResult<()> {
+        if trigger != Some("characterSponsored") {
+            return unsupported("resolveOptionNative: response");
+        }
+        if option != "decline" {
+            return unsupported("resolveResponse: a reveal");
+        }
+        self.state.response_index += 1;
+        self.prompt_character_sponsored()
+    }
+
+    // ts: Engine.promptResponse with Engine.finishResponseWindow, for `characterSponsored`
+    fn prompt_character_sponsored(&mut self) -> EngineResult<()> {
+        let index = usize::try_from(self.state.response_index)
+            .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;
+        let Some(seat_id) = self.state.response_queue.get(index).cloned() else {
+            // `finishResponseWindow`: no trigger-specific step, and the attack context ends.
+            self.state.response_queue = Vec::new();
+            self.state.attack_context = None;
+            return Ok(());
+        };
+        let mut options = vec![json!({ "id": "decline", "label": "Decline to reveal" })];
+        let mut entries = Map::new();
+        let mut revealable = Vec::new();
+        let revealed = &self.state.revealed_this_trigger;
+        for card in self.state.instances.values() {
+            if card.controller_seat != seat_id
+                || !card.face_down
+                || card.attached_to.as_deref().is_none_or(str::is_empty)
+                || !self.matches_character_sponsored(card)?
+                || revealed.contains(&card.definition_id)
+            {
+                continue;
+            }
+            options.push(json!({
+                "id": format!("reveal:{}", card.id),
+                "label": format!("Reveal {}", self.def(card)?.name),
+            }));
+            entries.insert(card.id.clone(), Value::from(card.entry_generation));
+            revealable.push(card.id.clone());
+        }
+        let several = options.len() > 1;
+        if !several {
+            options = vec![json!({ "id": "decline", "label": "Continue" })];
+        }
+        let mut partial = json!({
+            "chooserSeat": seat_id,
+            "kind": "response",
+            "optional": true,
+            "visibility": if several { "chooser" } else { "public" },
+            "prompt": "You may reveal a contingency.",
+            "publicPrompt": "A response window is open.",
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        // ts: Engine.singleQuestionSource
+        if let [source] = revealable.as_slice()
+            && let Some(fields) = partial.as_object_mut()
+        {
+            fields.insert("questionSourceId".to_owned(), Value::from(source.as_str()));
+        }
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("response"));
+        resume.insert("trigger".to_owned(), Value::from("characterSponsored"));
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
     /// The probe `anyContingencyMatches`: the window's test for an attack of one card on another
     /// outside any conflict.
     pub(crate) fn probe_pre_attack_response(

@@ -72,6 +72,7 @@ impl Engine {
                 && !option.starts_with("lead:")
                 && !option.starts_with("attack:")
                 && !option.starts_with("activate:")
+                && !option.starts_with("sponsor:")
                 && option != "pass",
             "withNativeCharacterActor",
         )?;
@@ -109,6 +110,22 @@ impl Engine {
                 return self.lead(actor, character, fleet);
             }
             return self.participate(actor, option);
+        }
+        if let Some(id) = option.strip_prefix("sponsor:") {
+            self.next_action_duties_guard(actor)?;
+            self.prepare_dark_legacy_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.begin_sponsor(actor, id, None);
         }
         if let Some(id) = option.strip_prefix("activate:") {
             self.next_action_duties_guard(actor)?;

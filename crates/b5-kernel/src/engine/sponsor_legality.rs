@@ -761,7 +761,7 @@ impl Engine {
     }
 
     // ts: Engine.friendlessAttachments, as the emptiness test canSponsor uses
-    fn has_friendless_attachments(&self, host: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn has_friendless_attachments(&self, host: &CardInstance) -> EngineResult<bool> {
         for source in self.state.instances.values() {
             if source.attached_to.as_deref() == Some(host.id.as_str())
                 && self.in_play(source)
@@ -830,7 +830,7 @@ impl Engine {
     }
 
     // ts: Engine.entryMarkGainProhibited
-    fn entry_mark_gain_prohibited(
+    pub(crate) fn entry_mark_gain_prohibited(
         &self,
         definition: &CardDefinition,
         seat_id: &str,
@@ -863,7 +863,7 @@ impl Engine {
     }
 
     // ts: Engine.homeworldEntryLegal, without an excluded card
-    fn homeworld_entry_legal(&self, controller: &str) -> EngineResult<bool> {
+    pub(crate) fn homeworld_entry_legal(&self, controller: &str) -> EngineResult<bool> {
         let own = &faction(&self.state, controller)?.race;
         for card in self.state.instances.values() {
             if self.in_play(card) && self.racial_homeworld_race(card)?.as_deref() == Some(own) {
@@ -874,7 +874,7 @@ impl Engine {
     }
 
     // ts: Engine.flagshipControlAllowed
-    fn flagship_control_allowed(
+    pub(crate) fn flagship_control_allowed(
         &self,
         card: &CardInstance,
         controller: &str,

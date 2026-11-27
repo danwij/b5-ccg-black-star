@@ -921,7 +921,7 @@ impl Engine {
         self.begin_activate(actor, source_id)
     }
 
-    fn probe_ready_board(&mut self) {
+    pub(crate) fn probe_ready_board(&mut self) {
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         for id in ids {
             let Some(card) = self.state.instances.get_mut(&id) else {

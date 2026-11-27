@@ -682,14 +682,29 @@ impl Engine {
         pending: crate::model::PendingChoice,
         option_ids: &[String],
     ) -> EngineResult<()> {
-        if pending
+        let Some(recorded) = pending
             .resume
             .get("characterActionActor")
-            .is_some_and(|performer| !performer.is_null())
-        {
+            .filter(|performer| !performer.is_null())
+        else {
+            return self.resolve_option_native(actor, &pending, option_ids);
+        };
+        let performer: super::NativeOffer = super::helpers::literal(recorded.clone())?;
+        // Only the response window a sponsorship opens is translated under a performer.
+        if pending.resume.get("trigger").and_then(Value::as_str) != Some("characterSponsored") {
             return unsupported("resolveOption: a character action actor");
         }
-        self.resolve_option_native(actor, &pending, option_ids)
+        let current = self
+            .state
+            .instances
+            .get(&performer.id)
+            .is_some_and(|card| card.entry_generation == performer.generation);
+        if !current {
+            return self.resolve_option_native(actor, &pending, option_ids);
+        }
+        self.with_native_character_actor(performer, None, |engine| {
+            engine.resolve_option_native(actor, &pending, option_ids)
+        })
     }
 
     // ts: Engine.resolveOptionNative
@@ -726,13 +741,15 @@ impl Engine {
                     | "faction-pair-conflict-target"
                     | "motive-payment"
                     | "time-jump-target"
+                    | "sponsor-pick"
+                    | "sponsor-destination"
+                    | "enhance-faction"
+                    | "response"
             )
         ) {
             return unsupported(match flow {
                 Some("mercenary-action") => "resolveOptionNative: mercenary-action",
-                Some("response") => "resolveOptionNative: response",
                 Some("conflict-declaration-tension") => "resolveOptionNative: declaration tension",
-                Some("sponsor-pick") => "resolveOptionNative: sponsor-pick",
                 Some("chaos") => "resolveOptionNative: chaos",
                 _ => "resolveOptionNative: an untranslated flow",
             });
@@ -757,6 +774,21 @@ impl Engine {
         }
         if flow == Some("forfeit-pick") {
             return self.finish_forfeit_pick(actor, &option);
+        }
+        if matches!(
+            flow,
+            Some("sponsor-pick" | "sponsor-destination" | "enhance-faction")
+        ) {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return self.finish_sponsor_choice(actor, &resume, &option);
+        }
+        if flow == Some("response") {
+            let trigger = pending.resume.get("trigger").and_then(Value::as_str);
+            return self.resolve_response(&option, trigger);
         }
         if flow == Some("action") {
             if option.starts_with("attack:") {
