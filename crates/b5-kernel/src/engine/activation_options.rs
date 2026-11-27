@@ -21,7 +21,7 @@ use crate::model::{
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 26] = [
+const SUPPORTED_KEYS: [&str; 31] = [
     "choiceId",
     "label",
     "rotate",
@@ -48,11 +48,16 @@ const SUPPORTED_KEYS: [&str; 26] = [
     "targetParticipantUsing",
     "chosenConflictStrength",
     "forbidOwnTarget",
+    "targetActorRace",
+    "targetNonAmbassadorCharacter",
+    "targetTypes",
+    "casteConversions",
+    "drawKeepOrder",
 ];
 
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
-/// `repairPerBaseMilitary`, whose clause is translated.
-const SUPPORTED_OPS: [&str; 11] = [
+/// `repairPerBaseMilitary` and `retrieveTopNamedDiscard`, whose clauses are translated.
+const SUPPORTED_OPS: [&str; 13] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -62,8 +67,10 @@ const SUPPORTED_OPS: [&str; 11] = [
     "drawCrusadeCards",
     "gainInfluence",
     "grantCombatRestriction",
+    "participationPolicy",
     "reduceInfluencePerAttachedHostDestiny",
     "repairPerBaseMilitary",
+    "retrieveTopNamedDiscard",
 ];
 
 /// The `abilityDevelopmentPreview` fields: any other one means no development preview.
@@ -78,8 +85,8 @@ const DEVELOPMENT_KEYS: [&str; 6] = [
 
 /// An ability whose fields and ops are all translated.
 #[derive(Clone, Copy)]
-struct Supported<'a> {
-    ability: &'a ActivatedBehavior,
+pub(super) struct Supported<'a> {
+    pub(super) ability: &'a ActivatedBehavior,
     repairs_per_military: bool,
 }
 
@@ -96,7 +103,7 @@ fn ability_value(ability: &ActivatedBehavior) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an activated ability: {error}")))
 }
 
-fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
+pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
     let value = ability_value(ability)?;
     let fields = value
         .as_object()
@@ -128,7 +135,7 @@ fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'_>> {
 }
 
 /// `ability.ops.some(op => op.op === name)`
-fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
+pub(super) fn has_op(ability: &ActivatedBehavior, name: &str) -> EngineResult<bool> {
     Ok(ability_value(ability)?
         .get("ops")
         .and_then(Value::as_array)
@@ -168,7 +175,7 @@ impl Engine {
 
     // ts: Engine.activatedInfluenceCost, without its untranslated pricing fields
     /// `otherPlayerInfluenceCost` and the discount fields are not supported fields.
-    fn activation_cost(
+    pub(super) fn activation_cost(
         &self,
         source: &CardInstance,
         ability: Supported<'_>,
@@ -182,7 +189,7 @@ impl Engine {
     }
 
     /// `canRotateCard(card, actor)` inside the card's own quoted effect action.
-    fn can_rotate_for_activation(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
+    pub(super) fn can_rotate_for_activation(&self, card: &CardInstance, actor: &str) -> EngineResult<bool> {
         if !self.messiah_action_allowed(card, NativeCharacterActionKind::Effect, None)? {
             return Ok(false);
         }
@@ -225,7 +232,7 @@ impl Engine {
     }
 
     // ts: Engine.activationActorAllowed, without ISA, beneficiary and actor conditions
-    fn activation_actor_allowed(
+    pub(super) fn activation_actor_allowed(
         &self,
         actor: &str,
         source: &CardInstance,
@@ -235,12 +242,16 @@ impl Engine {
         if own || (flag(ability.any_player) && self.in_play(source) && !source.face_down) {
             return Ok(true);
         }
-        // `foreignFleetAuthority` is the remaining way.
-        Err(EngineError::Unsupported("foreignFleetAuthority"))
+        // `foreignFleetAuthority` is the remaining way. For an activation only a defense
+        // treaty grants it: mutual defense answers support, opposition and attacks.
+        Ok(self.in_play(source)
+            && source.controller_seat != actor
+            && self.def(source)?.primary_type == CardType::Fleet
+            && self.defense_treaty_authority(actor, source)?)
     }
 
     // ts: Engine.activatedTargetLegal, for a supported ability
-    fn activation_target_legal(
+    pub(super) fn activation_target_legal(
         &self,
         actor: &str,
         source: &CardInstance,
@@ -269,6 +280,9 @@ impl Engine {
             }),
             "activatedTargetLegal: a source restriction",
         )?;
+        if !self.named_discards_available(actor, ability)? {
+            return Ok(false);
+        }
         if let Some(target) = target {
             if self.effect_untargetable(target)? {
                 return Ok(false);
@@ -348,6 +362,40 @@ impl Engine {
         }
         if flag(ability.require_crusade_pile) && !self.has_crusade_host(actor) {
             return Ok(false);
+        }
+        if let Some(order) = ability.draw_keep_order.as_ref()
+            && (self.deck(actor).len() as f64) < order.draw.0
+        {
+            return Ok(false);
+        }
+        if flag(ability.target_actor_race) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if !self.loyal_to(target, Some(&faction(&self.state, actor)?.race))? {
+                return Ok(false);
+            }
+        }
+        if let Some(target) = target {
+            if flag(ability.target_non_ambassador_character)
+                && self.def(target)?.primary_type == CardType::Character
+                && self.state.factions.iter().any(|seat| {
+                    seat.ambassador_instance_id.as_deref() == Some(target.id.as_str())
+                })
+            {
+                return Ok(false);
+            }
+            if ability.target_types.is_some() {
+                if !self.target_type_listed(ability, target)? {
+                    return Ok(false);
+                }
+                if let Some(race) = ability.target_printed_race.as_deref()
+                    && !race.is_empty()
+                    && !self.loyal_to(target, Some(race))?
+                {
+                    return Ok(false);
+                }
+            }
         }
         if let Some(count) = ability.discard_matching_aftermaths
             && count.0 != 0.0
@@ -513,7 +561,7 @@ impl Engine {
         })
     }
 
-    fn has_crusade_host(&self, actor: &str) -> bool {
+    pub(super) fn has_crusade_host(&self, actor: &str) -> bool {
         self.state
             .crusade_host_id
             .get(actor)
@@ -521,14 +569,16 @@ impl Engine {
     }
 
     // ts: Engine.activatedChoiceHasTarget
-    fn activation_has_target(
+    pub(super) fn activation_has_target(
         &self,
         actor: &str,
         source: &CardInstance,
         choice: &ActivatedBehavior,
     ) -> EngineResult<bool> {
-        // A `retrieveTopNamedDiscard` op is not supported.
         let activated = supported(choice)?;
+        if !self.named_discards_available(actor, choice)? {
+            return Ok(false);
+        }
         if source.rotated && !flag(choice.allow_rotated) {
             return Ok(false);
         }
@@ -571,6 +621,65 @@ impl Engine {
         }
     }
 
+    /// `ability.targetTypes.includes(this.def(target).primaryType)`
+    fn target_type_listed(
+        &self,
+        ability: &ActivatedBehavior,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        let primary = serde_json::to_value(self.def(target)?.primary_type).map_err(|error| {
+            EngineError::Unrepresentable(format!("a card type: {error}"))
+        })?;
+        Ok(ability_value(ability)?
+            .get("targetTypes")
+            .and_then(Value::as_array)
+            .is_some_and(|types| types.contains(&primary)))
+    }
+
+    /// Every `retrieveTopNamedDiscard` op has its card in the actor's ordered discard pile
+    /// (`Engine.topNamedDiscard`).
+    fn named_discards_available(
+        &self,
+        actor: &str,
+        ability: &ActivatedBehavior,
+    ) -> EngineResult<bool> {
+        let value = ability_value(ability)?;
+        for op in value
+            .get("ops")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if op.get("op").and_then(Value::as_str) != Some("retrieveTopNamedDiscard") {
+                continue;
+            }
+            // `orderedDiscard` fails on a legacy unordered tail.
+            guard(
+                self.state
+                    .discard_unknown
+                    .as_ref()
+                    .and_then(|unknown| unknown.get(actor))
+                    .is_some_and(|unknown| !unknown.is_empty()),
+                "orderedDiscard: an unordered tail",
+            )?;
+            let name = op.get("name").and_then(Value::as_str);
+            let mut found = false;
+            for id in self.checked_discard_pile(actor, &[])? {
+                let Some(card) = self.state.instances.get(&id) else {
+                    continue;
+                };
+                if card.zone == ZoneName::Discard && Some(self.def(card)?.name.as_str()) == name {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     fn any_card_target(
         &self,
         actor: &str,
@@ -592,7 +701,7 @@ impl Engine {
     }
 
     // ts: Engine.sharedActivationAvailable
-    fn shared_activation_available(
+    pub(super) fn shared_activation_available(
         &self,
         actor: &str,
         source: &CardInstance,
@@ -622,12 +731,15 @@ impl Engine {
 
     /// The preview fields of the pushed option. TypeScript would add one for these cards, which is
     /// not translated.
-    fn activation_preview_guards(
+    pub(super) fn activation_preview_guards(
         &self,
         actor: &str,
         card: &CardInstance,
         behavior: &Behavior,
     ) -> EngineResult<()> {
+        if self.context.offers_only {
+            return Ok(());
+        }
         let planning = self.context.planning_actor.is_some();
         let safe = self.public_development_quote_safe();
         let id = behavior.id.as_str();
@@ -791,6 +903,25 @@ impl Engine {
     /// `actionOptions` on a board whose cards are ready and whose seats have influence to spend,
     /// which reaches more abilities than the fixtures' own boards.
     pub(crate) fn probe_readied_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
+        self.probe_ready_board();
+        self.action_options(actor)
+    }
+
+    /// `beginActivate` outside a command, optionally on the readied board.
+    pub(crate) fn probe_begin_activate(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        readied: bool,
+    ) -> EngineResult<()> {
+        self.state.pending = None;
+        if readied {
+            self.probe_ready_board();
+        }
+        self.begin_activate(actor, source_id)
+    }
+
+    fn probe_ready_board(&mut self) {
         let ids: Vec<String> = self.state.instances.keys().cloned().collect();
         for id in ids {
             let Some(card) = self.state.instances.get_mut(&id) else {
@@ -806,7 +937,6 @@ impl Engine {
         for seat in &mut self.state.factions {
             seat.applied_influence += 30;
         }
-        self.action_options(actor)
     }
 
     fn push_activation(
@@ -865,7 +995,10 @@ impl Engine {
         actor: &str,
         cards: &[&CardInstance],
     ) -> EngineResult<()> {
-        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+        if self.context.offers_only
+            || self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+        {
             return Ok(());
         }
         for card in cards {

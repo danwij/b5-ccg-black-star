@@ -61,6 +61,16 @@ const activations = (engine: Engine) => Object.values(engine.state.instances)
   .filter(card => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda")
   .flatMap(card => (internal(engine).activationChoices!(card) as unknown[]).map((_, index) => ({ card, index })))
   .slice(0, 16);
+const readyBoard = (copy: Engine) => {
+  for (const card of Object.values(copy.state.instances)) {
+    if (card.zone !== "support" && card.zone !== "innerCircle") continue;
+    card.rotated = false; card.neutralized = false; card.neutralizedAtTurn = null;
+  }
+  for (const seat of copy.state.factions) seat.appliedInfluence += 30;
+};
+// Each card with an activated ability and its controller, during an Action Round.
+const activationStarts = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
+  : [...new Set(activations(engine).map(({ card }) => card))].map(card => [same(card.controllerSeat), { ts: card, rust: card.id }]);
 // Pairs of cards on the board of different controllers, attacker then target, at most 24.
 const attackPairs = (engine: Engine): ProbeArgument[][] => {
   const board = [...characterCards(engine), ...fleetCards(engine)];
@@ -610,15 +620,23 @@ export const PROBES: readonly ProbeSpec[] = [
       const e = internal(engine);
       return e.sharedActivationAvailable!(actor, source, (e.activationChoices!(source) as unknown[])[index]);
     } },
+  // beginActivate on a copy, as the board stands and with it readied and influence added.
+  { method: "beginActivate", mutates: true, calls: engine => activationStarts(engine),
+    run: (copy: Engine, actor: string, source: CardInstance) => {
+      copy.state.pending = null;
+      return internal(copy).beginActivate!(actor, source.id) ?? null;
+    } },
+  { method: "beginActivateReadied", variantOf: "beginActivate", mutates: true, calls: engine => activationStarts(engine),
+    run: (copy: Engine, actor: string, source: CardInstance) => {
+      copy.state.pending = null;
+      readyBoard(copy);
+      return internal(copy).beginActivate!(actor, source.id) ?? null;
+    } },
   // actionOptions on a copy with the board readied and influence added, which reaches more abilities.
   { method: "actionOptionsReadied", variantOf: "actionOptions", mutates: true,
     calls: engine => engine.state.phase === "action" && engine.state.status === "playing" ? seatIds(engine) : [],
     run: (copy: Engine, actor: string) => {
-      for (const card of Object.values(copy.state.instances)) {
-        if (card.zone !== "support" && card.zone !== "innerCircle") continue;
-        card.rotated = false; card.neutralized = false; card.neutralizedAtTurn = null;
-      }
-      for (const seat of copy.state.factions) seat.appliedInfluence += 30;
+      readyBoard(copy);
       return internal(copy).actionOptions!(actor);
     } },
   // On a copy: actionOptions refreshes engine fields outside the state. Asked of every seat in an Action Round.

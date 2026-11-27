@@ -2496,28 +2496,26 @@ impl Engine {
             });
             actions.push(entry);
         }
-        if self.state.pending.is_some() && self.state.pending != pending {
-            guard(
-                self.state
-                    .pending
-                    .as_ref()
-                    .is_some_and(|choice| {
-                        choice.chooser_seat == performer.actor
-                            && !matches!(
-                                super::sponsor_costs::js_name(&choice.kind).as_deref(),
-                                Some(
-                                    "action"
-                                        | "mercenary-action"
-                                        | "aftermath"
-                                        | "conflict"
-                                        | "declare"
-                                        | "draw"
-                                        | "discard"
-                                )
-                            )
-                    }),
-                "withNativeCharacterActor: a character's follow-up choice",
-            )?;
+        // A follow-up choice of this seat remembers the performer for its answer.
+        if self.state.pending != pending
+            && let Some(choice) = self.state.pending.as_mut()
+            && choice.chooser_seat == performer.actor
+            && !matches!(
+                super::sponsor_costs::js_name(&choice.kind).as_deref(),
+                Some(
+                    "action"
+                        | "mercenary-action"
+                        | "aftermath"
+                        | "conflict"
+                        | "declare"
+                        | "draw"
+                        | "discard"
+                )
+            )
+        {
+            choice
+                .resume
+                .insert("characterActionActor".to_owned(), text(&performer)?)?;
         }
         Ok(())
     }
