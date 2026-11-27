@@ -1,4 +1,3 @@
-import { phase2DuelDeck } from "@b5/card-catalog";
 import type {
   ChatChannel,
   ChatMessageView,
@@ -8,7 +7,7 @@ import type {
   VoiceSignalPayload,
   TutorialView,
 } from "@b5/protocol";
-import type { MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
+import type { DeckList, MonitoredDealIntent, SeatObservation } from "@b5/rules-api";
 import { VoiceSession } from "./voice-session";
 import { ChoiceSelection } from "./choice-selection";
 import { MovePlayback, type MoveCue } from "./move-playback";
@@ -177,10 +176,21 @@ export class MatchSession {
     const race = this.lobby.seats.find((seat) => seat.seatId === this.lobby!.you)?.race ?? "Human";
     this.deckSubmitted = true;
     this.listeners.onStatus?.("Preparing your selected deck…");
-    this.send({ type: "acknowledge", lobbyId: this.lobby.lobbyId });
+    const lobbyId = this.lobby.lobbyId;
     const own = this.lobby.seats.find(s => s.seatId === this.lobby!.you);
-    if (!own?.deckReady) this.send({ type: "submitDeck", lobbyId: this.lobby.lobbyId,
-      ...(own?.humanDeckId ? {} : {deck: phase2DuelDeck(race)}) });
+    let fallbackDeck: DeckList | undefined;
+    if (!own?.deckReady && !own?.humanDeckId) {
+      // Only the supplied fallback deck needs the card catalog. Load it on
+      // demand so the startup bundle does not carry every card definition.
+      try {
+        fallbackDeck = (await import("@b5/card-catalog")).phase2DuelDeck(race);
+      } catch (error) {
+        this.deckSubmitted = false;
+        throw error;
+      }
+    }
+    this.send({ type: "acknowledge", lobbyId });
+    if (!own?.deckReady) this.send({ type: "submitDeck", lobbyId, ...(fallbackDeck ? { deck: fallbackDeck } : {}) });
   }
 
   async selectOpeningFromHand(): Promise<boolean> {

@@ -19,6 +19,7 @@ import { serveReplay } from "./replay-api";
 import { ReplayMaintenance } from "./replay-maintenance";
 import { configureServerKernel } from "./kernel-backend";
 import { protectWebSocket } from "./websocket-connection";
+import { hashedClientAsset, precompressedVariant } from "./static-encoding";
 
 const root = process.cwd();
 const kernel = configureServerKernel();
@@ -219,11 +220,16 @@ const server = createServer((request, response) => {
   }
   const page = request.url ? clientFile(request.url) : null;
   if (page) {
+    const immutable = isImageContentType(page.type) || hashedClientAsset(path);
+    const variant = precompressedVariant(page.file, request.headers["accept-encoding"]);
     response.writeHead(200, {
       "content-type": page.type,
-      "cache-control": isImageContentType(page.type) ? IMAGE_CACHE_CONTROL : CLIENT_CACHE_CONTROL,
+      "cache-control": immutable ? IMAGE_CACHE_CONTROL : CLIENT_CACHE_CONTROL,
+      // Caches must not hand a compressed copy to a client that did not ask for one.
+      vary: "Accept-Encoding",
+      ...(variant ? { "content-encoding": variant.encoding, "content-length": variant.size } : {}),
     });
-    createReadStream(page.file).pipe(response);
+    createReadStream(variant?.file ?? page.file).pipe(response);
     return;
   }
   response.writeHead(404);
