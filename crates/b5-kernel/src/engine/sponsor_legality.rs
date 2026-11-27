@@ -954,7 +954,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictTargetsController
-    fn conflict_targets_controller(
+    pub(crate) fn conflict_targets_controller(
         &self,
         conflict: &ConflictState,
         seat_id: &str,

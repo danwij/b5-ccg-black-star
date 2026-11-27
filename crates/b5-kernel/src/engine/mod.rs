@@ -45,6 +45,8 @@ mod helpers;
 mod marked_plays;
 mod marks;
 mod match_start;
+mod monitored_contracts;
+mod monitored_deals;
 mod opportunity;
 mod outside_attack;
 mod participation;

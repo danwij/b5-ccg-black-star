@@ -70,7 +70,10 @@ impl Engine {
             return Ok(Some(CommandError::illegal("The match is over.")));
         }
         match kind {
-            "monitoredDeal" => return Err(EngineError::Unsupported("monitoredNativeCommand")),
+            "monitoredDeal" => {
+                self.monitored_native_command(actor, &command.args)?;
+                return Ok(None);
+            }
             "freeCharacterEntry" => return Err(EngineError::Unsupported("freeCharacterEntry")),
             "discardPowerRestriction" => {
                 return Err(EngineError::Unsupported("discardPowerRestriction"));
@@ -103,7 +106,7 @@ impl Engine {
     }
 
     // ts: Engine.submitChoice
-    fn submit_choice(
+    pub(crate) fn submit_choice(
         &mut self,
         actor: &str,
         args: &crate::model::JsRecord<Value>,
@@ -173,8 +176,16 @@ impl Engine {
         if command.kind == "finishGame" {
             return Err(EngineError::Unsupported("finishGame"));
         }
-        if command.kind == "monitoredDeal" {
-            return Err(EngineError::Unsupported("monitoredNativeCommand"));
+        // `String(command.args.op)`: only the two operations that submit a native action run the
+        // whole command body.
+        if command.kind == "monitoredDeal"
+            && !matches!(
+                command.args.get("op").and_then(Value::as_str),
+                Some("fulfill" | "confirm-breach")
+            )
+        {
+            self.monitored_native_command(actor, &command.args)?;
+            return Ok(None);
         }
         self.reconcile_discard_ledger()?;
         self.omen_prime_direct_providers()?;

@@ -107,6 +107,12 @@ pub const METHODS: &[&str] = &[
     "log",
     "loyalTo",
     "markTotal",
+    "monitoredAcceptanceOpen",
+    "monitoredDealFacts",
+    "monitoredFulfillmentChoices",
+    "monitoredNativeCommand",
+    "monitoredObserveNative",
+    "monitoredTargetSeats",
     "motivePayments",
     "name",
     "observeContextualMarkGains",
@@ -968,6 +974,23 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             mutate(engine, |copy| {
                 copy.apply_ops(actor, &card, &[op], std::slice::from_ref(&card))
             })
+        }
+        "monitoredAcceptanceOpen" => json(engine.monitored_acceptance_open()?),
+        "monitoredDealFacts" => json(engine.probe_monitored_facts()?),
+        "monitoredTargetSeats" => json(engine.monitored_target_seats(arguments.conflict(0)?)?),
+        "monitoredFulfillmentChoices" => {
+            let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_monitored_choices(deals, actor))
+        }
+        "monitoredNativeCommand" => {
+            let (deals, actor) = (arguments.parsed(0)?, arguments.text(1)?);
+            let intent = arguments.parsed(2)?;
+            mutate(engine, |copy| copy.probe_monitored_command(deals, actor, &intent))
+        }
+        "monitoredObserveNative" => {
+            let (deals, edit) = (arguments.parsed(0)?, arguments.text(1)?);
+            let play = arguments.parsed(2)?;
+            mutate(engine, |copy| copy.probe_monitored_observe(deals, edit, play))
         }
         "timeJumpForecast" => {
             json(engine.time_jump_forecast(arguments.text(0)?, &arguments.card(1)?.id)?)

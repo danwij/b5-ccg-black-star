@@ -457,13 +457,37 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Frontier** of declaration and target answers (23): payments during the Action round 5, printed 3, plague repeat 3, then 2 or 1 each.
 - **Validation.** Planted errors were reported for the repair preview's price (`canRepairHarmed`), the outside race permission (`outsideAttackTargets`), the assist label (`actionOptions`) and a contingency's host (`anyContingencyMatches`), run `mutation1`. The sources were restored and checked by hash.
 - **Unverified:** the positive branches of the new menu rules are thinly covered, as the non-trivial probe counts show. No run is known to have reached a free repair, a repair cap, a repair ban or an unmarked fleet service; the fleet permissions by tension, open season, leader text, reciprocal race or trap, or the universal condition aftermath; the Juphar, conditional, home faction, Psi Corps or Drakh assistant texts; a captain search; or `doubleCrossLegal` and `judgementAttacker` answering yes. No full gate ran.
-- **Not started:** monitored deals and united fleets in previews.
+- **Not started:** united fleets in previews. Monitored deals ran in parallel as milestone 16.
 - **Proposed next parts:**
   1. Activation options (19 `attack:`, 7 `pass`), which also block the `lead` answer and other action commands.
   2. The attack command outside a conflict (38).
-  3. Monitored deals (12 `pass`).
+  3. Monitored deals (12 `pass`): done in milestone 16.
   4. Answering response windows, fleet withdrawal and led attacking fleets.
   5. Printed declarations, the plague repeat and playing aftermaths.
+
+**Phase 2 gameplay spine, milestone 16 (monitored deals), done (2026-11-27):** built on milestone 14, in parallel with milestone 15.
+
+- **Contract reducer** (`engine/monitored_contracts.rs`, from `monitored-contracts.ts`): observing events, assessing a native action, and validating, revising, accepting and closing a negotiation. Events no translated flow emits (support evaluation, votes, ballot closing) are not modeled.
+- **Engine** (`engine/monitored_deals.rs`): the public facts, `monitoredObserveNative` with its priming and penalties, the `monitoredDeal` commands (`propose`, `counter`, `accept`, `reject`, `abandon`, and `fulfill` up to the native action it submits) and the fulfillment menu. `beginResolution` no longer refuses every state with monitored deals, only one with a due commitment to a live conflict.
+- **Guarded, by name:** an open vote round (`monitoredBallotFacts`), a voluntary action that would breach (the staged warning), confirming or cancelling a warning, and the existing guards on a card leaving play, an attack, a declaration, scoring and a replay. Authorizing a deal context, reversal and confirming a breach sit in flows that are not translated.
+- **Result** (`.b5-experiments/spine-20261125/spine16-20261127/wide1`, code commit `bbd954d9`, the same 54 files and 2,118 tests):
+  - 2,117 tests passed. One planner test (`public-action-sandbox`, the native follow-up recruit) failed its assertion in the sample; it passed alone, with and without the shadow (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 4,905 match (was 4,899); 0 divergences, projections included;
+  - `monitoredDeal` 6 of 10 (was 0): the 4 `fulfill` commands stop at `withNativeCharacterActor`, the support action;
+  - `attack:` 607 of 951, `pass` 155 of 197, `declare` prompt answers 253 of 270, as before.
+- **Merged with milestone 15** (`.b5-experiments/spine-20261125/merge15-16-20261127/wide1`, the same 54 files and 2,118 tests): setup 9,346 of 9,346; match starts 1,828 of 1,832; gameplay commands 5,132 of 7,374; 0 divergences, projections included; `attack:` 827 of 951; `pass` 161 of 197; `monitoredDeal` 6 of 10; `declare` prompt answers 254 of 270; no probe diverged. 2,117 tests passed; the planner test that failed in milestone 16's sample (`public-action-sandbox`, the native follow-up recruit) failed again and passed alone, 49 of 49.
+- **The 12 `monitoredObserveNative` stops** are gone, but those `pass` commands still do not match: 4 now stop at activation options and 8 at `eventRotationCandidates`.
+- **Frontier** of `pass` (42): activation options 10, `eventRotationCandidates` 8, `eventAdditionalTargetLegal` 4, `outsideAttackAbility: fleets` 4, `markNeutralized` 3, Nanotech Plague victory 3, `assistantTargets` 2, continuity injury mark removal 2, `recurringEliminate` 2, others 1 each. No monitored-deal stop is on this sample's frontier.
+- **Outside the sample**, on `monitored-psi-peer` and four `phase4-monitored-*` files (`monitored1`, 116 tests, 0 divergences): `monitoredDeal` 320 of 326, and the monitored stops are `monitoredSupportCheckpoint`, `monitoredClosingAction: a due commitment` and `monitoredDeclarationPreflight`.
+- **Probes** `monitoredAcceptanceOpen`, `monitoredDealFacts`, `monitoredTargetSeats`, `monitoredObserveNative`, `monitoredNativeCommand` and `monitoredFulfillmentChoices` are new. The last three install a deal state built from the probed state, so they run from states without one. On the 54 files: acceptance 1,976 of 1,976, facts 1,975 of 1,976, target seats 258 of 258, observations 6,737 of 6,741, commands 12,506 of 12,519, menus 962 of 963; no probe diverged. The unmatched calls are guards (an open vote, and 4 observations at `queueInfluenceLossResponse`).
+- **Rejection messages.** The harness does not count a differing rejection message as a probe divergence (it lands in `tsError`). The 9 such command calls on the sample were all the open-vote guard (instrumented run `tserr-wide`, harness restored and checked by hash), so every rejection Rust gave matched TypeScript's message.
+- **Validation.** Planted errors were reported for the facts' initiated sequence and the draft revision (`mutation1`), the penalty amount (`mutation2`), the commitment sequence (`mutation3`) and the turn-expiry reason (`mutation5`). The penalty and expiry errors were each first missed (`mutation1`, `mutation4`): no probed state had a source event play, and the probe rewound turn 1 to turn 0. The probe was fixed both times. The sources were restored and checked by hash.
+- **Unverified:** a fulfillment past its submitted action; whether any probed menu offered an action; the war-started, eliminated, canceled-conflict and public conflict-initiated branches (no known run); a voluntary action assessed as allowed (probes run outside a command); most of the guards named above. No full gate ran.
+- **Proposed next parts:**
+  1. The support action (`withNativeCharacterActor`), which finishes `fulfill`.
+  2. `monitoredSupportCheckpoint`, `monitoredClosingAction` with a due commitment and `monitoredDeclarationPreflight`, which the monitored test files reach.
+  3. The deal authorization prompt and the staged breach warning.
 
 Step 1 implemented this design:
 
