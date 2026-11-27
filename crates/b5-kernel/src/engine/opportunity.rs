@@ -127,7 +127,10 @@ impl Engine {
         actor: &str,
         options: &mut [Value],
     ) -> EngineResult<()> {
-        if self.context.planning_actor.is_some() || !self.public_development_quote_safe() {
+        if self.context.offers_only
+            || self.context.planning_actor.is_some()
+            || !self.public_development_quote_safe()
+        {
             return Ok(());
         }
         let leads: Vec<String> = options

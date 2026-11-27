@@ -11,6 +11,7 @@ mod action_options;
 mod action_previews;
 mod action_resolve;
 mod action_round;
+mod activation_command;
 mod activation_options;
 mod aftermath;
 mod agenda;
@@ -183,10 +184,16 @@ pub(crate) struct CommandContext {
     pub(crate) native_character_selection: Option<IdGeneration>,
     /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
     pub(crate) conflict_reward_context_id: Option<String>,
+    /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
+    pub(crate) current_source_action_id: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
+    /// Set while `actionOptions` is read only for its performer records (milestone 20): the
+    /// option previews, which no record depends on, are then neither computed nor refused. No
+    /// TypeScript field matches it.
+    pub(crate) offers_only: bool,
     /// ts: Engine.agendaRoundForgingPricing: a Forging round price is being compared.
     pub(crate) agenda_round_forging_pricing: bool,
 }

@@ -57,14 +57,21 @@ impl Engine {
             None => !self.offers.non_character_offers.contains(&key),
         };
         if !self.offers.actors.contains(actor) || stale {
-            self.action_options(actor)?;
+            // Only the performer records matter here, so the previews are skipped.
+            let previous = std::mem::replace(&mut self.context.offers_only, true);
+            let refreshed = self.action_options(actor);
+            self.context.offers_only = previous;
+            refreshed?;
             performer = self.offers.offers.get(&key);
         }
         let Some(performer) = performer.cloned() else {
             return self.resolve_action_native(actor, option);
         };
         guard(
-            !is_participation(option) && !option.starts_with("attack:") && option != "pass",
+            !is_participation(option)
+                && !option.starts_with("attack:")
+                && !option.starts_with("activate:")
+                && option != "pass",
             "withNativeCharacterActor",
         )?;
         self.with_native_character_actor(performer, Some(&key), |engine| {
@@ -94,6 +101,21 @@ impl Engine {
                 ));
             }
             return self.participate(actor, option);
+        }
+        if let Some(id) = option.strip_prefix("activate:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.begin_activate(actor, id);
         }
         guard(option != "pass", "resolveActionNative: an action other than pass")?;
         self.next_action_duties_guard(actor)?;
@@ -278,7 +300,7 @@ impl Engine {
     }
 
     // ts: Engine.defer
-    fn defer(
+    pub(crate) fn defer(
         &mut self,
         actor: &str,
         substantive: bool,

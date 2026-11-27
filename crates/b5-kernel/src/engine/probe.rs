@@ -41,6 +41,8 @@ pub const METHODS: &[&str] = &[
     "attack",
     "attackMonitored",
     "attackTargets",
+    "beginActivate",
+    "beginActivateReadied",
     "beginResolution",
     "beginResolutionForced",
     "beginResolutionRound",
@@ -370,6 +372,16 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "actionOptionsReadied" => {
             let seat = arguments.text(0)?;
             mutate(engine, |copy| copy.probe_readied_options(seat))
+        }
+        "beginActivate" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_begin_activate(seat, &id, false))
+        }
+        "beginActivateReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_begin_activate(seat, &id, true))
         }
         "alternatePricingPlans" => json(engine.alternate_pricing_plans(arguments.text(0)?)?),
         "canParticipate" => {

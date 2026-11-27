@@ -804,7 +804,7 @@ impl Engine {
     }
 
     // ts: Engine.factionMarkGainBlocked
-    fn faction_mark_gain_blocked(&self, seat_id: &str, mark: MarkName) -> EngineResult<bool> {
+    pub(crate) fn faction_mark_gain_blocked(&self, seat_id: &str, mark: MarkName) -> EngineResult<bool> {
         for source in controlled(&self.state.instances, seat_id) {
             if !self.in_play(source) || self.host_text_blanked(source)? {
                 continue;

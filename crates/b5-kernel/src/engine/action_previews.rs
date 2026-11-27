@@ -34,6 +34,9 @@ impl Engine {
         actor: &str,
         source: &CardInstance,
     ) -> EngineResult<()> {
+        if self.context.offers_only {
+            return Ok(());
+        }
         let Some(behavior) = self.behavior(source)? else {
             return Ok(());
         };
@@ -148,6 +151,9 @@ impl Engine {
         source: &CardInstance,
         event: &EventBehavior,
     ) -> EngineResult<()> {
+        if self.context.offers_only {
+            return Ok(());
+        }
         let Some(behavior) = self.behavior(source)? else {
             return Ok(());
         };
@@ -243,6 +249,9 @@ impl Engine {
         &self,
         source: &CardInstance,
     ) -> EngineResult<()> {
+        if self.context.offers_only {
+            return Ok(());
+        }
         let id = self.behavior(source)?.map(|behavior| behavior.id.clone());
         if matches!(
             id.as_deref(),

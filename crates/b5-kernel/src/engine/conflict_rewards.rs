@@ -6,14 +6,17 @@
 use super::{
     Engine,
     content::get_behavior,
+    draw::DrawKind,
     error::{EngineError, EngineResult},
-    helpers::{active_factions, faction, literal, safe_integer},
+    helpers::{active_factions, controlled, faction, literal, safe_integer},
     post_dispatch::reconcile_restricted_influence,
 };
 use crate::model::{
     Behavior, CardInstance, CardType, ConflictBehavior, ConflictState, ConflictStateStatus,
-    ContinuityCardPolicy, DirectedChangeRecord, EffectOp, JsNumber, LeadersWorldConflictLosses,
-    OngoingCardPolicy, OperationRecord, PhaseName, ResponseCardPolicy, TurnRuleKind, ZoneName, js,
+    ContinuityCardPolicy, DirectedChangeRecord, DrawRecordKind, EffectOp, GroupServiceTargets,
+    JsNumber,
+    LeadersWorldConflictLosses, MarkName, OngoingCardPolicy, OperationRecord, PhaseName,
+    ResponseCardPolicy, TurnRuleKind, ZoneName, js, js::contains_word_ignore_ascii_case,
 };
 use serde_json::{Value, json};
 
@@ -651,16 +654,19 @@ impl Engine {
             .instances
             .get(source_id)
             .ok_or(EngineError::Invariant("an effect source is missing"))?;
-        guard(
-            self.def(source)?.primary_type == CardType::Group,
-            "applyOps: a group source",
-        )?;
+        let group = self.def(source)?.primary_type == CardType::Group;
         faction(&self.state, actor)?;
         let card_targets: Vec<&str> = targets
             .iter()
             .map(String::as_str)
             .filter(|target| self.state.instances.contains_key(*target))
             .collect();
+        if group {
+            if !card_targets.is_empty() {
+                self.card_targets_accept(actor, source_id, &card_targets, targets)?;
+            }
+            self.note_group_service_targets(source_id, targets)?;
+        }
         for op in ops {
             let value = serde_json::to_value(op).map_err(|error| {
                 EngineError::Unrepresentable(format!("an effect op did not serialize: {error}"))
@@ -675,6 +681,10 @@ impl Engine {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
                                 || kind == "purgeMark"
+                            || kind == "grantCombatRestriction"
+                            || kind == "grantAbilityConversion"
+                            || kind == "participationPolicy"
+                            || kind == "addMark"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -684,6 +694,50 @@ impl Engine {
             self.check_shadow_war_threshold()?;
         }
         self.record_babylon_milestone()
+    }
+
+    // ts: Engine.applyApplicableOps, a group source's targets
+    fn note_group_service_targets(
+        &mut self,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let source_generation = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?
+            .entry_generation;
+        let turn = self.state.turn;
+        for id in targets {
+            let target = self.state.instances.get(id);
+            let conflict = self.state.conflicts.iter().any(|c| c.id == *id);
+            if !conflict
+                && target.is_none_or(|card| {
+                    !self.in_play(card) || (card.face_down && !card.neutralized)
+                })
+            {
+                continue;
+            }
+            let target_generation = target.map(|card| card.entry_generation);
+            let records = self.state.group_service_targets.get_or_insert_default();
+            if !records.iter().any(|record| {
+                record.source_id == source_id
+                    && record.source_generation == source_generation
+                    && record.target_id == *id
+                    && record.target_generation == target_generation
+                    && record.turn == turn
+            }) {
+                records.push(GroupServiceTargets {
+                    source_id: source_id.to_owned(),
+                    source_generation,
+                    target_id: id.clone(),
+                    target_generation,
+                    turn,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// `applyOps` drops the card targets an effect does not apply to; a refusal is not
@@ -738,6 +792,23 @@ impl Engine {
         };
         let who = op.get("who").and_then(Value::as_str);
         match kind {
+            "drawCards" => {
+                let seat = if who == Some("target") {
+                    self.target_seat(&borrowed(targets), actor)
+                } else {
+                    actor.to_owned()
+                };
+                self.draw_for_effect(&seat, source_id, amount()?)?;
+                Ok(())
+            }
+            "grantAbilityConversion" => self.grant_ability_conversion(source_id, op, targets),
+            "participationPolicy" => self.add_participation_policy(actor, source_id, op, targets),
+            "addMark" => self.add_mark_op(actor, source_id, op, targets, amount()?),
+            "addConstructionToken" => self.add_construction_token(source_id),
+            "bankSponsorshipDiscount" => self.bank_sponsorship_discount(actor, op, amount()?),
+            "grantCombatRestriction" => {
+                self.grant_combat_restriction(actor, source_id, op, targets)
+            }
             "becomeIsaGlobalAftermath" => self.become_isa_global_aftermath(source_id),
             "convertConflict" => self.convert_conflict(actor, source_id, op),
             "timeJumpWin" => self.time_jump_win(actor, source_id),
@@ -861,6 +932,410 @@ impl Engine {
             }
             other => Err(EngineError::Unsupported(reward_op_path(other))),
         }
+    }
+
+    // ts: the drawCards op of Engine.applyApplicableOps
+    /// Priority draws are set only while a priority conflict collects them, which the port does
+    /// not run. Returns the drawn cards.
+    pub(crate) fn draw_for_effect(
+        &mut self,
+        seat: &str,
+        source_id: &str,
+        amount: f64,
+    ) -> EngineResult<Vec<String>> {
+        let generation = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?
+            .entry_generation;
+        let mut cards = Vec::new();
+        let mut attempts = 0.0;
+        while attempts < amount {
+            attempts += 1.0;
+            let deck = self.deck(seat);
+            if deck.is_empty() {
+                break;
+            }
+            let before = self.state.draw_history.as_ref().map_or(0, Vec::len);
+            let context = DrawKind {
+                kind: DrawRecordKind::CardEffect,
+                influence_paid: None,
+            };
+            if !self.draw_one(seat, &deck, context)? {
+                continue;
+            }
+            if let Some(record) = self
+                .state
+                .draw_history
+                .as_mut()
+                .and_then(|history| history.get_mut(before))
+            {
+                record.source_id = Some(source_id.to_owned());
+                record.source_generation = Some(generation);
+            }
+            cards.extend(deck.first().cloned());
+        }
+        Ok(cards)
+    }
+
+    // ts: Engine.ongoingActionId
+    /// The current card action, when it is this source's.
+    pub(crate) fn ongoing_action_id(&self, source_id: &str) -> EngineResult<Option<String>> {
+        let generation = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?
+            .entry_generation;
+        let current = self.context.current_source_action_id.as_deref();
+        Ok(self
+            .state
+            .source_actions
+            .iter()
+            .flatten()
+            .find(|action| Some(action.id.as_str()) == current)
+            .filter(|action| action.source_id == source_id && action.generation == generation)
+            .map(|action| action.id.clone()))
+    }
+
+    // ts: the grantAbilityConversion op of Engine.applyApplicableOps
+    fn grant_ability_conversion(
+        &mut self,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let mut fields = op
+            .get("conversion")
+            .and_then(Value::as_object)
+            .cloned()
+            .ok_or(EngineError::Unsupported("applyOps: a conversion without fields"))?;
+        fields.insert("untilTurn".to_owned(), json!(self.state.turn));
+        if let Some(action_id) = self.ongoing_action_id(source_id)? {
+            fields.insert("cardActionId".to_owned(), json!(action_id));
+        }
+        for id in targets {
+            let Some(target) = self.state.instances.get(id) else {
+                continue;
+            };
+            if !self.in_play(target) || self.def(target)?.primary_type != CardType::Character {
+                continue;
+            }
+            let conversion = literal(Value::Object(fields.clone()))?;
+            self.state
+                .instances
+                .get_mut(id)
+                .ok_or(EngineError::Invariant("an effect target is missing"))?
+                .ability_conversions
+                .get_or_insert_default()
+                .push(conversion);
+        }
+        Ok(())
+    }
+
+    // ts: the participationPolicy op of Engine.applyApplicableOps
+    /// Only the "highest" policy of one conflict is translated.
+    fn add_participation_policy(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let one_conflict = op.get("oneConflict").and_then(Value::as_bool);
+        guard(
+            op.get("kind").and_then(Value::as_str) != Some("highest")
+                || one_conflict != Some(true)
+                || op.get("requireInitiated").is_some(),
+            "applyOps: a participation policy",
+        )?;
+        let action_id = self.ongoing_action_id(source_id)?;
+        let id = format!("participation-policy-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut fields = serde_json::Map::new();
+        fields.insert("id".to_owned(), json!(id));
+        fields.insert("kind".to_owned(), json!("highest"));
+        fields.insert("actorSeat".to_owned(), json!(actor));
+        fields.insert("turn".to_owned(), json!(self.state.turn));
+        fields.insert("sourceId".to_owned(), json!(source_id));
+        if let Some(target) = targets.first().and_then(|id| self.state.instances.get(id)) {
+            fields.insert("targetId".to_owned(), json!(target.id));
+            fields.insert("generation".to_owned(), json!(target.entry_generation));
+        }
+        fields.insert("oneConflict".to_owned(), json!(true));
+        if let Some(action_id) = action_id {
+            fields.insert("cardActionId".to_owned(), json!(action_id));
+        }
+        let policy = literal(Value::Object(fields))?;
+        self.state
+            .participation_policies
+            .get_or_insert_default()
+            .push(policy);
+        self.record_benefit(json!({
+            "kind": "participationEffect",
+            "seatId": actor,
+            "amount": 1,
+            "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the addMark op of Engine.applyApplicableOps, with markCompatible, markGainAllowed,
+    // markGainAmount and aidMarkGained
+    /// A lasting grant link, Unsung Hero, Shadowwatch, the doom agenda round and Temporary Aid
+    /// are refused.
+    fn add_mark_op(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+        amount: f64,
+    ) -> EngineResult<()> {
+        guard(
+            op.get("ongoing").is_some() || op.get("suppressFirstNewBonus").is_some(),
+            "addMark: a lasting or unboosted grant",
+        )?;
+        let mark: MarkName = literal(
+            op.get("mark")
+                .cloned()
+                .ok_or(EngineError::Unsupported("applyOps: a mark op without a mark"))?,
+        )?;
+        let to_ambassador = op.get("toActorAmbassador").and_then(Value::as_bool) == Some(true);
+        let host = match targets.first().filter(|_| !to_ambassador) {
+            Some(id) => self.state.instances.get(id),
+            None => self.ambassador_card(faction(&self.state, actor)?),
+        };
+        let host = host.ok_or_else(|| {
+            EngineError::Rejected("There is no mark recipient.".to_owned())
+        })?;
+        let host_id = host.id.clone();
+        let controller = host.controller_seat.clone();
+        let seat = faction(&self.state, &controller)?;
+        let mut allowed = !self.faction_mark_gain_blocked(&controller, mark)?
+            && !(mark == MarkName::Shadow && self.faction_has_mark(seat, MarkName::Vorlon)?)
+            && !(mark == MarkName::Vorlon && self.faction_has_mark(seat, MarkName::Shadow)?)
+            && !super::blanking::unstuck_placeholder(Some(host));
+        if allowed && mark == MarkName::Shadow {
+            for card in controlled(&self.state.instances, &controller) {
+                if self.in_play(card)
+                    && self
+                        .effective_bold_traits(card)?
+                        .iter()
+                        .any(|name| contains_word_ignore_ascii_case(name, "Ranger"))
+                {
+                    allowed = false;
+                    break;
+                }
+            }
+        }
+        if allowed && !self.host_text_blanked(host)? {
+            allowed = !self.behavior(host)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .and_then(|c| c.cannot_gain_marks.as_ref())
+                    .is_some_and(|marks| marks.contains(&mark))
+            });
+        }
+        if !allowed {
+            return self.log("public", "The mark grant fails.", None);
+        }
+        for source in self.state.instances.values() {
+            let kind = self.continuity_kind(source)?;
+            guard(
+                kind == Some(ContinuityCardPolicy::Unsung)
+                    && source.attached_to.as_deref() == Some(host_id.as_str()),
+                "addMark: Unsung Hero",
+            )?;
+            guard(
+                mark == MarkName::Shadow && kind == Some(ContinuityCardPolicy::Shadowwatch),
+                "addMark: Shadowwatch",
+            )?;
+        }
+        guard(mark == MarkName::Doom, "addMark: an agenda round occurrence")?;
+        guard(
+            matches!(mark, MarkName::Shadow | MarkName::Vorlon)
+                && !self
+                    .active_turn_rules(TurnRuleKind::TemporaryAid)
+                    .is_empty(),
+            "addMark: Temporary Aid",
+        )?;
+        let mut gained = safe_integer(amount, "addMark")?;
+        let host = self
+            .state
+            .instances
+            .get(&host_id)
+            .ok_or(EngineError::Invariant("a mark recipient"))?;
+        if gained > 0
+            && self.in_play(host)
+            && self.mark_total(host, mark)? == 0.0
+            && !self.host_text_blanked(host)?
+            && let Some(extra) = self
+                .behavior(host)?
+                .and_then(|b| b.character.as_ref().and_then(|c| c.first_new_mark_extra))
+        {
+            gained += safe_integer(extra.0, "firstNewMarkExtra")?;
+        }
+        let host = self
+            .state
+            .instances
+            .get_mut(&host_id)
+            .ok_or(EngineError::Invariant("a mark recipient"))?;
+        let generation = host.entry_generation;
+        let slot = match mark {
+            MarkName::Conspiracy => &mut host.marks.conspiracy,
+            MarkName::Destiny => &mut host.marks.destiny,
+            MarkName::Doom => &mut host.marks.doom,
+            MarkName::Shadow => &mut host.marks.shadow,
+            MarkName::Strife => &mut host.marks.strife,
+            MarkName::Vorlon => &mut host.marks.vorlon,
+        };
+        *slot = Some(slot.unwrap_or(0) + gained);
+        self.record_benefit(json!({
+            "kind": "markGrant",
+            "targetEntryGeneration": generation,
+            "seatId": controller,
+            "amount": gained,
+            "mark": mark,
+            "targetInstanceId": host_id,
+            "sourceInstanceId": source_id,
+        }))
+    }
+
+    // ts: the addConstructionToken op of Engine.applyApplicableOps
+    fn add_construction_token(&mut self, source_id: &str) -> EngineResult<()> {
+        let source = self
+            .state
+            .instances
+            .get_mut(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?;
+        let tokens = source.construction_tokens.unwrap_or(0) + 1;
+        source.construction_tokens = Some(tokens);
+        let source = self
+            .state
+            .instances
+            .get(source_id)
+            .ok_or(EngineError::Invariant("an effect source is missing"))?;
+        let summary = format!(
+            "{} has {tokens} construction tokens.",
+            self.def(source)?.name
+        );
+        self.log("public", &summary, None)
+    }
+
+    // ts: the bankSponsorshipDiscount op of Engine.applyApplicableOps
+    fn bank_sponsorship_discount(
+        &mut self,
+        actor: &str,
+        op: &Value,
+        amount: f64,
+    ) -> EngineResult<()> {
+        let amount = safe_integer(amount, "bankSponsorshipDiscount")?;
+        let turn = self.state.turn;
+        let named = |key: &str| {
+            op.get(key)
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+        };
+        let typed = ["trait", "race", "cardType"]
+            .iter()
+            .any(|key| named(key).is_some());
+        let entry = if typed {
+            let mut fields = serde_json::Map::new();
+            fields.insert("amount".to_owned(), json!(amount));
+            for key in ["trait", "race", "cardType"] {
+                if let Some(value) = op.get(key) {
+                    fields.insert(key.to_owned(), value.clone());
+                }
+            }
+            fields.insert("turn".to_owned(), json!(turn));
+            Some(literal(Value::Object(fields))?)
+        } else {
+            None
+        };
+        let seat = self
+            .state
+            .factions
+            .iter_mut()
+            .find(|seat| seat.seat_id == actor)
+            .ok_or(EngineError::Invariant("a seat is missing"))?;
+        match entry {
+            Some(entry) => seat
+                .typed_sponsorship_discounts
+                .get_or_insert_default()
+                .push(entry),
+            None => {
+                seat.banked_sponsorship_discount =
+                    Some(seat.banked_sponsorship_discount.unwrap_or(0) + amount);
+            }
+        }
+        Ok(())
+    }
+
+    // ts: the grantCombatRestriction op of Engine.applyApplicableOps
+    /// The op's one card target. The other recipient lists are not translated.
+    fn grant_combat_restriction(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        guard(
+            op.get("recipients").is_some(),
+            "grantCombatRestriction: a recipient list",
+        )?;
+        let kind = op
+            .get("restriction")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported(
+                "applyOps: a restriction without a kind",
+            ))?;
+        let Some(recipient_id) = targets
+            .first()
+            .filter(|id| self.state.instances.contains_key(*id))
+        else {
+            return Ok(());
+        };
+        let action_id = self.ongoing_action_id(source_id)?;
+        let id = format!("combat-restriction-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let turn = self.state.turn;
+        let recipient = self
+            .state
+            .instances
+            .get_mut(recipient_id)
+            .ok_or(EngineError::Invariant("an effect target is missing"))?;
+        let generation = recipient.entry_generation;
+        let controller = recipient.controller_seat.clone();
+        let mut fields = serde_json::Map::new();
+        if kind == "no-attacks-on-actor-characters" {
+            fields.insert("protectedSeat".to_owned(), json!(actor));
+        }
+        fields.insert("id".to_owned(), json!(id));
+        fields.insert("kind".to_owned(), json!(kind));
+        fields.insert("generation".to_owned(), json!(generation));
+        fields.insert("untilTurn".to_owned(), json!(turn));
+        if let Some(action_id) = action_id {
+            fields.insert("cardActionId".to_owned(), json!(action_id));
+        }
+        recipient
+            .combat_restrictions
+            .get_or_insert_default()
+            .push(literal(Value::Object(fields))?);
+        self.record_benefit(json!({
+            "kind": "combatRestriction",
+            "seatId": controller,
+            "amount": 1,
+            "targetInstanceId": recipient_id,
+            "sourceInstanceId": source_id,
+            "combatRestrictionId": id,
+            "targetEntryGeneration": generation,
+        }))?;
+        if kind == "ignore-leader-military" {
+            self.check_neutralization(recipient_id)?;
+        }
+        Ok(())
     }
 
     /// `agendaRoundObserve`: only a Forging round agenda records a threshold.

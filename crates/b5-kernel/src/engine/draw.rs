@@ -439,7 +439,7 @@ impl Engine {
 
     // ts: Engine.deck
     /// The seat's deck, top first. `replacementPlanningActor` is set only inside planning reads.
-    fn deck(&self, seat_id: &str) -> Vec<String> {
+    pub(crate) fn deck(&self, seat_id: &str) -> Vec<String> {
         self.state
             .deck_order
             .get(seat_id)
