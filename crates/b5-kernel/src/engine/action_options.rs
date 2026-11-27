@@ -590,6 +590,21 @@ impl Engine {
     /// The families from Fast Transport to the Leaders' World options.
     fn entry_and_special_actions_guard(&self, actor: &str) -> EngineResult<()> {
         let turn = self.state.turn;
+        guard(
+            self.state.phase == PhaseName::Action
+                && self.state.substep != "mercenary"
+                && self.any_live_behavior(|card, behavior| {
+                    card.controller_seat == actor
+                        && !card.rotated
+                        && !card.neutralized
+                        && card.neutralized_at_turn != Some(turn)
+                        && behavior
+                            .group
+                            .as_ref()
+                            .is_some_and(|group| group.additional_psi_inspection == Some(true))
+                })?,
+            "Psi Corps Intelligence action conflict",
+        )?;
         for card in self.character_action_sources(actor, None)? {
             guard(card.fast_transport.is_some(), "fastTransportGrant")?;
         }
