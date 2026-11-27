@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -1206,7 +1206,7 @@
       "faction": "Psi Corps",
       "race": "Human",
       "title": "Psi Corps — Thought Police",
-      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen provides an affordable first telepath; sponsor Psi Corps cards to grow influence below ten, then recruit the stronger Psi Cops. Commit another character before Bester supports your own conflict. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath. Ego Boost gives Lindstrom real search targets and uses Conspiracy Marks for stronger temporary Psi. Psionic Sabotage and Say What They Want broaden opposition, but grant their permission to all players. Black Omega Squadron belongs here as a Corps enhancement; Fighters and Elite Black Omega are singletons. Use one Mother/Father/Thought Police transition. Be Seeing You may go on different participants or be discarded for its income veto; permanent Exercises copies need different recipients. Drop Your Barriers replaces one Ego Boost: sustain +4 Psi support/opposition on a current-Psi-seven teep when useful, pricing the extra two incoming Psi-attack damage. Two Ego Boost remain as Lindstrom search targets. Keep one Commercial Telepaths for diplomatic flexibility and retain Black Omega Squadron. Syria Planum replaces Reprogramming Team. It can supply Military opposition to conflicts targeting your faction or a card in it, and a character may lead it using Psi or Leadership.",
+      "description": "Open with Bester, Black Omega Pilot, The Corps Is Mother and The Corps is Father. Sponsor the 5-cost Pilot once you have enough influence. Use Mother to gain influence from sponsoring Psi Corps cards below ten, then recruit stronger Psi Cops. The Pilot can contribute 3 Psi before Bester supports your own conflict. Use a character with at least 5 Psi to support Psi Attack first. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath. Ego Boost gives Lindstrom real search targets and uses Conspiracy Marks for stronger temporary Psi. Psionic Sabotage and Say What They Want broaden opposition, but grant their permission to all players. Black Omega Squadron belongs here as a Corps enhancement; Fighters and Elite Black Omega are singletons. Use one Mother/Father/Thought Police transition. Be Seeing You may go on different participants or be discarded for its income veto; permanent Exercises copies need different recipients. Drop Your Barriers replaces one Ego Boost: sustain +4 Psi support/opposition on a current-Psi-seven teep when useful, pricing the extra two incoming Psi-attack damage. Two Ego Boost remain as Lindstrom search targets. Keep one Commercial Telepaths for diplomatic flexibility and retain Black Omega Squadron. Syria Planum replaces Reprogramming Team. It can supply Military opposition to conflicts targeting your faction or a card in it, and a character may lead it using Psi or Leadership.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1214,7 +1214,7 @@
       ],
       "ambassador": 128,
       "opening": [
-        231,
+        139,
         1480,
         1481
       ],
@@ -1258,7 +1258,7 @@
         },
         {
           "printingId": 139,
-          "count": 2,
+          "count": 3,
           "name": "Black Omega Pilot"
         },
         {
@@ -1280,11 +1280,6 @@
           "printingId": 174,
           "count": 1,
           "name": "Bruder"
-        },
-        {
-          "printingId": 231,
-          "count": 1,
-          "name": "Chen Hikaru"
         },
         {
           "printingId": 253,
