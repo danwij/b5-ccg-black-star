@@ -9,6 +9,8 @@ function setup(){
  session.observation={...engine.project("seat-1"),status:"playing"};
  session.lobby={matchId:engine.state.matchId,you:"seat-1",seats:[{seatId:"seat-1",controller:"human"},{seatId:"seat-2",controller:"human"}],status:"playing"} as LobbyView;
  Reflect.set(session,"socket",{readyState:1,send:(value:string)=>sent.push(JSON.parse(value)),close:()=>{}});
+ // These cases describe a player who is in the table call when private audio starts or ends.
+ Reflect.set(session,"callWanted",true);
  return {session,sent,receive:(message:unknown)=>Reflect.get(session,"onMessage").call(session,message)};
 }
 afterEach(()=>vi.unstubAllGlobals());

@@ -25,7 +25,7 @@ export type MatchSessionListener = {
   onStatus?: (status: string) => void;
   onChatMessage?: (message: ChatMessageView) => void;
   onChatHistory?: (messages: ChatMessageView[]) => void;
-  onChatError?: (message: string) => void;
+  onChatError?: (message: string, clientMsgId?: string) => void;
   onVoiceCall?: (call: Extract<ServerMessage,{type:"voiceCall"}> | null) => void;
   onVoiceSpeaking?: (seatId: string, speaking: boolean) => void;
   onVoiceMute?: (seatId: string, muted: boolean) => void;
@@ -47,6 +47,7 @@ export class MatchSession {
     this.listeners.onMoveCue?.(cue);
     this.listeners.onObservation?.(observation);
     if (observation.status === "finished" && !cue) {
+      this.resetCall();
       this.teardownVoice();
       this.listeners.onStatus?.(matchResult(observation)!.announcement);
     } else this.listeners.onStatus?.(cue ? "Watching moves · Pause (P) or Next (N)" :
@@ -71,6 +72,11 @@ export class MatchSession {
   chatMessages: ChatMessageView[] = [];
   speakingSeats = new Set<string>();
   mutedSeats = new Map<string, boolean>();
+  /** Seats currently in the table call, whether or not this player joined it. */
+  callSeats = new Set<string>();
+  /** This player chose to be in the table call. Voice never starts without it. */
+  private callWanted = false;
+  private soundMuted = false;
   voiceStatus: "idle" | "connecting" | "connected" | "denied" | "error" = "idle";
   private socket: WebSocket | null = null;
   private readonly listeners: MatchSessionListener;
@@ -235,15 +241,56 @@ export class MatchSession {
     return this.lobby.seats.filter((seat) => seat.controller === "human").length >= 2;
   }
 
-  sendChat(channel: ChatChannel, text: string): void {
-    if (!this.lobby?.matchId || !this.socialEnabled()) return;
+  /** Returns the client message id, so a rejection can be matched to this message. */
+  sendChat(channel: ChatChannel, text: string): string | null {
+    if (!this.lobby?.matchId || !this.socialEnabled()) return null;
+    const clientMsgId = crypto.randomUUID();
     this.send({
       type: "sendChat",
       matchId: this.lobby.matchId,
       channel,
       text,
-      clientMsgId: crypto.randomUUID(),
+      clientMsgId,
     });
+    return clientMsgId;
+  }
+
+  /** In the table call: connected, or connecting after pressing Join. */
+  inCall(): boolean {
+    return this.callWanted;
+  }
+
+  joinCall(): void {
+    if (!this.socialEnabled() || this.callWanted) return;
+    this.callWanted = true;
+    void this.ensureVoice();
+    this.listeners.onVoiceStatus?.(this.voiceStatus);
+  }
+
+  leaveCall(): void {
+    if (!this.callWanted) return;
+    this.callWanted = false;
+    // A private call keeps its own audio; only table audio stops here.
+    if (!this.voiceScope && !this.voiceSuspendedForCall) this.teardownVoice(false);
+    if (this.lobby?.you) this.callSeats.delete(this.lobby.you);
+    if (this.lobby?.matchId) this.send({ type: "voiceLeave", matchId: this.lobby.matchId });
+    this.listeners.onVoiceStatus?.(this.voiceStatus);
+  }
+
+  /** Joined without a usable microphone: this player hears the call but cannot talk. */
+  micBlocked(): boolean {
+    return this.voice?.listenOnly ?? false;
+  }
+
+  isSoundMuted(): boolean {
+    return this.soundMuted;
+  }
+
+  toggleSoundMute(): boolean {
+    this.soundMuted = !this.soundMuted;
+    this.voice?.setOutputMuted(this.soundMuted);
+    this.listeners.onVoiceStatus?.(this.voiceStatus);
+    return this.soundMuted;
   }
 
   submitMonitoredDeal(intent:MonitoredDealIntent):boolean {
@@ -287,7 +334,7 @@ export class MatchSession {
   }
 
   async ensureVoice(): Promise<void> {
-    if (!this.socialEnabled() || this.voiceStarted || this.voiceSuspendedForCall || !this.lobby?.matchId) return;
+    if (!this.callWanted || !this.socialEnabled() || this.voiceStarted || this.voiceSuspendedForCall || !this.lobby?.matchId) return;
     this.voiceStarted = true;
     this.send({ type: "voiceReady", matchId: this.lobby.matchId });
   }
@@ -370,6 +417,7 @@ export class MatchSession {
     this.clearPendingChoice();
     this.playback.reset();
     this.listeners.onMoveCue?.(null);
+    this.resetCall();
     this.teardownVoice();
     this.socket?.close();
     this.socket = null;
@@ -387,6 +435,12 @@ export class MatchSession {
     sessionStorage.removeItem(STORAGE_MATCH);
     this.dispose();
     this.listeners.onReconnectUnavailable?.();
+  }
+
+  /** Forget the table call entirely: a new table starts with nobody joined. */
+  private resetCall(): void {
+    this.callWanted = false;
+    this.callSeats.clear();
   }
 
   private teardownVoice(clearCall=true): void {
@@ -410,6 +464,7 @@ export class MatchSession {
     this.observation = null;
     this.lobby = null;
     this.chatMessages = [];
+    this.resetCall();
     this.teardownVoice();
     this.clearSavedSession();
     this.listeners.onStatus?.("Opening session…");
@@ -507,7 +562,7 @@ export class MatchSession {
       return;
     }
     if (message.type === "chatError") {
-      this.listeners.onChatError?.(message.message);
+      this.listeners.onChatError?.(message.message, message.clientMsgId);
       return;
     }
     if (message.type === "chatHistory") {
@@ -555,6 +610,9 @@ export class MatchSession {
         this.observation = null;
         this.deckSubmitted = false;
         this.openingSubmitted = false;
+        this.chatMessages = [];
+        this.resetCall();
+        this.teardownVoice();
       }
       this.lobby = message.lobby;
       if (message.lobby.status === "finished") sessionStorage.removeItem(STORAGE_MATCH);
@@ -609,9 +667,18 @@ export class MatchSession {
   }
 
   private async onVoicePeer(message: Extract<ServerMessage, { type: "voicePeer" }>): Promise<void> {
-    if (!this.socialEnabled()||message.callId!==this.voiceScope||this.voiceSuspendedForCall&&!message.callId) return;
+    if (!this.socialEnabled()) return;
+    if (!message.callId) {
+      // The table-call roster reaches every human seat, joined or not.
+      this.callSeats = new Set(message.peers.map((peer) => peer.seatId));
+      if (!this.voiceScope) for (const seatId of [...this.speakingSeats]) if (!this.callSeats.has(seatId)) this.speakingSeats.delete(seatId);
+      this.listeners.onVoiceStatus?.(this.voiceStatus);
+    }
+    if (message.callId!==this.voiceScope||this.voiceSuspendedForCall&&!message.callId) return;
     const scope=message.callId;
     for (const peer of message.peers) this.mutedSeats.set(peer.seatId, peer.muted);
+    // Audio connects only for a player who asked to be in the table call.
+    if (!scope && (!this.callWanted || !message.peers.some((peer) => peer.seatId === message.you))) return;
     if (!this.voice) {
       this.voice = new VoiceSession({
         onSignal: (toSeatId, signal) => this.forwardSignal(toSeatId, signal),
@@ -624,14 +691,17 @@ export class MatchSession {
           this.listeners.onVoiceStatus?.(status, detail);
         },
       });
+      this.voice.setOutputMuted(this.soundMuted);
     }
-    await this.voice.start(
+    const voice = this.voice;
+    await voice.start(
       message.you,
       message.peers.map((peer) => peer.seatId),
       message.iceServers,
     );
-    if (this.lobby?.matchId) {
-      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: this.voice.isMuted,...(scope?{callId:scope}:{}) });
+    // Leaving the call while the microphone prompt is open tears this audio down.
+    if (this.voice === voice && this.lobby?.matchId) {
+      this.send({ type: "voiceMute", matchId: this.lobby.matchId, muted: voice.isMuted,...(scope?{callId:scope}:{}) });
     }
   }
 

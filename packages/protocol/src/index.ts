@@ -126,7 +126,10 @@ export type ClientMessage =
   | { type: "setPreference"; matchId: string; autoDeclineOptional: boolean }
   | { type: "sendChat"; matchId: string; channel: ChatChannel; text: string; clientMsgId: string }
   | { type: "voiceCall"; matchId: string; op: "invite" | "accept" | "decline" | "leave"; toSeatId?: string; callId?: string }
+  /** Join the table call; with `callId`, attach to a consented private call instead. */
   | { type: "voiceReady"; matchId: string; callId?: string }
+  /** Leave the table call. */
+  | { type: "voiceLeave"; matchId: string }
   | { type: "voiceSignal"; matchId: string; toSeatId: string; signal: VoiceSignalPayload; callId?: string }
   | { type: "voiceSpeaking"; matchId: string; speaking: boolean; callId?: string }
   | { type: "voiceMute"; matchId: string; muted: boolean; callId?: string };
@@ -157,6 +160,7 @@ export type ServerMessage =
       type: "voicePeer";
       callId?: string;
       matchId: string;
+      /** Seats currently in this call. Every human seat at the table receives the table roster. */
       peers: Array<{ seatId: string; muted: boolean }>;
       iceServers: IceServerConfig[];
       /** Local seat should create offers toward seats with a lower seatId (mesh bootstrap). */

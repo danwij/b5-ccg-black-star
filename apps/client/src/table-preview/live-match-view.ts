@@ -1,6 +1,6 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { SeatObservation } from "@b5/rules-api";
-import type { TableLabView, TableSocialView } from "../table-screen";
+import type { TableLabView } from "../table-screen";
 import { graphicsLabel, type TableGraphics } from "../table-graphics";
 import { matchPresentation } from "./match-presentation";
 import type { LiveTableView, PreviewAction } from "./table-preview-screen";
@@ -15,9 +15,8 @@ import { turnActionPrompt } from "../turn-action-prompt";
 import { conflictTokenCards } from "../conflict-tokens";
 
 export function liveMatchView(observation: SeatObservation, catalog: readonly OwnerCardFace[], status: string,
-  quality: TableGraphics, social: TableSocialView, lab: TableLabView | null,
-  opponentSeat: string | undefined, onAction: (id: string) => void, onCard: (id: string) => void,
-  onDraft: (text: string) => void): LiveTableView {
+  quality: TableGraphics, lab: TableLabView | null,
+  opponentSeat: string | undefined, onAction: (id: string) => void, onCard: (id: string) => void): LiveTableView {
   const lines = [`Turn ${observation.turn} · ${observation.phase} · ${observation.substep}`,
     matchResult(observation)?.announcement ?? observation.pending?.publicPrompt ?? "Waiting for the next decision.", status];
   for (const seat of observation.factions) {
@@ -45,18 +44,6 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
   if (observation.factions.length > 2) for (const seat of observation.factions.filter(seat => seat.seatId !== observation.recipient))
     add(`opponent:${seat.seatId}`, `View opponent: ${seat.displayName}${seat.seatId === opponentSeat ? " (shown)" : ""}`);
   if (lab) for (const seat of lab.seats) add(`lab:${seat.seatId}`, `${seat.seatId === lab.activeSeatId ? "Viewing" : "View as"} ${seat.label}`);
-  if (social.enabled) {
-    add("channel:all", "Chat: Everyone");
-    for (const seat of social.humans.filter(seat => seat.seatId !== observation.recipient)) add(`channel:${seat.seatId}`, `Chat: ${seat.displayName}`);
-    add("mic", social.micMuted ? "Unmute microphone" : "Mute microphone");
-    add("send", "Send chat message");
-    lines.push(`Chat: ${social.channel === "all" ? "Everyone" : social.humans.find(seat => seat.seatId === social.channel)?.displayName ?? social.channel}. ${social.voiceStatus}`);
-    for (const message of social.messages.filter(message => social.channel === "all" ? message.channel === "all" :
-      typeof message.channel === "object" && ((message.fromSeatId === observation.recipient && message.channel.dm === social.channel) ||
-        (message.fromSeatId === social.channel && message.channel.dm === observation.recipient))).slice(-10)) {
-      lines.push(`${social.humans.find(seat => seat.seatId === message.fromSeatId)?.displayName ?? message.fromSeatId}: ${message.text}`);
-    }
-  }
   const commandPrompt = turnActionPrompt(observation);
   const summary = [lines[0], observation.pending?.youAreChooser && commandPrompt ? "" :
     observation.pending?.decision?.prompt ?? lines[1],
@@ -77,7 +64,7 @@ export function liveMatchView(observation: SeatObservation, catalog: readonly Ow
       const option = cardTargetOption(observation, id);
       if (option) onAction(`legal:${option}`);
       else onCard(id);
-    }, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
+    } };
 }
 
 /** Per-owner cache of immutable observation presentations; fresh callbacks on every draw. */
@@ -86,23 +73,22 @@ export function createLiveMatchView(): typeof liveMatchView & { clear(): void } 
   let catalogGeneration: readonly OwnerCardFace[] | undefined;
   const views = new Map<string, LiveTableView>();
   const clear = () => { generation = undefined; catalogGeneration = undefined; views.clear(); };
-  const render: typeof liveMatchView = (observation, catalog, status, quality, social, lab, opponentSeat, onAction, onCard, onDraft) => {
+  const render: typeof liveMatchView = (observation, catalog, status, quality, lab, opponentSeat, onAction, onCard) => {
     if (generation !== observation || catalogGeneration !== catalog) {
       views.clear(); generation = observation; catalogGeneration = catalog;
     }
-    // Social content and local status can change without a new authoritative observation.
-    const key = JSON.stringify([opponentSeat, status, quality, lab, social.enabled ?
-      [social.channel, social.messages, social.draft, social.micMuted, social.voiceStatus, social.humans] : false]);
+    // Local status can change without a new authoritative observation.
+    const key = JSON.stringify([opponentSeat, status, quality, lab]);
     let view = views.get(key);
     if (!view) {
-      view = liveMatchView(observation, catalog, status, quality, social, lab, opponentSeat, onAction, onCard, onDraft);
+      view = liveMatchView(observation, catalog, status, quality, lab, opponentSeat, onAction, onCard);
       if (views.size >= 16) views.delete(views.keys().next().value!);
       views.set(key, view);
     }
     return { ...view, onAction, onInspectCard: onCard, onCard: id => {
       const option = cardTargetOption(observation, id);
       if (option) onAction(`legal:${option}`); else onCard(id);
-    }, chat: social.enabled ? { draft: social.draft, onDraft, onSend: () => onAction("send") } : undefined };
+    } };
   };
   return Object.assign(render, { clear });
 }

@@ -116,7 +116,7 @@ export class AuthStore {
 export const CLIENT_MESSAGE_TYPES = new Set([
   "configureLobby", "authenticate", "createTutorial", "advanceTutorial", "createPractice", "createLobby", "createLab", "setLabSeat", "joinLobby",
   "submitDeck", "acknowledge", "selectOpening", "startMatch", "submitCommand", "requestSnapshot", "spectate", "setPreference",
-  "sendChat", "voiceReady", "voiceSignal", "voiceSpeaking", "voiceMute", "voiceCall",
+  "sendChat", "voiceReady", "voiceLeave", "voiceSignal", "voiceSpeaking", "voiceMute", "voiceCall",
 ]);
 export function canSend(user: Account, message: ClientMessage): boolean {
   if (!CLIENT_MESSAGE_TYPES.has(message.type)) return false;

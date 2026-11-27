@@ -3,7 +3,6 @@ import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
 import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
-import type { ChatMessageView } from "@b5/protocol";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { ambassadorFaceForSeat, loadAmbassadorPortrait } from "./ambassador-portrait";
 import { composeCard } from "./card-view";
@@ -16,10 +15,8 @@ import type { TutorialArea } from "@b5/protocol";
 import {
   hitTable,
   layoutMatchTable,
-  type ChatChannelId,
   type TableHitBox,
   type TableLayoutModel,
-  type TableSocialLayoutOpts,
 } from "./table-layout";
 
 export type TableScreenHandlers = {
@@ -31,24 +28,7 @@ export type TableScreenHandlers = {
   /** Read-only inspection, even when clicking the card itself would select a target. */
   onInspectSource?: (viewRef: string) => void;
   onRender?: () => void;
-  onChatChannel?: (channel: ChatChannelId) => void;
-  onChatSend?: (text: string) => void;
-  onChatComposeFocus?: () => void;
-  onMicToggle?: () => void;
-  onSeatChat?: (seatId: string) => void;
   onLabSeat?: (seatId: string) => void;
-};
-
-export type TableSocialView = {
-  enabled: boolean;
-  channel: ChatChannelId;
-  messages: ChatMessageView[];
-  draft: string;
-  speakingSeats: ReadonlySet<string>;
-  micMuted: boolean;
-  voiceStatus: string;
-  humans: Array<{ seatId: string; displayName: string }>;
-  catalog: readonly OwnerCardFace[];
 };
 
 export type TableLabView = {
@@ -93,8 +73,6 @@ export class TableScreen {
   private resourcesTop = 0;
   private resourceRects: Array<{x:number;y:number;w:number;h:number}> = [];
   private renderToken = 0;
-  private chatInput: HTMLInputElement | null = null;
-  private draft = "";
   private actionPage = 0;
   private handPage = 0;
   getHandControls(): Array<{id:string;label:string}> {
@@ -194,25 +172,12 @@ export class TableScreen {
     this.closeDiscard();
   }
 
-  getComposeDraft(): string {
-    return this.chatInput?.value ?? this.draft;
-  }
-
-  setComposeDraft(value: string): void {
-    this.draft = value;
-    if (this.chatInput) this.chatInput.value = value;
-  }
-
-  focusCompose(): void {
-    this.chatInput?.focus();
-  }
-
   async show(
     width: number,
     height: number,
     observation: SeatObservation,
     status: string,
-    social: TableSocialView | null = null,
+    catalog: readonly OwnerCardFace[] = [],
     lab: TableLabView | null = null,
     cardActionsOnCards = false,
     selectedOpponent?: string,
@@ -222,21 +187,12 @@ export class TableScreen {
     this.clearPromptPreview();
     const context = observation.recipient + ":" + (observation.pending?.decisionId ?? observation.version);
     if (context !== this.actionContext) { this.actionPage = 0; this.actionContext = context; }
-    this.redraw = () => { void this.show(width, height, observation, status, social, lab, cardActionsOnCards, selectedOpponent); };
+    this.redraw = () => { void this.show(width, height, observation, status, catalog, lab, cardActionsOnCards, selectedOpponent); };
     this.chrome.removeChildren();
     this.faces.removeChildren();
     this.stopTurnAttention();
     this.overlay.removeChildren();
     for (const child of this.resources.removeChildren()) child.destroy({children:true});
-    const socialOpts: TableSocialLayoutOpts | null =
-      social?.enabled
-        ? {
-            enabled: true,
-            humans: social.humans,
-            you: observation.recipient,
-            channel: social.channel,
-          }
-        : null;
     const labInset = lab ? (width < 800 ? 72 : 44) : 0;
     const resources = playerResourceLayout(width,playerResources(observation));
     this.resourcesTop=labInset;
@@ -245,14 +201,13 @@ export class TableScreen {
     const commandPrompt = turnActionPrompt(observation);
     const expandedDecision = Boolean(commandPrompt && commandPrompt.key !== this.dismissedTurnPrompt &&
       (!commandPrompt.startCollapsed || commandPrompt.key === this.expandedTurnPrompt) && !this.browsingDiscardSeat);
-    const layout = layoutMatchTable(width, height, observation, socialOpts, this.resourcesBottom, this.actionPage, cardActionsOnCards, selectedOpponent,
+    const layout = layoutMatchTable(width, height, observation, this.resourcesBottom, this.actionPage, cardActionsOnCards, selectedOpponent,
       {handPage:this.handPage,hideActionBar:expandedDecision});
     this.handPage = layout.handPage ?? 0;
     const leaveControl = layout.hits.find(hit=>hit.id==="menu:home");if(leaveControl)leaveControl.y+=this.resourcesBottom;
     this.layout = layout;
     this.actionPage = layout.actionPage;
     this.hits = [...layout.hits];
-    this.draft = social?.draft ?? this.draft;
 
     const felt = new Graphics();
     felt.rect(0, 0, width, height).fill(0x102018);
@@ -270,9 +225,6 @@ export class TableScreen {
       const text = new Text({text:`${cell.name}\n${cell.metrics}`,style:{fill:"#f7f3ea",fontSize:13,fontFamily:"Arial, sans-serif"}});
       text.position.set(cell.x,labInset+cell.y+4);this.resources.addChild(text);
     }
-
-    const catalog = social?.catalog ?? [];
-    const speaking = social?.speakingSeats ?? new Set<string>();
 
     const prompt = new Graphics();
     prompt.roundRect(layout.prompt.x, layout.prompt.y, layout.prompt.w, layout.prompt.h, 8).fill({ color: 0x1a2420, alpha: 0.92 });
@@ -294,9 +246,9 @@ export class TableScreen {
     // Paint decision feedback before any portrait or card artwork awaits.
     this.handlers.onRender?.();
 
-    await this.drawSeatPanel(layout.ownSeat, 0x24352c, observation, observation.recipient, catalog, speaking.has(observation.recipient), token);
+    await this.drawSeatPanel(layout.ownSeat, 0x24352c, observation, observation.recipient, catalog, token);
     for (const lane of layout.opponents) {
-      await this.drawSeatPanel(lane.seat, 0x1b2a22, observation, lane.seatId, catalog, speaking.has(lane.seatId), token);
+      await this.drawSeatPanel(lane.seat, 0x1b2a22, observation, lane.seatId, catalog, token);
     }
     if (token !== this.renderToken) return;
 
@@ -396,11 +348,6 @@ export class TableScreen {
       this.chrome.addChild(label);
     }
 
-    if (social?.enabled && layout.chat) {
-      await this.drawChatPanel(layout, observation, social, token);
-    } else {
-      this.clearChatInput();
-    }
     if (token !== this.renderToken) return;
 
     const raceBySeat = new Map(observation.factions.map((faction) => [faction.seatId, faction.race]));
@@ -738,32 +685,6 @@ export class TableScreen {
       this.handlers.onLabSeat?.(hit.id.slice("lab:seat:".length));
       return;
     }
-    if (hit.id.startsWith("chat:tab:")) {
-      const channel = hit.id.slice("chat:tab:".length) as ChatChannelId;
-      this.handlers.onChatChannel?.(channel);
-      return;
-    }
-    if (hit.id === "chat:compose") {
-      this.focusCompose();
-      this.handlers.onChatComposeFocus?.();
-      return;
-    }
-    if (hit.id === "chat:send") {
-      const text = this.getComposeDraft().trim();
-      if (text) {
-        this.handlers.onChatSend?.(text);
-        this.setComposeDraft("");
-      }
-      return;
-    }
-    if (hit.id === "chat:mic") {
-      this.handlers.onMicToggle?.();
-      return;
-    }
-    if (hit.kind === "seat" && hit.seatId && hit.id !== "seat:own") {
-      this.handlers.onSeatChat?.(hit.seatId);
-      return;
-    }
     if (hit.kind === "action") {
       this.handlers.onAction(hit.id.slice("action:".length));
       return;
@@ -782,7 +703,6 @@ export class TableScreen {
     this.renderToken += 1;
     this.redraw = null;
     this.actionContext = ""; this.actionPage = 0;
-    this.clearChatInput();
     this.root.destroy({ children: true });
   }
 
@@ -808,64 +728,12 @@ export class TableScreen {
     draw(start);
   }
 
-  private clearChatInput(): void {
-    this.chatInput?.remove();
-    this.chatInput = null;
-  }
-
-  /** Position the invisible chat input using the active canvas element. */
-  positionChatInput(canvas: HTMLCanvasElement, screenW: number, screenH: number): void {
-    const compose = this.layout?.chat?.compose;
-    if (!compose) {
-      this.clearChatInput();
-      return;
-    }
-    const bounds = canvas.getBoundingClientRect();
-    let input = this.chatInput;
-    if (!input) {
-      input = document.createElement("input");
-      input.type = "text";
-      input.maxLength = 280;
-      input.setAttribute("aria-label", "Chat message");
-      input.autocomplete = "off";
-      input.style.position = "absolute";
-      input.style.opacity = "0.01";
-      input.style.border = "0";
-      input.style.background = "transparent";
-      input.style.color = "transparent";
-      input.style.caretColor = "#f7f3ea";
-      input.style.zIndex = "5";
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          const text = input!.value.trim();
-          if (text) {
-            this.handlers.onChatSend?.(text);
-            input!.value = "";
-            this.draft = "";
-          }
-        }
-      });
-      input.addEventListener("input", () => {
-        this.draft = input!.value;
-      });
-      document.body.appendChild(input);
-      this.chatInput = input;
-    }
-    input.value = this.draft;
-    input.style.left = `${bounds.left + (compose.x / screenW) * bounds.width}px`;
-    input.style.top = `${bounds.top + (compose.y / screenH) * bounds.height}px`;
-    input.style.width = `${(compose.w / screenW) * bounds.width}px`;
-    input.style.height = `${(compose.h / screenH) * bounds.height}px`;
-  }
-
   private async drawSeatPanel(
     box: { x: number; y: number; w: number; h: number; label: string },
     fill: number,
     observation: SeatObservation,
     seatId: string,
     catalog: readonly OwnerCardFace[],
-    speaking: boolean,
     token: number,
   ): Promise<void> {
     const panel = new Graphics();
@@ -878,11 +746,6 @@ export class TableScreen {
     portrait.x = box.x + 6;
     portrait.y = box.y + Math.round((box.h - iconSize) / 2);
     this.chrome.addChild(portrait);
-    if (speaking) {
-      const glow = new Graphics();
-      glow.roundRect(portrait.x - 2, portrait.y - 2, iconSize + 4, iconSize + 4, 8).stroke({ width: 3, color: 0xf4e7c5, alpha: 0.95 });
-      this.chrome.addChild(glow);
-    }
     const label = new Text({
       text: box.label,
       style: {
@@ -896,111 +759,5 @@ export class TableScreen {
     label.x = box.x + iconSize + 12;
     label.y = box.y + 8;
     this.chrome.addChild(label);
-  }
-
-  private async drawChatPanel(
-    layout: TableLayoutModel,
-    observation: SeatObservation,
-    social: TableSocialView,
-    token: number,
-  ): Promise<void> {
-    const chat = layout.chat!;
-    const panel = new Graphics();
-    panel.roundRect(chat.panel.x, chat.panel.y, chat.panel.w, chat.panel.h, 8).fill({ color: 0x15201a, alpha: 0.94 }).stroke({ width: 1, color: 0x3d5c49 });
-    this.chrome.addChild(panel);
-
-    for (const tab of chat.tabs) {
-      const tabGfx = new Graphics();
-      tabGfx.roundRect(tab.x, tab.y, tab.w, tab.h, 4).fill(tab.active ? 0x3d5c49 : 0x24352c);
-      this.chrome.addChild(tabGfx);
-      const tabLabel = new Text({
-        text: tab.label,
-        style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 12 },
-      });
-      tabLabel.x = tab.x + 8;
-      tabLabel.y = tab.y + 6;
-      this.chrome.addChild(tabLabel);
-    }
-
-    const visible = social.messages.filter((message) => {
-      if (social.channel === "all") return message.channel === "all";
-      if (message.channel === "all") return false;
-      if (typeof message.channel === "object" && "dm" in message.channel) {
-        const other = social.channel;
-        return (
-          (message.fromSeatId === observation.recipient && message.channel.dm === other) ||
-          (message.fromSeatId === other && message.channel.dm === observation.recipient)
-        );
-      }
-      return false;
-    });
-    const rowH = 28;
-    const maxRows = Math.max(1, Math.floor(chat.messages.h / rowH));
-    const rows = visible.slice(-maxRows);
-    let rowY = chat.messages.y;
-    for (const message of rows) {
-      const face = ambassadorFaceForSeat(observation, message.fromSeatId, social.catalog);
-      const icon = await loadAmbassadorPortrait(face, 22, () => this.handlers.onRender?.());
-      if (token !== this.renderToken) return;
-      icon.x = chat.messages.x;
-      icon.y = rowY + 2;
-      this.chrome.addChild(icon);
-      const text = new Text({
-        text: message.text,
-        style: {
-          fill: "#e8efe4",
-          fontFamily: "Georgia, serif",
-          fontSize: 12,
-          wordWrap: true,
-          wordWrapWidth: chat.messages.w - 30,
-        },
-      });
-      text.x = chat.messages.x + 28;
-      text.y = rowY + 4;
-      this.chrome.addChild(text);
-      rowY += rowH;
-    }
-
-    const composeBg = new Graphics();
-    composeBg.roundRect(chat.compose.x, chat.compose.y, chat.compose.w, chat.compose.h, 4).fill(0x1b2a22).stroke({ width: 1, color: 0x3d5c49 });
-    this.chrome.addChild(composeBg);
-    const draftPreview = new Text({
-      text: this.draft || "Message…",
-      style: { fill: this.draft ? "#f7f3ea" : "#8a9a88", fontFamily: "Georgia, serif", fontSize: 12 },
-    });
-    draftPreview.x = chat.compose.x + 8;
-    draftPreview.y = chat.compose.y + 8;
-    this.chrome.addChild(draftPreview);
-
-    const micLabel = social.micMuted ? "Mic off" : "Mic on";
-    const micBg = new Graphics();
-    micBg.roundRect(chat.mic.x, chat.mic.y, chat.mic.w, chat.mic.h, 4).fill(social.micMuted ? 0x5c3d3d : 0x3d5c49);
-    this.chrome.addChild(micBg);
-    const micText = new Text({
-      text: micLabel,
-      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 11 },
-    });
-    micText.x = chat.mic.x + 8;
-    micText.y = chat.mic.y + 8;
-    this.chrome.addChild(micText);
-
-    const sendBg = new Graphics();
-    sendBg.roundRect(chat.send.x, chat.send.y, chat.send.w, chat.send.h, 4).fill(0x3d5c49);
-    this.chrome.addChild(sendBg);
-    const sendText = new Text({
-      text: "Send",
-      style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 12 },
-    });
-    sendText.x = chat.send.x + 10;
-    sendText.y = chat.send.y + 8;
-    this.chrome.addChild(sendText);
-
-    const voiceHint = new Text({
-      text: social.voiceStatus === "connected" ? "Voice on" : social.voiceStatus === "denied" ? "No mic" : social.voiceStatus === "connecting" ? "Voice…" : "",
-      style: { fill: "#a8b8a4", fontFamily: "Georgia, serif", fontSize: 10 },
-    });
-    voiceHint.x = chat.panel.x + 10;
-    voiceHint.y = chat.panel.y + chat.panel.h - 14;
-    this.chrome.addChild(voiceHint);
   }
 }

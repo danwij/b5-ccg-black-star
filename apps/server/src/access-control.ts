@@ -17,7 +17,7 @@ const requiredStrings = {
   createLobby: ["race"], createLab: [], setLabSeat: ["seatId"], joinLobby: ["race"], submitDeck: ["lobbyId"], acknowledge: ["lobbyId"],
   selectOpening: ["lobbyId", "ambassadorId"], startMatch: ["lobbyId"], submitCommand: [], requestSnapshot: ["matchId"], spectate: ["matchId"],
   setPreference: ["matchId"], sendChat: ["matchId", "text", "clientMsgId"], voiceReady: ["matchId"], voiceSignal: ["matchId", "toSeatId"],
-  voiceSpeaking: ["matchId"], voiceMute: ["matchId"], voiceCall: ["matchId"],
+  voiceSpeaking: ["matchId"], voiceMute: ["matchId"], voiceCall: ["matchId"], voiceLeave: ["matchId"],
 } satisfies Record<ClientMessage["type"], string[]>;
 export function validClientMessage(value: unknown): value is ClientMessage {
   if (!record(value) || typeof value.type !== "string" || !CLIENT_MESSAGE_TYPES.has(value.type)) return false;

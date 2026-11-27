@@ -55,24 +55,6 @@ export interface OpponentLane {
   discard: { x: number; y: number; w: number; h: number; label: string };
 }
 
-export type ChatChannelId = "all" | string;
-
-export interface TableSocialLayoutOpts {
-  enabled: boolean;
-  humans: Array<{ seatId: string; displayName: string }>;
-  you: string | null;
-  channel: ChatChannelId;
-}
-
-export interface ChatPanelLayout {
-  panel: { x: number; y: number; w: number; h: number };
-  tabs: Array<{ id: ChatChannelId; label: string; x: number; y: number; w: number; h: number; active: boolean }>;
-  messages: { x: number; y: number; w: number; h: number };
-  compose: { x: number; y: number; w: number; h: number };
-  mic: { x: number; y: number; w: number; h: number; label: string };
-  send: { x: number; y: number; w: number; h: number };
-}
-
 export interface TableLayoutModel {
   handPage?: number;
   handPages?: number;
@@ -102,7 +84,6 @@ export interface TableLayoutModel {
   opponentHandBacks: Array<{ x: number; y: number; w: number; h: number; index: number }>;
   opponentSeat: { x: number; y: number; w: number; h: number; label: string };
   opponentDeck: { x: number; y: number; w: number; h: number; label: string };
-  chat: ChatPanelLayout | null;
 }
 
 function influenceText(
@@ -178,7 +159,6 @@ export function layoutMatchTable(
   width: number,
   height: number,
   observation: SeatObservation,
-  social: TableSocialLayoutOpts | null = null,
   topInset = 0,
   actionPage = 0,
   cardActionsOnCards = false,
@@ -479,107 +459,6 @@ export function layoutMatchTable(
   const emptySeat = { x: 0, y: 0, w: 0, h: 0, label: "" };
   const emptyPile = { x: 0, y: 0, w: 0, h: 0, label: "" };
 
-  let chat: ChatPanelLayout | null = null;
-  if (social?.enabled) {
-    const chatW = phone ? Math.min(width - margin * 2, 320) : 280;
-    const chatH = phone ? 160 : 220;
-    const chatX = phone ? margin : width - margin - chatW;
-    const chatY = phone ? Math.max(margin + 44, centerY - 40) : Math.max(margin + 52, centerY - 80);
-    const tabH = 28;
-    const tabY = chatY + 8;
-    const others = social.humans.filter((seat) => seat.seatId !== social.you);
-    const tabs: ChatPanelLayout["tabs"] = [
-      {
-        id: "all",
-        label: "All",
-        x: chatX + 8,
-        y: tabY,
-        w: 52,
-        h: tabH,
-        active: social.channel === "all",
-      },
-      ...others.map((seat, index) => {
-        const tw = Math.min(100, Math.floor((chatW - 72) / Math.max(1, others.length)));
-        return {
-          id: seat.seatId,
-          label: seat.displayName.slice(0, 10),
-          x: chatX + 68 + index * (tw + 4),
-          y: tabY,
-          w: tw,
-          h: tabH,
-          active: social.channel === seat.seatId,
-        };
-      }),
-    ];
-    const composeH = 32;
-    const micW = 72;
-    const sendW = 56;
-    const composeY = chatY + chatH - composeH - 8;
-    const messages = {
-      x: chatX + 8,
-      y: tabY + tabH + 8,
-      w: chatW - 16,
-      h: composeY - (tabY + tabH + 16),
-    };
-    const compose = {
-      x: chatX + 8,
-      y: composeY,
-      w: chatW - 16 - micW - sendW - 12,
-      h: composeH,
-    };
-    const mic = {
-      x: compose.x + compose.w + 6,
-      y: composeY,
-      w: micW,
-      h: composeH,
-      label: "Mic",
-    };
-    const send = {
-      x: mic.x + mic.w + 6,
-      y: composeY,
-      w: sendW,
-      h: composeH,
-    };
-    chat = { panel: { x: chatX, y: chatY, w: chatW, h: chatH }, tabs, messages, compose, mic, send };
-    for (const tab of tabs) {
-      hits.push({
-        id: `chat:tab:${tab.id}`,
-        x: tab.x,
-        y: tab.y,
-        w: tab.w,
-        h: tab.h,
-        label: tab.label,
-        kind: "menu",
-        band: "chrome",
-        seatId: tab.id === "all" ? undefined : tab.id,
-      });
-    }
-    hits.push({
-      id: "chat:compose",
-      ...compose,
-      label: "Chat message",
-      kind: "menu",
-      band: "chrome",
-    });
-    hits.push({
-      id: "chat:mic",
-      x: mic.x,
-      y: mic.y,
-      w: mic.w,
-      h: mic.h,
-      label: mic.label,
-      kind: "menu",
-      band: "chrome",
-    });
-    hits.push({
-      id: "chat:send",
-      ...send,
-      label: "Send",
-      kind: "menu",
-      band: "chrome",
-    });
-  }
-
   return {
     handPage,
     handPages,
@@ -604,7 +483,6 @@ export function layoutMatchTable(
     opponentHandBacks: facing?.handBacks ?? [],
     opponentSeat: facing?.seat ?? emptySeat,
     opponentDeck: facing?.deck ?? emptyPile,
-    chat,
   };
 }
 

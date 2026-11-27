@@ -9,12 +9,9 @@ import { phoneActions } from "./table-preview/phone-table";
 import { MatchSession } from "./match-session";
 import { matchResult } from "./match-result";
 
-const social = { enabled: false, channel: "all" as const, messages: [], draft: "", speakingSeats: new Set<string>(),
-  micMuted: true, voiceStatus: "", humans: [], catalog: [] };
-
 it.each([[390, 844], [1280, 800]])("opens the shared menu from the 2D pointer/touch target at %sx%s", (width, height) => {
   const { engine } = createTutorialEngine(), observation = engine.project("seat-1");
-  const layout = layoutMatchTable(width, height, observation, null, 0, 0, true);
+  const layout = layoutMatchTable(width, height, observation, 0, 0, true);
   const hit = layout.hits.find(hit => hit.id === "menu:home")!;
   expect(hit.label).toBe("Game menu");
   expect(hit.x).toBeGreaterThanOrEqual(0);
@@ -32,8 +29,8 @@ it.each([[390, 844], [1280, 800]])("opens the shared menu from the 2D pointer/to
 it.each(["full", "reduced"] as const)("opens the shared menu from %s 3D, including the phone More sheet", quality => {
   const { engine } = createTutorialEngine(), observation = engine.project("seat-1");
   const openMenu = vi.fn();
-  const live = liveMatchView(observation, [], "", quality, social, null, undefined,
-    id => { if (id === "leave") openMenu(); }, () => {}, () => {});
+  const live = liveMatchView(observation, [], "", quality, null, undefined,
+    id => { if (id === "leave") openMenu(); }, () => {});
   const screen = new TablePreviewScreen({} as HTMLCanvasElement, { onExit: vi.fn(), onAccessibility: vi.fn(), onContextLost: vi.fn() });
   Object.assign(screen, { state: createDemoState([]), live });
   for (const compact of [false, true]) {

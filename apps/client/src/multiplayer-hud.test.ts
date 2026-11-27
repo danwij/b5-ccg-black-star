@@ -1,6 +1,6 @@
 import {CanvasLabelCache} from "./canvas-label-cache";
 import {it,expect,vi} from 'vitest';
-import {MultiplayerHud} from './multiplayer-hud';
+import {MultiplayerHud,barSocialLayout} from './multiplayer-hud';
 
 it('releases reserved table space before a resize can repaint a departed match',()=>{
  const hud=Object.create(MultiplayerHud.prototype) as MultiplayerHud;
@@ -65,4 +65,22 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   expect(canvas.style).toMatchObject({display:'block'});expect(hud.height).toBe(44);
   expect(win.dispatchEvent.mock.calls.length).toBe(resized);
  }finally{vi.unstubAllGlobals();}
+});
+
+it('fits the chat and call buttons beside the details toggle and still leaves every seat a slot',()=>{
+ for(const width of [375,599,600,1280]){
+  const plain=barSocialLayout(width,false),social=barSocialLayout(width,true);
+  expect(plain.chat).toBeNull();expect(plain.call).toBeNull();expect(plain.slotsEnd).toBe(width-36);
+  const chat=social.chat!,call=social.call!;
+  // Left to right: seat slots, chat, call, then the 36px details toggle. Nothing overlaps.
+  expect(social.slotsEnd).toBeLessThanOrEqual(chat.x);
+  expect(chat.x+chat.w).toBeLessThanOrEqual(call.x);
+  expect(call.x+call.w).toBeLessThanOrEqual(width-36);
+  // Touch targets: the bar is 44px tall, so width decides.
+  expect(chat.w).toBeGreaterThanOrEqual(44);expect(call.w).toBeGreaterThanOrEqual(44);
+  // Ten seats still get a slot wide enough for a two-digit initiative number.
+  expect((social.slotsEnd-social.labelWidth)/10).toBeGreaterThanOrEqual(20);
+ }
+ // A phone gives the caption's room to the seats; a desktop keeps it.
+ expect(barSocialLayout(375,true).labelWidth).toBe(0);expect(barSocialLayout(1280,true).labelWidth).toBe(76);
 });
