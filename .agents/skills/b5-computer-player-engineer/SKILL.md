@@ -1,11 +1,11 @@
 ---
 name: b5-computer-player-engineer
-description: "Design, implement and evaluate future computer-controlled Babylon 5 CCG players. Use for seat-controller interfaces, bot legality, hidden-information fairness, heuristic play, information-set search, multiplayer politics, budgets, reproducibility and benchmark design."
+description: "Design, implement, train and evaluate computer-controlled Babylon 5 CCG players. Use for seat-controller interfaces, bot legality, hidden-information fairness, heuristic play, turn planning, information-set search, multiplayer politics, budgets, training, benchmarks, profiled match evaluations and timeout investigations."
 ---
 
 # B5 computer-player engineer
 
-Read [the project contract](references/project-contract.md), [the controller contract](references/controller-contract.md) and [the evaluation protocol](references/evaluation-protocol.md). Preserve the later-feature scope: add stable interfaces now if requested, and build opponents only when that work is in scope.
+Read [the project contract](references/project-contract.md), [the controller contract](references/controller-contract.md) and [the evaluation protocol](references/evaluation-protocol.md). Then read the existing runtime before changing it: `docs/computer-player-foundation.md`, `docs/computer-player-runtime.md`, `docs/computer-player-training.md` and `docs/computer-player-diagnosis.md`. Do not expand an unrelated task into bot work.
 
 ## Share the real decision protocol
 
@@ -34,6 +34,8 @@ Support difficulty through budget, policy sophistication or disclosed deck selec
 Run search asynchronously outside match locks, with abortable deadlines and deterministic node caps for tests. Revalidate after response; discard stale decisions. A fallback may pass only where passing is legal and choose mandatory options through a defined legal policy. Faults must not create illegal surrender or silently skip triggers.
 
 Benchmark paired seeds across seats, factions/decks, player counts and supported rulesets. Separate win rate from illegal-choice rate, completion/deadlock rate, timeout rate and decision latency. Report uncertainty and draw/abandonment handling. Evaluate against held-out scenarios/opponents, not only self-play or tuned deck matchups.
+
+Use the repository's harnesses rather than ad hoc loops: `npm run smoke:computer`, `benchmark:computer`, `benchmark:computer:suite`, `benchmark:computer:multiplayer`, `profile:computer` and `diagnose:computer` (read each script's options first). Follow `AGENTS.md` for every match evaluation: keep profiling on, freeze the runtime with `freezeComputerRun`, make candidate changes only in an `npm run experiment:workspace` copy, run timing comparisons sequentially, use a fresh results directory per run, and report missing or partial profiles (a timed-out worker may keep only its last checkpoint).
 
 Persist accepted decisions so replay does not rerun the AI. Retain only authorized memory and agent version/configuration for restart. Report behavioral limitations honestly: legal play does not prove strategic strength.
 

@@ -1,6 +1,6 @@
 ---
 name: b5-engine-engineer
-description: "Implement and review the deterministic Babylon 5 CCG rules kernel, command validation, effect timing, pending choices, damage, derived values, undo/reversal, snapshots and replay. Use for authoritative gameplay behavior independent of the canvas or network transport."
+description: "Implement and review the deterministic Babylon 5 CCG rules kernel, command validation, effect timing, pending choices, damage, derived values, undo/reversal, snapshots and replay, including the Rust kernel port and its TypeScript parity checks. Use for authoritative gameplay behavior independent of the canvas or network transport."
 ---
 
 # B5 engine engineer
@@ -11,9 +11,9 @@ Read [the project contract](references/project-contract.md) and [the engine coun
 
 Accept semantic intents and authorized choices. Validate edition, actor opportunity, source, targets, costs, permissions, prohibitions and state version before committing. Share validation with legal-action generation; never trust a client preview. Reject without incidental rotation, spending, draw or hidden-information disclosure.
 
-Keep computational search limits separate from rule legality: exhausting a search budget or exceeding a search-size cap must not turn an unevaluated action into an illegal one. Use an exact feasibility shortcut where possible, and test legal-action availability on both sides of any search-size boundary.
-
 Keep the kernel independent of browser, sockets, database, wall clock and uncontrolled randomness. Inject deterministic random outcomes and use canonical serialization/order. Separate card definition, instance and entry generation; separate owner, controller, race, species and ambassador position.
+
+Keep computational search limits separate from rule legality: exhausting a search budget or exceeding a search-size cap must not turn an unevaluated action into an illegal one. Use an exact feasibility shortcut where possible, and test legal-action availability on both sides of any search-size boundary.
 
 ## Execute the actual timing model
 
@@ -46,3 +46,12 @@ Add source-linked fixtures exercising commands and all required choices, includi
 Use state invariants for zone ownership, resource reconciliation, bounded tensions and legal opportunities. Apply copy-on-write, indexes or structural sharing only after measurements justify them, while preserving stable state references and simulation isolation.
 
 For the changed mechanism, use the relevant [card-batch worked examples](../../../docs/card-implementation-examples.md) and [card-testing completion requirements](../../../docs/card-testing.md). Cover cancellation/reversal and replaced lifetimes when the effect supports them; a single-use happy path cannot establish those semantics.
+
+## Port the kernel to Rust
+
+The TypeScript engine (`packages/engine-kernel/src/engine.ts`) is the behavioral reference while `crates/b5-kernel` is translated. Read the current resume point in `RUST_PORT_COMPLETION_PLAN.md` and the harness in `docs/kernel-shadow-harness.md` before changing either side.
+
+- Translate structurally and follow TypeScript behavior, including record insertion order and admission quirks; record a suspected TypeScript bug as a separate issue rather than fixing it only in Rust.
+- Follow the Rust Safety Rules in `AGENTS.md`: no `unsafe`, no `.unwrap()`, propagate errors with `?`, no placeholders. Keep `npm run lint:kernel:rust` (clippy, `-D warnings`) clean.
+- Verify with the shadow harness. Use `B5_KERNEL_SHADOW_QUICK=1` with test paths that reach the translated code while working; quick runs are not gate evidence. Run the full gate only after a large chunk lands, one heavy shadow run at a time, each in a fresh `.b5-experiments/<run>` directory.
+- Report matched gameplay commands separately from setup commands, and name any `needs-gameplay` fallback you left in place.

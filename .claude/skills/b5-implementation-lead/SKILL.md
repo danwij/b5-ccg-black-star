@@ -5,7 +5,7 @@ description: "Coordinate implementation and reviews of the Babylon 5 browser CCG
 
 # B5 implementation lead
 
-Read [the project contract](references/project-contract.md) first. Use the bundled [specification baseline](references/specification-baseline.md) only when the repository has no newer project-approved specification. Search headings rather than loading the full baseline for every task.
+Read [the project contract](references/project-contract.md) first. The current specification is `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md` at the repository root; the bundled [specification baseline](references/specification-baseline.md) is an older snapshot for when that file is absent. Search headings rather than loading the full baseline for every task.
 
 ## Establish the actual project
 
@@ -21,12 +21,12 @@ Read only the applicable companion skills; their files live beside this skill:
 | --- | --- |
 | Ambiguous rule, erratum, historical wording | `b5-rules-adjudicator` |
 | Edition, optional rules, format, compatibility, save semantics | `b5-ruleset-architect` |
-| State, commands, timing, damage, effects, replay | `b5-engine-engineer` |
+| State, commands, timing, damage, effects, replay, Rust kernel port and shadow parity | `b5-engine-engineer` |
 | Import, identities, text-to-behavior, card interactions | `b5-card-engineer` |
 | Canvas screens, readability, targeting, touch and prompts | `b5-canvas-ux-designer` |
 | Slow interaction, frame time, memory or simulations | `b5-performance-engineer` |
 | Sessions, hidden data, command ordering, persistence | `b5-multiplayer-engineer` |
-| Bot architecture, evaluation or automated decisions | `b5-computer-player-engineer` |
+| Bot architecture, training, evaluation or automated decisions | `b5-computer-player-engineer` |
 | Independent acceptance, regression and release checks | `b5-validation-engineer` |
 
 Apply routing yourself or delegate only when the environment and user authorize delegation. Do not load all specialist instructions into every task. Do not require a separate agent/model for each role.
@@ -40,8 +40,8 @@ Apply routing yourself or delegate only when the environment and user authorize 
 5. Run meaningful focused checks, then relevant integration checks. Verify actual canvas behavior when a browser is available.
 6. Report behavior changed, evidence, measured performance where applicable, and any remaining verification limit.
 
-Treat the first usable milestone as a complete multiplayer match with supported decks. Preserve future bot interfaces now; do not expand an unrelated task into building a full AI opponent. Do not count imported artwork, passing type checks or a visually convincing table as completed gameplay.
+Treat a complete multiplayer match with supported decks as the baseline that every change must keep working. Keep computer seats on the shared decision API; do not expand an unrelated task into bot work. Do not count imported artwork, passing type checks or a visually convincing table as completed gameplay.
 
 Use [the completion review](references/completion-review.md) for integration and release work. Do not demand its full checklist for a small isolated documentation correction.
 
-Validate the installed collection's structure with `python3 .claude/skills/b5-implementation-lead/scripts/validate_pack.py` from the project root, or run the [validator](scripts/validate_pack.py) by its actual installed path. This checks metadata, references and syntax, not skill activation or gameplay correctness.
+After editing these skills, validate the collection's structure with `python .claude/skills/b5-implementation-lead/scripts/validate_pack.py` from the project root, or run the [validator](scripts/validate_pack.py) by its actual installed path. This checks metadata, references and syntax, not skill activation or gameplay correctness.

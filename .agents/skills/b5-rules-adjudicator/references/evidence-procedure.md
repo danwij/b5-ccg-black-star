@@ -6,13 +6,13 @@ For every rule question, check **all** of the following before inventing policy 
 
 1. Project spec section for the topic — `Babylon5_CCG_Canvas_Rules_Implementation_Spec.md` (e.g. §8.1 for Limited/Multiple/Unique).
 2. Project clarifications — `packages/rules-original/src/clarifications.ts` (C-series) and open decisions in `decisions.ts`.
-3. **Local R1** — [`rule_books/1. B5r13.md`](../../../../../rule_books/1.%20B5r13.md) (Psi Corps v1.3b, 10 March 2000): body **and** glossary. Prefer this file over external PDF mirrors.
-4. **Local errata / Engine delta (RE)** — [`rule_books/2. Enginechanges.md`](../../../../../rule_books/2.%20Enginechanges.md) (10 November 2006): apply the **published-card errata** section with R3; apply Anla’shok/Vorlons sections only when that module is selected; apply **Engine Rules functional changes** only under an Engine-enabled profile (not `published-original-v1`).
+3. **Local R1** — [`rule_books/1. B5r13.md`](../../../../rule_books/1.%20B5r13.md) (Psi Corps v1.3b, 10 March 2000): body **and** glossary. Prefer this file over external PDF mirrors.
+4. **Local errata / Engine delta (RE)** — [`rule_books/2. Enginechanges.md`](../../../../rule_books/2.%20Enginechanges.md) (10 November 2006): apply the **published-card errata** section with R3; apply Anla’shok/Vorlons sections only when that module is selected; apply **Engine Rules functional changes** only under an Engine-enabled profile (not `published-original-v1`).
 5. [Rulings packet, compiled 17 July 2001](https://obj.vassalengine.org/images/b/b1/Rulings.pdf) (R2) — dated entries and later reversals for that topic.
 6. [Published Cards Errata](https://b5quest.pbworks.com/w/page/12224393/Published%20Cards%20Errata) (R3) — card-specific corrections (cross-check RE).
 7. [Thematic compilation](https://b5quest.pbworks.com/f/rulings.pdf) (R4) — index only; no blanket precedence over R1–R3/RE.
 
-Use the current repository source index (`packages/rules-original/src/sources.ts`) and [`rule_books/README.md`](../../../../../rule_books/README.md). Verify the relevant page/entry; a skill summary alone is not the original rule.
+Use the current repository source index (`packages/rules-original/src/sources.ts`) and [`rule_books/README.md`](../../../../rule_books/README.md). Verify the relevant page/entry; a skill summary alone is not the original rule.
 
 ## Record the evidence chain
 

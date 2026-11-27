@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote
 
 NAMES = (
     'b5-implementation-lead', 'b5-rules-adjudicator', 'b5-ruleset-architect',
@@ -15,7 +16,9 @@ NAMES = (
 )
 
 
-def validate(root):
+def validate(root, repo_root=None):
+    # Links may point into the repository (docs, rule_books) but must exist.
+    allowed = (repo_root or root).resolve()
     errors = []
     contracts = set()
     checked = 0
@@ -90,24 +93,29 @@ def validate(root):
             for target in re.findall(r'\[[^\]]+\]\(([^)\s]+)\)', text):
                 if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', target) or target.startswith('#'):
                     continue
-                path = (file.parent / target.split('#', 1)[0]).resolve()
-                if not path.is_relative_to(root.resolve()) or not path.is_file():
-                    errors.append(f'{name}: missing/outside reference {target}')
+                path = (file.parent / unquote(target.split('#', 1)[0])).resolve()
+                if not path.is_relative_to(allowed):
+                    errors.append(f'{name}: reference outside repository {target}')
+                elif not path.is_file():
+                    errors.append(f'{name}: missing reference {target} in {file.name}')
     if len(contracts) != 1:
         errors.append('Project-contract copies disagree or are absent')
     baseline = root / 'b5-implementation-lead/references/specification-baseline.md'
     if not baseline.is_file():
         errors.append('Missing specification baseline')
     return {'ok': not errors, 'skills': len(NAMES), 'filesChecked': checked,
-            'errors': errors, 'scope': 'Structure and references only; not Cursor activation or game correctness.'}
+            'errors': errors, 'scope': 'Structure and references only; not skill activation or game correctness.'}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skills-root', type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument('--repo-root', type=Path, default=None,
+                        help='Directory that in-repo links may target (default: two levels above the skills root).')
     args = parser.parse_args()
+    repo_root = args.repo_root or args.skills_root.resolve().parents[1]
     try:
-        result = validate(args.skills_root)
+        result = validate(args.skills_root, repo_root)
     except (OSError, UnicodeError) as exc:
         result = {'ok': False, 'errors': [str(exc)]}
     print(json.dumps(result, indent=2))
