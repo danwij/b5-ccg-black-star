@@ -9,6 +9,51 @@ for(const ability of ["psi","intrigue"])for(const won of [true,false])it(`Nobody
 for(const amount of [0,2,3,6])it(`Nobody Can Stop Us requires and spends three tokens: ${amount}`,()=>{const s=setup("owner:1007");s.subject.effectCounters={"psi-win":amount};const before=s.seat.influenceRating,r=chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`);expect(r.ok).toBe(amount>=3);expect(s.subject.effectCounters!["psi-win"]).toBe(amount>=3?amount-3:amount);expect(s.seat.influenceRating).toBe(before+(amount>=3?1:0));});
 for(const amount of [0,1,2,3])it(`Thought Police positive half opposition threshold ${amount}/4`,()=>{const s=setup(),c=conflictFor(s.engine,s.host.id,"intrigue");c.initiatorSeat=NARN;c.commitments=[];const other=named(s,"Talia Winters",LEAGUE);c.strengthAdjustments=[{id:"own",sourceInstanceId:s.host.id,role:"oppose",amount},{id:"other",sourceInstanceId:other.id,role:"oppose",amount:4-amount}];const before=s.seat.powerBonus;s.engine["scoreConflict"](c);expect(s.seat.powerBonus).toBe(before+(amount>=2?1:0));s.engine["removeInstance"](s.subject,"discard");expect(s.seat.powerBonus).toBe(before+(amount>=2?1:0));snapshot(s);});
 it("Thought Police never rewards zero-zero opposition or its own failed conflict",()=>{const s=setup(),before=s.seat.powerBonus;outcome(s,"intrigue",false,NARN,0);outcome(s,"intrigue",false,HUMAN,5);expect(s.seat.powerBonus).toBe(before);});
+
+it.each([true,false])("Thought Police awards power from an opposed Forced Impairment when the agenda is active=%s [R2:p125:e3-e4]",active=>{
+  const s=setup();
+  const {engine,catalog}=s;
+  s.subject.faceDown=!active;
+  const forced=injectCard(engine,NARN,catalog.get("owner:543")!,"hand");
+  const opponent=injectCard(engine,HUMAN,catalog.get("fixture.human.diplomat")!,"support");
+  opponent.printedDelta.intrigue=3;
+  const powerBefore=engine.project(HUMAN).factions.find(seat=>seat.seatId===HUMAN)!.power;
+
+  engine.state.phase="conflict";
+  engine.state.cursor=engine["turnOrder"]().indexOf(NARN);
+  s.other.conflictDeclared=false;
+  engine["promptConflict"]();
+  must(play(engine,NARN,`declare:${forced.id}`));
+  must(play(engine,NARN,`any-play-target:${s.host.id}`));
+  const conflict=engine.state.conflicts.find(entry=>entry.cardInstanceId===forced.id)!;
+  engine["revealConflicts"]();
+  engine.state.phase="action";
+  engine.state.substep="actions";
+  engine.state.cursor=engine["turnOrder"]().indexOf(HUMAN);
+  engine["promptAction"](false);
+  must(play(engine,HUMAN,`oppose:${opponent.id}:${conflict.id}`));
+  engine.state.pending=null;
+  engine["beginResolution"]();
+
+  expect(conflict.won).toBe(false);
+  expect(conflict.opposition).toBeGreaterThan(0);
+  expect(conflict.resolvedOppositionBySeat).toEqual({[HUMAN]:conflict.opposition});
+  const view=engine.project(HUMAN);
+  const faction=view.factions.find(seat=>seat.seatId===HUMAN)!;
+  expect(faction.power).toBe(powerBefore+(active?1:0));
+  const gainEvent=view.log.filter(event=>event.summary.includes("gains 1 permanent power from Thought Police") &&
+    event.summary.includes("Forced Impairment"));
+  const gainBreakdown=faction.powerBreakdown?.filter(row=>row.label==="Thought Police permanent power");
+  expect(gainEvent).toHaveLength(active?1:0);
+  expect(gainBreakdown).toEqual(active?[{label:"Thought Police permanent power",amount:1}]:[]);
+  expect(faction.powerBreakdown?.reduce((total,row)=>total+row.amount,0)).toBe(faction.power);
+  if(active){
+    engine["removeInstance"](s.subject,"discard");
+    const restored=snapshot(s).project(HUMAN).factions.find(seat=>seat.seatId===HUMAN)!;
+    expect(restored.power).toBe(powerBefore+1);
+    expect(restored.powerBreakdown).toContainEqual({label:"Thought Police permanent power",amount:1});
+  }
+});
 it("The Corps Is Mother sponsors without IC rotation and does not trigger itself",()=>{const s=setup("owner:1480","hand");s.seat.influenceRating=9;s.seat.psiCorps=true;s.host.marks.conspiracy=10;s.host.rotated=true;sponsor(s,s.subject,"faction");expect(s.subject.zone).toBe("agenda");expect(s.host.rotated).toBe(true);expect(s.engine.state.pending?.resume.flow).not.toBe("corps-sponsor-income");expect(s.seat.influenceRating).toBe(9);});
 
 for(const rating of [9,10])for(const use of [true,false])it(`Mother real paid sponsorship below ${rating}, accept=${use}`,()=>{const s=setup("owner:1480");s.seat.influenceRating=rating;s.host.marks.conspiracy=10;const body=named(s,"Black Omega Pilot",HUMAN,"hand");sponsor(s,body);if(rating<10){expect(s.engine.state.pending?.resume.flow).toBe("corps-sponsor-income");snapshot(s);must(play(s.engine,HUMAN,use?"use":"decline"));expect(s.subject.rotated).toBe(use);expect(s.seat.influenceRating).toBe(rating+(use?1:0));}else expect(s.engine.state.pending?.resume.flow).not.toBe("corps-sponsor-income");});

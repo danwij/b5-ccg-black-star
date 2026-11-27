@@ -69,6 +69,54 @@ it.each(["owner:1151","owner:1152"])("Psi Corps Intelligence %s declares in the 
  expect(s.subject.zone).toBe("support");
  expect(s.engine.state.operations.some(op=>op.conflictId===c.id && op.kind==="gainInfluence" && op.amount>0)).toBe(false);
 });
+it.each([
+ ["owner:1151",false],["owner:1151",true],["owner:1152",false],["owner:1152",true],
+] as const)("Psi Corps Intelligence %s initiates in the Action Round with ordinary declaration used=%s [R2:p2]",(id,usedOrdinary)=>{
+ const s=setup("owner:125","support"),group=injectCard(s.engine,HUMAN,s.catalog.get(id)!,"support");
+ if(usedOrdinary){
+  const ordinary=injectCard(s.engine,HUMAN,s.catalog.get("fixture.conflict.diplomacy")!,"hand");
+  s.engine.state.phase="conflict";
+  s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);
+  s.seat.conflictDeclared=false;
+  s.engine["promptConflict"]();
+  must(play(s.engine,HUMAN,`declare:${ordinary.id}`));
+  s.engine["revealConflicts"]();
+  expect(s.engine.state.conflicts.some(c=>c.cardInstanceId===ordinary.id && c.status==="initiated")).toBe(true);
+ }else s.seat.conflictDeclared=false;
+ const supporter=teep(s,HUMAN,6);
+ s.engine.state.phase="action";
+ s.engine.state.substep="actions";
+ s.engine.state.cursor=s.engine["turnOrder"]().indexOf(HUMAN);
+ s.engine["promptAction"](false);
+ const action=`declare-inspection:${group.id}:${group.entryGeneration}`;
+ expect(s.engine.state.pending?.options.map(option=>option.id)).toEqual(expect.arrayContaining([action,`activate:${group.id}`]));
+ expect(s.engine.project(HUMAN).legalActions.map(option=>option.id)).toContain(action);
+ must(play(s.engine,HUMAN,action));
+ expect(group.rotated).toBe(false);
+ expect(s.engine.state.pending?.options.map(option=>option.id)).not.toContain(HUMAN);
+ must(play(s.engine,HUMAN,NARN));
+ expect(group.rotated).toBe(true);
+ expect(s.engine.state.phase).toBe("action");
+ expect(s.seat.conflictDeclared).toBe(usedOrdinary);
+ expect(s.engine.state.pending?.chooserSeat).not.toBe(HUMAN);
+ const c=s.engine.state.conflicts.find(conflict=>conflict.inspectionSourceId===group.id)!;
+ expect(c).toMatchObject({status:"initiated",origin:"group",type:"psi",targetFactionSeat:NARN,initiatedPhase:"action",initiatedTurn:s.engine.state.turn});
+ for(let i=1;i<s.engine["turnOrder"]().length;i++){
+  const pending=s.engine.state.pending!;
+  expect(pending.chooserSeat).not.toBe(HUMAN);
+  must(play(s.engine,pending.chooserSeat,"pass"));
+ }
+ expect(s.engine.state.pending?.chooserSeat).toBe(HUMAN);
+ expect(s.engine.state.pending?.options.map(option=>option.id)).not.toContain(action);
+ must(play(s.engine,HUMAN,`support:${supporter.id}:${c.id}`));
+ s.engine.state.phase="resolution";
+ s.engine.state.cursor=0;
+ s.engine.state.resolutionQueue=[c.id];
+ s.engine.state.pending=null;
+ s.engine["resolveNextConflict"]();
+ expect(c.won).toBe(true);
+ expect(s.engine.snapshot().pending?.kind).toBe("hand-inspection");
+});
 it("Be Seeing You optional response resumes identically after snapshot",()=>{const s=setup("owner:125","support");veto(s);const restored=snapshot(s),cmd={matchId:s.engine.state.matchId,commandId:"psi-veto-restart",expectedVersion:s.engine.state.version,kind:"submitChoice",args:{decisionId:s.engine.state.pending!.decisionId,optionIds:["use"]}};must(s.engine.apply(HUMAN,cmd));must(restored.apply(HUMAN,cmd));expect(JSON.parse(JSON.stringify(restored.snapshot()))).toEqual(JSON.parse(JSON.stringify(s.engine.snapshot())));});
 it("Empathy cannot target a current ambassador",()=>{const s=setup(),target=s.engine.state.instances[s.other.ambassadorInstanceId!];expect(s.engine["reviewedConflictTargetLegal"](HUMAN,s.engine["behavior"](s.subject)!.conflict!,target.id)).toBe(false);});
 it("Empathy's last counter rotates its host and discards the converted card",()=>{const s=setup(),target=teep(s),c=declare(s,target);win(s,c,10);must(chooseAction(s.engine,HUMAN,`activate:${s.subject.id}`));if(s.engine.state.pending?.options.some(o=>o.id===target.id))must(play(s.engine,HUMAN,target.id));expect(target.rotated).toBe(true);expect(s.subject.zone).toBe("discard");});

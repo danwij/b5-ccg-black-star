@@ -1961,6 +1961,16 @@ export function powerOf(
       breakdown.push({label:payoff?`${label}: power cost to cancel a council vote`:label?`${label}: previous ${event?"event":aftermath?"aftermath":conflict?"conflict reward":"action"}`:"Previous power effect",amount:operation.amount});
       recorded+=operation.amount;
     }
+    if(catalog){
+      const agendaGains=new Map<string,number>();
+      for(const gain of entry.permanentAgendaPower??[]){
+        const name=catalog.get(gain.definitionId)?.name;
+        if(!name || !gain.amount)continue;
+        agendaGains.set(name,(agendaGains.get(name)??0)+gain.amount);
+        recorded+=gain.amount;
+      }
+      for(const [name,amount] of agendaGains)breakdown.push({label:`${name} permanent power`,amount});
+    }
     if(entry.powerBonus!==recorded)breakdown.push({label:"Other permanent power gains / losses from previous effects",amount:entry.powerBonus-recorded});
     if(excludedPermanentAgendaPower)breakdown.push({label:"Permanent agenda power excluded by current effects",amount:-excludedPermanentAgendaPower});
     if(enhancementPower)breakdown.push({label:"Power from enhancements in play",amount:enhancementPower});
