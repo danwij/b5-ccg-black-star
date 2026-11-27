@@ -63,6 +63,7 @@ import { StarAmbience } from "./star-ambience";
 import { buildBabylonStation } from "./babylon-station";
 import { buildElderShipMarkers } from "./elder-ships";
 import { tensionTableView } from "./tension-table";
+import { installPartialGuiUpload, type GuiUploadStats } from "./gui-partial-upload";
 import { TableStatusWidget } from "./table-status-widget";
 import { InfluenceCounter } from "./influence-counter";
 import { influenceColumnSlot } from "./influence-layout";
@@ -157,6 +158,8 @@ export interface PreviewStats {
   textureCount: number;
   running: boolean;
   userAgent: string;
+  /** Fullscreen GUI texture uploads, and a parity check for QA. */
+  guiUpload?: GuiUploadStats;
 }
 
 declare global {
@@ -2153,6 +2156,7 @@ export class TablePreviewScreen {
 
   private buildGui(scene: Scene): void {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
+    this.stats.guiUpload = installPartialGuiUpload(ui, scene.getEngine() as Engine);
     this.statusWidget = new TableStatusWidget();
     ui.addControl(this.statusWidget.panel);
     this.ui = ui;
