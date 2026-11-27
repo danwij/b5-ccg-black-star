@@ -223,6 +223,11 @@ their main strategy. All decks remain at 60 cards. Delenn uses the printing that
 can search for her transformation package, and all opening hand choices are
 retained. Sinclair remains the Human starter after the Sheridan comparison.
 
+Seed version 13 replaces Chen Hikaru with a third Black Omega Pilot in the Psi
+Corps list and puts the Pilot in the opening hand. The Pilot costs 5 influence
+and can participate without damaging Bester. Its 3 Psi falls short of Psi
+Attack's requirement for the first supporter.
+
 To load a deck for future server integration:
 
 ```js
