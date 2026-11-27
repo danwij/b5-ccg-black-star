@@ -1,5 +1,5 @@
 //! Answering the Action Round prompt (gameplay spine, milestone 2): `resolveAction` with the pass,
-//! attack and (milestone 17) support and oppose answers, the chance bookkeeping after them, `afterAction` and the next seat's prompt. Card-specific
+//! attack, (milestone 17) support and oppose and (milestone 19) lead answers, the chance bookkeeping after them, `afterAction` and the next seat's prompt. Card-specific
 //! branches are guarded as elsewhere in the spine: nothing happens unless a card or a queued entry
 //! that could make TypeScript act is present, and such a case is not translated yet.
 
@@ -33,7 +33,7 @@ fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
 impl Engine {
     // ts: Engine.resolveAction
     /// The performer records decide whose credit the action gets. With a character performer only
-    /// attacks, support and opposition are translated.
+    /// attacks, support, opposition and leading are translated.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         guard(
             option.starts_with("valarius-sponsor:"),
@@ -64,7 +64,10 @@ impl Engine {
             return self.resolve_action_native(actor, option);
         };
         guard(
-            !is_participation(option) && !option.starts_with("attack:") && option != "pass",
+            !is_participation(option)
+                && !option.starts_with("lead:")
+                && !option.starts_with("attack:")
+                && option != "pass",
             "withNativeCharacterActor",
         )?;
         self.with_native_character_actor(performer, Some(&key), |engine| {
@@ -73,14 +76,14 @@ impl Engine {
     }
 
     // ts: Engine.resolveActionNative
-    /// The attack, support, oppose and pass answers. The duties TypeScript checks first are
+    /// The attack, support, oppose, lead and pass answers. The duties TypeScript checks first are
     /// guarded.
     fn resolve_action_native(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
         }
-        if is_participation(option) {
+        if is_participation(option) || option.starts_with("lead:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;
             if self.action_option_banned(option)? {
@@ -92,6 +95,13 @@ impl Engine {
                 return Err(EngineError::Rejected(
                     "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
                 ));
+            }
+            if let Some(pair) = option.strip_prefix("lead:") {
+                // A missing part names no card, which `lead` rejects as TypeScript does.
+                let mut parts = pair.split(':');
+                let character = parts.next().unwrap_or_default();
+                let fleet = parts.next().unwrap_or_default();
+                return self.lead(actor, character, fleet);
             }
             return self.participate(actor, option);
         }
