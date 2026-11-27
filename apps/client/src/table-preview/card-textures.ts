@@ -82,18 +82,22 @@ export async function renderFaceCanvases(faces: readonly OwnerCardFace[], textOu
     for (const [index, face] of unique.entries()) {
       if (!keepGoing()) break;
       artworkWarmup.ahead(unique, index, keepGoing);
+      const faceStarted = work?.framePaced ? performance.now() : sliceStarted;
       const canvas = await renderOne(app, face, textOutline, textTexture, outputWidth);
       painted.set(face.id, canvas);
       if (keepGoing()) work?.onFace?.(face, canvas);
       // Awaiting resolved promises alone stays in the same microtask batch.
       // Let input and the live scene run between expensive full-resolution faces.
-      const now = performance.now(), budget = work?.sliceMs ?? 8;
-      if (yieldBetweenFaces && face !== unique[unique.length - 1] && now - sliceStarted >= budget) {
-        const renderedAt = work?.framePaced ? work.lastFrameTime?.() ?? -Infinity : -Infinity;
-        // Awaiting artwork may already have let the live scene render. Count
-        // only work since that completed frame instead of waiting twice.
-        if (renderedAt > sliceStarted && now - renderedAt < budget) sliceStarted = renderedAt;
-        else {
+      if (yieldBetweenFaces && index < unique.length - 1) {
+        const now = performance.now(), budget = work?.sliceMs ?? 8;
+        // Artwork I/O may already have let the scene render. Start charging
+        // the slice again from that completed frame.
+        sliceStarted = Math.max(sliceStarted, work?.framePaced ? work.lastFrameTime?.() ?? -Infinity : -Infinity);
+        const elapsed = now - sliceStarted;
+        // A face cannot be preempted mid-composition or upload. Leave space
+        // for the next one using the cost of the last face in this frame.
+        const nextFaceEstimate = work?.framePaced ? now - Math.max(faceStarted, sliceStarted) : 0;
+        if (elapsed >= budget || elapsed + nextFaceEstimate > budget) {
           if (work?.framePaced) await yieldTableFrame(); else await yieldTableWork();
           sliceStarted = performance.now();
         }

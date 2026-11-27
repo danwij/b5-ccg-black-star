@@ -279,6 +279,7 @@ export class TablePreviewScreen {
   /** A local receipt, kept on-screen until the next authoritative redraw. */
   showChoiceSubmission(prompt: string, refs: ReadonlySet<string>): void {
     if (!this.ui || !this.state) return;
+    this.requestRender();
     this.choiceSubmissionPanel?.dispose();
     this.choiceSubmissionRefs = refs;
     this.choiceSubmissionPrompt = prompt;
@@ -359,6 +360,7 @@ export class TablePreviewScreen {
         const ctx = texture.getContext() as CanvasRenderingContext2D;
         ctx.clearRect(0, 0, size.width, size.height); ctx.drawImage(canvas, 0, 0, size.width, size.height);
         texture.update(true);
+        this.requestRender();
       }
       if (face) {
         this.faces.set(id, face);
@@ -1017,6 +1019,8 @@ export class TablePreviewScreen {
   private elapsed = 0;
   private focused = "";
   private loopStarted = false;
+  private frameRequested = false;
+  private renderingFrame = false;
   private closing = false;
   private drag: { id: string; pointerId: number; x: number; y: number; active: boolean; previous: string | null } | null = null;
   private pointerPoint(event: PointerEvent): { x: number; y: number; width: number; height: number } {
@@ -1151,7 +1155,9 @@ export class TablePreviewScreen {
       return;
     }
     if (this.state.placement?.preview.targets.length && !this.overControls(x, y) && !this.state.inspectingId && !this.state.motion) {
-      this.hoveredDestination = this.pickDestination(x, y);
+      const destination = this.pickDestination(x, y);
+      if (this.hoveredDestination !== destination) this.requestRender();
+      this.hoveredDestination = destination;
       this.paintDestinations();
       // Keep targets in their table poses while the player is choosing a destination.
       const mesh = pickCardMesh(this.scene, x, y);
@@ -1167,6 +1173,7 @@ export class TablePreviewScreen {
   private readonly onCanvasLeave = () => {
     if (!this.powerDetailsPinned) this.closePowerDetails();
     if (this.drag) return;
+    if (this.hoveredDestination !== null) this.requestRender();
     this.hoveredDestination = null;
     this.paintDestinations();
     this.clearHover();
@@ -1231,6 +1238,7 @@ export class TablePreviewScreen {
     this.clearDamagePlates();
     this.stats.running = false;
     if (window.__b5TablePreview === this.stats) delete window.__b5TablePreview;
+    if (this.loopStarted) document.removeEventListener("visibilitychange", this.updateRenderVisibility);
     this.canvas.removeEventListener("webglcontextlost", this.onCanvasLost);
     this.touchInput?.dispose(); this.touchInput = null;
     this.canvas.removeEventListener("pointermove", this.onCanvasMove);
@@ -1627,10 +1635,13 @@ export class TablePreviewScreen {
     if (this.quality === "reduced") engine.setHardwareScalingLevel(1.5);
     this.engine = engine;
     engine.onContextLostObservable.add(this.handleLost);
+    engine.onContextRestoredObservable.add(this.requestRender);
+    engine.onAfterShaderCompilationObservable.add(this.requestRender);
     this.canvas.addEventListener("webglcontextlost", this.onCanvasLost);
 
     const scene = new Scene(engine);
     this.scene = scene;
+    scene.onDataLoadedObservable.add(this.requestRender);
     scene.clearColor = new Color4(0.04, 0.06, 0.09, 1);
     const camera = new ArcRotateCamera("preview-camera", this.cameraFrame.alpha, this.cameraFrame.beta, this.cameraFrame.radius, Vector3.Zero(), scene);
     camera.fov = 0.8;
@@ -1806,6 +1817,7 @@ export class TablePreviewScreen {
     if(!this.live||!face||this.closing)return;
     this.inspectionFaces.request(face,getCardTextOutline(),getCardTextTexture(),canvas=>{
       if(this.closing||!this.scene||(this.hoverId!==card.instanceId&&this.state?.inspectingId!==card.instanceId))return;
+      this.requestRender();
       this.faceUrls.delete(card.definitionId);
       if((this.previewStyle==="side"||this.dialogueHover===card.instanceId)&&this.hoverId===card.instanceId){this.showSidePreview(card);return;}
       if(!this.inspectionTexture){
@@ -1841,7 +1853,10 @@ export class TablePreviewScreen {
   }
 
   private restorePreviewSource(): void {
-    if (this.hiddenPreviewSource.size) this.shadowMap?.resetRefreshCounter();
+    if (this.hiddenPreviewSource.size) {
+      this.shadowMap?.resetRefreshCounter();
+      this.requestRender();
+    }
     for (const [mesh, visible] of this.hiddenPreviewSource) mesh.isVisible = visible;
     this.hiddenPreviewSource.clear();
   }
@@ -2136,6 +2151,13 @@ export class TablePreviewScreen {
 
   private buildGui(scene: Scene): void {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
+    const markAsDirty = ui.markAsDirty.bind(ui);
+    ui.markAsDirty = () => {
+      markAsDirty();
+      // GUI changes from input, delayed images and the chat caret can happen
+      // while the board sleeps. Layout during a frame already has a render.
+      if (!this.renderingFrame) this.requestRender();
+    };
     this.statusWidget = new TableStatusWidget();
     ui.addControl(this.statusWidget.panel);
     this.ui = ui;
@@ -2434,8 +2456,37 @@ export class TablePreviewScreen {
     this.loopStarted = true;
     this.stats.running = true;
     window.__b5TablePreview = this.stats;
-    this.engine.runRenderLoop(() => this.frame());
+    document.addEventListener("visibilitychange", this.updateRenderVisibility);
+    this.requestRender();
   }
+
+  private readonly requestRender = (): void => {
+    if (!this.loopStarted || this.closing) return;
+    this.frameRequested = true;
+    if (!document.hidden) this.engine?.runRenderLoop(this.renderNextFrame);
+  };
+
+  private readonly updateRenderVisibility = (): void => {
+    if (document.hidden) this.engine?.stopRenderLoop(this.renderNextFrame);
+    else this.requestRender();
+  };
+
+  private readonly renderNextFrame = (): void => {
+    const engine = this.engine;
+    if (!engine) return;
+    this.frameRequested = false;
+    this.renderingFrame = true;
+    try {
+      this.frame();
+    } finally {
+      this.renderingFrame = false;
+    }
+    // Reduced-motion tweens settle during frame(). Keep drawing while shaders
+    // are compiling, and honor any invalidation made by a frame callback.
+    if (this.state?.reducedMotion && !this.frameRequested && engine.areAllEffectsReady()) {
+      engine.stopRenderLoop(this.renderNextFrame);
+    }
+  };
 
   private frame(): void {
     if (this.closing || !this.engine || !this.scene || !this.state) return;
@@ -2479,6 +2530,7 @@ export class TablePreviewScreen {
 
   private applyHoverCopy(pose: CardPose): void {
     if (!this.hoverCopy) return;
+    if (!this.renderingFrame) this.requestRender();
     this.hoverCopy.position.set(pose.position.x, pose.position.y, pose.position.z);
     this.hoverCopy.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
     this.hoverCopy.scaling.setAll(pose.scale ?? 1);
@@ -2590,6 +2642,7 @@ export class TablePreviewScreen {
     const nodes = this.nodes.get(instanceId);
     const card = this.state?.cards.find((entry) => entry.instanceId === instanceId);
     if (!nodes || !card || !this.state) return;
+    if (!this.renderingFrame) this.requestRender();
     const surfaceGroup = this.state.inspectingId === instanceId || this.live?.targetCardRefs?.has(instanceId) ? 2 : card.seat === "opponent" ? 0 : 1;
     if (this.cardSurfaceBatches) {
       if (nodes.edge.renderingGroupId !== surfaceGroup) {
@@ -2661,6 +2714,7 @@ export class TablePreviewScreen {
   private applyCamera(): void {
     const camera = this.camera;
     if (!camera) return;
+    this.requestRender();
     this.shadowMap?.resetRefreshCounter();
     this.damageLayoutRevision++;
     const frame = this.cameraFrame;
@@ -3155,6 +3209,7 @@ export class TablePreviewScreen {
   }
 
   private syncView(): void {
+    if (!this.renderingFrame) this.requestRender();
     if (this.state?.inspectingId || this.discardBrowserSeat) this.closePowerDetails();
     if (this.powerDetailsSeat) {
       const value = this.allPlayerValues().find(value => value.seatId === this.powerDetailsSeat);

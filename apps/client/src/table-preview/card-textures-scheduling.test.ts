@@ -56,3 +56,21 @@ it("does not wait for another frame when artwork I/O already provided a recent c
  await renderFaceCanvases(faces,"off","Original",true,512,()=>true,{sliceMs:4,framePaced:true,lastFrameTime:()=>lastFrame,onFace:()=>{clock+=20;lastFrame=clock-1;}});
  expect(frames).not.toHaveBeenCalled();
 });
+
+it("leaves room for the next face when recent work predicts it will overrun the slice", async () => {
+  const faces = [...setup(), { id: "third", name: "Third" } as OwnerCardFace];
+  let clock = 0;
+  vi.stubGlobal("performance", { now: () => clock });
+  vi.stubGlobal("requestAnimationFrame", (ready: FrameRequestCallback) => {
+    f.events.push("frame");
+    ready(clock);
+    return 1;
+  });
+  const result = await renderFaceCanvases(faces, "off", "Original", true, 512, () => true, {
+    sliceMs: 8,
+    framePaced: true,
+    onFace() { clock += 3; },
+  });
+  expect(f.events).toEqual(["first", "second", "frame", "third"]);
+  expect([...result.keys()]).toEqual(["first", "second", "third"]);
+});
