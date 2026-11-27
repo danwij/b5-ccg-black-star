@@ -2489,9 +2489,11 @@ export class TablePreviewScreen {
     this.influenceCrystals?.update(dt, this.state.reducedMotion);
     this.pulsePreviewBorder(dt);
     this.pulseTurnPrompt(dt);
-    if (this.chromeLayout().compact) this.paintDestinations();
+    // One layout per frame: these consumers all read the same chrome geometry.
+    const chrome = this.chromeLayout();
+    if (chrome.compact) this.paintDestinations(chrome);
     this.layoutDamageBadges();
-    this.updateInfluenceCounters();
+    this.updateInfluenceCounters(chrome.compact);
     this.starAmbience?.update(dt, this.starAmbienceEnabled, this.state.reducedMotion);
     this.scene.render();
     this.lastRenderedFrameAt = performance.now();
@@ -3396,13 +3398,14 @@ export class TablePreviewScreen {
     return id && this.destinations.has(id) ? id : null;
   }
 
-  private paintDestinations(): void {
+  private paintDestinations(chrome = this.destinations.size ? this.chromeLayout() : null): void {
+    if (!chrome) return;
     for (const [id, { mesh, label }] of this.destinations) {
-      label.isPointerBlocker = this.chromeLayout().compact;
+      label.isPointerBlocker = chrome.compact;
       if (this.camera && this.ui) {
-        if (this.chromeLayout().compact) {
+        if (chrome.compact) {
           label.linkWithMesh(null);
-          const board = this.chromeLayout().board;
+          const board = chrome.board;
           const width = Math.min(280, Math.max(1, board.w - 24));
           const text = label.children.find(child => child instanceof TextBlock) as TextBlock | undefined;
           const lines = Math.ceil((text?.text.length ?? 0) / Math.max(1, Math.floor((width - 16) / 7.5)));
@@ -3428,11 +3431,11 @@ export class TablePreviewScreen {
     }
   }
 
-  private updateInfluenceCounters(): void {
-    if (!this.state || !this.camera || !this.engine) return;
+  private updateInfluenceCounters(compact?: boolean): void {
+    if (!this.state || !this.camera || !this.engine || this.influenceCounters.size === 0) return;
     const height = this.canvas.clientHeight || this.engine.getRenderHeight();
+    compact ??= this.chromeLayout().compact;
     for (const [key, counter] of this.influenceCounters) {
-      const compact = this.chromeLayout().compact;
       const plaques = this.influenceStyle === "plaques";
       this.influenceAnchors.get(key)?.parent?.setEnabled(!plaques && !compact);
       counter.mesh.setEnabled(!plaques && !compact);
