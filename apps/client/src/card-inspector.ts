@@ -7,6 +7,7 @@ import { damageLesson, damageLessonText } from "./damage-lesson";
 import type { MatchCardFace } from "./public-card-face";
 import { cardTextStrikes } from "./card-text-strike";
 import { protectionDetails } from "./damage-protection";
+import { cardMarks } from "./card-marks";
 
 export interface CardInspectorHandle {
   root: Container;
@@ -65,7 +66,9 @@ export async function buildCardInspector(
   const lesson = card.damageReadout ? damageLesson(card.damageReadout) : null;
   const lessonBody = lesson ? damageLessonText(lesson) : "";
   const protectionBody=card.damageProtection?protectionDetails(card.damageProtection):"";
-  const readable = Boolean(card.readableText || lessonBody || protectionBody || card.textBlanked);
+  const marks = cardMarks(card.marks);
+  const markSummary = marks.length ? `Marks\n${marks.map(({ label, count }) => `${label} ×${count}`).join(" · ")}` : "";
+  const readable = Boolean(card.readableText || lessonBody || protectionBody || card.textBlanked || markSummary);
   const extraTop = options.headerText ? 36 : 0;
   const topChrome = 68 + extraTop;
   const bottomChrome = options.navigation ? 60 : 20;
@@ -93,7 +96,7 @@ export async function buildCardInspector(
     boldText: card.boldText,
     rulesText: card.readableText ?? card.rulesText,
     flavorText: card.flavorText,
-  }),cardCopyrightNotice(card),card.textBlanked?"Text blanked: struck rules text is currently inactive.":"", lessonBody, protectionBody].filter(Boolean).join("\n\n");
+  }),cardCopyrightNotice(card),card.textBlanked?"Text blanked: struck rules text is currently inactive.":"", markSummary, lessonBody, protectionBody].filter(Boolean).join("\n\n");
 
   const root = new Container();
   root.eventMode = "static";

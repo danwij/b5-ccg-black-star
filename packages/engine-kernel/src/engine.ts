@@ -27346,8 +27346,16 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     // These providers are the same for all six displayed mark types. Resolve
     // them once per card, keeping conditional/contextual amounts live below.
     const attached = attachedCards(this.state, card.id).flatMap(source => {
-      const grants = this.behavior(source)?.enhancement?.hostMarks;
-      return grants && this.inPlay(source) && !source.neutralized && !this.hostTextBlanked(source) ? [grants] : [];
+      if (!this.inPlay(source) || source.neutralized || source.faceDown) return [];
+      const behavior = this.behavior(source);
+      const grants = behavior?.enhancement?.hostMarks;
+      const aftermathGrants = behavior?.aftermath?.hostGrantsPrintedMarks;
+      const grantsPrinted = aftermathGrants || behavior?.enhancement?.hostGrantsPrintedMarks;
+      if ((!grants && !grantsPrinted) || (!aftermathGrants && this.hostTextBlanked(source))) return [];
+      const diversion = source.unsungHostDiversions;
+      return [{ source, grants, printed: grantsPrinted ? this.def(source).printedMarks : undefined,
+        diverted: grantsPrinted && diversion?.generation === source.entryGeneration && diversion.hostId === card.id &&
+          diversion.hostGeneration === card.entryGeneration ? diversion.marks : undefined }];
     });
     const ambassadorGrants = faction(this.state, card.controllerSeat).ambassadorInstanceId === card.id
       ? Object.values(this.state.instances).filter(source => this.inPlay(source) && source.controllerSeat === card.controllerSeat &&
@@ -27360,7 +27368,13 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
       const printed = behavior?.symbolicMarks || behavior?.group?.entryCharacterMarks || behavior?.group?.ambassadorGrantsPrintedMarks || behavior?.enhancement?.hostMarkWhileParticipatingUsing?.mark === mark
         ? 0 : Math.max(0, (this.def(card).printedMarks[mark] ?? 0) - (card.purgedPrintedMarks?.[mark] ?? 0));
       if (printed) marks[mark] = (marks[mark] ?? 0) + printed;
-      const amount = attached.reduce((sum, grants) => sum + (grants[mark] ?? 0), 0)
+      const amount = attached.reduce((sum, { source, grants, printed, diverted }) => {
+        const explicit = grants?.[mark] ?? 0;
+        if (!printed) return sum + explicit;
+        const temporary = (source.temporaryMarkGrants ?? []).reduce((total, grant) =>
+          total + (grant.mark === mark && grant.turn >= this.state.turn ? grant.amount : 0), 0);
+        return sum + explicit + (printed[mark] ?? 0) + (source.marks[mark] ?? 0) - (diverted?.[mark] ?? 0) + temporary;
+      }, 0)
         + conditionalAttachedMarkTotal(this.state, card, mark, this.deps.catalog)
         + ambassadorGrants.reduce((sum, grants) => sum + (grants[mark] ?? 0), 0)
         + temporary.reduce((sum, grant) => sum + (grant.mark === mark ? grant.amount : 0), 0);
