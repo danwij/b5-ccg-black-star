@@ -541,6 +541,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. After the milestone 17 merge, the `lead` answer, then the `activate` answer (`beginActivate`) and `sponsor`, which are now the largest stop.
   2. The planned-quote and development previews.
   3. The named ability fields and ops.
+- **Merged with milestone 17** (`.b5-experiments/spine-20261125/merge17-18-20261127/wide1`, the same 54 files and 2,118 tests, after Codex's Psi Corps Intelligence guard `aaacd1f4`): setup 9,346 of 9,346; match starts 1,828 of 1,832; gameplay commands 5,293 of 7,374 (was 5,132 after the milestone 15 and 16 merge); 0 divergences, projections included; `attack:` 832 of 951; `pass` 162 of 197; `monitoredDeal` 10 of 10; `declare` prompt answers 256 of 270; `support:` 136 of 181; `oppose:` 13 of 23; `lead`, `sponsor`, `play` and `activate` 0; no probe diverged. 2,116 tests passed; the two that failed (`public-action-sandbox`: the native follow-up recruit, and lead-then-participate plans) passed when the file ran alone with the shadow (49 of 49, `sandbox-alone`). Milestones 19 (`lead`) and 20 (`activate`) start from this merge.
 
 Step 1 implemented this design:
 
