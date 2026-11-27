@@ -14,6 +14,8 @@ import {
 } from "../../packages/engine-kernel/src/stats";
 import type { AbilityName, MarkName } from "@b5/rules-api";
 import { getBehavior } from "../../packages/card-behaviors/src";
+import { monitoredFingerprint } from "../../packages/engine-kernel/src/monitored-contracts";
+import type { MonitoredClause, MonitoredDealState, MonitoredTerms } from "@b5/rules-api";
 
 const PAIR_CONFLICTS = ["conflict.stop-hostilities", "conflict.severed-ties", "conflict.war-protesters", "conflict.peacekeeping", "conflict.non-aggression-pact"];
 
@@ -32,6 +34,7 @@ export type ProbeSpec = {
   variantOf?: string;
 };
 
+type MatchSeen = NonNullable<Engine["state"]["monitoredSeen"]>;
 const PURGED_MARKS = ["destiny", "conspiracy", "strife", "shadow", "vorlon"] as const;
 const same = (value: unknown): ProbeArgument => ({ ts: value, rust: value });
 const cards = (engine: Engine) => Object.values(engine.state.instances).map(card => [{ ts: card, rust: card.id }]);
@@ -116,7 +119,141 @@ const TARGET_KINDS = [
   "supporting-character", "location", "group", "outside", "discard-event", "discard-character", "reversible-event",
 ];
 
+// Monitored deals (gameplay spine, milestone 16). A deal state built from the probed state is
+// installed on a copy, so observing, negotiating and fulfilling run from states without one.
+const SEEN_EDITS = ["unprimed", "none", "turn", "closed", "fresh", "left", "finished"] as const;
+// A penalty needs the contract's source event play; a state without one gets this record.
+const probeEventPlay = (engine: Engine) => ({
+  id: "probe-play", definitionId: "probe-definition", playerSeat: engine.state.factions[0]!.seatId,
+  sequence: 0, influencePaid: 0, marksRequired: 0, operationIds: [] as string[], reversed: false,
+});
+const activeSeats = (engine: Engine) => engine.state.factions.filter(seat => !seat.eliminated).map(seat => seat.seatId);
+const publicEntries = (engine: Engine) => engine.monitoredDealFacts().entries;
+const monitoredTerms = (engine: Engine, first: string, second: string): MonitoredTerms => {
+  const turn = engine.state.turn, entries = publicEntries(engine);
+  const conflict = engine.state.conflicts.find(item => item.status === "initiated" && !item.faceDown);
+  const supporter = conflict?.commitments.find(item => item.role === "support" && (item.seatId === first || item.seatId === second));
+  const promisor = supporter?.seatId ?? first, other = promisor === first ? second : first;
+  const entry = supporter
+    ? { id: supporter.instanceId, generation: supporter.entryGeneration ?? engine.state.instances[supporter.instanceId]!.entryGeneration }
+    : entries.filter(item => item.controllerSeat === first && ["character", "fleet"].includes(item.type)).map(({ id, generation }) => ({ id, generation }))[0];
+  const duty = { obligatedSeat: first, beneficiarySeat: second };
+  const next = { kind: "next" as const, initiatorSeat: second };
+  const exact = conflict ? { kind: "exact" as const, conflictId: conflict.id } : next;
+  const clauses: MonitoredClause[] = [
+    { id: "peace", kind: "no-opposition", ...duty, until: { kind: "match" } },
+    { id: "quiet", kind: "no-targeted-conflict", ...duty, until: { kind: "turn", turn } },
+    { id: "wary", kind: "no-targeted-conflict", obligatedSeat: second, beneficiarySeat: first, until: { kind: "turn", turn: turn + 1 }, types: ["military", "intrigue"] },
+    { id: "war", kind: "no-war", ...duty, until: { kind: "match" }, condition: { kind: "public-event", event: { kind: "turn-started", turn } } },
+    { id: "later", kind: "support", ...duty, until: { kind: "match" }, conflict: next, minimum: 1, existingContributions: false, recurrence: { firstTurn: turn, periods: 2 } },
+    { id: "after", kind: "no-fleet-attack", ...duty, until: { kind: "match" }, condition: { kind: "clause-fulfilled", clauseId: "promise" } },
+    { id: "promise", kind: "support", obligatedSeat: promisor, beneficiarySeat: other, until: { kind: "turn", turn }, conflict: exact, minimum: 0, existingContributions: true },
+  ];
+  if (entry) clauses.push(
+    { id: "commit", kind: "commit", obligatedSeat: promisor, beneficiarySeat: other, until: { kind: "entry-leaves", entry }, conflict: exact, entry },
+    { id: "gone", kind: "no-character-attack", ...duty, until: { kind: "match" }, condition: { kind: "public-event", event: { kind: "entry-left", entry: { id: "probe-gone", generation: 1 } } } },
+  );
+  return { parties: [first, second], clauses };
+};
+/** Accepted contracts between the first seats, one open context and one drafted context. */
+const monitoredDeals = (engine: Engine): MonitoredDealState => {
+  const [a, b, c] = activeSeats(engine);
+  const clock = { turn: engine.state.turn, sequence: 0, phase: "action" };
+  const source = { sourceId: "probe-source", sourceGeneration: 1, sourcePlayId: engine.state.eventPlays[0]?.id ?? "probe-play", monitor: { id: "probe-monitor", generation: 1 }, rotationSequence: 1 };
+  const contracts = [[a, b], [b, a], [c ?? a, b]].filter(([x, y]) => x && y && x !== y).map(([first, second], index) => {
+    const terms = monitoredTerms(engine, first!, second!);
+    return {
+      id: `probe-${index}:contract`, contextId: `probe-${index}`, policyVersion: "owner-2026-11-18-v1" as const, source, revision: 1,
+      fingerprint: monitoredFingerprint(terms), terms, acceptedAt: clock, audience: "public" as const, status: "active" as const, reversed: false,
+      progress: terms.clauses.map(clause => ({
+        clauseId: clause.id, period: 0, status: clause.condition ? "waiting" as const : "due" as const,
+        ...(clause.condition ? {} : { activatedAt: clock }),
+      })),
+      fulfillments: [], penalties: [],
+    };
+  });
+  const context = (id: string, status: "available" | "drafting") => ({ id, proposerSeat: a!, source, createdAt: clock, expiresTurn: engine.state.turn, status });
+  const drafted: MonitoredTerms = { parties: [a!, b!], clauses: [{ id: "calm", kind: "no-war", obligatedSeat: a!, beneficiarySeat: b!, until: { kind: "match" } }] };
+  return {
+    contexts: a && b ? [context("probe-open", "available"), context("probe-drafted", "drafting")] : [],
+    drafts: a && b ? [{ id: "probe-drafted:draft", contextId: "probe-drafted", revision: 1, fingerprint: monitoredFingerprint(drafted), authorSeat: a, terms: drafted, acceptedBy: [b], audience: [a, b] }] : [],
+    contracts, processedEventIds: [],
+  };
+};
+/** Legal and rejected negotiation intents for the installed deal state. */
+const monitoredIntents = (engine: Engine): ProbeArgument[][] => {
+  const [a, b] = activeSeats(engine);
+  if (engine.state.status !== "playing" || !a || !b) return [];
+  const deals = monitoredDeals(engine), draft = deals.drafts[0]!, terms = monitoredTerms(engine, a, b);
+  const supported = { parties: [a, b], clauses: terms.clauses.filter(clause => clause.id !== "gone") };
+  const broken = { parties: [a, b], extra: true, clauses: [
+    5,
+    { id: "x", kind: "no-war", obligatedSeat: a, beneficiarySeat: a, until: { kind: "never" }, recurrence: { firstTurn: 0, periods: 0 }, condition: { kind: "maybe" }, note: 1 },
+    { id: "x", kind: "support", obligatedSeat: a, beneficiarySeat: b, until: { kind: "turn", turn: 0 }, conflict: { kind: "next", initiatorSeat: "nobody", types: [], targetSeat: "nobody" }, minimum: -1 },
+    { kind: "commit", obligatedSeat: a, beneficiarySeat: b, until: { kind: "entry-leaves", entry: { id: "nothing", generation: 1 } }, conflict: { kind: "exact", conflictId: "nothing" }, entry: { id: "nothing" }, recurrence: { firstTurn: engine.state.turn, periods: 2 } },
+    { id: "v", kind: "vote", obligatedSeat: a, beneficiarySeat: b, until: { kind: "match" }, ballotId: "none", entitlementIds: [], optionId: "yes", votes: "all" },
+    { id: "t", kind: "no-targeted-conflict", obligatedSeat: a, beneficiarySeat: b, until: { kind: "match" }, types: ["gossip"], condition: { kind: "public-event", event: { kind: "war-started", parties: [a, a] } } },
+  ] };
+  const cycle = { parties: [a, b], clauses: ["one", "two"].map((id, index) => ({
+    id, kind: "support", obligatedSeat: a, beneficiarySeat: b, until: { kind: "match" }, conflict: { kind: "next", initiatorSeat: b }, minimum: 1, existingContributions: true,
+    condition: { kind: "clause-fulfilled", clauseId: index ? "one" : "two" },
+  })) };
+  const intents: Array<[string, Record<string, unknown>]> = [
+    [a, { op: "propose", contextId: "probe-open", terms: supported }],
+    [a, { op: "propose", contextId: "probe-open", terms }],
+    [a, { op: "propose", contextId: "probe-open", terms: broken }],
+    [a, { op: "propose", contextId: "probe-open", terms: cycle }],
+    [b, { op: "propose", contextId: "probe-open", terms: supported }],
+    [a, { op: "counter", contextId: "probe-open", terms: supported }],
+    [b, { op: "counter", contextId: "probe-drafted", terms: supported, expectedRevision: 1 }],
+    [a, { op: "accept", contextId: "probe-drafted", revision: 1, fingerprint: draft.fingerprint }],
+    [a, { op: "accept", contextId: "probe-drafted", revision: 2, fingerprint: draft.fingerprint }],
+    [b, { op: "reject", contextId: "probe-drafted", expectedRevision: 1 }],
+    [a, { op: "abandon", contextId: "probe-open" }],
+    [a, { op: "abandon", contextId: "probe-drafted", expectedRevision: 5 }],
+    [a, { op: "withdraw", contextId: "probe-open" }],
+  ];
+  return intents.map(([actor, intent]) => [same(deals), same(actor), same(intent)]);
+};
+
 export const PROBES: readonly ProbeSpec[] = [
+  { method: "monitoredAcceptanceOpen", calls: () => [[]] },
+  { method: "monitoredDealFacts", calls: () => [[]] },
+  { method: "monitoredTargetSeats", calls: engine => engine.state.conflicts.map(conflict => [{ ts: conflict, rust: conflict.id }]) },
+  {
+    method: "monitoredObserveNative", mutates: true,
+    calls: engine => engine.state.status === "playing" && activeSeats(engine).length > 1
+      ? SEEN_EDITS.map(edit => [same(monitoredDeals(engine)), same(edit), same(probeEventPlay(engine))]) : [],
+    run: (copy: Engine, deals: MonitoredDealState, edit: string, play: Engine["state"]["eventPlays"][number]) => {
+      if (!copy.state.eventPlays.length) copy.state.eventPlays.push(structuredClone(play));
+      copy.state.monitoredDeals = structuredClone(deals);
+      delete copy.state.monitoredSeen;
+      if (edit !== "unprimed") copy.primeMonitoredPublicState();
+      const seen = copy.state.monitoredSeen as MatchSeen | undefined;
+      if (seen && edit === "turn") { seen.phase = "action"; copy.state.turn += 1; }
+      if (seen && edit === "closed") { seen.phase = "action"; copy.state.phase = "resolution"; }
+      if (seen && (edit === "fresh" || edit === "finished")) { seen.conflicts = []; seen.commitments = []; seen.wars = []; seen.eliminated = []; }
+      if (seen && edit === "left") seen.entries.push({ id: "probe-gone", generation: 1 });
+      if (edit === "finished") copy.state.status = "finished";
+      return internal(copy).monitoredObserveNative!();
+    },
+  },
+  {
+    method: "monitoredNativeCommand", mutates: true, calls: monitoredIntents,
+    run: (copy: Engine, deals: MonitoredDealState, actor: string, intent: unknown) => {
+      copy.state.monitoredDeals = structuredClone(deals);
+      return internal(copy).monitoredNativeCommand!(actor, structuredClone(intent));
+    },
+  },
+  {
+    method: "monitoredFulfillmentChoices", mutates: true,
+    calls: engine => engine.state.status === "playing" && engine.state.pending && activeSeats(engine).length > 1
+      ? [[same(monitoredDeals(engine)), same(engine.state.pending.chooserSeat)]] : [],
+    run: (copy: Engine, deals: MonitoredDealState, actor: string) => {
+      copy.state.monitoredDeals = structuredClone(deals);
+      return internal(copy).monitoredFulfillmentChoices!(actor);
+    },
+  },
   { method: "activeAgenda", calls: seats },
   // The attack damage pipeline: resistance and modifiers for pairs of board cards, and each
   // legal attack run whole on a copy.

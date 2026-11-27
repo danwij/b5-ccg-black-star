@@ -157,10 +157,7 @@ impl Engine {
                 && !self.active_turn_rules(TurnRuleKind::FinalAction).is_empty(),
             "promptRoundFinalAction",
         )?;
-        guard(
-            self.state.monitored_deals.is_some(),
-            "monitoredClosingAction",
-        )?;
+        self.monitored_closing_action()?;
         self.state.phase = PhaseName::Resolution;
         let turn = self.state.turn;
         if self.state.mobilization_resolution_turn != Some(turn) {

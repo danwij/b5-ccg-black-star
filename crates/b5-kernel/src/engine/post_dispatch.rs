@@ -37,15 +37,6 @@ pub(crate) fn names_g_quan(text: &str) -> bool {
 }
 
 impl Engine {
-    // ts: Engine.monitoredObserveNative
-    /// Without monitored deals there is nothing to observe.
-    pub(crate) fn monitored_observe_native(&mut self) -> EngineResult<()> {
-        if self.state.monitored_deals.is_none() {
-            return Ok(());
-        }
-        Err(EngineError::Unsupported("monitoredObserveNative"))
-    }
-
     // ts: Engine.promptMonitoredPsi
     pub(crate) fn prompt_monitored_psi(&mut self) -> EngineResult<()> {
         if self.state.monitored_psi.is_none() {
