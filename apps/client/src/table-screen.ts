@@ -1,7 +1,7 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
-import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
+import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { ChatMessageView } from "@b5/protocol";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
@@ -558,10 +558,20 @@ export class TableScreen {
       }
       const card = action?.showFace ? decisionChoiceCard(observation, action.id) : undefined;
       if (card) drawFace(card, control.x + 8, control.y + (control.h - page.faceHeight) / 2, page.faceWidth);
-      const textInset = card ? page.faceWidth + 16 : 0;
+      const hasCheckbox = prompt.sustain && selected !== undefined;
+      if (hasCheckbox) {
+        const x = control.x + 12, y = control.y + (control.h - 22) / 2;
+        const checkbox = new Graphics().roundRect(x, y, 22, 22, 3)
+          .fill(selected ? 0xf5cf72 : 0x102018).stroke({ width: 1.5, color: selected ? 0xf5cf72 : 0xaabbb2 });
+        if (selected) checkbox.moveTo(x + 5, y + 11).lineTo(x + 9, y + 15).lineTo(x + 17, y + 7)
+          .stroke({ width: 2, color: 0x102018 });
+        this.overlay.addChild(checkbox);
+      }
+      const textInset = hasCheckbox ? SUSTAIN_CHECKBOX_INSET : card ? page.faceWidth + 16 : 0;
       const text = new Text({ text: appearance.label,
         style: { fill: selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
-      text.anchor.set(0.5); text.position.set(control.x + (control.w + textInset) / 2, control.y + control.h / 2);
+      text.anchor.set(hasCheckbox ? 0 : 0.5, 0.5);
+      text.position.set(control.x + (hasCheckbox ? textInset : (control.w + textInset) / 2), control.y + control.h / 2);
       text.eventMode = "none";
       this.overlay.addChild(text);
     }

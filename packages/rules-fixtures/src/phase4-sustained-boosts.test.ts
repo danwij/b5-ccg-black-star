@@ -78,6 +78,30 @@ describe("sustained ability actions / R1 Sustained Actions", () => {
     expect(s.engine.state.instances[s.subject.id].rotated).toBe(true); expect(s.engine.state.instances[second.id].rotated).toBe(true);
     expect(rating(s, "diplomacy")).toBe(4);
   });
+  it("offers Commercial Telepaths alongside fleet leadership at the next Ready Round", () => {
+    const s = boostSetup("owner:253", sustainCard("owner:139"));
+    const {engine, subject, peer} = s;
+    const fleet = injectCard(engine, HUMAN, catalogMap().get("fixture.human.cruiser")!, "support");
+    const pilot = injectCard(engine, HUMAN, catalogMap().get("fixture.human.diplomat")!, "support");
+    pilot.printedDelta.leadership = 3;
+    const before = rating(s, "diplomacy");
+    useBoost(s);
+    expect(rating(s, "diplomacy")).toBeGreaterThan(before);
+    must(chooseAction(engine, HUMAN, `lead:${pilot.id}:${fleet.id}`));
+    boostExpire(s);
+    engine.state.turn++;
+    boostReady(s);
+    const pending = engine.state.pending!;
+    const optionIds = [`sustain:${subject.id}`, `sustain:${pilot.id}`];
+    expect(pending.options.map(option => option.id)).toEqual(expect.arrayContaining(optionIds));
+    const options = engine.project(HUMAN).pending?.decision?.options ?? [];
+    expect(options.find(option => option.id === optionIds[0])?.label).toContain(`Diplomacy for ${s.peerDef.name}`);
+    expect(options.find(option => option.id === optionIds[1])?.label).toContain(`Lead ${engine["def"](fleet).name}`);
+    must(command(engine, HUMAN, "submitChoice", { decisionId: pending.decisionId, optionIds }));
+    expect(engine.state.instances[subject.id].rotated).toBe(true);
+    expect(engine.state.instances[pilot.id].leaderOf).toBe(fleet.id);
+    expect(engine.state.instances[peer.id].continuous.some(mod => mod.sourceId === subject.id)).toBe(true);
+  });
   it("Network Support: interruption ends the while-rotated action, which does not resume after healing", () => {
     const s = boostSetup("owner:985"); const before = rating(s, "psi"); useBoost(s); expect(rating(s, "psi")).toBe(before + 3);
     s.subject.neutralized = true; must(chooseAction(s.engine, HUMAN, "pass"));

@@ -2236,7 +2236,22 @@ export class Engine {
     if(pending.resume.flow==="drakh-exchange"){this.finishDrakhExchange(actor,optionIds[0],pending);return;}
     if(pending.resume.flow==="drakh-pawn-target"){this.finishDrakhPawnTarget(actor,optionIds[0],pending);return;}
     if(pending.resume.flow==="gestalt-allocation"){this.finishGestaltAllocation(actor,pending,optionIds[0]);return;}
-    if(pending.resume.flow==="income-veto"){const c=this.state.conflicts.find(c=>c.id===pending.resume.conflictId),source=this.state.instances[String(pending.resume.sourceId)];if(!c || !source || source.entryGeneration!==pending.resume.generation || source.controllerSeat!==actor || !this.incomeVetoSources(c).some(x=>x.id===source.id))throw new Error("That conflict-income response changed.");(c.incomeVetoDeclined??=[]).push(`${source.id}:${source.entryGeneration}`);if(optionIds[0]==="use"){this.removeInstance(source,"discard");c.incomeVeto=true;}this.resolveNextConflict();return;}
+    if (pending.resume.flow === "income-veto") {
+      const conflict = this.state.conflicts.find(c => c.id === pending.resume.conflictId);
+      const source = this.state.instances[String(pending.resume.sourceId)];
+      if (!conflict || !source || source.entryGeneration !== pending.resume.generation ||
+          source.controllerSeat !== actor || !this.incomeVetoSources(conflict).some(card => card.id === source.id)) {
+        throw new Error("That conflict-income response changed.");
+      }
+      if (optionIds[0] === "use") {
+        if (!this.conflictMayPayWinner(conflict)) throw new Error("The winner has no conflict influence to prevent.");
+        this.removeInstance(source,"discard");
+        conflict.incomeVeto = true;
+      }
+      (conflict.incomeVetoDeclined ??= []).push(`${source.id}:${pending.resume.generation}`);
+      this.resolveNextConflict();
+      return;
+    }
 
     if(pending.resume.flow==="corps-sponsor-income"){const e=this.state.corpsSponsorIncome?.[0],source=e&&this.state.instances[e.sourceId],card=e&&this.state.instances[e.cardId];if(!e || !source || source.controllerSeat!==actor || source.entryGeneration!==pending.resume.generation)throw new Error("That sponsorship response changed.");if(optionIds[0]==="use"){const limit=this.behavior(source)?.agenda?.sponsorCorpsIncomeBelow;if(source.rotated||source.neutralized||this.hostTextBlanked(source)||limit===undefined||effectiveInfluenceRating(this.state,faction(this.state,actor),this.deps.catalog)>=limit)throw new Error("That agenda cannot rotate for income.");this.rotateCard(source,actor);this.applyOps(actor,source,[{op:"gainInfluence",amount:1}],[]);}this.state.corpsSponsorIncome!.shift();this.state.pending=this.state.corpsSponsorIncomeResume?.pending??null;delete this.state.corpsSponsorIncomeResume;return;}
     if(pending.resume.flow==="continuity-card"){this.finishContinuityCard(actor,optionIds,pending);return;}
@@ -3592,6 +3607,8 @@ export class Engine {
     // An otherwise forced pass/draw must leave a real opportunity to use an anytime payment.
     if(this.powerRestrictionActions(choice.chooserSeat).length || this.freeCharacterEntryActions(choice.chooserSeat).length)return null;
     if (["hand-inspection","discard-response","venlesh-prevention","strength-participation","officer-exchange-lead"].includes(String(choice.resume.flow))) return null;
+    if (choice.resume.flow === "event-target-conflict" &&
+        this.behavior(this.state.instances[String(choice.resume.instanceId)])?.id === "event.level-the-playing-field") return null;
     if (!choice.optional && choice.min === 1 && choice.options.length === 1) return choice.options[0].id;
     const prefs = this.state.preferences[choice.chooserSeat];
     if (prefs?.autoDeclineOptional && choice.resume.flow === "tualakh-ability") return choice.options[0]?.id ?? null;
@@ -3950,7 +3967,43 @@ export class Engine {
     return Object.values(this.state.instances).filter(c=>this.inPlay(c)&&!this.hostTextBlanked(c)&&this.behavior(c)?.aftermath?.conflictIncomeVeto && this.state.instances[c.attachedTo??""] && this.inPlay(this.state.instances[c.attachedTo!]) && !(conflict.incomeVetoDeclined??[]).includes(`${c.id}:${c.entryGeneration}`)).sort((a,b)=>this.turnOrder().indexOf(a.controllerSeat)-this.turnOrder().indexOf(b.controllerSeat)||a.id.localeCompare(b.id));
   }
   private promptIncomeVeto(conflict:ConflictState):boolean{
-    const source=this.incomeVetoSources(conflict)[0];if(!source)return false;this.prompt(this.choice({chooserSeat:source.controllerSeat,kind:"list",optional:true,visibility:"public",prompt:`Discard ${this.def(source).name} to prevent the winner's conflict influence?`,publicPrompt:`${this.name(source.controllerSeat)} may prevent conflict income.`,options:[{id:"use",label:"Discard and prevent influence"},{id:"decline",label:"Allow influence"}],min:1,max:1,resume:{flow:"income-veto",conflictId:conflict.id,sourceId:source.id,generation:source.entryGeneration}}));return true;
+    const source = this.incomeVetoSources(conflict)[0];
+    if (!source || !this.conflictMayPayWinner(conflict)) return false;
+    const name = this.generatedConflictCard(conflict, null, false)?.name ?? this.conflictShortName(conflict, null);
+    const target = this.publicConflictTargetLabel(conflict, null);
+    const title = `${name} started by ${this.name(conflict.initiatorSeat)}${target ? ` against ${target}` : ""}`;
+    this.prompt(this.choice({
+      questionSourceId: source.id, chooserSeat: source.controllerSeat, kind: "list", optional: true, visibility: "public",
+      prompt: `Discard ${this.def(source).name} to prevent the winner's influence from ${title}?`,
+      publicPrompt: `${this.name(source.controllerSeat)} may prevent the winner's influence from ${title}.`,
+      options: [{id:"use",label:"Discard and prevent influence"},{id:"decline",label:"Allow influence"}],
+      min: 1, max: 1, resume: {flow:"income-veto",conflictId:conflict.id,sourceId:source.id,generation:source.entryGeneration},
+    }));
+    return true;
+  }
+
+  private conflictMayPayWinner(conflict: ConflictState): boolean {
+    const preview = new Engine(this.state.matchId, this.state.manifest, [], 1, this.deps, this.snapshot());
+    const scored = preview.state.conflicts.find(entry => entry.id === conflict.id)!;
+    const firstOperation = preview.state.operations.length;
+    preview.state.pending = null;
+    preview.scoreConflict(scored);
+    if (!scored.won) return false;
+
+    // The deck inspection only changes deck order. Its private choice cannot
+    // change the winner's influence qualification.
+    const pending = preview.state.pending as PendingChoice | null;
+    const nextInspection = pending?.resume.inspectionNext as { afterConflictId?: string } | undefined;
+    if (scored.deckInspectionReward && nextInspection?.afterConflictId === scored.id) preview.state.pending = null;
+    if (!preview.state.pending && preview.state.status !== "finished") {
+      scored.status = "resolved";
+      scored.resolvedTurn = preview.state.turn;
+      preview.continueResolvedConflict(scored, true);
+    }
+    // Leave the response available when a reward decision is still unresolved.
+    return Boolean(preview.state.pending) || preview.state.operations.slice(firstOperation).some(operation =>
+      operation.kind === "gainInfluence" && operation.conflictId === scored.id &&
+      operation.seatId === scored.initiatorSeat && operation.amount > 0 && !operation.reversed);
   }
   private apocalypseBoxes():CardInstance[] {
     return Object.values(this.state.instances).filter(card=>this.inPlay(card) && !card.faceDown && !card.rotated && !card.neutralized && !this.hostTextBlanked(card) && this.behavior(card)?.enhancement?.apocalypseBox && !this.reactionCardReadySkip(card));
@@ -8253,9 +8306,9 @@ export class Engine {
     if(this.promptResolutionCharacterOpposition(conflict))return;
     if(!conflict.preScoreContingenciesDone){conflict.preScoreContingenciesDone=true;if(Object.values(this.state.instances).some(card=>this.resolutionRevealEligible(card,conflict,"use-psi") || this.resolutionReactionEligible(card,conflict,"hostConflictResolving"))){this.openResponses("hostConflictResolving");return;}}
     if(this.prolongedRecords(conflict).length){if(this.promptGalenBoost(conflict))return;this.politicsSubtleBeforeScore(conflict);if(this.postponeProlongedConflict(conflict))return;}
-    if(this.promptIncomeVeto(conflict))return;
     if(this.promptGalenBoost(conflict))return;
     this.politicsSubtleBeforeScore(conflict);
+    if(this.promptIncomeVeto(conflict))return;
     this.scoreConflict(conflict);
     const physical = this.state.instances[conflict.cardInstanceId ?? ""];
     const conflictName = physical && !physical.faceDown ? this.def(physical).name : this.generatedConflictCard(conflict, null, false)?.name;
@@ -8320,7 +8373,7 @@ export class Engine {
     const chosen=source.effectCounters?.[`vulnerable-choice:${actor}:${this.state.turn}`],abilities=chosen===undefined?ABILITIES:[ABILITIES[chosen]];
     this.prompt(this.choice({questionSourceId:id,chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose an ambassador ability to lower this turn.",publicPrompt:`${this.name(actor)} is choosing an ability.`,options:abilities.map(a=>({id:a,label:a})),min:1,max:1,resume:{flow:"vulnerable-ability",sourceId:id,generation:source.entryGeneration,targetId:source.attachedTo,targetGeneration:this.state.instances[source.attachedTo!].entryGeneration}}));
   }
-  private continueResolvedConflict(conflict:ConflictState):void {
+  private continueResolvedConflict(conflict:ConflictState, rewardsOnly = false):void {
     if(this.promptFavorReward(conflict))return;
     if(this.promptHomunculusReturn(conflict))return;
     this.applyHyachThreshold(conflict);
@@ -8335,6 +8388,7 @@ export class Engine {
     if(this.beginRankedResolution(conflict))return;
     if(getBehavior(conflict.behaviorId)?.conflict?.resolutionPackage==="complete-support" && !conflict.completeSupportFinished){conflict.completeSupportFinished=true;this.setResolutionContext(this.state.resolvingConflictId);}
     if(this.promptConflictVerdict(conflict))return;
+    if (rewardsOnly) return;
     if(this.promptParticipantTensions(conflict))return;
     this.recordOngoingMasterWin(conflict);
     this.applyScheduledConflictMarks(conflict);
@@ -10977,12 +11031,42 @@ export class Engine {
     const own = ids.filter(id => this.state.instances[id].controllerSeat === chooser);
     const options = own.flatMap(id=>{
       const source=this.state.instances[id], records=this.sustainRecordOptions(source);
-      return records.length<=1 ? [{id:`sustain:${id}`,sustainedSupport:this.sustainedSupportPreview(source),leadershipSustain:this.leadershipSustainPreview(source),label:`Sustain ${this.def(source).name}`}] : records.map(action=>({id:`sustain-action:${action.id}`,sustainedSupport:this.sustainedSupportPreview(source,action.id),leadershipSustain:action.leadingFleetId?this.leadershipSustainPreview(source,action.leadingFleetId):undefined,label:`Sustain ${this.def(source).name}: ${action.leadingFleetId ? `lead ${this.def(this.state.instances[action.leadingFleetId]).name}` : `boost ${action.boost?.targets.map(ref=>this.def(this.state.instances[ref.id]).name).join(", ")}`}`}));
+      return records.length <= 1
+        ? [{id:`sustain:${id}`, sustainedSupport:this.sustainedSupportPreview(source), leadershipSustain:this.leadershipSustainPreview(source), label:this.sustainOptionLabel(source, records[0])}]
+        : records.map(action => ({
+          id:`sustain-action:${action.id}`, sustainedSupport:this.sustainedSupportPreview(source,action.id),
+          leadershipSustain:action.leadingFleetId ? this.leadershipSustainPreview(source,action.leadingFleetId) : undefined,
+          label:this.sustainOptionLabel(source, action),
+        }));
     });
     this.prompt(this.choice({ chooserSeat: chooser, kind: "sustain", optional: true, visibility: "public",
-      prompt: "Choose actions to sustain. Sustained cards stay rotated.", publicPrompt: "Sustain decisions are being made.",
+      prompt: "Check the actions you want to continue. Their cards stay rotated.", publicPrompt: "Sustain decisions are being made.",
       options: [{ id: "sustain:none", label: "Sustain nothing" }, ...options],
       min: 1, max: options.length, resume: { flow: "sustain", remaining: ids.filter(id => !own.includes(id)), keep, keptActions:selected } }));
+  }
+
+  private sustainOptionLabel(source: CardInstance, action?: import("./model").CardActionRecord): string {
+    const name = this.def(source).name;
+    const cardName = (card: CardInstance) => card.faceDown ? "a face-down card" : this.def(card).name;
+    const fleets = action?.leadingFleetId ? [action.leadingFleetId] : action ? [] : ledFleetIds(this.state, source);
+    if (fleets.length) {
+      const names = fleets.map(id => this.state.instances[id]).filter(Boolean).map(cardName);
+      return `${name}\nLead ${names.join(", ")}`;
+    }
+    if (action?.martialLaw) return `${name}\nMaintain martial law`;
+    if (action?.key === "copy-entry:changeling") return `${name}\nContinue the copied action`;
+    const boost = action?.boost ?? source.sustainedAbility;
+    if (!boost) return name;
+    const details = boost.targets.flatMap(ref => {
+      const target = this.state.instances[ref.id];
+      if (!target || target.entryGeneration !== ref.generation || !this.inPlay(target)) return [];
+      const targetName = cardName(target);
+      if (boost.spec.readyLock) return [`Keep ${targetName} from readying`];
+      const bonuses = target.continuous.filter(mod => mod.sustainActionId === boost.id && mod.amount > 0)
+        .map(mod => `+${mod.amount} ${mod.ability.charAt(0).toUpperCase() + mod.ability.slice(1)}`);
+      return [bonuses.length ? `${bonuses.join(", ")} for ${targetName}` : `Continue effect on ${targetName}`];
+    });
+    return [name, ...details].join("\n");
   }
 
   private canSustainLeadership(card: CardInstance, fleetId?: string): boolean {
@@ -14189,7 +14273,9 @@ export class Engine {
         kind: "target",
         optional: false,
         visibility: "public",
-        prompt: "Choose a target.",
+        prompt: behavior.id === "event.level-the-playing-field"
+          ? "Choose a character or fleet. Then choose the conflict where it may use its highest ability."
+          : "Choose a target.",
         publicPrompt: `${this.name(actor)} is choosing a target.`,
         options: this.withReadyActionPreviewScope(actor,()=>targets.map((target) => ({ id: target.id, contextualControl:this.readyActionControlPreviews(actor,card,target.id), markDevelopmentChoices: markDevelopmentChoices?.filter(quote => quote.targetRef === target.id), recoveryChoices: this.eventRecoveryChoices(actor, card, target.id), retrievalChoices:this.discardRetrievalPreviews(actor,card,target.id), eventRetrieval:this.eventRetrievalPreviews(actor,card,target.id), shadowStrike:this.shadowStrikePreviews(actor,card,target.id), participationTactics:participationTactics?.filter(q=>q.targetRef===target.id), developmentChoices: this.eventDevelopmentPreviews(actor, card, target.id), label: `${this.def(target).name}: ${this.eventInfluenceCost(actor, card, target.id)} influence` }))),
         min: 1,
@@ -15614,7 +15700,22 @@ export class Engine {
     if(policy?.op==="participationPolicy" && policy.kind==="highest"){
       const target=this.state.instances[targetId??""],conflicts=this.state.conflicts.filter(c=>c.status==="initiated");
       if(!target || !this.inPlay(target) || !["character","fleet"].includes(this.def(target).primaryType) || !conflicts.length)throw new Error("Choose a character or fleet and a current conflict.");
-      if(!selectedConflictId){this.prompt(this.choice({chooserSeat:actor,kind:"list",optional:false,visibility:"public",prompt:"Choose the conflict for the highest-ability permission.",publicPrompt:`${this.name(actor)} is choosing a conflict.`,options:conflicts.map(c=>({id:c.id,developmentChoices:this.highestParticipationPreviews(actor,card,target.id)?.filter(q=>q.targets.some(t=>t.conflicts.some(f=>f.conflictId===c.id))),label:`${c.type} (${c.id})`})),min:1,max:1,resume:{flow:"event-target-conflict",instanceId,sourceGeneration:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration}}));return;}
+      if (!selectedConflictId) {
+        const previews = this.highestParticipationPreviews(actor, card, target.id);
+        this.prompt(this.choice({
+          chooserSeat: actor, kind: "list", optional: false, visibility: "public",
+          prompt: `Choose the conflict where ${this.def(target).name} may use its highest ability.`,
+          publicPrompt: `${this.name(actor)} is choosing a conflict.`,
+          options: conflicts.map(conflict => ({
+            id: conflict.id, conflictId: conflict.id, label: this.conflictTitle(conflict, actor),
+            developmentChoices: previews?.filter(quote => quote.targets.some(recipient =>
+              recipient.conflicts.some(candidate => candidate.conflictId === conflict.id))),
+          })),
+          min: 1, max: 1,
+          resume: {flow:"event-target-conflict",instanceId,sourceGeneration:card.entryGeneration,targetId:target.id,targetGeneration:target.entryGeneration},
+        }));
+        return;
+      }
       if(!conflicts.some(c=>c.id===selectedConflictId))throw new Error("That conflict is no longer in play.");
     }
     if(policy?.op==="participationPolicy" && ["leadership-risk","racial-fleet-bonus"].includes(policy.kind) && !this.state.conflicts.some(c=>c.id===targetId && this.policyConflictLegal(actor,policy.kind,c)))throw new Error("Choose a legal Military conflict.");
@@ -17014,7 +17115,9 @@ export class Engine {
       const q=new Engine(base.matchId,base.manifest,[],1,this.deps,cloneMatchData(base));q.replacementPlanningActor=actor;q.state.pending=null;q.finishAftermathPlay(actor,q.state.instances[source.id],q.state.conflicts.find(c=>c.id===conflict.id)!,targets);
       let done:Engine|undefined;q.replacementFollowupBranches(actor,1,(settled,steps)=>{if(steps.every(s=>s.flow==="response"&&s.optionId==="decline"))done=settled;});if(!done||activeFactions(base).some(f=>faction(done!.state,f.seatId).eliminated))return;const settled:Engine=done;
       const afterSeat=faction(settled.state,actor),out:NonNullable<ChoiceOption["abilityAftermath"]>={targetRef,influenceCost:Math.max(0,afterSeat.appliedInfluence-afterSeat.temporaryInfluence-paid),power:settled.opportunityPowerDelta(power),rating:settled.opportunityRatingDelta(power),before,after:settled.knownTransferOpportunities(actor,false,false,true,false,true),beforeWinners,winners:[],losses:assets.flatMap(b=>{const c=settled.state.instances[b.ref],removed=!c||!settled.inPlay(c),damage=Math.max(0,(c?.normalDamage??b.damage)-b.damage),neutralized=!b.neutralized&&!!c?.neutralized;return removed||damage||neutralized?[{ref:b.ref,damage,neutralized,removed}]:[];})};
-      if(ABILITIES.some(a=>(base.instances[targetRef].printedDelta[a]??0)!==(settled.state.instances[targetRef]?.printedDelta[a]??0))){
+      const hostBonus=effect.hostAbilityBonus, settledTarget=settled.state.instances[targetRef];
+      const gainedHostBonus=hostBonus && settledTarget && settled.restingAbility(settledTarget,hostBonus.ability)>initial.restingAbility(base.instances[targetRef],hostBonus.ability);
+      if(gainedHostBonus || ABILITIES.some(a=>(base.instances[targetRef].printedDelta[a]??0)!==(settledTarget?.printedDelta[a]??0))){
         const knowledge=remainingDeckKnowledge(actor,this.state.submittedDeckLists?.[actor],Object.values(base.instances).map(c=>({viewRef:c.id,definitionId:c.definitionId,ownerSeat:c.ownerSeat,zone:c.zone})),this.deck(actor).length,this.state.deckObservations?.[actor]?.[actor]);
         const old=initial.abilityAftermathReady(actor,knowledge.totalCards),next=settled.abilityAftermathReady(actor,knowledge.totalCards);
         if(old&&next){
@@ -19477,8 +19580,10 @@ export class Engine {
           this.currentResolving() ??
           this.state.conflicts.find((entry) => entry.status === "resolved");
         if (!conflict?.targetCardId) throw new Error("That conflict has no card target.");
-        const host = this.state.instances[conflict.targetCardId];
-        if (!host) throw new Error("The conflict target is missing.");
+        // R1 p16 and R2 p20: a conflict can still resolve after its target leaves,
+        // but an enhancement needs the original in-play target.
+        const host = this.liveConflictCardTarget(conflict);
+        if (!host) continue;
         // R2:p123:e11: the conflict can succeed without attaching an enhancement.
         if (!this.hostTextBlanked(host) && (this.behavior(host)?.fleet?.cannotBeEnhanced || this.behavior(host)?.character?.cannotBeEnhanced)) continue;
         this.moveZone(source, "support");
@@ -33425,7 +33530,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     return card ? this.def(card).name : conflict.type;
   }
 
-  private conflictShortName(conflict: ConflictState, actor: string): string {
+  private conflictShortName(conflict: ConflictState, actor: string | null): string {
     if (conflict.faceDown && conflict.initiatorSeat !== actor) return "a face-down conflict";
     const base = this.conflictPublicName(conflict, actor) ?? conflict.type;
     const card = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;

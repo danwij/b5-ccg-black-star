@@ -1065,6 +1065,7 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     if (aura?.ability === ability && !cardTextBlanked(state, source, catalog) && !hasCharacterTrait(card, definition, aura.excludeTrait,state,catalog)) total += aura.amount;
   }
   // Attached permanent aftermaths (United Front), group ability auras, and agenda ambassador bonuses.
+  let attachedPsiBonus = 0;
   for (const other of abilityModifierSources(state, catalog, ability, "shared")) {
     if (other.neutralized) continue;
     if (other.zone !== "support" && other.zone !== "innerCircle" && other.zone !== "agenda") continue;
@@ -1081,7 +1082,11 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
       total += attachedAbilityAmount(state,card,other.id,ability,abilityWhileBonus(state, card, otherBehavior.aftermath.hostAbilityWhile, ability, catalog),catalog);
     }
     if(other.attachedTo===card.id && other.convertedCardType==="aftermath" && otherBehavior?.aftermath?.hostAbilityPenaltyPerMargin && !cardTextBlanked(state,other,catalog))total-=Math.floor((other.conversionMargin??0)/otherBehavior.aftermath.hostAbilityPenaltyPerMargin);
-    if (hostEffectApplies(state,other,card,catalog) && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += attachedAbilityAmount(state,card,other.id,ability,otherBehavior.aftermath.hostAbilityBonus.amount,catalog);
+    if (hostEffectApplies(state,other,card,catalog) && otherBehavior?.aftermath?.hostAbilityBonus?.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) {
+      const amount = attachedAbilityAmount(state,card,other.id,ability,otherBehavior.aftermath.hostAbilityBonus.amount,catalog);
+      if (ability === "psi" && amount > 0) attachedPsiBonus += amount;
+      else total += amount;
+    }
     if(other.attachedTo===card.id && !blocksIncrease && !cardTextBlanked(state,other,catalog))total+=attachedAbilityAmount(state,card,other.id,ability,otherBehavior?.aftermath?.hostAbilityBonuses?.[ability]??0,catalog);
     if (hostEffectApplies(state,other,card,catalog) && otherBehavior?.aftermath?.chooseAbilityPerSupportingFaction &&
         other.aftermathDevelopment?.hostGeneration === card.entryGeneration && other.aftermathDevelopment.ability === ability && !blocksIncrease && !cardTextBlanked(state, other, catalog)) total += attachedAbilityAmount(state,card,other.id,ability,other.aftermathDevelopment.amount??0,catalog);
@@ -1284,6 +1289,8 @@ function uncachedPreDamageAbility(state: MatchState, card: CardInstance, definit
     }
   }
   if (!floorValue && ability === "psi" && (definition.printedAbilities.psi ?? 0)+(card.printedDelta.psi??0) <= 0 && total > 0) total += card.continuous.filter(mod => mod.ability === "psi" && mod.requiresExistingPsi && !mod.afterModifiers && continuousActive(state, mod,catalog)).reduce((sum, mod) => sum + mod.amount, 0);
+  // A Psi aftermath can improve existing Psi, including Psi granted by another card.
+  if (attachedPsiBonus && total > 0 && !card.zeroed) total += attachedPsiBonus;
   if(!blocksIncrease && ability==="psi" && total>0 && state.conflicts.some(conflict=>(conflict.status==="initiated" || conflict.status==="resolved") && state.factions.find(seat=>seat.seatId===conflict.initiatorSeat)?.psiCorps && conflict.commitments.some(entry=>entry.instanceId===card.id && entry.role==="oppose" && (entry.entryGeneration===undefined || entry.entryGeneration===card.entryGeneration) && actionActive(state,entry.cardActionId))))for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostPsiOpposingCorpsFaction)total+=attachedAbilityAmount(state,card,source.id,ability,effect.hostPsiOpposingCorpsFaction,catalog);
   if(!blocksIncrease && ability==="diplomacy")for(const {source,effect}of tableEnhancements(state,catalog))if(source.attachedTo===card.id && effect.hostDiplomacyPerCouncilYes)total+=1+(source.effectCounters?.councilYes??0);
   if(!blocksIncrease && total>0)for(const {source,effect} of tableEnhancements(state,catalog))if(source.attachedTo===card.id && source.convertedCardType==="enhancement" && effect.nonzeroAbilityBonus)total+=attachedAbilityAmount(state,card,source.id,ability,effect.nonzeroAbilityBonus,catalog);

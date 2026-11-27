@@ -5,6 +5,15 @@ import { matchCardFace, ownerFaceFromPublic } from "./public-card-face";
 describe("ownerFaceFromPublic", () => {
   const publicState = { ownerSeat: "seat-1", controllerSeat: "seat-1", zone: "agenda", rotated: false,
     neutralized: false, normalDamage: 0, severeDamage: 0, hidden: false } as const;
+  it("uses the Intrigue subtype only for the conflict face of Forced Impairment", () => {
+    const card: PublicCard = { ...publicState, zone: "support", viewRef: "forced", definitionId: "owner:543",
+      name: "Forced Impairment", primaryType: "conflict", marks: {} };
+    const printed = { ...ownerFaceFromPublic(card), subtype: "Intrigue", imageFile: "forced_impairment.webp" };
+    expect(matchCardFace(card, [printed])).toMatchObject({ primaryType: "Conflict", subtype: "Intrigue" });
+    expect(matchCardFace({ ...card, primaryType: "enhancement" }, [printed])).toMatchObject({
+      primaryType: "Enhancement", subtype: "", imageFile: printed.imageFile,
+    });
+  });
   it("keeps Thought Police outcome bookkeeping out of the printed rules without changing game state", () => {
     const card={...publicState,viewRef:"thought-police",name:"Thought Police",primaryType:"agenda",marks:{},text:"Whenever an opponent loses an opposable conflict, gain +1 power if qualified.",
       effectCounters:{"outcome:conflict-3057":1,"outcome:conflict-5393":1,readyControl:9,councilYes:2,"won:conflict-42":1}} as PublicCard;

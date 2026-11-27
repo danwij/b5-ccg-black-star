@@ -54,7 +54,7 @@ export function matchCardFace(card: PublicCard, catalog: readonly OwnerCardFace[
   const face = ownerFaceFromPublic(card, race, source?.boldText, source?.rulesText);
   if (!source) return face;
   return { ...source, ...face,
-    subtype: card.conflictToken ? face.subtype : source.subtype,
+    subtype: face.primaryType === source.primaryType && !card.conflictToken ? source.subtype : face.subtype,
     boldText: card.conflictToken ? face.boldText : source.boldText,
     flavorText: card.conflictToken ? "" : source.flavorText,
     race: card.conflictToken ? face.race : card.race ?? source.race,

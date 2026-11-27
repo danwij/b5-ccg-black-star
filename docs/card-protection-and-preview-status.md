@@ -37,6 +37,12 @@ precedence over retained conflict-area records and follow their host's displayed
 faction when browsing opponents. Native regression coverage crosses cleanup,
 Ready, snapshot restore, public/concealed parents and opponent switching.
 
+The Psi Corps rulebook v1.3b (10 March 2000, p. 16) discards an enhancement
+with the card it modifies. A conflict still resolves if its target leaves
+play (R2 p. 20), so Forced Impairment checks the original target's current
+entry before converting. The 28 December 2000 ruling on It Stops Here
+(R2 p. 57) allows an existing second attachment to retain the card.
+
 Blanked-text display is derived from the existing rules kernel's blanking check;
 it does not substitute neutralization or raw suppression for effective blanking.
 Effect text retains its original content and receives a strike on each wrapped

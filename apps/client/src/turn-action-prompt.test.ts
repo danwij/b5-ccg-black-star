@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { StackPanel, TextBlock } from "@babylonjs/gui";
+import { Checkbox, StackPanel, TextBlock } from "@babylonjs/gui";
 import type { SeatObservation } from "@b5/rules-api";
 import { decisionActionAppearance, DecisionDockPlacement, layoutDecisionDock, layoutTurnActionPrompt, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import { TablePreviewScreen } from "./table-preview/table-preview-screen";
 import { createDemoState } from "./table-preview/demo-state";
+import { ChoiceSelection } from "./choice-selection";
 
 function observation(version = 1): SeatObservation {
   return { recipient: "you", version, legalActions: [
@@ -28,6 +29,36 @@ function setup(width = 1280, height = 800) {
 }
 
 describe("nonmodal match command prompts", () => {
+  it.each([1, 2])("renders a separate checkbox for each of %s sustain options and confirms explicitly", count => {
+    const f = setup(390, 700), input = observation(), selection = new ChoiceSelection();
+    const options = [
+      { id: "sustain:telepaths", label: "Commercial Telepaths\n+3 Diplomacy for Bester" },
+      { id: "sustain:pilot", label: "Pilot\nLead Black Omega Squadron" },
+    ].slice(0, count);
+    input.pending = { decisionId: "sustain", chooserSeat: "you", youAreChooser: true, publicPrompt: "Sustain decisions are being made.",
+      decision: { decisionId: "sustain", chooserSeat: "you", kind: "sustain", optional: true,
+        prompt: "Check the actions you want to continue.", min: 1, max: count,
+        options: [{ id: "sustain:none", label: "Sustain nothing" }, ...options] } };
+    const sync = () => { f.live.turnPrompt = turnActionPrompt(selection.view(input)); f.sync(); };
+    sync();
+    const buttons = Reflect.get(f.view, "turnPromptButtons");
+    const rowId = "local:selection:toggle:sustain:telepaths";
+    const row = () => buttons.get(`legal:${rowId}`);
+    const box = () => row().children.find((child: unknown) => child instanceof Checkbox) as Checkbox;
+    expect(f.live.turnPrompt?.label).toBe("Sustain actions");
+    expect(f.live.turnPrompt?.actions).toHaveLength(count);
+    expect(f.live.turnPrompt?.commit?.label).toBe("Sustain nothing");
+    expect(row().textBlock.text).toBe(options[0].label);
+    expect(box().isChecked).toBe(false);
+    expect(selection.choose(input, rowId)).toBeUndefined();
+    sync();
+    expect(box().isChecked).toBe(true);
+    expect(row().textBlock.text).toBe(options[0].label);
+    if (count === 2) selection.choose(input, "local:selection:toggle:sustain:pilot");
+    expect(selection.choose(input, "local:selection:confirm")).toEqual(options.map(option => option.id));
+    const empty = new ChoiceSelection();
+    expect(empty.choose(input, "local:selection:confirm")).toEqual(["sustain:none"]);
+  });
   it("pages illustrated follow-up choices while keeping their exact labels and commands", () => {
     const input = observation();
     const inspected = Array.from({ length: 10 }, (_, index) => ({ viewRef: `card-${index}`, name: "Duplicate", hidden: false }));

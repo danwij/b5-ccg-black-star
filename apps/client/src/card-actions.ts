@@ -57,6 +57,10 @@ export function cardTargetOption(observation: SeatObservation, ref: string): str
     const choices = decision.options.filter(option => option.id === token.id || option.targetRefs?.includes(ref));
     return choices.length === 1 ? choices[0]!.id : undefined;
   }
+  const conflictIds = new Set(observation.conflicts?.filter(conflict =>
+    conflict.cardViewRef === ref && (conflict.status === "initiated" || conflict.status === "declared")).map(conflict => conflict.id));
+  const conflictChoices = decision.options.filter(option => option.conflictId && conflictIds.has(option.conflictId) && option.id === option.conflictId);
+  if (conflictChoices.length) return conflictChoices.length === 1 ? conflictChoices[0]!.id : undefined;
   const sideSeat = decision.conflictId ? observation.factions.find(faction => faction.ambassadorViewRef === ref)?.seatId : undefined;
   const options = decision.options.filter(option => {
     const id = option.id.replace(/^local:selection:toggle:/, "");
