@@ -380,6 +380,33 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   4. The Action round's `lead` answer, which can now reuse the lead translation after its guards are widened.
   5. Printed declarations, the plague repeat and playing aftermaths.
 
+**Phase 2 gameplay spine, milestone 13 (motive payments, Time Jump and attack targets), done (2026-11-27):**
+
+- **Motive payment** (`engine/declare_choices.rs`): the `motive-payment` answer, and the `purgeMark` op of `applyOps` for a plainly marked character. The purge is guarded for Doom, attached or contextual marks, Fate Awaits, a Lorien response and a Legend regaining marks.
+- **Time Jump** (`engine/time_jump.rs`): `timeJumpCandidates`, the next-turn forecast on a copy of the state (scheduled influence, free readies, then the native declaration), the target prompt and answer, and using a time jump grant. The forecast needs two engine fields: it stops before the next declaration, and a first-action conflict is priced as an immediate one. A card that must pay to ready is guarded, so optional paid readies are never tried.
+- **Attack targets** (`engine/attack.rs`): `attackTargets` with `cannotDeclareAttack`, `cannotBeAttacked`, the diplomatic and printed-conflict bans, the effective abilities and the attacker's ability sources. The Action round's menu now lists attack options.
+- **Guarded, by name:** racial fleet skirmishes, Starfire services, foreign actors, media circuses, mass drivers, faction attack wards, protected Neutral psis, protections that read marks, `conflictCanLoseInfluence`, a marked-support duty and participation effects.
+- **Attack damage is not translated.** A lead preview whose measured conflicts have a ready character with a real target now stops at `attackDamageProposal: a measured threat`. The `attack:` command is still untranslated (0 of 951).
+- **Not started:** monitored deals (`monitoredObserveNative`, which needs the contract reducer in `monitored-contracts.ts` and the public facts) and the Action round's `lead` answer (0 of 14; the sample's lead commands stop at `activation options` and `withNativeCharacterActor`, not at the lead itself).
+- **Result** (`.b5-experiments/spine-20261125/spine13-20261127/wide1`, the same 54 files and 2,118 tests, all passing):
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 4,292 match (was 4,255 of 7,365); 0 divergences, projections included;
+  - `pass` 155 of 197 (was 132 of 193); `setPreference` 3,840 of 3,841; `monitoredDeal` 0 of 10;
+  - `declare` prompt answers: 253 of 270 (was 237 of 267);
+  - target answers: faction 15 of 19, location 8 of 10, race 9 of 10, war 1 of 1, as before;
+  - aftermath prompt answers 9 of 248, discard 9 of 9, buy 5 of 5, discard-order 31 of 57, as before;
+  - lead-preview probes: 100 of 172 match (was 79). The other 72 reach guards: 48 a damage readout, 20 a measured threat, 4 a united fleet.
+- **Frontier** of `pass` (42): `monitoredObserveNative` 12, activation options 6, `outsideAttackAbility: fleets` 4, `eventAdditionalTargetLegal` 4, Nanotech Plague victory 3, `markNeutralized` 3, `recurringEliminate` 2, `assistantTargets` 2, continuity injury mark removal 2, others 1 each. `attackTargets` is gone.
+- **Frontier** of declaration and target answers (23): payments during the Action round 5, plague repeat 3, printed 3, outpost tension 2, feint conflicts 2, activation options 2, foreign character actions 2, stored bluff cards 2, others 1 each. The motive payment, `timeJumpCandidates` and the time jump grant are gone.
+- **Probes** `attackTargets` (every card in play against every initiated conflict), `purgeMark` (a one-mark purge from each marked character) and `timeJumpForecast` (up to four discarded conflicts for every seat) are new. On the 54 files: attack targets 927 of 937 (10 guards), purges 133 of 146 (13 guards), forecasts 18 of 18; no probe diverged. Probing every command on six files (`probe1`, 266 tests): no divergences. Planted errors were reported for the attacker's ability threshold and the forecast's declaration reset (`mutation1`), and for the purged mark count (`mutation2`). The sources were restored and checked by hash.
+- **Unverified:** a planted error in purging a **printed** mark was **not** reported (`mutation1`), because no probed state purged a mark that was only printed. No run is known to have reached most of the attack protections (draal, Ivanova, Trace, war fleets, the tactical target, neutrality or non-aggression bans, trait and race restrictions, combat restrictions), a forecast with scheduled influence or a first-action conflict, a nested forecast, or the motive and Time Jump rejection messages. `motivePayments` was non-empty in 11 of 4,041 calls. No full gate ran.
+- **Proposed next parts:**
+  1. The planning card view's damage readout (48 preview stops).
+  2. The attack damage pipeline (`outgoingDamage`, `attackDamageProposal`, `attackPacketAmount`), which also unlocks the `attack:` command.
+  3. Monitored deals (12 `pass`).
+  4. Activation options and `withNativeCharacterActor`, which block the `lead` answer and other action commands.
+  5. Printed declarations, the plague repeat and playing aftermaths.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
