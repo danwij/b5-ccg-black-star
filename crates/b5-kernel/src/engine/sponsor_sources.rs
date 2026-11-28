@@ -531,9 +531,11 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|aftermath| flag.read(aftermath))
             });
-            if flagged
-                && (flag != AftermathFlag::HostCannotAct || !self.host_text_blanked(attached)?)
-            {
+            let blankable = matches!(
+                flag,
+                AftermathFlag::HostCannotAct | AftermathFlag::BlocksOtherPlayersAftermaths
+            );
+            if flagged && (!blankable || !self.host_text_blanked(attached)?) {
                 return Ok(true);
             }
         }

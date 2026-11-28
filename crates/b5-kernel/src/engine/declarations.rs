@@ -13,7 +13,7 @@ use super::{
 };
 use crate::model::{
     AftermathBehaviorConflictControl, AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ConflictStateStatus,
-    ContinuityCardPolicy, PhaseName, ProlongedTalksStage, TurnRuleKind, ZoneName,
+    ContinuityCardPolicy, OngoingCardPolicy, PhaseName, ProlongedTalksStage, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -701,12 +701,60 @@ impl Engine {
         })
     }
 
+    // ts: Engine.ongoingConsent, for the target flows
+    /// An event, conflict, enhancement or aftermath target that names another seat's protected
+    /// Exodus fleet (or Galen's ship, for an event) asks its controller first, which is not
+    /// translated. A consent already recorded for this decision lets the answer through.
+    fn target_consent_guard(
+        &self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let flow = pending.flow().unwrap_or("");
+        let event =
+            flow == "target" && pending.resume.get("mode").and_then(Value::as_str) == Some("event");
+        // `/enhancement.*(host|target)|attach-enhancement/`
+        let enhancement = flow
+            .split_once("enhancement")
+            .is_some_and(|(_, rest)| rest.contains("host") || rest.contains("target"))
+            || flow.contains("attach-enhancement");
+        if !(event
+            || flow.contains("conflict-target")
+            || enhancement
+            || flow.contains("aftermath-target"))
+        {
+            return Ok(());
+        }
+        let consents = self.state.ongoing_consents.as_deref().unwrap_or_default();
+        for card in self.state.instances.values() {
+            if card.controller_seat == actor || !self.in_play(card) || self.host_text_blanked(card)? {
+                continue;
+            }
+            let kind = self.ongoing_kind(card)?;
+            let protects = match kind {
+                Some(OngoingCardPolicy::Exodus) => true,
+                Some(OngoingCardPolicy::GalenShip) => event,
+                _ => false,
+            };
+            let named = option_ids
+                .iter()
+                .any(|id| *id == card.id || id.ends_with(&format!(":{}", card.id)));
+            let key = format!("{}|{}|{}", pending.decision_id, card.id, card.entry_generation);
+            if protects && named && !consents.contains(&key) {
+                return unsupported("ongoingConsent");
+            }
+        }
+        Ok(())
+    }
+
     // ts: Engine.resolveOptionNative
     /// The `declare`, `crusade-pile`, `action`, `aftermath`, activation and Draw Round flows are
     /// translated. Every flow test before
     /// them is for another flow, and the three preamble calls that run for every flow
     /// (`finishCorporationRefusal`, `finishFinalEventChoice`, `ongoingConsent`) return `false`
-    /// for them without effects, except `ongoingConsent` on an attack.
+    /// for them without effects, except `ongoingConsent` on an attack and on the target flows
+    /// (`target_consent_guard`).
     pub(crate) fn resolve_option_native(
         &mut self,
         actor: &str,
@@ -770,6 +818,7 @@ impl Engine {
         if super::zones::js_truthy(pending.resume.get("foreignChoiceActor")) {
             return unsupported("resolveOptionNative: a foreign choice actor");
         }
+        self.target_consent_guard(actor, pending, option_ids)?;
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
         }

@@ -991,8 +991,8 @@ export const PROBES: readonly ProbeSpec[] = [
       return internal(copy).beginActivate!(actor, source.id) ?? null;
     } },
   // An aftermath played on a copy, through its target prompt.
-  { method: "playAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(false) },
-  { method: "playAftermathReadied", variantOf: "playAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(true) },
+  { method: "playAftermath", variantOf: "resolveAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(false) },
+  { method: "playAftermathReadied", variantOf: "resolveAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(true) },
   { method: "finishAftermathPlay", mutates: true, calls: aftermathFinishes,
     run: (copy: Engine, actor: string, card: CardInstance, conflict: { id: string }, target: string | null) => {
       const live = scoredCopy(copy, conflict, true, false);
@@ -1252,7 +1252,7 @@ export const PROBES: readonly ProbeSpec[] = [
         .map(card => [{ ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }])),
     run: (engine: Engine, attacker: CardInstance, conflict: unknown) => (internal(engine).attackTargets!(attacker, conflict) as CardInstance[]).map(target => target.id) },
   // A one-mark purge from each marked character, by its controller and with itself as source.
-  { method: "purgeMark", mutates: true,
+  { method: "purgeMark", variantOf: "applyOps", mutates: true,
     calls: engine => engine.state.status !== "playing" ? [] : Object.values(engine.state.instances)
       .filter(card => (card.zone === "support" || card.zone === "innerCircle") && internal(engine).def!(card).primaryType === "character")
       .flatMap(card => PURGED_MARKS.filter(mark => (card.marks[mark] ?? 0) + (internal(engine).def!(card).printedMarks[mark] ?? 0) > 0)

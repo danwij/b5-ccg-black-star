@@ -41,7 +41,7 @@ describe("Enhancement policies / R1 attachments and dated Research Station rulin
  });
  it("Invisibility blocks the real attack command; a Psi participant can be attacked in a different conflict", () => {
    const s = policySetup("owner:713"); enterPolicy(s); const peer = policyOpponent(s), c = conflictFor(s.engine, s.host.id); expect(chooseAction(s.engine, NARN, "attack:" + peer.id + ":" + s.host.id + ":" + c.id).ok).toBe(false);
-   const t = policySetup("owner:713"); enterPolicy(t); const attacker = policyOpponent(t), psi = conflictFor(t.engine, t.host.id, "psi"), diplomacy = { ...psi, id: "other-conflict", type: "diplomacy" }; t.engine.state.conflicts.push(diplomacy); must(chooseAction(t.engine, NARN, "attack:" + attacker.id + ":" + t.host.id + ":" + diplomacy.id)); expect(t.host.normalDamage > 0 || t.host.neutralized).toBe(true);
+   const t = policySetup("owner:713"); enterPolicy(t); const attacker = policyOpponent(t), psi = conflictFor(t.engine, t.host.id, "psi"), diplomacy = { ...structuredClone(psi), id: "other-conflict", type: "diplomacy" }; t.engine.state.conflicts.push(diplomacy); must(chooseAction(t.engine, NARN, "attack:" + attacker.id + ":" + t.host.id + ":" + diplomacy.id)); expect(t.host.normalDamage > 0 || t.host.neutralized).toBe(true);
  });
  it.each(["blank", "gone"])("Invisibility protection ends when %s", state => { const s = policySetup("owner:713"); enterPolicy(s); if (state === "blank") s.subject.suppressed = true; else s.engine["removeInstance"](s.subject, "discard"); expect(s.engine["cannotBeAttacked"](s.host)).toBe(false); });
  it("Research Stations give 1, 4, then 9 discount; an entering station cannot discount itself", () => {

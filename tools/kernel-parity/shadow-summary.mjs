@@ -97,7 +97,10 @@ const failingProbes = [...probes].filter(([, entry]) => entry.diverged || entry.
 const allStructuralRows = commands.filter(row => row.structural);
 const structuralRows = allStructuralRows.filter(row => row.category !== "gameplay");
 const gameplayStructural = allStructuralRows.filter(row => row.category === "gameplay");
-const gameplayFailed = gameplayStructural.filter(row => row.structural === "diverged" || row.structural === "rust-error"
+// As in the model gate, a test-edited state Rust cannot load (a test-built object the types reject)
+// is listed but does not fail the gate.
+const testBuiltLoad = row => row.structural === "rust-error" && row.lineage === "test-edited" && row.model === "load-error";
+const gameplayFailed = gameplayStructural.filter(row => (row.structural === "diverged" || row.structural === "rust-error") && !testBuiltLoad(row)
   || row.structural === "match" && row.structuralProjection && row.structuralProjection !== "match");
 const structuralGate = structuralRows.filter(row => row.category === "setup" && ["acknowledge", "submitDeck", "selectOpening"].includes(row.kind));
 const structuralFailures = structuralRows.filter(row => row.structural === "diverged" || row.structural === "rust-error");
