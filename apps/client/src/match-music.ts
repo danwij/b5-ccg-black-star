@@ -148,7 +148,7 @@ export class MatchMusic {
       const source = context.createBufferSource(), gain = context.createGain();
       source.buffer = buffer;
       source.loop = true;
-      source.loopEnd = 120;
+      source.loopEnd = buffer.duration;
       gain.gain.value = 0;
       source.connect(gain).connect(context.destination);
       source.start(start);

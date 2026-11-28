@@ -20,6 +20,7 @@ it("accents each contested-to-attack edge once through the crossfaded attack gai
   const gains = vi.fn(() => ({ ...node(), gain: param(), context: { currentTime: 10 } }));
   const oscillators = vi.fn(() => ({ ...node(), frequency: param(), setPeriodicWave: vi.fn() }));
   const sources = vi.fn(node);
+  const durations = [240, 120, 120];
   vi.stubGlobal("AudioContext", class {
     state = "running";
     currentTime = 10;
@@ -27,7 +28,7 @@ it("accents each contested-to-attack edge once through the crossfaded attack gai
     createOscillator = oscillators;
     createBufferSource = sources;
     createPeriodicWave = vi.fn();
-    decodeAudioData = async () => ({});
+    decodeAudioData = async () => ({ duration: durations.shift() });
   });
   vi.stubGlobal("fetch", async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) }));
   try {
@@ -35,6 +36,7 @@ it("accents each contested-to-attack edge once through the crossfaded attack gai
     music.unlock();
     music.setLevel(0);
     await vi.waitFor(() => expect(sources).toHaveBeenCalledTimes(3));
+    expect(sources.mock.results.map(({ value }) => Reflect.get(value, "loopEnd"))).toEqual([240, 120, 120]);
     music.setLevel(2);
     expect(oscillators).not.toHaveBeenCalled();
     music.setLevel(1);
