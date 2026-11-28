@@ -38,7 +38,7 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   expect(ctx.setTransform).toHaveBeenLastCalledWith(1,0,0,1,0,0);
   win.innerWidth=390;win.innerHeight=844;
   const factions=Array.from({length:10},(_,i)=>({seatId:`seat-${i}`,factionId:`f-${i}`,displayName:`Player ${i+1}`,race:i<3?'Human':'Narn',unrest:i%5+1,availableInfluence:4,influenceRating:4,power:4}));
-  const large={...o,factions,initiative:factions.map(f=>f.seatId),log:[{data:{initiative:{turn:1,ranked:factions.map(f=>({seatId:f.seatId,rating:4,abilities:[1,2,3,4]}))}}}],turn:1} as unknown as typeof o;
+  const large={...o,recipient:'seat-0',globals:{babylon5Influence:5,shadowInfluence:4,vorlonInfluence:3},factions,initiative:factions.map(f=>f.seatId),log:[{data:{initiative:{turn:1,ranked:factions.map(f=>({seatId:f.seatId,rating:4,abilities:[1,2,3,4]}))}}}],turn:1} as unknown as typeof o;
   hud.show(large,'seat-1',true,false);const stableHeight=hud.height;
   const hits=()=>Reflect.get(hud,'hits') as Array<{label:string;run:()=>void}>;
   hits().find(h=>h.label.startsWith('Players 1'))!.run();
@@ -55,15 +55,20 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   expect(hits().some(h=>h.label.startsWith('Pairs 1/'))).toBe(true);
   hits().find(h=>h.label.startsWith('Pairs 1/'))!.run();
   expect(hits().some(h=>h.label.startsWith('Pairs 2/'))).toBe(true);
-  expect(ctx.fillText.mock.calls.some(args=>String(args[0]).includes('Unrest 4'))).toBe(true);
+  expect(ctx.fillText.mock.calls.some(args=>args[0]==='Unrest')).toBe(true);
+  expect(ctx.fillText.mock.calls.some(args=>String(args[0]).includes('Babylon 5  5'))).toBe(true);
   hits().find(h=>h.label==='Close politics')!.run();
   expect(hud.height).toBe(stableHeight);
   const resized=win.dispatchEvent.mock.calls.length;
   Reflect.set(hud,'pinned',false);Reflect.set(hud,'hovered',false);hud.show(large,'seat-1',true,false);
-  expect(canvas.style).toMatchObject({display:'none'});expect(hud.height).toBe(78);
+  expect(canvas.style).toMatchObject({display:'none'});expect(hud.height).toBe(118);
   Reflect.set(hud,'hovered',true);hud.show(large,'seat-1',true,false);
-  expect(canvas.style).toMatchObject({display:'block'});expect(hud.height).toBe(78);
+  expect(canvas.style).toMatchObject({display:'block'});expect(hud.height).toBe(118);
   expect(win.dispatchEvent.mock.calls.length).toBe(resized);
+  win.innerWidth=844;win.innerHeight=390;
+  hud.show(large,'seat-1',true,false);
+  expect(hits().some(h=>h.label.startsWith('Players '))).toBe(true);
+  expect(parseFloat((canvas.style as {height:string}).height)).toBeLessThanOrEqual(win.innerHeight-hud.height);
  }finally{vi.unstubAllGlobals();}
 });
 

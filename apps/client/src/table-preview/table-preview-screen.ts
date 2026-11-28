@@ -121,6 +121,7 @@ export interface TablePreviewHandlers {
 }
 
 export interface LiveTableView {
+  matchHeaderVisible?: boolean;
   /** Created only with the admin command-menu preference enabled. */
   showCommandMenu?: boolean;
   /** Authorized cards across all seats, including attachments outside the focused board. */
@@ -2156,7 +2157,7 @@ export class TablePreviewScreen {
     this.handButton = hand; this.moreButton = more;
     const hud = new Rectangle("phone-status"); hud.height = "88px"; hud.width = "100%";
     hud.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP; hud.thickness = 0;
-    hud.background = "#102018"; hud.isPointerBlocker = true; hud.zIndex = 31;
+    hud.background = "#172937"; hud.isPointerBlocker = true; hud.zIndex = 31;
     hud.onPointerClickObservable.add(() => this.setPhoneSheet("actions"));
     const hudText = bodyText("phone-status-text", 14, 80); hudText.width = "100%";
     hudText.paddingLeft = "12px"; hudText.paddingRight = "12px"; hudText.textWrapping = true;
@@ -2243,7 +2244,7 @@ export class TablePreviewScreen {
       scores.left = "-16px";
       scores.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
       scores.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
-      scores.background = "#102018";
+      scores.background = "#172937";
       scores.color = "#8aa0b4";
       scores.thickness = 1;
       scores.isHitTestVisible = false;
@@ -2809,6 +2810,7 @@ export class TablePreviewScreen {
   }
 
   private resourceHud() {
+    if (this.live?.matchHeaderVisible) return {height:0,footer:0,cells:[]};
     const width = this.canvas.clientWidth || 1280;
     const replay = Boolean(this.live?.transport) && width < 900;
     const header = replay ? REPLAY_HEADER_HEIGHT : 0;
@@ -3013,8 +3015,8 @@ export class TablePreviewScreen {
       if (button.textBlock) button.textBlock.text = label;
     }
     if (this.phoneHud) {
-      this.phoneHud.isVisible = compact;
       const resources = this.resourceHud();
+      this.phoneHud.isVisible = compact && resources.height > 0;
       this.phoneHud.height = `${resources.height}px`;
       for (const [id,label] of this.phoneResourceLabels) if (!resources.cells.some(cell=>cell.seatId===id)) {
         label.dispose();this.phoneResourceLabels.delete(id);
@@ -3035,7 +3037,7 @@ export class TablePreviewScreen {
         this.phoneHudText.isVisible=resources.footer>=18;
       }
     }
-    if (this.phoneHudText && this.state) {
+    if (this.phoneHud?.isVisible && this.phoneHudText && this.state) {
       const decision = this.live?.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") ? "" : this.currentDecision();
       const limit = Math.max(16,Math.floor(((this.canvas.clientWidth || 390)-24)/7));
       const brief = decision.length > limit ? `${decision.slice(0,limit-1)}…` : decision;

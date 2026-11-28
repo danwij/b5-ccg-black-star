@@ -30,7 +30,7 @@ import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
-import { MATCH_HEADER_HEIGHT, MultiplayerHud } from "./multiplayer-hud";
+import { matchHeaderHeight, MultiplayerHud } from "./multiplayer-hud";
 import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
 import { createLiveMatchView } from "./table-preview/live-match-view";
@@ -362,7 +362,7 @@ function socialView(): TableChatView | null {
 /** Repaint the chat panel and the bar's chat and call buttons without rebuilding the table. */
 function paintSocial(redrawBar = true): void {
   const view = socialView();
-  tableChat.update(view, multiplayerHud.height || MATCH_HEADER_HEIGHT);
+  tableChat.update(view, matchHeaderHeight(window.innerWidth));
   const sheet = Boolean(view && tableChat.isOpen && !inspectFace && usesChatSheet(window.visualViewport?.width ?? window.innerWidth));
   const sideChat = Boolean(view && tableChat.isOpen && !inspectFace && !sheet);
   const sheetChanged = canvas.inert !== sheet;
@@ -399,6 +399,8 @@ function syncTutorialHighlight(): void {
   const area = mode === "table" && !inspectFace ? session?.tutorial?.area : undefined;
   liveTable?.prepareTutorialArea(area);
   if (!area) { tutorialHighlight.show([]); return; }
+  const headerTarget = multiplayerHud.tutorialTarget(area, Boolean(liveTable));
+  if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
   const bounds = (liveTable ? previewCanvas : canvas).getBoundingClientRect();
   const scaleX = liveTable ? 1 : bounds.width / app.screen.width;
   const scaleY = liveTable ? 1 : bounds.height / app.screen.height;
@@ -558,6 +560,7 @@ function leaveSavedMatch(message?: string): void {
 function ensureTable(): TableScreen {
   if (table) return table;
   table = new TableScreen({
+    matchHeaderVisible: true,
     onViewChange: () => void refresh(),
     onLeave: () => leaveMatch(),
     onAction: (actionId) => {
@@ -800,6 +803,7 @@ async function refresh(): Promise<void> {
       const view = liveMatchView(choiceObservation, catalog, statusMessage, graphics,
       session.lobby?.lab ? { note: session.lobby.labNote ?? "Mechanic lab", seats: session.lobby.seats.map(seat => ({ seatId: seat.seatId, label: seat.displayName })), activeSeatId: choiceObservation.recipient } : null,
       opponentSeat, performLiveAction, inspectMatchCard);
+      view.matchHeaderVisible = true;
       view.showCommandMenu = commandMenuAllowed(account.role, commandMenu);
       if (boardTargetChoice && app.screen.width < 900) view.actions.unshift({ id: "cancel-target", label: "Cancel target selection", disabled: false });
       const generation = liveGeneration;
