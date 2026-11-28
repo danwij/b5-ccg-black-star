@@ -697,6 +697,30 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. The enhancement host choice and the attach prompts (77 of the remaining `sponsor` stops).
   2. The `attack:` divergence under Invisibility.
 
+**Phase 2 gameplay spine, milestone 25 (playing an aftermath), done (2026-11-28):** built on `484bfb23` (the merge of milestones 23 and 24), in parallel with milestone 26 (the smaller action answers). Code commit `566ee139`.
+
+- **The answer** (`engine/aftermath_play.rs`): the `aftermath:` answer, the target prompt and its answer, and `finishAftermathPlay` for a play without a further choice: the Status Quo and target rechecks, the surcharge payment, Unique use, the ops, the play record with the rule pack's `opsJson`, where the card goes (discard, or attached to its host with its lifetimes) and the advance to the next seat.
+- **Targets** (`engine/aftermath_targets.rs`): `aftermathTargets` over `unprotectedAftermathTargets`, now used by `aftermathLegal`, which also judges the casualty settlements (a Soul Hunter who could pay is guarded) and the two Babylon 4 requirements.
+- **Records.** `aftermathPlayContextId` is a new context field: benefit records and income carry the play, and a neutralization inside a play is not recorded for recovery.
+- **Effect ops** (`engine/card_target_ops.rs`, `conflict_rewards.rs`): `continuousAbility`, `printedAbility`, `discardTarget`, `skipNextReady`, promotion and demotion of the target, the elder influence gains and losses, and the initiator's influence loss. The plain influence, unrest and power ops may now carry card targets.
+- **Guarded, by name:** Valen's War, Kulan and fleet entries after a conflict, response toast, negation windows, cultural connections, resolution changes, casualty, surrender, benefit and other settlements, recovery, attack marks, combat consequences, chosen marks and abilities, learned participation and other developments, used-ability boosts, recovery services, special lifetimes, ambassador redirects, unsung diversions, ongoing promotions, and the other effect ops.
+- **Harness.** New probes `playAftermath` and `playAftermathReadied` (a hand aftermath against a conflict ended won or lost on a copy, through its target prompt; some calls lend the card a catalog aftermath that chooses among targets) and `finishAftermathPlay` (the play with a given target).
+- **Result** (`.b5-experiments/spine-20261125/spine25-20261128/wide2` in the main checkout, the same 54 files and 2,118 tests, without milestone 26, `@b5/*` aliased to the worktree):
+  - 2,116 tests passed. Two planner tests of `public-action-sandbox` failed (the native follow-up recruit, and lead-then-participate plans) and the file passed alone with the shadow, 49 of 49 (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,830 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 6,559 match (was 6,394 in the milestone 23 and 24 merge sample); 0 command divergences, projections included;
+  - `aftermath` 174 of 248 (was 9); `play` 179 of 376, `sponsor` 612 of 718, `activate` 275 of 326, `pass` 174 of 197, `attack:` 836 of 951, `declare` prompt answers 256 of 270, `lead` 14 of 14 and `monitoredDeal` 10 of 10, all as before;
+  - probes: `playAftermath` and its readied variant 446 of 480 match and 17 are guards each, `finishAftermathPlay` 373 of 390 and 13, `aftermathLegal` 28 of 29 and 1; no probe diverged.
+- **Frontier** of `aftermath` (74): `prepareCasualtyAftermath` 31, other reward ops 10, `combatAftermathSeats` 8, `casualtySoulHunters` 6, card targets of an unlisted op 6, then 2 or less each.
+- **Frontier** of all gameplay commands (815): `withNativeCharacterActor` 68, `beginSponsor: an enhancement host` 67, another action 58, `reversalChoices` 47, attacks outside a conflict 38, `prepareCasualtyAftermath` 31, `eventRotationCandidates` 24, other reward ops 24, `contingencyActionLegal` 23.
+- **Validation** (`phase4-primitives` and `phase4-aftermath-actions`). A planted error in the play log line was reported by all three probes and by commands (`mutation1`); one in the `printedAbility` record by 2 commands (`mutation2`); one in the target prompt answer was missed until the probes lent a choosing aftermath, then reported by both `playAftermath` probes (`mutation3`). The sources were restored and checked by hash. Clippy, plain and `--all-targets`, reported nothing, and `cargo test` passed 153 tests.
+- **A harness mistake found on the way.** The first `finishAftermathPlay` probe passed the original engine's card to the copy, which changed the live test state and showed as probe divergences and three test failures (`quick1`). Fixed before `quick2`.
+- **Rejection messages.** The new rejections and log lines were compared with TypeScript's by hand; the probes' thrown messages were not logged.
+- **Unverified:** no planted error covers the target filters, the casualty legality, the aftermath context on records, the attached lifetimes or most new ops. No count says which target kinds, ops, rejections or guards the compared commands reached. No sampled command answered an aftermath target prompt; only the probes reach it. No full gate ran.
+- **Proposed next parts:**
+  1. Casualty aftermaths (`prepareCasualtyAftermath`, `casualtyAftermath`, Soul Hunters), the largest aftermath stop.
+  2. The remaining aftermath ops and combat consequences.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
