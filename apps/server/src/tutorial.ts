@@ -10,7 +10,7 @@ const OPENING_TYPES: CardType[] = ["character", "agenda", "event"];
 export const TUTORIAL_TYPES: CardType[] = ["fleet", "group", "location", "enhancement", "contingency", "conflict", "aftermath"];
 // R1 v1.3b (10 March 2000), pp. 4–8, 10–15, 15–22. These are teaching
 // summaries; effective printed text and the original-profile engine govern play.
-type Reading = { id: string; title: string; body: string; area?: TutorialArea; printing?: number };
+type Reading = { id: string; title: string; body: string; area?: TutorialArea; printing?: number; cardRef?: string };
 const explanations: Record<CardType, string> = {
   character: "Characters supply abilities for actions and conflicts. Your ambassador starts in the Inner Circle; recruited characters enter support.",
   fleet: "Fleets supply Military strength. Picket Fleet can participate only in conflicts targeting you. Check each fleet's restrictions before committing it.",
@@ -23,10 +23,18 @@ const explanations: Record<CardType, string> = {
   conflict: "Declare conflicts in the Conflict round, normally one per faction each turn. The conflict's type tells you which ability matters. Read its reward before declaring it.",
   aftermath: "Play an aftermath during the opportunity after a conflict resolves. Its text specifies the required outcome, participants and targets. Some remain in play or attach to cards.",
 };
+const drawnExamples: Record<string, string> = {
+  "Diplomatic Corps": "A group can help another card take an action. Rotate Diplomatic Corps to give a character 2 more Diplomacy while the group stays rotated. That could change the strength of a diplomatic conflict.",
+  Earth: "This location can use its Military to defend itself. It also rewards your strategy: when you gain influence from a conflict, you can rotate Earth for another point if you have it in play.",
+  "Something in the Air": "This enhancement links your ambassador to another player. Read its text to see who can restore influence when the other sponsors a card, and which change in tension discards the enhancement.",
+  "Danger Sense": "Place this contingency face down on a teep, a character with Psi. If that character is attacked, you can reveal it to prevent damage to both participants. The attacker stays rotated.",
+  "Affirmation of Power": "Declare this card in the Conflict round, then commit support in the Action round. A win gives you and Babylon 5 influence. Look for the extra reward if support beats opposition by ten.",
+  "Diplomatic Advantage": "Keep this aftermath for Affirmation of Power. If you win your diplomatic conflict by ten or more, you can play it on Sinclair and take an extra free card during Draw.",
+};
 const quickStart: Reading[] = [
-  { id: "opening", title: "Your opening cards", area: "hand", body: "You chose four opening cards: Sinclair starts in play; the other three are in your hand. Tutorial draws are arranged. Ordinary matches shuffle. Open Topics whenever you want extra help." },
+  { id: "opening", title: "Your opening cards", area: "hand", body: "You lead Earth Alliance. Build up your faction, then win a diplomatic conflict to gain influence. Your deck supplies four starting cards. Sinclair is already on the table and the other three are in your hand." },
   { id: "ambassador", title: "Meet Sinclair", area: "innerCircle", printing: 731, body: "Sinclair is your ambassador and first Inner Circle character. Select him to inspect his abilities. Inner Circle characters can sponsor cards and build influence." },
-  { id: "actions", title: "Use a card action", area: "hand", printing: 16, body: "Select a card to open its inspector and available actions. The guide highlights your next card. Continue acknowledges explanations; you perform gameplay actions yourself." },
+  { id: "actions", title: "Use a card action", area: "hand", printing: 16, body: "Your first action will put A Rising Power into play. Open the highlighted card to read its ability. Choose Continue when you're ready to sponsor it. Later, this agenda can add strength to your conflict." },
 ];
 // Preserve the original 19 intro positions for saved tutorials, with updated copy.
 const legacyIntro: Reading[] = [
@@ -59,7 +67,7 @@ const contextualLessons: Record<string, Reading[]> = {
     { id: "build-goal", title: "Grow toward ten influence", area: "resources", body: "Reaching ten influence is often a useful early goal: it gives you more budget each turn. Develop useful cards along the way. Earlier conflicts can still be worthwhile." },
   ],
   declare: [
-    { id: "opponent-arrives", title: "Meet the Narn opponent", area: "opponent", body: "The teaching opponent passes so you can learn the sequence. In ordinary games, opponents can oppose you, play events and negotiate. Their hands remain hidden." },
+    { id: "opponent-arrives", title: "Meet the Narn opponent", area: "opponent", body: "The Narn will let your first conflict through. In ordinary games, opponents can oppose you, play events and negotiate. Their hands remain hidden." },
     { id: "conflict-area", title: "Find the shared conflict area", area: "conflicts", body: "Declared conflicts appear in the center of the table. Select one to inspect its participants, support, opposition and printed result." },
   ],
   resolve: [
@@ -68,17 +76,31 @@ const contextualLessons: Record<string, Reading[]> = {
   victory: [
     { id: "reward", title: "Your conflict reward", area: "resources", body: "Affirmation of Power raised your rating above ten. Building stops at ten; conflict rewards and card effects can go beyond it. Other conflicts have different rewards." },
     { id: "power", title: "Influence contributes to power", area: "resources", body: "Each point of influence rating contributes one base power. Agendas and other cards may add power. Available and temporary spending influence are not extra power." },
-    { id: "victory-check", title: "Standard victory", body: "At the end of the Draw round, lead every opponent and have at least 20 power, or lead while Babylon 5 has at least 20 influence. A tie does not win." },
+    { id: "victory-check", title: "Standard victory", area: "resources", body: "Your influence rating counts toward power, and cards can add more. At the end of Draw, lead every opponent in power and either reach 20 power yourself or have Babylon 5 reach 20 influence." },
     { id: "special-victory", title: "Special victory conditions", body: "A revealed Major Agenda uses its own victory requirements. The Shadow War prevents standard victory. Reaching ten influence is an economy milestone, not a victory." },
   ],
 };
 function introLessons(engine: Engine): Reading[] {
-  return engine.state.tutorial!.curriculum === 2 ? quickStart : legacyIntro;
+  return engine.state.tutorial!.curriculum ? quickStart : legacyIntro;
 }
 function contextLesson(engine: Engine): Reading | undefined {
   const state = engine.state.tutorial!;
-  if (state.curriculum !== 2) return;
-  return contextualLessons[state.stage]?.find(lesson => !state.readLessons?.includes(lesson.id));
+  const curriculum = state.curriculum;
+  if (!curriculum) return;
+  if (state.stage === "combat") {
+    const conflict = combatConflict(engine);
+    const attack = conflict && engine.state.attackHistory?.find(entry => entry.completed && entry.conflictId === conflict.id);
+    if (!attack) return;
+    if (!state.readLessons?.includes("combat-damage")) return { id: "combat-damage", title: "Inspect Sinclair's damage", cardRef: attack.attackerId,
+      body: "Both characters dealt damage using their Diplomacy before the attack. Narn Aide dealt 2. Inspect Sinclair: his 2 normal damage lowered Diplomacy from 4 to 2 and Leadership from 3 to 1." };
+    if (!state.readLessons?.includes("combat-neutralized")) return { id: "combat-neutralized", title: "Inspect the neutralized Aide", cardRef: attack.targetId,
+      body: "Sinclair dealt 4. The first 2 reached the Aide's highest undamaged ability and neutralized it. The other 2 became severe damage. Inspect the Aide: its abilities are now zero, so it contributes no opposition." };
+    return;
+  }
+  // The current course teaches the conflict area, reward and power during play.
+  // Earlier saves retain their original reading order.
+  return contextualLessons[state.stage]?.find(lesson => !state.readLessons?.includes(lesson.id) &&
+    !(curriculum >= 3 && ["conflict-area", "reward", "power", "special-victory"].includes(lesson.id)));
 }
 
 export function createTutorialEngine(displayName = "Player") {
@@ -100,8 +122,16 @@ export function createTutorialEngine(displayName = "Player") {
     if (!id) throw new Error(`Tutorial deck is missing ${type}.`);
     used.add(id); return id;
   });
-  engine.state.deckOrder[YOU] = [...chosen, ...order.filter(id => !used.has(id))];
-  engine.state.tutorial = { revision: 0, stage: "intro", intro: 0, explainedDraws: 0, curriculum: 2, readLessons: [] };
+  const remaining = order.filter(id => !used.has(id));
+  const secondConflict = remaining.find(id => catalog.get(engine.state.instances[id].definitionId)?.name === "Affirmation of Power");
+  const opponent = engine.state.factions[1].seatId, opponentDeck = engine.state.deckOrder[opponent];
+  const aide = opponentDeck.find(id => catalog.get(engine.state.instances[id].definitionId)?.name === "Narn Aide");
+  if (!secondConflict || !aide) throw new Error("The combat lesson needs a second Affirmation of Power and a Narn Aide.");
+  const rest = remaining.filter(id => id !== secondConflict);
+  rest.splice(1, 0, secondConflict); // After the turn-eight draw, in the two-card aftermath reward.
+  engine.state.deckOrder[YOU] = [...chosen, ...rest];
+  engine.state.deckOrder[opponent] = [aide, ...opponentDeck.filter(id => id !== aide)];
+  engine.state.tutorial = { revision: 0, stage: "intro", intro: 0, explainedDraws: 0, curriculum: 4, readLessons: [] };
   return prepared;
 }
 
@@ -116,12 +146,26 @@ function own(engine: Engine) { return engine.project(YOU); }
 function option(engine: Engine, predicate: (id: string) => boolean) {
   return own(engine).legalActions.find(action => predicate(action.id));
 }
+function combatConflict(engine: Engine) {
+  return engine.state.conflicts.find(c => c.initiatorSeat === YOU && c.id !== engine.state.tutorial!.conflictId);
+}
 function chooseComputer(engine: Engine) {
   const pending = engine.state.pending;
   if (!pending || pending.chooserSeat === YOU) throw new Error("The player must make their own tutorial choices.");
-  const decision = engine.project(pending.chooserSeat).pending!.decision!;
+  const observation = engine.project(pending.chooserSeat), decision = observation.pending!.decision!;
+  const conflict = engine.state.tutorial?.stage === "combat" ? combatConflict(engine) : undefined;
+  let combatAction;
+  if (conflict?.status === "initiated" && decision.kind === "action") {
+    const aide = observation.cards.find(c => c.controllerSeat === pending.chooserSeat && c.zone === "support" && c.name === "Narn Aide")
+      ?? observation.hand.find(c => c.name === "Narn Aide");
+    if (aide) {
+      const id = aide.zone === "hand" ? `sponsor:${aide.viewRef}` : `oppose:${aide.viewRef}:${conflict.id}`;
+      combatAction = decision.options.find(o => o.id === id);
+    }
+  }
   const fallback = decision.options.find(o => ["pass", "decline", "none", "abstain"].includes(o.id));
-  const ids = fallback ? [fallback.id] : decision.options.slice(0, decision.min).map(o => o.id);
+  const choice = combatAction ?? fallback;
+  const ids = choice ? [choice.id] : decision.options.slice(0, decision.min).map(o => o.id);
   const result = engine.apply(pending.chooserSeat, { matchId: engine.state.matchId, commandId: `tutorial-${engine.state.version}-${engine.state.tutorial!.revision}`,
     expectedVersion: engine.project(pending.chooserSeat).version, kind: "submitChoice", args: { decisionId: decision.decisionId, optionIds: ids } });
   if (!result.ok) throw new Error(result.error?.message ?? "The tutorial action was rejected.");
@@ -150,20 +194,20 @@ function tutorialLesson(engine: Engine): TutorialView | undefined {
   if (!state) return undefined;
   const history = draws(engine);
   const types = history.map(d => catalog.get(engine.state.instances[d.instanceId].definitionId)!.primaryType);
-  const openingTypes = state.curriculum === 2
+  const openingTypes = state.curriculum
     ? OPENING_TYPES.filter(type => type === "character" ? state.stage !== "intro" || state.intro > 0
       : type === "agenda" ? state.stage !== "intro" : state.readLessons?.includes("opening-event"))
     : state.stage === "intro" ? OPENING_TYPES.slice(0, Math.max(0, Math.min(3, state.intro - 1))) : OPENING_TYPES;
-  const base = { revision: state.revision, drawnTypes: types, explainedTypes: [...openingTypes, ...types.slice(0, state.explainedDraws)],
+  const base = { revision: state.revision, turn: engine.state.turn, phase: engine.state.phase, drawnTypes: types, explainedTypes: [...openingTypes, ...types.slice(0, state.explainedDraws)],
     hideOpponent: ["intro", "sponsor-agenda", "sponsor-fleet", "develop", "recruit", "promote"].includes(state.stage), complete: state.stage === "complete" };
   const reading = state.stage === "intro" ? introLessons(engine)[state.intro] : contextLesson(engine);
   if (reading) return { ...base, title: reading.title, body: reading.body, area: reading.area,
-    cardRef: reading.printing ? cardRef(engine, practicePrinting(reading.printing)) : undefined, action: "Continue" };
+    cardRef: reading.cardRef ?? (reading.printing ? cardRef(engine, practicePrinting(reading.printing)) : undefined), action: "Continue" };
   const card = drawnCard(engine, state.explainedDraws);
   if (card) {
     const definition = catalog.get(card.definitionId)!;
     return { ...base, title: `New type ${base.explainedTypes.length + 1}/10: ${definition.primaryType}`,
-      body: `${definition.name}: ${explanations[definition.primaryType]}`, action: "Continue", cardRef: cardRef(engine, card.definitionId) };
+      body: `${definition.name}. ${((state.curriculum ?? 0) >= 3 && drawnExamples[definition.name]) || explanations[definition.primaryType]}`, action: "Continue", cardRef: card.id };
   }
   const rating = own(engine).factions.find(f => f.seatId === YOU)!.influenceRating;
   if (state.stage === "sponsor-agenda") return { ...base, title: "Play A Rising Power", body: "An agenda guides your strategy. Sponsor A Rising Power for 0 influence. Sinclair must still rotate to sponsor it. The agenda stays beside your ambassador.", action: "Sponsor A Rising Power", cardRef: cardRef(engine, practicePrinting(16)) };
@@ -180,9 +224,11 @@ function tutorialLesson(engine: Engine): TutorialView | undefined {
   if (state.stage === "recruit") return { ...base, title: "Recruit Susan", body: "Sponsor Susan for 4 influence and rotate Sinclair. She enters support. Characters in support cannot build influence; promotion will bring her into the Inner Circle.", action: "Sponsor Susan", cardRef: cardRef(engine, practicePrinting(1437)) };
   if (state.stage === "promote") return { ...base, title: "Promote Susan", body: "Promotion costs Susan's printed 4 plus 1 for your existing Inner Circle member: 5 influence. Sinclair rotates to promote her. Susan joins the Inner Circle ready.", action: "Promote Susan", cardRef: cardRef(engine, practicePrinting(1437)) };
   if (state.stage === "declare") return { ...base, title: "Declare Affirmation of Power", body: "Declare this diplomatic conflict in the Conflict round. Read its success and failure results first. Declaring it does not commit a character to support it.", action: "Declare the conflict" };
-  if (state.stage === "support") return { ...base, title: "Commit Sinclair to support", body: "Rotate Sinclair to support Affirmation of Power with his Diplomacy. Support is a separate action from declaring the conflict. Other players may support or oppose when eligible.", action: "Support with Sinclair" };
+  if (state.stage === "support") return { ...base, title: "Commit Sinclair to support", body: "Find Affirmation of Power in the center of the table. It starts with zero support. Rotate Sinclair to add his 4 Diplomacy. Other factions can commit eligible cards to either side.", action: "Support with Sinclair" };
   if (state.stage === "resolve") return { ...base, title: "Pass toward resolution", body: "Once all factions pass, conflicts proceed toward resolution. Support must beat opposition unless the conflict says otherwise. Its printed result and any aftermath opportunities follow.", action: "Pass" };
-  if (state.stage === "victory") return { ...base, title: "Ready for practice", body: "You won your first conflict. Explore Topics for combat, card displays, table controls and multiplayer help. Practice against computer uses shuffled decks and an active opponent.", action: "Finish tutorial" };
+  if (state.stage === "combat") return { ...base, title: "Attack a conflict participant", body: "Watch for Narn Aide to oppose the conflict. Once it commits, Sinclair can attack it using Diplomacy.", action: "Use the table controls" };
+  if (state.stage === "victory") return { ...base, title: "Ready for practice", body: "In practice, your deck is shuffled and your opponent can oppose a conflict or attack a participant. Read the conflict reward before committing your characters. Open Topics for combat, protection and table politics.", action: "Finish tutorial" };
+  if (state.curriculum === 4) return { ...base, title: "Ready to play", body: "You have met all ten card types. In your last conflict, Susan provided the winning support and Sinclair removed the opposition by attacking. Keep exploring here or leave the table to start computer practice.", action: "Keep exploring" };
   return { ...base, title: "Ready to play", body: "You have met all ten card types and completed your first conflict. Open Topics for a short refresher, or keep exploring with normal legal actions. Leave the table to start computer practice.", action: "Keep exploring" };
 
 }
@@ -206,8 +252,10 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
   const observation = own(engine), decision = observation.pending?.decision;
   if (!observation.pending?.youAreChooser || !decision) return;
   const stage = engine.state.tutorial.stage;
+  const extendedConflict = (engine.state.tutorial.curriculum ?? 0) >= 3 && stage === "resolve";
   const find = (predicate: (id: string) => boolean) => decision.options.find(o => predicate(o.id));
   let action: typeof decision.options[number] | undefined;
+  let title: string | undefined, body: string | undefined;
   if (decision.kind === "action") {
     if (stage === "sponsor-agenda") action = find(id => id === `sponsor:${trainingCard(engine, "A Rising Power").id}`);
     if (stage === "sponsor-fleet") action = find(id => id === `sponsor:${trainingCard(engine, "Picket Fleet").id}`);
@@ -215,14 +263,55 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
     if (stage === "recruit") action = find(id => id === `sponsor:${susan(engine).id}`);
     if (stage === "promote") action = find(id => id === `promote:${susan(engine).id}`);
     if (stage === "support") action = find(id => id.startsWith(`support:${engine.state.factions[0].ambassadorInstanceId}:`));
+    if (extendedConflict) {
+      action = find(id => id === `support:${susan(engine).id}:${engine.state.tutorial!.conflictId}`);
+      if (action) {
+        title = "Add Susan's Diplomacy";
+        body = "Sinclair supplied 4 support. Susan adds 1 more. The larger reward on Affirmation of Power needs a winning margin of ten, so keep your agenda ready for the next action.";
+      } else {
+        action = find(id => id === `activate:${trainingCard(engine, "A Rising Power").id}`);
+        title = "Use your agenda for 5 more support";
+        body = "Your characters supplied 5 support together. Rotate A Rising Power to add 5 more. Its ability applies because this Diplomacy conflict can give you influence.";
+      }
+    }
   }
-  if (decision.kind === "declare" && stage === "declare") action = find(id => id.startsWith("declare:") &&
+  if (extendedConflict && decision.kind === "aftermath") {
+    action = find(id => id.startsWith("aftermath:") && catalog.get(engine.state.instances[id.slice(10)]?.definitionId)?.name === "Diplomatic Advantage");
+    title = "Play your first aftermath";
+    body = "You won by ten. Affirmation of Power gives you and Babylon 5 two influence each. That same margin lets you play Diplomatic Advantage on Sinclair. It will offer you a second free card in the Draw round.";
+  }
+  if (decision.kind === "declare" && (stage === "declare" || stage === "combat")) action = find(id => id.startsWith("declare:") &&
     catalog.get(engine.state.instances[id.slice(8)]?.definitionId)?.name === "Affirmation of Power");
+  if (stage === "combat") {
+    if (decision.kind === "declare") {
+      title = "Start a contested conflict";
+      body = "Declare your second Affirmation of Power. This time the Narn will oppose you. Keep Sinclair ready to attack a character once it joins the conflict.";
+    }
+    if (decision.kind === "action") {
+      const conflict = combatConflict(engine);
+      const aide = observation.cards.find(c => c.controllerSeat !== YOU && c.zone === "support" && c.name === "Narn Aide");
+      action = find(id => id === `attack:${engine.state.factions[0].ambassadorInstanceId}:${aide?.viewRef}:${conflict?.id}`);
+      if (action) {
+        title = "Attack Narn Aide with Sinclair";
+        body = "Narn Aide rotated to oppose with 2 Diplomacy, making it a legal target. Attack with Sinclair's 4 Diplomacy. Both characters deal damage at the same time. Susan supplies your conflict support.";
+      } else {
+        action = find(id => id === `support:${susan(engine).id}:${conflict?.id}`);
+        title = "Send Susan to support";
+        body = "Commit Susan's 1 Diplomacy to the conflict. Sinclair stays ready. Once Narn Aide commits to opposition, Sinclair can attack it.";
+      }
+    }
+  }
   if (action) {
     const ref = action.id.split(":")[1];
     const card = engine.state.instances[ref], name = catalog.get(card.definitionId)!.name;
     const label = action.label.split(". ")[0].replace(/\.$/, "");
-    return { ids: [action.id], cardRef: ref, instruction: `Click or tap ${name}, then choose “${label}”.` };
+    return { ids: [action.id], cardRef: ref, title, body, instruction: `Click or tap ${name}, then choose “${label}”.` };
+  }
+  if (extendedConflict && decision.freeDrawCount) {
+    const extraDraw = find(id => id === "free-draw:2");
+    if (extraDraw) return { ids: [extraDraw.id], title: "Use your extra free draw",
+      body: "Diplomatic Advantage is attached to Sinclair. You can now draw one or two free cards. Take two this time. Check your hand afterward to see what your conflict earned.",
+      instruction: `Choose “${extraDraw.label}” in the table controls.` };
   }
   if (decision.kind === "sponsor-pick") {
     const sponsor = find(id => id === engine.state.factions[0].ambassadorInstanceId) ?? decision.options[0];
@@ -232,13 +321,19 @@ function tutorialChoice(engine: Engine): TutorialChoice | undefined {
   if (!safe && decision.min > 0) throw new Error("The tutorial has no permitted player choice at this decision.");
   const label = safe?.label ?? "Confirm 0 selections";
   const instruction = `Choose “${label}” in the table controls.`;
+  if (stage === "combat" && decision.kind === "buy") return { ids: [safe!.id], instruction, title: "Take your new conflict into combat",
+    body: "Your free draws included another Affirmation of Power. Decline the extra purchase to start the next turn with both characters ready." };
+  if (stage === "combat" && decision.kind === "response") return { ids: [safe!.id], instruction, title: "Let Narn Aide enter play",
+    body: "G'Kar sponsored Narn Aide. Let that action stand. The Aide can join the conflict on a later action this round." };
+  if (stage === "combat" && decision.kind === "action") return { ids: [safe!.id], instruction, title: "Resolve the contested conflict",
+    body: "Inspect the totals. Susan still supplies 1 support. Narn Aide contributes 0 opposition after the attack. Pass to resolve Affirmation of Power." };
   if (decision.kind === "declare") return { ids: [safe!.id], instruction, title: "Decline a conflict for now", body: "Decline this conflict opportunity while you develop your faction. Later, you will declare a conflict from its card." };
   if (decision.kind === "action" && stage === "declare") return { ids: [safe!.id], instruction,
     title: "Ten influence: meet your opponent",
     body: "Your builders are rotated. Pass now to finish your actions. Next turn, declare Affirmation of Power in the Conflict round." };
-  if (decision.kind === "action") return { ids: [safe!.id], instruction, title: stage === "resolve" ? "Pass to resolve the conflict" : "Finish your actions", body: stage === "resolve" ? "Sinclair has committed his support. Choose Pass. The conflict proceeds toward resolution once all factions pass." : "Choose Pass to finish your actions. At the next Ready round, your budget returns and eligible cards ready again." };
+  if (decision.kind === "action") return { ids: [safe!.id], instruction, title: stage === "resolve" ? "Pass to resolve the conflict" : "Pass this action", body: extendedConflict ? "You have 10 support against 0 opposition. Pass to let the conflict resolve. If everyone passes in succession, the Action round ends and the printed result takes effect." : "A pass gives the next faction an opportunity. You may act again if another faction takes an action. When all factions pass in succession, the Action round ends." };
   if (decision.kind === "response") return { ids: safe ? [safe.id] : [], instruction, title: "Finish the reaction opportunity", body: `This is a reaction opportunity. Choose “${label}” for this lesson. In ordinary play, eligible card responses may be available here.` };
-  if (decision.kind === "discard") return { ids: safe ? [safe.id] : [], instruction, title: "Keep your hand", body: "You may discard before drawing. Keep your hand for this lesson. Your mandatory free draw comes next." };
+  if (decision.kind === "discard") return { ids: safe ? [safe.id] : [], instruction, title: "Keep your hand", body: engine.state.turn === 1 ? "This is the Draw round. Keep your hand and take your free card. Next turn, Ready refreshes Sinclair and your spending budget before the Conflict and Action rounds." : extendedConflict ? "Keep the cards in your hand. With Diplomatic Advantage on your ambassador, you get to choose how many free cards to draw next." : "Keep these cards for the next turn. Ending discards moves you to your free draw." };
   if (decision.kind === "buy") return { ids: safe ? [safe.id] : [], instruction, title: "Take only the free draw", body: "Extra cards cost 3 influence each after the free draw. Decline purchases for this lesson so new card types arrive one at a time." };
   return { ids: safe ? [safe.id] : [], instruction, title: "Complete the turn's choice", body: `Use the indicated table control to finish this choice. Open the action prompt if its choices are collapsed.` };
 }
@@ -262,7 +357,9 @@ export function settleTutorial(engine: Engine): void {
     }
     const taught = engine.state.conflicts.find(c => c.id === state.conflictId);
     if (state.stage === "support" && taught?.commitments.some(c => c.instanceId === engine.state.factions[0].ambassadorInstanceId)) state.stage = "resolve";
-    if (state.stage === "resolve" && taught?.status === "resolved") state.stage = "victory";
+    if (state.stage === "resolve" && taught?.status === "resolved" && ((state.curriculum ?? 0) < 3 ||
+      engine.state.drawHistory?.some(draw => draw.seatId === YOU && draw.turn === engine.state.turn && draw.kind === "free"))) state.stage = state.curriculum === 4 ? "combat" : "victory";
+    if (state.stage === "combat" && combatConflict(engine)?.status === "resolved") state.stage = "victory";
     if ((state.stage !== "complete" && readingLesson(engine)) || !engine.state.pending || engine.state.pending.chooserSeat === YOU) return;
     chooseComputer(engine);
   }
@@ -320,6 +417,8 @@ export function tutorialObservation(engine: Engine, seatId: string): SeatObserva
     // hand row. This is a presentation order only; instance/deck order is intact.
     hand: view.cardRef ? [...observation.hand.filter(c => c.viewRef === view.cardRef), ...observation.hand.filter(c => c.viewRef !== view.cardRef)] : observation.hand,
     factions: view.hideOpponent ? observation.factions.filter(f => f.seatId === seatId) : observation.factions,
+    initiative: view.hideOpponent ? observation.initiative.filter(id => id === seatId) : observation.initiative,
+    activeSeat: view.hideOpponent && observation.activeSeat !== seatId ? null : observation.activeSeat,
     cards: view.hideOpponent ? observation.cards.filter(c => c.controllerSeat === seatId || c.uncontrolledGlobal) : observation.cards,
     opponentHandCounts: view.hideOpponent ? {} : observation.opponentHandCounts,
     legalActions: guided ? observation.legalActions.filter(action => allowed.has(action.id)) : observation.legalActions,

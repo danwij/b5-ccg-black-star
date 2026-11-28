@@ -4,7 +4,7 @@ import { GameGateway } from "../../server/src/gateway";
 import { MemoryMatchStore } from "../../server/src/store";
 import { layoutMatchTable } from "./table-layout";
 import { MatchSession } from "./match-session";
-import { createTutorialEngine, advanceTutorial, tutorialObservation, tutorialView } from "../../server/src/tutorial";
+import { createTutorialEngine, advanceTutorial, applyTutorialCommand, tutorialObservation, tutorialView } from "../../server/src/tutorial";
 import { matchPresentation } from "./table-preview/match-presentation";
 import type { ClientMessage } from "@b5/protocol";
 import { createPracticeEngine } from "../../server/src/practice-decks";
@@ -183,10 +183,13 @@ describe("practice table handoff", () => {
       expect(send.mock.calls.filter(([message]) => message.type === "advanceTutorial")).toHaveLength(1);
       const action = session.observation!.legalActions[0]!;
       await session.chooseLegalAction(action.id);
+      expect(session.tutorialBusy).toBe(true);
       expect(send.mock.lastCall?.[0]).toEqual(expect.objectContaining({ type: "submitCommand", command: expect.objectContaining({
         kind: "submitChoice", args: expect.objectContaining({ optionIds: [action.id] }),
       }) }));
-      session.playback.reset();
+      expect(applyTutorialCommand(engine, "seat-1", send.mock.lastCall![0].command).ok).toBe(true);
+      receive();
+      expect(session.tutorialBusy).toBe(false);
     } finally { vi.unstubAllGlobals(); }
   });
   it("sends both chosen decks and does not auto-submit the old fixture deck", async () => {

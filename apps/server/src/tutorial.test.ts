@@ -17,8 +17,9 @@ function nextMessage(engine: Engine) {
 }
 
 describe("guided original-rules tutorial", () => {
-  it("keeps every guided explanation short and teaches the outcome before the next action", () => {
+  it("finishes a saved curriculum 2 tutorial with its original readings and one-point reward", () => {
     const { engine } = createTutorialEngine();
+    engine.state.tutorial!.curriculum = 2;
     const readings: string[] = [];
     let finished = false;
     for (let guard = 0; guard < 160; guard++) {
@@ -37,6 +38,7 @@ describe("guided original-rules tutorial", () => {
       "Your conflict reward", "Influence contributes to power", "Standard victory", "Special victory conditions",
     ]));
     expect(readings.filter(title => title === "Your fleet is in support")).toHaveLength(1);
+    expect(engine.project("seat-1").factions[0].influenceRating).toBe(11);
   });
 
   it("resumes legacy opening indices without skipping remaining board areas", () => {
@@ -83,6 +85,7 @@ describe("guided original-rules tutorial", () => {
     expect(cards).toHaveLength(60);
     expect(cards.every(c => !c.definitionId.startsWith("fixture.") && catalog.get(c.definitionId)?.coverageByRuleset["published-original-v1"] === "enabled")).toBe(true);
     expect(visible.factions.map(f => f.seatId)).toEqual(["seat-1"]);
+    expect(visible.initiative).toEqual(["seat-1"]);
     expect(visible.cards.every(c => c.controllerSeat === "seat-1" || c.uncontrolledGlobal)).toBe(true);
     expect(visible.opponentHandCounts).toEqual({});
     expect(visible.legalActions).toEqual([]);
@@ -124,18 +127,27 @@ describe("guided original-rules tutorial", () => {
     expect(tutorialView(engine)!.waitingForAction).toBeFalsy();
   });
 
-  it("mixes sponsorship with building, teaches seven new types and develops Susan before the conflict", () => {
+  it("preserves the curriculum 3 finish after the first conflict, aftermath and extra draw", () => {
     const { engine } = createTutorialEngine();
+    engine.state.tutorial!.curriculum = 3;
     const builds: Array<{ turn: number; rating: number; builder: string }> = [];
     const sponsored: string[] = [];
+    const finale: string[] = [];
     let sawAllTypes = false, recruited = false, promoted = false;
     for (let guard = 0; guard < 160; guard++) {
       const state = engine.state.tutorial!, view = tutorialView(engine)!;
+      expect(view.body.split(/\s+/).length, view.title).toBeLessThanOrEqual(45);
+      expect([view.turn, view.phase]).toEqual([engine.state.turn, engine.state.phase]);
       if (view.complete) break;
       const before = engine.project("seat-1").factions[0];
       const beforeTurn = engine.state.turn;
       const message = nextMessage(engine);
       const action = message.type === "submitCommand" ? message.command.args.optionIds[0] : undefined;
+      if (state.stage === "resolve" && action) finale.push(view.title);
+      if (action === "free-draw:2") {
+        const ambassador = engine.state.factions[0].ambassadorInstanceId;
+        expect(engine.project("seat-1").cards.find(c => c.name === "Diplomatic Advantage")?.attachedTo).toBe(ambassador);
+      }
       const isAgenda = state.stage === "sponsor-agenda" && action?.startsWith("sponsor:");
       const isFleet = state.stage === "sponsor-fleet" && action?.startsWith("sponsor:");
       if (action?.startsWith("build:")) {
@@ -219,14 +231,62 @@ describe("guided original-rules tutorial", () => {
     expect(tutorialView(engine)!.explainedTypes).toHaveLength(10);
     const conflict = engine.state.conflicts.find(c => c.id === state.conflictId)!;
     expect(conflict).toMatchObject({ status: "resolved", won: true });
-    expect(conflict.support).toBeGreaterThan(conflict.opposition);
+    expect(conflict.support - conflict.opposition).toBe(10);
+    expect(finale).toEqual(["Add Susan's Diplomacy", "Use your agenda for 5 more support", "Pass to resolve the conflict",
+      "Play your first aftermath", "Keep your hand", "Use your extra free draw"]);
+    expect(engine.state.drawHistory?.filter(d => d.seatId === "seat-1" && d.turn === 9 && d.kind === "free")).toHaveLength(2);
     expect(state.influenceBeforeConflict).toBe(10);
-    expect(engine.project("seat-1").factions[0].influenceRating).toBe(11);
-    expect(engine.project("seat-1").globals.babylon5Influence).toBe(5);
+    expect(engine.project("seat-1").factions[0].influenceRating).toBe(12);
+    expect(engine.project("seat-1").globals.babylon5Influence).toBe(6);
     expect(engine.project("seat-1").cards.some(c => c.name === "Susan Ivanova" && c.zone === "innerCircle")).toBe(true);
     expect(tutorialView(engine)!.body).toContain("all ten card types");
     expect(tutorialObservation(engine, "seat-1").factions).toHaveLength(2);
+    expect(tutorialObservation(engine, "seat-1").initiative).toEqual(engine.project("seat-1").initiative);
     expect(tutorialObservation(engine, "seat-1").legalActions.length).toBeGreaterThan(0);
+  });
+
+  it("lets the learner attack an opposing participant, inspect both results and resolve the conflict", () => {
+    const { engine } = createTutorialEngine();
+    const results: string[] = [];
+    let attacks = 0;
+    for (let step = 0; step < 160; step++) {
+      const view = tutorialView(engine)!;
+      if (view.complete) break;
+      const message = nextMessage(engine);
+      if (engine.state.tutorial!.stage === "combat") {
+        const observation = tutorialObservation(engine, "seat-1");
+        const sinclair = observation.cards.find(c => c.name === "Jeffrey Sinclair")!;
+        const aide = observation.cards.find(c => c.name === "Narn Aide" && c.zone === "support");
+        if (message.type === "submitCommand" && message.command.args.optionIds[0]?.startsWith("attack:")) {
+          const conflict = observation.conflicts.find(c => c.status === "initiated")!;
+          expect(conflict.currentStrength).toMatchObject({support: 1, opposition: 2});
+          expect(aide).toMatchObject({rotated: true, neutralized: false, abilities: {diplomacy: 2}});
+          expect(view.cardRef).toBe(sinclair.viewRef);
+          expect(legalCardActions(observation, sinclair.viewRef).map(a => a.id)).toEqual([`attack:${sinclair.viewRef}:${aide!.viewRef}:${conflict.id}`]);
+          expect(() => advanceTutorial(engine, view.revision)).toThrow(/perform/i);
+          const wrong = { ...message.command, args: {...message.command.args, optionIds: ["pass"]} };
+          const beforeAttack = engine.snapshot();
+          expect(applyTutorialCommand(engine, "seat-1", wrong).ok).toBe(false);
+          expect(engine.snapshot()).toEqual(beforeAttack);
+          attacks++;
+        }
+        if (!view.waitingForAction) {
+          const focused = observation.cards.find(c => c.viewRef === view.cardRef);
+          results.push(view.title);
+          if (results.length === 1) expect(focused).toMatchObject({name: "Jeffrey Sinclair", normalDamage: 2, neutralized: false, abilities: {diplomacy: 2, leadership: 1}});
+          else expect(focused).toMatchObject({name: "Narn Aide", normalDamage: 0, severeDamage: 2, neutralized: true, abilities: {diplomacy: 0}});
+          expect(observation.conflicts.find(c => c.status === "initiated")?.currentStrength).toMatchObject({support: 1, opposition: 0});
+          engine.restore(JSON.parse(JSON.stringify(engine.snapshot())));
+          expect(tutorialView(engine)).toEqual(view);
+        }
+      }
+      if (message.type === "advanceTutorial") advanceTutorial(engine, view.revision);
+      else expect(applyTutorialCommand(engine, "seat-1", message.command).ok).toBe(true);
+    }
+    expect(attacks).toBe(1);
+    expect(results).toEqual(["Inspect Sinclair's damage", "Inspect the neutralized Aide"]);
+    expect(engine.state.conflicts.filter(c => c.status === "resolved" && c.won)).toHaveLength(2);
+    expect(tutorialView(engine)!.complete).toBe(true);
   });
 
   it("rejects stale lesson input, prevents command bypass and restores progress after a cold reconnect", async () => {

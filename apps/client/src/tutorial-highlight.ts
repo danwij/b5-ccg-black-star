@@ -6,7 +6,7 @@ export const tutorialAreaLabels: Record<TutorialArea, string> = {
   hand: "Your hand", innerCircle: "Ambassador / Inner Circle", support: "Support area",
   agenda: "Agenda", aftermath: "Lasting aftermaths", deck: "Draw deck", discard: "Discard pile",
   conflicts: "Shared conflicts", sharedInfluence: "Shared influence", tensions: "Tension / unrest",
-  opponent: "Opponent · appears later", resources: "Faction resources", controls: "Table controls",
+  opponent: "Opponent's side", resources: "Faction resources", controls: "Table controls",
 };
 
 /** Keep outlines and labels inside the CSS viewport, including partly clipped 3D cards. */

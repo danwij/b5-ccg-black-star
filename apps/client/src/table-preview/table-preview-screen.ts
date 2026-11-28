@@ -2898,6 +2898,11 @@ export class TablePreviewScreen {
     } else if (area === "controls") this.setDrawer(true);
   }
 
+  getTutorialCardRect(ref: string) {
+    const node = this.nodes.get(ref)?.root;
+    return node?.isEnabled() ? this.screenRectOf(node, 1) : null;
+  }
+
   getTutorialAreaRects(area: TutorialArea): TutorialTarget[] {
     if (!this.state || !this.camera || !this.engine) return [];
     const label = tutorialAreaLabels[area], chrome = this.chromeLayout();

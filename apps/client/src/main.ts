@@ -241,7 +241,9 @@ function inspectMatchCard(viewRef: string): void {
     const current = session?.choiceObservation();
     if (current?.version !== observation.version) { closeInspector(); return; }
     const participation = conflictParticipationChoices(observation, viewRef, group.actions);
-    if (!participation.length && group.actions.length === 1) { invoke(group.actions[0]!); return; }
+    const teachingAttack = session?.tutorial?.waitingForAction && session.tutorial.cardRef === viewRef &&
+      group.actions[0]?.id.startsWith(`attack:${viewRef}:`);
+    if (!participation.length && !teachingAttack && group.actions.length === 1) { invoke(group.actions[0]!); return; }
     const options = participation.length ? participation : cardActionTargets(observation, viewRef, group.actions);
     if (options.length) {
       closeInspector(false);
@@ -390,21 +392,40 @@ const labScreen = new MechanicLabScreen(app, a11y, catalog, {
 
 function paint(): void {
   syncTutorialHighlight();
-  tutorialPanel.show(mode === "table" ? session?.tutorial : undefined, session?.tutorialBusy, !inspectFace);
-  tutorialPanel.syncAccessibility(a11y);
+  syncTutorialPanel();
   app.render();
 }
 
+function currentTutorial() {
+  const lesson = mode === "table" ? session?.tutorial : undefined;
+  if (!lesson?.waitingForAction || !boardTargetChoice || boardTargetChoice.source !== lesson.cardRef) return lesson;
+  const attack = boardTargetChoice.options.find(option => option.id.startsWith("attack:"));
+  if (attack) return { ...lesson, area: "opponent" as const, cardRef: undefined, title: "Choose the attack target",
+    body: "Select Narn Aide on the opponent's side to confirm Sinclair's attack. You can also choose the attack in the decision prompt.",
+    instruction: "Select Narn Aide.", action: "Choose the target" };
+  return { ...lesson, area: "conflicts" as const, cardRef: undefined, title: "Choose the conflict",
+    body: "Your character is ready to commit. Select Affirmation of Power in the center of the table, or choose its support option in the decision prompt.",
+    instruction: "Select Affirmation of Power to confirm your support.", action: "Choose the conflict" };
+}
+
+function syncTutorialPanel(): void {
+  tutorialPanel.show(currentTutorial(), session?.tutorialBusy, !inspectFace);
+  tutorialPanel.syncAccessibility(a11y);
+}
+
 function syncTutorialHighlight(): void {
-  const area = mode === "table" && !inspectFace ? session?.tutorial?.area : undefined;
+  const lesson = !inspectFace ? currentTutorial() : undefined;
+  const area = lesson?.area, ref = lesson?.cardRef ?? (lesson && boardTargetChoice?.options.find(option => option.id.startsWith("attack:"))?.targetRefs?.[0]);
   liveTable?.prepareTutorialArea(area);
-  if (!area) { tutorialHighlight.show([]); return; }
-  const headerTarget = multiplayerHud.tutorialTarget(area, Boolean(liveTable));
-  if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
+  if (!area && !ref) { tutorialHighlight.show([]); return; }
   const bounds = (liveTable ? previewCanvas : canvas).getBoundingClientRect();
   const scaleX = liveTable ? 1 : bounds.width / app.screen.width;
   const scaleY = liveTable ? 1 : bounds.height / app.screen.height;
-  const targets = liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [];
+  const cardRect = ref && (liveTable ? liveTable.getTutorialCardRect(ref) : table?.hits.find(hit => hit.id === `card:${ref}`));
+  const headerTarget = area && !cardRect && multiplayerHud.tutorialTarget(area, Boolean(liveTable));
+  if (headerTarget) { tutorialHighlight.show([headerTarget], true); return; }
+  const targets = cardRect ? [{ ...cardRect, label: boardTargetChoice ? "Attack target" : lesson?.waitingForAction ? "Use this card" : "Inspect this card" }]
+    : area ? liveTable?.getTutorialAreaRects(area) ?? table?.getTutorialAreaRects(area, app.screen.width) ?? [] : [];
   tutorialHighlight.show(targets.map(rect => ({...rect,x:bounds.left+rect.x*scaleX,y:bounds.top+rect.y*scaleY,w:rect.w*scaleX,h:rect.h*scaleY})));
 }
 
@@ -851,7 +872,9 @@ async function refresh(): Promise<void> {
       note: session.lobby.labNote || "Mechanic lab",
       seats: session.lobby.seats.map((seat) => ({ seatId: seat.seatId, label: seat.displayName })),
       activeSeatId: session.lobby.you ?? session.observation.recipient,
-    } : null, Boolean(session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
+    } : null, Boolean(!boardTargetChoice && session.tutorial?.waitingForAction && session.tutorial.cardRef), opponentSeat);
+    // Card art can finish loading after the player opens the inspector.
+    if (inspectFace || mode !== "table" || screen !== table) return;
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
@@ -938,7 +961,7 @@ async function refresh(): Promise<void> {
     }
     for (const action of choiceObservation.legalActions) {
       // Tutorial gameplay belongs on the highlighted card and its normal inspector.
-      if (session.tutorial?.waitingForAction && session.tutorial.cardRef &&
+      if (!boardTargetChoice && session.tutorial?.waitingForAction && session.tutorial.cardRef &&
         legalCardActions(choiceObservation, session.tutorial.cardRef).some(entry => entry.id === action.id)) continue;
       const button = document.createElement("button");
       button.dataset.actionId = action.id;
@@ -1001,6 +1024,7 @@ function paintChoiceSubmission(observation: SeatObservation, optionIds: readonly
   const receipt = a11y.querySelector("[data-choice-submission]") ?? document.createElement("span");
   receipt.setAttribute("data-choice-submission", "");receipt.setAttribute("role", "status");receipt.setAttribute("aria-live", "polite");
   receipt.textContent = submission.prompt;if (!receipt.parentElement) a11y.prepend(receipt);
+  if (session?.tutorial) syncTutorialPanel();
   return true;
 }
 
