@@ -49,7 +49,7 @@ function actingStatus(o: SeatObservation): string {
 
 /** The game menu keeps the same right-hand slot whether chat and voice are available or not. */
 export function barSocialLayout(width: number, social: boolean) {
-  const phone = width < 600, gap = 4, menuWidth = phone ? 52 : 88;
+  const phone = width < 600, gap = 4, menuWidth = 44;
   const menu = { x: width - menuWidth, w: menuWidth };
   if (!social) return { labelWidth: phone ? 42 : 76, chat: null, call: null, menu, slotsEnd: menu.x - gap };
   // The call control is a round icon, the same one the chat panel uses, so it needs only a touch-sized slot.
@@ -439,8 +439,8 @@ export class MultiplayerHud {
       const {x,w}=area.menu;
       c.fillStyle='#263946';c.beginPath();c.roundRect(x+2,5,w-6,34,6);c.fill();
       if(document.activeElement===this.menuButton){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(x+3,6,w-8,32);c.lineWidth=1;}
-      c.font='bold 13px sans-serif';c.fillStyle='#dcebf4';c.textAlign='center';
-      c.fillText(width<600?'Menu':'Game menu',x+w/2-1,27);c.textAlign='left';
+      c.fillStyle='#dcebf4';
+      for(const y of [16,21,26]) c.fillRect(x+w/2-10,y,18,2);
     }
   }
 }

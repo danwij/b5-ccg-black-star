@@ -32,8 +32,8 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
  const o={recipient:'you',cards:[],factions:[{seatId:'you',displayName:'You'},{seatId:'other',displayName:'Other'}],initiative:['you','other'],conflicts:[],log:[]} as unknown as import('@b5/rules-api').SeatObservation;
  try{
   hud.show(o,'other',true,false);expect(hud.height).toBe(78);expect(canvas.style).toMatchObject({display:'none'});
-  expect(menuButton).toMatchObject({hidden:false,style:{width:'88px'}});
-  expect(ctx.fillText.mock.calls.some(args=>args[0]==='Game menu')).toBe(true);
+  expect(menuButton).toMatchObject({hidden:false,style:{width:'44px'}});
+  for(const y of [16,21,26]) expect(ctx.fillRect).toHaveBeenCalledWith(win.innerWidth-32,y,18,2);
   Reflect.set(hud,'pinned',true);
   hud.show(o,'other',true,false);expect(allocated).toHaveBeenCalledTimes(2);
   hud.show({...o,activeSeat:'other'},'other',true,false);expect(allocated).toHaveBeenCalledTimes(2);
@@ -44,8 +44,8 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   const factions=Array.from({length:10},(_,i)=>({seatId:`seat-${i}`,factionId:`f-${i}`,displayName:`Player ${i+1}`,race:i<3?'Human':'Narn',unrest:i%5+1,availableInfluence:4,influenceRating:4,power:4}));
   const large={...o,recipient:'seat-0',globals:{babylon5Influence:5,shadowInfluence:4,vorlonInfluence:3},factions,initiative:factions.map(f=>f.seatId),log:[{data:{initiative:{turn:1,ranked:factions.map(f=>({seatId:f.seatId,rating:4,abilities:[1,2,3,4]}))}}}],turn:1} as unknown as typeof o;
   hud.show(large,'seat-1',true,false);const stableHeight=hud.height;
-  expect(menuButton.style).toMatchObject({width:'52px'});
-  expect(ctx.fillText.mock.calls.some(args=>args[0]==='Menu')).toBe(true);
+  expect(menuButton.style).toMatchObject({width:'44px'});
+  for(const y of [16,21,26]) expect(ctx.fillRect).toHaveBeenCalledWith(win.innerWidth-32,y,18,2);
   const hits=()=>Reflect.get(hud,'hits') as Array<{label:string;run:()=>void}>;
   hits().find(h=>h.label.startsWith('Players 1'))!.run();
   hits().find(h=>h.label.startsWith('Players 5'))!.run();
