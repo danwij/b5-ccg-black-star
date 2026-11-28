@@ -749,6 +749,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. The character replacement menu options and their previews (`canNamedReplace`).
   2. `foreignCharacterActions` and `per-source actions`.
   3. `drakh`, `promote-lorien` and `control-bid` with their menu code.
+- **Merged with milestone 25** (`.b5-experiments/spine-20261125/merge25-26-20261128/wide1`, the same 54 files and 2,118 tests, run in a clean worktree with `@b5/*` aliased to its own sources): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay commands 6,698 of 7,374 (was 6,394 after the milestone 23 and 24 merge); 0 divergences, projections included; `aftermath` 174 of 248; `assist` 63 of 63; `heal` 13 of 13; `place` 13 of 26; `replace` 2 of 12; `play` 179 of 376; `sponsor` 612 of 718; `activate` 275 of 326; `support:` 154 of 181; `attack:` 836 of 951; `pass` 174 of 197; `declare` prompt answers 256 of 270; no probe diverged. 2,116 tests passed; the two that failed (`public-action-sandbox`: the native follow-up recruit and the lead-then-participate plan) passed when the file ran alone with the shadow (49 of 49, `sandbox-alone`). Conflicts: `pay_shadow_card_surcharge` takes milestone 25's optional target and milestone 26's call in `minor_actions.rs` passes `None`, as TypeScript's untargeted calls do; `shadow-probes.ts` keeps both milestones' helpers.
 
 Step 1 implemented this design:
 
