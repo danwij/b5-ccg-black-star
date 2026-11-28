@@ -45,6 +45,8 @@ pub const METHODS: &[&str] = &[
     "attackTargets",
     "beginActivate",
     "beginActivateReadied",
+    "beginPlay",
+    "beginPlayReadied",
     "beginResolution",
     "beginResolutionForced",
     "beginResolutionRound",
@@ -99,6 +101,8 @@ pub const METHODS: &[&str] = &[
     "factionMaySponsor",
     "factionPairChoices",
     "finalPaymentHooks",
+    "finishPlay",
+    "finishPlayReadied",
     "finishSponsor",
     "finishSponsorReadied",
     "fleetHasLeaderSpace",
@@ -420,6 +424,32 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             let id = arguments.card(1)?.id.clone();
             mutate(engine, |copy| copy.probe_begin_activate(seat, &id, true))
+        }
+        "beginPlay" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_play(seat, &id, None, false))
+        }
+        "beginPlayReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| copy.probe_play(seat, &id, None, true))
+        }
+        "finishPlay" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let target: Option<String> = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                copy.probe_play(seat, &id, Some(target.as_deref()), false)
+            })
+        }
+        "finishPlayReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let target: Option<String> = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                copy.probe_play(seat, &id, Some(target.as_deref()), true)
+            })
         }
         "beginSponsor" => {
             let seat = arguments.text(0)?;

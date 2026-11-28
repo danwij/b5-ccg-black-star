@@ -85,6 +85,22 @@ const sponsorProbe = (method: "beginSponsor" | "finishSponsor", ready: boolean) 
   if (ready) readyBoard(copy);
   return (method === "beginSponsor" ? internal(copy).beginSponsor!(actor, card.id) : internal(copy).finishSponsor!(actor, card.id, sponsor)) ?? null;
 };
+// Each hand event with its owner during an Action Round, the arguments of a play.
+const playStarts = (engine: Engine): ProbeArgument[][] => sponsorStarts(engine)
+  .filter(([, card]) => internal(engine).def(card!.ts as CardInstance).primaryType === "event");
+// The same with no target, a conflict, an ambassador, or a card on the board as target.
+const playFinishes = (engine: Engine): ProbeArgument[][] => playStarts(engine).flatMap(([seat, card]) => {
+  const targets: Array<string | null> = [null, ...engine.state.conflicts.map(c => c.id).slice(0, 2),
+    ...engine.state.factions.map(f => f.ambassadorInstanceId).filter((id): id is string => Boolean(id)).slice(0, 2),
+    ...characterCards(engine).slice(0, 3).map(c => c.id), ...fleetCards(engine).slice(0, 2).map(c => c.id)];
+  return targets.map(target => [seat!, card!, same(target)]);
+}).slice(0, 64);
+// A play on a copy with no prompt, readied for the readied variants.
+const playProbe = (method: "beginPlay" | "finishPlay", ready: boolean) => (copy: Engine, actor: string, card: CardInstance, target?: string | null) => {
+  copy.state.pending = null;
+  if (ready) readyBoard(copy);
+  return (method === "beginPlay" ? internal(copy).beginPlay!(actor, card.id) : internal(copy).finishPlay!(actor, card.id, target)) ?? null;
+};
 // Pairs of cards on the board of different controllers, attacker then target, at most 24.
 const attackPairs = (engine: Engine): ProbeArgument[][] => {
   const board = [...characterCards(engine), ...fleetCards(engine)];
@@ -651,6 +667,11 @@ export const PROBES: readonly ProbeSpec[] = [
       readyBoard(copy);
       return internal(copy).beginActivate!(actor, source.id) ?? null;
     } },
+  // An event play on a copy: the prompt or the whole play that follows.
+  { method: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", false) },
+  { method: "beginPlayReadied", variantOf: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", true) },
+  { method: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", false) },
+  { method: "finishPlayReadied", variantOf: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", true) },
   // A sponsorship on a copy: the prompt or the whole entry that follows.
   { method: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", false) },
   { method: "beginSponsorReadied", variantOf: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", true) },

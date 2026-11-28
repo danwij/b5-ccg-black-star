@@ -57,6 +57,7 @@ mod outside_attack;
 mod participation;
 mod participation_command;
 mod payments;
+mod play_command;
 mod play_fees;
 mod post_dispatch;
 mod promotion;
@@ -168,6 +169,8 @@ pub(crate) struct CommandContext {
     pub(crate) discard_batch_serial: i64,
     /// ts: Engine.eventPaymentSource: the event whose influence is being paid.
     pub(crate) event_payment_source: Option<EventPaymentSource>,
+    /// ts: Engine.copiedPaymentBypass: the payment is recorded by its caller.
+    pub(crate) copied_payment_bypass: bool,
     /// ts: Engine.nativeCharacterActor: the native character action being paid for.
     pub(crate) native_character_actor: Option<NativeCharacterActor>,
     /// ts: Engine.characterPaymentContext: the character action whose chips may pay.

@@ -257,9 +257,45 @@ impl Engine {
     }
 
     // ts: Engine.reactionCardPayment
+    /// An event pays as itself and records what it applied, with its entry costs.
+    pub(crate) fn reaction_card_payment(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        amount: f64,
+    ) -> EngineResult<Option<String>> {
+        let card = self.instance(card_id)?;
+        if card.sponsor_action_event_id.is_some() {
+            return Err(EngineError::Unsupported(
+                "reactionCardPayment: a sponsorship action event",
+            ));
+        }
+        if self.def(card)?.primary_type != CardType::Event {
+            return self.reaction_card_payment_native(actor, card_id, amount);
+        }
+        self.with_event_payment_source(actor, card_id, None, |engine| {
+            let before = engine.state.payment_receipts.as_ref().map_or(0, Vec::len);
+            let entry = engine.card_entry_application(actor, engine.instance(card_id)?, None)?;
+            let bypass = std::mem::replace(&mut engine.context.copied_payment_bypass, true);
+            let paid = engine.reaction_card_payment_native(actor, card_id, amount);
+            engine.context.copied_payment_bypass = bypass;
+            let error = paid?;
+            if error.is_none() {
+                let entry = JsNumber(crate::model::js::min(amount, entry))
+                    .to_safe_integer()
+                    .ok_or_else(|| {
+                        EngineError::Unrepresentable(format!("an entry cost {entry}"))
+                    })?;
+                engine.note_event_application(actor, engine.paid_since(actor, before), entry);
+            }
+            Ok(error)
+        })
+    }
+
+    // ts: Engine.reactionCardPaymentNative
     /// A shadow-requirement card's restricted budget, copied applications and balance limits are
     /// not translated.
-    pub(crate) fn reaction_card_payment(
+    fn reaction_card_payment_native(
         &mut self,
         actor: &str,
         card_id: &str,

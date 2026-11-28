@@ -1190,10 +1190,68 @@ impl Engine {
         actor: &str,
         amount: f64,
     ) -> EngineResult<Option<String>> {
+        if self.context.copied_payment_bypass {
+            return self.pay_activation_with_policy(actor, amount);
+        }
         guard(
-            self.context.event_payment_source.is_some(),
-            "payInfluence: an event payment",
+            self.copied_event_payment()
+                .is_some_and(|active| active.copy.actor == actor),
+            "applyCopiedApplication",
         )?;
+        let before = self.state.payment_receipts.as_ref().map_or(0, Vec::len);
+        let error = self.pay_activation_with_policy(actor, amount)?;
+        if error.is_none() {
+            let paid = self.paid_since(actor, before);
+            self.note_event_application(actor, paid, 0);
+        }
+        Ok(error)
+    }
+
+    /// The actor's payment receipts from index `before` on.
+    pub(crate) fn paid_since(&self, actor: &str, before: usize) -> i64 {
+        self.state
+            .payment_receipts
+            .iter()
+            .flatten()
+            .skip(before)
+            .filter(|payment| payment.actor == actor)
+            .map(|payment| payment.amount)
+            .sum()
+    }
+
+    // ts: Engine.noteEventApplication
+    /// What the paying event's controller actually applied to it.
+    pub(crate) fn note_event_application(&mut self, actor: &str, amount: i64, entry: i64) {
+        let Some(paying) = self.context.event_payment_source.as_ref() else {
+            return;
+        };
+        let (id, generation) = (paying.id.clone(), paying.generation);
+        let Some(source) = self.state.instances.get_mut(&id) else {
+            return;
+        };
+        if source.controller_seat != actor || source.entry_generation != generation {
+            return;
+        }
+        let mut row = source
+            .event_application_actual
+            .take()
+            .filter(|row| row.generation == source.entry_generation)
+            .unwrap_or(crate::model::CardInstanceEventApplicationActual {
+                generation: source.entry_generation,
+                amount: 0,
+                entry_amount: 0,
+            });
+        row.amount += amount;
+        row.entry_amount += entry;
+        source.event_application_actual = Some(row);
+    }
+
+    // ts: payWithPolicy (final-payments.ts)
+    fn pay_activation_with_policy(
+        &mut self,
+        actor: &str,
+        amount: f64,
+    ) -> EngineResult<Option<String>> {
         let hooks = self.final_payment_hooks();
         let context = self.context.character_payment_context.clone();
         let seat = faction(&self.state, actor)?;
@@ -1249,6 +1307,7 @@ impl Engine {
             ));
         }
         let sequence = self.state.sequence;
+        let event_source = self.context.event_payment_source.clone();
         let entry = self.activation_payer(actor)?;
         let before_applied = entry.applied_influence;
         let before_temporary = entry.temporary_influence;
@@ -1275,8 +1334,8 @@ impl Engine {
             character_id: context.as_ref().map(|context| context.card_id.clone()),
             character_generation: context.as_ref().map(|context| context.generation),
             action_key: context.map(|context| context.key),
-            event_source_id: None,
-            event_source_generation: None,
+            event_source_id: event_source.as_ref().map(|source| source.id.clone()),
+            event_source_generation: event_source.map(|source| source.generation),
             discount: None,
             refunded: false,
         };

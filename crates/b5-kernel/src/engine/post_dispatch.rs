@@ -8,7 +8,8 @@ use super::{
     helpers::active_factions,
 };
 use crate::model::{
-    CardInstance, CharacterBehaviorRoundCharacter, FactionState, Isa, ZoneName, js::JsRecord,
+    CardInstance, CharacterBehaviorRoundCharacter, EventApplicationContext, FactionState, Isa,
+    ZoneName, js::JsRecord,
 };
 
 // ts: reconcileRestrictedInfluence (stats.ts)
@@ -48,7 +49,46 @@ impl Engine {
         {
             return Ok(());
         }
-        Err(EngineError::Unsupported("finalizeEventApplications"))
+        for index in 0..self.state.event_plays.len() {
+            let play = super::helpers::at(&self.state.event_plays, index, "eventPlays")?;
+            if play.effective_definition.is_some() && play.application_context.is_some() {
+                continue;
+            }
+            let source = play
+                .source_instance_id
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id))
+                .filter(|source| {
+                    source
+                        .event_application_start
+                        .as_ref()
+                        .is_some_and(|start| play.sequence > start.sequence)
+                });
+            let definition = source
+                .and_then(|source| source.event_definition_snapshot.clone())
+                .or_else(|| self.content.definition(&play.definition_id).cloned());
+            let paid = source
+                .and_then(|source| source.event_application_actual.as_ref())
+                .map_or(play.influence_paid, |actual| actual.amount);
+            let mut context = source
+                .and_then(|source| source.event_application_draft.clone())
+                .unwrap_or(EventApplicationContext {
+                    amount: paid,
+                    effect_text_paid: None,
+                    printed_paid: None,
+                    variable_amount: None,
+                    mode: None,
+                    copied_from: None,
+                });
+            context.amount = paid;
+            let play = super::helpers::at_mut(&mut self.state.event_plays, index, "eventPlays")?;
+            if definition.is_some() {
+                play.effective_definition = definition;
+            }
+            play.influence_paid = paid;
+            play.application_context = Some(context);
+        }
+        Ok(())
     }
 
     // ts: Engine.roundSources

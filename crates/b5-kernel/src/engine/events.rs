@@ -1123,28 +1123,94 @@ impl Engine {
         Err(EngineError::Unsupported("reversalChoices"))
     }
 
-    /// `targets.some(target => eventAdditionalTargetLegal(...) && ...)`: no candidates answers
-    /// `false`; any candidate needs the untranslated `eventAdditionalTargetLegal`.
-    fn some_additional_target(&self, targets: &[&CardInstance]) -> EngineResult<bool> {
-        if targets.is_empty() {
-            Ok(false)
-        } else {
-            Err(EngineError::Unsupported("eventAdditionalTargetLegal"))
-        }
-    }
-
-    // ts: Engine.ordinaryEventTargets
-    /// Only its empty case is translated: without `targetsFor` candidates every filter is empty.
-    pub(crate) fn ordinary_event_targets(
+    /// `targets.some(target => eventAdditionalTargetLegal(...))`.
+    fn some_additional_target(
         &self,
         actor: &str,
         event: &EventBehavior,
-    ) -> EngineResult<Vec<&CardInstance>> {
-        let targets = self.targets_for(actor, target_name(event.target))?;
-        if targets.is_empty() {
-            return Ok(Vec::new());
+        targets: &[&CardInstance],
+    ) -> EngineResult<bool> {
+        for target in targets {
+            if self.event_additional_target_legal(actor, event, target, None)? {
+                return Ok(true);
+            }
         }
-        Err(EngineError::Unsupported("eventAdditionalTargetLegal"))
+        Ok(false)
+    }
+
+    /// `targets.some(target => eventAdditionalTargetLegal(...) && paymentSpendable >=
+    /// eventInfluenceCost(...))`.
+    fn some_affordable_target(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        event: &EventBehavior,
+        targets: &[&CardInstance],
+    ) -> EngineResult<bool> {
+        for target in targets {
+            if self.event_additional_target_legal(actor, event, target, None)?
+                && self.actor_spendable(actor)?
+                    >= self.event_influence_cost(actor, card, Some(&target.id))?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether `combatEventAttacks` could name any attack: each kind keeps only completed attacks
+    /// on a fleet of the actor.
+    pub(crate) fn fleet_attack_recorded(&self, actor: &str) -> bool {
+        self.state.attack_history.iter().flatten().any(|attack| {
+            attack.completed
+                && attack.target_seat == actor
+                && attack.target_type.as_deref() == Some("fleet")
+        })
+    }
+
+    // ts: Engine.ordinaryEventTargets
+    pub(crate) fn ordinary_event_targets(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        event: &EventBehavior,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let definition = self.def(card)?;
+        let character = matches!(
+            event.target,
+            EventBehaviorTarget::Character | EventBehaviorTarget::ControlledCharacter
+        );
+        let mut targets = Vec::new();
+        for target in self.targets_for(actor, target_name(event.target))? {
+            if !self.event_additional_target_legal(actor, event, target, Some(&definition.name))?
+                || self.actor_spendable(actor)?
+                    < self.event_influence_cost(actor, card, Some(&target.id))?
+            {
+                continue;
+            }
+            if let Some(maximum) = event.max_target_printed_military {
+                let fleet = self.def(target)?;
+                if fleet.primary_type != CardType::Fleet
+                    || fleet
+                        .printed_abilities
+                        .military
+                        .map_or(0.0, |value| value as f64)
+                        > maximum.0
+                {
+                    continue;
+                }
+            }
+            if event.require_supporting_location_conflict == Some(true)
+                && !self.supports_location_conflict(target)?
+            {
+                continue;
+            }
+            if character && !self.event_character_target_legal(event, target)? {
+                continue;
+            }
+            targets.push(target);
+        }
+        Ok(targets)
     }
 
     /// `paymentSpendable(faction(state, actor))`.
@@ -1321,7 +1387,7 @@ impl Engine {
                 | EventBehaviorParticipationEvent::FightLegends,
             ) => {
                 let targets = self.targets_for(actor, target_name(behavior.target))?;
-                if !self.some_additional_target(&targets)? {
+                if !self.some_additional_target(actor, behavior, &targets)? {
                     return Ok(false);
                 }
             }
@@ -1364,7 +1430,7 @@ impl Engine {
                 ParticipationPolicyKind::Highest | ParticipationPolicyKind::FullAbility
             ) {
                 let targets = self.targets_for(actor, target_name(behavior.target))?;
-                self.some_additional_target(&targets)?
+                self.some_affordable_target(actor, card, behavior, &targets)?
             } else {
                 self.actor_spendable(actor)? >= self.event_influence_cost(actor, card, None)?
             };
@@ -1446,7 +1512,7 @@ impl Engine {
             let targets = if behavior.target == EventBehaviorTarget::Faction {
                 self.faction_target_ambassadors()?
             } else {
-                self.ordinary_event_targets(actor, behavior)?
+                self.ordinary_event_targets(actor, card, behavior)?
             };
             let mut affordable = false;
             for target in targets {
@@ -1476,7 +1542,7 @@ impl Engine {
             return unsupported("eventRotationCandidates");
         }
         if behavior.damage_event.is_some()
-            && self.ordinary_event_targets(actor, behavior)?.is_empty()
+            && self.ordinary_event_targets(actor, card, behavior)?.is_empty()
         {
             return Ok(false);
         }
@@ -1580,7 +1646,7 @@ impl Engine {
             || behavior.target_leaderless_opposing_fleet.unwrap_or(false)
         {
             let targets = self.targets_for(actor, "fleet")?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_additional_target(actor, behavior, &targets)? {
                 return Ok(false);
             }
         }
@@ -1594,6 +1660,9 @@ impl Engine {
             return unsupported("eyesConflictLegal");
         }
         if behavior.combat_history.is_some() {
+            if !self.fleet_attack_recorded(actor) {
+                return Ok(false);
+            }
             return unsupported("combatEventAttacks");
         }
         if behavior.ambassador_attack_rebuke.unwrap_or(false) {
@@ -1601,13 +1670,13 @@ impl Engine {
         }
         if behavior.move_attached_enhancement.unwrap_or(false) {
             let targets = self.targets_for(actor, "enhancement")?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_additional_target(actor, behavior, &targets)? {
                 return Ok(false);
             }
         }
         if js::truthy_str(behavior.target_neutral_teep_with_faction_trait.as_deref()) {
             let targets = self.targets_for(actor, "character")?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_additional_target(actor, behavior, &targets)? {
                 return Ok(false);
             }
         }
@@ -1640,13 +1709,13 @@ impl Engine {
         }
         if behavior.ready_action.is_some() {
             let targets = self.targets_for(actor, target_name(behavior.target))?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_affordable_target(actor, card, behavior, &targets)? {
                 return Ok(false);
             }
         }
         if behavior.effect_text_cost == Some(EventBehaviorEffectTextCost::FleetRecovery) {
             let targets = self.targets_for(actor, "fleet")?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_additional_target(actor, behavior, &targets)? {
                 return Ok(false);
             }
         }
@@ -1655,7 +1724,7 @@ impl Engine {
         }
         if behavior.require_ready_own_fleet.unwrap_or(false) {
             let targets = self.targets_for(actor, "fleet")?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_affordable_target(actor, card, behavior, &targets)? {
                 return Ok(false);
             }
         }
@@ -1663,15 +1732,24 @@ impl Engine {
             || behavior.target_printed_cost_payment.is_some()
         {
             let targets = self.targets_for(actor, target_name(behavior.target))?;
-            if !self.some_additional_target(&targets)? {
+            if !self.some_affordable_target(actor, card, behavior, &targets)? {
                 return Ok(false);
             }
         }
-        if behavior.conflict_strength.is_some() {
-            if self.state.conflicts.is_empty() {
+        // ts: Engine.eventStrengthConflictLegal
+        if let Some(strength) = behavior.conflict_strength.as_ref() {
+            let oppose = serde_json::to_value(strength.mode).ok() == Some(Value::from("oppose"));
+            let kind = behavior
+                .conflict_type
+                .as_deref()
+                .filter(|kind| !kind.is_empty());
+            if !self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && kind.is_none_or(|kind| conflict.r#type == kind)
+                    && !(conflict.multi_side && oppose)
+            }) {
                 return Ok(false);
             }
-            return unsupported("eventStrengthConflictLegal");
         }
         if let Some(maximum) = behavior.max_target_printed_military {
             let mut found = false;
@@ -1807,7 +1885,7 @@ impl Engine {
             } else {
                 self.targets_for(actor, target_name(behavior.target))?
             };
-            if !self.some_additional_target(&targets)? {
+            if !self.some_additional_target(actor, behavior, &targets)? {
                 return Ok(false);
             }
         }
@@ -1885,8 +1963,10 @@ impl Engine {
                 }
             }
         }
-        if behavior.require_faction_marks.is_some() {
-            return unsupported("entryMarkRequirementMet");
+        if let Some(need) = behavior.require_faction_marks.as_ref()
+            && !self.entry_mark_requirement_met(actor, need, None)?
+        {
+            return Ok(false);
         }
         if behavior.forbid_psi_corps_faction.unwrap_or(false)
             && self
