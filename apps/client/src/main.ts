@@ -95,12 +95,34 @@ let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
 const matchMusic = new MatchMusic();
-let musicEnabled = true;
-try { musicEnabled = localStorage.getItem("b5.match.music") !== "off"; } catch { /* Session preference only. */ }
+let musicEnabled = account.musicEnabled;
+let musicSave = Promise.resolve();
+let musicRevision = 0;
+const musicSaveError = "Could not save match music to your account. Please try again.";
 let musicLevel: MusicLevel | null = null;
 function syncMusic(): void { matchMusic.setLevel(musicEnabled && !document.hidden ? musicLevel : null); }
 const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
 const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
+function toggleMatchMusic(): void {
+  const enabled = !musicEnabled, revision = ++musicRevision;
+  musicEnabled = enabled;
+  if (statusMessage === musicSaveError) statusMessage = "";
+  unlockMusic();
+  syncMusic();
+  // Apply immediately, but send rapid toggles in order so the last choice persists.
+  musicSave = musicSave.then(async () => {
+    try {
+      await accountRequest("preferences/music", { musicEnabled: enabled });
+      account.musicEnabled = enabled;
+    } catch {
+      if (revision !== musicRevision) return;
+      musicEnabled = account.musicEnabled;
+      syncMusic();
+      statusMessage = musicSaveError;
+      void refresh();
+    }
+  });
+}
 window.addEventListener("pointerup", unlockMusic, true);
 window.addEventListener("keydown", unlockMusic, true);
 document.addEventListener("visibilitychange", syncMusic);
@@ -572,12 +594,7 @@ function leaveMatch(): void {
     void gameMenu(a11y, current.canFinishGame(), menu.signal, musicEnabled).then(choice => {
       gameMenuAbort = null;
       if (session !== current) return;
-      if (choice === "music") {
-        musicEnabled = !musicEnabled;
-        try { localStorage.setItem("b5.match.music", musicEnabled ? "on" : "off"); } catch { /* Session preference only. */ }
-        unlockMusic();
-        syncMusic();
-      }
+      if (choice === "music") toggleMatchMusic();
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
     });
@@ -751,13 +768,19 @@ async function refresh(): Promise<void> {
   if (mode === "home" || mode === "settings") {
     catalogScreen.deactivate();
     const canReconnect = Boolean(sessionStorage.getItem("b5.session.token") && sessionStorage.getItem("b5.session.matchId"));
-    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu);
+    const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement.dataset.homeAction : undefined;
+    home.show(width, height, statusMessage, canReconnect, graphicsLabel(graphics), account.role, mode === "settings", commandMenu, musicEnabled);
     stage.addChild(home.root);
     a11y.replaceChildren();
     for (const hit of home.hits) {
       const button = document.createElement("button"); button.textContent = hit.label ?? "";
+      button.dataset.homeAction = hit.id;
+      if (hit.id === "menu:music") button.setAttribute("aria-pressed", String(musicEnabled));
+      button.addEventListener("focus", () => { home.focus(hit.id); paint(); });
+      button.addEventListener("blur", () => { home.focus(); paint(); });
       button.addEventListener("click", () => performHome(hit.id.replace("menu:", "")));
       a11y.append(button);
+      if (focused === hit.id) button.focus({ preventScroll: true });
     }
     paint();
     return;
@@ -1100,6 +1123,7 @@ function performHome(action: string): void {
   if (!home.hits.some(hit => hit.id === `menu:${action}`)) return;
   if (action === "settings") { home.page = 0; void setMode("settings"); return; }
   if (action === "back") { home.page = 0; void setMode("home"); return; }
+  if (action === "music" && mode === "settings") { toggleMatchMusic(); void refresh(); return; }
   if (action === "commands" && mode === "settings" && account.role === "admin") {
     commandMenu = !commandMenu; saveCommandMenu(commandMenu); void refresh(); return;
   }

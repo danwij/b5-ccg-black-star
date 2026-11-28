@@ -18,6 +18,7 @@ export class AuthStore {
     this.db = new DatabaseSync(path);
     this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE COLLATE NOCASE, password TEXT NOT NULL, role TEXT NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, gameToken TEXT UNIQUE NOT NULL);
+      CREATE TABLE IF NOT EXISTS user_preferences(userId TEXT PRIMARY KEY REFERENCES users(id), musicEnabled INTEGER NOT NULL CHECK(musicEnabled IN (0,1)));
       CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0, id TEXT, createdAt INTEGER, hint TEXT);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, userId TEXT NOT NULL, expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, accountKey TEXT NOT NULL, attemptedAt INTEGER NOT NULL);
@@ -101,6 +102,13 @@ export class AuthStore {
     return (this.db.prepare("SELECT users.* FROM users JOIN sessions ON users.id=sessions.userId WHERE sessions.hash=? AND expires>? AND disabled=0").get(hash(token), Date.now()) as Account | undefined) ?? null;
   }
   logout(token: string): void { this.db.prepare("DELETE FROM sessions WHERE hash=?").run(hash(token)); }
+  signedInUser(user: Account) {
+    const row = this.db.prepare("SELECT musicEnabled FROM user_preferences WHERE userId=?").get(user.id);
+    return { ...publicUser(user), musicEnabled: row?.musicEnabled !== 0 };
+  }
+  setMusicEnabled(userId: string, enabled: boolean): void {
+    this.db.prepare("INSERT INTO user_preferences(userId,musicEnabled) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET musicEnabled=excluded.musicEnabled").run(userId, Number(enabled));
+  }
   users() { return (this.db.prepare("SELECT * FROM users ORDER BY username").all() as unknown as Account[]).map(publicUser); }
   update(id: string, role: string, disabled: boolean): void {
     if (!["admin", "user"].includes(role) || typeof disabled !== "boolean") throw new Error("Invalid account settings.");

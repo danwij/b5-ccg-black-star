@@ -1,4 +1,5 @@
 export interface User { id: string; username: string; role: "admin" | "user"; disabled: boolean }
+type SignedInUser = User & { musicEnabled: boolean };
 export async function accountRequest(path: string, data?: unknown): Promise<any> {
   const response = await fetch(`/auth/${path}`, data === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
   const result = await response.json(); if (!response.ok) throw new Error(result.error || "Account request failed."); return result;
@@ -133,7 +134,7 @@ export function accountPanel(title: string, note: string, fields: Field[], actio
     draw(); (inputs[0] ?? buttons[0])?.focus();
   });
 }
-export async function requireAccount(): Promise<User> {
+export async function requireAccount(): Promise<SignedInUser> {
   const current = await accountRequest("me"); if (current.user) {
     if (["/login", "/signup"].includes(location.pathname)) history.replaceState(history.state, "", "/");
     return current.user;
@@ -141,7 +142,7 @@ export async function requireAccount(): Promise<User> {
   let signup = location.pathname === "/signup";
   for (;;) {
     history.replaceState(history.state, "", signup ? "/signup" : "/login");
-    let authenticated: User | undefined;
+    let authenticated: SignedInUser | undefined;
     const result = await accountPanel(signup ? "Create account" : "Log in \u00b7 Babylon 5 CCG", signup ? "A signup code is required. Use a password of at least 12 characters." : "Welcome. Log in to play or create an account with a signup code.", [
       { name: "username", label: "Username", autocomplete: "username", required: true, maxLength: 32 },
       { name: "password", label: "Password", type: "password", autocomplete: signup ? "new-password" : "current-password", required: true, ...(signup ? { minLength: 12 } : {}) },

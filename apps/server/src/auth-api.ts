@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { AuthStore, publicUser } from "./auth";
+import { AuthStore } from "./auth";
 export const cookieToken = (request: IncomingMessage) => request.headers.cookie?.split(";").map(c => c.trim()).find(c => c.startsWith("b5_auth="))?.slice(8) ?? "";
 export function sameOrigin(request: IncomingMessage): boolean {
   if (!request.headers.origin) return true;
@@ -24,7 +24,7 @@ export class AuthApi {
     if (!sameOrigin(request)) { json(response, 403, { error: "Origin is not allowed." }); return; }
     const setCookie = (value: string, age: number) => response.setHeader("Set-Cookie", `b5_auth=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${age}${process.env.NODE_ENV === "production" || process.env.AUTH_COOKIE_SECURE === "true" ? "; Secure" : ""}`);
     try {
-      if (path === "/auth/me" && request.method === "GET") { json(response, 200, { user: user ? publicUser(user) : null }); return; }
+      if (path === "/auth/me" && request.method === "GET") { json(response, 200, { user: user ? this.store.signedInUser(user) : null }); return; }
       if ((path === "/auth/login" || path === "/auth/signup") && request.method === "POST") {
         const now = Date.now();
         for (const [key, value] of this.attempts) if (value.until <= now) this.attempts.delete(key);
@@ -46,9 +46,16 @@ export class AuthApi {
         finally { this.passwordRequests--; }
         if (accountAttempt?.id !== undefined) this.store.clearLoginAttempts(data.username, accountAttempt.id);
         this.store.logout(token); setCookie(this.store.session(account), 7 * 86400);
-        json(response, 200, { user: publicUser(account) }); return;
+        json(response, 200, { user: this.store.signedInUser(account) }); return;
       }
       if (!user) { json(response, 401, { error: "Please log in." }); return; }
+      if (path === "/auth/preferences/music" && request.method === "POST") {
+        const { musicEnabled } = await body(request);
+        if (typeof musicEnabled !== "boolean") throw new Error("Choose On or Off for match music.");
+        if (this.store.authenticate(token)?.id !== user.id) { json(response, 401, { error: "Please log in." }); return; }
+        this.store.setMusicEnabled(user.id, musicEnabled);
+        json(response, 200, { musicEnabled }); return;
+      }
       if (path === "/auth/logout" && request.method === "POST") { this.store.logout(token); setCookie("", 0); json(response, 200, { ok: true }); return; }
       if (user.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
       if (path === "/auth/users" && request.method === "GET") { json(response, 200, this.store.users()); return; }

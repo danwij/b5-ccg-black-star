@@ -19,6 +19,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
       .filter(([value]) => canConcede || value !== "concede")
       .map(([value, label]) => {
         const button = document.createElement("button"); button.textContent = label;
+        if (value === "music") button.setAttribute("aria-pressed", String(musicEnabled));
         button.onclick = () => close(value); button.onfocus = () => draw(); bridge.append(button);
         return { value, label, button, x: 0, y: 0, w: 0, h: 44 };
       });
