@@ -558,6 +558,11 @@ impl Engine {
     }
 
     // ts: Engine.loyaltyBidFor
+    /// Whether the card's promotion would be a bid in an open loyalty contest.
+    pub(crate) fn has_loyalty_bid(&self, card: &CardInstance) -> bool {
+        self.loyalty_bid_for(card).is_some()
+    }
+
     fn loyalty_bid_for(&self, card: &CardInstance) -> Option<&str> {
         let marker = card.loyalty_pending_bid.as_ref()?;
         if marker.generation != card.entry_generation

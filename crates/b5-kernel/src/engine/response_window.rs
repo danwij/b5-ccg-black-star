@@ -259,7 +259,7 @@ impl Engine {
     }
 
     // ts: Engine.agendaRoundRevealAffordable, outside a card play window
-    fn reveal_affordable(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn reveal_affordable(&self, card: &CardInstance) -> EngineResult<bool> {
         if self.recurring_free_reveal(card) || !card.face_down {
             return Ok(true);
         }

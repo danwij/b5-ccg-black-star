@@ -313,17 +313,24 @@ impl Engine {
             )?;
             obligations.retain(|item| item.turn > turn);
         }
-        // freeDrawForfeits names seats with an unpaid action duty.
-        self.refuse_in_play("actionDutySources", |_, behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|e| e.action_influence_duty_cost.is_some())
-        })?;
-        self.state.free_draw_forfeits = Some(FreeDrawForfeits {
-            turn,
-            seats: Vec::new(),
-        });
+        // A seat that left an offered faction duty unpaid forfeits its free draw.
+        let mut seats = Vec::new();
+        for seat in active_factions(&self.state) {
+            let actor = &seat.seat_id;
+            for source in self.state.instances.values() {
+                let current = |record: &Option<JsRecord<i64>>| {
+                    record.as_ref().and_then(|record| record.get(actor)) == Some(&turn)
+                };
+                if current(&source.action_duty_offered)
+                    && !current(&source.action_duty_paid)
+                    && self.action_duty_cost(actor, source)?.is_some()
+                {
+                    seats.push(actor.clone());
+                    break;
+                }
+            }
+        }
+        self.state.free_draw_forfeits = Some(FreeDrawForfeits { turn, seats });
         "cleanup".clone_into(&mut self.state.substep);
         self.with_discard_batch(Self::draw_cleanup)?;
         self.state.cursor = 0;

@@ -722,6 +722,34 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. Casualty aftermaths (`prepareCasualtyAftermath`, `casualtyAftermath`, Soul Hunters), the largest aftermath stop.
   2. The remaining aftermath ops and combat consequences.
 
+**Phase 2 gameplay spine, milestone 26 (the smaller Action Round answers), done (2026-11-28):** built on `484bfb23` (milestones 23 and 24 merged), in parallel with milestone 25 (playing an aftermath). Code commit `48a5f01e`.
+
+- **Answers** (`engine/minor_actions.rs`): `assist` (both modes, species ambassadors), `heal`, `promote` with its sponsor pick, `action-duty`, `place` with `contingencyHosts` and the `attach-contingency` answer, `reveal-action` for a contingency that returns to hand, and `reveal-agenda`.
+- **Replacement** (`engine/replacement.rs`): `replace`, `replace-free` and `replace-homeworld`, with `canNamedReplace`, `canFreeReplace`, the price, the transfers and `assignAmbassador`. `enterPlay` now takes the method `replace` as well as `sponsor` (`entry.rs::enter_play_by`).
+- **Performers.** `resolveAction` no longer refuses an answer with a character performer; `withNativeCharacterActor` stops went from 68 to 0.
+- **Action duties.** The menu option, the offer record when the Action prompt opens and the forfeited free draws at round end.
+- **Menu.** The `reveal-action` options and the assist options of species ambassadors.
+- **Guarded, by name:** Acolytes, Vorlon Dreams, loyalty bids, alternate prices, sponsorship action events and discount fleets on a promotion; Omen of Zog and the unrestricted-conflict test for contingency hosts; a damaging contingency reveal; chosen transfers, additional discard costs, Zathras, Citizen, Chrysalis, Disillusioned, contextual marks and blocked mark transfers on a replacement.
+- **Not translated:** `drakh`, `promote-lorien` and `control-bid` (their menu code is still guarded), and the character replacement menu options, which carry outcome previews (`canNamedReplace`).
+- **Harness.** New probes `assistAnswer`, `healAnswer`, `promoteAnswer`, `placeAnswer`, `replaceAnswer`, `homeworldAnswer`, `actionDutyAnswer`, `agendaRevealAnswer` and `contingencyRevealAnswer` (`engine/minor_action_probes.rs`): each readies the board, gives cards catalog definitions where needed, resolves the answer and answers its prompt.
+- **Result** (`.b5-experiments/spine-20261125/spine26-20261128/wide1` in the main checkout's experiments folder, the same 54 files and 2,118 tests, `@b5/*` aliased to the `spine-minor-actions-46df01` worktree, without milestone 25):
+  - 2,115 tests passed. Three planner tests failed (`public-action-sandbox`: the native follow-up recruit and the lead-then-participate plan; `turn-planning-agent`: the disjoint support and sponsorship plan); both files passed when run alone with the shadow, 88 of 88 (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,830 of 1,832;
+  - gameplay commands compared: 7,370 (4 fewer, cut by the failed tests), of which 6,529 match (the merge of 23 and 24 had 6,394 of 7,374); 0 divergences, projections included;
+  - `assist` 63 of 63; `place` 13 of 26; `promote` 12 of 13; `heal` 13 of 13; `replace` 2 of 12; `replace-homeworld` 5 of 5; `replace-free` 2 of 4; `action-duty` 4 of 4; `reveal-agenda` 1 of 1; `promote-lorien`, `drakh` and `reveal-action` 0 of 2 each; `control-bid` 0 of 1;
+  - `play` 179 of 376; `sponsor` 611 of 717; `activate` 275 of 326; `attack:` 836 of 951; `pass` 173 of 196 (the same 23 unmatched); `aftermath` 9 of 248; `lead` 14 of 14;
+  - probes (matched of calls, the rest guards unless noted): `assistAnswer` 3,827 of 3,951; `healAnswer` 6,785 of 7,002; `promoteAnswer` 805 of 854; `placeAnswer` 32,752 of 33,114; `replaceAnswer` 20,587 of 28,989 (2,155 more where TypeScript threw); `homeworldAnswer` 19 of 23; `actionDutyAnswer` 1,804 of 1,851; `agendaRevealAnswer` 13,280 of 18,170 (1 threw); `contingencyRevealAnswer` 4,407 of 4,492; `canAssist` 5,571 of 5,571; none diverged.
+- **Frontier** of the unmatched answers: `place` per-source actions 9, an ability field 2, `canNamedReplace` 2; `replace` `foreignCharacterActions` 8, `canNamedReplace` 2; `replace-free` and `reveal-action` `canNamedReplace` 2 each; `promote` `offerAcolyte` 1; `drakh` `duplicateDrakhSearchLegal` 2; `promote-lorien` 2; `control-bid` 1.
+- **Frontier** of all gameplay commands (841): playing an aftermath 245 (milestone 25), an enhancement host 67, `reversalChoices` 47, attacks outside a conflict 38, `eventRotationCandidates` 24, an ability field 21, `damageEventSources` 21, `per-source actions` 16, `foreignCharacterActions` 15.
+- **Divergence found on the way:** an added recipient check in the pump ended assistant boosts TypeScript keeps (one `pump` probe call); the check was removed.
+- **Validation** (`mutation1`, five files). A planted error in each of the nine answers was reported by its probe (also by 64 commands). The sources were restored and checked by hash. Clippy, plain, `--all-targets` and `--all-features -D warnings`, reported nothing, and `cargo test` passed 153 tests.
+- **Rejection messages.** The new rejections were compared with TypeScript's by hand; the harness does not compare thrown messages.
+- **Unverified:** no planted error covers the prompt answers, the assistant discount and boost records, the replacement transfers, the contingency host filters, the duty offer and forfeit records or the menu changes. No count says which guards, rejections or host filters the compared commands reached. No full gate ran.
+- **Proposed next parts:**
+  1. The character replacement menu options and their previews (`canNamedReplace`).
+  2. `foreignCharacterActions` and `per-source actions`.
+  3. `drakh`, `promote-lorien` and `control-bid` with their menu code.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

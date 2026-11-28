@@ -1,0 +1,1323 @@
+//! The smaller Action Round answers (gameplay spine, milestone 26): assisting, healing,
+//! promotion, the faction action duty, contingency placement and its reveal, and the agenda
+//! reveal. Card-specific branches are guarded as elsewhere in the spine.
+
+use super::{
+    Engine,
+    blanking::unstuck_placeholder,
+    error::{EngineError, EngineResult},
+    helpers::{controlled, faction, literal, safe_integer},
+    sponsor_costs::js_name,
+};
+use crate::model::{
+    CardActionRecordAssistance, CardActionRecordAssistanceMode, CardInstance, CardType,
+    ContingencyBehavior, ConflictStateStatus, NativeCharacterActionKind, PhaseName,
+    PremonitionReplaysResumeStackType, SponsorOrPromote, ZoneName, js,
+};
+use serde_json::{Map, Value, json};
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.into()))
+}
+
+fn yes(value: Option<bool>) -> bool {
+    value == Some(true)
+}
+
+impl Engine {
+    /// The checks `resolveActionNative` runs before an answer other than passing.
+    pub(crate) fn action_answer_preamble(
+        &mut self,
+        actor: &str,
+        option: &str,
+    ) -> EngineResult<()> {
+        self.next_action_duties_guard(actor)?;
+        self.participation_bans_guard(actor)?;
+        if self.action_option_banned(option)? {
+            return rejected("That canceled action cannot be repeated this turn.");
+        }
+        if self.bogged_down(actor) {
+            return rejected("You can only pass for the rest of this turn (Bogged Down).");
+        }
+        Ok(())
+    }
+
+    // ts: Engine.assist
+    pub(crate) fn assist(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut parts = option.split(':').skip(1);
+        let source_id = parts.next().unwrap_or_default().to_owned();
+        let mode = parts.next();
+        let target_id = parts.next().filter(|id| !id.is_empty());
+        let generation = parts.next();
+        let seat = faction(&self.state, actor)?;
+        let source = self.state.instances.get(&source_id);
+        let target = match target_id {
+            Some(id) => self.state.instances.get(id),
+            None => self.ambassador_card(seat),
+        };
+        let mode = match mode {
+            Some("abilities") => Some(CardActionRecordAssistanceMode::Abilities),
+            Some("discount") => Some(CardActionRecordAssistanceMode::Discount),
+            _ => None,
+        };
+        let (Some(source), Some(target), Some(mode)) = (source, target, mode) else {
+            return rejected("That assistant action is not legal.");
+        };
+        if !self
+            .assistable_targets(actor, source)?
+            .iter()
+            .any(|card| card.id == target.id)
+            || target_id.is_some()
+                && generation.and_then(|text| text.parse::<i64>().ok())
+                    != Some(target.entry_generation)
+        {
+            return rejected("That assistant action is not legal.");
+        }
+        let target_id = target.id.clone();
+        let target_generation = target.entry_generation;
+        let controller = source.controller_seat.clone();
+        self.rotate_for_cost(&source_id, &controller)?;
+        let action_id = self.begin_card_action(&source_id, "assist")?;
+        if let Some(action) = self
+            .state
+            .source_actions
+            .iter_mut()
+            .flatten()
+            .find(|action| action.id == action_id)
+        {
+            action.assistance = Some(CardActionRecordAssistance {
+                ambassador_id: target_id.clone(),
+                generation: target_generation,
+                seat_id: actor.to_owned(),
+                mode,
+            });
+        }
+        let source = self.instance(&source_id)?;
+        let dedicated = safe_integer(self.assistant_improvement(source)?, "an assistant bonus")?;
+        let printed_extra = if self.host_text_blanked(source)? {
+            0.0
+        } else {
+            self.behavior(source)?
+                .and_then(|b| b.character.as_ref()?.assistant_extra)
+                .map_or(0.0, |extra| extra.0)
+        };
+        let printed_extra = safe_integer(printed_extra, "an assistant extra")?;
+        if mode == CardActionRecordAssistanceMode::Discount {
+            let any = self.non_aligned_assistant(actor, source)?
+                && self.species_ambassador(self.instance(&target_id)?)?;
+            let mut grant = json!({
+                "ambassadorId": target_id,
+                "generation": target_generation,
+                "turn": self.state.turn,
+                "amount": dedicated,
+                "printedExtra": printed_extra,
+                "actionId": action_id,
+            });
+            if any && let Some(fields) = grant.as_object_mut() {
+                fields.insert("anySponsor".to_owned(), Value::Bool(true));
+            }
+            let grant = literal(grant)?;
+            let index = self.seat_index(actor)?;
+            super::helpers::at_mut(&mut self.state.factions, index, "factions")?
+                .assistant_discounts
+                .get_or_insert_default()
+                .push(grant);
+        } else {
+            let (printed_bonus, amounts) = self.assistant_boost_amounts(source)?;
+            let spec = literal(json!({
+                "assistant": true,
+                "assistantPrintedBonus": printed_bonus,
+                "assistantPrintedExtra": printed_extra,
+                "kind": "all",
+                "amount": dedicated,
+                "abilityAmounts": amounts,
+                "whileRotated": true,
+            }))?;
+            let previous = self.context.current_source_action_id.replace(action_id);
+            let started = self.start_sustained_boost(actor, &source_id, &spec, Some(&target_id));
+            self.context.current_source_action_id = previous;
+            started?;
+        }
+        let mode = js_name(&mode).ok_or(EngineError::Invariant("an assistance mode"))?;
+        let summary = format!(
+            "{} assists {} ({mode}).",
+            self.def(self.instance(&source_id)?)?.name,
+            self.def(self.instance(&target_id)?)?.name
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.heal
+    /// A character heals as its own action.
+    pub(crate) fn heal(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        if let Some(card) = self.state.instances.get(instance_id)
+            && self.def(card)?.primary_type == CardType::Character
+            && !self
+                .context
+                .native_character_actor
+                .as_ref()
+                .is_some_and(|performer| {
+                    performer.id == card.id
+                        && performer.generation == card.entry_generation
+                        && performer.kind == NativeCharacterActionKind::Heal
+                })
+        {
+            let performer = super::NativeOffer {
+                actor: actor.to_owned(),
+                id: card.id.clone(),
+                generation: card.entry_generation,
+                kind: NativeCharacterActionKind::Heal,
+                conflict_id: None,
+                payment_key: None,
+            };
+            return self.with_native_character_actor(performer, None, |engine| {
+                engine.heal(actor, instance_id)
+            });
+        }
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That healing is not legal.");
+        };
+        // ts: Engine.characterActionAuthority, without a foreign action
+        if !self.can_heal(card)? || unstuck_placeholder(Some(card)) || card.controller_seat != actor
+        {
+            guard(
+                !self.foreign_character_frames().is_empty(),
+                "heal: a foreign action",
+            )?;
+            return rejected("That healing is not legal.");
+        }
+        let floor = self.normal_damage_floor(card)?;
+        let amount = if card.neutralized && card.severe_damage > 0 {
+            1.0
+        } else {
+            js::max(0.0, card.normal_damage as f64 - floor)
+        };
+        let cost = self.healing_influence_cost(card, amount)?;
+        let controller = card.controller_seat.clone();
+        if js::truthy_number(cost)
+            && let Some(error) = self.pay_influence(&controller, cost)?
+        {
+            return rejected(error);
+        }
+        self.rotate_for_cost(instance_id, actor)?;
+        self.begin_card_action(instance_id, "heal")?;
+        let floor = safe_integer(
+            self.normal_damage_floor(self.instance(instance_id)?)?,
+            "a normal damage floor",
+        )?;
+        let card = self.instance_mut(instance_id)?;
+        if !card.neutralized {
+            card.normal_damage = floor;
+        } else if card.severe_damage > 0 {
+            card.severe_damage -= 1;
+        } else {
+            card.neutralized = false;
+            card.face_down = false;
+            card.normal_damage = floor;
+            card.location_character_healing_generation = None;
+            card.location_healing_grants = None;
+        }
+        self.reconcile_recovery_constraints()?;
+        let index = self.seat_index(actor)?;
+        super::helpers::at_mut(&mut self.state.factions, index, "factions")?
+            .heal_rotations
+            .push(instance_id.to_owned());
+        let summary = format!(
+            "{} heals {}.",
+            self.name(actor),
+            self.def(self.instance(instance_id)?)?.name
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.beginPromote
+    pub(crate) fn begin_promote(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        self.state.acolyte_uses = None;
+        let seat = faction(&self.state, actor)?;
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That promotion is not legal.");
+        };
+        if !self.can_promote(seat, card, false)? {
+            return rejected("That promotion is not legal.");
+        }
+        guard(
+            card.alternate_price.is_some() || card.sponsor_action_mode.is_some(),
+            "beginPromote: a sponsorship action event or alternate price",
+        )?;
+        let hooks = self.final_payment_hooks();
+        let mut sponsors = Vec::new();
+        for source in self.legal_sponsors(seat, Some("promote"))? {
+            let spendable = self.payment_development_spendable(seat, &hooks, None)?;
+            let cost = self.promotion_cost(seat, card, Some(&source.id))?;
+            let savings = self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)?;
+            if spendable >= js::max(0.0, cost - savings) {
+                sponsors.push((source, cost));
+            }
+        }
+        if self
+            .active_agenda(seat)?
+            .is_some_and(|agenda| agenda.character_entry_without_rotation == Some(true))
+        {
+            return self.finish_promote(actor, instance_id, "faction");
+        }
+        if let [(only, _)] = sponsors.as_slice() {
+            let only = only.id.clone();
+            return self.finish_promote(actor, instance_id, &only);
+        }
+        let mut options = Vec::new();
+        let mut generations = Map::new();
+        for (source, cost) in sponsors {
+            let cost = safe_integer(cost, "a promotion cost")?;
+            options.push(json!({
+                "id": source.id,
+                "label": format!("{}: {cost} influence", self.def(source)?.name),
+            }));
+            generations.insert(source.id.clone(), json!(source.entry_generation));
+        }
+        let generation = card.entry_generation;
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "sponsor-pick",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose which Inner Circle character rotates to promote.",
+            "publicPrompt": format!("{} is choosing a promotion sponsor.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("sponsor-pick"));
+        resume.insert("mode".to_owned(), json!("promote"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        resume.insert("sourceGeneration".to_owned(), json!(generation));
+        resume.insert("sponsorGenerations".to_owned(), Value::Object(generations));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.finishPromote
+    pub(crate) fn finish_promote(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+    ) -> EngineResult<()> {
+        let performer = self
+            .state
+            .instances
+            .get(sponsor_id)
+            .map(|sponsor| super::NativeOffer {
+                actor: actor.to_owned(),
+                id: sponsor.id.clone(),
+                generation: sponsor.entry_generation,
+                kind: NativeCharacterActionKind::Promote,
+                conflict_id: None,
+                payment_key: None,
+            });
+        match performer {
+            Some(performer) => self.with_native_character_actor(performer, None, |engine| {
+                engine.finish_promote_native(actor, instance_id, sponsor_id)
+            }),
+            None => self.finish_promote_native(actor, instance_id, sponsor_id),
+        }
+    }
+
+    // ts: Engine.finishPromoteNative
+    /// Sponsorship action events, alternate prices, fleet discounts, Acolytes, Vorlon Dreams and
+    /// loyalty bids are not translated.
+    fn finish_promote_native(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+    ) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That promotion is not legal.");
+        };
+        let sponsor = self.state.instances.get(sponsor_id);
+        guard(
+            card.sponsor_action_mode.is_some()
+                || card.sponsor_action_event_id.is_some()
+                || card.alternate_price.is_some(),
+            "finishPromote: a sponsorship action event or alternate price",
+        )?;
+        let faction_sponsor = sponsor_id == "faction"
+            && self
+                .active_agenda(seat)?
+                .is_some_and(|agenda| agenda.character_entry_without_rotation == Some(true));
+        if !self.can_promote(seat, card, false)? {
+            return rejected("That promotion is not legal.");
+        }
+        if !faction_sponsor
+            && !match sponsor {
+                Some(sponsor) => self
+                    .legal_sponsors(seat, Some("promote"))?
+                    .iter()
+                    .any(|entry| entry.id == sponsor.id),
+                None => false,
+            }
+        {
+            return rejected("That promotion is not legal.");
+        }
+        guard(
+            card.promotion_fleet_choice.is_some(),
+            "finishPromote: a chosen discount fleet",
+        )?;
+        self.promotion_fleet_candidates_guard(actor, card)?;
+        // `offerAcolyte`: with a saving to take it asks.
+        guard(
+            self.state
+                .acolyte_uses
+                .as_ref()
+                .is_some_and(|uses| !uses.is_empty()),
+            "applyAcolyteUses",
+        )?;
+        guard(
+            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)? > 0.0,
+            "offerAcolyte",
+        )?;
+        let acolyte = self.promotion_acolyte_eligible(actor, card)?;
+        let cost = self.promotion_action_cost(actor, card, sponsor_id)?;
+        // With an eligible character but nothing to take, an unpayable quote is refused here.
+        if acolyte && self.payment_spendable(seat)? < cost {
+            return rejected("Not enough influence.");
+        }
+        // `offerVorlonDreamPayment` and `consumeVorlonDreamPayment`
+        self.vorlon_dream_potential(seat, card, SponsorOrPromote::Promote)?;
+        guard(
+            self.state.vorlon_dream_payment.is_some(),
+            "consumeVorlonDreamPayment",
+        )?;
+        let cost = self.promotion_action_cost(actor, card, sponsor_id)?;
+        guard(
+            self.has_loyalty_bid(card),
+            "finishPromote: a loyalty bid",
+        )?;
+        let hooks = self.final_payment_hooks();
+        let seat = faction(&self.state, actor)?;
+        if cost.fract() != 0.0
+            || cost < 0.0
+            || cost > self.payment_development_spendable(seat, &hooks, None)?
+        {
+            return rejected("Apply at least the ordinary promotion amount.");
+        }
+        // ts: Engine.payDevelopmentInfluence. Without restored influence it is the ordinary
+        // payment.
+        guard(
+            seat.restricted_restorations
+                .as_ref()
+                .is_some_and(|grants| !grants.is_empty()),
+            "payDevelopmentInfluence: restored influence",
+        )?;
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return rejected(error);
+        }
+        // ts: Engine.consumeNextSponsorDiscount
+        let turn = self.state.turn;
+        let index = self.seat_index(actor)?;
+        let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
+        for grant in seat.sponsor_action_grants.iter_mut().flatten() {
+            if grant.consumed != Some(true)
+                && js_name(&grant.kind).as_deref() == Some("next-discount")
+                && grant.turn == turn
+            {
+                grant.consumed = Some(true);
+            }
+        }
+        self.state.acolyte_uses = None;
+        if !faction_sponsor {
+            let sponsor = self.instance(sponsor_id)?;
+            if self.action_banned(sponsor, "promote")? {
+                return rejected("That canceled promotion cannot repeat.");
+            }
+            // ts: Engine.rotateForSponsorship
+            let controller = sponsor.controller_seat.clone();
+            guard(
+                !self.foreign_character_frames().is_empty(),
+                "rotateForSponsorship: a foreign action",
+            )?;
+            if self
+                .agenda_round_sources(
+                    crate::model::AgendaBehaviorAgendaRoundPolicy::Mobilization,
+                    Some(&controller),
+                )?
+                .is_empty()
+            {
+                self.rotate_for_cost(sponsor_id, &controller)?;
+                self.instance_mut(sponsor_id)?.rotation_purpose = Some(literal(json!({
+                    "turn": turn,
+                    "action": "promote",
+                }))?);
+            }
+            self.begin_card_action(sponsor_id, "promote")?;
+        }
+        self.move_zone(instance_id, ZoneName::InnerCircle)?;
+        self.instance_mut(instance_id)?.alternate_price = None;
+        let summary = format!(
+            "{} promotes {}.",
+            self.name(actor),
+            self.def(self.instance(instance_id)?)?.name
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.offerAcolyte, its `eligible` for a promotion
+    fn promotion_acolyte_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let Some(race) = definition
+            .printed_race
+            .as_deref()
+            .filter(|race| !race.is_empty() && definition.primary_type == CardType::Character)
+        else {
+            return Ok(false);
+        };
+        for source in controlled(&self.state.instances, actor) {
+            if self.host_text_blanked(source)? {
+                continue;
+            }
+            if self.behavior(source)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .and_then(|c| c.optional_sponsor_discount.as_ref())
+                    .is_some_and(|discount| {
+                        discount.race == race
+                            && discount.actions.contains(&SponsorOrPromote::Promote)
+                    })
+            }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    // ts: Engine.characterActionCost, for a promotion without an alternate price or action event
+    fn promotion_action_cost(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        sponsor_id: &str,
+    ) -> EngineResult<f64> {
+        let seat = faction(&self.state, actor)?;
+        let base = self.promotion_cost(seat, card, Some(sponsor_id))?;
+        let behavior = self.behavior(card)?;
+        let shadow_tech = behavior
+            .as_ref()
+            .and_then(|b| b.enhancement.as_ref())
+            .and_then(|e| js_name(&e.fleet_policy))
+            .as_deref()
+            == Some("shadow-tech");
+        if shadow_tech || js_name(&self.response_kind(Some(card))?).as_deref() == Some("recalled")
+        {
+            return Ok(base);
+        }
+        guard(
+            card.sponsorship_location_use.is_some(),
+            "characterActionCost: a joint location rotation",
+        )?;
+        Ok(js::max(self.agenda_round_fee(actor)?, base))
+    }
+
+    // ts: Engine.actionDutySources, for one source
+    /// The cost of the duty `source` binds `actor` with.
+    pub(crate) fn action_duty_cost(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<f64>> {
+        if !self.in_play(source) || source.face_down || source.neutralized {
+            return Ok(None);
+        }
+        let Some(duty) = self
+            .behavior(source)?
+            .and_then(|b| {
+                b.enhancement
+                    .as_ref()
+                    .and_then(|e| e.action_influence_duty_cost)
+            })
+            .filter(|duty| js::truthy_number(duty.0))
+        else {
+            return Ok(None);
+        };
+        let bound = !self.host_text_blanked(source)?
+            && self
+                .faction_enhancement_targets(source)?
+                .iter()
+                .any(|seat| seat == actor);
+        Ok(bound.then_some(duty.0))
+    }
+
+    // ts: Engine.canPayActionDuty
+    /// The duty's cost when `actor` may pay it now.
+    pub(crate) fn payable_action_duty(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Option<f64>> {
+        if self.state.phase != PhaseName::Action || self.state.substep == "mercenary" {
+            return Ok(None);
+        }
+        let Some(duty) = self.action_duty_cost(actor, source)? else {
+            return Ok(None);
+        };
+        let paid = source
+            .action_duty_paid
+            .as_ref()
+            .and_then(|paid| paid.get(actor))
+            == Some(&self.state.turn);
+        if paid || self.payment_spendable(faction(&self.state, actor)?)? < duty {
+            return Ok(None);
+        }
+        Ok(Some(duty))
+    }
+
+    // ts: the `action-duty:` answer of Engine.resolveActionNative
+    pub(crate) fn pay_action_duty(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().unwrap_or_default().to_owned();
+        let generation = parts.next().and_then(|text| text.parse::<i64>().ok());
+        let cost = match self.state.instances.get(&id) {
+            Some(source) if generation == Some(source.entry_generation) => {
+                self.payable_action_duty(actor, source)?
+            }
+            _ => None,
+        };
+        let Some(cost) = cost else {
+            return rejected("That faction duty is no longer available.");
+        };
+        if let Some(error) = self.pay_influence(actor, cost)? {
+            return rejected(error);
+        }
+        let turn = self.state.turn;
+        self.instance_mut(&id)?
+            .action_duty_paid
+            .get_or_insert_default()
+            .insert(actor.to_owned(), turn)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.contingencyHosts
+    /// The Omen of Zog readiness and the unrestricted-conflict test are not translated.
+    pub(crate) fn contingency_hosts(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        behavior: &ContingencyBehavior,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let definition = self.def(card)?;
+        let attach_to = match behavior.attach_to.as_ref().and_then(js_name) {
+            Some(kind) => kind,
+            None => {
+                // ts: Engine.inferContingencyAttach
+                let lower: Vec<String> = definition
+                    .subtypes
+                    .iter()
+                    .map(|entry| entry.to_lowercase())
+                    .collect();
+                [
+                    "character",
+                    "fleet",
+                    "location",
+                    "conflict",
+                    "enhancement",
+                    "agenda",
+                ]
+                .into_iter()
+                .find(|kind| lower.iter().any(|entry| entry.contains(kind)))
+                .unwrap_or("any")
+                .to_owned()
+            }
+        };
+        let seat = faction(&self.state, actor)?;
+        let ambassador = seat.ambassador_instance_id.as_deref();
+        if yes(behavior.require_shadow_war_placement) && !self.state.shadow_war {
+            return Ok(Vec::new());
+        }
+        let continuity = behavior.continuity_policy.as_ref().and_then(js_name);
+        let continuity = continuity.as_deref();
+        let response = behavior.response_policy.as_ref().and_then(js_name);
+        let response = response.as_deref();
+        let resolution_effect = behavior.resolution_effect.as_ref().and_then(js_name);
+        let last_ditch = behavior
+            .resolution_reaction
+            .as_ref()
+            .and_then(js_name)
+            .as_deref()
+            == Some("last-ditch");
+        let mut hosts = Vec::new();
+        for host in self.state.instances.values() {
+            let is_ambassador = ambassador == Some(host.id.as_str());
+            if continuity == Some("meddle-unknown") && !is_ambassador && !self.is_techno_mage(host)?
+            {
+                continue;
+            }
+            if continuity == Some("signs")
+                && self.mark_total(host, crate::model::MarkName::Vorlon)? <= 0.0
+            {
+                continue;
+            }
+            if continuity == Some("outfoxed")
+                && (!self.assistant_for(seat, host)?
+                    || self.def(host)?.printed_cost.is_none_or(|cost| cost < 4))
+            {
+                continue;
+            }
+            guard(continuity == Some("zog"), "contingencyHosts: Omen of Zog")?;
+            if continuity == Some("unity") && host.zone != ZoneName::InnerCircle {
+                continue;
+            }
+            if self.effect_untargetable(host)?
+                || host.uncontrolled_global == Some(true) && !yes(behavior.allow_foreign_host)
+                || self.crusade_protected(host)?
+            {
+                continue;
+            }
+            let blanked = self.host_text_blanked(host)?;
+            let own = self.behavior(host)?;
+            if !blanked
+                && own
+                    .as_ref()
+                    .and_then(|b| b.enhancement.as_ref())
+                    .is_some_and(|e| e.incentives.is_some())
+            {
+                continue;
+            }
+            let host_definition = self.def(host)?;
+            if host.controller_seat != actor
+                && !yes(behavior.allow_foreign_host)
+                && !(yes(behavior.allow_foreign_conflict_host)
+                    && host_definition.primary_type == CardType::Conflict)
+            {
+                continue;
+            }
+            if js_name(&behavior.trigger).as_deref() == Some("loseInfluenceNotYourAction")
+                && host.uncontrolled_global == Some(true)
+            {
+                continue;
+            }
+            if !blanked
+                && own
+                    .as_ref()
+                    .and_then(|b| b.character.as_ref())
+                    .is_some_and(|c| yes(c.cannot_host_contingency))
+            {
+                continue;
+            }
+            if !matches!(
+                host.zone,
+                ZoneName::InnerCircle | ZoneName::Support | ZoneName::Agenda
+            ) || host.id == card.id
+                || yes(behavior.ambassador_host_only) && !is_ambassador
+            {
+                continue;
+            }
+            if yes(behavior.first_action_only)
+                && (self.state.phase != PhaseName::Action
+                    || self.state.substep == "mercenary"
+                    || self.action_chance_ordinal(actor) != 0)
+            {
+                continue;
+            }
+            let hosts_conflict = |own_only: bool| {
+                self.state.conflicts.iter().any(|conflict| {
+                    conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+                        && conflict.status == ConflictStateStatus::Initiated
+                        && (!own_only || conflict.initiator_seat == actor)
+                })
+            };
+            if resolution_effect.as_deref() == Some("forbid-lost")
+                && (host.converted_card_type.is_some() || !hosts_conflict(false))
+            {
+                continue;
+            }
+            if last_ditch && (host.converted_card_type.is_some() || !hosts_conflict(true)) {
+                continue;
+            }
+            if behavior.resolution_outcome.is_some() {
+                let conflicts: Vec<_> = self
+                    .state
+                    .conflicts
+                    .iter()
+                    .filter(|conflict| {
+                        conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+                            && conflict.status == ConflictStateStatus::Initiated
+                            && conflict.initiator_seat == actor
+                    })
+                    .collect();
+                if conflicts.is_empty()
+                    || yes(behavior.require_opposable_conflict)
+                        && !conflicts
+                            .iter()
+                            .any(|conflict| !conflict.multi_side)
+                {
+                    continue;
+                }
+                guard(
+                    yes(behavior.require_unrestricted_conflict),
+                    "conflictParticipationUnrestricted",
+                )?;
+            }
+            if let Some(forbidden) = behavior
+                .forbidden_host_behavior
+                .as_deref()
+                .filter(|id| !id.is_empty())
+                && own.as_ref().is_some_and(|b| b.id == forbidden)
+            {
+                continue;
+            }
+            let primary = js_name(&host_definition.primary_type)
+                .ok_or(EngineError::Invariant("a host's card type"))?;
+            if attach_to != "any" && primary != attach_to {
+                continue;
+            }
+            if behavior.requires_conflict_card && host_definition.primary_type != CardType::Conflict
+            {
+                continue;
+            }
+            if yes(behavior.require_host_own_loyalty) && !self.loyal_to(host, Some(&seat.race))? {
+                continue;
+            }
+            if response == Some("protected")
+                && (!matches!(
+                    host_definition.primary_type,
+                    CardType::Character | CardType::Fleet
+                ) || !self
+                    .effective_bold_traits(host)?
+                    .iter()
+                    .any(|name| js::contains_word_ignore_ascii_case(name, "Techno-mage")))
+            {
+                continue;
+            }
+            if response == Some("tactical-error")
+                && !self.state.conflicts.iter().any(|conflict| {
+                    conflict.card_instance_id.as_deref() == Some(host.id.as_str())
+                        && conflict.status == ConflictStateStatus::Initiated
+                        && js_name(&conflict.r#type).as_deref() == Some("military")
+                })
+            {
+                continue;
+            }
+            if yes(behavior.require_effective_teep) && !self.is_teep(host)? {
+                continue;
+            }
+            if let Some(wanted) = behavior
+                .require_host_exact_trait
+                .as_deref()
+                .filter(|name| !name.is_empty())
+                && !self.effective_bold_traits(host)?.iter().any(|name| {
+                    name.split(['.', ';'])
+                        .any(|part| part.trim().to_lowercase() == wanted.to_lowercase())
+                })
+            {
+                continue;
+            }
+            if let Some(need) = behavior.require_host_ability.as_ref()
+                && self
+                    .reader()
+                    .current_ability(host, &host_definition, need.ability)?
+                    < need.minimum.0
+            {
+                continue;
+            }
+            if yes(behavior.require_host_ambassador) && !is_ambassador {
+                continue;
+            }
+            if let Some(race) = behavior
+                .require_host_race
+                .as_deref()
+                .filter(|race| !race.is_empty())
+                && !self.loyal_to(host, Some(race))?
+            {
+                continue;
+            }
+            if yes(behavior.require_host_loyal_race)
+                && self
+                    .race(host)?
+                    .is_none_or(|race| race.is_empty() || race == "Neutral")
+            {
+                continue;
+            }
+            if resolution_effect.as_deref() == Some("use-psi") && !self.is_teep(host)? {
+                continue;
+            }
+            if yes(behavior.require_host_teep)
+                && host_definition.printed_abilities.psi.unwrap_or(0) <= 0
+            {
+                continue;
+            }
+            if let Some(wanted) = behavior
+                .require_host_trait
+                .as_deref()
+                .filter(|name| !name.is_empty())
+            {
+                let needle = wanted.to_lowercase();
+                if !self
+                    .effective_bold_traits(host)?
+                    .iter()
+                    .any(|name| name.to_lowercase().contains(&needle))
+                {
+                    continue;
+                }
+            }
+            hosts.push(host);
+        }
+        Ok(hosts)
+    }
+
+    // ts: Engine.placeContingency
+    pub(crate) fn place_contingency(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        let card = self.must_control_hand(actor, instance_id)?;
+        let behavior = self.behavior(card)?;
+        let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) else {
+            return rejected("That card is not a contingency.");
+        };
+        let hosts = self.contingency_hosts(actor, card, contingency)?;
+        match hosts.as_slice() {
+            [] => rejected("There is no legal host for that contingency."),
+            [only] => {
+                let only = only.id.clone();
+                self.finish_place_contingency(actor, instance_id, &only)
+            }
+            _ => {
+                let mut options = Vec::new();
+                let mut entries = Map::new();
+                for host in &hosts {
+                    options.push(json!({ "id": host.id, "label": self.def(host)?.name }));
+                    entries.insert(host.id.clone(), json!(host.entry_generation));
+                }
+                let generation = card.entry_generation;
+                let partial = json!({
+                    "chooserSeat": actor,
+                    "kind": "attach-contingency",
+                    "optional": false,
+                    "visibility": "chooser",
+                    "prompt": "Choose a host for your contingency.",
+                    "publicPrompt": format!("{} is placing a contingency.", self.name(actor)),
+                    "options": options,
+                    "min": 1,
+                    "max": 1,
+                });
+                let mut resume = Map::new();
+                resume.insert("flow".to_owned(), json!("attach-contingency"));
+                resume.insert("instanceId".to_owned(), json!(instance_id));
+                resume.insert("sourceGeneration".to_owned(), json!(generation));
+                resume.insert("entries".to_owned(), Value::Object(entries));
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                Ok(())
+            }
+        }
+    }
+
+    // ts: the `attach-contingency` flow of Engine.resolveOptionNative
+    pub(crate) fn finish_contingency_choice(
+        &mut self,
+        actor: &str,
+        resume: &Map<String, Value>,
+        option: &str,
+    ) -> EngineResult<()> {
+        let instance_id = resume
+            .get("instanceId")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("attach-contingency: a resume field"))?
+            .to_owned();
+        if let Some(generation) = resume.get("sourceGeneration").and_then(Value::as_i64) {
+            let source = self.state.instances.get(&instance_id);
+            let host = self.state.instances.get(option);
+            let wanted = resume
+                .get("entries")
+                .and_then(|entries| entries.get(option))
+                .and_then(Value::as_i64);
+            if source.is_none_or(|card| card.entry_generation != generation)
+                || host.map(|card| card.entry_generation) != wanted
+            {
+                return rejected("That contingency or host entry changed.");
+            }
+        }
+        self.finish_place_contingency(actor, &instance_id, option)
+    }
+
+    // ts: Engine.finishPlaceContingency
+    pub(crate) fn finish_place_contingency(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        host_id: &str,
+    ) -> EngineResult<()> {
+        let card = self.must_control_hand(actor, instance_id)?;
+        let behavior = self.behavior(card)?;
+        let Some(contingency) = behavior.as_ref().and_then(|b| b.contingency.as_ref()) else {
+            return rejected("That card is not a contingency.");
+        };
+        if !self
+            .contingency_hosts(actor, card, contingency)?
+            .iter()
+            .any(|host| host.id == host_id)
+        {
+            return rejected("That host is not legal for the contingency.");
+        }
+        self.pay_shadow_card_surcharge(actor, instance_id, None)?;
+        self.move_zone(instance_id, ZoneName::Support)?;
+        self.instance_mut(instance_id)?.face_down = true;
+        self.attach_with_mark_gain(instance_id, host_id)?;
+        let generation = self.instance(host_id)?.entry_generation;
+        self.instance_mut(instance_id)?.contingency_host_generation = Some(generation);
+        let card = self.instance(instance_id)?;
+        let record = literal(json!({
+            "definitionId": card.definition_id,
+            "instanceId": card.id,
+            "generation": card.entry_generation,
+            "playerSeat": actor,
+            "turn": self.state.turn,
+        }))?;
+        self.state
+            .special_card_play_history
+            .get_or_insert_default()
+            .push(record);
+        let last_ditch = contingency
+            .resolution_reaction
+            .as_ref()
+            .and_then(js_name)
+            .as_deref()
+            == Some("last-ditch");
+        if contingency.resolution_outcome.is_some()
+            || contingency.resolution_effect.is_some()
+            || last_ditch
+        {
+            let hosted: Vec<&str> = self
+                .state
+                .conflicts
+                .iter()
+                .filter(|conflict| {
+                    conflict.card_instance_id.as_deref() == Some(host_id)
+                        && conflict.status == ConflictStateStatus::Initiated
+                })
+                .map(|conflict| conflict.id.as_str())
+                .collect();
+            let only = match hosted.as_slice() {
+                [only] => Some((*only).to_owned()),
+                _ => None,
+            };
+            self.instance_mut(instance_id)?.conflict_contingency_id = only;
+        }
+        self.instance_mut(instance_id)?.controller_seat = actor.to_owned();
+        if contingency
+            .continuity_policy
+            .as_ref()
+            .and_then(js_name)
+            .as_deref()
+            == Some("overwhelmed")
+        {
+            let keys: Vec<String> = self
+                .state
+                .conflicts
+                .iter()
+                .map(|conflict| format!("overwhelmed:{}", conflict.id))
+                .collect();
+            for key in keys {
+                self.instance_mut(instance_id)?
+                    .effect_counters
+                    .get_or_insert_default()
+                    .insert(key, 1)?;
+            }
+        }
+        let host = self.instance(host_id)?;
+        let host_name = if host.face_down {
+            "a face-down card".to_owned()
+        } else {
+            self.def(host)?.name.clone()
+        };
+        let summary = format!(
+            "{} places a contingency under {host_name}.",
+            self.name(actor)
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: Engine.attachWithMarkGain, without a marks diversion
+    fn attach_with_mark_gain(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
+        let host = self.instance(host_id)?;
+        // `unsungAttachedGain` and `unsungRoute` only act with such a card on the host.
+        for attached in self.state.instances.values() {
+            guard(
+                attached.attached_to.as_deref() == Some(host_id)
+                    && self.continuity_kind(attached)?.as_ref().and_then(js_name).as_deref()
+                        == Some("unsung"),
+                "attachWithMarkGain: a marks diversion",
+            )?;
+        }
+        let source = self.instance(source_id)?;
+        guard(
+            source.converted_card_type.is_some()
+                || source.protected_character.is_some()
+                || source.unsung_host_diversions.is_some(),
+            "attachWithMarkGain: a converted or protecting source",
+        )?;
+        let first_extra = self
+            .behavior(host)?
+            .and_then(|b| b.character.as_ref().and_then(|c| c.first_new_mark_extra));
+        let Some(extra) = first_extra.filter(|extra| js::truthy_number(extra.0)) else {
+            self.instance_mut(source_id)?.attached_to = Some(host_id.to_owned());
+            return Ok(());
+        };
+        use crate::model::MarkName;
+        let mut unmarked = Vec::new();
+        for mark in [
+            MarkName::Destiny,
+            MarkName::Doom,
+            MarkName::Strife,
+            MarkName::Conspiracy,
+            MarkName::Shadow,
+            MarkName::Vorlon,
+        ] {
+            if self.mark_total(host, mark)? == 0.0 {
+                unmarked.push(mark);
+            }
+        }
+        self.instance_mut(source_id)?.attached_to = Some(host_id.to_owned());
+        let host = self.instance(host_id)?;
+        let source = self.instance(source_id)?;
+        let bonus = if self.in_play(host)
+            && !self.host_text_blanked(host)?
+            && !self
+                .behavior(source)?
+                .is_some_and(|b| yes(b.symbolic_marks))
+        {
+            extra.0
+        } else {
+            0.0
+        };
+        if bonus <= 0.0 {
+            return Ok(());
+        }
+        let bonus = safe_integer(bonus, "firstNewMarkExtra")?;
+        for mark in unmarked {
+            if self.mark_total(self.instance(host_id)?, mark)? <= 0.0 {
+                continue;
+            }
+            let host = self.instance_mut(host_id)?;
+            let slot = match mark {
+                MarkName::Conspiracy => &mut host.marks.conspiracy,
+                MarkName::Destiny => &mut host.marks.destiny,
+                MarkName::Doom => &mut host.marks.doom,
+                MarkName::Shadow => &mut host.marks.shadow,
+                MarkName::Strife => &mut host.marks.strife,
+                MarkName::Vorlon => &mut host.marks.vorlon,
+            };
+            *slot = Some(slot.unwrap_or(0) + bonus);
+            let record = json!({
+                "kind": "markGrant",
+                "targetInstanceId": host.id,
+                "targetEntryGeneration": host.entry_generation,
+                "seatId": host.controller_seat,
+                "amount": bonus,
+                "mark": mark,
+                "sourceInstanceId": source_id,
+            });
+            self.record_benefit(record)?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.contingencyHostLive
+    fn contingency_host_live(&self, card: &CardInstance) -> Option<&CardInstance> {
+        let host = self.state.instances.get(card.attached_to.as_deref()?)?;
+        (self.in_play(card)
+            && self.in_play(host)
+            && card
+                .contingency_host_generation
+                .is_none_or(|at| at == host.entry_generation))
+        .then_some(host)
+    }
+
+    // ts: Engine.contingencyActionLegal
+    /// A reveal that damages a participant fleet is not translated.
+    pub(crate) fn contingency_action_legal(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<bool> {
+        if !self.reveal_affordable(card)? {
+            return Ok(false);
+        }
+        let behavior = self.behavior(card)?;
+        let Some(kind) = behavior
+            .as_ref()
+            .and_then(|b| b.contingency.as_ref())
+            .and_then(|c| c.action_reveal.as_ref())
+            .and_then(js_name)
+        else {
+            return Ok(false);
+        };
+        let Some(host) = self.contingency_host_live(card) else {
+            return Ok(false);
+        };
+        if card.controller_seat != actor
+            || !card.face_down
+            || self.host_text_blanked(card)?
+            || self.state.phase != PhaseName::Action
+            || self.state.substep == "mercenary"
+            || self.action_banned(card, "reveal-contingency")?
+        {
+            return Ok(false);
+        }
+        if kind == "return-self" {
+            let turn = self.state.turn;
+            return Ok(!self
+                .state
+                .contingency_action_uses
+                .iter()
+                .flatten()
+                .any(|used| {
+                    used.seat_id == actor
+                        && used.turn == turn
+                        && js_name(&used.kind).as_deref() == Some(kind.as_str())
+                }));
+        }
+        let threatened = self.def(host)?.primary_type == CardType::Location
+            && self.state.conflicts.iter().any(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && (conflict.target_location_id.as_deref() == Some(host.id.as_str())
+                        || conflict.target_card_id.as_deref() == Some(host.id.as_str())
+                            && conflict
+                                .target_card_generation
+                                .is_none_or(|at| at == host.entry_generation))
+            });
+        guard(threatened, "contingencyFleetTargets")?;
+        Ok(false)
+    }
+
+    // ts: the `reveal-action:` answer and Engine.revealActionContingency
+    pub(crate) fn reveal_action_contingency(
+        &mut self,
+        actor: &str,
+        option: &str,
+    ) -> EngineResult<()> {
+        let mut parts = option.split(':').skip(1);
+        let id = parts.next().unwrap_or_default().to_owned();
+        let generation = parts.next().and_then(|text| text.parse::<i64>().ok());
+        let host_generation = parts.next().and_then(|text| text.parse::<i64>().ok());
+        let Some(source) = self.state.instances.get(&id) else {
+            return rejected("That contingency entry changed.");
+        };
+        let host = source
+            .attached_to
+            .as_deref()
+            .and_then(|host| self.state.instances.get(host));
+        if generation != Some(source.entry_generation)
+            || host.map(|host| host.entry_generation) != host_generation
+        {
+            return rejected("That contingency entry changed.");
+        }
+        if !self.contingency_action_legal(actor, source)? {
+            return rejected("That contingency cannot be revealed as an action.");
+        }
+        let behavior = self.behavior(source)?;
+        let kind = behavior
+            .as_ref()
+            .and_then(|b| b.contingency.as_ref())
+            .and_then(|c| c.action_reveal.as_ref())
+            .and_then(js_name);
+        // Only a return to hand is legal here; a damaging reveal is refused above.
+        let Some(kind) = kind.filter(|kind| kind == "return-self") else {
+            return unsupported("revealActionContingency: a damaging reveal");
+        };
+        let name = self.def(source)?.name.clone();
+        self.agenda_round_reveal(&id, actor)?;
+        self.instance_mut(&id)?.face_down = false;
+        self.begin_card_action(&id, "reveal-contingency")?;
+        self.remove_instance(&id, ZoneName::Discard)?;
+        self.instance_mut(&id)?.attached_to = None;
+        let summary = format!("{} reveals {name}.", self.name(actor));
+        self.log("public", &summary, None)?;
+        let used = literal(json!({
+            "seatId": actor,
+            "turn": self.state.turn,
+            "kind": kind,
+        }))?;
+        self.state
+            .contingency_action_uses
+            .get_or_insert_default()
+            .push(used);
+        self.move_zone(&id, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        let card = self.instance_mut(&id)?;
+        card.controller_seat = card.owner_seat.clone();
+        card.face_down = true;
+        card.secret_key = format!("hand-{}-{serial}", card.id);
+        self.state.next_serial += 1;
+        self.note_chance(actor, true)?;
+        if self.state.pending.is_some() {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
+    }
+
+    // ts: Engine.revealAgenda
+    pub(crate) fn reveal_agenda(&mut self, actor: &str, instance_id: &str) -> EngineResult<()> {
+        let Some(card) = self.state.instances.get(instance_id) else {
+            return rejected("That agenda cannot be revealed.");
+        };
+        let behavior = self.behavior(card)?;
+        let Some(agenda) = behavior
+            .as_ref()
+            .and_then(|b| b.agenda.as_ref())
+            .filter(|_| card.controller_seat == actor)
+        else {
+            return rejected("That agenda cannot be revealed.");
+        };
+        self.agenda_round_reveal(instance_id, actor)?;
+        if let Some(mark) = agenda.require_mark {
+            let held = self
+                .ambassador_card(faction(&self.state, actor)?)
+                .and_then(|ambassador| ambassador.marks.get(mark))
+                .unwrap_or(0);
+            if held < 1 {
+                self.move_zone(instance_id, ZoneName::Discard)?;
+                self.instance_mut(instance_id)?.face_down = false;
+                let summary = format!(
+                    "{} is discarded because its reveal requirement failed.",
+                    self.def(self.instance(instance_id)?)?.name
+                );
+                self.log("public", &summary, None)?;
+                self.note_chance(actor, true)?;
+                return self.after_action(actor, true);
+            }
+        }
+        self.instance_mut(instance_id)?.face_down = false;
+        self.agenda_round_enter(instance_id)?;
+        let card = self.instance(instance_id)?;
+        // `agendaVictoryEntry` acts only for these two.
+        let kind = self.continuity_kind(card)?.as_ref().and_then(js_name);
+        guard(
+            card.zone == ZoneName::Agenda
+                && matches!(kind.as_deref(), Some("people-first" | "feast")),
+            "agendaVictoryEntry",
+        )?;
+        if let Some(ops) = agenda.on_reveal.as_ref() {
+            self.apply_ops(actor, instance_id, ops, &[])?;
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+}

@@ -935,21 +935,15 @@ impl Engine {
     }
 
     // ts: Engine.startSustainedBoost
-    /// A boost of a target, the actor's ambassador or every card of one name. The assistant
-    /// bonuses and the kinds that other pipelines read are refused.
-    fn start_sustained_boost(
+    /// A boost of a target, the actor's ambassador or every card of one name, with an
+    /// assistant's bonuses. The kinds that other pipelines read are refused.
+    pub(crate) fn start_sustained_boost(
         &mut self,
         actor: &str,
         source_id: &str,
         spec: &SustainedBoostSpec,
         target_id: Option<&str>,
     ) -> EngineResult<()> {
-        guard(
-            spec.assistant.is_some()
-                || spec.assistant_printed_bonus.is_some()
-                || spec.assistant_printed_extra.is_some(),
-            "startSustainedBoost: an assistant bonus",
-        )?;
         let abilities: Vec<AbilityName> = match spec.kind {
             SustainedBoostSpecKind::SourceMilitary => vec![AbilityName::Military],
             SustainedBoostSpecKind::SourcePsi => vec![AbilityName::Psi],
@@ -1108,11 +1102,21 @@ impl Engine {
                 if value <= 0.0 || self.host_blocks_ability_increases(target)? {
                     continue;
                 }
+                let assistant = spec.assistant == Some(true);
+                let family = if spec.assistant_printed_bonus == Some(true)
+                    && ability == AbilityName::Diplomacy
+                {
+                    Some("assistant-printed-bonus".to_owned())
+                } else {
+                    assistant.then(|| "assistant".to_owned())
+                };
                 let modifier = ContinuousMod {
-                    assistant_printed_extra: None,
+                    assistant_printed_extra: spec
+                        .assistant_printed_extra
+                        .filter(|_| assistant && ability != AbilityName::Psi),
                     card_action_id: action_id.clone(),
                     after_modifiers: None,
-                    family: None,
+                    family,
                     requires_existing_psi: None,
                     sustain_action_id: Some(id.clone()),
                     source_generation: Some(generation),

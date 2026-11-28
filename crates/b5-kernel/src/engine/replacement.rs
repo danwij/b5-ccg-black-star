@@ -1,0 +1,881 @@
+//! The replacement answers of the Action Round (gameplay spine, milestone 26): a named or free
+//! character replacement with its transfers, and the free Multiple Homeworld replacement.
+//! Replacement choices, additional discard costs and the Zathras returns are not translated.
+
+use super::{
+    Engine,
+    entry::EntryMethod,
+    error::{EngineError, EngineResult},
+    helpers::{active_factions, controlled, faction, literal},
+    sponsor_costs::js_name,
+};
+use crate::model::{
+    CardInstance, CardType, CharacterBehaviorNamedSuccessor, IdGeneration, MarkName,
+    PremonitionReplaysResumeStackType, ZoneName, js,
+};
+use serde_json::json;
+
+fn unsupported<T>(path: &'static str) -> EngineResult<T> {
+    Err(EngineError::Unsupported(path))
+}
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition { unsupported(path) } else { Ok(()) }
+}
+
+fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.into()))
+}
+
+fn yes(value: Option<bool>) -> bool {
+    value == Some(true)
+}
+
+const MARKS: [MarkName; 6] = [
+    MarkName::Destiny,
+    MarkName::Doom,
+    MarkName::Strife,
+    MarkName::Conspiracy,
+    MarkName::Shadow,
+    MarkName::Vorlon,
+];
+
+impl Engine {
+    // ts: the `replace:` and `replace-free:` answers of Engine.resolveActionNative
+    pub(crate) fn replace_option(
+        &mut self,
+        actor: &str,
+        option: &str,
+        free: bool,
+    ) -> EngineResult<()> {
+        let mut parts = option.split(':').skip(1);
+        let target = parts.next().unwrap_or_default().to_owned();
+        let replacement = parts.next().unwrap_or_default().to_owned();
+        self.finish_replace(actor, &target, &replacement, free)?;
+        self.note_chance(actor, true)?;
+        let choosing = matches!(
+            self.state.pending.as_ref().and_then(|pending| pending.flow()),
+            Some("replacement-aftermaths" | "replacement-transfer")
+        );
+        if choosing {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
+        } else {
+            self.after_action(actor, true)
+        }
+    }
+
+    // ts: Engine.successorTerms
+    fn successor_terms(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<Option<CharacterBehaviorNamedSuccessor>> {
+        let name = self.def(replacement)?.name.clone();
+        Ok(self
+            .behavior(target)?
+            .and_then(|b| b.character.as_ref().and_then(|c| c.named_successor.clone()))
+            .filter(|terms| terms.name == name))
+    }
+
+    // ts: Engine.replacementDiscardRequirement
+    fn replacement_discard_requirement(
+        &self,
+        target: &CardInstance,
+        actor: &str,
+    ) -> EngineResult<f64> {
+        if target.controller_seat != actor || self.host_text_blanked(target)? {
+            return Ok(0.0);
+        }
+        Ok(self
+            .behavior(target)?
+            .and_then(|b| b.character.as_ref()?.replacement_discard_cost)
+            .map_or(0.0, |cost| cost.0))
+    }
+
+    // ts: Engine.replacementDiscardAvailable
+    fn replacement_discard_available(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<bool> {
+        let others = self
+            .hand(&replacement.owner_seat)?
+            .into_iter()
+            .filter(|card| card.id != replacement.id)
+            .count();
+        let required = self.replacement_discard_requirement(target, &replacement.owner_seat)?;
+        Ok(others as f64 >= required)
+    }
+
+    // ts: Engine.replacementInfluenceCost
+    /// For a replacement paid by the target's controller; a foreign payer is refused earlier.
+    fn replacement_influence_cost(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<f64> {
+        let payer = target.controller_seat.as_str();
+        let definition = self.def(replacement)?;
+        let zathras = self.zathras_next_card_cost(payer, Some(&definition));
+        let spec = self
+            .behavior(replacement)?
+            .and_then(|b| b.character.as_ref().and_then(|c| c.replacement_terms.clone()));
+        let before = if let Some(successor) = self.successor_terms(target, replacement)? {
+            js::max(0.0, successor.cost.0 - self.next_card_saving(payer)) + zathras
+        } else if let Some(spec) = spec {
+            let mut discount = 0.0;
+            if let Some(traits) = spec.discount_traits.as_ref() {
+                for card in controlled(&self.state.instances, payer) {
+                    if !self.in_play(card)
+                        || self.def(card)?.primary_type != CardType::Character
+                    {
+                        continue;
+                    }
+                    let definition = self.def(card)?;
+                    for wanted in traits {
+                        if self.has_character_trait(Some(card), &definition, wanted)? {
+                            discount += 1.0;
+                            break;
+                        }
+                    }
+                }
+            }
+            js::max(0.0, spec.cost.0 - discount - self.next_card_saving(payer)) + zathras
+        } else {
+            zathras
+        };
+        Ok(before
+            + self.aid_entry_fee(payer, &definition, None)?
+            + self.agenda_round_fee(payer)?)
+    }
+
+    // ts: Engine.replacementTermsLegal
+    fn replacement_terms_legal(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+        free: bool,
+    ) -> EngineResult<bool> {
+        let behavior = self.behavior(replacement)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        guard(
+            character.is_some_and(|c| yes(c.entry_promotion_president)),
+            "replacementTermsLegal: an entry promotion",
+        )?;
+        guard(
+            character
+                .and_then(|c| c.round_character.as_ref())
+                .and_then(js_name)
+                .as_deref()
+                == Some("forsaken"),
+            "replacementTermsLegal: Forsaken",
+        )?;
+        guard(
+            character.is_some_and(|c| yes(c.entilzha_entry_gate)),
+            "replacementTermsLegal: Entil'zha",
+        )?;
+        let definition = self.def(replacement)?;
+        let seat = faction(&self.state, &target.controller_seat)?;
+        let ranger = definition
+            .bold_traits
+            .iter()
+            .chain(character.and_then(|c| c.inherent_traits.as_ref()).into_iter().flatten())
+            .any(|name| js::contains_word_ignore_ascii_case(name, "Ranger"));
+        if ranger && self.faction_has_mark(seat, MarkName::Shadow)? {
+            return Ok(false);
+        }
+        if let Some(race) = character
+            .and_then(|c| c.required_controller_race.as_deref())
+            .filter(|race| !race.is_empty())
+            && seat.race != race
+        {
+            return Ok(false);
+        }
+        if self
+            .behavior(target)?
+            .as_ref()
+            .and_then(|b| b.character.as_ref())
+            .and_then(|c| c.forbid_replacement_names.as_ref())
+            .is_some_and(|names| names.contains(&definition.name))
+        {
+            return Ok(false);
+        }
+        if let Some(maximum) = character.and_then(|c| c.incoming_tension_replacement_maximum) {
+            for other in active_factions(&self.state) {
+                if other.seat_id != target.controller_seat
+                    && self.reader().faction_tension(other, seat) > maximum.0
+                {
+                    return Ok(false);
+                }
+            }
+        }
+        let spendable = self.payment_spendable(seat)?;
+        if self.successor_terms(target, replacement)?.is_some() {
+            return Ok(free || spendable >= self.replacement_influence_cost(target, replacement)?);
+        }
+        let Some(spec) = character.and_then(|c| c.replacement_terms.as_ref()) else {
+            return Ok(free
+                || spendable
+                    >= self.zathras_next_card_cost(&target.controller_seat, Some(&definition)));
+        };
+        if let Some(need) = spec.target_ability.as_ref() {
+            let target_definition = self.def(target)?;
+            if self
+                .reader()
+                .current_ability(target, &target_definition, need.ability)?
+                <= need.above.0
+            {
+                return Ok(false);
+            }
+        }
+        if yes(spec.ambassador_only)
+            && seat.ambassador_instance_id.as_deref() != Some(target.id.as_str())
+        {
+            return Ok(false);
+        }
+        let name = &self.def(target)?.name;
+        if let Some(need) = spec
+            .target_marks
+            .iter()
+            .flatten()
+            .find(|need| &need.name == name)
+            && self.mark_total(target, need.mark)? < need.minimum.0
+        {
+            return Ok(false);
+        }
+        Ok(free || spendable >= self.replacement_influence_cost(target, replacement)?)
+    }
+
+    // ts: Engine.canFreeReplace
+    fn can_free_replace(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<bool> {
+        let payer = faction(&self.state, &replacement.controller_seat)?;
+        if self.payment_spendable(payer)? < self.agenda_round_fee(&replacement.controller_seat)? {
+            return Ok(false);
+        }
+        guard(
+            self.behavior(replacement)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| yes(c.chrysalis_required))
+            }),
+            "canFreeReplace: Chrysalis",
+        )?;
+        if !self.replacement_discard_available(target, replacement)?
+            || !self.replacement_terms_legal(target, replacement, true)?
+        {
+            return Ok(false);
+        }
+        let Some(wanted) = target
+            .free_replace_with_name
+            .as_deref()
+            .filter(|name| !name.is_empty())
+        else {
+            return Ok(false);
+        };
+        Ok(self.def(replacement)?.name.to_lowercase() == wanted.to_lowercase())
+    }
+
+    // ts: Engine.canNamedReplace, outside a search
+    /// Citizen G'Kar, Chrysalis, Zathras and the Disillusioned are not translated.
+    fn can_named_replace(
+        &self,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<bool> {
+        let behavior = self.behavior(replacement)?;
+        let character = behavior.as_ref().and_then(|b| b.character.as_ref());
+        let own = self.behavior(target)?;
+        let target_character = own.as_ref().and_then(|b| b.character.as_ref());
+        guard(
+            [character, target_character].iter().any(|entry| {
+                entry
+                    .and_then(|c| c.leaders_world_character.as_ref())
+                    .and_then(js_name)
+                    .as_deref()
+                    == Some("citizen")
+            }),
+            "canNamedReplace: a citizen",
+        )?;
+        guard(
+            character.is_some_and(|c| {
+                yes(c.chrysalis_required)
+                    || c.zathras_replacement.is_some()
+                    || c.disillusioned_replacement.is_some()
+            }),
+            "canNamedReplace: a special replacement",
+        )?;
+        if !self.replacement_discard_available(target, replacement)?
+            || !self.replacement_terms_legal(target, replacement, false)?
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, &target.controller_seat)?;
+        if let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref())
+            && !self.entry_mark_requirement_met(&target.controller_seat, need, None)?
+        {
+            return Ok(false);
+        }
+        if let Some(mark) = character.and_then(|c| c.forbid_replace_faction_mark)
+            && self.faction_mark_total(seat, mark)? > 0.0
+        {
+            return Ok(false);
+        }
+        let target_name = self.def(target)?.name.to_lowercase();
+        let name = self.def(replacement)?.name.to_lowercase();
+        Ok(character
+            .and_then(|c| c.can_replace_named.as_ref())
+            .is_some_and(|names| names.iter().any(|n| n.to_lowercase() == target_name))
+            || self.successor_terms(target, replacement)?.is_some()
+            || target_character
+                .and_then(|c| c.replaceable_by_names.as_ref())
+                .is_some_and(|names| names.iter().any(|n| n.to_lowercase() == name)))
+    }
+
+    // ts: Engine.finishReplace, for a replacement from the action menu
+    pub(crate) fn finish_replace(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        free: bool,
+    ) -> EngineResult<()> {
+        if let Some(card) = self.state.instances.get(replacement_id) {
+            guard(
+                !self.reaction_card_budget_is_zero(card)?,
+                "withReactionBudget",
+            )?;
+            guard(
+                !free
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.character
+                            .as_ref()
+                            .is_some_and(|c| c.replace_foreign_named.is_some())
+                    }),
+                "finishReplace: a foreign replacement",
+            )?;
+        }
+        let Some(target) = self
+            .state
+            .instances
+            .get(target_id)
+            .filter(|target| target.controller_seat == actor)
+        else {
+            return rejected("Choose a character to replace.");
+        };
+        let Some(replacement) = self
+            .state
+            .instances
+            .get(replacement_id)
+            .filter(|card| card.zone == ZoneName::Hand && self.zone_seat(card) == actor)
+        else {
+            return rejected("Choose a replacement from your hand.");
+        };
+        if free {
+            if !self.can_free_replace(target, replacement)? {
+                return rejected("That free replace is not available.");
+            }
+        } else if !self.can_named_replace(target, replacement)? {
+            return rejected("That replace is not legal.");
+        }
+        if !self.in_play(target)
+            || self.def(target)?.primary_type != CardType::Character
+            || self.def(replacement)?.primary_type != CardType::Character
+        {
+            return rejected("That replacement cannot enter play.");
+        }
+        let controller = target.controller_seat.clone();
+        let incoming = self.def(replacement)?.into_owned();
+        // ts: Engine.replacementIdentityAllows: the target leaves for the test and returns.
+        let zone = target.zone;
+        self.move_zone(target_id, ZoneName::Removed)?;
+        let allowed = self.identity_allows(&incoming, None);
+        self.move_zone(target_id, zone)?;
+        if !allowed? {
+            return rejected("That replacement cannot enter play.");
+        }
+        self.finish_legal_replace(actor, target_id, replacement_id, &controller, free)
+    }
+
+    fn finish_legal_replace(
+        &mut self,
+        actor: &str,
+        target_id: &str,
+        replacement_id: &str,
+        controller: &str,
+        free: bool,
+    ) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        let replacement = self.instance(replacement_id)?;
+        let behavior = self.behavior(replacement)?;
+        let b = behavior.as_deref();
+        let character = b.and_then(|b| b.character.as_ref());
+        guard(
+            character.is_some_and(|c| yes(c.choose_replacement_transfers)),
+            "finishReplace: chosen transfers",
+        )?;
+        if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
+            for card in self.state.instances.values() {
+                guard(
+                    card.attached_to.as_deref() == Some(target_id)
+                        && self.in_play(card)
+                        && self.def(card)?.primary_type == CardType::Aftermath,
+                    "finishReplace: chosen aftermaths",
+                )?;
+            }
+        }
+        guard(
+            self.replacement_discard_requirement(target, actor)? != 0.0,
+            "finishReplace: an additional discard cost",
+        )?;
+        guard(
+            self.is_zathras(self.def(target)?.as_ref()),
+            "finishReplace: a replaced Zathras",
+        )?;
+        guard(
+            character.is_some_and(|c| {
+                c.excluded_replacement_marks
+                    .as_ref()
+                    .is_some_and(|marks| !marks.is_empty())
+                    || yes(c.bonus_transferred_mark_types)
+                    || yes(c.rotate_neutralize_on_replace)
+            }),
+            "finishReplace: mark exclusions, bonuses or treatment",
+        )?;
+        let successor = self.successor_terms(target, replacement)?;
+        let cost = if free {
+            self.agenda_round_fee(actor)?
+        } else {
+            self.replacement_influence_cost(target, replacement)?
+        };
+        let incoming = self.def(replacement)?.into_owned();
+        if let Some(error) = self.reaction_card_payment(actor, replacement_id, cost)? {
+            return rejected(error);
+        }
+        self.copy_entry_shadow_pay(actor, replacement_id)?;
+        let target = self.instance(target_id)?;
+        let prior_zone = target.zone;
+        let outgoing = self.def(target)?.into_owned();
+        let was_ambassador = faction(&self.state, controller)?
+            .ambassador_instance_id
+            .as_deref()
+            == Some(target_id);
+        let transfer_attachments =
+            character.is_some_and(|c| yes(c.transfer_replacement_attachments));
+        let transfer_all = character.is_some_and(|c| yes(c.transfer_all_replacement_attachments))
+            || successor
+                .as_ref()
+                .is_some_and(|terms| terms.transfer_all_attachments);
+        // A free replacement also transfers marks.
+        let transfer_marks = free
+            || character.is_some_and(|c| yes(c.transfer_replacement_marks))
+            || successor.as_ref().is_some_and(|terms| terms.transfer_marks);
+        let native_marks = transfer_marks
+            || character.is_some_and(|c| yes(c.transfer_native_replacement_marks));
+        let moving = transfer_attachments || transfer_all;
+        let kinds = character
+            .and_then(|c| c.replacement_attachment_types.clone())
+            .unwrap_or_else(|| vec![CardType::Enhancement, CardType::Aftermath]);
+        let mut attachments = Vec::new();
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() != Some(target_id) || !self.in_play(card) {
+                continue;
+            }
+            let primary = match card.converted_card_type {
+                Some(converted) => js_name(&converted),
+                None => js_name(&self.def(card)?.primary_type),
+            };
+            if transfer_all
+                || kinds
+                    .iter()
+                    .any(|kind| js_name(kind) == primary)
+            {
+                attachments.push(card.id.clone());
+            }
+        }
+        // Chosen aftermaths: without a choice, none transfers.
+        if character.is_some_and(|c| yes(c.choose_replacement_aftermaths)) {
+            let mut kept = Vec::new();
+            for id in attachments {
+                if self.def(self.instance(&id)?)?.primary_type != CardType::Aftermath {
+                    kept.push(id);
+                }
+            }
+            attachments = kept;
+        }
+        let mut continuous = Vec::new();
+        if moving {
+            for modifier in &target.continuous {
+                let from_attachment = attachments.iter().any(|id| {
+                    id == &modifier.source_id
+                        && self.state.instances.get(id).is_some_and(|source| {
+                            modifier
+                                .source_generation
+                                .is_none_or(|at| at == source.entry_generation)
+                        })
+                });
+                if from_attachment {
+                    continuous.push(modifier.clone());
+                }
+            }
+        }
+        guard(
+            (transfer_marks || moving)
+                && target
+                    .contextual_mark_grants
+                    .as_ref()
+                    .is_some_and(|grants| !grants.is_empty()),
+            "finishReplace: contextual mark grants",
+        )?;
+        let mut marks: Vec<(MarkName, i64)> = Vec::new();
+        if transfer_marks {
+            for mark in MARKS {
+                let printed = if native_marks {
+                    let purged = target
+                        .purged_printed_marks
+                        .as_ref()
+                        .and_then(|purged| purged.get(mark))
+                        .unwrap_or(0);
+                    (outgoing.printed_marks.get(mark).unwrap_or(0) - purged).max(0)
+                } else {
+                    0
+                };
+                marks.push((mark, target.marks.get(mark).unwrap_or(0) + printed));
+            }
+        }
+        let temporary = native_marks.then(|| {
+            target
+                .temporary_mark_grants
+                .iter()
+                .flatten()
+                .filter(|grant| grant.amount > 0)
+                .cloned()
+                .collect::<Vec<_>>()
+        });
+        let purged = match (native_marks, target.purged_attached_marks.clone()) {
+            (true, Some(purged)) => Some(purged),
+            (true, None) => Some(literal(json!({}))?),
+            (false, _) => None,
+        };
+        if was_ambassador && transfer_marks {
+            for provider in self.state.instances.values() {
+                guard(
+                    provider
+                        .provided_ambassador_marks
+                        .as_ref()
+                        .is_some_and(|grants| grants.get(controller).is_some()),
+                    "finishReplace: retained ambassador mark providers",
+                )?;
+            }
+        }
+        let ban = character.is_some_and(|c| yes(c.on_replace_ban_target));
+        self.move_zone(target_id, ZoneName::Removed)?;
+        self.instance_mut(target_id)?.free_replace_with_name = None;
+        if let Some(personality) = outgoing
+            .personality_key
+            .as_ref()
+            .filter(|key| !key.is_empty())
+            && !self.is_zathras(&outgoing)
+        {
+            self.state.removed_personalities.push(personality.clone());
+        }
+        if ban
+            && !self
+                .state
+                .banned_identity_keys
+                .contains(&outgoing.identity_key)
+        {
+            self.state
+                .banned_identity_keys
+                .push(outgoing.identity_key.clone());
+        }
+        let hosted: Vec<String> = self
+            .state
+            .instances
+            .values()
+            .filter(|card| card.attached_to.as_deref() == Some(target_id))
+            .map(|card| card.id.clone())
+            .collect();
+        self.with_discard_batch(|engine| {
+            for id in &hosted {
+                if moving && attachments.contains(id) {
+                    continue;
+                }
+                for child in engine.attached_descendants(id)? {
+                    engine.move_zone(&child, ZoneName::Discard)?;
+                }
+                engine.move_zone(id, ZoneName::Discard)?;
+                engine.instance_mut(id)?.attached_to = None;
+            }
+            Ok(())
+        })?;
+        if outgoing.name == "Jeffrey Sinclair" && incoming.name == "John Sheridan" {
+            self.state.sheridan_succeeded_sinclair = Some(true);
+        }
+        self.enter_play_by(
+            replacement_id,
+            prior_zone,
+            controller,
+            actor,
+            EntryMethod::Replace { explicit: free },
+        )?;
+        let card = self.instance(replacement_id)?;
+        let record = literal(json!({
+            "definitionId": card.definition_id,
+            "instanceId": card.id,
+            "generation": card.entry_generation,
+            "playerSeat": actor,
+            "turn": self.state.turn,
+        }))?;
+        self.state
+            .special_card_play_history
+            .get_or_insert_default()
+            .push(record);
+        if was_ambassador {
+            self.assign_ambassador(controller, replacement_id)?;
+        }
+        let card = self.instance_mut(replacement_id)?;
+        card.contextual_mark_grants.get_or_insert_default();
+        let generation = card.entry_generation;
+        if native_marks {
+            card.temporary_mark_grants = temporary;
+            card.purged_attached_marks = purged;
+        }
+        if moving {
+            for id in &attachments {
+                self.transfer_attachment(id, replacement_id, generation, transfer_marks)?;
+            }
+        }
+        let mut carried = Vec::new();
+        for modifier in continuous {
+            if self
+                .state
+                .instances
+                .get(&modifier.source_id)
+                .is_some_and(|source| source.attached_to.as_deref() == Some(replacement_id))
+            {
+                carried.push(modifier);
+            }
+        }
+        self.instance_mut(replacement_id)?.continuous.extend(carried);
+        for (mark, amount) in marks {
+            if amount == 0 {
+                continue;
+            }
+            let card = self.instance(replacement_id)?;
+            // TypeScript leaves the replacement itself out of the sources that block a gain.
+            guard(
+                self.faction_mark_gain_blocked(&card.controller_seat, mark)?,
+                "finishReplace: a blocked mark transfer",
+            )?;
+            if !self.mark_gain_allowed(card, mark)? {
+                continue;
+            }
+            let card = self.instance_mut(replacement_id)?;
+            let slot = match mark {
+                MarkName::Conspiracy => &mut card.marks.conspiracy,
+                MarkName::Destiny => &mut card.marks.destiny,
+                MarkName::Doom => &mut card.marks.doom,
+                MarkName::Shadow => &mut card.marks.shadow,
+                MarkName::Strife => &mut card.marks.strife,
+                MarkName::Vorlon => &mut card.marks.vorlon,
+            };
+            *slot = Some(slot.unwrap_or(0) + amount);
+        }
+        self.complete_character_entry(replacement_id, controller, b)?;
+        if character
+            .and_then(|c| c.character_policy.as_ref())
+            .and_then(js_name)
+            .as_deref()
+            == Some("juphar")
+        {
+            let draw = literal(json!({ "actor": controller, "sourceId": replacement_id }))?;
+            self.state.juphar_draws.get_or_insert_default().push(draw);
+        }
+        let summary = format!(
+            "{} replaces {} with {}.",
+            self.name(actor),
+            outgoing.name,
+            incoming.name
+        );
+        self.log("public", &summary, None)
+    }
+
+    /// One attached card moving to the replacement, with what is bound to its host.
+    fn transfer_attachment(
+        &mut self,
+        id: &str,
+        host_id: &str,
+        host_generation: i64,
+        transfer_marks: bool,
+    ) -> EngineResult<()> {
+        self.move_zone(id, ZoneName::Support)?;
+        let contingency =
+            self.def(self.instance(id)?)?.primary_type == CardType::Contingency;
+        let card = self.instance_mut(id)?;
+        card.attached_to = Some(host_id.to_owned());
+        if transfer_marks
+            && let Some(grant) = card.provided_host_marks_state.as_mut()
+            && grant.active
+        {
+            grant.host_id = host_id.to_owned();
+            grant.host_generation = host_generation;
+        }
+        if contingency {
+            card.contingency_host_generation = Some(host_generation);
+        }
+        if let Some(selection) = card.host_ability_selection.as_mut() {
+            selection.host_generation = host_generation;
+        }
+        if let Some(snapshot) = card.host_ability_snapshot.as_mut() {
+            snapshot.host_generation = host_generation;
+        }
+        guard(
+            card.aftermath_control.is_some()
+                || card.aftermath_development.is_some()
+                || card.ongoing_promotion.is_some(),
+            "finishReplace: a bound aftermath",
+        )
+    }
+
+    // ts: Engine.assignAmbassador, without retained mark providers
+    fn assign_ambassador(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        if !self.can_become_ambassador(actor, card)? {
+            return rejected("That character cannot become your ambassador.");
+        }
+        let prior = faction(&self.state, actor)?.ambassador_instance_id.clone();
+        guard(
+            self.behavior(card)?.is_some_and(|b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| yes(c.assumes_sinclair_replacement))
+            }),
+            "assumeSinclairReplacement",
+        )?;
+        if faction(&self.state, actor)?.race == "Human" {
+            let mut succeeded = false;
+            for id in [Some(card_id), prior.as_deref()].into_iter().flatten() {
+                if let Some(entry) = self.state.instances.get(id) {
+                    succeeded |= matches!(
+                        self.def(entry)?.name.as_str(),
+                        "John Sheridan" | "Captain Sheridan"
+                    );
+                }
+            }
+            if succeeded {
+                self.state.sheridan_succeeded_sinclair = Some(true);
+            }
+        }
+        let index = self.seat_index(actor)?;
+        super::helpers::at_mut(&mut self.state.factions, index, "factions")?
+            .ambassador_instance_id = Some(card_id.to_owned());
+        // `agendaVictoryAmbassador`
+        for source in controlled(&self.state.instances, actor) {
+            guard(
+                self.in_play(source)
+                    && self
+                        .continuity_kind(source)?
+                        .as_ref()
+                        .and_then(js_name)
+                        .as_deref()
+                        == Some("people-first"),
+                "agendaVictoryAmbassador",
+            )?;
+        }
+        let Some(prior) = prior.filter(|prior| prior != card_id) else {
+            return Ok(());
+        };
+        let mut moved = Vec::new();
+        for attachment in self.state.instances.values() {
+            if attachment.attached_to.as_deref() != Some(prior.as_str())
+                || !self.in_play(attachment)
+            {
+                continue;
+            }
+            let behavior = self.behavior(attachment)?;
+            if behavior.as_ref().is_some_and(|b| {
+                b.aftermath
+                    .as_ref()
+                    .is_some_and(|a| yes(a.ambassador_only_attachment))
+                    || b.enhancement
+                        .as_ref()
+                        .is_some_and(|e| yes(e.require_host_ambassador))
+            }) {
+                moved.push(attachment.id.clone());
+            }
+        }
+        for id in moved {
+            self.instance_mut(&id)?.attached_to = Some(card_id.to_owned());
+        }
+        if self
+            .state
+            .instances
+            .get(&prior)
+            .is_some_and(|card| self.in_play(card))
+        {
+            self.check_neutralization(&prior)?;
+        }
+        self.check_neutralization(card_id)
+    }
+
+    // ts: Engine.replaceHomeworld
+    pub(crate) fn replace_homeworld(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        let mut parts = option.split(':').skip(1);
+        let target_id = parts.next().unwrap_or_default().to_owned();
+        let replacement_id = parts.next().unwrap_or_default().to_owned();
+        let refusal = "Choose a Limited racial Homeworld controlled by its own race and a legal \
+                       replacement from your hand.";
+        let (Some(target), Some(replacement)) = (
+            self.state.instances.get(&target_id),
+            self.state.instances.get(&replacement_id),
+        ) else {
+            return rejected(refusal);
+        };
+        if !self.homeworld_replacement_legal(actor, target, replacement)? {
+            return rejected(refusal);
+        }
+        let controller = target.controller_seat.clone();
+        let identity = self.def(target)?.identity_key.clone();
+        let mut attachments: Vec<IdGeneration> = Vec::new();
+        for card in self.state.instances.values() {
+            if card.attached_to.as_deref() == Some(target_id.as_str()) && self.in_play(card) {
+                attachments.push(IdGeneration {
+                    id: card.id.clone(),
+                    generation: card.entry_generation,
+                });
+            }
+        }
+        for attachment in &attachments {
+            self.instance_mut(&attachment.id)?.attached_to = None;
+        }
+        if !self.state.banned_identity_keys.contains(&identity) {
+            self.state.banned_identity_keys.push(identity);
+        }
+        // A replaced location earns no burn counter; `moveZone` refuses a live burn source.
+        self.remove_instance(&target_id, ZoneName::Removed)?;
+        self.enter_play_by(
+            &replacement_id,
+            ZoneName::Support,
+            &controller,
+            actor,
+            EntryMethod::Replace { explicit: false },
+        )?;
+        for attachment in &attachments {
+            self.instance_mut(&attachment.id)?.attached_to = Some(replacement_id.clone());
+        }
+        self.reconcile_attached_mark_purges()?;
+        let summary = format!(
+            "{} replaces {} with {}.",
+            self.name(actor),
+            self.def(self.instance(&target_id)?)?.name,
+            self.def(self.instance(&replacement_id)?)?.name
+        );
+        self.log("public", &summary, None)?;
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+}

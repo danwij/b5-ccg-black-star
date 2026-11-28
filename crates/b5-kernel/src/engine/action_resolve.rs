@@ -32,8 +32,7 @@ fn waiting<T>(queue: &Option<Vec<T>>) -> bool {
 
 impl Engine {
     // ts: Engine.resolveAction
-    /// The performer records decide whose credit the action gets. With a character performer only
-    /// attacks, support, opposition and leading are translated.
+    /// The performer records decide whose credit the action gets.
     pub(crate) fn resolve_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         guard(
             option.starts_with("valarius-sponsor:"),
@@ -67,15 +66,6 @@ impl Engine {
         let Some(performer) = performer.cloned() else {
             return self.resolve_action_native(actor, option);
         };
-        guard(
-            !is_participation(option)
-                && !option.starts_with("lead:")
-                && !option.starts_with("attack:")
-                && !option.starts_with("activate:")
-                && !option.starts_with("sponsor:")
-                && option != "pass",
-            "withNativeCharacterActor",
-        )?;
         self.with_native_character_actor(performer, Some(&key), |engine| {
             engine.resolve_action_native(actor, option)
         })
@@ -84,7 +74,11 @@ impl Engine {
     // ts: Engine.resolveActionNative
     /// The attack, support, oppose, lead and pass answers. The duties TypeScript checks first are
     /// guarded.
-    fn resolve_action_native(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+    pub(crate) fn resolve_action_native(
+        &mut self,
+        actor: &str,
+        option: &str,
+    ) -> EngineResult<()> {
         if option.starts_with("attack:") {
             self.next_action_duties_guard(actor)?;
             return self.attack_option(actor, option);
@@ -158,7 +152,9 @@ impl Engine {
             }
             return self.begin_activate(actor, id);
         }
-        guard(option != "pass", "resolveActionNative: an action other than pass")?;
+        if option != "pass" {
+            return self.resolve_minor_action(actor, option);
+        }
         self.next_action_duties_guard(actor)?;
         self.action_pass_duties_guard(actor)?;
         // activeTurnRules("bogged-down"): each live rule records the pass.
@@ -187,6 +183,37 @@ impl Engine {
         self.note_chance(actor, false)?;
         self.defer(actor, false, PremonitionReplaysResumeStackType::AfterAction)?;
         self.queue_chaos(actor)
+    }
+
+    // ts: Engine.resolveActionNative, the smaller answers
+    fn resolve_minor_action(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        type Answer = fn(&mut Engine, &str, &str) -> EngineResult<()>;
+        // `true` hands the answer the whole option, otherwise what follows the prefix.
+        let answers: [(&str, bool, Answer); 8] = [
+            ("assist:", true, Engine::assist),
+            ("heal:", false, Engine::heal),
+            ("promote:", false, Engine::begin_promote),
+            ("action-duty:", true, Engine::pay_action_duty),
+            ("place:", false, Engine::place_contingency),
+            ("reveal-action:", true, Engine::reveal_action_contingency),
+            ("reveal-agenda:", false, Engine::reveal_agenda),
+            ("replace-homeworld:", true, Engine::replace_homeworld),
+        ];
+        if option.starts_with("replace-free:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.replace_option(actor, option, true);
+        }
+        if option.starts_with("replace:") {
+            self.action_answer_preamble(actor, option)?;
+            return self.replace_option(actor, option, false);
+        }
+        for (prefix, whole, answer) in answers {
+            if let Some(rest) = option.strip_prefix(prefix) {
+                self.action_answer_preamble(actor, option)?;
+                return answer(self, actor, if whole { option } else { rest });
+            }
+        }
+        unsupported("resolveActionNative: an action other than pass")
     }
 
     fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {

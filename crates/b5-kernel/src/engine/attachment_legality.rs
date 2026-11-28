@@ -590,7 +590,7 @@ impl Engine {
     }
 
     // ts: Engine.markGainAllowed, without an excluded source
-    fn mark_gain_allowed(&self, host: &CardInstance, mark: MarkName) -> EngineResult<bool> {
+    pub(crate) fn mark_gain_allowed(&self, host: &CardInstance, mark: MarkName) -> EngineResult<bool> {
         if unstuck_placeholder(Some(host))
             || !self.effect_application_allows(&host.id)?
             || self.faction_mark_gain_blocked(&host.controller_seat, mark)?
@@ -642,7 +642,7 @@ impl Engine {
     }
 
     // ts: Engine.speciesAmbassador, without a named species
-    fn species_ambassador(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn species_ambassador(&self, card: &CardInstance) -> EngineResult<bool> {
         let species = self.non_aligned_species();
         Ok(self.effective_bold_traits(card)?.iter().any(|name| {
             name.to_lowercase().split('.').any(|part| {
@@ -680,7 +680,7 @@ impl Engine {
     }
 
     // ts: Engine.canBecomeAmbassador
-    fn can_become_ambassador(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn can_become_ambassador(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         for source in self.state.instances.values() {
             if source.attached_to.as_deref() == Some(card.id.as_str())
                 && source.controller_seat == actor
