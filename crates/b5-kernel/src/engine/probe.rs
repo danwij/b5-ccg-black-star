@@ -104,6 +104,7 @@ pub const METHODS: &[&str] = &[
     "factionMaySponsor",
     "factionPairChoices",
     "finalPaymentHooks",
+    "finishAftermathPlay",
     "finishPlay",
     "finishPlayReadied",
     "finishSponsor",
@@ -158,6 +159,8 @@ pub const METHODS: &[&str] = &[
     "permanentElder",
     "planningCardView",
     "planningCardViewHarmed",
+    "playAftermath",
+    "playAftermathReadied",
     "playDefinitionAllowed",
     "politicalRace",
     "politicsMaximumUnrest",
@@ -442,6 +445,35 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             let id = arguments.card(1)?.id.clone();
             mutate(engine, |copy| copy.probe_begin_activate(seat, &id, true))
+        }
+        "finishAftermathPlay" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let conflict = arguments.text(2)?;
+            let target: Option<String> = arguments.parsed(3)?;
+            mutate(engine, |copy| {
+                copy.probe_finish_aftermath_play(seat, &id, conflict, target.as_deref())
+            })
+        }
+        "playAftermath" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let conflict = arguments.text(2)?;
+            let options = (arguments.parsed(3)?, arguments.parsed(4)?, false);
+            let definition: Option<String> = arguments.parsed(5)?;
+            mutate(engine, |copy| {
+                copy.probe_play_aftermath(seat, &id, conflict, options, definition.as_deref())
+            })
+        }
+        "playAftermathReadied" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let conflict = arguments.text(2)?;
+            let options = (arguments.parsed(3)?, arguments.parsed(4)?, true);
+            let definition: Option<String> = arguments.parsed(5)?;
+            mutate(engine, |copy| {
+                copy.probe_play_aftermath(seat, &id, conflict, options, definition.as_deref())
+            })
         }
         "beginPlay" => {
             let seat = arguments.text(0)?;

@@ -41,7 +41,15 @@ fn positive(amount: Option<JsNumber>) -> Option<f64> {
 fn reward_op_path(op: &str) -> &'static str {
     match op {
         "continuityCard" => "applyOps: continuityCard",
-        "discardTarget" => "applyOps: discardTarget",
+        "neutralizeTarget" => "applyOps: neutralizeTarget",
+        "rotateTargetIfReady" => "applyOps: rotateTargetIfReady",
+        "dealSevereDamage" => "applyOps: dealSevereDamage",
+        "protectionExchange" => "applyOps: protectionExchange",
+        "conditionAftermath" => "applyOps: conditionAftermath",
+        "damageParticipantFleets" => "applyOps: damageParticipantFleets",
+        "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
+        "takeControl" => "applyOps: takeControl",
+        "convertMark" => "applyOps: convertMark",
         "drawCards" => "applyOps: drawCards",
         "transferInfluenceFromTarget" => "applyOps: transferInfluenceFromTarget",
         "returnConflictToHand" => "applyOps: returnConflictToHand",
@@ -691,6 +699,22 @@ impl Engine {
                             || kind == "addMark"
                             || kind == "repairPerBaseMilitary"
                             || kind == "removeDamage"
+                            || kind == "continuousAbility"
+                            || kind == "printedAbility"
+                            || kind == "discardTarget"
+                            || kind == "skipNextReady"
+                            || kind == "promoteTargetToInnerCircle"
+                            || kind == "demoteTargetToSupport"
+                            || kind == "gainShadowInfluence"
+                            || kind == "gainVorlonInfluence"
+                            || kind == "loseShadowInfluence"
+                            || kind == "loseVorlonInfluence"
+                            || kind == "gainInfluence"
+                            || kind == "loseInfluence"
+                            || kind == "adjustUnrest"
+                            || kind == "gainBabylonInfluence"
+                            || kind == "loseBabylonInfluence"
+                            || kind == "powerBonus"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -1152,6 +1176,28 @@ impl Engine {
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "removeDamage" => self.remove_damage_by_repair(op, targets, amount()?),
+            "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
+            "printedAbility" => self.change_printed_ability(source_id, op, targets),
+            "discardTarget" => self.discard_effect_target(targets),
+            "skipNextReady" => self.skip_next_ready(targets),
+            "promoteTargetToInnerCircle" => {
+                self.move_effect_character(actor, source_id, targets, true)
+            }
+            "demoteTargetToSupport" => {
+                self.move_effect_character(actor, source_id, targets, false)
+            }
+            "gainShadowInfluence" | "gainVorlonInfluence" => {
+                let amount = safe_integer(amount()?, "elder influence")?;
+                self.gain_elder_influence(actor, amount, kind == "gainShadowInfluence")
+            }
+            "initiatorLoseInfluence" => self.initiator_loses_influence(amount()?, false),
+            "initiatorLoseInfluenceIfSupportZero" => {
+                self.initiator_loses_influence(amount()?, true)
+            }
+            "loseShadowInfluence" | "loseVorlonInfluence" => {
+                let amount = safe_integer(amount()?, "elder influence")?;
+                self.lose_elder_influence(actor, amount, kind == "loseShadowInfluence")
+            }
             "restoreAppliedInfluence" => {
                 let amount = safe_integer(amount()?, "restoreAppliedInfluence")?;
                 let seat = self
@@ -1884,7 +1930,13 @@ impl Engine {
 
     // ts: Engine.additionalConflictIncomeForbidden
     pub(crate) fn additional_conflict_income_forbidden(&self) -> EngineResult<bool> {
-        let Some(id) = self.context.conflict_reward_context_id.as_deref() else {
+        let id = self.context.conflict_reward_context_id.as_deref().or_else(|| {
+            self.context
+                .aftermath_play_context_id
+                .as_ref()
+                .and(self.state.resolving_conflict_id.as_deref())
+        });
+        let Some(id) = id else {
             return Ok(false);
         };
         let Some(conflict) = self.state.conflicts.iter().find(|c| c.id == id) else {
@@ -1904,8 +1956,11 @@ impl Engine {
         let source_type = self.def(source)?.primary_type;
         let context = self.context.conflict_reward_context_id.clone();
         let worth = self.ongoing_sources(OngoingCardPolicy::Worth)?;
+        let aftermath = self.context.aftermath_play_context_id.clone();
         if !worth.is_empty()
-            && (context.is_none() || matches!(source_type, CardType::Location | CardType::Event))
+            && (context.is_none()
+                || aftermath.is_some()
+                || matches!(source_type, CardType::Location | CardType::Event))
         {
             return Ok(());
         }
@@ -1914,6 +1969,11 @@ impl Engine {
         }
         let start = self.state.operations.len();
         self.gain_under_policies(seat, amount, context.as_deref(), Some(source_id))?;
+        if let Some(id) = &aftermath {
+            for operation in self.state.operations.iter_mut().skip(start) {
+                operation.aftermath_play_id = Some(id.clone());
+            }
+        }
         if matches!(source_type, CardType::Event | CardType::Agenda) {
             let turn = self.state.turn;
             for operation in self.state.operations.iter_mut().skip(start) {
@@ -2239,9 +2299,10 @@ impl Engine {
             ));
         };
         let conflict_id = self.context.conflict_reward_context_id.clone();
+        let aftermath_id = self.context.aftermath_play_context_id.clone();
         let power = partial.get("kind").and_then(Value::as_str) == Some("powerBonus");
         let recorded = persist || self.context.recording_event_effects || power;
-        if conflict_id.is_none() && !recorded {
+        if conflict_id.is_none() && aftermath_id.is_none() && !recorded {
             return Ok(());
         }
         let serial = self.state.next_serial;
@@ -2250,11 +2311,18 @@ impl Engine {
         record.insert("id".to_owned(), Value::from(format!("op-{serial}")));
         record.insert(
             "reversible".to_owned(),
-            Value::from(conflict_id.is_some() || self.context.recording_event_effects),
+            Value::from(
+                conflict_id.is_some()
+                    || aftermath_id.is_some()
+                    || self.context.recording_event_effects,
+            ),
         );
         record.insert("reversed".to_owned(), Value::from(false));
         if let Some(id) = conflict_id {
             record.insert("conflictId".to_owned(), Value::from(id));
+        }
+        if let Some(id) = aftermath_id {
+            record.insert("aftermathPlayId".to_owned(), Value::from(id));
         }
         if let Some(source) = partial.get("sourceInstanceId").and_then(Value::as_str)
             && let Some(card) = self.state.instances.get(source)
