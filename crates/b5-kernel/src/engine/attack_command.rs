@@ -2283,7 +2283,10 @@ impl Engine {
             .as_ref()
             .map(|context| context.conflict_id.clone());
         let resolving = self.state.resolving_conflict_id.clone();
-        let recovery_type = matches!(card_type, CardType::Character | CardType::Fleet);
+        // A neutralization inside an aftermath play is not recorded for recovery.
+        let from_aftermath = self.context.aftermath_play_context_id.is_some();
+        let recovery_type =
+            !from_aftermath && matches!(card_type, CardType::Character | CardType::Fleet);
         let type_value = text(card_type)?;
         for conflict in &mut self.state.conflicts {
             let live = conflict.status == crate::model::ConflictStateStatus::Initiated
@@ -2319,7 +2322,8 @@ impl Engine {
                         }),
                     )?);
             }
-            if card_type == CardType::Character
+            if !from_aftermath
+                && card_type == CardType::Character
                 && let Some((role, source_ability)) = entry
                 && live
                 && !conflict

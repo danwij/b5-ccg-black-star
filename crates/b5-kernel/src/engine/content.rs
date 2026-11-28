@@ -75,6 +75,47 @@ fn registry() -> EngineResult<&'static HashMap<String, Behavior>> {
         .map_err(|reason| EngineError::InvalidContent(reason.clone()))
 }
 
+/// The rule pack's ops as written, which `JSON.stringify` repeats in TypeScript's key order.
+#[derive(Deserialize)]
+struct RawPack {
+    aliases: IndexMap<String, String>,
+    behaviors: Vec<Value>,
+}
+
+// ts: JSON.stringify(ops) of Engine.finishAftermathPlay, for a play that changes no op
+/// The serialized aftermath ops of a behavior, found by ID or alias.
+pub(crate) fn aftermath_ops_json(id: &str) -> EngineResult<String> {
+    static OPS: OnceLock<Result<HashMap<String, String>, String>> = OnceLock::new();
+    OPS.get_or_init(|| {
+        let pack: RawPack = serde_json::from_str(include_str!(
+            "../../../../packages/card-behaviors/src/card-rules.v1.json"
+        ))
+        .map_err(|error| format!("card rule pack: {error}"))?;
+        let mut by_id = HashMap::new();
+        for behavior in &pack.behaviors {
+            let name = behavior.get("id").and_then(Value::as_str);
+            let ops = behavior.get("aftermath").and_then(|a| a.get("ops"));
+            if let (Some(name), Some(ops)) = (name, ops) {
+                by_id.insert(name.to_owned(), ops.to_string());
+            }
+        }
+        let aliased: Vec<(String, String)> = pack
+            .aliases
+            .iter()
+            .filter_map(|(alias, target)| {
+                by_id.get(target).map(|ops| (alias.clone(), ops.clone()))
+            })
+            .collect();
+        by_id.extend(aliased);
+        Ok(by_id)
+    })
+    .as_ref()
+    .map_err(|reason| EngineError::InvalidContent(reason.clone()))?
+    .get(id)
+    .cloned()
+    .ok_or(EngineError::Invariant("an aftermath behavior's ops"))
+}
+
 /// A `copied-text:` behavior reference, as `copiedTextBehaviorRef` writes it.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

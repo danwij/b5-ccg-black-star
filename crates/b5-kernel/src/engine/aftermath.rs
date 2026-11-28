@@ -1,7 +1,7 @@
 //! The aftermath round (gameplay spine, milestone 7): `aftermathLegal`, the aftermath prompt and
-//! its pass answer, the advance to the next seat, and `cleanupCurrent` with `cleanupConflict`.
-//! Card mechanisms and the paths behind a played aftermath are sound guards: each is refused at
-//! the point TypeScript would call it.
+//! its answers, the advance to the next seat, and `cleanupCurrent` with `cleanupConflict`.
+//! Playing the card is in `aftermath_play` (milestone 25). Untranslated card mechanisms are sound
+//! guards: each is refused at the point TypeScript would call it.
 
 use super::{
     Engine,
@@ -185,7 +185,7 @@ impl Engine {
 
     /// The previews a playable aftermath's option carries: each is empty unless its card is one
     /// it measures.
-    fn aftermath_preview_guards(&self, card: &str) -> EngineResult<()> {
+    pub(crate) fn aftermath_preview_guards(&self, card: &str) -> EngineResult<()> {
         let card = self.aftermath_card(card)?;
         let Some(behavior) = self.behavior(card)? else {
             return Ok(());
@@ -261,13 +261,13 @@ impl Engine {
     }
 
     // ts: Engine.aftermathProtected
-    fn aftermath_protected(&self, seat: &str) -> bool {
+    pub(crate) fn aftermath_protected(&self, seat: &str) -> bool {
         self.live_conflict_policies(ConflictPolicyKind::ProtectAftermath)
             .any(|effect| effect.seat_id == seat)
     }
 
     // ts: Engine.aftermathNameBanned
-    fn aftermath_name_banned(&self, name: &str, seat: &str) -> bool {
+    pub(crate) fn aftermath_name_banned(&self, name: &str, seat: &str) -> bool {
         !name.is_empty()
             && self
                 .state
@@ -404,12 +404,8 @@ impl Engine {
         if !targeted && self.aftermath_name_banned(&definition.name, seat_id) {
             return Ok(false);
         }
-        if let Some(settlement) = &behavior.casualty_settlement {
-            let kind = spelled(settlement);
-            if kind.as_deref() == Some("renowned") && conflict.support - conflict.opposition < 5 {
-                return Ok(false);
-            }
-            return unsupported("aftermathLegal: a casualty settlement");
+        if !self.casualty_settlement_legal(seat_id, behavior, conflict)? {
+            return Ok(false);
         }
         guard(
             truthy(behavior.war_surrender),
@@ -524,7 +520,22 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(targeted, "aftermathTargets")?;
+        if targeted && let Some(target) = &behavior.target {
+            let target = spelled(target)
+                .ok_or_else(|| EngineError::Unrepresentable("an aftermath target".to_owned()))?;
+            if self
+                .aftermath_targets(
+                    seat_id,
+                    conflict,
+                    &target,
+                    behavior.require_bold_trait.as_deref(),
+                    Some(behavior),
+                )?
+                .is_empty()
+            {
+                return Ok(false);
+            }
+        }
         if matches!(
             spelled(&definition.identity_class).as_deref(),
             Some("unique" | "limited")
@@ -532,7 +543,14 @@ impl Engine {
         {
             return Ok(false);
         }
-        if truthy(behavior.faction_aftermath) {
+        if truthy(behavior.faction_aftermath)
+            && behavior
+                .casualty_settlement
+                .as_ref()
+                .and_then(spelled)
+                .as_deref()
+                != Some("hatred")
+        {
             for other in self.state.instances.values() {
                 if self.in_play(other)
                     && self
@@ -582,10 +600,9 @@ impl Engine {
         if truthy(behavior.require_opposable) && conflict.multi_side {
             return Ok(false);
         }
-        guard(
-            truthy(behavior.require_babylon4_conflict),
-            "conflictIsBabylon4",
-        )?;
+        if truthy(behavior.require_babylon4_conflict) && !self.conflict_is_babylon4(conflict)? {
+            return Ok(false);
+        }
         guard(
             behavior.combat_search_policy.is_some()
                 && text_is(&conflict.card_instance_id).is_some(),
@@ -975,12 +992,24 @@ impl Engine {
             truthy(behavior.require_initiator_played_sv_mark_card_this_turn),
             "initiatorPlayedSvMarkCardThisTurn",
         )?;
-        // A card with a target stopped at `aftermathTargets` above, so only the checks of
-        // untargeted cards remain.
-        guard(
-            truthy(behavior.collar_gun) || truthy(behavior.target_all_controlled_characters),
-            "aftermathTargets",
-        )?;
+        // The targets of the card's own kind were found above, which also answers the later
+        // repeats of `aftermathTargets`. Two cards ask for another kind.
+        guard(truthy(behavior.collar_gun), "collarGunTarget")?;
+        if truthy(behavior.target_all_controlled_characters) {
+            let target = behavior.target.as_ref().and_then(spelled);
+            if self
+                .aftermath_targets(
+                    seat_id,
+                    conflict,
+                    target.as_deref().unwrap_or("character"),
+                    behavior.require_bold_trait.as_deref(),
+                    Some(behavior),
+                )?
+                .is_empty()
+            {
+                return Ok(false);
+            }
+        }
         if behavior
             .ops
             .iter()
@@ -1018,14 +1047,95 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(
-            truthy(behavior.require_conflict_is_babylon4),
-            "conflictIsBabylon4",
-        )?;
+        if truthy(behavior.require_conflict_is_babylon4) && !self.conflict_is_babylon4(conflict)? {
+            return Ok(false);
+        }
         let key = format!("{}:{}", card.definition_id, conflict.id);
         Ok(!(behavior.immediate
             && !truthy(behavior.immediate_per_target)
             && conflict.immediate_aftermaths.contains(&key)))
+    }
+
+    /// The casualty settlement clauses of `aftermathLegal`: a Martyr already played, the Soul
+    /// Hunters of a harvest and the fleets destroyed for a renowned captain.
+    fn casualty_settlement_legal(
+        &self,
+        seat_id: &str,
+        behavior: &AftermathBehavior,
+        conflict: &ConflictState,
+    ) -> EngineResult<bool> {
+        let Some(kind) = behavior.casualty_settlement.as_ref().and_then(spelled) else {
+            return Ok(true);
+        };
+        match kind.as_str() {
+            "martyr" => {
+                for play in &self.state.aftermath_plays {
+                    if play.player_seat != seat_id || play.conflict_id != conflict.id {
+                        continue;
+                    }
+                    let Some(definition) = self.content.definition(&play.definition_id) else {
+                        continue;
+                    };
+                    let reference = definition
+                        .behavior_refs_by_ruleset
+                        .get(&self.state.manifest.ruleset_id)
+                        .map(String::as_str);
+                    if get_behavior(reference)?.is_some_and(|b| {
+                        b.aftermath.as_ref().is_some_and(|a| {
+                            a.casualty_settlement.as_ref().and_then(spelled).as_deref()
+                                == Some("martyr")
+                        })
+                    }) {
+                        return Ok(false);
+                    }
+                }
+            }
+            // ts: Engine.casualtySoulHunters; a Soul Hunter who could pay is not translated.
+            "harvest" => {
+                for card in controlled(&self.state.instances, seat_id) {
+                    if self.def(card)?.primary_type == CardType::Character
+                        && (self.behavior(card)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| truthy(c.soul_hunter))
+                        }) || self
+                            .effective_bold_traits(card)?
+                            .iter()
+                            .any(|t| t.to_lowercase().contains("soul hunter")))
+                    {
+                        return unsupported("casualtySoulHunters");
+                    }
+                }
+                return Ok(false);
+            }
+            // ts: Engine.renownedFleetStrength
+            "renowned" => {
+                if conflict.support - conflict.opposition < 5 {
+                    return Ok(false);
+                }
+                let mut seen = Vec::new();
+                let mut total = 0;
+                for attack in self.state.attack_history.iter().flatten() {
+                    if attack.turn != self.state.turn
+                        || !attack.completed
+                        || attack.conflict_id.as_deref() != Some(conflict.id.as_str())
+                        || attack.attacker_seat.as_deref() != Some(conflict.initiator_seat.as_str())
+                        || attack.target_type.as_deref() != Some("fleet")
+                        || attack.neutralized != Some(true)
+                    {
+                        continue;
+                    }
+                    let key = (attack.target_id.as_str(), attack.target_generation);
+                    if !seen.contains(&key) {
+                        seen.push(key);
+                        total += attack.target_military.unwrap_or(0);
+                    }
+                }
+                return Ok(total >= 5);
+            }
+            _ => {}
+        }
+        Ok(true)
     }
 
     // ts: Engine.factionConflictSupport
@@ -1045,7 +1155,8 @@ impl Engine {
     }
 
     // ts: Engine.resolveAftermath, with resolveAftermathWithBudgetQuote
-    /// The pass answer of the aftermath round. A played aftermath is not translated.
+    /// The pass and play answers of the aftermath round. Valen's War and a card entering after
+    /// the conflict are not translated.
     pub(crate) fn resolve_aftermath(&mut self, actor: &str, option: &str) -> EngineResult<()> {
         let quoted = option
             .strip_prefix("aftermath:")
@@ -1060,25 +1171,28 @@ impl Engine {
             option.starts_with("valens-war:"),
             "resolveAftermath: Valen's War",
         )?;
-        guard(
-            option.starts_with("aftermath:"),
-            "resolveAftermath: playing an aftermath",
-        )?;
-        let conflict = self.current_resolving()?.is_some();
+        if option.starts_with("aftermath:") && quoted.is_some() {
+            self.prepare_dark_legacy_guard(actor)?;
+        }
+        let conflict = self
+            .current_resolving()?
+            .map(|conflict| conflict.id.clone());
         if option == "pass" {
             if !self.state.aftermath_marks.iter().any(|seat| seat == actor) {
                 self.state.aftermath_marks.push(actor.to_owned());
             }
             return self.advance_aftermath_round();
         }
-        if !conflict {
+        let Some(conflict) = conflict else {
             return self.advance_aftermath_round();
-        }
+        };
         guard(
             option.starts_with("kulan-aftermath:") || option.starts_with("fleet-aftermath:"),
             "resolveAftermath: a card entering after the conflict",
         )?;
-        unsupported("resolveAftermath: playing an aftermath")
+        // TypeScript takes the rest of any other option as the card.
+        let card = option.get("aftermath:".len()..).unwrap_or("").to_owned();
+        self.play_aftermath(actor, &card, &conflict)
     }
 
     // ts: Engine.advanceAftermathRound

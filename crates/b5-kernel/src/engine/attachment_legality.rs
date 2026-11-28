@@ -754,7 +754,7 @@ impl Engine {
     }
 
     // ts: Engine.isTeep
-    fn is_teep(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn is_teep(&self, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         if definition.primary_type != CardType::Character {
             return Ok(false);

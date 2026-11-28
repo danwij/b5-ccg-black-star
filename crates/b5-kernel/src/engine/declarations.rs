@@ -721,6 +721,7 @@ impl Engine {
                     | "crusade-pile"
                     | "action"
                     | "aftermath"
+                    | "aftermath-target"
                     | "discard"
                     | "buy"
                     | "forfeit-pick"
@@ -777,6 +778,9 @@ impl Engine {
         }
         if flow == Some("activate-choice") {
             return self.finish_activation_choice(actor, &option, pending);
+        }
+        if flow == Some("aftermath-target") {
+            return self.finish_aftermath_target(actor, &option, pending);
         }
         if flow == Some("aftermath-copies") {
             return self.finish_aftermath_copies(actor, option_ids, pending);

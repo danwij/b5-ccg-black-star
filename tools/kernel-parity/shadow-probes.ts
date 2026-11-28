@@ -101,6 +101,48 @@ const playProbe = (method: "beginPlay" | "finishPlay", ready: boolean) => (copy:
   if (ready) readyBoard(copy);
   return (method === "beginPlay" ? internal(copy).beginPlay!(actor, card.id) : internal(copy).finishPlay!(actor, card.id, target)) ?? null;
 };
+// Aftermaths in hand against the match's conflicts, each ended won or lost on a copy. A second
+// pick answers a target prompt differently.
+const aftermathHand = (engine: Engine) => Object.values(engine.state.instances)
+  .filter(card => card.zone === "hand" && internal(engine).def(card).primaryType === "aftermath").slice(0, 6);
+// The last arguments lend one hand card catalog aftermaths that choose among several targets.
+const choosingAftermaths = (engine: Engine) => [...catalog(engine).values()].filter(definition =>
+  ["any-faction", "any-ambassador"].includes(String(sponsorBehavior(engine, definition)?.aftermath?.target))).slice(0, 3);
+const aftermathPlays = (engine: Engine): ProbeArgument[][] => engine.state.conflicts.slice(0, 2).flatMap(conflict => {
+  const hand = aftermathHand(engine);
+  const own = hand.flatMap(card => [[true, 0], [true, 1], [false, 0]].map(([won, pick]) => [card, won, pick, null] as const));
+  const lent = hand.slice(0, 1).flatMap(card => choosingAftermaths(engine).flatMap(definition =>
+    [[true, 1], [false, 0]].map(([won, pick]) => [card, won, pick, definition.id] as const)));
+  return [...lent, ...own].map(([card, won, pick, definition]) => [same(card.ownerSeat), { ts: card, rust: card.id },
+    { ts: conflict, rust: conflict.id }, same(won), same(pick), same(definition)]);
+}).slice(0, 36);
+const scoredCopy = (copy: Engine, conflict: { id: string }, won: boolean, ready: boolean) => {
+  copy.state.pending = null;
+  if (ready) readyBoard(copy);
+  const live = copy.state.conflicts.find(entry => entry.id === conflict.id)!;
+  live.status = "resolved";
+  live.won = won;
+  copy.state.resolvingConflictId = live.id;
+  copy.state.aftermathMarks = [];
+  return live;
+};
+const aftermathProbe = (ready: boolean) => (copy: Engine, actor: string, card: CardInstance, conflict: { id: string }, won: boolean, pick: number, definition: string | null) => {
+  if (definition) copy.state.instances[card.id]!.definitionId = definition;
+  scoredCopy(copy, conflict, won, ready);
+  internal(copy).resolveAftermath!(actor, `aftermath:${card.id}`);
+  const pending = copy.state.pending as { chooserSeat: string; options: Array<{ id: string }>; resume: { flow?: unknown } } | null;
+  if (pending?.resume.flow !== "aftermath-target") return null;
+  const option = pending.options[pick % pending.options.length]!.id;
+  copy.state.pending = null;
+  return internal(copy).resolveOptionNative!(pending.chooserSeat, pending, [option]) ?? null;
+};
+// The play itself with no target, an ambassador, a seat or a card on the board.
+const aftermathFinishes = (engine: Engine): ProbeArgument[][] => engine.state.conflicts.slice(0, 1).flatMap(conflict =>
+  aftermathHand(engine).slice(0, 4).flatMap(card => [null,
+    ...engine.state.factions.map(f => f.ambassadorInstanceId).filter((id): id is string => Boolean(id)).slice(0, 2),
+    ...engine.state.factions.slice(0, 2).map(f => `seat:${f.seatId}`),
+    ...characterCards(engine).slice(0, 2).map(c => c.id), ...fleetCards(engine).slice(0, 1).map(c => c.id)]
+    .map(target => [same(card.ownerSeat), { ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(target)])));
 // Sponsorships and their answers. Arguments are the seat, the card, a definition that replaces the
 // card's, the option picked and the number of answers.
 const sponsorAnswers = (engine: Engine): ProbeArgument[][] => sponsorStarts(engine).slice(0, 8)
@@ -728,6 +770,14 @@ export const PROBES: readonly ProbeSpec[] = [
       copy.state.pending = null;
       readyBoard(copy);
       return internal(copy).beginActivate!(actor, source.id) ?? null;
+    } },
+  // An aftermath played on a copy, through its target prompt.
+  { method: "playAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(false) },
+  { method: "playAftermathReadied", variantOf: "playAftermath", mutates: true, calls: aftermathPlays, run: aftermathProbe(true) },
+  { method: "finishAftermathPlay", mutates: true, calls: aftermathFinishes,
+    run: (copy: Engine, actor: string, card: CardInstance, conflict: { id: string }, target: string | null) => {
+      const live = scoredCopy(copy, conflict, true, false);
+      return internal(copy).finishAftermathPlay!(actor, copy.state.instances[card.id], live, target ? [target] : []) ?? null;
     } },
   // An event play on a copy: the prompt or the whole play that follows.
   { method: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", false) },

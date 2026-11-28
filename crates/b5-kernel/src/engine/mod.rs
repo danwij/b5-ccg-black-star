@@ -15,6 +15,8 @@ mod activation_answers;
 mod activation_command;
 mod activation_options;
 mod aftermath;
+mod aftermath_play;
+mod aftermath_targets;
 mod agenda;
 mod agenda_rounds;
 mod anytime;
@@ -27,6 +29,7 @@ mod behavior;
 mod blanking;
 mod bookkeeping;
 mod card_payment;
+mod card_target_ops;
 mod command;
 pub mod content;
 mod continuity;
@@ -192,6 +195,8 @@ pub(crate) struct CommandContext {
     pub(crate) native_character_selection: Option<IdGeneration>,
     /// ts: Engine.conflictRewardContextId: the conflict whose rewards are being applied.
     pub(crate) conflict_reward_context_id: Option<String>,
+    /// ts: Engine.aftermathPlayContextId: the aftermath play whose ops are being applied.
+    pub(crate) aftermath_play_context_id: Option<String>,
     /// ts: Engine.currentSourceActionId: the card action whose ops are being applied.
     pub(crate) current_source_action_id: Option<String>,
     /// ts: Engine.continuityDiscardHeavy: a heavy card's own discard is allowed.

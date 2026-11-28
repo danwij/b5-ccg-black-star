@@ -342,14 +342,19 @@ impl Engine {
     }
 
     // ts: Engine.payShadowCardSurcharge
-    fn pay_shadow_card_surcharge(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+    pub(crate) fn pay_shadow_card_surcharge(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        target_id: Option<&str>,
+    ) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let definition = self.def(card)?.into_owned();
         let seat = faction(&self.state, actor)?;
         let surcharge = self.shadow_card_surcharge(seat, &definition)?
             - self.mark_required_play_discount(seat, &definition)?;
         let amount = crate::model::js::max(0.0, surcharge)
-            + self.aid_entry_fee(actor, &definition, None)?
+            + self.aid_entry_fee(actor, &definition, target_id)?
             + self.agenda_round_fee(actor)?;
         if let Some(error) = self.reaction_card_payment(actor, card_id, amount)? {
             return rejected(error);
@@ -655,7 +660,7 @@ impl Engine {
         if time_grant {
             self.use_time_jump_grant(actor, &card_id)?;
         }
-        self.pay_shadow_card_surcharge(actor, &card_id)?;
+        self.pay_shadow_card_surcharge(actor, &card_id, None)?;
         // A dual declaration commits one new physical source entry; its sibling shares it.
         if spec
             .dual_conflict_type
