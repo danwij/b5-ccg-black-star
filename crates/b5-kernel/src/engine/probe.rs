@@ -11,7 +11,7 @@ use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
     CardDefinition, CardInstance, CardType, ConflictState, ConflictStateStatus, FactionState,
-    JsNumber, SponsorOrPromote, ZoneName,
+    JsNumber, PhaseName, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -35,6 +35,7 @@ pub const METHODS: &[&str] = &[
     "agendaRoundControlAllowed",
     "agendaRoundEnter",
     "agendaRoundObserve",
+    "agendaRoundSeedsOccurrence",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
     "alternatePricingPlans",
@@ -43,6 +44,7 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "anyContingencyMatches",
     "appliedSponsorshipDiscount",
+    "applyAttachEnhancement",
     "assistAnswer",
     "assumeSinclairReplacement",
     "attack",
@@ -210,8 +212,10 @@ pub const METHODS: &[&str] = &[
     "sharedActivationAvailable",
     "sponsorAffordable",
     "sponsorAnswer",
+    "sponsorAnswerAcolyte",
     "sponsorAnswerDestination",
     "sponsorAnswerFaction",
+    "sponsorAnswerHost",
     "sponsorBaseCost",
     "sponsorCost",
     "sponsorInstanceCost",
@@ -535,6 +539,44 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "sponsorAnswer" => sponsor_answer(engine, &arguments),
         "sponsorAnswerDestination" => sponsor_answer(engine, &arguments),
         "sponsorAnswerFaction" => sponsor_answer(engine, &arguments),
+        "sponsorAnswerHost" => sponsor_answer(engine, &arguments),
+        "sponsorAnswerAcolyte" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let source = arguments.card(2)?.id.clone();
+            let source_definition: String = arguments.parsed(3)?;
+            let definition: Option<String> = arguments.parsed(4)?;
+            let (pick, steps) = (arguments.parsed(5)?, arguments.parsed(6)?);
+            mutate(engine, |copy| {
+                copy.instance_mut(&source)?.definition_id = source_definition.clone();
+                copy.probe_sponsor_answer(seat, &id, definition.as_deref(), pick, steps)
+            })
+        }
+        "agendaRoundSeedsOccurrence" => {
+            let target = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let definition: String = arguments.parsed(2)?;
+            mutate(engine, |copy| {
+                let card = copy.instance_mut(&id)?;
+                card.zone = ZoneName::Agenda;
+                card.face_down = false;
+                card.neutralized = false;
+                card.definition_id = definition.clone();
+                copy.state.phase = PhaseName::Action;
+                copy.state.action_opportunity_seat = Some(target.to_owned());
+                copy.agenda_round_seeds_occurrence(target)?;
+                copy.agenda_round_seeds_occurrence(target)
+            })
+        }
+        "applyAttachEnhancement" => {
+            let source = arguments.card(0)?;
+            let (actor, id) = (source.controller_seat.clone(), source.id.clone());
+            let host = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| {
+                copy.state.pending = None;
+                copy.apply_attach_enhancement(&actor, &id, &host, true)
+            })
+        }
         "actionDutyAnswer" => action_answer(engine, &arguments),
         "agendaRevealAnswer" => action_answer(engine, &arguments),
         "assistAnswer" => action_answer(engine, &arguments),
@@ -1391,7 +1433,7 @@ impl Engine {
     /// but the last.
     fn probe_draw_round(&mut self, discard: bool) -> Result<(), EngineError> {
         self.state.pending = None;
-        self.state.phase = crate::model::PhaseName::Draw;
+        self.state.phase = PhaseName::Draw;
         self.state.cursor = 0;
         self.prompt_discard()?;
         let seats = super::helpers::length_i64(self.turn_order().len(), "drawRound: seats")?;

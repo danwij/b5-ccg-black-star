@@ -51,6 +51,17 @@ impl Engine {
         instance_id: &str,
         destination: Option<&str>,
     ) -> EngineResult<()> {
+        self.begin_sponsor_hosted(actor, instance_id, destination, None)
+    }
+
+    // ts: Engine.beginSponsorWithBudgetQuote, with its `enhancementHostId`
+    pub(crate) fn begin_sponsor_hosted(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        destination: Option<&str>,
+        enhancement_host: Option<&str>,
+    ) -> EngineResult<()> {
         if let Some(card) = self.state.instances.get(instance_id) {
             // `withReactionBudget` quotes with the budget active, which is not translated.
             guard(
@@ -85,20 +96,14 @@ impl Engine {
                 && enhancement.is_none_or(|e| e.attach_to.is_none());
             guard(ancient, "beginSponsor: a faction enhancement destination")?;
         }
-        // The host choice needs `enhancementAttachmentLegal`.
-        if let Some(enhancement) = enhancement {
-            let fleet_policy = js_name(&enhancement.fleet_policy);
-            let response = js_name(&enhancement.response_policy);
-            guard(
-                js_name(&enhancement.attach_to).as_deref() == Some("character")
-                    || enhancement.named_host_sponsor_discount.is_some()
-                    || fleet_policy.as_deref() == Some("shadow-tech")
-                    || response.as_deref() == Some("recalled"),
-                "beginSponsor: an enhancement host",
-            )?;
-        }
         let destination_mark = character.and_then(|c| c.sponsor_into_faction_with_marks.clone());
-        guard(policy.as_deref() == Some("talia"), "beginSponsor: Talia")?;
+        let talia = policy.as_deref() == Some("talia");
+        if self.sponsorship_host_choice(actor, instance_id, enhancement_host)? {
+            return Ok(());
+        }
+        let seat = faction(&self.state, actor)?;
+        let card = self.must_control_hand(actor, instance_id)?;
+        guard(talia, "beginSponsor: Talia")?;
         guard(
             card.sponsor_action_mode.is_some() || card.alternate_price.is_some(),
             "beginSponsor: a sponsorship action event or alternate price",
@@ -119,7 +124,6 @@ impl Engine {
             };
         }
         let host = card.sponsorship_host_id.as_deref();
-        guard(host.is_some(), "beginSponsor: a chosen enhancement host")?;
         let mut sponsors = Vec::new();
         for sponsor in self.sponsorship_sponsors(seat, card)? {
             if !self.enhancement_sponsor_legal(card, sponsor)? {
@@ -397,6 +401,10 @@ impl Engine {
                         | "sponsor-destination"
                         | "enhance-faction"
                         | "elder-location-rotate"
+                        | "sponsor-enhancement-host"
+                        | "attach-enhancement"
+                        | "acolyte-use"
+                        | "acolyte-discard"
                 )
             }) else {
                 break;
@@ -438,6 +446,18 @@ impl Engine {
         sponsor_id: &str,
         destination: &str,
     ) -> EngineResult<()> {
+        self.finish_sponsor_phased(actor, instance_id, sponsor_id, destination, true)
+    }
+
+    /// `finishSponsor` with its `acolytePhase`: `ask` offers the Acolyte discount.
+    pub(crate) fn finish_sponsor_phased(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        sponsor_id: &str,
+        destination: &str,
+        ask: bool,
+    ) -> EngineResult<()> {
         let performer = self
             .state
             .instances
@@ -458,15 +478,15 @@ impl Engine {
         }
         match performer {
             Some(performer) => self.with_native_character_actor(performer, None, |engine| {
-                engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination)
+                engine.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask)
             }),
-            None => self.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination),
+            None => self.finish_sponsor_quoted(actor, instance_id, sponsor_id, destination, ask),
         }
     }
 
     // ts: Engine.characterActionCost, for a sponsorship without an alternate price or action
     // event
-    fn sponsor_action_cost(
+    pub(crate) fn sponsor_action_cost(
         &self,
         actor: &str,
         card: &CardInstance,
@@ -502,14 +522,15 @@ impl Engine {
                 payment.generation == card.entry_generation && payment.turn == self.state.turn
             })
             .map_or(0.0, |payment| payment.saving as f64);
+        let acolytes = self.state.acolyte_uses.as_ref().map_or(0, Vec::len) as f64;
         Ok(Price::Cost(js::max(
             self.agenda_round_fee(actor)?,
-            base - oqm,
+            base - acolytes * 2.0 - oqm,
         )))
     }
 
     // ts: Engine.offerAcolyte, its `eligible`
-    fn acolyte_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn acolyte_eligible(&self, actor: &str, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         let Some(race) = definition
             .printed_race
@@ -544,7 +565,6 @@ impl Engine {
         card: &CardInstance,
         sponsor_id: &str,
     ) -> EngineResult<()> {
-        let seat = faction(&self.state, actor)?;
         // `offerGoodPressSaving`
         let used = card.good_press_selection.as_ref().is_some_and(|selection| {
             selection.turn == self.state.turn && selection.generation == card.entry_generation
@@ -557,6 +577,18 @@ impl Engine {
                     && self.loyal_to(card, rule.race.as_deref())?,
                 "offerGoodPressSaving",
             )?;
+        }
+        if let Some(host) = card.sponsorship_host_id.as_deref().filter(|id| !id.is_empty()) {
+            let legal = match self.state.instances.get(host) {
+                Some(host) => {
+                    card.sponsorship_host_generation == Some(host.entry_generation)
+                        && self.enhancement_attachment_legal(card, host)?
+                }
+                None => false,
+            };
+            if !legal {
+                return rejected("The chosen enhancement host changed.");
+            }
         }
         // `offerLocationSponsorDiscount` and `selectedLocationSponsorSaving`
         guard(
@@ -571,30 +603,21 @@ impl Engine {
                 "offerLocationSponsorDiscount",
             )?;
         }
-        // `offerAcolyte`: with a saving to take it asks.
-        guard(
-            self.state
-                .acolyte_uses
-                .as_ref()
-                .is_some_and(|uses| !uses.is_empty()),
-            "applyAcolyteUses",
-        )?;
-        guard(
-            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Sponsor)? > 0.0,
-            "offerAcolyte",
-        )?;
-        // With an eligible character but nothing to take, an unpayable quote is refused here.
-        if self.acolyte_eligible(actor, card)? {
-            let Price::Cost(quoted) = self.sponsor_action_cost(actor, card, sponsor_id)? else {
-                return rejected("That card's cost is undefined.");
-            };
-            let definition = self.def(card)?;
-            if self.payment_spendable(seat)? < self.sponsor_payable(seat, &definition, quoted)? {
-                return rejected("Not enough influence.");
-            }
-        }
+        Ok(())
+    }
+
+    /// What follows the Acolyte offer: a Vorlon Dream payment and an OQM payment.
+    fn sponsor_payment_offers(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<()> {
+        let seat = faction(&self.state, actor)?;
         // `offerVorlonDreamPayment` and `consumeVorlonDreamPayment`
-        self.vorlon_dream_potential(seat, card, SponsorOrPromote::Sponsor)?;
+        guard(
+            self.vorlon_dream_potential(seat, card, SponsorOrPromote::Sponsor)? > 0.0,
+            "offerVorlonDreamPayment",
+        )?;
         guard(
             self.state.vorlon_dream_payment.is_some(),
             "consumeVorlonDreamPayment",
@@ -611,6 +634,7 @@ impl Engine {
         instance_id: &str,
         sponsor_id: &str,
         destination: &str,
+        ask: bool,
     ) -> EngineResult<()> {
         let seat = faction(&self.state, actor)?;
         let card = self.must_control_hand(actor, instance_id)?;
@@ -690,11 +714,17 @@ impl Engine {
                 Some(target.seat_id.clone())
             }
         };
-        guard(
-            card.sponsorship_host_id.is_some(),
-            "finishSponsor: an enhancement host",
-        )?;
+        let host_id = card
+            .sponsorship_host_id
+            .clone()
+            .filter(|host| !host.is_empty());
         self.sponsor_discount_offers(actor, card, sponsor_id)?;
+        if ask && self.offer_acolyte_sponsorship(actor, instance_id, sponsor_id, destination)? {
+            return Ok(());
+        }
+        let seat = faction(&self.state, actor)?;
+        let card = self.must_control_hand(actor, instance_id)?;
+        self.sponsor_payment_offers(actor, card)?;
         let cost_source = if faction_sponsor { "faction" } else { sponsor_id };
         let Price::Cost(cost) = self.sponsor_action_cost(actor, card, cost_source)? else {
             return rejected("That card's cost is undefined or the race restriction fails.");
@@ -722,7 +752,8 @@ impl Engine {
         let seat = faction(&self.state, actor)?;
         let ordinary_applied = seat.applied_influence - applied_before;
         let temporary_applied = temporary_before - seat.temporary_influence;
-        self.state.acolyte_uses = None;
+        let uses = self.state.acolyte_uses.clone().unwrap_or_default();
+        self.apply_acolyte_uses(actor, &uses)?;
         self.consume_sponsorship_allowances(actor, instance_id, sponsor_id, cost, &definition)?;
         let mobilization = !self
             .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Mobilization, Some(actor))?
@@ -811,7 +842,7 @@ impl Engine {
         if self.state.pending.as_ref().and_then(|p| p.flow()) == Some("group-effect-race") {
             return Ok(());
         }
-        self.after_sponsorship(actor, instance_id, faction_destination)
+        self.after_sponsorship(actor, instance_id, destination, faction_destination, host_id)
     }
 
     /// What follows the entry: a vote round, a faction destination, an enhancement's own prompt
@@ -820,7 +851,9 @@ impl Engine {
         &mut self,
         actor: &str,
         instance_id: &str,
+        destination: &str,
         faction_destination: Option<String>,
+        host_id: Option<String>,
     ) -> EngineResult<()> {
         let card = self
             .state
@@ -846,6 +879,11 @@ impl Engine {
                 enhancement.name_non_shadow_event_on_sponsor == Some(true),
                 "finishSponsor: Vorlon Order",
             )?;
+        }
+        if let Some(host) = host_id {
+            return self.apply_attach_enhancement(actor, instance_id, &host, true);
+        }
+        if let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) {
             if enhancement.target_faction == Some(true)
                 || enhancement
                     .faction_cost
@@ -860,17 +898,15 @@ impl Engine {
                 return self.prompt_enhance_faction(actor, instance_id, generation);
             }
             let attach = js_name(&enhancement.attach_to);
-            guard(
-                enhancement.squadron == Some(true) || attach.as_deref() == Some("fleet"),
-                "promptAttachEnhancement",
-            )?;
-            guard(
-                matches!(
-                    attach.as_deref(),
-                    Some("character" | "location" | "any-in-play")
-                ),
-                "promptAttachEnhancementToCharacter",
-            )?;
+            if enhancement.squadron == Some(true) || attach.as_deref() == Some("fleet") {
+                return self.prompt_attach_to_fleet(destination, instance_id, true);
+            }
+            if matches!(
+                attach.as_deref(),
+                Some("character" | "location" | "any-in-play")
+            ) {
+                return self.prompt_attach_to_host(destination, instance_id, true);
+            }
         }
         if let Some(pending) = self.state.pending.as_mut()
             && matches!(pending.flow(), Some("tualakh-ability" | "fleet-mode"))

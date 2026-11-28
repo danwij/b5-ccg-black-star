@@ -1860,7 +1860,6 @@ impl Engine {
                 "addMark: Shadowwatch",
             )?;
         }
-        guard(mark == MarkName::Doom, "addMark: an agenda round occurrence")?;
         guard(
             matches!(mark, MarkName::Shadow | MarkName::Vorlon)
                 && !self
@@ -1907,7 +1906,12 @@ impl Engine {
             "mark": mark,
             "targetInstanceId": host_id,
             "sourceInstanceId": source_id,
-        }))
+        }))?;
+        // ts: Engine.agendaRoundMarkGain
+        if mark == MarkName::Doom && gained > 0 {
+            self.agenda_round_seeds_occurrence(&controller)?;
+        }
+        Ok(())
     }
 
     // ts: the addConstructionToken op of Engine.applyApplicableOps
@@ -2079,7 +2083,12 @@ impl Engine {
     }
 
     // ts: Engine.gainFromSource
-    fn gain_from_source(&mut self, source_id: &str, seat: &str, amount: f64) -> EngineResult<()> {
+    pub(crate) fn gain_from_source(
+        &mut self,
+        source_id: &str,
+        seat: &str,
+        amount: f64,
+    ) -> EngineResult<()> {
         let source = self
             .state
             .instances

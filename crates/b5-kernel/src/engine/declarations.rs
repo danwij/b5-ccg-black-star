@@ -746,6 +746,10 @@ impl Engine {
                     | "sponsor-destination"
                     | "enhance-faction"
                     | "attach-contingency"
+                    | "sponsor-enhancement-host"
+                    | "attach-enhancement"
+                    | "acolyte-use"
+                    | "acolyte-discard"
                     | "elder-location-rotate"
                     | "response"
                     | "activate-choice"
@@ -827,6 +831,26 @@ impl Engine {
                 .map(|(key, value)| (key.clone(), value.clone()))
                 .collect();
             return self.finish_sponsor_choice(actor, &resume, &option);
+        }
+        if matches!(flow, Some("sponsor-enhancement-host" | "attach-enhancement")) {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return if flow == Some("attach-enhancement") {
+                self.finish_attach_enhancement(actor, &resume, &option)
+            } else {
+                self.finish_sponsor_host(actor, &resume, &option)
+            };
+        }
+        if matches!(flow, Some("acolyte-use" | "acolyte-discard")) {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return self.finish_acolyte_choice(actor, &resume, &option);
         }
         if flow == Some("attach-contingency") {
             let resume: Map<String, Value> = pending

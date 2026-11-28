@@ -1054,7 +1054,7 @@ impl Engine {
     }
 
     // ts: Engine.attachWithMarkGain, without a marks diversion
-    fn attach_with_mark_gain(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
+    pub(crate) fn attach_with_mark_gain(&mut self, source_id: &str, host_id: &str) -> EngineResult<()> {
         let host = self.instance(host_id)?;
         // `unsungAttachedGain` and `unsungRoute` only act with such a card on the host.
         for attached in self.state.instances.values() {

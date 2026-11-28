@@ -8,7 +8,7 @@ use super::{
 };
 use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardInstanceAgendaRoundData, FactionStateScheduledInfluence,
-    MatchState, js,
+    MatchState, PhaseName, js,
 };
 use serde_json::json;
 
@@ -39,6 +39,52 @@ fn round_data(
 }
 
 impl Engine {
+    // ts: Engine.agendaRoundSeedsOccurrence
+    /// Another seat's Seeds of Destruction gains once per action of the acting faction when its
+    /// unrest or Doom rises.
+    pub(crate) fn agenda_round_seeds_occurrence(&mut self, target: &str) -> EngineResult<()> {
+        let immediate = self.state.immediate_declaration.as_ref();
+        let acting = immediate
+            .map(|declaration| declaration.actor.as_str())
+            .or(self.state.action_opportunity_seat.as_deref());
+        if !(self.state.phase == PhaseName::Action || immediate.is_some())
+            || acting != Some(target)
+        {
+            return Ok(());
+        }
+        let key = format!(
+            "{}:{target}:{}",
+            self.state.turn,
+            self.state.action_ordinal.get(target).copied().unwrap_or(0)
+        );
+        let sources: Vec<(String, String)> = self
+            .agenda_round_sources(AgendaBehaviorAgendaRoundPolicy::Seeds, None)?
+            .into_iter()
+            .filter(|source| source.controller_seat != target)
+            .map(|source| (source.id.clone(), source.controller_seat.clone()))
+            .collect();
+        for (id, controller) in sources {
+            let card = self.instance_mut(&id)?;
+            let generation = card.entry_generation;
+            let data = round_data(&mut card.agenda_round_data, generation);
+            let seen = data.seed_occurrences.get_or_insert_default();
+            if seen.contains(&key) {
+                continue;
+            }
+            seen.push(key.clone());
+            // ts: Engine.agendaRoundSecondary
+            let start = self.state.operations.len();
+            self.gain_from_source(&id, &controller, 1.0)?;
+            for operation in self.state.operations.iter_mut().skip(start) {
+                operation.source_instance_id.get_or_insert_with(|| id.clone());
+                operation.reversible = false;
+                operation.conflict_id = None;
+                operation.aftermath_play_id = None;
+            }
+        }
+        Ok(())
+    }
+
     /// `Math.floor(this.effectiveBabylonInfluence() / 5)`, the Forging threshold the station allows.
     fn forging_cap(&self) -> EngineResult<i64> {
         let influence = self.effective_babylon_influence()?;
