@@ -47,20 +47,22 @@ function actingStatus(o: SeatObservation): string {
   return name ? `${name} acting` : o.pending?.publicPrompt || "Waiting";
 }
 
-/** Where the chat and call buttons sit at the right end of the bar, and where the seat slots must stop. */
-export function barSocialLayout(width: number, social: boolean): { labelWidth: number; chat: { x: number; w: number } | null; call: { x: number; w: number } | null; slotsEnd: number } {
-  const phone = width < 600, toggle = 36;
-  if (!social) return { labelWidth: phone ? 42 : 76, chat: null, call: null, slotsEnd: width - toggle };
+/** The game menu keeps the same right-hand slot whether chat and voice are available or not. */
+export function barSocialLayout(width: number, social: boolean) {
+  const phone = width < 600, gap = 4, menuWidth = phone ? 52 : 88;
+  const menu = { x: width - menuWidth, w: menuWidth };
+  if (!social) return { labelWidth: phone ? 42 : 76, chat: null, call: null, menu, slotsEnd: menu.x - gap };
   // The call control is a round icon, the same one the chat panel uses, so it needs only a touch-sized slot.
-  const chatW = phone ? 60 : 88, callW = 44, gap = 4;
-  const callX = width - toggle - gap - callW, chatX = callX - gap - chatW;
+  const chatW = phone ? 60 : 88, callW = 44;
+  const callX = menu.x - gap - callW, chatX = callX - gap - chatW;
   // On a phone the seats need the room more than the "Order" caption does.
-  return { labelWidth: phone ? 0 : 76, chat: { x: chatX, w: chatW }, call: { x: callX, w: callW }, slotsEnd: chatX - gap };
+  return { labelWidth: phone ? 0 : 76, chat: { x: chatX, w: chatW }, call: { x: callX, w: callW }, menu, slotsEnd: chatX - gap };
 }
 
 /** Shared canvas chrome: only recipient-authorized observations reach this layer. */
 export class MultiplayerHud {
   private bar=document.createElement('canvas');
+  private menuButton=document.createElement('button');
   private hovered=false;private pinned=false;
   private canvas=document.createElement('canvas');
   private bridge=document.createElement('div');
@@ -81,11 +83,17 @@ export class MultiplayerHud {
   setNoticeObscured(value: boolean) { if (value !== this.noticeObscured) { this.noticeObscured = value; this.draw(); } }
   private politicsOpen?: boolean;private politicsPage=0;
   private viewed?:string;private follow=true;private paused=false;private expanded=false;private orderDetails=false;private page=0;
-  constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void){
+  constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void,openMenu:()=>void){
     Object.assign(this.bar.style,{position:'absolute',top:'0',left:'0',zIndex:'7',display:'none',touchAction:'manipulation',cursor:'pointer'});
     Object.assign(this.canvas.style,{position:'absolute',top:'44px',left:'0',zIndex:'6',display:'none',touchAction:'manipulation'});
     Object.assign(this.bridge.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
-    document.body.append(this.bar,this.canvas,this.bridge);
+    // Keep the native input over its canvas label so focus survives HUD repaints and closing the dialog.
+    this.menuButton.type='button'; this.menuButton.textContent='Game menu'; this.menuButton.hidden=true;
+    this.menuButton.setAttribute('aria-haspopup','dialog');
+    Object.assign(this.menuButton.style,{position:'absolute',top:'0',right:'0',height:'44px',zIndex:'7',opacity:'0',cursor:'pointer',touchAction:'manipulation'});
+    this.menuButton.onclick=()=>{this.collapse();openMenu();};
+    this.menuButton.onfocus=this.menuButton.onblur=()=>this.draw(false);
+    document.body.append(this.bar,this.canvas,this.bridge,this.menuButton);
     document.fonts?.addEventListener?.('loadingdone',()=>this.labels.clear());
     document.fonts?.addEventListener?.('loadingerror',()=>this.labels.clear());
     const barButton=(e:PointerEvent)=>{const bounds=this.bar.getBoundingClientRect();if(e.clientY-bounds.top>=44)return;const x=e.clientX-bounds.left;return this.barHits.find(h=>x>=h.x&&x<h.x+h.w);};
@@ -98,7 +106,7 @@ export class MultiplayerHud {
     this.canvas.addEventListener('pointerdown',e=>{const r=this.canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;this.hits.find(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h)?.run();});
     window.addEventListener('resize',()=>this.draw());
   }
-  hide(){this.observation=null;this.notice=undefined;this.dismissedNotice='';this.pinned=false;this.hovered=false;this.reserve(0);if(this.bar)this.bar.style.display='none';this.canvas.style.display='none';this.bridge.hidden=true;}
+  hide(){this.observation=null;this.notice=undefined;this.dismissedNotice='';this.pinned=false;this.hovered=false;this.menuButton.hidden=true;this.reserve(0);if(this.bar)this.bar.style.display='none';this.canvas.style.display='none';this.bridge.hidden=true;}
   show(o:SeatObservation,viewed:string|undefined,follow:boolean,paused:boolean){this.observation=o;this.notice=civilWarNotice(o);if(!this.notice)this.dismissedNotice="";this.viewed=viewed;this.follow=follow;this.paused=paused;this.draw();}
   /** Chat and call state for the bar. Pass `redraw=false` when `show` follows immediately. */
   setSocial(social:HudSocial|null,redraw=true){const changed=this.social?.chatOpen!==social?.chatOpen;this.social=social;if(redraw&&this.observation)this.draw(changed);}
@@ -323,7 +331,7 @@ export class MultiplayerHud {
         return {x:(width-w)/2,y:this.height+36,w,h:30,label:"Shared influence"};
       }
       const area = barSocialLayout(width,Boolean(this.social)), w = width<600?78:112;
-      return {x:(area.chat?.x??width)-w,y:0,w,h:44,label:"Open Players for shared influence"};
+      return {x:(area.chat?.x??area.menu.x)-w,y:0,w,h:44,label:"Open Players for shared influence"};
     }
   }
   private initiativeDescription(o:SeatObservation){
@@ -342,7 +350,7 @@ export class MultiplayerHud {
     if(this.bar.height!==Math.round(headerHeight*ratio))this.bar.height=Math.round(headerHeight*ratio);
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle='#101d27';c.fillRect(0,0,width,headerHeight);
     const social=this.social,area=barSocialLayout(width,Boolean(social)),labelWidth=width<600?0:76;
-    const playersX=(area.chat?.x??width)- (width<600?78:112);
+    const playersEnd=area.chat?.x??area.menu.x, playersX=playersEnd-(width<600?78:112);
     const phase=String(o.phase??"").replaceAll("-"," ");
     c.font="bold 14px Georgia";c.fillStyle="#f4e7c5";
     c.fillText(this.labels.fit(c,`Turn ${o.turn??"—"} · ${phase.charAt(0).toUpperCase()+phase.slice(1)}${width < 600 ? "" : " phase"}`,playersX-12),8,17);
@@ -382,7 +390,8 @@ export class MultiplayerHud {
         c.font="13px sans-serif";c.fillStyle="#bfd1dc";c.fillText(this.labels.fit(c,current.tally,room),left,36);
       }
     }
-    c.font="bold 13px sans-serif";c.fillStyle="#dcebf4";c.fillText(`Players (${o.factions.length})`,playersX+4,27);
+    if((document.activeElement as HTMLElement|null)?.dataset.multiplayerKey==='hud-details'){c.fillStyle='#6a5427';c.fillRect(playersX,3,playersEnd-playersX-2,38);}
+    c.font="bold 13px sans-serif";c.fillStyle="#dcebf4";c.fillText(`Players (${o.factions.length}) ${open?'▴':'▾'}`,playersX+4,27,playersEnd-playersX-7);
     c.setTransform(ratio,0,0,ratio,0,39*ratio);c.font='12px sans-serif';
     if(labelWidth)c.fillText("Initiative",8,25);
     const order=(o.initiative?.length?o.initiative:o.factions.map(f=>f.seatId)),slot=(width-labelWidth)/Math.max(1,order.length),cards=new Map(o.cards.map(card=>[card.viewRef,card]));
@@ -424,7 +433,14 @@ export class MultiplayerHud {
       if(social.focus==='call'){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(area.call.x+2,3,area.call.w-4,38);c.lineWidth=1;}
       this.barHits.push({x:area.call.x,w:area.call.w,run:social.onCall});
     }
-    if(this.focusKey==='hud-details'){c.fillStyle='#6a5427';c.fillRect(width-34,3,32,38);}
-    c.fillStyle='#e8edf1';c.fillText(open?'▴':'▾',width-23,26);
+    this.menuButton.hidden=o.status==='finished';
+    this.menuButton.style.width=`${area.menu.w}px`;
+    if(!this.menuButton.hidden){
+      const {x,w}=area.menu;
+      c.fillStyle='#263946';c.beginPath();c.roundRect(x+2,5,w-6,34,6);c.fill();
+      if(document.activeElement===this.menuButton){c.strokeStyle='#f6db82';c.lineWidth=2;c.strokeRect(x+3,6,w-8,32);c.lineWidth=1;}
+      c.font='bold 13px sans-serif';c.fillStyle='#dcebf4';c.textAlign='center';
+      c.fillText(width<600?'Menu':'Game menu',x+w/2-1,27);c.textAlign='left';
+    }
   }
 }

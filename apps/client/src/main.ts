@@ -152,7 +152,7 @@ let followActive = localStorage.getItem("b5.followActive") !== "off";
 let displayedActor: string | undefined;
 let opponentMatchId: string | null=null;
 function rememberOpponent(seat:string){opponentSeat=seat;const id=session?.lobby?.matchId;if(id)localStorage.setItem(`b5.opponent:${id}`,seat);}
-const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard);
+const multiplayerHud = new MultiplayerHud(catalog, seat => { rememberOpponent(seat);followActive=false;localStorage.setItem("b5.followActive","off");void refresh(); }, () => {followActive=!followActive;localStorage.setItem("b5.followActive",followActive?"on":"off");void refresh();}, inspectMatchCard, leaveMatch);
 const replayScreen = new ReplayScreen(catalog, previewCanvas, a11y, () => graphics, setPreviewVisible, paint,
   () => void setMode("home"), (card, cards) => inspectRecordedCard(card, cards ?? []));
 
