@@ -696,6 +696,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Proposed next parts:**
   1. The enhancement host choice and the attach prompts (77 of the remaining `sponsor` stops).
   2. The `attack:` divergence under Invisibility.
+- **Merged with milestone 23** (`.b5-experiments/spine-20261125/merge23-24-20261128/wide1`, the same 54 files and 2,118 tests, run in a clean worktree with `@b5/*` aliased to its own sources): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay commands 6,394 of 7,374 (was 6,109 after the milestone 21 and 22 merge); 0 divergences, projections included; `play` 179 of 376; `sponsor` 612 of 718; `activate` 275 of 326; `lead` 14 of 14; `attack:` 836 of 951; `pass` 174 of 197; `declare` prompt answers 256 of 270; `aftermath` 9 of 248; no probe diverged. 2,116 tests passed; the two that failed are in `public-action-sandbox`. The native follow-up recruit passed when the file ran alone (`sandbox-alone`). The lead-then-participate plan failed there too while milestones 25 and 26 were compiling (the test gives the planner a 5,000 ms deadline), and passed without the shadow and alone under the shadow (`lead-plans-alone`). The probe build took 7.7 hours under the same contention. Conflicts: the plan and `shadow-probes.ts`, both sides kept.
 
 Step 1 implemented this design:
 
