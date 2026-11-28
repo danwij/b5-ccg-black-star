@@ -682,6 +682,9 @@ impl Engine {
                             kind == "convertConflict"
                                 || kind == "timeJumpWin"
                                 || kind == "purgeMark"
+                                || kind == "scheduleDrawObligation"
+                                || kind == "discardEnhancementReversibly"
+                                || kind == "promoteReversibly"
                             || kind == "grantCombatRestriction"
                             || kind == "grantAbilityConversion"
                             || kind == "participationPolicy"
@@ -694,9 +697,355 @@ impl Engine {
                 self.card_targets_accept(actor, source_id, &card_targets, targets)?;
             }
             self.apply_reward_op(actor, source_id, &value, targets)?;
-            self.check_shadow_war_threshold()?;
+            // These TypeScript branches continue past the Shadow War check.
+            if !matches!(
+                value.get("op").and_then(Value::as_str),
+                Some(
+                    "turnRule"
+                        | "scheduleDrawObligation"
+                        | "discardEnhancementReversibly"
+                        | "promoteReversibly"
+                )
+            ) {
+                self.check_shadow_war_threshold()?;
+            }
         }
         self.record_babylon_milestone()
+    }
+
+    // ts: Engine.applyApplicableOps, turnRule
+    fn add_turn_rule(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let kind = op
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("turnRule: no kind"))?;
+        guard(kind == "next-card-saving", "turnRule: zathrasPlayCount")?;
+        let card_action = if matches!(kind, "ignore-player-power" | "meddling-fleet-tax") {
+            None
+        } else {
+            self.ongoing_action_id(source_id)?
+        };
+        let actor_seat = matches!(
+            kind,
+            "final-action"
+                | "temporary-aid"
+                | "ignore-player-power"
+                | "fleet-severe-to-leader"
+                | "relaxation"
+                | "ban-own-shadow-plays"
+                | "ban-own-vorlon-plays"
+        )
+        .then_some(actor);
+        let target_seat = matches!(
+            kind,
+            "ignore-character-strife"
+                | "ignore-player-power"
+                | "unrest-play-surcharge"
+                | "relaxation"
+                | "no-free-draws"
+                | "no-draws"
+                | "no-conflict-income"
+                | "automatic-conflict-support"
+        )
+        .then(|| self.target_seat(&borrowed(targets), actor));
+        let race = if matches!(kind, "avert-tension" | "meddling-fleet-tax") {
+            Some(match op.get("race").and_then(Value::as_str) {
+                Some(race) => race.to_owned(),
+                None => faction(&self.state, actor)?.race.clone(),
+            })
+        } else {
+            None
+        };
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let id = format!("turn-rule-{serial}");
+        let next_turn = op.get("nextTurn").and_then(Value::as_bool) == Some(true);
+        let turn = self.state.turn + i64::from(next_turn);
+        // `Number.MAX_SAFE_INTEGER` for a standing tax.
+        let end_turn = if kind == "meddling-fleet-tax" {
+            9_007_199_254_740_991
+        } else {
+            turn
+        };
+        let mut rule = serde_json::Map::new();
+        rule.insert("id".to_owned(), Value::from(id.as_str()));
+        rule.insert("kind".to_owned(), Value::from(kind));
+        rule.insert("sourceId".to_owned(), Value::from(source_id));
+        let optional = [
+            ("cardActionId", card_action),
+            ("actorSeat", actor_seat.map(str::to_owned)),
+            ("targetSeat", target_seat),
+            ("race", race),
+            (
+                "fromRace",
+                op.get("fromRace")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+            ),
+        ];
+        for (name, value) in optional {
+            if let Some(value) = value {
+                rule.insert(name.to_owned(), Value::from(value));
+            }
+        }
+        rule.insert("startTurn".to_owned(), Value::from(turn));
+        rule.insert("endTurn".to_owned(), Value::from(end_turn));
+        rule.insert("passedSeats".to_owned(), json!([]));
+        let rule = literal(Value::Object(rule))?;
+        self.state.turn_rules.get_or_insert_default().push(rule);
+        self.record_benefit(json!({
+            "kind": "turnRule",
+            "ruleEffectId": id,
+            "seatId": actor,
+            "amount": 1,
+        }))
+    }
+
+    // ts: Engine.applyApplicableOps, scheduleDrawObligation
+    fn schedule_draw_obligation(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+        amount: f64,
+    ) -> EngineResult<()> {
+        let kind = op
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("scheduleDrawObligation: no kind"))?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let id = format!("draw-obligation-{serial}");
+        let seat = if kind == "initiate-conflict" {
+            self.target_seat(&borrowed(targets), actor)
+        } else {
+            actor.to_owned()
+        };
+        let amount = safe_integer(amount, "scheduleDrawObligation")?;
+        self.record_benefit(json!({
+            "kind": "drawObligation",
+            "seatId": seat,
+            "amount": amount,
+            "ruleEffectId": id,
+        }))?;
+        let operation = self
+            .state
+            .operations
+            .last()
+            .filter(|op| op.rule_effect_id.as_deref() == Some(id.as_str()))
+            .map(|op| op.id.clone())
+            .ok_or_else(|| {
+                EngineError::Rejected(
+                    "Delayed Draw obligations require event provenance.".to_owned(),
+                )
+            })?;
+        let obligation = literal(json!({
+            "id": id,
+            "turn": self.state.turn + 1,
+            "kind": kind,
+            "amount": amount,
+            "seatId": seat,
+            "sourceId": source_id,
+            "operationId": operation,
+        }))?;
+        self.state
+            .draw_obligations
+            .get_or_insert_default()
+            .push(obligation);
+        Ok(())
+    }
+
+    // ts: Engine.applyApplicableOps, discardEnhancementReversibly
+    /// A stored contingency is not translated.
+    fn discard_enhancement_reversibly(
+        &mut self,
+        actor: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        // The fields TypeScript keeps of the discarded entry.
+        const KEPT: [&str; 46] = [
+            "faceDown",
+            "storedOnInstanceId",
+            "leaderOf",
+            "additionalLeaderOf",
+            "ongoingPromotion",
+            "aftermathOrigin",
+            "teamPlayerDiscount",
+            "designatedPlayer",
+            "designatedRace",
+            "protectedCharacter",
+            "namedEvent",
+            "zone",
+            "controllerSeat",
+            "attachedTo",
+            "sponsorshipInvestment",
+            "hostAbilitySelection",
+            "hostAbilitySnapshot",
+            "chosenSponsorshipRace",
+            "linkedInstanceId",
+            "continuous",
+            "printedDelta",
+            "enhancedFactionSeat",
+            "isaEnhancementRelay",
+            "uncontrolledGlobal",
+            "combatRestrictions",
+            "sustainedAbility",
+            "neutralizedAtGeneration",
+            "readySkips",
+            "entryGeneration",
+            "chaos",
+            "convertedCardType",
+            "convertedSubtypes",
+            "conversionMargin",
+            "readyCounterRound",
+            "readyHealingRound",
+            "effectCounters",
+            "resolutionDamageTurn",
+            "agendaQualificationReadyRound",
+            "actionStartPaymentTurn",
+            "actionDutyPaid",
+            "actionDutyOffered",
+            "discardOnDrawTurn",
+            "drawPenaltyTurn",
+            "councilPenaltyActive",
+            "racialHomeworldRace",
+            "loyaltyRace",
+        ];
+        let missing = || {
+            EngineError::Rejected("Choose a card in play or a stored contingency.".to_owned())
+        };
+        let id = targets.first().ok_or_else(missing)?;
+        let target = self.state.instances.get(id).ok_or_else(missing)?;
+        guard(
+            js::truthy_str(target.stored_on_instance_id.as_deref()),
+            "discardEnhancementReversibly: a stored contingency",
+        )?;
+        if !self.in_play(target) {
+            return Err(missing());
+        }
+        let host = target.attached_to.clone();
+        let zone = target.zone;
+        let mut written = serde_json::to_value(target)
+            .map_err(|error| EngineError::Unrepresentable(format!("a card: {error}")))?;
+        let mut discarded = serde_json::Map::new();
+        if let Some(fields) = written.as_object_mut() {
+            for name in KEPT {
+                if let Some(value) = fields.remove(name) {
+                    discarded.insert(name.to_owned(), value);
+                }
+            }
+        }
+        let mut children = Vec::new();
+        for child in self.attached_descendants(id)? {
+            let card = self.instance(&child)?;
+            children.push(json!({
+                "id": child,
+                "zone": card.zone,
+                "generation": card.entry_generation,
+            }));
+        }
+        self.remove_instance(id, ZoneName::Discard)?;
+        let target = self.instance(id)?;
+        if self.in_play(target) {
+            return Ok(());
+        }
+        let mut record = serde_json::Map::new();
+        record.insert("kind".to_owned(), Value::from("eventZoneChange"));
+        record.insert("seatId".to_owned(), Value::from(actor));
+        record.insert("amount".to_owned(), Value::from(1));
+        record.insert("targetInstanceId".to_owned(), Value::from(id.as_str()));
+        record.insert(
+            "targetEntryGeneration".to_owned(),
+            Value::from(target.entry_generation),
+        );
+        record.insert("zoneChange".to_owned(), Value::from("discard"));
+        record.insert("zoneBefore".to_owned(), json!(zone));
+        record.insert(
+            "priorController".to_owned(),
+            Value::from(target.controller_seat.as_str()),
+        );
+        record.insert("discardedEnhancement".to_owned(), Value::Object(discarded));
+        record.insert("discardedChildren".to_owned(), Value::from(children));
+        if let Some(host) = host.and_then(|host| self.state.instances.get(&host)) {
+            record.insert(
+                "restoredHostGeneration".to_owned(),
+                Value::from(host.entry_generation),
+            );
+        }
+        self.record_benefit(Value::Object(record))
+    }
+
+    // ts: Engine.applyApplicableOps, promoteReversibly
+    fn promote_reversibly(&mut self, actor: &str, targets: &[String]) -> EngineResult<()> {
+        let missing = || {
+            EngineError::Rejected("Choose a card in play or a stored contingency.".to_owned())
+        };
+        let id = targets.first().ok_or_else(missing)?;
+        let target = self.state.instances.get(id).ok_or_else(missing)?;
+        if !self.in_play(target) {
+            return Err(missing());
+        }
+        guard(
+            js::truthy_str(target.stored_on_instance_id.as_deref()),
+            "promoteReversibly: a stored card",
+        )?;
+        let host = target.attached_to.clone();
+        let zone = target.zone;
+        let mut children = Vec::new();
+        for child in self.attached_descendants(id)? {
+            let card = self.instance(&child)?;
+            children.push(json!({
+                "id": child,
+                "zone": card.zone,
+                "generation": card.entry_generation,
+            }));
+        }
+        let fee = self.agenda_round_fee(actor)?;
+        if let Some(error) = self.pay_influence(actor, fee)? {
+            return Err(EngineError::Rejected(error));
+        }
+        let target = self.instance(id)?;
+        if self.def(target)?.primary_type != CardType::Character
+            || target.zone != ZoneName::Support
+            || (self.promotion_restriction(target)? && !self.promotion_permission(target)?)
+        {
+            return Err(EngineError::Rejected(
+                "That character cannot be promoted.".to_owned(),
+            ));
+        }
+        self.move_zone(id, ZoneName::InnerCircle)?;
+        self.instance_mut(id)?.face_down = false;
+        let target = self.instance(id)?;
+        let mut record = serde_json::Map::new();
+        record.insert("kind".to_owned(), Value::from("eventZoneChange"));
+        record.insert("seatId".to_owned(), Value::from(actor));
+        record.insert("amount".to_owned(), Value::from(1));
+        record.insert("targetInstanceId".to_owned(), Value::from(id.as_str()));
+        record.insert(
+            "targetEntryGeneration".to_owned(),
+            Value::from(target.entry_generation),
+        );
+        record.insert("zoneChange".to_owned(), Value::from("promote"));
+        record.insert("zoneBefore".to_owned(), json!(zone));
+        record.insert(
+            "priorController".to_owned(),
+            Value::from(target.controller_seat.as_str()),
+        );
+        record.insert("discardedChildren".to_owned(), Value::from(children));
+        if let Some(host) = host.and_then(|host| self.state.instances.get(&host)) {
+            record.insert(
+                "restoredHostGeneration".to_owned(),
+                Value::from(host.entry_generation),
+            );
+        }
+        self.record_benefit(Value::Object(record))
     }
 
     // ts: Engine.applyApplicableOps, a group source's targets
@@ -835,6 +1184,14 @@ impl Engine {
             "convertConflict" => self.convert_conflict(actor, source_id, op),
             "timeJumpWin" => self.time_jump_win(actor, source_id),
             "purgeMark" => self.purge_mark(source_id, op, targets),
+            "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "scheduleDrawObligation" => {
+                self.schedule_draw_obligation(actor, source_id, op, targets, amount()?)
+            }
+            "discardEnhancementReversibly" => {
+                self.discard_enhancement_reversibly(actor, targets)
+            }
+            "promoteReversibly" => self.promote_reversibly(actor, targets),
             "gainInfluence" => self.gain_from_source(source_id, actor, amount()?),
             "loseInfluence" => {
                 let victim = if who == Some("actor") || targets.is_empty() {

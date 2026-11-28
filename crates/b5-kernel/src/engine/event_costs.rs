@@ -615,7 +615,7 @@ impl Engine {
     }
 
     // ts: Engine.readyVorlonRequirementIncrease
-    fn ready_vorlon_requirement_increase(&self) -> EngineResult<f64> {
+    pub(crate) fn ready_vorlon_requirement_increase(&self) -> EngineResult<f64> {
         let mut sum = 0.0;
         for source in self.state.instances.values() {
             if self.in_play(source)
@@ -733,7 +733,7 @@ impl Engine {
     }
 
     // ts: Engine.technoMageCount
-    fn techno_mage_count(&self, actor: &str) -> EngineResult<f64> {
+    pub(crate) fn techno_mage_count(&self, actor: &str) -> EngineResult<f64> {
         let mut count = 0usize;
         for card in controlled(&self.state.instances, actor) {
             if !self.in_play(card) {

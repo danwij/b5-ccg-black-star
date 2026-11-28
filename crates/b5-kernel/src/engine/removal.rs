@@ -76,7 +76,7 @@ impl Engine {
     }
 
     // ts: Engine.attachedDescendants
-    fn attached_descendants(&self, host: &str) -> EngineResult<Vec<String>> {
+    pub(crate) fn attached_descendants(&self, host: &str) -> EngineResult<Vec<String>> {
         let mut result = Vec::new();
         self.visit_attached(host, &mut result, host)?;
         Ok(result)

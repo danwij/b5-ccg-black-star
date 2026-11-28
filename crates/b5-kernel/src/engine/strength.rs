@@ -643,6 +643,24 @@ impl Engine {
         }
     }
 
+    // ts: Engine.conflictTitle
+    pub(crate) fn conflict_title(
+        &self,
+        conflict: &ConflictState,
+        actor: &str,
+    ) -> EngineResult<String> {
+        let target = self.public_conflict_target_label(conflict, actor)?;
+        let against = target
+            .filter(|target| !target.is_empty())
+            .map(|target| format!(" against {target}"))
+            .unwrap_or_default();
+        Ok(format!(
+            "{}, started by {}{against}",
+            self.conflict_short_name(conflict, actor)?,
+            self.name(&conflict.initiator_seat)
+        ))
+    }
+
     // ts: Engine.conflictShortName
     fn conflict_short_name(&self, conflict: &ConflictState, actor: &str) -> EngineResult<String> {
         if conflict.face_down && conflict.initiator_seat != actor {

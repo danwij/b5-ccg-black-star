@@ -1177,7 +1177,7 @@ impl Engine {
         let reversible = event.target == EventBehaviorTarget::ReversibleEvent;
         guard(reversible, "eligibleReversiblePlays")?;
         let targets: Vec<&CardInstance> = if event.target_printed_cost_payment.is_some() {
-            self.ordinary_event_targets(actor, event)?
+            self.ordinary_event_targets(actor, card, event)?
         } else {
             let mut kept = Vec::new();
             for target in self.targets_for(actor, super::events::target_name(event.target))? {
@@ -1264,7 +1264,7 @@ impl Engine {
             return Ok(None);
         }
         let mut refs = Vec::new();
-        for target in self.ordinary_event_targets(actor, event)? {
+        for target in self.ordinary_event_targets(actor, card, event)? {
             if !target.face_down
                 && self.event_influence_cost(actor, card, Some(&target.id))?
                     <= self.payment_spendable(seat)?
