@@ -44,12 +44,14 @@ export class TableStatusWidget {
   }
 
   update(tension: TensionTableView, values: GlobalInfluenceValues, showPlaques = true,
-    factions: readonly PlayerResources[] = []): void {
+    factions: readonly PlayerResources[] = [], summary = false): void {
     this.tension.update(tension);
-    const width = Math.max(224, this.tension.panel.widthInPixels + 24);
+    this.tension.panel.isVisible = !summary && tension.races.length > 0;
+    const width = summary ? 306 : Math.max(224, this.tension.panel.widthInPixels + 24);
     const gridBottom = tension.races.length ? this.tension.panel.heightInPixels + 24 : 12;
-    this.unrestHeading.isVisible = factions.length > 0;
-    this.unrestHeading.topInPixels = gridBottom;
+    this.unrestHeading.text = summary ? "Politics  ▾" : "FACTION UNREST";
+    this.unrestHeading.isVisible = summary || factions.length > 0;
+    this.unrestHeading.topInPixels = summary ? 2 : gridBottom;
     this.unrestHeading.widthInPixels = width - 24;
     const ids = new Set(factions.map(faction => faction.seatId));
     for (const [id, row] of this.unrestRows) if (!ids.has(id)) {
@@ -82,14 +84,15 @@ export class TableStatusWidget {
       }
     });
     const top = gridBottom + (factions.length ? 32 + factions.length * 24 : 0);
-    const plaqueWidth = Math.min(240, width - 24), plaqueHeight = plaqueWidth * 248 / 660;
+    const plaqueWidth = summary ? 96 : Math.min(240, width - 24), plaqueHeight = plaqueWidth * 248 / 660;
     const pitch = plaqueHeight + 8;
     this.panel.widthInPixels = width;
-    this.panel.heightInPixels = top + (showPlaques ? order.length * pitch : 0) + 4;
+    this.panel.heightInPixels = summary ? (showPlaques ? 66 : 44) : top + (showPlaques ? order.length * pitch : 0) + 4;
     for (const [index, key] of order.entries()) {
       const plaque = this.plaques.get(key)!;
       plaque.image.isVisible = showPlaques;
-      plaque.image.topInPixels = top + index * pitch;
+      plaque.image.leftInPixels = summary ? (index - 1) * 98 : 0;
+      plaque.image.topInPixels = summary ? 24 : top + index * pitch;
       plaque.image.widthInPixels = plaqueWidth; plaque.image.heightInPixels = plaqueHeight;
       if (!showPlaques || plaque.value === values[key] || typeof document === "undefined") continue;
       const canvas = document.createElement("canvas");

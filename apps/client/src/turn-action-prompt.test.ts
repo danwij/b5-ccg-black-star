@@ -53,6 +53,11 @@ describe("nonmodal match command prompts", () => {
     expect(selection.choose(input, rowId)).toBeUndefined();
     sync();
     expect(box().isChecked).toBe(true);
+    f.view.setChatSheetOpen(true);
+    expect(row()).toBeUndefined();
+    f.view.setChatSheetOpen(false);
+    expect(box().isChecked).toBe(true);
+    expect(f.onAction).not.toHaveBeenCalled();
     expect(row().textBlock.text).toBe(options[0].label);
     if (count === 2) selection.choose(input, "local:selection:toggle:sustain:pilot");
     expect(selection.choose(input, "local:selection:confirm")).toEqual(options.map(option => option.id));
@@ -352,7 +357,7 @@ describe("nonmodal match command prompts", () => {
 
   it("places the prompt away from a card when another corner is clear", () => {
     const card = { x: 900, y: 10, w: 100, h: 200 };
-    const rect = layoutTurnActionPrompt({ x: 292, y: 0, w: 988, h: 800 }, 1, [card]);
+    const rect = layoutTurnActionPrompt({ x: 292, y: 0, w: 988, h: 800 }, 1);
     expect(rect.x + rect.w <= card.x || rect.x >= card.x + card.w || rect.y >= card.y + card.h).toBe(true);
   });
 
@@ -439,7 +444,7 @@ describe("edge decision dock", () => {
 });
 
  describe("decision placement clear of public status", () => {
-  it("centers an expanded compact decision while keeping its collapsed control at an edge", () => {
+  it("left-aligns an expanded desktop decision while keeping its collapsed control at an edge", () => {
     const f=setup(1280,800);
     f.live.turnPrompt={key:"compact",compact:true,startCollapsed:true,label:"Your action",question:"Choose an action.",actions:[{id:"pass",label:"Pass"}]};
     f.sync();
@@ -447,14 +452,14 @@ describe("edge decision dock", () => {
     expect(dock.y).toBeGreaterThan(650);
     f.view.perform("turn-prompt:show");
     const expanded=Reflect.get(f.view,"turnPromptRect");
-    expect(expanded.x+expanded.w/2).toBe(640);
-    expect(expanded.y+expanded.h/2).toBe(400);
+    expect(expanded.x).toBe(12);
+    expect(expanded.y+expanded.h/2).toBe((800+Reflect.get(f.view,"resourceHud").call(f.view).height)/2);
     expect(expanded.y).toBeLessThan(dock.y);
   });
-  it("centers a decision in open board space", () => {
+  it("anchors a decision beside open board space", () => {
     const board = {x: 292, y: 100, w: 900, h: 650};
     const rect = layoutTurnActionPrompt(board, 4);
-    expect(rect.x + rect.w / 2).toBe(board.x + board.w / 2);
+    expect(rect.x).toBe(board.x + 12);
     expect(rect.y + rect.h / 2).toBe(board.y + board.h / 2);
   });
   it("reserves the desktop tension/influence column", () => {

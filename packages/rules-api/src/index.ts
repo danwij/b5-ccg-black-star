@@ -493,6 +493,8 @@ export interface VisualPlacementRequest {
 }
 
 export interface LegalDecisionDescription {
+  /** Chooser-only normal Border Raid effects, keyed by the authorized target option. */
+  borderRaidTargets?: Record<string, { targetSeat: string; defendingSeats: string[]; lossSeats: string[] }>;
   /** Chooser-only card-authorized proposal prompt, distinct from chat. */
   monitoredOpening?: boolean;
   handFilteringBottom?:{sourceRef:string;remaining:number;cards:FilteringCard[];protectedRefs:string[]};

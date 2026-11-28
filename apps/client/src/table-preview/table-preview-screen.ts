@@ -484,10 +484,16 @@ export class TablePreviewScreen {
     }
   }
 
+  private chatSheetOpen = false;
+  setChatSheetOpen(open: boolean): void {
+    if (this.chatSheetOpen === open) return;
+    this.chatSheetOpen = open; this.syncTurnPrompt();
+  }
+
   private syncTurnPrompt(): void {
     if (this.choiceSubmissionRefs) return;
     const prompt = this.live?.turnPrompt;
-    const visible = prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
+    const visible = !this.chatSheetOpen && prompt && !this.discardBrowserSeat && !this.state?.inspectingId;
     const collapsed = prompt?.key === this.dismissedTurnPrompt || Boolean(prompt?.startCollapsed && prompt.key !== this.expandedTurnPrompt);
     const layout = this.chromeLayout();
     const board = { ...layout.board, y: Math.max(layout.board.y, this.resourceHud().height) };
@@ -496,8 +502,9 @@ export class TablePreviewScreen {
     if (status && status.x - board.x >= 384) board.w = Math.min(board.w, status.x - board.x - 12);
     if (prompt?.key !== this.turnPromptContext) { this.turnPromptPageIndex = 0; this.turnPromptContext = prompt?.key ?? ""; }
     const inspectionFacesReady = [
+      ...((prompt?.sponsorSheet || prompt?.borderRaid) && prompt.source ? [prompt.source.viewRef] : []),
       ...(prompt?.inspectionCards ?? []).map(card => card.viewRef),
-      ...(prompt?.actions ?? []).flatMap(action => action.showFace && action.viewRef ? [action.viewRef] : []),
+      ...(prompt?.actions ?? []).flatMap(action => (action.showFace || prompt?.borderRaid) && action.viewRef ? [action.viewRef] : []),
     ].map(ref => this.faceCanvases.has(ref));
     const key = visible ? `${prompt.key}:${prompt.contentKey}:${board.x}:${board.y}:${board.w}:${board.h}:${this.turnPromptPageIndex}:${collapsed}:${Boolean(prompt.attention)}:${inspectionFacesReady}` : "";
     if (key === this.turnPromptKey || !this.ui) return;
@@ -509,12 +516,25 @@ export class TablePreviewScreen {
     this.turnPromptRect = null; this.turnPromptButtons.clear();
     if (!visible) return;
     if (collapsed) {
-      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])], prompt.commit ? 320 : 200);
+      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, layout.compact) :
+        this.decisionDock.place(prompt.key, board, [...this.getCardScreenRects(), ...(status ? [status] : [])], prompt.commit ? 320 : 200);
       const dock = new Rectangle("target-decision-dock");
       dock.thickness = 0; dock.widthInPixels = rect.w; dock.heightInPixels = rect.h;
       dock.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; dock.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       dock.leftInPixels = rect.x; dock.topInPixels = rect.y; dock.zIndex = 30;
-      const button = this.makeButton("turn-prompt:show", prompt.label ?? "Decision pending");
+      const button = this.makeButton("turn-prompt:show", prompt.sponsorSheet ?? prompt.label ?? "Decision pending");
+      if (prompt.sponsorSheet && button.textBlock) {
+        button.textBlock.textWrapping = true;
+        button.textBlock.paddingBottomInPixels = 36;
+        const action = new TextBlock("list-sponsors", "List eligible sponsors");
+        action.heightInPixels = 32; action.fontSize = 15; action.color = "#c6e4f4";
+        action.verticalAlignment = Control.VERTICAL_ALIGNMENT_BOTTOM;
+        action.isHitTestVisible = false; button.addControl(action);
+        if (prompt.source) {
+          button.textBlock.paddingLeftInPixels = 68;
+          this.addPromptFace(button, prompt.source.viewRef, {w:52,h:75}, -18);
+        }
+      }
       button.widthInPixels = prompt.commit ? rect.w - 108 : rect.w; button.heightInPixels = rect.h;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
       button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
@@ -534,15 +554,14 @@ export class TablePreviewScreen {
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
     this.turnPromptPageIndex = page.page;
-    const obstacles = [...this.getCardScreenRects(), ...(status ? [status] : [])];
-    const rect = layoutTurnActionPrompt({x:0,y:0,w:this.canvas.clientWidth || 1280,h:this.canvas.clientHeight || 800}, page.actions.length, obstacles, page.height);
+    const rect = layoutTurnActionPrompt(board, page.actions.length, page.height, layout.compact);
     this.turnPromptRect = rect;
     const panel = new Rectangle("turn-action-prompt");
     panel.width = `${rect.w}px`; panel.height = `${rect.h}px`;
     panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
     panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.left = `${rect.x}px`; panel.top = `${rect.y}px`;
-    panel.background = "#102018"; panel.color = "#f5cf72"; panel.thickness = 2; panel.cornerRadius = 8;
+    panel.background = "#142431"; panel.color = "#577182"; panel.thickness = 1; panel.cornerRadius = 8;
     panel.isPointerBlocker = true; panel.zIndex = 30;
     this.ui.addControl(panel); this.turnPromptPanel = panel;
     const title = bodyText("turn-prompt-title", 18, 36);
@@ -559,13 +578,19 @@ export class TablePreviewScreen {
       source.top = "44px"; source.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       source.color = "#f5cf72";
       if (source.textBlock) { source.textBlock.textWrapping = true; source.textBlock.color = "#f5cf72"; }
+      if (prompt.borderRaid) this.addPromptFace(source, prompt.source.viewRef, {w:26,h:37});
       panel.addControl(source); this.turnPromptButtons.set(id, source);
       this.promptPreviewRefs.set(id, prompt.source.viewRef);
     }
-    const note = bodyText("turn-prompt-note", 14, page.noteHeight);
-    note.text = prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
+    const note = bodyText("turn-prompt-note", 14, prompt.borderRaid ? 28 : page.noteHeight);
+    note.text = prompt.borderRaid?.state ?? prompt.question ?? "Choose an action."; note.width = `${rect.w - 24}px`;
     note.top = `${page.noteTop}px`; note.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
     panel.addControl(note);
+    for (const row of page.raidSections) {
+      const text = bodyText("raid-consequence",row.size,row.h); text.text=row.text; text.color=row.color;
+      text.widthInPixels=rect.w-24; text.topInPixels=row.y; text.verticalAlignment=Control.VERTICAL_ALIGNMENT_TOP;
+      panel.addControl(text);
+    }
     const inspectionCards = prompt.inspectionCards ?? [];
     const cardLeft = (rect.w - inspectionCards.length * (page.cardWidth + 8) + 8) / 2;
     inspectionCards.forEach((card, index) => {
@@ -582,7 +607,7 @@ export class TablePreviewScreen {
     });
     page.actions.forEach((action, index) => {
       const id = `legal:${action.id}`;
-      const button = this.makeButton(id, action.label, action.selected);
+      const button = this.makeButton(id, prompt.borderRaid && action.selected ? `✓ ${action.label}` : action.label, action.selected);
       const columns = page.columns, width = (rect.w - 24 - (columns - 1) * 8) / columns;
       button.width = `${width}px`; button.height = `${page.buttonHeight}px`;
       button.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
@@ -605,18 +630,23 @@ export class TablePreviewScreen {
           button.textBlock.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
         }
       }
+      if (prompt.borderRaid && action.viewRef && width >= 110) {
+        if (button.textBlock) button.textBlock.paddingLeftInPixels = 36;
+        this.addPromptFace(button,action.viewRef,{w:24,h:34});
+      }
       if (action.showFace && action.viewRef) {
         if (button.textBlock) button.textBlock.paddingLeftInPixels = page.faceWidth + 16;
         this.addPromptFace(button, action.viewRef, { w: page.faceWidth, h: page.faceHeight });
       }
       panel.addControl(button); this.turnPromptButtons.set(id, button);
-      if (action.viewRef) this.promptPreviewRefs.set(id, action.viewRef);
+      if (action.viewRef && !prompt.borderRaid) this.promptPreviewRefs.set(id, action.viewRef);
     });
     if (prompt.commit) {
       const id = `legal:${prompt.commit.id}`, button = this.makeButton(id, prompt.commit.label);
       button.width = `${rect.w - 24}px`; button.height = "44px";
       button.top = `${rect.h - 48}px`; button.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
       button.isEnabled = !prompt.commit.disabled;
+      if (prompt.borderRaid && button.textBlock) { button.background = "#e6c986"; button.textBlock.color = "#182630"; }
       panel.addControl(button); this.turnPromptButtons.set(id, button);
     }
     if (page.pages > 1) for (const [direction, label, enabled] of [
@@ -631,7 +661,7 @@ export class TablePreviewScreen {
     }
   }
 
-  private addPromptFace(button: Button, viewRef: string, size?: { w: number; h: number }): void {
+  private addPromptFace(button: Button, viewRef: string, size?: { w: number; h: number }, top = 0): void {
     const face = this.faceCanvases.get(viewRef);
     if (!face) return;
     const url = this.faceUrls.get(viewRef) ?? face.toDataURL("image/png");
@@ -640,7 +670,7 @@ export class TablePreviewScreen {
     image.stretch = GuiImage.STRETCH_UNIFORM;
     image.isHitTestVisible = false;
     if (size) {
-      image.widthInPixels = size.w; image.heightInPixels = size.h;
+      image.widthInPixels = size.w; image.heightInPixels = size.h; image.topInPixels = top;
       image.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT; image.leftInPixels = 8;
     }
     button.addControl(image);
@@ -907,6 +937,7 @@ export class TablePreviewScreen {
   private guiCamera: FreeCamera | null = null;
   private ui: AdvancedDynamicTexture | null = null;
   private statusWidget: TableStatusWidget | null = null;
+  private politicsExpanded = false;
   private phoneStatusWidget: TableStatusWidget | null = null;
   private tutorialArea?: TutorialArea;
   private tutorialAreaCompact?: boolean;
@@ -1344,10 +1375,12 @@ export class TablePreviewScreen {
       const piles = this.live.discardPiles ?? [];
       const open = piles.find(pile => pile.seatId === this.discardBrowserSeat);
       return [
+        ...(!this.live.transport && !this.chromeLayout().compact ? [{id:"politics",label:this.politicsExpanded ? "Collapse politics" : "Expand politics and tension",disabled:false}] : []),
         ...(this.sideAttachments?.isVisible && this.sideAttachmentRef ? [{ id: "preview:attachments", label: this.sideAttachments.textBlock?.text ?? "View attached cards", disabled: false }] : []),
         ...(this.live.boardChoiceActions?.filter(action => !this.live!.actions.some(other => other.id === action.id)) ?? []),
         ...[...this.turnPromptButtons].filter(([id]) => id !== "turn-prompt:hide" && id.startsWith("turn-prompt:"))
           .map(([id, button]) => ({ id, label: id.startsWith("turn-prompt:review:") ? `Inspect ${button.textBlock?.text}`
+            : id === "turn-prompt:show" && this.live?.turnPrompt?.sponsorSheet ? `${this.live.turnPrompt.sponsorSheet}. List eligible sponsors`
             : id === "turn-prompt:inspect" ? `Inspect ${this.live!.turnPrompt?.source?.name}` : button.textBlock?.text ?? "Decision pending", disabled: false })),
         ...(this.live.turnPrompt && !this.turnPromptButtons.has("turn-prompt:show") && !this.discardBrowserSeat && !this.state?.inspectingId
           ? [{ id: "turn-prompt:hide", label: "Hide decision prompt", disabled: false }] : []),
@@ -1420,7 +1453,7 @@ export class TablePreviewScreen {
         const label = chaosTokenLabel(this.live!.presentation.publicCards.get(card.instanceId));
         return label ? [`${card.name}: ${label}`] : [];
       }).join("\n");
-      return (this.choiceSubmissionPrompt ? this.choiceSubmissionPrompt + "\n" : "") + this.live.status + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
+      return (this.choiceSubmissionPrompt ? this.choiceSubmissionPrompt + "\n" : "") + this.live.status + (this.live.turnPrompt?.borderRaid ? "\n" + this.live.turnPrompt.question : "") + `\n${this.live.presentation.tensionTable?.description ?? tensionTableView().description}` + (power ? `\n${powerCalculationText(power)}` : "") + (chaos ? `\n${chaos}` : "");
     }
     const state = this.requireState();
     const selected = state.cards.find((card) => card.instanceId === state.selectedId);
@@ -1444,6 +1477,9 @@ export class TablePreviewScreen {
   }
 
   perform(id: string): void {
+    if (id === "politics" && this.live && !this.live.transport && !this.chromeLayout().compact) {
+      this.politicsExpanded = !this.politicsExpanded; this.fitStatusWidget(); this.syncTurnPrompt(); this.handlers.onAccessibility(); return;
+    }
     if (id === "preview:attachments") {
       const ref = this.sideAttachmentRef;
       if (ref && this.live) {
@@ -2146,6 +2182,7 @@ export class TablePreviewScreen {
     const ui = AdvancedDynamicTexture.CreateFullscreenUI("preview-ui", true, scene);
     this.stats.guiUpload = installPartialGuiUpload(ui, scene.getEngine() as Engine);
     this.statusWidget = new TableStatusWidget();
+    this.statusWidget.panel.onPointerClickObservable.add(() => this.perform("politics"));
     ui.addControl(this.statusWidget.panel);
     this.ui = ui;
     fitGuiResolution(ui,this.canvas.clientWidth || 1280,this.canvas.clientHeight || 800,scene.getEngine().getRenderWidth());
@@ -2809,6 +2846,7 @@ export class TablePreviewScreen {
     if (this.tutorialArea === area && this.tutorialAreaCompact === compact) return;
     this.tutorialArea = area;
     this.tutorialAreaCompact = compact;
+    if (!compact && this.statusWidget) this.fitStatusWidget();
     if (!area) return;
     if (compact) {
       if (area === "hand") this.setPhoneSheet("hand", true);
@@ -2994,8 +3032,11 @@ export class TablePreviewScreen {
       const oldSize = `${table.widthInPixels}:${table.heightInPixels}`;
       table.leftInPixels = -20;
       table.topInPixels = 16 + (this.live?.transport ? REPLAY_HEADER_HEIGHT : 0);
+      const interactive = Boolean(this.live && !this.live.transport && !compact);
+      const folded = interactive && !this.politicsExpanded && this.tutorialArea !== "tensions" && this.tutorialArea !== "sharedInfluence";
+      table.isHitTestVisible = interactive; table.isPointerBlocker = interactive;
       this.statusWidget.update(this.live?.presentation.tensionTable ?? tensionTableView(undefined, this.previewTensionRaces),
-        this.state, this.influenceStyle === "plaques", this.live?.presentation.resourcePlayers);
+        this.state, this.influenceStyle === "plaques", folded ? [] : this.live?.presentation.resourcePlayers, folded);
       table.isVisible = !compact;
       const transport = this.live?.transport ? replayTransportHeight(this.canvas.clientWidth || 1280) : 0;
       const scale = Math.min(1, Math.max(1, (this.canvas.clientHeight || 800) - table.topInPixels - 16 - transport) / table.heightInPixels);

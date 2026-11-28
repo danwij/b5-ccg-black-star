@@ -22,7 +22,11 @@ export class ChoiceSelection {
 
   private sync(observation: SeatObservation): void {
     const context = `${observation.recipient}:${observation.version}:${observation.pending?.decisionId ?? ""}`;
-    if (context !== this.context) { this.context = context; this.selected.clear(); this.submitted = false; }
+    if (context !== this.context) {
+      this.context = context; this.selected.clear(); this.submitted = false;
+      const pending = observation.pending, first = pending?.decision?.options[0]?.id;
+      if (pending?.youAreChooser && first && pending.decision?.borderRaidTargets?.[first]) this.selected.add(first);
+    }
   }
 
   retry(): void { this.submitted = false; }
@@ -32,6 +36,19 @@ export class ChoiceSelection {
     const pending = observation.pending, decision = pending?.decision;
     if (!pending?.youAreChooser || !decision) return observation;
     const sustain = decision.kind === "sustain" && decision.options.some(option => option.id === SUSTAIN_NONE);
+    if (decision.borderRaidTargets && !this.submitted) {
+      const selected = decision.options.find(option => this.selected.has(option.id) && decision.borderRaidTargets?.[option.id]);
+      const options = decision.options.map(option => {
+        const seat = decision.borderRaidTargets?.[option.id]?.targetSeat;
+        const ref = observation.factions.find(f => f.seatId === seat)?.ambassadorViewRef;
+        return {...option, id: TOGGLE + option.id, ...(ref ? {targetRefs:[ref]} : {})};
+      });
+      const confirm = selected ? [{id:CONFIRM, label:`Target ${selected.label}`, explanation:"Confirm the selected target"}] : [];
+      return {...observation, localSelectedOptionIds:[...this.selected],
+        pending:{...pending, decision:{...decision, options}},
+        legalActions:[...options.map(o => ({...o, explanation:o.label})), ...confirm,
+          ...observation.legalActions.filter(a => a.id.startsWith("anytime-"))]};
+    }
     if (!sustain && decision.min === 1 && decision.max === 1) {
       if (!this.submitted) return observation;
       const label = decision.options.find(option => this.selected.has(option.id))?.label;
@@ -59,6 +76,14 @@ export class ChoiceSelection {
     const decision = observation.pending?.decision;
     if (!observation.pending?.youAreChooser || !decision || this.submitted) return;
     const sustain = decision.kind === "sustain" && decision.options.some(option => option.id === SUSTAIN_NONE);
+    if (decision.borderRaidTargets) {
+      const target = optionId === CONFIRM ? [...this.selected][0] : optionId.startsWith(TOGGLE) ? optionId.slice(TOGGLE.length) : undefined;
+      if (!target || !decision.borderRaidTargets[target] || !decision.options.some(o => o.id === target)) return;
+      this.selected = new Set([target]);
+      if (optionId !== CONFIRM) return;
+      this.submitted = true;
+      return [target];
+    }
     if (!sustain && decision.min === 1 && decision.max === 1) {
       if (!decision.options.some(option => option.id === optionId)) return;
       this.selected = new Set([optionId]);

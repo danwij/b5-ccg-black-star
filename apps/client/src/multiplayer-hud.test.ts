@@ -29,7 +29,7 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
  vi.stubGlobal('window',win);vi.stubGlobal('document',{activeElement:null,documentElement:{style:{setProperty:vi.fn()}},getElementById:()=>null,createElement:()=>({dataset:{},focus:vi.fn()})});
  const o={recipient:'you',cards:[],factions:[{seatId:'you',displayName:'You'},{seatId:'other',displayName:'Other'}],initiative:['you','other'],conflicts:[],log:[]} as unknown as import('@b5/rules-api').SeatObservation;
  try{
-  hud.show(o,'other',true,false);expect(hud.height).toBe(44);expect(canvas.style).toMatchObject({display:'none'});
+  hud.show(o,'other',true,false);expect(hud.height).toBe(78);expect(canvas.style).toMatchObject({display:'none'});
   Reflect.set(hud,'pinned',true);
   hud.show(o,'other',true,false);expect(allocated).toHaveBeenCalledTimes(2);
   hud.show({...o,activeSeat:'other'},'other',true,false);expect(allocated).toHaveBeenCalledTimes(2);
@@ -60,9 +60,9 @@ it('retains backing pixels across opponent updates and resets transforms at DPR 
   expect(hud.height).toBe(stableHeight);
   const resized=win.dispatchEvent.mock.calls.length;
   Reflect.set(hud,'pinned',false);Reflect.set(hud,'hovered',false);hud.show(large,'seat-1',true,false);
-  expect(canvas.style).toMatchObject({display:'none'});expect(hud.height).toBe(44);
+  expect(canvas.style).toMatchObject({display:'none'});expect(hud.height).toBe(78);
   Reflect.set(hud,'hovered',true);hud.show(large,'seat-1',true,false);
-  expect(canvas.style).toMatchObject({display:'block'});expect(hud.height).toBe(44);
+  expect(canvas.style).toMatchObject({display:'block'});expect(hud.height).toBe(78);
   expect(win.dispatchEvent.mock.calls.length).toBe(resized);
  }finally{vi.unstubAllGlobals();}
 });

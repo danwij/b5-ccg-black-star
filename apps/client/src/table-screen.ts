@@ -101,6 +101,11 @@ export class TableScreen {
     return this.layout ? tutorialAreas2d(area, this.layout, this.resourceRects, width) : [];
   }
 
+  setChatSheetOpen(open: boolean): void {
+    if (this.overlay.visible === !open) return;
+    this.overlay.visible = !open;
+    this.handlers.onRender?.();
+  }
   isTurnPromptVisible(): boolean { return this.turnPromptVisible; }
   inspectPromptSource(): void {
     if (this.turnPromptVisible && this.currentPromptSource) this.handlers.onInspectSource?.(this.currentPromptSource.viewRef);
@@ -423,13 +428,34 @@ export class TableScreen {
       (!prompt.startCollapsed || prompt.key === this.expandedTurnPrompt) && !this.browsingDiscardSeat);
     if (!prompt || this.browsingDiscardSeat) return;
     const board = { x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom };
+    const handTop = this.layout?.ownHand[0]?.y;
+    if (width < 900 && handTop && handTop - board.y > 280) board.h = handTop - board.y;
+    const token = this.renderToken;
+    const drawFace = (card: PublicCard, x: number, y: number, w: number) => {
+      const face = matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null);
+      const tile = new Container();
+      tile.eventMode = "none"; tile.position.set(x, y); this.overlay.addChild(tile);
+      void composeCard(face, w, () => this.handlers.onRender?.()).then(node => {
+        if (token !== this.renderToken || !tile.parent) { node.destroy({ children: true }); return; }
+        tile.addChild(node); this.handlers.onRender?.();
+      });
+    };
     if (!this.turnPromptVisible) {
-      const rect = this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
+      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, width < 900) : this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
       const showWidth = prompt.commit ? rect.w - 108 : rect.w;
       this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
       if (prompt.attention) this.drawTurnAttention({ ...rect, w: showWidth });
-      const label = new Text({text: prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16}});
-      label.anchor.set(0.5); label.position.set(rect.x + showWidth / 2, rect.y + rect.h / 2);
+      const source = prompt.sponsorSheet && prompt.source && [...observation.hand, ...observation.cards].find(card => card.viewRef === prompt.source?.viewRef && !card.hidden);
+      const inset = source ? 64 : 0;
+      if (source) drawFace(source, rect.x + 8, rect.y + (rect.h - 37 - 75) / 2, 52);
+      if (prompt.sponsorSheet) {
+        this.overlay.addChild(new Graphics().roundRect(rect.x + 8, rect.y + rect.h - 37, rect.w - 16, 30, 5).fill(0x30506a));
+        const action = new Text({text: "List eligible sponsors", style: {fill: "#f7f3ea", fontSize: 15}});
+        action.anchor.set(0.5); action.position.set(rect.x + rect.w / 2, rect.y + rect.h - 22);
+        this.overlay.addChild(action);
+      }
+      const label = new Text({text: prompt.sponsorSheet ?? prompt.label ?? "Decision pending", style: {fill: "#f7f3ea", fontSize: 16, align: "center", wordWrap: true, wordWrapWidth: showWidth - inset - 16}});
+      label.anchor.set(0.5); label.position.set(rect.x + (showWidth + inset) / 2, rect.y + (rect.h - (prompt.sponsorSheet ? 37 : 0)) / 2);
       this.overlay.addChild(label);
       this.hits.push({...rect, w: showWidth, id: "turn-prompt:show", label: prompt.label ?? "Decision pending", kind: "menu", band: "chrome"});
       if (prompt.commit) {
@@ -443,29 +469,22 @@ export class TableScreen {
     }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
     this.turnPromptPageIndex = page.page;
-    const obstacles = [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")];
-    const rect = layoutTurnActionPrompt({x:0,y:0,w:width,h:height}, page.actions.length, obstacles, page.height);
+    const rect = layoutTurnActionPrompt(board, page.actions.length, page.height, width < 900);
     const panel = new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 8)
-      .fill(0x102018).stroke({ width: 2, color: 0xf5cf72 });
+      .fill(0x142431).stroke({ width: 1, color: 0x577182 });
     this.overlay.addChild(panel);
     const title = new Text({ text: prompt.label ?? "Your decision", style: { fill: "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 18 } });
     title.position.set(rect.x + 12, rect.y + 14); this.overlay.addChild(title);
-    const note = new Text({ text: prompt.question ?? "Choose an action.",
+    const note = new Text({ text: prompt.borderRaid?.state ?? prompt.question ?? "Choose an action.",
       style: { fill: "#c8d2c4", fontSize: 14, wordWrap: true, wordWrapWidth: rect.w - 24 } });
     note.position.set(rect.x + 12, rect.y + page.noteTop + 2); this.overlay.addChild(note);
+    for (const row of page.raidSections) {
+      const text = new Text({text:row.text, style:{fill:row.color, fontSize:row.size, wordWrap:true, wordWrapWidth:rect.w-24}});
+      text.position.set(rect.x+12, rect.y+row.y); this.overlay.addChild(text);
+    }
     this.hits.push({ id: "turn-prompt:panel", ...rect, label: "Your decision", kind: "menu", band: "chrome" });
     const inspectionCards = prompt.inspectionCards ?? [];
     const cardLeft = (rect.w - inspectionCards.length * (page.cardWidth + 8) + 8) / 2;
-    const token = this.renderToken;
-    const drawFace = (card: PublicCard, x: number, y: number, w: number) => {
-      const face = matchCardFace(card, catalog, observation.factions.find(faction => faction.seatId === card.controllerSeat)?.race ?? null);
-      const tile = new Container();
-      tile.eventMode = "none"; tile.position.set(x, y); this.overlay.addChild(tile);
-      void composeCard(face, w, () => this.handlers.onRender?.()).then(node => {
-        if (token !== this.renderToken || !tile.parent) { node.destroy({ children: true }); return; }
-        tile.addChild(node); this.handlers.onRender?.();
-      });
-    };
     inspectionCards.forEach(({ viewRef, name }, index) => {
       const x = rect.x + cardLeft + index * (page.cardWidth + 8), y = rect.y + page.cardTop;
       this.hits.push({ id: `turn-prompt:review:${viewRef}`, label: `Inspect ${name}`, viewRef, kind: "menu", band: "chrome",
@@ -493,16 +512,24 @@ export class TableScreen {
       if (!control.disabled) this.hits.push({ ...control, band: "chrome" });
       const action = page.actions.find(action => `action:${action.id}` === control.id);
       const selected = action?.selected;
-      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(selected ? 0x355e44 : appearance.decline ? 0x38251e : 0x1a3348);
+      const confirmRaid = prompt.borderRaid && control.id === `action:${prompt.commit?.id}`;
+      const background = new Graphics().roundRect(control.x, control.y, control.w, control.h, 6).fill(confirmRaid ? 0xe6c986 : selected ? 0x355e44 : appearance.decline ? 0x38251e : 0x1a3348);
       if (appearance.decline) background.stroke({width: 2, color: 0xe8ad8a});
       this.overlay.addChild(background);
       if (control.disabled) background.alpha = 0.45;
       const ref = control.id === "turn-prompt:inspect" ? prompt.source?.viewRef : action?.viewRef;
-      if (ref) {
+      if (ref && !prompt.borderRaid) {
         background.eventMode = "static";
         background.on("pointerenter", () => { void this.previewPromptCard(ref, observation, width, height, catalog); });
         background.on("pointerleave", () => this.clearPromptPreview());
       }
+      if (prompt.borderRaid && control.id === "turn-prompt:inspect" && prompt.source) {
+        const source = observation.pending?.decision?.sourceCard ?? [...observation.cards, ...observation.hand].find(c => c.viewRef === prompt.source?.viewRef);
+        if (source && !source.hidden) drawFace(source,control.x+8,control.y+3,26);
+      }
+      const thumbnail = prompt.borderRaid && action?.viewRef && control.w >= 110
+        ? observation.cards.find(c => c.viewRef === action.viewRef && !c.hidden) : undefined;
+      if (thumbnail) drawFace(thumbnail,control.x+6,control.y+(control.h-34)/2,24);
       const card = action?.showFace ? decisionChoiceCard(observation, action.id) : undefined;
       if (card) drawFace(card, control.x + 8, control.y + (control.h - page.faceHeight) / 2, page.faceWidth);
       const hasCheckbox = prompt.sustain && selected !== undefined;
@@ -514,9 +541,9 @@ export class TableScreen {
           .stroke({ width: 2, color: 0x102018 });
         this.overlay.addChild(checkbox);
       }
-      const textInset = hasCheckbox ? SUSTAIN_CHECKBOX_INSET : card ? page.faceWidth + 16 : 0;
-      const text = new Text({ text: appearance.label,
-        style: { fill: selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
+      const textInset = hasCheckbox ? SUSTAIN_CHECKBOX_INSET : card ? page.faceWidth + 16 : thumbnail ? 34 : 0;
+      const text = new Text({ text: prompt.borderRaid && selected ? `✓ ${appearance.label}` : appearance.label,
+        style: { fill: confirmRaid ? "#182630" : selected ? "#fff0b8" : appearance.decline ? "#ffe1cd" : control.id === "turn-prompt:inspect" ? "#f5cf72" : "#f7f3ea", fontFamily: "Georgia, serif", fontSize: 16, wordWrap: true, wordWrapWidth: control.w - 16 - textInset } });
       text.anchor.set(hasCheckbox ? 0 : 0.5, 0.5);
       text.position.set(control.x + (hasCheckbox ? textInset : (control.w + textInset) / 2), control.y + control.h / 2);
       text.eventMode = "none";

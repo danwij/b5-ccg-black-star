@@ -6,7 +6,7 @@ import { manageAdministration } from "./admin-ui";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
-import { conflictInspectionCard } from "./conflict-briefing";
+import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
 import { Application, Container } from "pixi.js";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import { buildCardInspector, type CardInspectorHandle } from "./card-inspector";
@@ -30,7 +30,8 @@ import { publicDiscardPile } from "./discard-pile";
 import type { ChoiceOption, SeatObservation } from "@b5/rules-api";
 import { TableScreen } from "./table-screen";
 import { graphicsLabel, loadTableGraphics, nextTableGraphics, saveTableGraphics } from "./table-graphics";
-import { MultiplayerHud } from "./multiplayer-hud";
+import { MATCH_HEADER_HEIGHT, MultiplayerHud } from "./multiplayer-hud";
+import { usesChatSheet } from "./table-chat-layout";
 import { TableChat, type TableChatView } from "./table-chat";
 import { createLiveMatchView } from "./table-preview/live-match-view";
 import type { TablePreviewScreen } from "./table-preview/table-preview-screen";
@@ -164,9 +165,16 @@ function showLiveLoading(): void {
   paint();
 }
 
-let boardTargetChoice: { version: number; source: string; options: ChoiceOption[]; prompt: string } | null = null;
+let boardTargetChoice: { version: number; seat: string; decisionId?: string; source: string; options: ChoiceOption[]; prompt: string } | null = null;
 
 function chooseMatchAction(id: string): void {
+  if (id.startsWith(CONFLICT_DETAILS_PREFIX)) {
+    const observation = tableObservation();
+    if (!observation || !boardTargetChoice?.options.some(option => option.id === id)) return;
+    const card = conflictDetailsCard(observation, id.slice(CONFLICT_DETAILS_PREFIX.length));
+    if (card) void openInspector(matchCardFace(card, catalog));
+    return;
+  }
   if (id === "local:targets:back") {
     const source = boardTargetChoice?.source;
     boardTargetChoice = null;
@@ -182,7 +190,14 @@ function tableObservation() {
   if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
   if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
   const back = {id: "local:targets:back", label: "Back to actions", explanation: "Return without committing"};
-  return { ...observation, legalActions: [...observation.legalActions.filter(action => boardTargetChoice!.options.some(option => option.id === action.id)), back],
+  const legalActions = boardTargetChoice.options.flatMap((option): SeatObservation["legalActions"] => {
+    if (option.id.startsWith(CONFLICT_DETAILS_PREFIX)) {
+      return [{ id: option.id, label: option.label, explanation: "Inspect without committing" }];
+    }
+    const action = observation.legalActions.find(entry => entry.id === option.id);
+    return action ? [{ ...action, label: option.label }] : [];
+  });
+  return { ...observation, legalActions: [...legalActions, back],
     pending: { ...observation.pending, decisionId: `targets:${observation.pending.decisionId}:${boardTargetChoice.options[0]?.id}`, publicPrompt: boardTargetChoice.prompt,
       decision: { ...observation.pending.decision, kind: "target", prompt: boardTargetChoice.prompt, options: [...boardTargetChoice.options, back] } } };
 }
@@ -202,13 +217,14 @@ function inspectMatchCard(viewRef: string): void {
   };
   const face = matchCardFace(card, catalog, observation.factions.find(seat => seat.seatId === card.controllerSeat)?.race ?? null);
   const actions = groupedCardActions(observation, viewRef).map(group => ({ label: group.label, invoke: () => {
-    if (group.actions.length === 1) { invoke(group.actions[0]!); return; }
     const current = session?.choiceObservation();
     if (current?.version !== observation.version) { closeInspector(); return; }
-    const options = cardActionTargets(observation, viewRef, group.actions);
+    const participation = conflictParticipationChoices(observation, viewRef, group.actions);
+    if (!participation.length && group.actions.length === 1) { invoke(group.actions[0]!); return; }
+    const options = participation.length ? participation : cardActionTargets(observation, viewRef, group.actions);
     if (options.length) {
       closeInspector(false);
-      boardTargetChoice = {version: observation.version, source: viewRef, options, prompt: `${group.label}: choose a target.`};
+      boardTargetChoice = {version: observation.version, seat: observation.recipient, decisionId: observation.pending?.decisionId, source: viewRef, options, prompt: `${group.label}: choose a target.`};
       void refresh(); return;
     }
     // Keep original labels here: attack variants and prices must remain distinguishable.
@@ -267,9 +283,12 @@ function syncLiveA11y(): void {
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.liveAction : undefined;
   a11y.replaceChildren();
   const status = document.createElement("div"); status.textContent = liveTable.getStatusText(); a11y.append(status);
+  const choice = tableObservation();
   for (const action of liveTable.getActions()) {
     const button = document.createElement("button");
     button.textContent = action.label; button.disabled = action.disabled; button.dataset.liveAction = action.id;
+    if (choice?.pending?.decision?.borderRaidTargets && action.id.startsWith("legal:local:selection:toggle:"))
+      button.setAttribute("aria-pressed", String(choiceIsSelected(choice, action.id.slice("legal:".length))));
     button.addEventListener("click", () => liveTable?.perform(action.id));
     button.addEventListener("focus", () => liveTable?.focusAction(action.id));
     a11y.append(button);
@@ -278,6 +297,7 @@ function syncLiveA11y(): void {
   tutorialPanel.syncAccessibility(a11y);
 }
 let socialPaintQueued = false;
+let pendingChatReturnLabel: string | undefined;
 
 const tableChat = new TableChat({
   send: (channel, text) => session?.sendChat(channel, text) ?? null,
@@ -286,6 +306,20 @@ const tableChat = new TableChat({
   toggleMic: () => { session?.toggleMicMute(); paintSocial(); },
   toggleSound: () => { session?.toggleSoundMute(); paintSocial(); },
   changed: () => paintSocial(),
+  returnToDecision: () => {
+    const first = a11y.querySelector<HTMLButtonElement>('[data-live-action="turn-prompt:show"], [data-action-id="turn-prompt:show"]')
+      ?? a11y.querySelector<HTMLButtonElement>('[data-live-action^="legal:"]:not(:disabled), [data-decision-option]:not(:disabled)');
+    if (!first) return;
+    // Give the decision context keyboard focus without previewing or choosing a card.
+    const heading = document.createElement("h2");
+    const observation = tableObservation();
+    const prompt = observation && turnActionPrompt(observation);
+    heading.textContent = prompt?.sponsorSheet ?? prompt?.label ?? "Your decision";
+    heading.tabIndex = -1;
+    first.before(heading);
+    heading.addEventListener("blur", () => heading.remove(), {once:true});
+    heading.focus({preventScroll:true});
+  },
 });
 
 /** Chat and call state for this seat, or null where there is nobody to talk to. */
@@ -294,6 +328,7 @@ function socialView(): TableChatView | null {
   if (mode !== "table" || !current || !lobby?.matchId || !observation || !current.socialEnabled()) return null;
   return {
     matchId: lobby.matchId, you: observation.recipient,
+    returnLabel: pendingChatReturnLabel,
     players: lobby.seats.map(seat => ({ seatId: seat.seatId, displayName: seat.displayName, human: seat.controller === "human" })),
     messages: current.chatMessages,
     call: {
@@ -306,7 +341,12 @@ function socialView(): TableChatView | null {
 /** Repaint the chat panel and the bar's chat and call buttons without rebuilding the table. */
 function paintSocial(redrawBar = true): void {
   const view = socialView();
-  tableChat.update(view, multiplayerHud.height || 44);
+  tableChat.update(view, multiplayerHud.height || MATCH_HEADER_HEIGHT);
+  const sheet = Boolean(view && tableChat.isOpen && !inspectFace && usesChatSheet(window.visualViewport?.width ?? window.innerWidth));
+  const sheetChanged = canvas.inert !== sheet;
+  canvas.inert = sheet; previewCanvas.inert = sheet; a11y.inert = sheet;
+  liveTable?.setChatSheetOpen(sheet); table?.setChatSheetOpen(sheet);
+  if (sheetChanged && !sheet) syncLiveA11y();
   multiplayerHud.setSocial(view ? {
     chatOpen: tableChat.isOpen, unread: tableChat.unread, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
     callSeats: view.call.seats, speakingSeats: view.call.speaking, mutedSeats: view.call.muted, focus: tableChat.barFocus,
@@ -375,6 +415,7 @@ function closeInspector(refreshTable = true): void {
   subtitles.setObscured(false);
   resultOverlay.setObscured(false);
   tableChat.setObscured(false);
+  multiplayerHud.setNoticeObscured(false);
   clearInspectorBridge();
   overlay.removeChildren();
   if (mode === "table" && liveTable) { setPreviewVisible(true); syncLiveA11y(); }
@@ -392,6 +433,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
   subtitles.setObscured(true);
   resultOverlay.setObscured(true);
   tableChat.setObscured(true);
+  multiplayerHud.setNoticeObscured(true);
   inspectorActions = actions;
   const navigation = mode === "practice" ? practiceSetup.inspectorNavigation(card) : undefined;
   const token = ++inspectorToken;
@@ -726,6 +768,10 @@ async function refresh(): Promise<void> {
       if(actor && actor!==choiceObservation.recipient && choiceObservation.factions.some(s=>s.seatId===actor)) opponentSeat=actor;
     }
     opponentSeat=choiceObservation.factions.find(s=>s.seatId===opponentSeat && s.seatId!==choiceObservation.recipient)?.seatId ?? choiceObservation.factions.find(s=>s.seatId!==choiceObservation.recipient)?.seatId;
+    const pending = choiceObservation.pending?.youAreChooser && choiceObservation.pending.decision;
+    pendingChatReturnLabel = pending && !choiceSubmission(choiceObservation)
+      ? pending.kind === "sponsor-pick" ? "Return to sponsor choice" : pending.kind === "action" ? "Return to your action" : "Return to decision"
+      : undefined;
     paintSocial(false);
     multiplayerHud.show(choiceObservation, opponentSeat, followActive, Boolean(inspectFace || boardTargetChoice || choiceObservation.pending?.youAreChooser));
     if (graphics !== "2d" && !graphicsFallback) {
@@ -752,6 +798,7 @@ async function refresh(): Promise<void> {
           }, view, graphics, signal);
           if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }
           liveTable = screen; liveLoading = false;
+          screen.setChatSheetOpen(previewCanvas.inert);
           clearPreviewGate();
           table?.dispose(); table = null;
           setPreviewVisible(true); screen.activate();
@@ -772,6 +819,7 @@ async function refresh(): Promise<void> {
     }
     const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
+    screen.setChatSheetOpen(canvas.inert);
     stage.addChild(screen.root);
     await screen.show(width, height, choiceObservation, statusMessage, catalog, session.lobby?.lab ? {
       note: session.lobby.labNote || "Mechanic lab",
@@ -781,7 +829,10 @@ async function refresh(): Promise<void> {
     a11y.replaceChildren();
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
-      const source = turnActionPrompt(choiceObservation)?.source;
+      const prompt = turnActionPrompt(choiceObservation), source = prompt?.source;
+      if (prompt?.borderRaid && prompt.question) {
+        const summary = document.createElement("p"); summary.textContent = prompt.question; a11y.append(summary);
+      }
       if (source) {
         const inspect = document.createElement("button"); inspect.textContent = `Inspect ${source.name}`;
         inspect.dataset.actionId = "turn-prompt:inspect";
@@ -791,7 +842,9 @@ async function refresh(): Promise<void> {
       const hide = document.createElement("button"); hide.textContent = "Hide decision prompt";
       hide.addEventListener("click", () => screen.hideTurnPrompt()); a11y.append(hide);
     } else if (turnActionPrompt(choiceObservation)) {
-      const show = document.createElement("button"); show.textContent = turnActionPrompt(choiceObservation)?.label ?? "Decision pending";
+      const prompt = turnActionPrompt(choiceObservation);
+      const show = document.createElement("button"); show.textContent = prompt?.sponsorSheet ? `${prompt.sponsorSheet}. List eligible sponsors` : prompt?.label ?? "Decision pending";
+      show.dataset.actionId = "turn-prompt:show";
       show.addEventListener("click", () => screen.showTurnPrompt()); a11y.append(show);
     }
     const leave = document.createElement("button");
@@ -857,6 +910,7 @@ async function refresh(): Promise<void> {
         legalCardActions(choiceObservation, session.tutorial.cardRef).some(entry => entry.id === action.id)) continue;
       const button = document.createElement("button");
       button.dataset.actionId = action.id;
+      button.dataset.decisionOption = "";
       button.textContent = action.label;
       if (action.id.startsWith("local:selection:toggle:")) {
         const selected = String(choiceIsSelected(choiceObservation, action.id));
@@ -945,7 +999,8 @@ function bindSessionListeners(): MatchSession {
     onObservation: (observation) => {
       const choice = session?.choiceObservation(), submission = choice && choiceSubmission(choice);
       if (choice && submission && paintChoiceSubmission(choice, submission.optionIds)) return;
-      boardTargetChoice = null;
+      if (boardTargetChoice && (boardTargetChoice.version !== observation.version || boardTargetChoice.seat !== observation.recipient ||
+          boardTargetChoice.decisionId !== observation.pending?.decisionId)) boardTargetChoice = null;
       // Read-only inspection remains open while public updates arrive.
       resultOverlay.show(matchResult(observation));
       if (observation.status !== "setup") {
@@ -1266,6 +1321,11 @@ canvas.addEventListener(
 
 window.addEventListener("keydown", (event) => {
   if(monitoredUI.modalOpen)return;
+  if (mode === "table" && !inspectFace && tableChat.isOpen &&
+      (canvas.inert || event.target instanceof HTMLElement && event.target.closest("[data-chat-key]"))) {
+    if (event.key === "Escape" && !event.isComposing) { event.preventDefault(); tableChat.toggle(false); }
+    return;
+  }
   if (mode === "practice" && inspectFace && !event.isComposing &&
     !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLElement && event.target.isContentEditable) &&
     (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
@@ -1273,7 +1333,7 @@ window.addEventListener("keydown", (event) => {
     if (navigation) { event.preventDefault(); if (event.key === "ArrowLeft") navigation.previous(); else navigation.next(); return; }
   }
   if (mode === "replay" && !inspectFace) replayScreen.key(event);
-  if (mode === "table" && event.key === "Escape" && boardTargetChoice) {
+  if (mode === "table" && event.key === "Escape" && boardTargetChoice && !inspectFace) {
     event.preventDefault(); chooseMatchAction("local:targets:back"); return;
   }
   if (mode === "table" && liveTable && !inspectFace) liveTable.handleKey(event);

@@ -33,6 +33,16 @@ describe("table chat layout", () => {
     }
   });
 
+  it.each(viewports)("keeps the pending decision reachable at %ix%i", (width, height) => {
+    const { returnToDecision, panel, recipient, messages, compose } = tableChatLayout(width, height, 78, true, true);
+    expect(Boolean(returnToDecision)).toBe(width < 1040);
+    if (returnToDecision) {
+      expect(inside(returnToDecision, panel.w, panel.h)).toBe(true);
+      expect(returnToDecision.h).toBeGreaterThanOrEqual(44);
+      for (const control of [messages, recipient, compose]) expect(overlap(control, returnToDecision)).toBe(false);
+    }
+  });
+
   it("offers Join before the call and microphone, sound and leave during it, each a usable target", () => {
     expect(tableChatLayout(375, 812, 44, false).callButtons.map(button => button.id)).toEqual(["join"]);
     const buttons = tableChatLayout(375, 812, 44, true).callButtons;
@@ -54,7 +64,7 @@ describe("table chat layout", () => {
   });
 
   it("is narrower than a desktop table and full width on a phone", () => {
-    expect(tableChatLayout(1280, 800, 44, false).panel).toEqual({ x: 8, y: 52, w: 360, h: 440 });
+    expect(tableChatLayout(1280, 800, 44, false).panel).toEqual({ x: 912, y: 132, w: 360, h: 440 });
     expect(tableChatLayout(375, 812, 44, false).panel.w).toBe(359);
   });
 });

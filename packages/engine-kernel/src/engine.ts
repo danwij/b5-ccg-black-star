@@ -8698,7 +8698,13 @@ export class Engine {
     }
     if(conflict.won && conflict.discardSourceOnWin){const ref=conflict.discardSourceOnWin,source=this.state.instances[ref.id];if(source && source.entryGeneration===ref.generation && this.inPlay(source))this.removeInstance(source,"discard");}
     if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.racialFleetSkirmish && conflict.targetFactionSeat){
-      const source=conflictCard!;this.withConflictBenefit(conflict,()=>{if(!conflict.contested)this.applyOps(conflict.initiatorSeat,source,[{op:"loseInfluence",amount:1}],[`seat:${conflict.targetFactionSeat}`]);if(conflict.won&&conflict.support-conflict.opposition>=5)this.applyOps(conflict.initiatorSeat,source,[{op:"gainInfluence",amount:1}],[]);this.raiseSkirmishTensions(conflict);});
+      const source = conflictCard!, actor = conflict.initiatorSeat;
+      const { lossSeats } = this.borderRaidTarget(actor, faction(this.state, conflict.targetFactionSeat));
+      this.withConflictBenefit(conflict, () => {
+        if (!conflict.contested) for (const seat of lossSeats) this.applyOps(actor, source, [{op:"loseInfluence", amount:1}], [`seat:${seat}`]);
+        if (conflict.won && conflict.support - conflict.opposition >= 5) this.applyOps(actor, source, [{op:"gainInfluence", amount:1}], []);
+        this.raiseSkirmishTensions(conflict);
+      });
     }
     this.applyConflictCardRewards(conflict);
     this.recordEnhancementConflictWin(conflict);
@@ -8742,7 +8748,8 @@ export class Engine {
     const behavior=getBehavior(conflict.behaviorId)?.conflict;
     let possible=Boolean(conflict.war && !conflict.targetLocationId && conflict.targetFactionSeat && members.includes(conflict.targetFactionSeat));
     if(!conflict.declarationBlankedAtReveal && (behavior?.verdict==="blackmail" && target && members.includes(target) || behavior?.verdict==="disinformation" && members.includes(actor)))possible=true;
-    if(!conflict.declarationBlankedAtReveal && (behavior?.racialFleetSkirmish || behavior?.limitedStrike || behavior?.gunboatDiplomacy || behavior?.knowledgePowerChoice) && target && members.includes(target))possible=true;
+    if(!conflict.declarationBlankedAtReveal && (behavior?.limitedStrike || behavior?.gunboatDiplomacy || behavior?.knowledgePowerChoice) && target && members.includes(target))possible=true;
+    if (!conflict.declarationBlankedAtReveal && behavior?.racialFleetSkirmish && target && this.borderRaidTarget(actor, faction(this.state,target)).lossSeats.some(id => members.includes(id))) possible = true;
     if(behavior?.rewardNonLeadingSidesLoseInfluence || behavior?.rewardSupportExtremes)possible=true;
     if((behavior?.gunboatDiplomacy || behavior?.limitedStrike) && (behavior.gunboatDiplomacy && members.includes(actor) || activeFactions(this.state).some(seat=>target && seat.race===(conflict.targetRace??faction(this.state,target).race) && (!this.state.civilWarRaces.includes(seat.race) || seat.seatId===target) && members.includes(seat.seatId))))possible=true;
     if(behavior?.exchangeOutcomeInfluence && (members.includes(actor) || Boolean(target && members.includes(target))))possible=true;
@@ -24031,6 +24038,29 @@ export class Engine {
       this.prompt(this.choice({ questionSourceId: this.singleQuestionSource(offers.map(source => source.id)),chooserSeat:actor,kind:"list",optional:true,visibility:"chooser",prompt:`Reveal a contingency to prevent discarding ${this.def(target).name}?`,publicPrompt:`${this.name(actor)} may protect an enhancement.`,options:[{id:"decline",label:"Do not prevent the discard"},...offers.map(g=>({id:g.id,label:`Reveal ${this.def(g).name}`}))],min:1,max:1,resume:{flow:"guarded-discard",key}}));throw new RuleCommandPaused();
     }return false;
   }
+  private borderRaidTarget(actor: string, target: FactionState) {
+    const members = this.civicMembers(this.politicalRace(target)).map(seat => seat.seatId);
+    // R1 p29 joint military losses; the same-race raid exception is R2 p14.
+    return {
+      targetSeat: target.seatId,
+      defendingSeats: members,
+      lossSeats: faction(this.state, actor).race === target.race ? [target.seatId] : members,
+    };
+  }
+
+  private borderRaidTargets(pending: PendingChoice) {
+    if (pending.resume.flow !== "faction-conflict-target") return;
+    const partial = pending.resume.partial as Partial<ConflictState>;
+    if (partial.declarationBlankedAtReveal || !getBehavior(partial.behaviorId)?.conflict?.racialFleetSkirmish) return;
+    const targets: NonNullable<LegalDecisionDescription["borderRaidTargets"]> = {};
+    const participants = activeFactions(this.state);
+    for (const option of pending.options) {
+      const seat = participants.find(f => option.id === `faction-target:${f.seatId}`);
+      if (seat) targets[option.id] = this.borderRaidTarget(pending.chooserSeat, seat);
+    }
+    return targets;
+  }
+
   private raiseSkirmishTensions(conflict:ConflictState):void {
     const a=faction(this.state,conflict.initiatorSeat),b=faction(this.state,conflict.targetFactionSeat!),same=a.race===b.race;
     for(const [from,to]of [[a,b],[b,a]]){const key=tensionKey(same?from.factionId:this.politicalRace(from),same?to.factionId:this.politicalRace(to)),before=this.state.tensions[key]??2;this.setTension(key,before+1,conflict.initiatorSeat);this.recordTensionChange(key,(this.state.tensions[key]??2)-before);}
@@ -33887,6 +33917,7 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
             : chooser && pending.resume.flow === "requested-agenda-target" ? String(pending.resume.sourceId)
             : chooser && ["faction-conflict-target", "character-conflict-target", "location-conflict-target", "any-in-play-conflict-target"].includes(String(pending.resume.flow))
               ? (pending.resume.partial as { cardInstanceId?: string }).cardInstanceId : undefined,
+          ...(chooser && pending.resume.flow === "faction-conflict-target" ? {borderRaidTargets: this.borderRaidTargets(pending)} : {}),
           hateCrime: chooser && pending.resume.flow==="character-conflict-target" ? this.hateCrimePreviews(you!,this.state.instances[String((pending.resume.partial as {cardInstanceId?:string}).cardInstanceId)]) : undefined,
           replacementFollowup: chooser && ["entry-mark-purge","zathras-replacement-return","zathras-entry-transfer"].includes(String(pending.resume.flow)) ? this.replacementFollowupPreview(you!) : undefined,
           replacement: chooser && ["replacement-transfer","replacement-aftermaths"].includes(String(pending.resume.flow)) ? this.complexReplacementPreview(you!,this.state.instances[String(pending.resume.targetId)],this.state.instances[String(pending.resume.replacementId)],(pending.resume.opts as {free:boolean}).free,(pending.resume.opts as {transferMarks:boolean}).transferMarks) : undefined,
